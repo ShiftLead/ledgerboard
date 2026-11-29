@@ -454,6 +454,14 @@ class Usage(unittest.TestCase):
             self.assertEqual(code, 0)
             self.assertEqual(out, f"{ID}\tdue 2026-01-20\tMerge it\n")
 
+    def test_list_plain_names_a_missing_due_date_in_words(self):
+        undated = L.item_file("Merge it", None, "2026-01-10", None, None, "PR #12", kind="fyi")  # an fyi: no Due
+        with tempfile.TemporaryDirectory() as tmp:
+            board = make_board(tmp, {f"{ID}.md": undated})
+            code, out, _ = run("list", "--board", board, "--today", "2026-01-15")
+            self.assertEqual(code, 0)
+            self.assertEqual(out, f"{ID}\tno due date\tMerge it\n")  # SPEC's list: never `-`
+
 
 class NoBoardAFixtureHolds(unittest.TestCase):
     """What a fixture's ``before/`` cannot hold (git keeps no empty directory, and every file it holds is
