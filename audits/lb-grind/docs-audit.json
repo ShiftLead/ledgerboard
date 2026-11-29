@@ -1,7 +1,12 @@
 {
  "base": "041acada3154dd29c499b7d9e7d173faecb8c108",
- "ended": null,
- "holder": "ao-ledgerboard-audit-lb-grind-docs-audit",
+ "ended": {
+  "at": "2026-11-29T18:38:54Z",
+  "by": "ao-ledgerboard-audit-lb-grind-docs-audit",
+  "outcome": "findings-filed",
+  "reason": "TD-228, TD-229, TD-230, TD-231, TD-232, TD-233, TD-234 filed in this run, merged in PR #518 (docs read against 041acada3154)"
+ },
+ "holder": null,
  "offers": 1,
  "started_at": "2026-11-29T17:31:22Z"
 }
