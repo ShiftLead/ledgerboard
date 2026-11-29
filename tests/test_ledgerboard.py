@@ -1670,3 +1670,15 @@ class SplitBoard(unittest.TestCase):  # v3.0 (TD-108, TD-098's B5): split_board(
                          "# Needs the user\n\nLedgerboard: 3\n\nThis board is the directory "
                          "[user_attention/](user_attention/), one file per item (ledgerboard v3.0).\n")
 
+
+
+class LedgerReadmeTemplate(unittest.TestCase):  # TD-171: the template docs/ledger/README.md teaches passes check()
+    def test_an_entry_written_from_the_template_has_no_flag(self):
+        text = (ROOT / "docs" / "ledger" / "README.md").read_text(encoding="utf-8")
+        start = text.index("<!-- Entry template")
+        entry = text[text.index("## TD-001:", start):text.index("\nNotes:", start)].strip() + "\n"
+        stubs = "".join(f"## TD-00{n}: stub\n\n**Priority:** Low\n**Status:** Open\n\n**Why:** w.\n\n" for n in (2, 3))
+        old = "# Ledger\n\nLedgerboard: 2\n\n" + stubs
+        recs = L.check(old + entry, "", old=old, today="2026-01-15")
+        self.assertEqual([r["text"] for r in recs if r["id"] == "TD-001"], [])
+        self.assertEqual(L.canonical(entry), entry)
