@@ -55,6 +55,32 @@
     ]
    }
   ],
+  "ledger/cards_after_gate.md": [
+   {
+    "cross_repo": [],
+    "ids": [
+     "TD-801",
+     "TD-802"
+    ],
+    "others": []
+   },
+   {
+    "cross_repo": [],
+    "ids": [
+     "TD-803"
+    ],
+    "others": [
+     "TD-899"
+    ]
+   },
+   {
+    "cross_repo": [],
+    "ids": [
+     "TD-804"
+    ],
+    "others": []
+   }
+  ],
   "ledger/parts.md": [
    {
     "cross_repo": [],
