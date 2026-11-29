@@ -2,22 +2,29 @@
  "id": "TD-196",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-196",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "td-196-cross-repo-gate-off-people",
  "pr": 521,
- "entered_at": "2026-11-29T21:03:09Z",
+ "entered_at": "2026-11-29T21:06:58Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "674e5d4e9724c6ba2d7c191cdc66ea418d8f58a6",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -90,6 +97,47 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-29T21:03:09Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "At 674e5d4: 337 tests, 488 fixtures, ruff pass. With the gate-person guard forced False or its raise deleted, only the new fixture fails (487/488); on base 21700a9 either guard forced False passed all 487 fixtures. The removed answerer check is unreachable: _may_answer() <- _decide_ledger() <- plan_edit(), which runs who_answered() first. Both Done-when clauses met.",
+   "by": "ao-ledgerboard-review-td-196",
+   "to": "protected-read",
+   "head": "674e5d4e9724c6ba2d7c191cdc66ea418d8f58a6",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-196",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-29T21:04:06Z",
+    "ended": "2026-11-29T21:06:58Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 521415,
+      "cache_write": 63034,
+      "input": 16,
+      "output": 5731,
+      "turns": 8,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.4138
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-29T21:06:58Z"
   }
  ],
  "intent": null,
