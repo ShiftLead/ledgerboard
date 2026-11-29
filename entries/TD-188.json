@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "build",
- "holder": null,
+ "holder": "ao-ledgerboard-build-td-188",
  "branch": null,
  "pr": null,
  "entered_at": "2026-11-29T13:15:09Z",
@@ -57,7 +57,19 @@
  "intent": null,
  "closed_at": null,
  "spent_before": {
-  "ao-ledgerboard-build-td-188": {}
+  "ao-ledgerboard-build-td-188": {
+   "claude-opus-5-5": {
+    "input": 52,
+    "output": 8200,
+    "cache_read": 1747454,
+    "cache_write": 61166,
+    "turns": 25,
+    "unweighed": 0,
+    "figure": {
+     "\u2248$": 1.003
+    }
+   }
+  }
  },
  "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
 }
