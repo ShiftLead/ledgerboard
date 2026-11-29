@@ -2,22 +2,29 @@
  "id": "TD-173",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-173",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-173",
  "pr": 494,
- "entered_at": "2026-11-29T07:32:25Z",
+ "entered_at": "2026-11-29T07:36:46Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:changes-wanted": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "d9c6afbd3ffe0b748964d6f70a9ad03d69773800",
+   "stage": "review",
+   "outcome": "changes-wanted"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-29T07:32:25Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Review of PR #494 at d9c6afbd3ffe0b748964d6f70a9ad03d69773800: changes wanted. All three findings are in docs/releasing.md; followed as written, it goes wrong at steps 4, 6 and 7. 1. (blocking) Step 4 merges with a bare `gh pr merge <n> --squash --match-head-commit <sha>`. cadence.md \u00a71.4 and \u00a74.2 require the cadence procedure's step 5 line: `check_cadence.py --pr <n> --trailers \"$m/gate\"`, then `forge.py squash-message`, then `gh pr merge ... --subject ... --body-file ...`. The bare command writes none of the squash's Review:, Precheck:, Agent-Model: or Merged-by: trailers (v3.3 to v3.5 release squashes carry Review: and Precheck:). The handoff note's step had `--trailers`; the page drops it. /cadence also merges itself, so \"the cadence check, then a squash merge\" reads as a second, separate merge. Fix: say to merge through the cadence procedure's step 5 line and give no merge command of its own. 2. (blocking) Step 7 runs `board_edit.py done` and stops. board_edit.py commits on the current HEAD and never pushes (\"not pushed; cadence.md \u00a74.5: land it by its own PR, or push with ALLOW_MAIN_PUSH=1\"). After step 5 the HEAD is detached at origin/main, so the close is a commit on no branch and the item stays open on main (\u00a73.6: it holds once merged). Fix: say how to land it (a branch from origin/main, the edit, then its PR as \u00a74.5 says). 3. (blocking) Step 6 says to mail only agent-cadence's techlead. The handoff note the PR body says it made generic reads \"note both techleads (agent-cadence vendors first, then ShiftLead's sync)\", so as written nobody tells ShiftLead that its sync is coming. PR #449's body names only agent-cadence's techlead, with the same order in parentheses; if that is the intended practice, say so in the PR, otherwise name both. Checked and correct: release.sh's behaviour in steps 2 and 5; the v3.3/v3.4/v3.5 PR numbers; the five changes since v3.5 and no v3.6 tag; the board item closed and refiled with the same due date; MEMORY.md on main lists only tracked files; TD-206's three broken links are the three that exist among plan links to the ledger.",
+   "by": "ao-ledgerboard-review-td-173",
+   "to": "build",
+   "head": "d9c6afbd3ffe0b748964d6f70a9ad03d69773800",
+   "findings": {
+    "all": 3,
+    "blocking": 3
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-173",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-29T07:34:05Z",
+    "ended": "2026-11-29T07:36:46Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 572633,
+      "cache_write": 72912,
+      "input": 18,
+      "output": 10959,
+      "turns": 9,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.5158
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-29T07:36:46Z"
   }
  ],
  "intent": null,
