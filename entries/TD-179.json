@@ -2,22 +2,29 @@
  "id": "TD-179",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-179",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-179",
  "pr": 500,
- "entered_at": "2026-11-29T08:35:29Z",
+ "entered_at": "2026-11-29T08:39:22Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "1a6dfd7301752cbde0222840196c293d72127cee",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-29T08:35:29Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Ready at 1a6dfd7. SPEC.md 'Pickable is derived' and pickable()'s docstring now state the rule that 'Superseded and dropped' and _ended()/_chain() carry out. A probe at that commit: archived Dropped, unknown Status word, Superseded with no successor, with a missing successor or ending Dropped all stay blocked; Resolved, Done, Open, no Status and a chain ending Resolved or Done release (Done reads as closed and done, per that section). Docs only; ruff, 323 tests, 484 fixtures and ledger.py --check --since origin/main pass; merges cleanly with main ad9c81a. Two non-blocking findings. (1) Minor, text predates this PR: SPEC.md lines 105-107 say blocked_by lists 'its open ids, then its gates, then each item that keeps the block unread', but pickable() also puts there an archived id that does not release (probe: Dropped TD-002 gives blocked_by=['TD-002']), as well as unknown and unresolved ids; 'the ids that hold it' would match. (2) Nit: ledgerboard/__init__.py line 594, in the edited docstring, was not rewrapped and runs far past the 120-column line-length in ruff.toml (E501 is not selected, so lint passes).",
+   "by": "ao-ledgerboard-review-td-179",
+   "to": "protected-read",
+   "head": "1a6dfd7301752cbde0222840196c293d72127cee",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-179",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-29T08:36:42Z",
+    "ended": "2026-11-29T08:39:22Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 833412,
+      "cache_write": 115605,
+      "input": 18,
+      "output": 8624,
+      "turns": 9,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.7154
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-29T08:39:22Z"
   }
  ],
  "intent": null,
