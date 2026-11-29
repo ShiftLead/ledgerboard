@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-188",
+ "holder": null,
  "branch": "build-td-188",
  "pr": 509,
  "entered_at": "2026-11-29T17:05:02Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "340f0bfe8563ea955463b70cbc64981f706e8be1",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "340f0bfe8563ea955463b70cbc64981f706e8be1",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -151,6 +156,47 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-29T17:05:02Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Ship at 340f0bf. Done-when is met: SPEC and the writer agree that --board-only on another repo's decide item is refused, and fixture board_writer/decide_cross_repo_board_only holds it (run here: fails against the merge base's board.py with exit 0 and Decided written, passes at head; before/ and after/ are identical). At head: 486 fixtures, 329 tests, ruff green. Refusing is consistent with the design (target-design \u00a71.1: a cross-repo item's board write needs no flag; the set by= route writes no board half on another repo's board) and breaks no caller: pinned agent-cadence's set route refuses a covering item on its own board that names the entry as <repo>#TD-n before it calls the writer and writes nothing on another repo's board, and installed ShiftLead sets board_only only when the Context names a bare TD-n. Two non-blocking findings, both confirmed by running: 1. No test holds the order SPEC states ('refused there, before those checks'): with the new refusal moved below _may_answer() in ledgerboard/board.py all 486 fixtures and 329 tests still pass, since the fixture answers as robin, who passes those checks. A case with --by sam --board-only (today: the TD-188 message; moved: 'only robin answers\u2026') would hold it. The --ledger refusal beside it is unpinned the same way (decide_cross_repo_ledger also uses robin). 2. SPEC's 'before those checks' is true of the decide lift's People:/Answered by: checks (_may_answer) but reads wider than it is: who_answered() and edit_item()'s own refusals run first, so '--by nobody --board-only' is refused with '--by nobody is not on the board's People: (robin, sam)' and an answer not offered with 'decide takes one --answer', not the TD-188 message. Naming the checks (as the delegate sentence names who_answered()) would close the gap.",
+   "by": "ao-ledgerboard-protected-read-td-188",
+   "to": "merge",
+   "head": "340f0bfe8563ea955463b70cbc64981f706e8be1",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-188",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-29T17:05:53Z",
+    "ended": "2026-11-29T17:10:06Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 1171634,
+      "cache_write": 73898,
+      "input": 30,
+      "output": 7590,
+      "turns": 15,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 2.1507
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-29T17:10:06Z"
   }
  ],
  "intent": null,
@@ -173,5 +219,10 @@
   "ao-ledgerboard-protected-read-td-188": {}
  },
  "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "340f0bfe8563ea955463b70cbc64981f706e8be1",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
