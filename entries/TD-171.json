@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-171",
+ "holder": null,
  "branch": "build-td-171",
  "pr": 491,
  "entered_at": "2026-11-29T16:00:44Z",
@@ -14,7 +14,7 @@
  },
  "moves": 4,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -23,6 +23,11 @@
   "review": {
    "head": "7b333e7b945bd63af9587ab9cfb2510e8b67930a",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "7b333e7b945bd63af9587ab9cfb2510e8b67930a",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -206,6 +211,47 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-29T16:00:44Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "TD-171 protected read at 7b333e7b: ready. The Done when is met. I took the example out of docs/ledger/README.md and ran it through the checker at this repo's agent-cadence pin (d2ac8bb) in a throwaway repo: no retired or unreadable flag (only the expected 'id handed out by nobody' for a typed placeholder id, and a note that the example's until date has passed). I also ran the three filing steps there as written: new refuses a decision or event gate without its section, new/edit/set all succeed, set logs one 'gate added' line per decision or event gate, and the ledger check ends with 0 errors. The suite (322), fixtures (484) and ruff pass at the head; merged with today's main the tree is clean and passes too (329 tests, 485 fixtures, the new test among them). The new test is a real one: it errors on main's old template, and in memory a header Location, the old decision form, a Waits field, a missing Ask and a missing check line each raise a flag. The notes' claims hold against SPEC 'Retired words' (a body Waits raises no flag and gates nothing). Two findings, neither blocking, both in the template comment and both already on the PR from the first review: 1. 'an entry filed by the steps above' is not quite true. Running step 2 in the order listed (Ask, Context, Event) gives Why, Event, Context, Ask, Location, so Context sits before the Ask, against the note that it follows it, and Location sits lower than in the example. The checker accepts either order. Fix: list the sections as Event, Context, Ask and move Location below the Event in the example, or drop the claim. 2. Step 2 works only at the current pin: this repo's own newer writer (ledgerboard/__init__.py, v3.1 rule) refuses an Ask on an entry with no decision gate, so the route will break at a later pin bump, and no test runs the commands. The comment does say 'at this repo's agent-cadence pin'. Who acts: nobody has to before merge; a follow-up session can tidy both when the pin moves.",
+   "by": "ao-ledgerboard-protected-read-td-171",
+   "to": "merge",
+   "head": "7b333e7b945bd63af9587ab9cfb2510e8b67930a",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-171",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-29T16:01:45Z",
+    "ended": "2026-11-29T16:08:15Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 1042091,
+      "cache_write": 93213,
+      "input": 24,
+      "output": 9555,
+      "turns": 12,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 2.6028
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-29T16:08:15Z"
   }
  ],
  "intent": null,
@@ -240,5 +286,10 @@
   "ao-ledgerboard-protected-read-td-171": {}
  },
  "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "7b333e7b945bd63af9587ab9cfb2510e8b67930a",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
