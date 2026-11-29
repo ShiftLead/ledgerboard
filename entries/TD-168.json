@@ -2,22 +2,29 @@
  "id": "TD-168",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-168",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-168",
  "pr": 488,
- "entered_at": "2026-11-29T06:58:28Z",
+ "entered_at": "2026-11-29T07:00:47Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:changes-wanted": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "fcb19d64048595fef551f407826fbc00a5cf3ca9",
+   "stage": "review",
+   "outcome": "changes-wanted"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-29T06:58:28Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Reviewed PR #488 at fcb19d64048595fef551f407826fbc00a5cf3ca9. 1 finding, blocking. 1 (blocking) README.md:26, the new Status: \"the first line of each file in `ledgerboard/` names the release it holds\" is false on main, the page readers see. At this head, `ledgerboard/__init__.py` and `ledger.py` still say v3.5 on line 1 but hold unreleased v3.6 work: 5 commits since tag v3.5 touch the package (#463, #464, #468, #472, #482), e.g. `ask_pr_verdict` is in __init__.py at head and not at v3.5. Their header sha256 no longer matches the bytes below it (header 0e993ce9\u2026 vs actual 6fe970ae\u2026 for __init__.py; 73e21e10\u2026 vs b923cb12\u2026 for ledger.py; board.py still matches). release.sh's own comment says why: between releases the headers may stay as they are, and only a tagged commit's headers are checked. So a reader of this sentence would take main's files for v3.5. Change: scope the clause to a release, e.g. \"at a release's tag, the first line of each file in `ledgerboard/` names that release (between releases, main may hold unreleased changes under the last release's header)\", or drop the clause and keep the pointer to the tags and SPEC.md's *Versions*. Otherwise ready: the entry's Done when is met (no release list of its own); the tags claim and `git tag --sort=-v:refname` (v3.5 first) check out; SPEC.md's *Versions* does say how a ledger or board declares its major; the entry is archived.",
+   "by": "ao-ledgerboard-review-td-168",
+   "to": "build",
+   "head": "fcb19d64048595fef551f407826fbc00a5cf3ca9",
+   "findings": {
+    "all": 1,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-168",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-29T06:59:17Z",
+    "ended": "2026-11-29T07:00:47Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 24225,
+      "cache_write": 23040,
+      "input": 2,
+      "output": 495,
+      "turns": 1,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.102
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-29T07:00:47Z"
   }
  ],
  "intent": null,
