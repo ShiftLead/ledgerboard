@@ -1722,8 +1722,9 @@ the directory; on an empty `Board`, the path that was missing).
   gate*). `item_record()` gives an item's record, of either major, with `text` the item's words and no `line`, and
   these keys (v3.0), every other key as before: `id`, a string
   `"YYYY-MM-DD-<8 hex>"`, or `null` for a v2 line with no readable date; `path`, a string, the file's path in the
-  directory (`""` for a v2 item); `added`, `"YYYY-MM-DD"` or `null`; `context`, a string, the Context without its
-  final period, or `null` for an item with none; `refs`, as before, the refs of `context` (*The board*,
+  directory (`""` for a v2 item); `added`, `"YYYY-MM-DD"` or `null`; `context`, a string, a v2 line's Context without its
+  final period, an item file's `Context` value as written (a final period kept: `item_file()` drops one from the
+  context it is given and `item_file_problem()` faults none), or `null` for an item with none; `refs`, as before, the refs of `context` (*The board*,
   `Context:`), so a v2 item's never one read from a reply; `closed`, `{"date": "YYYY-MM-DD", "why": <string> |
   null}` (both `null` for an archived file with no `Closed:` in its form, and for a v2 closed line with no readable
   `Closed:` date: one whose date is no day, its `Closed` kept as written in its fields, or one with no `Closed:` at
