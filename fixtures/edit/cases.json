@@ -399,7 +399,8 @@
     "ledger/ranked.md",
     "ledger/ranked.archive.md",
     "ledger/basic.md",
-    "ledger/parts.md"
+    "ledger/parts.md",
+    "ledger/cards_after_gate.md"
   ],
   "item_keys": [
     "- [ ] act 2026-01-05 (session `s-1`) — Rotate. Context: TD-1. Due: 2026-01-10. Hide until: 2026-01-12. — Pat, 2026-01-06: later. Answers: now | later.",

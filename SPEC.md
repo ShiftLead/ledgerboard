@@ -796,7 +796,7 @@ matching `decision\b` at its start in any case), one whose text already contains
 The rank is the order a ledger's people set for its entries; it is the pick order.
 
 **Cards.** A ledger's entries fall into **cards**: the connected components of its entries over
-their `Blocked by` ids (the ids before any `decision (…)`) and their `Part of` parent (v2.1), joined in both directions
+their `Blocked by` ids (each id wherever it stands in the field, after a gate as before one) and their `Part of` parent (v2.1), joined in both directions
 (`components()`); ids match by number, as a blocker does (`TD-7` is `TD-007`). An id an entry names that is not among the entries read — an archived or unknown
 one — is listed with the card but is not a member and joins nothing; a `<repo>#TD-NNN` id is listed
 for a caller to join cards across repos. The same rule reads an archive.
