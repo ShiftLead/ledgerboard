@@ -1,7 +1,12 @@
 {
  "base": "f030a500fd9018d1b685071a63d427678d385f4a",
- "ended": null,
- "holder": "ao-ledgerboard-audit-lb-grind-docs-audit",
+ "ended": {
+  "at": "2026-11-29T06:52:13Z",
+  "by": "ao-ledgerboard-audit-lb-grind-docs-audit",
+  "outcome": "findings-filed",
+  "reason": "TD-168, TD-169, TD-170, TD-171, TD-172, TD-173, TD-174, TD-175, TD-176, TD-177, TD-178, TD-179, TD-180, TD-181, TD-182, TD-183, TD-184, TD-185, TD-186, TD-187, TD-188, TD-189, TD-190, TD-191, TD-192, TD-193: filed in PR #486, merged. Looked at README.md, AGENTS.md, SPEC.md, the ledger and board READMEs and items, against the package. Stale statements in docs/briefs/ were not filed, since an entry filed earlier already removes those files."
+ },
+ "holder": null,
  "offers": 1,
  "started_at": "2026-11-29T06:08:54Z"
 }
