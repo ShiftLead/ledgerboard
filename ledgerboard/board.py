@@ -661,7 +661,8 @@ def _decide_ledger(board_path: str, board: Board, item: BoardItem, label: str | 
     ledger already) nothing is written there, and ``closes()`` reads the ledger as it stands; a lifting answer
     that does not close the item (a listed entry still carries the gate) reports ``left_open``, those ids as the
     item spells them in its order, and the gate, and the board is not written (v2.7). An item naming another
-    repo's entry is answered on the board alone and stays open, ``ledger`` and ``board_only`` refused (TD-188)."""
+    repo's entry is answered on the board alone, ``ledger`` and ``board_only`` refused (TD-188), and closed per
+    ``closes()``: by a waiting-only answer where its Context names one gate, and left open otherwise."""
     file = item.raw
     ref, gate_ = _item_gate(item)
     if ref is None or gate_ is None:
