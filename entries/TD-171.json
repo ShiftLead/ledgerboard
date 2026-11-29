@@ -2,17 +2,18 @@
  "id": "TD-171",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-171",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-171",
  "pr": 491,
- "entered_at": "2026-11-29T15:26:27Z",
+ "entered_at": "2026-11-29T16:00:44Z",
  "counts": {
   "build:work-pushed": 2,
-  "review:changes-wanted": 1
+  "review:changes-wanted": 1,
+  "review:ship": 1
  },
- "moves": 3,
- "offers": 1,
+ "moves": 4,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -20,9 +21,9 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "f479daef966895c9fa9eaff96a0bbb2c66670c6b",
+   "head": "7b333e7b945bd63af9587ab9cfb2510e8b67930a",
    "stage": "review",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -152,6 +153,59 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-29T15:26:27Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "TD-171 review at 7b333e7b: ready. The entry's Done when is met: the README's example, dropped into a throwaway repo as TD-999 and checked at this repo's agent-cadence pin (d2ac8bb), raises no retired or unreadable flag (the one error is the expected 'id handed out by nobody' for a typed placeholder). The suite (322), fixtures (484) and ruff pass, the merge with main is clean, and the earlier review's two blockers are fixed: the three-step filing route runs at the pin (new, edit Ask/Context/Event, set with all gates; ledger check 0 errors), new refuses a decision or event gate without its section, and each retired word names its replacement. check() flags the new test's key regressions (header Location, old decision form, missing Ask, missing Event section). Two findings, neither blocking, both in the docs/ledger/README.md template comment. 1. The example is called 'an entry filed by the steps above', but the steps do not produce it. edit adds each new section right after the Why, so running Ask, Context, Event in the order step 2 lists gives Why, Event, Context, Ask, Location, Fix: Context lands ahead of the Ask, against the note that it 'follows it'. The checker accepts that order. Fix: have step 2 add Event, then Context, then Ask, and move Location below the Event in the example (that order gives Why, Ask, Context, Event, Location at the pin), or drop the claim. The same sentence's 'every optional part shown' also leaves out the Escaped from field SPEC lists. 2. Step 2 holds only at the current pin. This repo's own writer (ledgerboard 3.5, and SPEC from v3.1) refuses 'edit --section Ask' on an entry with no decision gate (tried at head), so a pin bump to a writer that new will break the route, and no test covers the commands. The comment does say 'at this repo's pin'; the newer route is set --blocked-by with --ask FILE.",
+   "by": "ao-ledgerboard-review-td-171",
+   "to": "protected-read",
+   "head": "7b333e7b945bd63af9587ab9cfb2510e8b67930a",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-171",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-29T15:55:34Z",
+    "ended": "2026-11-29T16:00:44Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 1389885,
+      "cache_write": 100047,
+      "input": 32,
+      "output": 16193,
+      "turns": 16,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.8401
+      }
+     }
+    },
+    "spent_before": {
+     "claude-sonnet-5-5": {
+      "input": 34,
+      "output": 15827,
+      "cache_read": 1496063,
+      "cache_write": 93459,
+      "turns": 17,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.8314
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-29T16:00:44Z"
   }
  ],
  "intent": null,
