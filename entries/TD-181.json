@@ -2,17 +2,17 @@
  "id": "TD-181",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "build",
- "holder": "ao-ledgerboard-build-td-181",
+ "stage": "review",
+ "holder": null,
  "branch": "build-td-181",
  "pr": 502,
- "entered_at": "2026-11-29T09:02:36Z",
+ "entered_at": "2026-11-29T16:08:20Z",
  "counts": {
-  "build:work-pushed": 1,
+  "build:work-pushed": 2,
   "review:changes-wanted": 1
  },
- "moves": 2,
- "offers": 1,
+ "moves": 3,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -103,6 +103,55 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-29T09:02:36Z"
+  },
+  {
+   "from": "build",
+   "outcome": "work-pushed",
+   "reason": "Review finding fixed at b8d7513: decided_file() hands fill_form() the answers as given (unescaped, blanks dropped), not the written ones; 4 item fixtures (bar in a form head: unfilled and head-only refused 'Hold|later needs its words', fill re-spelled 'Hold|later: friday'; complete answer 'Hold: a|b' kept) fail against 127b8ec. Fixtures 486 passed, suite OK, ruff clean, precheck green.",
+   "by": "ao-ledgerboard-build-td-181",
+   "to": "review",
+   "head": "b8d7513b22a5e846f60728075d56113df41cdb10",
+   "run": {
+    "session": "ao-ledgerboard-build-td-181",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-29T16:02:28Z",
+    "ended": "2026-11-29T16:08:20Z",
+    "models": {
+     "claude-opus-5-5": {
+      "cache_read": 458278,
+      "cache_write": 37643,
+      "input": 18,
+      "output": 3475,
+      "turns": 9,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.4624
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-5": {
+      "input": 72,
+      "output": 10576,
+      "cache_read": 2887675,
+      "cache_write": 80224,
+      "turns": 35,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.4311
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-29T16:08:20Z"
   }
  ],
  "intent": null,
