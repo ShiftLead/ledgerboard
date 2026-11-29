@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-178",
+ "holder": null,
  "branch": "build-td-178",
  "pr": 499,
  "entered_at": "2026-11-29T08:33:50Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "5c6ceadce005b5b19c69f8fc24fa84b811d6664d",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "5c6ceadce005b5b19c69f8fc24fa84b811d6664d",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-29T08:33:50Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 5c6cead. SPEC.md's A new entry signature now names tid, title, fields, sections, filed, declared_fields, which is what entry_text() takes (ledgerboard/__init__.py:5266); no other spec or README text names the old id parameter. The new test reads the signature out of SPEC.md and compares it with inspect.signature: on origin/main's spec it yields 'id' first and fails, so it would not pass without the change. Archived entry has the usual form; precheck passed on this head; merges cleanly onto origin/main.",
+   "by": "ao-ledgerboard-protected-read-td-178",
+   "to": "merge",
+   "head": "5c6ceadce005b5b19c69f8fc24fa84b811d6664d",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-178",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-29T08:36:26Z",
+    "ended": "2026-11-29T08:37:23Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 128417,
+      "cache_write": 33582,
+      "input": 6,
+      "output": 1437,
+      "turns": 3,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.7757
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-29T08:37:23Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-178": {}
  },
  "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "5c6ceadce005b5b19c69f8fc24fa84b811d6664d",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
