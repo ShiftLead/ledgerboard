@@ -162,7 +162,7 @@
   }
  ],
  "intent": null,
- "closed_at": null,
+ "closed_at": "2026-11-29T17:59:00Z",
  "spent_before": {
   "ao-ledgerboard-build-td-193": {},
   "ao-ledgerboard-review-td-193": {},
