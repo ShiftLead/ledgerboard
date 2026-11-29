@@ -1125,6 +1125,23 @@
    ],
    "refusals": []
   },
+  "a new decision item naming two decisions": {
+   "flags": [],
+   "refusals": [
+    [
+     "decision-uncovered",
+     "TD-160 gains decision (pat) and no open decide item on this repo's board asks it — file the item in the same PR"
+    ],
+    [
+     "decision-uncovered",
+     "TD-160 gains decision (sam) and no open decide item on this repo's board asks it — file the item in the same PR"
+    ],
+    [
+     "decision-no-lift",
+     "the new decide item 2026-01-06-4c2b9d17 asks decision (pat), decision (sam), and an answer lifts only a Context naming one gate — file one item per gate"
+    ]
+   ]
+  },
   "a new decision item whose Lifts name its answers": {
    "flags": [],
    "refusals": []

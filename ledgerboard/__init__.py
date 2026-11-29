@@ -1940,9 +1940,14 @@ def _context_gate(ctx: str) -> tuple[str | None, str | None]:
     """(the one entry ref, the one gate) a bare Context value names (v3.0: an item file's header value, or a
     v2 line's Context words), each None when it names none or more than one."""
     refs = list(dict.fromkeys(ref_key(x.group(0)) for x in REF_TD_RE.finditer(ctx)))
-    gates = list(dict.fromkeys(" ".join(g.group(0).split()) for g in CONTEXT_ANY_GATE_RE.finditer(ctx)))
+    gates = _context_gates(ctx)
     ref = next((x.group(0) for x in REF_TD_RE.finditer(ctx)), None) if len(refs) == 1 else None
     return ref, gates[0] if len(gates) == 1 else None
+
+
+def _context_gates(ctx: str) -> list[str]:
+    """Every distinct gate a bare Context value names, each once, in order, its spaces collapsed."""
+    return list(dict.fromkeys(" ".join(g.group(0).split()) for g in CONTEXT_ANY_GATE_RE.finditer(ctx)))
 
 
 def _lifting(label: str, lifts: list[str] | None, offered: Sequence[str]) -> bool:
@@ -8379,7 +8384,8 @@ def uncovered_decisions(base_tree: Mapping[str, str], head_tree: Mapping[str, st
     state ``open`` or ``decided``), and flagged when the board does not list ``<p>``, since its coverage then
     depends on another repo's board, which not every machine reads. A new `decide` item on this repo's board
     whose Context names a decision and none of whose answers lifts (one of its `Lifts:`, `Go` when it has none,
-    never a waiting-only one) is refused: new is an id on no base item, open or closed in an archive file the tree
+    never a waiting-only one) is refused, as is one whose Context names a decision among two or more gates (TD-182),
+    whatever its answers, since an answer lifts only a Context naming one gate: new is an id on no base item, open or closed in an archive file the tree
     holds (v3.0; an undated v2 item matched by ``item_key()``). An uncovered decision that is deferred (v3.5,
     ``_deferred()`` over the head tree's ledger, with no resolver and another repo's id counted in flight) is
     neither refused nor flagged as above: it is flagged ``decision-deferred`` alone. Refusals rest on this repo's own board alone.
@@ -8424,11 +8430,16 @@ def uncovered_decisions(base_tree: Mapping[str, str], head_tree: Mapping[str, st
     for it in own[2].items:
         if it.kind != "decide" or _ident(it) in base_ids:
             continue
+        name = it.id if it.id is not None else "with no id"
+        gates = _context_gates(it.context or "")
+        if len(gates) > 1 and any(GATE_DECISION_RE.match(g) for g in gates):  # TD-182: no answer lifts two gates
+            refusals.append(("decision-no-lift", f"the new decide item {name} asks {', '.join(gates)}, and an "
+                             "answer lifts only a Context naming one gate — file one item per gate"))
+            continue
         _, gate = _item_gate(it)
         if gate is None or not GATE_DECISION_RE.match(gate):
             continue
         if not any(_lifting(a, it.lifts, it.answers) for a in it.answers):
-            name = it.id if it.id is not None else "with no id"
             refusals.append(("decision-no-lift", f"the new decide item {name} asks {gate} and none of "
                              f"its answers lifts it ({' | '.join(it.lifts or ['Go'])})"))
     return refusals, flags
