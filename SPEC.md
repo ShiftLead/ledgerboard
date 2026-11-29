@@ -704,7 +704,8 @@ vocabulary, a `Blocked by` item, a cycle) is `check()`'s, which the caller runs 
   writer's prefix or are more than one line. (Before v2.4 it appended ` YYYY-MM-DD: words` to Status.)
 - **edit** (`section`, `words`; v2.8 `remove`, `declared_fields`): replaces the named section's paragraphs, keeping its lead as
   written. A section the body lacks is added after the first Why, else before the first Done when,
-  Related or Log, else at the end. It is refused when two sections have the name, and for the Log,
+  Related or Log, else at the end; from v3.3 a missing `Context` is added right after the first Ask instead,
+  where the body has one (the Ask's context follows it). It is refused when two sections have the name, and for the Log,
   which only its writers write. From v2.8 it refuses to add a section named `Title` (the heading's: `set` retitles),
   a **header name** (`Priority`, `Type`, `Added`, `Status`, `Blocked by`, `Part of`, `Escaped from`, `Id take`, and
   each name the ledger's `Fields:` line declares, given as `declared_fields`). A section the body has is
