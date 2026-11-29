@@ -381,8 +381,9 @@ is no separate word.
 - **Another repo's blocker** reads the same way through the resolver, whose answer for an archived entry may
   carry its `status` and its `successor` (bare when in that repo). Another repo's archive cannot rewrite this
   repo's text, so `check()` reports such a dependent as ℹ (`cross-superseded`, `cross-dropped`,
-  `cross-unknown-status`): the host's gate sweep rewires a superseded one by a tool PR, and puts a dropped one
-  on the board as `decide`. A resolver that gives no `status` reads every archived entry as closed and done,
+  `cross-unknown-status`), and nothing rewrites it for them: no sweep rewires or asks about it. Someone edits
+  the dependent by hand, naming the end of a superseded blocker's chain in its `Blocked by`, and deciding a
+  dropped one as above. A resolver that gives no `status` reads every archived entry as closed and done,
   as before.
 - **Archiving rewires.** `archive_plan(ledger, archive, tid, *, superseded_by=None, dropped=False,
   resolve=None)` says what archiving open entry `tid` leaves its dependents (`dependents(ledger, tid)`:
@@ -2771,6 +2772,10 @@ not take now name the four.
 **v3.6 adds the verdict for a tool's question** (TD-161; *The merge gate's verdicts*, *Ledger entries and their
 edits*, *Edits*): `ask_gate()`, `ask_subject_parts()` and `ask_pr_verdict()`. No parse, field, Log line, item key or
 canonical form changes, and `subject_kind()` reads every subject as before.
+
+**v3.6 no longer says a sweep rewires another repo's superseded blocker** (TD-175; *Superseded and dropped*): no
+sweep does, so `cross-superseded` now ends `name <id> instead`, as `blocker-superseded` does, where it said the
+gate sweep rewires it. Its kind, level and standing are unchanged; only the text a person reads changes.
 
 ## Appendix: grammar
 

@@ -797,7 +797,7 @@ def _ended(tid: str, b: str, live_nums: set[int], gone: Mapping[int, dict], reso
     if state in ("open", "resolved"):
         then = "" if state == "open" else "; that entry is Resolved, so the block is lifted"
         flags.add(f"ℹ {tid}: Blocked by {b}, superseded ({chain}) — "
-                  f"{'the gate sweep rewires it to' if cross else 'name'} {path[-1]} instead{then}",
+                  f"name {path[-1]} instead{then}",
                   tid, "blocked by", "cross-superseded" if cross else "blocker-superseded")
         return state == "resolved"
     why = {"dropped": "ends in an entry archived Dropped", "unknown": "ends in no entry", "cycle": "loops",
