@@ -2,17 +2,18 @@
  "id": "TD-173",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-173",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-173",
  "pr": 494,
- "entered_at": "2026-11-29T16:36:38Z",
+ "entered_at": "2026-11-29T16:46:31Z",
  "counts": {
   "build:work-pushed": 3,
-  "review:changes-wanted": 2
+  "review:changes-wanted": 2,
+  "review:ship": 1
  },
- "moves": 5,
- "offers": 1,
+ "moves": 6,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -20,9 +21,9 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "93c5d9627af35c2b818274f9f44d3929bd15105f",
+   "head": "33f0a5174dd60b51a32f73453a1ecd073f0bdb88",
    "stage": "review",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -254,6 +255,59 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-29T16:36:38Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Review of PR #494 at 33f0a5174dd60b51a32f73453a1ecd073f0bdb88: ready to ship. 2 findings, neither blocking. Both findings of the 93c5d96 review are fixed: the refiled release item (2026-11-29-d1f16406) names no list or count, and step 7 runs the precheck before the merge line. 1. (non-blocking) docs/releasing.md step 1 gives a command that fails as written. It says 'git log v<prev>..origin/main' and that 'git tag --sort=-creatordate | head -1' gives <prev>. That command prints 'v3.5', with the v, so the substituted range is vv3.5..origin/main: 'fatal: bad revision' (run here). The failure is loud. Fix: write <prev>..origin/main in the git log line. 2. (non-blocking, already tracked) docs/releasing.md 'Who cuts one' lets a watch session on the person's standing go cut a release, while .shiftlead.yml on main says a release (stamp and tag) stays Paul's. The old board item already said what the page says, and TD-210 on main tracks the disagreement and names this page; it needs the person's confirmation. No change asked in this PR. Checked: Done when is met for what the entry is about (no open board item or document sends a reader to the untracked memory; MEMORY.md at the head lists only tracked files). A scan of tracked non-archive Markdown found stale ledger links in the three plans TD-206 files; their target entries are on main under archive/. 'git log v3.5..origin/main -- ledgerboard' lists 11 commits and there is no v3.6 tag. Steps 2 and 5 match release.sh. Step 7's board_edit.py done, simulated in a scratch clone on the new item, produced a commit check_cadence's classify_direct accepts as board-edit. In that clone the suite (330 tests) and fixtures (485) passed. The cadence check passes every row but review (the standing BLOCK of 93c5d96).",
+   "by": "ao-ledgerboard-review-td-173",
+   "to": "protected-read",
+   "head": "33f0a5174dd60b51a32f73453a1ecd073f0bdb88",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-173",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-29T16:38:45Z",
+    "ended": "2026-11-29T16:46:31Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 968086,
+      "cache_write": 95334,
+      "input": 24,
+      "output": 9368,
+      "turns": 12,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6687
+      }
+     }
+    },
+    "spent_before": {
+     "claude-sonnet-5-5": {
+      "input": 52,
+      "output": 27994,
+      "cache_read": 2197414,
+      "cache_write": 198994,
+      "turns": 26,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.5155
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-29T16:46:31Z"
   }
  ],
  "intent": null,
