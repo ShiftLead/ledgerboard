@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-175",
+ "holder": null,
  "branch": "build-td-175",
  "pr": 496,
  "entered_at": "2026-11-29T08:05:33Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "3e5aa87b77c7a1a339bb49cf92d3cfd801e87c13",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "3e5aa87b77c7a1a339bb49cf92d3cfd801e87c13",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-29T08:05:33Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Ready at 3e5aa87. Read by refs against the entry's Done when and target-design \u00a75: sweep() and the pinned gate_sweep.py have no step for another repo's superseded or dropped blocker; SPEC's Another repo's blocker bullet, the \u00a75 amendment and the cross-superseded text now say someone does it by hand, and no other place in SPEC, the package or the tests still makes the old promise. The three fixture texts fail without the code change; cadence/precheck is green on this head; v3.6 is untagged, so the Versions note sits in the right release. Two nits, neither blocking, both as the earlier review found: (1) SPEC.md 384-386: 'naming the end of a superseded blocker's chain' fits only a chain ending open or Resolved; for one ending Dropped, in an unknown word, in no entry or in a loop the flag says decide the entry. (2) SPEC.md 2776-2778: the v3.6 note records the removed rewire promise but not the removed promise that a dropped one goes on the board as decide.",
+   "by": "ao-ledgerboard-protected-read-td-175",
+   "to": "merge",
+   "head": "3e5aa87b77c7a1a339bb49cf92d3cfd801e87c13",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-175",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-29T08:07:43Z",
+    "ended": "2026-11-29T08:09:08Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 190737,
+      "cache_write": 45110,
+      "input": 8,
+      "output": 2483,
+      "turns": 4,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.0741
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-29T08:09:08Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-175": {}
  },
  "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "3e5aa87b77c7a1a339bb49cf92d3cfd801e87c13",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
