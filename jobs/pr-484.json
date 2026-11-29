@@ -6,22 +6,27 @@
  "team": "lb-grind",
  "flow": null,
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-job-pr-484",
+ "holder": null,
  "branch": "record/2026-11-26",
  "pr": 484,
- "entered_at": "2026-11-29T06:26:03Z",
+ "entered_at": "2026-11-29T06:30:41Z",
  "counts": {
   "build:work-pushed": 1,
   "review:ship": 1
  },
  "moves": 2,
- "offers": 1,
- "waits": null,
+ "offers": 0,
+ "waits": "merging",
  "person_line": null,
  "verdicts": {
   "review": {
    "head": "bd7256dd6596e84f51d590bb4f03f446da4ca984",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "bd7256dd6596e84f51d590bb4f03f446da4ca984",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -43,7 +48,21 @@
    "to": "protected-read",
    "head": "bd7256dd6596e84f51d590bb4f03f446da4ca984",
    "at": "2026-11-29T06:26:03Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at bd7256d against origin/main 346744f. The 24 changed records are exactly the 24 owed by design \u00a74.4's rule (recomputed over every docs/reviews record: newest decision gate line a Go, Go by missing or Decided undated); nothing but docs/reviews is touched, headers only. Each Go by is the lift line's 'by' as written, placed after Source; each Decided that read pending now starts with the lift line's date with its old words kept; the body's 24 record lines match the Log lines. Precheck is green on this head and it merges clean. One note, not blocking: four records already began with a date the rule leaves alone, and that date is a day off the Log's Go line (TD-078 11-14 vs 11-13; TD-124 11-16 vs 11-17; TD-152 and TD-159 11-22 vs 11-23) - older text, not this PR's change.",
+   "by": "ao-ledgerboard-protected-read-job-pr-484",
+   "to": "merge",
+   "head": "bd7256dd6596e84f51d590bb4f03f446da4ca984",
+   "at": "2026-11-29T06:30:41Z"
   }
  ],
- "closed_at": null
+ "closed_at": null,
+ "merging": {
+  "head": "bd7256dd6596e84f51d590bb4f03f446da4ca984",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
