@@ -640,7 +640,8 @@ lead after up to three spaces or after a `>` prefix (up to three spaces before e
 it, nested or not; a tab-indented Ask is not flagged); `fence-open`, a fence the body never closes (fence lines inside a
 comment count, as the writers read them); and `field-lines`, an `Ask` with text past its line (comment-only and
 in-comment lines aside) or with no value once comments are dropped. A lead on a line inside a comment is never
-flagged. A bold run anywhere else is prose. Faults are counted per key (entry, kind, and the lead's `field_key`;
+flagged, by any of the four (v3.6: an `Ask` in a commented-out template, which `field-lines` flagged before).
+A bold run anywhere else is prose. Faults are counted per key (entry, kind, and the lead's `field_key`;
 entry and kind for `fence-open`), each flag's text carrying its ordinal (*the 1st*) and no line: with no `old`
 all are ℹ; with `old`, the count `old` has of a key is ℹ and the rest errors, an entry absent from `old` counting
 from 0, one `old` cannot read all ℹ, and where `old` has `fence-open`, its other three kinds ℹ. The

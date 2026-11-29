@@ -4972,7 +4972,7 @@ def _body_faults(body: str) -> list[tuple[str, str, str, int]]:
     if fence:
         out.append(("fence-open", "", "open", len(rows)))
     for lead, a, b in _section_spans([r["line"] for r in rows]):
-        if lead is not None and _section_key(lead) == "ask":
+        if lead is not None and _section_key(lead) == "ask" and not rows[a]["hidden"]:  # never in a comment
             got = _ask_reading(rows, a, b)
             if not got["value"] or got["past"]:
                 out.append(("field-lines", "ask", "empty" if not got["value"] else "lines", a))

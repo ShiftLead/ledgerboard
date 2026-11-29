@@ -338,3 +338,21 @@ a **b:** c mid-line.
 **Why:** a case.
 
 **:** nothing named.
+
+## TD-830: An Ask inside a commented-out template
+
+**Priority:** Low
+**Added:** 2026-01-02
+**Status:** Open
+
+**Why:** a case.
+
+<!-- template
+
+**Ask:**
+
+**Ask:** a question
+that runs past its line
+-->
+
+**Fix:** after it.

@@ -74,6 +74,15 @@ class TheAsk(unittest.TestCase):
     def test_a_lowercase_quoted_ask_is_flagged(self):
         self.assertEqual(kinds(entry("**Why:** a.\n\n> **ask:** Go?")), [("glued-lead", "ask")])
 
+    def test_an_ask_inside_a_comment_is_never_flagged(self):
+        # TD-176: a commented-out template's Ask, empty or running past its line, is no field-lines fault
+        for hidden in ("**Ask:**", "**Ask:** Go?\nmore", "**Ask:** Go? -->\n<!-- x"):
+            body = f"**Why:** a.\n\n<!-- template\n\n{hidden}\n-->\n\n**Fix:** b."
+            self.assertEqual(L.body_problems(entry(body)), [], hidden)
+            self.assertEqual(Counting.flags(Counting(), entry(body), entry("**Why:** a.\n\n**Fix:** b.")), [])
+        # the Ask outside the comment is still read
+        self.assertEqual(kinds(entry("<!-- t\n\n**Ask:**\n-->\n\n**Ask:**")), [("field-lines", "ask")])
+
 
 class Counting(unittest.TestCase):
     LEDGER = "# Ledger\n\nLedgerboard: 2\n\n"
