@@ -1401,6 +1401,16 @@
    "flags": [],
    "review": []
   },
+  "a closed item left in the open directory, answered again": {
+   "carve_out": false,
+   "flags": [],
+   "review": [
+    [
+     "lift-board-diff",
+     "the changed board file is not one open item's file, changed in place or moved to archive/"
+    ]
+   ]
+  },
   "a decide lift that edits the archived part": {
    "carve_out": false,
    "flags": [],
@@ -1446,6 +1456,16 @@
    "flags": [],
    "review": []
   },
+  "a decide subject whose item gains no Decided": {
+   "carve_out": false,
+   "flags": [],
+   "review": [
+    [
+     "lift-not-answered",
+     "the changed item gains no Decided:"
+    ]
+   ]
+  },
   "a finished lift left open": {
    "carve_out": false,
    "flags": [],
@@ -1475,6 +1495,36 @@
    "carve_out": true,
    "flags": [],
    "review": []
+  },
+  "a lift on a v1 ledger": {
+   "carve_out": false,
+   "flags": [],
+   "review": [
+    [
+     "lift-v1",
+     "a v1 ledger's lift is not recomputed — it takes ordinary review"
+    ]
+   ]
+  },
+  "a lift that archives its entry's file": {
+   "carve_out": false,
+   "flags": [],
+   "review": [
+    [
+     "lift-files",
+     "TD-100's file is not one open file at the base and head"
+    ]
+   ]
+  },
+  "a lift whose new Log lines carry two dates": {
+   "carve_out": false,
+   "flags": [],
+   "review": [
+    [
+     "lift-log-date",
+     "the new Log lines carry more than one date: ['2026-01-14', '2026-01-15']"
+    ]
+   ]
   },
   "a lift with another file changed": {
    "carve_out": false,
@@ -1578,6 +1628,36 @@
     [
      "lift-no-gate",
      "the answered item is not a decide whose Context names one entry and one gate"
+    ]
+   ]
+  },
+  "another repo's entry, a teammate's answer on an owner board": {
+   "carve_out": false,
+   "flags": [],
+   "review": [
+    [
+     "lift-people",
+     "only pat answers decision (pat) on a board whose Answered by is owner"
+    ]
+   ]
+  },
+  "another repo's entry, its answerer not on People": {
+   "carve_out": false,
+   "flags": [],
+   "review": [
+    [
+     "lift-people",
+     "sam is not on the board's People:"
+    ]
+   ]
+  },
+  "another repo's entry, its gate's person not on People": {
+   "carve_out": false,
+   "flags": [],
+   "review": [
+    [
+     "lift-people",
+     "the gate's person pat is not on the board's People:"
     ]
    ]
   },
@@ -1738,6 +1818,16 @@
     [
      "lift-board-v2",
      "the PR's board is a v2 board at its base or head: a v3 writer writes none"
+    ]
+   ]
+  },
+  "this repo's entry written as another repo's": {
+   "carve_out": false,
+   "flags": [],
+   "review": [
+    [
+     "lift-own-ref",
+     "acme/widgets#TD-5 names this repo's entry as another repo's"
     ]
    ]
   },
