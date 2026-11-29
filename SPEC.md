@@ -2018,7 +2018,8 @@ back; it never runs git, the network or anything of a consumer's. Its actions:
   faults refuses every answer. The caller supplies the name of the person who answered; a commit's author is
   never one, since an agent commits under the person's name. With `--delegate <name>` (v3.4), a delegated answer:
   refused, before `who_answered()`, with `--board-only` (`--delegate writes its own ledger half, never
-  --board-only`) and on any action but `decide` (`--delegate is a decide's`, the CLI's usage error); after it,
+  --board-only`) and on any action but `decide` (`plan_edit()`'s `--delegate is a decide's`; the CLI refuses it
+  first, a usage error, exit 2, `<action> does not take --delegate`); after it,
   `delegate_problem()`'s message for the first rule that fails, before the item edit and the ledger half. The
   answer is then written in the delegated form, the delegate as the grant spells it, its ledger half by the
   decide lift in the delegated Log form. `add --decided` takes no `--delegate`;
