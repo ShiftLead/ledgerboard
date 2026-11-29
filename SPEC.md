@@ -1977,7 +1977,7 @@ importable library (`plan_add`, `plan_edit`, `plan_fmt`, `plan_split`, `plan_ran
 being the command people run). It reads the files it is given, applies the module's edit, and writes the files
 back; it never runs git, the network or anything of a consumer's. Its actions:
 - **`list`** — every open item's record (`item_record()`), read-only; its plain line `<id>`, a tab, the due tag
-  (`-` for none), a tab and the item's words, `-` for `<id>` on a v2 item with no id; the board a directory, the
+  (`due_tag()`'s words, `no due date` for an item with none), a tab and the item's words, `-` for `<id>` on a v2 item with no id; the board a directory, the
   stub, or a v2 file;
 - **`show`** (v3.0) — the board for a person (`show_board(board, today, hidden=False)`): for each item
   `needs_you()` gives, in its order, the line `*<id> · <class>*`, then the item's file as read, its trailing `\r`
