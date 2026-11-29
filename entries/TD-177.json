@@ -2,22 +2,29 @@
  "id": "TD-177",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-177",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-177",
  "pr": 498,
- "entered_at": "2026-11-29T08:25:00Z",
+ "entered_at": "2026-11-29T08:30:01Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "2c3d37681a43653b86507123f8168d35233aa4d1",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-29T08:25:00Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Ready at 2c3d376. SPEC.md's Cards rule now matches components(): an id counts before or after a gate, including after the old-form or a retired item. No other spec text contradicts it. In a scratch clone: 322 tests OK, 485 fixtures passed, ruff clean; the new fixture's expected output fails if ids after a decision (or after any gate) are dropped. The earlier one-off suite failure noted on the PR did not recur in this run. Two non-blocking nits: (1) fixtures/ledger/cards_after_gate.md titles TD-803 'one archived' (and the PR body says 'archived/unknown'), but no archive is involved: TD-899 is unknown, and the fixture's own JSON flags it blocked-unknown. (2) The fixtures/run.py docstring says the fixture shows an id after decision, until or event joining as one before does; only the decision case joins anything \u2014 after until/event the id is only listed in others (which still proves it is read).",
+   "by": "ao-ledgerboard-review-td-177",
+   "to": "protected-read",
+   "head": "2c3d37681a43653b86507123f8168d35233aa4d1",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-177",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-29T08:27:20Z",
+    "ended": "2026-11-29T08:30:01Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 241814,
+      "cache_write": 49924,
+      "input": 10,
+      "output": 3697,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.285
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-29T08:30:01Z"
   }
  ],
  "intent": null,
