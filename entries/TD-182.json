@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-182",
+ "holder": null,
  "branch": "build-td-182",
  "pr": 503,
  "entered_at": "2026-11-29T09:26:19Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "f1a38b0a02527eaba3f5b279f52714743d382e1e",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "f1a38b0a02527eaba3f5b279f52714743d382e1e",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-29T09:26:19Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "SHIP at f1a38b0. Read the diff by refs and ran it in a clone: suite 326 OK, fixtures 485/0, ruff clean; with origin/main's ledgerboard/__init__.py the new unit test (6 subtests) and the verdict fixture fail, so the tests bear on the change. Done when is met: SPEC (The merge gate's verdicts) and uncovered_decisions() agree, text for text, that a new decide item whose Context names a decision among two or more gates is refused as decision-no-lift whatever its answers; probed that decide_lift() refuses every answer on such an item, that one gate written twice and two events are not refused, and that no refusal the old code gave is lost. Two non-blocking findings. (1) SPEC '## Versions' has no v3.6 paragraph for TD-182, though it newly refuses PRs at the merge gate and every other v3.6 change has one; add it before the v3.6 release (same finding as the review stage). (2) One person's gate spelled in two cases, 'TD-160 decision (pat) decision (Pat)', is refused as two gates with 'file one item per gate', though SPEC compares <p> case-insensitively; it matches _context_gate() and the lift, which also read two gates there, so it is consistent and only the cure's wording is off for that rare case.",
+   "by": "ao-ledgerboard-protected-read-td-182",
+   "to": "merge",
+   "head": "f1a38b0a02527eaba3f5b279f52714743d382e1e",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-182",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-29T09:27:42Z",
+    "ended": "2026-11-29T10:02:55Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 695510,
+      "cache_write": 61714,
+      "input": 22,
+      "output": 8629,
+      "turns": 11,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.8398
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-29T10:02:55Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-182": {}
  },
  "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "f1a38b0a02527eaba3f5b279f52714743d382e1e",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
