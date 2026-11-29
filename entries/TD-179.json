@@ -2,18 +2,19 @@
  "id": "TD-179",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "protected-read",
+ "stage": "build",
  "holder": null,
  "branch": "build-td-179",
  "pr": 500,
- "entered_at": "2026-11-29T08:39:22Z",
+ "entered_at": "2026-11-29T08:47:49Z",
  "counts": {
   "build:work-pushed": 1,
-  "review:ship": 1
+  "review:ship": 1,
+  "protected-read:refused": 1
  },
- "moves": 2,
- "offers": 1,
- "waits": "merging",
+ "moves": 3,
+ "offers": 0,
+ "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -149,6 +150,15 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-29T08:43:01Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "refused",
+   "reason": "the merge gate failed on worktree",
+   "by": "home",
+   "to": "build",
+   "head": "1a6dfd7301752cbde0222840196c293d72127cee",
+   "at": "2026-11-29T08:47:49Z"
   }
  ],
  "intent": null,
@@ -160,9 +170,5 @@
  },
  "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148",
  "check_waits": null,
- "merging": {
-  "head": "1a6dfd7301752cbde0222840196c293d72127cee",
-  "stage": "protected-read",
-  "outcome": "ship"
- }
+ "merging": null
 }
