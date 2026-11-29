@@ -2,22 +2,29 @@
  "id": "TD-187",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-187",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-187",
  "pr": 508,
- "entered_at": "2026-11-29T13:03:33Z",
+ "entered_at": "2026-11-29T16:57:53Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:changes-wanted": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "641b87fbf12abf684a7639838edf8b174fac128f",
+   "stage": "review",
+   "outcome": "changes-wanted"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-29T13:03:33Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Review of PR #508 at 641b87fbf12abf684a7639838edf8b174fac128f. The change is right for the case the entry reproduced (one other-repo entry and one gate). Two things must change before it ships. 1. Blocking. SPEC.md:2034-2037 (The board writer) states the rule too widely. It says an item whose Context names another repo's entry is closed by a waiting-only answer (`kept waiting`), with no gate condition. closes() returns False unless the Context names exactly one gate (ledgerboard/__init__.py:1978-1980, _item_gate). Probed through board.plan_edit, `decide --answer \"Not yet\"`: Context `other#TD-3` writes Decided only and leaves the item open; Context `other#TD-3 decision (robin) event (ships)` does the same; only `other#TD-3 decision (robin)` closes it. For the first two the old words, \"stays decided but open\", were right, and the new ones are wrong. It also disagrees with Closing on the answer (SPEC.md:1095-1096), which closes on a waiting-only answer only where the Context names a gate, so Done when (one rule in both places) is not met for them. Cure: tie the closing clause to a Context that names that entry and one gate, and say that with no one gate it stays open. 2. Blocking. The head does not merge into origin/main (126948f): `git merge-tree` reports a content conflict in tests/test_ledgerboard.py, the new test against the tests main added at the same place in class Lifts. Rebase or merge main and keep both. 3. Not blocking. ledgerboard/board.py:663-664, _decide_ledger()'s docstring, still says an item naming another repo's entry \"is answered on the board alone and stays open\", the sentence this entry corrects, above the line that returns closes(), which closes it on a waiting-only answer. Run at the head in a clone: the suite (328 tests, OK) and fixtures/run.py (485 passed, 0 failed). The new test passes without the SPEC change, as expected for a documentation fix: it pins closes(), and no code changed.",
+   "by": "ao-ledgerboard-review-td-187",
+   "to": "build",
+   "head": "641b87fbf12abf684a7639838edf8b174fac128f",
+   "findings": {
+    "all": 3,
+    "blocking": 2
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-187",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-29T16:54:10Z",
+    "ended": "2026-11-29T16:57:53Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 758390,
+      "cache_write": 79368,
+      "input": 22,
+      "output": 9287,
+      "turns": 11,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.5621
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-29T16:57:53Z"
   }
  ],
  "intent": null,
