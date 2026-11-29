@@ -578,6 +578,29 @@ class AnswerForms(unittest.TestCase):
         again = L.edit_item(self.FILE, "decide", answer="Hold: the vendor", by="pat", today=date(2026, 1, 15))
         self.assertEqual(new, again)
 
+    def test_each_edit_changes_only_what_the_spec_says(self):
+        # TD-184: one header line set or one Log line appended, except a closing decide (two header lines) and a
+        # reply that opens the Log (a blank line and its lead before its line).
+        import difflib
+        day = date(2026, 1, 15)
+        cases = {
+            "snooze": (dict(to=date(2026, 1, 18)), ["+**Hide until:** 2026-01-18"]),
+            "due": (dict(to=date(2026, 1, 25)), ["-**Due:** 2026-01-20", "+**Due:** 2026-01-25"]),
+            "done": (dict(why="moot"), ["+**Closed:** 2026-01-15 — moot"]),
+            "decide": (dict(answer="Go", by="pat"), ["+**Decided:** 2026-01-15 by pat — Go"]),
+            "close": (dict(answer="Hold: the vendor", by="pat", close=True),
+                      ["+**Decided:** 2026-01-15 by pat — Hold: the vendor", "+**Closed:** 2026-01-15 — lifted"]),
+            "reply": (dict(reply="soon", by="kim"), ["+", "+**Log:**", "+- 2026-01-15: kim: soon"]),
+        }
+        for name, (kw, want) in cases.items():
+            with self.subTest(name):
+                new = L.edit_item(self.FILE, "decide" if name == "close" else name, today=day, **kw)
+                got = [d for d in difflib.ndiff(self.FILE.splitlines(), new.splitlines()) if d[0] in "+-"]
+                self.assertEqual([d[0] + d[2:] for d in got], want)
+        logged = L.edit_item(self.FILE, "reply", reply="soon", by="kim", today=day)
+        again = L.edit_item(logged, "reply", reply="later", by="kim", today=day)
+        self.assertEqual(again, logged + "- 2026-01-15: kim: later\n")  # once the Log is open: one line appended
+
 
 if __name__ == "__main__":
     unittest.main()
