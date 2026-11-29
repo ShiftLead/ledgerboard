@@ -44,8 +44,10 @@ release can only be cut by the person is wrong when a watch session holds that s
    landed by a PR of its own (`cadence.md` §4.5):
    `git fetch origin && git checkout -b close-v<x.y> origin/main`, then
    `agent-cadence run board_edit.py done --board docs/user_attention --id <id> --why "v<x.y> tagged"`,
-   then push the branch and open its PR (`gh pr create --base main`) titled with the commit's fixed subject,
-   and merge it through the same step 5 line as step 4. Its review row passes with no comment because the
-   title is `board_edit.py`'s fixed message (§4.6). The item is closed only once that PR has merged.
+   then push the branch and open its PR (`gh pr create --base main`) titled with the commit's fixed subject.
+   Its review row passes with no comment because the title is `board_edit.py`'s fixed message (§4.6), but
+   its ci row still needs the precheck: run `agent-cadence run precheck.py --pr <n>` for its
+   `cadence/precheck` status, then merge it through the same step 5 line as step 4. The item is closed only
+   once that PR has merged.
 
 Past releases' PRs show the shape: v3.3 (#414), v3.4 (#438), v3.5 (#449).
