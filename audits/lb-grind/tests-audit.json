@@ -1,7 +1,12 @@
 {
  "base": "e3161a8d090ebf1da01237f6a6f17dd7b830f1d0",
- "ended": null,
- "holder": "ao-ledgerboard-audit-lb-grind-tests-audit",
+ "ended": {
+  "at": "2026-11-29T18:30:14Z",
+  "by": "ao-ledgerboard-audit-lb-grind-tests-audit",
+  "outcome": "findings-filed",
+  "reason": "Filed TD-216, TD-217, TD-218, TD-219, TD-220, TD-221, TD-222, TD-223, TD-224, TD-225, TD-226, TD-227 in PR #513 (merged as a526103), read against e3161a8d090e."
+ },
+ "holder": null,
  "offers": 2,
  "started_at": "2026-11-29T13:14:45Z"
 }
