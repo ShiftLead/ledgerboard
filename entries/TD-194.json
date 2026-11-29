@@ -2,22 +2,29 @@
  "id": "TD-194",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-194",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-194",
  "pr": 517,
- "entered_at": "2026-11-29T18:21:15Z",
+ "entered_at": "2026-11-29T18:35:28Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "c469b4a81c7c0f50208a4f85fdd971bd108d2836",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-29T18:21:15Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Ready at c469b4a. Checked: ruff clean, 331 tests, 487 fixtures, merge-tree with origin/main clean. Each of the nine guards forced off alone changes its new case as the PR table says (the three lift-people and lift-own-ref go to carve_out True); the same nine mutants pass main's fixtures. One non-blocking finding (nit): in lift_pr_verdict's second lift-board-diff guard (ledgerboard/__init__.py:8512) the new closed-item case reaches only 'b_item is None'. Dropping 'h_item is None' still passes all 487 fixtures and 331 tests, and it is reachable: a head item file that is no item (SPEC (b) names this) then raises AttributeError instead of answering lift-board-diff. It fails closed, and the guard the entry names is held, so Done when is met.",
+   "by": "ao-ledgerboard-review-td-194",
+   "to": "protected-read",
+   "head": "c469b4a81c7c0f50208a4f85fdd971bd108d2836",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-194",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-29T18:23:03Z",
+    "ended": "2026-11-29T18:35:28Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 1025090,
+      "cache_write": 86400,
+      "input": 26,
+      "output": 13594,
+      "turns": 13,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6866
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-29T18:35:28Z"
   }
  ],
  "intent": null,
