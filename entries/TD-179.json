@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-179",
+ "holder": null,
  "branch": "build-td-179",
  "pr": 500,
  "entered_at": "2026-11-29T08:39:22Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "1a6dfd7301752cbde0222840196c293d72127cee",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "1a6dfd7301752cbde0222840196c293d72127cee",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-29T08:39:22Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Ship at 1a6dfd7. Read by refs and probed in a clone at that commit. SPEC.md 'Pickable is derived' and pickable()'s docstring now state the same rule, and it is the one 'Superseded and dropped' and _ended()/_chain() carry out: 15 probe cases agree (an archived Dropped blocker, an unknown or prose Status, a Superseded with no successor, and a chain ending Dropped, missing, unknown or in a loop all keep the block; Resolved, Done, archived Open, no Status, and a chain ending Resolved, Done or no Status release). No other place in SPEC, README or the package states the unqualified rule. Docs only, no behaviour change; ruff, 323 tests, 484 fixtures and the ledger check pass; merges cleanly with main 7243908. Two non-blocking findings, both confirmed from the earlier stage. (1) Minor, text older than this PR: SPEC.md lines 105-107 say blocked_by lists 'its open ids', but pickable() also lists an archived id that does not release (probe: Dropped TD-002 gives blocked_by=['TD-002']); 'the ids that hold it' would match. (2) Nit: ledgerboard/__init__.py line 594 in the edited docstring is 173 columns against ruff.toml's 120 (E501 is not selected, and 85 other lines in the file already run over, so lint passes).",
+   "by": "ao-ledgerboard-protected-read-td-179",
+   "to": "merge",
+   "head": "1a6dfd7301752cbde0222840196c293d72127cee",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-179",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-29T08:40:43Z",
+    "ended": "2026-11-29T08:43:01Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 261053,
+      "cache_write": 53661,
+      "input": 10,
+      "output": 3804,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.3288
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-29T08:43:01Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-179": {}
  },
  "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "1a6dfd7301752cbde0222840196c293d72127cee",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
