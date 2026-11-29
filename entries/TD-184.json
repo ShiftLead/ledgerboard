@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-184",
+ "holder": null,
  "branch": "build-td-184",
  "pr": 505,
  "entered_at": "2026-11-29T15:19:20Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "03a02830d9d75f025be962a76bc16a80b1d3aa09",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "03a02830d9d75f025be962a76bc16a80b1d3aa09",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -151,6 +156,35 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-29T15:19:20Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Ship at 03a0283. Read by refs and on a clone at that head: the new opening rule in SPEC.md Edits matches edit_item() for every action the section lists. Probed beyond the new test: a re-decide that closes rewrites Decided: in place and adds Closed: (two header lines); a delegated closing decide the same; a re-snooze rewrites one line; a first reply adds a blank line, the Log lead and its line, also with CRLF and before trailing blank lines; a later reply adds one line. Suite 326 tests, fixtures 485 passed, ruff clean, merge with main e3161a8 clean. Two non-blocking notes, both there before this change: (1) on an item file whose last line has no final newline, done, decide and reply also give that line its terminator before the line they add (edit_item's ended()), which neither 'and nothing else' nor 'every other byte is kept' says; (2) the signature the section quotes still omits delegate (v3.4), as the review stage noted. The new test pins behaviour the code already had, as a text-only fix must.",
+   "by": "ao-ledgerboard-protected-read-td-184",
+   "to": "merge",
+   "head": "03a02830d9d75f025be962a76bc16a80b1d3aa09",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-184",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-29T15:21:46Z",
+    "ended": "2026-11-29T15:33:12Z",
+    "models": {},
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-29T15:33:12Z"
   }
  ],
  "intent": null,
@@ -173,5 +207,10 @@
   "ao-ledgerboard-protected-read-td-184": {}
  },
  "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "03a02830d9d75f025be962a76bc16a80b1d3aa09",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
