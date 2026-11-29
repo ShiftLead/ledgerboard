@@ -2,22 +2,29 @@
  "id": "TD-182",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-182",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-182",
  "pr": 503,
- "entered_at": "2026-11-29T09:14:57Z",
+ "entered_at": "2026-11-29T09:26:19Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "f1a38b0a02527eaba3f5b279f52714743d382e1e",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-29T09:14:57Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "SHIP at f1a38b0. SPEC and code agree on a new decide item naming two decisions. Suite (326 tests), fixtures (485/0) and ruff pass at head; with origin/main's ledgerboard/__init__.py the new test and the verdict fixture fail. One non-blocking finding: SPEC.md '## Versions' gets no v3.6 paragraph for this change and the new SPEC text and docstring are marked (TD-182) only, although this newly refuses PRs at the merge gate; the other v3.6 verdict and writer changes (TD-152, TD-159, TD-161, TD-162, TD-175) each have one. Add a short paragraph before the v3.6 release (new decision-no-lift case, no parse change).",
+   "by": "ao-ledgerboard-review-td-182",
+   "to": "protected-read",
+   "head": "f1a38b0a02527eaba3f5b279f52714743d382e1e",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-182",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-29T09:15:38Z",
+    "ended": "2026-11-29T09:26:19Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 439556,
+      "cache_write": 66510,
+      "input": 14,
+      "output": 5034,
+      "turns": 7,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.4043
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-29T09:26:19Z"
   }
  ],
  "intent": null,
