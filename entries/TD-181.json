@@ -2,22 +2,29 @@
  "id": "TD-181",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-181",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-181",
  "pr": 502,
- "entered_at": "2026-11-29T08:55:46Z",
+ "entered_at": "2026-11-29T09:02:36Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:changes-wanted": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "127b8ec49dc0372fa214bf1ef72c276fa7e87c41",
+   "stage": "review",
+   "outcome": "changes-wanted"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-29T08:55:46Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Reviewed at 127b8ec. 1 finding, blocking. ledgerboard/__init__.py:3364 (and :3363): decided_file() hands fill_form() the WRITTEN answers (opts, from _written_answer(), where a bar is `\\|`), while decide hands it the parsed ones (it.answers, unescaped). A form whose head holds a bar (allowed by SPEC: a head is anything but `:` `<` `>`, and `\\|` is a literal bar) is never matched. With answers `Go`, `Hold|later: <note>`: words `Hold|later: <note>` are written as `Decided: \u2026 \u2014 Hold|later: <note>` (also through `board.py add --decided`, exit 0), and `Hold|later:` is written too; decide refuses both (`Hold|later needs its words`). `hold|later : friday` is written as typed, where decide writes `Hold|later: friday`. Same cause, other way: with complete answer `Hold: a|b` beside form `Hold: <note>`, words `hold: A|B` are not seen as the complete answer and are re-spelled `Hold: A|B`, where decide keeps them. So the TD-181 fault remains for such a head, and the new SPEC sentence and docstring (as a decide writes them) are not borne out. Wanted: give fill_form() the unescaped answers (the caller answers after _item_value(), blanks dropped; this refuses and fills `Hold|later` correctly when tried), and add a fixture with a bar in a form head, which fails at this head. Otherwise checked: fixtures 486 passed, 324 tests OK, ruff clean; the two new fixture groups fail against the merge-base package.",
+   "by": "ao-ledgerboard-review-td-181",
+   "to": "build",
+   "head": "127b8ec49dc0372fa214bf1ef72c276fa7e87c41",
+   "findings": {
+    "all": 1,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-181",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-29T08:59:17Z",
+    "ended": "2026-11-29T09:02:36Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 940894,
+      "cache_write": 98902,
+      "input": 24,
+      "output": 8908,
+      "turns": 12,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6729
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-29T09:02:36Z"
   }
  ],
  "intent": null,
