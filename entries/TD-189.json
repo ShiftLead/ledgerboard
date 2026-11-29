@@ -2,22 +2,29 @@
  "id": "TD-189",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-189",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-189",
  "pr": 511,
- "entered_at": "2026-11-29T16:29:12Z",
+ "entered_at": "2026-11-29T17:09:13Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:changes-wanted": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "11d360390e576032d7bea3961bfa14454a8cc58a",
+   "stage": "review",
+   "outcome": "changes-wanted"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-29T16:29:12Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Read at 11d360390e576032d7bea3961bfa14454a8cc58a. At that head the suite (330) and the fixtures (485) pass, and the new test fails with the old SPEC.md. One wording fix is needed. 1 (blocking). SPEC.md, Appendix: grammar: two new sentences are false. The opening paragraph says of the item-line block \"Its block is a description no test checks\". The note under \"The open item line\" says \"No fixture checks this block ... it describes the v2 line and is not test-checked\". That block holds the only definitions of date, digit, entry-id, repo, repo-part, head-name, label-start, label-char, answer-sep and char. Other fixtured grammars use all of them, so tests/test_grammar.py reads them from this block and checks them. In a scratch clone, changing \"-\" to \"/\" in date there gave 91 test failures, and changing \"TD-\" to \"XX-\" in entry-id gave 24. The opening paragraph then says shared productions are \"checked there\", which contradicts the sentence before it, and the note under the heading has no such qualification, so a reader takes an edit to date or entry-id in that block as unchecked. Fix both places to limit the claim to the productions only item-line uses, e.g. \"No fixture checks the productions only item-line uses; those the block defines that another grammar also uses (date, entry-id, answer-sep, ...) are checked through that grammar.\" 2 (minor). tests/test_grammar.py, test_the_appendix_names_what_no_fixture_checks: for an exempt start it asserts only that the backticked name appears somewhere in the opening paragraph. A paragraph saying item-line IS fixture-checked would pass, and the note under the block is not read. The PR body's second guarantee therefore holds only for other backticked production names in that one paragraph. The first assertion could also require the exception's wording (e.g. that the paragraph says item-line \"has no fixtures\"), or the docstring could say it checks naming only. The ledger archive edit read as correct.",
+   "by": "ao-ledgerboard-review-td-189",
+   "to": "build",
+   "head": "11d360390e576032d7bea3961bfa14454a8cc58a",
+   "findings": {
+    "all": 2,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-189",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-29T17:06:05Z",
+    "ended": "2026-11-29T17:09:13Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 558637,
+      "cache_write": 94737,
+      "input": 16,
+      "output": 9187,
+      "turns": 8,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.5826
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-29T17:09:13Z"
   }
  ],
  "intent": null,
