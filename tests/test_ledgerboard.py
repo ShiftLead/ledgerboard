@@ -860,6 +860,14 @@ class EntryWriters(unittest.TestCase):  # v2.2: one entry's canonical form (ledg
         names = [p.split("=")[0].strip() for p in sig.split(",") if p.strip() != "*"]
         self.assertEqual(names, list(inspect.signature(L.entry_text).parameters))
 
+    def test_the_spec_names_every_kind_subject_kind_returns(self):  # TD-183
+        spec = (ROOT / "SPEC.md").read_text(encoding="utf-8")
+        sentence = re.search(r"`subject_kind\(\)` names a subject (.*?)\.\n", spec, re.S).group(1)
+        named = set(re.findall(r"`(\w+)`", sentence))
+        returned = set(re.findall(r'return "(\w+)"', inspect.getsource(L.subject_kind)))
+        self.assertEqual(named, returned)
+        self.assertEqual(returned, {"edit", "append", "archive", "queue", "lift", "migrate"})
+
     def test_every_edit_returns_canonical_form_and_one_entry_file(self):
         spec = json.loads((self.EDIT / "cases.json").read_text(encoding="utf-8"))
         want = json.loads((self.EDIT / "expected.json").read_text(encoding="utf-8"))["edit_entry"]
