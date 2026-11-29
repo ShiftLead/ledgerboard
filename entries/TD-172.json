@@ -2,22 +2,29 @@
  "id": "TD-172",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-172",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-172",
  "pr": 492,
- "entered_at": "2026-11-29T07:23:56Z",
+ "entered_at": "2026-11-29T07:27:51Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "c32d738fc3cab9c20ae8157c91cd1505441d9f97",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-29T07:23:56Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at c32d738: the fields paragraph now runs agent-cadence run ledger.py; --list --owner grinder and --fields both work at the pin; no command in the introduction names a path the repo lacks; ledger --check against origin/main has 0 errors and the precheck status is success.",
+   "by": "ao-ledgerboard-review-td-172",
+   "to": "protected-read",
+   "head": "c32d738fc3cab9c20ae8157c91cd1505441d9f97",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-172",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-29T07:26:16Z",
+    "ended": "2026-11-29T07:27:51Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 24225,
+      "cache_write": 23073,
+      "input": 2,
+      "output": 328,
+      "turns": 1,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.1004
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-29T07:27:51Z"
   }
  ],
  "intent": null,
