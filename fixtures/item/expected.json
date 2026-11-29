@@ -38,6 +38,18 @@
   "decided_default_form": {
    "ok": "## Ship the release\n\n**Kind:** decide\n**Added:** 2026-11-12\n**Context:** TD-12\n**Due:** 2026-11-12\n**Answers:** Go | Hold: <note>\n**Decided:** 2026-11-12 — Hold: after the freeze\n"
   },
+  "decided_form_bar_complete_kept": {
+   "ok": "## Ship the release\n\n**Kind:** decide\n**Added:** 2026-11-12\n**Context:** TD-12\n**Due:** 2026-11-12\n**Answers:** Go (default) | Hold: a\\|b | Hold: <note>\n**Decided:** 2026-11-12 — hold: A|B\n"
+  },
+  "decided_form_bar_head_fill": {
+   "ok": "## Ship the release\n\n**Kind:** decide\n**Added:** 2026-11-12\n**Context:** TD-12\n**Due:** 2026-11-12\n**Answers:** Go (default) | Hold\\|later: <note>\n**Decided:** 2026-11-12 — Hold|later: friday\n"
+  },
+  "decided_form_bar_head_only": {
+   "refused": "Hold|later needs its words"
+  },
+  "decided_form_bar_head_unfilled": {
+   "refused": "Hold|later needs its words"
+  },
   "decided_form_fill_spelling": {
    "ok": "## Ship the release\n\n**Kind:** decide\n**Added:** 2026-11-12\n**Context:** TD-12\n**Due:** 2026-11-12\n**Answers:** Go (default) | Hold: <note>\n**Decided:** 2026-11-12 — Hold: after the freeze\n"
   },
@@ -2812,6 +2824,8 @@
   "decided_by": null,
   "decided_by_words": null,
   "decided_default_form": null,
+  "decided_form_bar_complete_kept": null,
+  "decided_form_bar_head_fill": null,
   "decided_form_fill_spelling": null,
   "decided_no_by": null,
   "decided_said_fields": null,

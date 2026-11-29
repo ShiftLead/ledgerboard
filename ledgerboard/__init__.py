@@ -3355,13 +3355,14 @@ def decided_file(title: str, ref: str, answers: list[str], default: int | None, 
     by = " ".join(str(by or "").split()) or None
     if by is not None and not is_person(by):
         raise Refused(f"who answered, {by!r}, is not a person's name (letters, digits, `_`, `-`, dot-separated)")
-    opts = []
+    opts, given = [], []
     for i, a in enumerate(answers or ()):
         if not str(a).strip():
             continue
-        label, cons, _ = split_answer(_item_value(a, "an answer"))
+        given.append(_item_value(a, "an answer"))
+        label, cons, _ = split_answer(given[-1])
         opts.append(_written_answer(label, cons, i == default and not is_form(label)))  # v2.8: no mark on a form
-    said = fill_form(said, opts) or said  # decide's rule (v2.8): a form's fill, the head as offered
+    said = fill_form(said, given) or said  # decide's rule (v2.8): a form's fill, the head as offered (unescaped)
     header = [("Kind", "decide"), ("Added", today), ("Context", ref), ("Due", today)]
     header += [("Answers", " | ".join(opts))] if opts else []
     header.append(("Decided", f"{today}{f' by {by}' if by else ''} — {said}"))

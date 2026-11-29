@@ -575,6 +575,55 @@
    "name": "decided_form_fill_spelling",
    "words": "hold : after the freeze"
   },
+ {
+  "fn": "decided_file",
+  "title": "Ship the release",
+  "ref": "TD-12",
+  "answers": [
+   "Go",
+   "Hold|later: <note>"
+  ],
+  "default": 0,
+  "name": "decided_form_bar_head_unfilled",
+  "words": "Hold|later: <note>"
+ },
+ {
+  "fn": "decided_file",
+  "title": "Ship the release",
+  "ref": "TD-12",
+  "answers": [
+   "Go",
+   "Hold|later: <note>"
+  ],
+  "default": 0,
+  "name": "decided_form_bar_head_only",
+  "words": "Hold|later:"
+ },
+ {
+  "fn": "decided_file",
+  "title": "Ship the release",
+  "ref": "TD-12",
+  "answers": [
+   "Go",
+   "Hold|later: <note>"
+  ],
+  "default": 0,
+  "name": "decided_form_bar_head_fill",
+  "words": "hold|later : friday"
+ },
+ {
+  "fn": "decided_file",
+  "title": "Ship the release",
+  "ref": "TD-12",
+  "answers": [
+   "Go",
+   "Hold: a|b",
+   "Hold: <note>"
+  ],
+  "default": 0,
+  "name": "decided_form_bar_complete_kept",
+  "words": "hold: A|B"
+ },
   {
    "name": "decided_by",
    "fn": "decided_file",
