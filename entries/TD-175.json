@@ -2,22 +2,29 @@
  "id": "TD-175",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-175",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-175",
  "pr": 496,
- "entered_at": "2026-11-29T08:00:03Z",
+ "entered_at": "2026-11-29T08:05:33Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "3e5aa87b77c7a1a339bb49cf92d3cfd801e87c13",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-29T08:00:03Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Ready at 3e5aa87: neither the module's sweep() nor the pinned gate_sweep.py has a rewire or ask step for another repo's superseded or dropped blocker, the new spec and flag text say so, and cadence/precheck passed. Two nits, neither blocking. (1) SPEC.md, Another repo's blocker (about lines 384-386): 'naming the end of a superseded blocker's chain in its Blocked by' holds only for a chain ending open (or Resolved, where the block is already lifted); for one ending Dropped, in an unknown word, in no entry or in a loop, check() says to decide the entry, and naming the end would not unblock it. (2) SPEC.md, Versions (about line 2776): the v3.6 note records only the removed rewire promise, not that the spec also no longer says the sweep puts a dropped cross-repo blocker on the board as decide.",
+   "by": "ao-ledgerboard-review-td-175",
+   "to": "protected-read",
+   "head": "3e5aa87b77c7a1a339bb49cf92d3cfd801e87c13",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-175",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-29T08:02:44Z",
+    "ended": "2026-11-29T08:05:33Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 573211,
+      "cache_write": 86505,
+      "input": 18,
+      "output": 6819,
+      "turns": 9,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.5289
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-29T08:05:33Z"
   }
  ],
  "intent": null,
