@@ -2,17 +2,17 @@
  "id": "TD-173",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-173",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-173",
  "pr": 494,
- "entered_at": "2026-11-29T15:59:33Z",
+ "entered_at": "2026-11-29T16:07:01Z",
  "counts": {
   "build:work-pushed": 2,
-  "review:changes-wanted": 1
+  "review:changes-wanted": 2
  },
- "moves": 3,
- "offers": 1,
+ "moves": 4,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -20,7 +20,7 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "d9c6afbd3ffe0b748964d6f70a9ad03d69773800",
+   "head": "93c5d9627af35c2b818274f9f44d3929bd15105f",
    "stage": "review",
    "outcome": "changes-wanted"
   }
@@ -152,6 +152,59 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-29T15:59:33Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Review of PR #494 at 93c5d9627af35c2b818274f9f44d3929bd15105f: changes wanted. 2 findings, 1 blocking. The three findings of the d9c6afb review are fixed: step 4 gives no merge command of its own and points at the step 5 line, step 7 lands the board close by its own PR, and step 6 names both techleads. 1. (blocking) The refiled release item states facts that are no longer true. docs/user_attention/2026-11-29-e0a8cf6b.md says \"five finished format changes\" (title) and \"main has gained TD-157, TD-158, TD-160, TD-162 and TD-165\", and the PR body says these were re-checked. That held when the item was appended (f70fbbe), but main has since moved: `git log v3.5..origin/main -- ledgerboard` now lists 11 commits, adding TD-175 (#496, a flag's text), TD-176 (#497, check() no longer faults a commented-out Ask), TD-179, TD-180, TD-183 (docstrings) and TD-182 (#503, the merge check now refuses a new decide item naming two decisions); TD-177 and TD-184 also changed SPEC or fixtures. The person would decide whether to cut or hold 3.6 from a wrong list, and merging files it as new. Fix: replace the item in this PR (title and Context) with one that matches main when it merges, or better one that names no count or list and says releasing.md step 1 lists what goes out, so it cannot go stale again; open PRs such as #502 may add more. Correct the PR body's claim to match. 2. (non-blocking) docs/releasing.md step 7 leaves out the precheck. It says to open the board-close PR and \"merge it through the same step 5 line as step 4\", noting only that the review row passes. docs/cadence.toml sets `precheck`, so check_cadence's ci row is `unknown` on an open PR whose head has no cadence/precheck status (also under the board carve-out, which covers only the review row; #187, an earlier board close, carried that status). The gate file is then marked unverified and `forge.py squash-message` refuses, so the line as written merges nothing. Fix: add `agent-cadence run precheck.py --pr <n>` before the step 5 line in step 7. Checked and correct: release.sh's behaviour in steps 2 and 5; the board-edit review carve-out and its subject; MEMORY.md on main lists only tracked files; TD-206's three broken plan links, and its id is free on main; cadence/precheck is green on this head; the PR is mergeable. The structural cadence check passes every row but review (the standing BLOCK).",
+   "by": "ao-ledgerboard-review-td-173",
+   "to": "build",
+   "head": "93c5d9627af35c2b818274f9f44d3929bd15105f",
+   "findings": {
+    "all": 2,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-173",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-29T16:02:07Z",
+    "ended": "2026-11-29T16:07:01Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 1093808,
+      "cache_write": 116919,
+      "input": 26,
+      "output": 11883,
+      "turns": 13,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.8053
+      }
+     }
+    },
+    "spent_before": {
+     "claude-sonnet-5-5": {
+      "input": 20,
+      "output": 11337,
+      "cache_read": 669770,
+      "cache_write": 73937,
+      "turns": 10,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.5431
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-29T16:07:01Z"
   }
  ],
  "intent": null,
