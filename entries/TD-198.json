@@ -2,22 +2,29 @@
  "id": "TD-198",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-198",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-198",
  "pr": 523,
- "entered_at": "2026-11-29T23:30:47Z",
+ "entered_at": "2026-11-29T23:54:37Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:changes-wanted": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "0d792607434a32548a830390bb8b5a95533c8a73",
+   "stage": "review",
+   "outcome": "changes-wanted"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-29T23:30:47Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Changes wanted on PR #523, read at 0d792607434a. The entry's Done when says \"Each reachable refusal in the functions named has a fixture or test that fails without it\". It is not met: I replaced each of the 172 `raise` statements in the named functions with `pass`, one at a time, and four reachable ones left the whole suite (new file included) and the fixtures green. All four already ran under the old suite, so the audit's list of 80 unexecuted lines did not hold them. The entry should not be archived as Resolved until each has a case. 1. `_answer_parts()`, ledgerboard/__init__.py:2436, \"two answers have the same label\". Without it, `item_file(kind=\"decide\", answers=[\"Go\", \"Go\"], ...)` writes `**Answers:** Go | Go` where the shipped code refuses. Add that case. 2. `decide_lift()`, ledgerboard/__init__.py:6794, \"<by> is not on the board's People:\". On a lifting answer `lift_gate()` can refuse in the same words, but a waiting-only one never reaches it: without the raise, with People: pat, Answered by any (or an event gate) and the answer \"Not yet\", an unlisted `lee` is logged on the entry as `kept waiting ... by lee`. Add that case. 3. `build()`, ledgerboard/board.py:888 and :890, DOER_DECIDED and SCOPE_DECIDED. The new tests call `plan_add()`, which repeats both, so only its copies are pinned. These two hold SPEC's refusal order: without them, `add --decided ... --doer acme/widgets --detail '{'` (or `--scope ...`) reports the bad JSON instead. Add a command-line case for each with a bad `--detail` or an empty `--parts` piece alongside. What holds at this head: ruff, the 357 tests and the 488 fixtures pass; a line trace shows exactly 80 unexecuted raises in the named functions at the base and none at the head; 73 are caught only by the new file, as the body says; the 7 removals are unreachable on reading the callers and `_one_line()`, and `_detail_lines()` writes the same lines as before.",
+   "by": "ao-ledgerboard-review-td-198",
+   "to": "build",
+   "head": "0d792607434a32548a830390bb8b5a95533c8a73",
+   "findings": {
+    "all": 3,
+    "blocking": 3
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-198",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-29T23:31:34Z",
+    "ended": "2026-11-29T23:54:37Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 830517,
+      "cache_write": 81566,
+      "input": 24,
+      "output": 11548,
+      "turns": 11,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6079
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-29T23:54:37Z"
   }
  ],
  "intent": null,
