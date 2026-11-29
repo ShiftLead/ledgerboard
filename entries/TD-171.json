@@ -2,22 +2,29 @@
  "id": "TD-171",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-171",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-171",
  "pr": 491,
- "entered_at": "2026-11-29T07:20:52Z",
+ "entered_at": "2026-11-29T07:25:38Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:changes-wanted": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "f479daef966895c9fa9eaff96a0bbb2c66670c6b",
+   "stage": "review",
+   "outcome": "changes-wanted"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-29T07:20:52Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "TD-171 review of f479daef: changes wanted. The template entry itself is sound: the suite (322), fixtures (484) and ruff pass, and the new test fails on a header Location, the old decision form, a missing Ask and a missing Event section. The merge with main (TD-170) is clean. The text around the template is wrong. 1. BLOCKING - docs/ledger/README.md, template comment: the filing command does not work. `agent-cadence run ledger.py new` at this repo's pin (d2ac8bb) has no --take, --ask or --context; each exits 2, \"unrecognized arguments\". Those flags are the package writer's (ledgerboard/ledger.py, the `new` parser). The pinned command takes the id from the counter itself and writes Id take; --id is optional, only for an id already taken, so `--id TD-NNN` must not read as required. It also has no way to write an Ask or an Event section, and `new` refuses a decision or event gate without its section (ask-missing, event-section). Fix: drop the three flags and give the route that works (tried at the pin): `new` with no decision or event gate; `edit TD-NNN --section Ask --from FILE` (likewise Context, and \"Event (<name>)\"); then `set TD-NNN --blocked-by \"...\"` with all the gates. 2. BLOCKING - same comment, first note: \"`Location` is a body section, never a header field ..., as are `Waits`, `Taken by` and a header `Resolved`\" says Waits and Taken by are body sections. SPEC.md \"Retired words\": Waits is replaced by an `until` or `event` gate and Taken by by the `Id take` field; only Location and Resolved have a body line. A body **Waits:** gates nothing, so the entry would be pickable. Fix: name each retired word with its replacement. 3. Non-blocking - \"What it writes, with every optional part shown\" is not what the writer writes: the pinned `new` writes no Log (cadence.md 2.3: it passes no `filed by`, and no `gate added` line either); a Log from a later `set` has a `gate added` line for each gate it adds, not only the decision's; the example shows `**Type:** debt` while the note says to omit it. Say it is an illustration of an entry's shape, or match it.",
+   "by": "ao-ledgerboard-review-td-171",
+   "to": "build",
+   "head": "f479daef966895c9fa9eaff96a0bbb2c66670c6b",
+   "findings": {
+    "all": 3,
+    "blocking": 2
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-171",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-29T07:21:34Z",
+    "ended": "2026-11-29T07:25:38Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 812384,
+      "cache_write": 85640,
+      "input": 22,
+      "output": 10882,
+      "turns": 11,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6139
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-29T07:25:38Z"
   }
  ],
  "intent": null,
