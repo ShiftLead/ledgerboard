@@ -443,6 +443,40 @@ class Lifts(unittest.TestCase):
         self.assertTrue(L.closes(self.ITEM, "go", got))
         self.assertFalse(L.closes(self.ITEM, "go", {"TD-002": self.GATED}))
 
+    def test_the_decide_lift_is_lift_gate_only_where_it_lifts(self):
+        # TD-185: SPEC's byte-for-byte statement holds for each entry whose gate a lifting answer lifts, the
+        # Context entry's apart from its `gate lift skipped` lines; an entry logged `kept waiting` is not lift_gate()'s.
+        ctx = "## TD-4: p\n\n**Priority:** Low\n**Status:** Open\n**Blocked by:** decision (pat)\n\n**Why:** w.\n"
+        part = "## {}: x\n\n**Priority:** Low\n**Status:** Open\n{}**Part of:** TD-4\n\n**Why:** w.\n"
+        ents = {"TD-4": ctx, "TD-9": part.format("TD-9", "**Blocked by:** decision (pat)\n"),
+                "TD-10": part.format("TD-10", "")}
+        item = ("## Go?\n\n**Kind:** decide\n**Added:** 2026-01-10\n**Context:** TD-4 decision (pat)\n"
+                "**Parts:** TD-9, TD-10\n**Due:** 2026-01-20\n**Answers:** Go | One more round | Not yet\n")
+        lift = {k: L.lift_gate(v, "decision (pat)", "pat", answer="Go", today=TODAY, people=["pat"])
+                for k, v in ents.items() if k != "TD-10"}
+        got = L.decide_lift(item, ents, "Go", "pat", TODAY, ["pat"], None)
+        self.assertEqual(set(got), {"TD-4", "TD-9"})
+        self.assertEqual(got["TD-9"], lift["TD-9"])
+        skip = "- 2026-01-15: gate lift skipped: TD-10 no longer carries decision (pat)\n"
+        self.assertIn(skip, got["TD-4"])
+        self.assertEqual(got["TD-4"].replace(skip, ""), lift["TD-4"])
+        # a Context entry that no longer carries the gate gets the skipped lines alone
+        bare = {**ents, "TD-4": ctx.replace("**Blocked by:** decision (pat)\n", "")}
+        got = L.decide_lift(item, bare, "Go", "pat", TODAY, ["pat"], None)
+        self.assertEqual(got["TD-9"], lift["TD-9"])
+        self.assertEqual(got["TD-4"], L._logged(bare["TD-4"], "lift", None,
+                                                [skip[len("- 2026-01-15: "):-1]], "2026-01-15"))
+        # a waiting-only answer and a work order log kept waiting; lift_gate() refuses the one and lifts on the other
+        for label in ("Not yet", "One more round"):
+            got = L.decide_lift(item, ents, label, "pat", TODAY, ["pat"], None)
+            self.assertEqual(set(got), {"TD-4", "TD-9"})
+            for k, t in got.items():
+                self.assertIn(f'kept waiting: decision (pat) — by pat; answer "{label}"', t)
+                self.assertIn("**Blocked by:** decision (pat)", t)
+        with self.assertRaises(L.Refused):
+            L.lift_gate(ctx, "decision (pat)", "pat", answer="Not yet", today=TODAY)
+        self.assertNotIn("**Blocked by:**", L.lift_gate(ctx, "decision (pat)", "pat", answer="One more round", today=TODAY))
+
     def test_a_lifted_entry_is_pickable(self):
         got = L.decide_lift(self.ITEM, {"TD-002": self.GATED}, "Go", "pat", TODAY, ["pat"], None)["TD-002"]
         self.assertEqual([e["id"] for e in L.pickable("# Ledger\n\n" + got, "", today=TODAY)["pickable"]], ["TD-002"])

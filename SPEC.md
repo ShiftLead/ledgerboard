@@ -1082,7 +1082,10 @@ tool PR in that repo); a Context entry missing or archived (in `archived`, or it
 `Parts:` id in neither `entries` nor `archived`, of another repo, or, given as a text, not `Part of` the Context
 entry (the snapshot does not match); a gate's person not on `People:`; an answerer not on
 `People:`, or, for a decision under `owner`, not the gate's person. An event has no gate person, so anyone on
-`People:` may answer it. Its output for an entry is byte for byte `lift_gate()`'s for the same answer.
+`People:` may answer it. On a lifting answer, each entry whose gate it lifts is byte for byte `lift_gate()`'s
+output for the same answer, the Context entry's apart from the `gate lift skipped` lines logged after it (a Context
+entry that no longer carries the gate gets those lines alone). An entry logged `kept waiting` is not `lift_gate()`'s
+output: `lift_gate()` refuses a waiting-only answer, and lifts the gate on a work order.
 
 **A lift the merge gate could not count** (v3.6). On a `decision (<p>)` gate, `decide_lift()` refuses a lifting
 answer that would lift the gate from an entry when the item's Context goes on past the gate, or, that failing, when
