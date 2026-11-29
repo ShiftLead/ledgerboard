@@ -2,22 +2,29 @@
  "id": "TD-176",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-176",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-176",
  "pr": 497,
- "entered_at": "2026-11-29T08:10:13Z",
+ "entered_at": "2026-11-29T08:24:07Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "539be4b438b0852da24c1225f2bd4570127554be",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-29T08:10:13Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Ship (head 539be4b). The Done when is met: field-lines skips an Ask whose lead is inside a comment, SPEC says so, TD-830 holds it. 322 tests, 484 fixtures and ruff pass; without the one-line change 3 tests (the new one and two fixture runs) fail. Three findings, none blocking: 1. SPEC.md *Versions* gets no \"v3.6 ... (TD-176; The body's shape)\" paragraph. The six package-changing commits since v3.5 that I checked (#496, #482, #472, #468, #464, #463) each added one, and this changes what check() flags and what migrate-body refuses (an entry whose only fault was a hidden Ask is now returned unchanged). Only the inline parenthetical says so. 2. tests/test_body_shape.py and fixture TD-830 say they cover a hidden Ask \"running past its line\", but the old code flagged each such case as `empty`, never `lines` (the hidden words are dropped, so there is no value). A hidden lead reaches `lines` only with words after `-->` on its own line and a further text line (`**Ask:** x --> tail` then `more`); that is untested, though the same one guard covers it. 3. docs/ledger/TD-207.md says SPEC *The body's shape* has \"never flagged and never transformed\". That section says only \"never flagged\"; \"never transformed\" is the TD-124 design's (SPEC's nearest is under The ledger writer: \"left as it is\"). Its Why also omits a case: one hidden empty Ask plus any other fault (e.g. lead-form) still makes migrate-body refuse \"its Ask's lead line holds no question\", over an Ask check() no longer flags. Its Fix would cover that.",
+   "by": "ao-ledgerboard-review-td-176",
+   "to": "protected-read",
+   "head": "539be4b438b0852da24c1225f2bd4570127554be",
+   "findings": {
+    "all": 3,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-176",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-29T08:12:34Z",
+    "ended": "2026-11-29T08:24:07Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 1477306,
+      "cache_write": 93045,
+      "input": 36,
+      "output": 18477,
+      "turns": 18,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.8525
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-29T08:24:07Z"
   }
  ],
  "intent": null,
