@@ -2187,7 +2187,8 @@ ledger as a directory*); a write takes a v2 directory, and a v1 file is refused 
   span or a fenced block are left (an indented code block is read as prose), and paths are compared as text: a
   link that named no file before names none after. `--why` is required and not empty;
 - **`fmt [TD-n …]`** — each entry named, else every entry open and archived, in canonical form (`canonical()`);
-  an entry it refuses is reported with why and left alone. `--check` lists what would change and writes nothing.
+  an entry it refuses is reported with why and left alone. `--check` lists what would change and writes nothing;
+  `--plan` (v3.6) prints the plan as every write does, `refused` listing `{path, why}`. No `gate()` runs.
 - **`migrate-body`** (v3.3) — every entry of the ledger and its archive rewritten so `check()` flags no
   `lead-form`, `glued-lead` or `field-lines`, keeping each section's text and order as v3.3 reads them: a lead
   with no colon gains one inside the bold (`**Done when** x` → `**Done when:** x`; a label's trailing `.` or `:` inside the
@@ -2214,15 +2215,16 @@ ledger as a directory*); a write takes a v2 directory, and a v1 file is refused 
   `gate()` runs. `--plan` prints the plan as every write does; `refused` lists `{path, why}`; exit 1 when it
   refuses any, or with `--check` when it would change any, as `fmt`.
 
-**A write is refused** when the ledger after it has a `check()` error the ledger before it does not, both checked
+**A gated write is refused** when the ledger after it has a `check()` error the ledger before it does not, both checked
 against one `old`: the ledger text of `--base`, else of the ledger as it stands. So a fault already there never
 blocks an unrelated write. Every ℹ the write brings, and `cross-repo`, is a note it prints, never a refusal. What
 the consumer judges beside it (the id against its counter, a wait written in prose, a blocker in a repo it read)
-it judges on the `--plan`.
+it judges on the `--plan`. Every write but `fmt`, `migrate-body`, `split` and `relink` is gated; those four run no
+`gate()`, so they take no `--base` (a usage error, exit 2).
 
 A ledger write prints the paths it changed, or one JSON object with `--json` (`subject` is null: a ledger edit has
 no commit subject of its own, so the caller names its commit). `--plan` prints the changes as JSON (each path and
-its new text, `null` for a file removed) and writes nothing. A write of several files is both or neither, as the board writer's is. The caller
+its new text, `null` for a file removed) and writes nothing; every write takes it. A write of several files is both or neither, as the board writer's is. The caller
 passes what lies outside the files: the id, who filed the entry, the date (`--today`, else the UTC clock: every
 ledger date is the UTC date) and the state of other repos' entries — in-process the `resolve` callback, on the
 command line `--resolved <file>`, a JSON object from `<repo>#TD-n` to `{"state": "open" | "archived" |
