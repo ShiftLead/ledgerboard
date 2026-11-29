@@ -392,6 +392,13 @@ class Usage(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("done does not take --to", err)
 
+    def test_a_delegate_off_a_decide_is_the_clis_usage_error(self):
+        for action, more in (("snooze", ["--to", "2026-01-29"]), ("due", ["--to", "2026-01-29"]), ("done", []),
+                             ("reply", ["--text", "hi", "--by", "pat"])):
+            code, _, err = run(action, "--board", "b", "--id", ID, *more, "--delegate", "director")
+            self.assertEqual(code, 2, action)
+            self.assertIn(f"{action} does not take --delegate", err)  # as SPEC quotes it, not plan_edit()'s words
+
     def test_a_missing_option(self):
         code, _, err = run("reply", "--board", "b", "--id", ID, "--text", "hi")
         self.assertEqual(code, 2)
