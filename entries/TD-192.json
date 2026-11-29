@@ -2,22 +2,29 @@
  "id": "TD-192",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-192",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-192",
  "pr": 515,
- "entered_at": "2026-11-29T17:16:48Z",
+ "entered_at": "2026-11-29T17:24:39Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "289d2d36a5d810fa36724ae31f9ea2dd01f859ec",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-29T17:16:48Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Ready at 289d2d3: 4 findings, none blocking. The ledger writer's flags in SPEC and usage text match its parsers; suite (335), fixtures (487) and ruff pass; 4 of the 5 new tests fail against main's ledger.py (the fifth pins existing behaviour). 1. ledgerboard/ledger.py run_write: 'fmt --check --plan' (newly accepted) prints 'would change: <path>' text, not the JSON plan that SPEC ('--plan prints the changes as JSON ... every write takes it') and the docstring promise; JSON needs --json too. migrate-body already did this. Fix: 'if check_only and not (a.json or a.plan)'. 2. SPEC.md, Versions: no v3.6 paragraph says fmt takes --plan; only the inline '(v3.6)' marks it, unlike earlier writer additions (TD-162, v3.4 --delegate). 3. Already on main, same class as this entry: ledgerboard/board.py:25 usage gives '[--tool] [--session] [--today] [--plan] [--json]' under all actions, but split and fmt refuse --tool/--session/--today, rank refuses --session/--today, list and show refuse --tool/--session, show refuses --plan/--json. Outside the entry's Location; worth its own entry. 4. Already on main: ledgerboard/ledger.py:6-8 report synopsis gives --base to every report, but e.g. '--list --base' exits 2 ('--base applies to --check only').",
+   "by": "ao-ledgerboard-review-td-192",
+   "to": "protected-read",
+   "head": "289d2d36a5d810fa36724ae31f9ea2dd01f859ec",
+   "findings": {
+    "all": 4,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-192",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-29T17:18:52Z",
+    "ended": "2026-11-29T17:24:39Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 1111811,
+      "cache_write": 109122,
+      "input": 26,
+      "output": 15098,
+      "turns": 13,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.8099
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-29T17:24:39Z"
   }
  ],
  "intent": null,
