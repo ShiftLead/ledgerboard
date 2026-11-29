@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-193",
+ "holder": null,
  "branch": "build-td-193",
  "pr": 516,
  "entered_at": "2026-11-29T17:28:24Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "fd62206002d4dfb3d5d0c0dd6d8b1725ab79d3aa",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "fd62206002d4dfb3d5d0c0dd6d8b1725ab79d3aa",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-29T17:28:24Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at fd62206. Ready. SPEC.md (The board writer: who answered) now gives each message to the road that prints it, and both reproduce at this head: the command line prints 'snooze does not take --delegate' (exit 2; 'add' likewise), and plan_edit() raises '--delegate is a decide's' (board.py:584). The new test checks snooze, due, done and reply for exit 2 and the quoted words; suite 332 OK, fixtures 487 passed. The test pins behaviour the code already had, which is right for a text-only fix. Two notes, neither blocking: (1) docs/plans/TD-132-delegated-answers.md:402 still calls '--delegate is a decide's' the CLI's usage error \u2014 a design record, outside this entry's Done when, but the same misstatement; (2) with a second untaken option the CLI lists them together ('snooze does not take --board-only, --delegate'), so the quoted line is the one-option form.",
+   "by": "ao-ledgerboard-protected-read-td-193",
+   "to": "merge",
+   "head": "fd62206002d4dfb3d5d0c0dd6d8b1725ab79d3aa",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-193",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-29T17:31:57Z",
+    "ended": "2026-11-29T17:53:41Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 317631,
+      "cache_write": 48940,
+      "input": 12,
+      "output": 4069,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.2618
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-29T17:53:41Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-193": {}
  },
  "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "fd62206002d4dfb3d5d0c0dd6d8b1725ab79d3aa",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
