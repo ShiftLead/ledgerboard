@@ -2884,7 +2884,8 @@ def queue_subject(tool: str, action: str, ids: list[str]) -> str:
 
 def subject_kind(line: str) -> str | None:
     """`edit`, `append` or `archive` for a board write's commit subject, `queue` for a rank file write's (or a PR
-    title carrying one), `migrate` for the ledger's one-time migrate commit (v2.4); None otherwise."""
+    title carrying one), `lift` for a ledger lift's (v3.3), `migrate` for the ledger's one-time migrate commit (v2.4); None
+    otherwise."""
     if MIGRATE_SUBJECT_RE.match(line):
         return "migrate"
     if QUEUE_SUBJECT_RE.match(line):

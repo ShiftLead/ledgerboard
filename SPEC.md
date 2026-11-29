@@ -1946,7 +1946,8 @@ reply's words never appear. `subject_id(line)` reads the id back, or None. `edit
 reads the action back (v2.3). Subjects written before v3.0 still read: a v2 edit's and append's, with no id; those
 written before v1 by one consumer (`shiftlead: board|answer <head> (from <ref>)`, `shiftlead: board decide <ref>
 (person)`), as appends; and `<tool>: archive <n> closed items (session <name>)`, which no v3 writer writes.
-`subject_kind()` names a subject `edit`, `append`, `archive`, (a rank write) `queue` or (a ledger lift, v3.3) `lift`.
+`subject_kind()` names a subject `edit`, `append`, `archive`, (a rank write) `queue`, (a ledger lift, v3.3) `lift` or (v2.x's
+one-time migrate commit, *The merge gate's verdicts*) `migrate`.
 
 **The commit subject of a ledger lift** (v3.3) is one line, `<tool>: lift decision (<p>) on TD-n (session
 <name>)`, for a commit that lifts one entry's decision and writes nothing else but the closes the lift owes
