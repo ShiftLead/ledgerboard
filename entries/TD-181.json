@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-181",
+ "holder": null,
  "branch": "build-td-181",
  "pr": 502,
  "entered_at": "2026-11-29T16:36:32Z",
@@ -14,7 +14,7 @@
  },
  "moves": 4,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -23,6 +23,11 @@
   "review": {
    "head": "b8d7513b22a5e846f60728075d56113df41cdb10",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "b8d7513b22a5e846f60728075d56113df41cdb10",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -206,6 +211,47 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-29T16:36:32Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Ready at b8d7513. SPEC.md (A new item) and decided_file() agree on an unfilled form, a bare head and a fill's spelling, and fixtures hold it. Checked at that head: fixtures 486 passed, 324 tests OK, ruff clean, merges clean with main; against the merge-base package the item group and add_decided_form_unfilled both fail, so the fixtures need the change; my own comparison of decided_file() with a real decide over 300,000 random inputs differed only in the empty-words wording and in finding 1. 2 findings, both nits, neither blocking. (1) An answer given with the default mark twice, such as 'Hold: <note> (default) (default)', is not seen as a form: decided_file() writes it as 'Hold: <note> (default)', which reads back as a marked form, and then records 'Hold: <note>' or 'Hold:' unfilled where a decide on that same item refuses it. The merge-base package does the same, so it is no regression; matching against the answers the composed file reads back would close it. (2) The pull request description is stale: it names three item compose cases where there are seven and does not mention the bar-in-a-head fix at b8d7513; the commit bodies do.",
+   "by": "ao-ledgerboard-protected-read-td-181",
+   "to": "merge",
+   "head": "b8d7513b22a5e846f60728075d56113df41cdb10",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-181",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-29T16:39:03Z",
+    "ended": "2026-11-29T16:47:17Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 1230149,
+      "cache_write": 104441,
+      "input": 26,
+      "output": 8340,
+      "turns": 13,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 2.8136
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-29T16:47:17Z"
   }
  ],
  "intent": null,
@@ -240,5 +286,10 @@
   "ao-ledgerboard-protected-read-td-181": {}
  },
  "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "b8d7513b22a5e846f60728075d56113df41cdb10",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
