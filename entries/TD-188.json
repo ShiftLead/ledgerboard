@@ -2,22 +2,29 @@
  "id": "TD-188",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-188",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-188",
  "pr": 509,
- "entered_at": "2026-11-29T16:14:44Z",
+ "entered_at": "2026-11-29T17:05:02Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "340f0bfe8563ea955463b70cbc64981f706e8be1",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -103,6 +110,47 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-29T16:14:44Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Ready at 340f0bf. Writer and SPEC agree: --board-only on another repo's decide item is refused, and the fixture holds it (fails against the merge base's board.py, passes at head). At head: 486 fixtures, 329 tests, ruff green; test merge with main 126948f is clean and green (487, 330). Pinned agent-cadence set route and the installed ShiftLead board writer never send --board-only to a cross-repo item to the writer. Two non-blocking findings: 1. SPEC.md (cross-repo sentence): 'refused there, before those checks' (the People: and Answered by: checks) is not true of the who-answered People: check: who_answered() runs first, so '--by nobody --board-only' is refused with '--by nobody is not on the board's People:', not the TD-188 message. It holds only for _may_answer()'s checks. 2. No test holds that order: moving the new refusal below _may_answer() in ledgerboard/board.py leaves all 486 fixtures and 329 tests passing, since the new fixture's --by robin passes those checks. A case with a wrong person (e.g. --by sam) and --board-only would hold it.",
+   "by": "ao-ledgerboard-review-td-188",
+   "to": "protected-read",
+   "head": "340f0bfe8563ea955463b70cbc64981f706e8be1",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-188",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-29T17:00:09Z",
+    "ended": "2026-11-29T17:05:02Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 664156,
+      "cache_write": 88105,
+      "input": 18,
+      "output": 9225,
+      "turns": 9,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.5775
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-29T17:05:02Z"
   }
  ],
  "intent": null,
