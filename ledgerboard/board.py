@@ -636,7 +636,8 @@ def plan_edit(board: str, action: str, id: str, *, to: str | None = None,
 
 def _may_answer(board: Board, gate_: str, by: str) -> None:
     """``decide_lift()``'s People: and Answered by: checks, for an item it does not lift (another repo's entry):
-    the gate's person and who answered are on `People:`, and under `owner` a decision is answered by its person."""
+    the gate's person is on `People:`, and under `owner` a decision is answered by its person. That who answered is
+    on `People:` is ``who_answered()``'s refusal, which ``plan_edit()`` runs first (TD-196)."""
     people = board_people(board)
     if people is None:
         return
@@ -644,8 +645,6 @@ def _may_answer(board: Board, gate_: str, by: str) -> None:
     person = gate_[len("decision ("):-1] if gate_.startswith("decision") else None
     if person is not None and person.lower() not in on:
         raise Refused(f"the gate's person {person} is not on the board's People: ({', '.join(people)})")
-    if by.lower() not in on:
-        raise Refused(f"{by} is not on the board's People: ({', '.join(people)}) — only a listed person answers")
     if person is not None and (answered_by(board) or "owner").lower() == "owner" and by.lower() != person.lower():
         raise Refused(f"only {person} answers for {gate_} on a board whose Answered by is owner, not {by}")
 
