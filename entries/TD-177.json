@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-177",
+ "holder": null,
  "branch": "build-td-177",
  "pr": 498,
  "entered_at": "2026-11-29T08:30:01Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "2c3d37681a43653b86507123f8168d35233aa4d1",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "2c3d37681a43653b86507123f8168d35233aa4d1",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-29T08:30:01Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Ready at 2c3d376. SPEC.md's Cards rule now says an id counts wherever it stands in Blocked by, which is what components() does: checked with ids after a decision, the old decision form, hold, a retired role and an unreadable item, all of which join. No other spec or design text still says 'before any decision'. The package is untouched. In a scratch clone at the head: 322 tests OK, 485 fixtures passed, ruff clean. The new fixture is a real test: its expected cards fail against a reader that drops ids after a decision, and against one that drops ids after any gate. The branch is one commit behind main (TD-176) and merges with it cleanly. Two non-blocking findings, both the earlier review's, confirmed: (1) the fixture titles TD-803 'one archived' and the PR body says 'archived/unknown', but TD-899 is simply unknown \u2014 there is no archive file and the fixture's own JSON flags blocked-unknown; (2) fixtures/run.py's docstring says an id after decision, until or event joins as one before does, but only the decision case joins anything \u2014 after until and event the id is only listed in others.",
+   "by": "ao-ledgerboard-protected-read-td-177",
+   "to": "merge",
+   "head": "2c3d37681a43653b86507123f8168d35233aa4d1",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-177",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-29T08:31:52Z",
+    "ended": "2026-11-29T08:34:05Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 318622,
+      "cache_write": 46711,
+      "input": 12,
+      "output": 3645,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.1962
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-29T08:34:05Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-177": {}
  },
  "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "2c3d37681a43653b86507123f8168d35233aa4d1",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
