@@ -626,10 +626,12 @@ them. An entry `canonical()` refuses is not read for it. `check()` reads the Log
     <Status>` line, dated by its own date or the same fallbacks.
   - The lines go in among the Log's by date, after any line of an equal date, and the Status is left
     as `<Word>[.] [YYYY-MM-DD] [by <id>]`.
-  - An unknown word (a bold or prose Status), a Status with nothing after its head, or text with no
-    date to give it: nothing is lifted. `note` leaves such a Status as it is; `archive` and `reopen`,
-    which replace it, first copy it whole into one `was: <value>` line, dated by the fallbacks, else
-    today.
+  - A Status with nothing after its head (`Resolved 2026-01-05`): nothing is lifted, and there is
+    nothing to keep. `note` leaves it as it is; `archive` and `reopen`, which replace it, drop it and
+    copy nothing into the Log.
+  - An unknown word (a bold or prose Status), or text with no date to give it: nothing is lifted.
+    `note` leaves such a Status as it is; `archive` and `reopen`, which replace it, first copy it whole
+    into one `was: <value>` line, dated by the fallbacks, else today.
 
 **The body's shape** (v3.3). `check()` flags four kinds on each open entry's raw body, cut at `## ` headings
 outside HTML comments: `lead-form`, a paragraph that opens with a bold run that is not a lead (no colon, the
