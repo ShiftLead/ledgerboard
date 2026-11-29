@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-173",
+ "holder": null,
  "branch": "build-td-173",
  "pr": 494,
  "entered_at": "2026-11-29T16:46:31Z",
@@ -14,7 +14,7 @@
  },
  "moves": 6,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -23,6 +23,11 @@
   "review": {
    "head": "33f0a5174dd60b51a32f73453a1ecd073f0bdb88",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "33f0a5174dd60b51a32f73453a1ecd073f0bdb88",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -308,6 +313,47 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-29T16:46:31Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Protected read of PR #494 at 33f0a5174dd60b51a32f73453a1ecd073f0bdb88: ready to ship. 2 findings, neither blocking, both the same two the earlier review raised; I found nothing new. 1. (non-blocking) docs/releasing.md step 1 fails if followed to the letter: it writes 'git log v<prev>..origin/main' and says 'git tag --sort=-creatordate | head -1' gives <prev>, but that prints 'v3.5', so the range becomes vv3.5..origin/main and git answers 'fatal: ambiguous argument' (run here). The new board item sends its reader to this step. The failure is loud and the cure obvious; fix by writing <prev>..origin/main. 2. (non-blocking, tracked as TD-210 on main) 'Who cuts one' lets a watch session on the person's standing go cut a release, while the comment in .shiftlead.yml says a release stays the person's. The page repeats what the old board item and the untracked handoff note already said, and the grant itself is recorded in no tracked file; TD-210 names this page and asks for the person's confirmation. No change asked here. Checked myself: the AGENTS.md change (a held path) is one row in the documentation map pointing at docs/releasing.md, which the PR adds, and it agrees with the Commands section. Done when is met for the entry's subject: at the head no tracked non-archive file mentions the handoff memory, MEMORY.md lists only the three tracked memories, and the open release item points at docs/releasing.md. The page matches the untracked note it was made from, step for step. Steps 2 and 5 match release.sh (branch, stamps, checks, commit, no push; --tag's HEAD, clean tree and header checks). Step 4's merge line matches step 5 of the pinned procedure (the pin is the same on main), and its section cites (cadence.md 1.4, 4.2, 4.5, 4.6) say what the page says. Step 7's board_edit.py flags exist. #414, #438, #449 are the merged Release v3.3, v3.4, v3.5 PRs; there is no v3.6 tag; TD-148 is still blocked on a decision. TD-206's claim holds (TD-067, TD-109, TD-111 are under archive/ and their plans link the old path) and main has no duplicate of it or id clash. The cadence check's structural rows all pass, the head carries a passing cadence/precheck, and it merges cleanly onto the current main. Not run by me: the suite (I relied on the recorded precheck status) and an end-to-end board close.",
+   "by": "ao-ledgerboard-protected-read-td-173",
+   "to": "merge",
+   "head": "33f0a5174dd60b51a32f73453a1ecd073f0bdb88",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-173",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-29T16:50:06Z",
+    "ended": "2026-11-29T16:54:34Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 1819683,
+      "cache_write": 103446,
+      "input": 36,
+      "output": 12343,
+      "turns": 18,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 3.1414
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-29T16:54:34Z"
   }
  ],
  "intent": null,
@@ -342,5 +388,10 @@
   "ao-ledgerboard-protected-read-td-173": {}
  },
  "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "33f0a5174dd60b51a32f73453a1ecd073f0bdb88",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
