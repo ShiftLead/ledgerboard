@@ -443,6 +443,40 @@ class Lifts(unittest.TestCase):
         self.assertTrue(L.closes(self.ITEM, "go", got))
         self.assertFalse(L.closes(self.ITEM, "go", {"TD-002": self.GATED}))
 
+    def test_the_decide_lift_is_lift_gate_only_where_it_lifts(self):
+        # TD-185: SPEC's byte-for-byte statement holds for each entry whose gate a lifting answer lifts, the
+        # Context entry's apart from its `gate lift skipped` lines; an entry logged `kept waiting` is not lift_gate()'s.
+        ctx = "## TD-4: p\n\n**Priority:** Low\n**Status:** Open\n**Blocked by:** decision (pat)\n\n**Why:** w.\n"
+        part = "## {}: x\n\n**Priority:** Low\n**Status:** Open\n{}**Part of:** TD-4\n\n**Why:** w.\n"
+        ents = {"TD-4": ctx, "TD-9": part.format("TD-9", "**Blocked by:** decision (pat)\n"),
+                "TD-10": part.format("TD-10", "")}
+        item = ("## Go?\n\n**Kind:** decide\n**Added:** 2026-01-10\n**Context:** TD-4 decision (pat)\n"
+                "**Parts:** TD-9, TD-10\n**Due:** 2026-01-20\n**Answers:** Go | One more round | Not yet\n")
+        lift = {k: L.lift_gate(v, "decision (pat)", "pat", answer="Go", today=TODAY, people=["pat"])
+                for k, v in ents.items() if k != "TD-10"}
+        got = L.decide_lift(item, ents, "Go", "pat", TODAY, ["pat"], None)
+        self.assertEqual(set(got), {"TD-4", "TD-9"})
+        self.assertEqual(got["TD-9"], lift["TD-9"])
+        skip = "- 2026-01-15: gate lift skipped: TD-10 no longer carries decision (pat)\n"
+        self.assertIn(skip, got["TD-4"])
+        self.assertEqual(got["TD-4"].replace(skip, ""), lift["TD-4"])
+        # a Context entry that no longer carries the gate gets the skipped lines alone
+        bare = {**ents, "TD-4": ctx.replace("**Blocked by:** decision (pat)\n", "")}
+        got = L.decide_lift(item, bare, "Go", "pat", TODAY, ["pat"], None)
+        self.assertEqual(got["TD-9"], lift["TD-9"])
+        self.assertEqual(got["TD-4"], L._logged(bare["TD-4"], "lift", None,
+                                                [skip[len("- 2026-01-15: "):-1]], "2026-01-15"))
+        # a waiting-only answer and a work order log kept waiting; lift_gate() refuses the one and lifts on the other
+        for label in ("Not yet", "One more round"):
+            got = L.decide_lift(item, ents, label, "pat", TODAY, ["pat"], None)
+            self.assertEqual(set(got), {"TD-4", "TD-9"})
+            for k, t in got.items():
+                self.assertIn(f'kept waiting: decision (pat) — by pat; answer "{label}"', t)
+                self.assertIn("**Blocked by:** decision (pat)", t)
+        with self.assertRaises(L.Refused):
+            L.lift_gate(ctx, "decision (pat)", "pat", answer="Not yet", today=TODAY)
+        self.assertNotIn("**Blocked by:**", L.lift_gate(ctx, "decision (pat)", "pat", answer="One more round", today=TODAY))
+
     def test_a_lifted_entry_is_pickable(self):
         got = L.decide_lift(self.ITEM, {"TD-002": self.GATED}, "Go", "pat", TODAY, ["pat"], None)["TD-002"]
         self.assertEqual([e["id"] for e in L.pickable("# Ledger\n\n" + got, "", today=TODAY)["pickable"]], ["TD-002"])
@@ -577,6 +611,29 @@ class AnswerForms(unittest.TestCase):
         self.assertEqual(L.parse_item(new).decided[0], "Hold: the vendor")
         again = L.edit_item(self.FILE, "decide", answer="Hold: the vendor", by="pat", today=date(2026, 1, 15))
         self.assertEqual(new, again)
+
+    def test_each_edit_changes_only_what_the_spec_says(self):
+        # TD-184: one header line set or one Log line appended, except a closing decide (two header lines) and a
+        # reply that opens the Log (a blank line and its lead before its line).
+        import difflib
+        day = date(2026, 1, 15)
+        cases = {
+            "snooze": (dict(to=date(2026, 1, 18)), ["+**Hide until:** 2026-01-18"]),
+            "due": (dict(to=date(2026, 1, 25)), ["-**Due:** 2026-01-20", "+**Due:** 2026-01-25"]),
+            "done": (dict(why="moot"), ["+**Closed:** 2026-01-15 — moot"]),
+            "decide": (dict(answer="Go", by="pat"), ["+**Decided:** 2026-01-15 by pat — Go"]),
+            "close": (dict(answer="Hold: the vendor", by="pat", close=True),
+                      ["+**Decided:** 2026-01-15 by pat — Hold: the vendor", "+**Closed:** 2026-01-15 — lifted"]),
+            "reply": (dict(reply="soon", by="kim"), ["+", "+**Log:**", "+- 2026-01-15: kim: soon"]),
+        }
+        for name, (kw, want) in cases.items():
+            with self.subTest(name):
+                new = L.edit_item(self.FILE, "decide" if name == "close" else name, today=day, **kw)
+                got = [d for d in difflib.ndiff(self.FILE.splitlines(), new.splitlines()) if d[0] in "+-"]
+                self.assertEqual([d[0] + d[2:] for d in got], want)
+        logged = L.edit_item(self.FILE, "reply", reply="soon", by="kim", today=day)
+        again = L.edit_item(logged, "reply", reply="later", by="kim", today=day)
+        self.assertEqual(again, logged + "- 2026-01-15: kim: later\n")  # once the Log is open: one line appended
 
 
 if __name__ == "__main__":
@@ -1647,6 +1704,18 @@ class SplitBoard(unittest.TestCase):  # v3.0 (TD-108, TD-098's B5): split_board(
                          "# Needs the user\n\nLedgerboard: 3\n\nThis board is the directory "
                          "[user_attention/](user_attention/), one file per item (ledgerboard v3.0).\n")
 
+
+
+class LedgerReadmeTemplate(unittest.TestCase):  # TD-171: the template docs/ledger/README.md teaches passes check()
+    def test_an_entry_written_from_the_template_has_no_flag(self):
+        text = (ROOT / "docs" / "ledger" / "README.md").read_text(encoding="utf-8")
+        start = text.index("<!-- Entry template")
+        entry = text[text.index("## TD-001:", start):text.index("\nNotes:", start)].strip() + "\n"
+        stubs = "".join(f"## TD-00{n}: stub\n\n**Priority:** Low\n**Status:** Open\n\n**Why:** w.\n\n" for n in (2, 3))
+        old = "# Ledger\n\nLedgerboard: 2\n\n" + stubs
+        recs = L.check(old + entry, "", old=old, today="2026-01-15")
+        self.assertEqual([r["text"] for r in recs if r["id"] == "TD-001"], [])
+        self.assertEqual(L.canonical(entry), entry)
 
 
 class ItemFileContextPeriod(unittest.TestCase):  # TD-186: an item file's Context is recorded as written
