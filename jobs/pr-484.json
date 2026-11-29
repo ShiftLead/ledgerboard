@@ -5,19 +5,26 @@
  "object": "484",
  "team": "lb-grind",
  "flow": null,
- "stage": "review",
- "holder": "ao-ledgerboard-review-job-pr-484",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "record/2026-11-26",
  "pr": 484,
- "entered_at": "2026-11-29T06:19:22Z",
+ "entered_at": "2026-11-29T06:26:03Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "person_line": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "bd7256dd6596e84f51d590bb4f03f446da4ca984",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -27,6 +34,15 @@
    "to": "review",
    "head": "bd7256dd6596e84f51d590bb4f03f446da4ca984",
    "at": "2026-11-29T06:19:22Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at bd7256d: all 24 record edits change headers only and match each entry's newest decision gate line (a Go) on origin/main 346744f; names and dates agree with design \u00a74.4's rule, no owed record is missing or extra, body lines match, precheck green, merges clean.",
+   "by": "ao-ledgerboard-review-job-pr-484",
+   "to": "protected-read",
+   "head": "bd7256dd6596e84f51d590bb4f03f446da4ca984",
+   "at": "2026-11-29T06:26:03Z"
   }
  ],
  "closed_at": null
