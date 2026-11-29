@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-192",
+ "holder": null,
  "branch": "build-td-192",
  "pr": 515,
  "entered_at": "2026-11-29T17:24:39Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "289d2d36a5d810fa36724ae31f9ea2dd01f859ec",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "289d2d36a5d810fa36724ae31f9ea2dd01f859ec",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-29T17:24:39Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Ship at 289d2d3: 4 findings, none blocking. Read against the entry's Done when: every flag the ledger writer's usage text gives a write is one its parser accepts (checked mechanically for all 12 writes), and SPEC's writer section now matches (fmt takes --plan; fmt, migrate-body, split and relink refuse --base, exit 2, as SPEC now says). Suite (335), fixtures (487) and ruff pass at the head; 4 of the 5 new tests fail against main's ledger.py, the fifth pins behaviour main already had. fmt --plan prints the JSON plan, writes nothing, exits 1 on a refused entry. 1. ledgerboard/ledger.py run_write: 'fmt --check --plan' prints 'would change: <path>' text, not the JSON SPEC promises for --plan; JSON comes only with --json too. migrate-body --check --plan did the same before this PR. Fix: 'if check_only and not (a.json or a.plan)'. 2. SPEC.md Versions has no v3.6 paragraph for fmt --plan, unlike the other v3.6 changes (TD-152, TD-159, TD-162); only the inline '(v3.6)' marks it. 3. On main already, outside this entry's Location: ledgerboard/board.py usage puts '[--tool] [--session] [--today] [--plan] [--json]' under every action, but list and split refuse --tool, rank refuses --session, fmt refuses --today, show refuses --plan and --json (each exit 2, run by hand). Worth its own entry. 4. On main already, in the same usage text but about reports, not writes: the report synopsis gives --base and the filters to every report, yet '--list --base' exits 2 ('--base applies to --check only') and '--fields --where' or '--summary --type' exit 2 ('filters apply to --list and --counts only'). SPEC itself says this correctly; only the synopsis is loose. Worth folding into the entry for 3.",
+   "by": "ao-ledgerboard-protected-read-td-192",
+   "to": "merge",
+   "head": "289d2d36a5d810fa36724ae31f9ea2dd01f859ec",
+   "findings": {
+    "all": 4,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-192",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-29T17:26:15Z",
+    "ended": "2026-11-29T17:29:00Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 620750,
+      "cache_write": 57416,
+      "input": 20,
+      "output": 6945,
+      "turns": 10,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.651
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-29T17:29:00Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-192": {}
  },
  "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "289d2d36a5d810fa36724ae31f9ea2dd01f859ec",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
