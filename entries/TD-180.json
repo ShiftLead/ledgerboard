@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-180",
+ "holder": null,
  "branch": "build-td-180",
  "pr": 501,
  "entered_at": "2026-11-29T08:51:30Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "51f8813c4b98142c2f3a3cfeb210b8a6aebb06ae",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "51f8813c4b98142c2f3a3cfeb210b8a6aebb06ae",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-29T08:51:30Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Ready at 51f8813. Done when is met: SPEC's general edit rule (line 706-708) now says a missing Context goes right after the first Ask where the body has one, which is what the writer's text (SPEC 2125-2127) says and what edit_entry() does (asks[0]+1, else the general place). No other statement of the placement rule exists in the tree outside plans and reviews. The __init__.py change is docstring only, the archived entry has the usual shape, and cadence/precheck is green on this head. 1 minor finding, not blocking: the new test's comment claims more than it asserts. Every case has a Why, so the 'else before Done when/Related/Log, else at the end' fallback is never reached there, and with a single Ask 'first Ask' is not told from 'last Ask'. Read from the code, not re-run.",
+   "by": "ao-ledgerboard-protected-read-td-180",
+   "to": "merge",
+   "head": "51f8813c4b98142c2f3a3cfeb210b8a6aebb06ae",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-180",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-29T08:53:28Z",
+    "ended": "2026-11-29T08:54:38Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 188187,
+      "cache_write": 38466,
+      "input": 8,
+      "output": 1935,
+      "turns": 4,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.9132
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-29T08:54:38Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-180": {}
  },
  "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "51f8813c4b98142c2f3a3cfeb210b8a6aebb06ae",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
