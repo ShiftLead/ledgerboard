@@ -1341,6 +1341,28 @@ class MergeGateVerdicts(unittest.TestCase):  # v2.4: what the fixtures do not ca
                 got = L.uncovered_decisions(bt, {**ht, P: new}, [], "acme/widgets")[0]
                 self.assertEqual([k for k, _ in got], ["decision-no-lift"])
 
+    def test_a_new_decide_item_naming_two_decisions_is_refused(self):  # TD-182: no answer lifts two gates
+        base, head = self.trees("a new decision item with no lifting answer")
+        P = f"{L.BOARD_DIR}/2026-01-06-e1f76e2e.md"  # noqa: N806
+        def no_lift(ctx, answers):
+            t = head[P].replace("**Context:** TD-160 decision (pat)", f"**Context:** {ctx}")
+            t = t.replace("**Answers:** Files | Db", f"**Answers:** {answers}")
+            return [x for k, x in L.uncovered_decisions(base, {**head, P: t}, [], "acme/widgets")[0]
+                    if k == "decision-no-lift"]
+        self.assertEqual(len(no_lift("TD-160 decision (pat)", "A | B")), 1)  # one gate, no lifting answer
+        self.assertEqual(no_lift("TD-160 decision (pat)", "Go | Hold"), [])
+        for ctx in ("TD-160 decision (pat) decision (sam)", "TD-160 decision (pat), decision (sam)",
+                    "TD-160 event (deploy) decision (pat)"):
+            for answers in ("A | B", "Go | Hold"):
+                with self.subTest(ctx=ctx, answers=answers):
+                    got = no_lift(ctx, answers)
+                    self.assertEqual(len(got), 1, got)
+                    self.assertIn("and an answer lifts only a Context naming one gate", got[0])
+        self.assertIn("asks decision (pat), decision (sam), and",
+                      no_lift("TD-160 decision (pat), decision (sam) decision (pat)", "Go | Hold")[0])
+        self.assertEqual(no_lift("TD-160 decision (pat) decision (pat)", "Go | Hold"), [])  # one gate, twice
+        self.assertEqual(no_lift("TD-160 event (deploy) event (ship)", "A | B"), [])  # no decision among them
+
 
 class DeferredAgreement(unittest.TestCase):  # v3.5 (TD-150): the sweep and the verdict defer the same decisions
     D = Path(__file__).resolve().parent.parent / "fixtures" / "sweep"

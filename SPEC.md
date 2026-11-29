@@ -1471,7 +1471,11 @@ in both lists is written in each, and two ids are the same when their verbatim t
 closed whatever its Status, with no resolver, and counts as in flight, besides an id ending at an open entry,
 any id whose chain ends at a `<repo>#TD-n`, which it cannot resolve; the sweep asks the decision once nothing it
 waits on is in flight. A new `decide` item on this repo's board (its id on no base item: open, or closed in an archive file the tree holds) whose Context names a
-decision and none of whose answers lifts (*Closing on the answer*) is refused (`decision-no-lift`). Refusals rest on
+decision and none of whose answers lifts (*Closing on the answer*) is refused (`decision-no-lift`), and so is one
+whose Context names a decision among two or more gates, whatever its answers, since an answer lifts only a Context
+naming one entry and one gate (*The decide lift*): exactly `the new decide item <id> asks <gates>, and an answer
+lifts only a Context naming one gate — file one item per gate`, `<gates>` each gate once as written, its spaces collapsed, in the Context's
+order, joined with `, ` (TD-182). Refusals rest on
 this repo's own board alone, so they are the same on every machine.
 
 ## The board as a directory (v3.0)
