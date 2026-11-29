@@ -2,22 +2,29 @@
  "id": "TD-190",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-190",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-190",
  "pr": 512,
- "entered_at": "2026-11-29T16:47:29Z",
+ "entered_at": "2026-11-29T17:13:09Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "a8cab4a146386e024a61624e9d57e0d9dd33540a",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-29T16:47:29Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Reviewed a8cab4a: ready. SPEC.md's new wording matches due_tag() and board.py's list output, which meets TD-190's Done when; no other SPEC text found claiming a dash for a missing due date. The new test checks the exact plain line for an undated fyi; it also passes without the SPEC edit, as expected since no code changed. tests.test_board_writer (54) and fixtures/run.py (485) pass; merges cleanly with main. One non-blocking nit: SPEC.md line 1978 was not re-wrapped (156 characters, its neighbours are at most 120).",
+   "by": "ao-ledgerboard-review-td-190",
+   "to": "protected-read",
+   "head": "a8cab4a146386e024a61624e9d57e0d9dd33540a",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-190",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-29T17:11:44Z",
+    "ended": "2026-11-29T17:13:09Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 386736,
+      "cache_write": 45069,
+      "input": 14,
+      "output": 3972,
+      "turns": 7,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.2974
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-29T17:13:09Z"
   }
  ],
  "intent": null,
