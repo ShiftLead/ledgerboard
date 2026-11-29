@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-190",
+ "holder": null,
  "branch": "build-td-190",
  "pr": 512,
  "entered_at": "2026-11-29T17:13:09Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "a8cab4a146386e024a61624e9d57e0d9dd33540a",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "a8cab4a146386e024a61624e9d57e0d9dd33540a",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-29T17:13:09Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read a8cab4a: ready. SPEC.md's list line now says the due tag is due_tag()'s words, 'no due date' for an item with none; due_tag() (ledgerboard/__init__.py:2103) returns exactly that, item_record() carries it, and board.py:1024 prints it, so TD-190's Done when is met. No other SPEC line claims a dash for a missing due date; the remaining dash in that sentence is the id's, which the code does print. The new test pins the exact plain line for an undated fyi; it passes without the SPEC edit, which is unavoidable for a text-only fix. cadence/precheck is green on this head and it merges cleanly with main. Two non-blocking findings: (1) SPEC.md line 1978 is 156 characters where its neighbours are at most 120, so it wants re-wrapping; (2) board.py:1024 still carries the fallback or '-' on the due tag, which can never apply and is what misled the SPEC, so a later cleanup could drop it.",
+   "by": "ao-ledgerboard-protected-read-td-190",
+   "to": "merge",
+   "head": "a8cab4a146386e024a61624e9d57e0d9dd33540a",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-190",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-29T17:13:50Z",
+    "ended": "2026-11-29T17:14:57Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 24226,
+      "cache_write": 24794,
+      "input": 2,
+      "output": 450,
+      "turns": 1,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.5245
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-29T17:14:57Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-190": {}
  },
  "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "a8cab4a146386e024a61624e9d57e0d9dd33540a",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
