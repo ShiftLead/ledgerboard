@@ -589,8 +589,9 @@ def pickable(ledger: str, archive: str, resolve: Resolve | None = None, undeclar
     """Every live entry in pick order, with its derived pickable, open blockers and raw fields; plus flags.
 
     **Pickable is derived, never written:** an entry is pickable when it has no Blocked by field,
-    or every entry it names is archived and it has no ``decision``, no ``event`` and no ``until`` after
-    ``today`` (v2.4) — and no open entry is Part of it (v2.1; its ``parts_open``, kept apart from
+    or every entry it names is archived in a way that releases it (SPEC *Superseded and dropped*: not
+    Dropped, not a Status word this reader does not know, not superseded by a chain that does not end
+    Resolved) and it has no ``decision``, no ``event`` and no ``until`` after ``today`` (v2.4) — and no open entry is Part of it (v2.1; its ``parts_open``, kept apart from
     ``blocked_by``). ``today`` is required: the UTC date, a date or ``YYYY-MM-DD`` (an aware datetime
     is taken as its UTC date). ``resolve`` answers a ``<repo>#TD-NNN`` item (see ``Resolve``); without
     one, such an item keeps its block. ``undeclared`` also flags a header field with no vocabulary,
