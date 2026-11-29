@@ -2,22 +2,29 @@
  "id": "TD-184",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-184",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-184",
  "pr": 505,
- "entered_at": "2026-11-29T10:07:49Z",
+ "entered_at": "2026-11-29T15:19:20Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 2,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "03a02830d9d75f025be962a76bc16a80b1d3aa09",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -91,6 +98,59 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-29T14:27:06Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Ready at 03a0283. The new opening rule matches edit_item() and every action the section lists: snooze, due, done and decide (delegated or not) set one header line, a closing decide sets Decided: then Closed:, and a reply appends one line, plus a blank line and the Log lead when the item has no Log; the archive move is stated separately as the writer's. On a clone at that head the suite (326 tests), the fixtures (485 passed), ruff and the ledger check pass, and the merge with current main is clean. One non-blocking nit, there before this change: the signature SPEC.md Edits quotes, edit_item(text, action, *, to, answer, why, reply, by, today, close), omits delegate (v3.4), which the code takes and the decide bullet below describes.",
+   "by": "ao-ledgerboard-review-td-184",
+   "to": "protected-read",
+   "head": "03a02830d9d75f025be962a76bc16a80b1d3aa09",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-184",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-29T15:15:25Z",
+    "ended": "2026-11-29T15:19:20Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 243897,
+      "cache_write": 53201,
+      "input": 10,
+      "output": 3776,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.2994
+      }
+     }
+    },
+    "spent_before": {
+     "claude-sonnet-5-5": {
+      "input": 20,
+      "output": 9611,
+      "cache_read": 769839,
+      "cache_write": 80204,
+      "turns": 10,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.5709
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-29T15:19:20Z"
   }
  ],
  "intent": null,
