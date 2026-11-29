@@ -998,6 +998,16 @@ class TheLog(unittest.TestCase):
         self.assertIn("- 2026-02-01: was: Resolved: built\n",  # a header Resolved is not read for its date (D6)
                       L.edit_entry(held, "reopen", today="2026-02-01", why="again"))
 
+    def test_a_bare_head_status_is_dropped_on_archive_and_reopen(self):  # TD-174: nothing to keep, no was: line
+        done = "## TD-6: x\n\n**Status:** Resolved 2026-01-05\n\n**Why:** w\n\n**Resolved:** 2026-01-05 (PR #3)\n"
+        out = L.edit_entry(done, "reopen", today="2026-02-01", why="again")
+        self.assertNotIn("was:", out)
+        self.assertIn("- 2026-02-01: reopened — again\n", out)
+        held = self.ENTRY.replace("**Status:** Open", "**Status:** Open 2026-01-05 by TD-9")
+        out = L.edit_entry(held, "archive", today="2026-02-01", why="done", pr=7)
+        self.assertNotIn("was:", out)
+        self.assertNotIn("by TD-9", out)
+
     def test_a_gates_age(self):
         text = self.ENTRY.replace("**Status:** Open", "**Status:** Open\n**Blocked by:** decision (Paul)")
         self.assertEqual(L.gate_age(text, "decision (Paul)"), date(2026, 1, 1))  # no Log: Added
