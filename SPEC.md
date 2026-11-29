@@ -553,7 +553,7 @@ to lose or duplicate a line of, leaving that for a person to fix:
 
 Its rule: the result reads back the same id, title, fields and body, or nothing is written.
 
-**A new entry** (`entry_text(id, title, fields, sections, *, filed=None, declared_fields=())`) is that form. Its fields are one line
+**A new entry** (`entry_text(tid, title, fields, sections, *, filed=None, declared_fields=())`) is that form. Its fields are one line
 each, and an empty value is left out. Each section is written `**<name>:** <text>`; a first section
 with no name is the unnamed one, written as given. It is refused for an id that is not `TD-n`, a
 title that is empty or more than one line, a field that would not read back as one line or is named

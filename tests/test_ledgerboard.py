@@ -4,7 +4,9 @@ import ast
 import hashlib
 import importlib
 import importlib.util
+import inspect
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -851,6 +853,12 @@ class EntryWriters(unittest.TestCase):  # v2.2: one entry's canonical form (ledg
         e = L.entries(out)[0]
         self.assertEqual((e["id"], e["fields"]), ("TD-7", {"priority": "High", "kind": "build"}))
         self.assertEqual(L.canonical(out), out)
+
+    def test_the_spec_names_the_parameters_entry_text_takes(self):
+        spec = (ROOT / "SPEC.md").read_text(encoding="utf-8")
+        sig = re.search(r"`entry_text\(([^`]*)\)`\) is that form", spec).group(1)
+        names = [p.split("=")[0].strip() for p in sig.split(",") if p.strip() != "*"]
+        self.assertEqual(names, list(inspect.signature(L.entry_text).parameters))
 
     def test_every_edit_returns_canonical_form_and_one_entry_file(self):
         spec = json.loads((self.EDIT / "cases.json").read_text(encoding="utf-8"))
