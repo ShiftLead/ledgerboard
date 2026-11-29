@@ -63,7 +63,7 @@ subpackage; and `fixtures/` (a Markdown input and its expected JSON per case). *
 ```bash
 python3 -m unittest discover -s tests   # the suite (stdlib only)
 python3 fixtures/run.py                 # every fixture against ledgerboard/ (--check-header: each file's release header)
-./release.sh <x.y>   # stamp on a branch and PR it
+./release.sh <x.y>   # stamp and commit on release-v<x.y>; push it and PR it yourself
 git checkout --detach origin/main && ./release.sh --tag <x.y>   # once it merges: tag (HEAD at origin/main; any worktree)
 ```
 
