@@ -2,22 +2,29 @@
  "id": "TD-195",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-195",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-195",
  "pr": 519,
- "entered_at": "2026-11-29T18:41:48Z",
+ "entered_at": "2026-11-29T19:36:45Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:changes-wanted": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "81ce2d849279840ecdee35f9d14947019922a21d",
+   "stage": "review",
+   "outcome": "changes-wanted"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-29T18:41:48Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Review of PR #519 at 81ce2d8: changes wanted (9 findings, 6 blocking). Tests-only; at the head ruff, the 352 tests and the 487 fixtures pass. But the Done when (\"each condition SPEC.md lists for ask_pr_verdict() has a case that fails without its check, or is shown unreachable\") is not met. I removed these together at ledgerboard/__init__.py:8820-8931: the preamble's two refusals, both head-board operands, the lower bounds of T and D, T's not-after-merge bound, D's merge-date bound, the People lower-casing, the declared-fields argument, ask-check's three exemptions and its base rank file. The whole suite (352, OK) and fixtures (487 passed) still passed. Only AskVerdictConditions and the `ask` fixtures call this function. Per-finding \"shipped / mutant\" answers below come from probe trees built off ask-plain. BLOCKING 1. Head-side board (ask-no-board, ask-board-v2; lines 8830, 8832): neither `h_board.form is None` nor `h_board.form != \"dir\"` has a case. Head with no board: shipped ask-no-board, without the operand ask-board-v2. Head with a v2 board: shipped ask-board-v2, without it ask-files. SPEC: \"a v3 board at the base and the head\". 2. ask-date (8928, 8931): only the two upper bounds are exercised (ask-log-date, ask-added-date; every carving case has T = D = created = merged). No case for T >= created-1 (created 01-17, T 01-15, D 01-16: shipped ask-date, without it carve_out True); D >= created-1 (D 01-13, created 01-15: shipped ask-date, without it True); T not after the merge (created = merged = 01-14, T 01-15: shipped ask-date, without it True); D allowed up to merge+1 (created 01-15, merged 01-17, D 01-18: shipped carves, without it ask-date). No press stands behind the carve-out, so a backdated or post-merge question would pass unnoticed. 3. \"the base board's People: lists the person, in any case\" (8907): no case. `People: Pat` asked as pat carves out; with the lower-casing removed it is ask-people and the suite passes. 4. \"the base ledger's declared fields\" (8891): no case. A README declaring `Fields: Ask = yes | no`: shipped ask-bytes (Ask is a header field here); with declared(b_led)[0] dropped, carve_out True. 5. ask-check (8901-8903): the level == \"error\", standing and cross-repo exemptions and \"each tree's rank file\" have no case and are not named unreachable. Reachable for the base rank file: the same unreadable rank line at base and head carves out as shipped, and answers ask-check if base_tree.get(rank_at) is dropped. For each of the others add a case or show why no tree reaches it (ask-files forbids a rank file change, which may make the head's argument one to name). 6. SPEC's refusal clauses (8878, 8923): \"does not read as one entry\" (ask-sections) and the sweep's refusal being ask-item have no case; removing either `except Refused` passes the suite. For the first, a head entry file holding two entries gives ask-sections as shipped and an escaping Refused without the catch. For the second, add a case or name it unreachable. NOT BLOCKING 7. ask-entry (8853, 8856): `\"/\" in path[...]` and `entry_path(head) != path` survive though reachable (base: the entry in the README plus an archive/TD-170.md; head: a second file TD-0170.md beside TD-170.md; both change the answer's text or kind). The two `tree.get(path) is None` operands survive too and the docstring does not name them. 8. The Refused for merged_at before created_at and for a commits that is no count (8820, 8822), which SPEC states for this verdict, has no ask test (the ledger lift has them); without the commits check, commits=True carves out. 9. The PR body says each guard and operand was forced off and every one fails a test, with one exception. At this head that is false (findings 1, 5, 7, 8 are survivors), and the class docstring's list of unreachable operands and the entry's archive as Resolved rest on it. Correct the claim with the fix.",
+   "by": "ao-ledgerboard-review-td-195",
+   "to": "build",
+   "head": "81ce2d849279840ecdee35f9d14947019922a21d",
+   "findings": {
+    "all": 9,
+    "blocking": 6
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-195",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-29T18:44:35Z",
+    "ended": "2026-11-29T19:36:45Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 2136162,
+      "cache_write": 115361,
+      "input": 48,
+      "output": 27930,
+      "turns": 23,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.1681
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-29T19:36:45Z"
   }
  ],
  "intent": null,
