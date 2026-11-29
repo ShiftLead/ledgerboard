@@ -5973,7 +5973,8 @@ def edit_entry(text: str, action: str, *, today: date | str | None = None, field
       ``- <today>: <words>`` appended to it; refused for words that begin with a Log writer's prefix;
     - ``edit`` (``section``, ``words``): that named section's paragraphs replaced by ``words``, its lead
       kept; a section the body lacks is added after the first Why, else before the first Done when,
-      Related or Log, else at the end; the Log itself is refused; from v2.8 adding a section named ``Title`` or
+      Related or Log, else at the end (from v3.3 a missing ``Context`` right after the first Ask, where the body
+      has one); the Log itself is refused; from v2.8 adding a section named ``Title`` or
       a header name (``HEADER_NAMES``, or ``declared_fields``: the ledger's ``Fields:`` names) is refused, and
       ``remove`` (no ``words``) removes such a misplaced section — refused for any other, and for a header
       name the entry's header lacks (set it first); from v3.1 writing an ``Ask`` section, replacing or adding it,

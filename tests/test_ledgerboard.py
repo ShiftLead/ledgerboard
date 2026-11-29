@@ -974,6 +974,17 @@ class TheLog(unittest.TestCase):
         lifted = L.status_notes_to_log(self.ENTRY.replace("Open", "Open 2026-01-02: was: a slip"))
         self.assertIn("- 2026-01-02: note: was: a slip\n", lifted)
 
+    def test_edit_adds_a_missing_section_where_the_spec_says(self):
+        # TD-180: after the first Why, else before Done when/Related/Log, else at the end; a Context after the Ask.
+        gated = self.ENTRY.replace("**Status:** Open\n", "**Status:** Open\n**Blocked by:** decision (pat)\n")
+        asked = gated + "\n**Fix:** f\n\n**Ask:** go?\n"
+        got = L.edit_entry(asked, "edit", section="Context", words="c")
+        self.assertTrue(got.endswith("**Why:** w\n\n**Fix:** f\n\n**Ask:** go?\n\n**Context:** c\n"), got)
+        got = L.edit_entry(gated + "\n**Fix:** f\n", "edit", section="Context", words="c")  # no Ask: after the Why
+        self.assertTrue(got.endswith("**Why:** w\n\n**Context:** c\n\n**Fix:** f\n"), got)
+        got = L.edit_entry(self.ENTRY, "edit", section="Fix", words="f")
+        self.assertTrue(got.endswith("**Why:** w\n\n**Fix:** f\n"), got)
+
     def test_the_writers_refuse_a_log_that_is_not_last_and_insert_before_it(self):
         text = L.edit_entry(self.ENTRY, "note", today="2026-01-03", words="one")
         self.assertTrue(L.edit_entry(text, "edit", section="Done when", words="d").endswith("- 2026-01-03: one\n"))
