@@ -13,15 +13,47 @@ IDs are `TD-` plus a zero-padded three-digit number, assigned in order and never
 An entry's fields are the `**Name:** value` lines right under its heading, up to the first blank line (cadence.md §2). To add this repo's own fields, declare their values on one line here, e.g. `Fields: Owner = grinder | designer; Kind = build | design-first` — `scripts/ledger.py --list --owner grinder` and `--fields` then read them.
 
 ---
-<!-- Entry template:
+<!-- Entry template. File an entry with the writer, never by hand: `agent-cadence run ledger.py new --id TD-NNN
+--title "…" --priority Medium --why FILE …` (`--take` from the counter, `--blocked-by`, `--part-of`, `--location`,
+`--ask`, `--context`, `--fix`, `--done-when`), and edit it with `set`, `edit` and `note`. The writer writes `Added`,
+`Status` and `Id take`, and the Log's lines; never type them. What it writes, with every optional part shown:
+
 ## TD-001: Short title of the problem
-**Priority:** High | Medium | Low
-**Type:** (optional) debt | feature — omit for debt; within a Priority, debt is picked first (cadence.md §2)
-**Added:** YYYY-MM-DD
+
+**Priority:** Medium
+**Type:** debt
+**Added:** 2026-01-02
 **Status:** Open
-**Blocked by:** (optional) TD-NNN or <repo>#TD-NNN, … then decision (<who>) and a pointer — omit when nothing blocks it; pickable is derived (cadence.md §2)
-**Location:** `path/to/file.py` (function/section)
+**Id take:** 0123456789abcdef0123456789abcdef
+**Blocked by:** TD-002, decision (pat), until 2026-02-01, event (vendor-ships)
+**Part of:** TD-003
+
 **Why:** what's wrong, how it was found, and the reasoning — future sessions need the why, not just the symptom.
-**Fix:** concrete direction(s), and what would count as done.
-**Related:** other TDs, PRs, decision docs.
+
+**Location:** `path/to/file.py` (function/section)
+
+**Ask:** the one question the person in `decision (…)` owes an answer to, on one line.
+
+**Context:** what that person needs to answer it.
+
+**Event (vendor-ships):** the vendor's repo carries the new release.
+check: file-contains acme/vendor files/lib.py "v2.4"
+
+**Fix:** concrete direction(s).
+
+**Done when:** what would count as done.
+
+**Log:**
+- 2026-01-02: gate added: decision (pat)
+
+Notes:
+- Header fields are one line each, with no blank line among them; `Location` is a body section, never a header
+  field (SPEC.md *Retired words*), as are `Waits`, `Taken by` and a header `Resolved`.
+- `Type` is debt (the default; omit it) or feature; within a Priority, debt is picked first (cadence.md §2).
+- `Blocked by` holds only its items, comma-separated: ids (`TD-NNN` or `<repo>#TD-NNN`), then the gates
+  `decision (<person>)`, `until YYYY-MM-DD` and `event (<name>)`; omit it when nothing blocks the entry, and pickable
+  is derived. Nothing else goes on its line: a pointer or a reason is an unreadable item.
+- A `decision (<person>)` needs the `**Ask:**` (and an Ask needs the decision); `**Context:**` is optional and
+  follows it. An `event (<name>)` needs its `**Event (<name>):**` section with one typed `check:` line.
+- Leave out every section and field the entry does not use.
 -->
