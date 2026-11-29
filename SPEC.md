@@ -2795,6 +2795,10 @@ gate sweep rewires it. Its kind, level and standing are unchanged; only the text
 The grammars below are informative (v2.3: the open item line, a person's name and the rank file; v2.4: `Blocked by` and an Event section; v2.7: the entry header and the Log; v3.0: the item file; v3.3: the ledger lift's commit subject; later releases add the rest).
 **The fixtures are the authority** (`fixtures/grammar/`): each production has at least one fixture the module
 accepts and one it refuses, and a test checks every fixture against these productions, so the two cannot drift.
+One grammar is the exception: the open item line's (`item-line`, a v2 board's) has no fixtures, because since
+v3.0 no module function judges that line, so no fixture can hold the module's verdict on it. Its block is a
+description no test checks, and a production only it uses can drift; one it shares with another grammar (`date`,
+`entry-id`, `answer-sep`, …) is checked there.
 The notation is the W3C's EBNF (as in XML 1.0): `::=` defines, `|` separates choices, `?`, `*` and `+` follow
 what they repeat, `"…"` is literal text, `[…]` a character class (`^` negates it, `#xN` is a code point), and
 `(…)` groups. What a production cannot say is said in prose under its block.
@@ -2803,7 +2807,8 @@ what they repeat, `"…"` is literal text, `[…]` a character class (`^` negate
 
 An item line as the v2.x writers wrote it (v2.x's *The form the writers write*): a line `item_problem()` gives
 None for (v2.x; v3.0 removes `item_problem()`).
-Its line ending is not part of it.
+Its line ending is not part of it. No fixture checks this block (the appendix's opening names why): it describes
+the v2 line and is not test-checked.
 
 ```ebnf
 item-line      ::= "- [ ] " ( decide-item | look-item | fyi-item | act-item | other-item | decided-item )

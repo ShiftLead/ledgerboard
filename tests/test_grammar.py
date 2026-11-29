@@ -139,6 +139,17 @@ class Grammar(unittest.TestCase):
         starts = {n for n in self.prods if not any(n in names_used(self.prods, o) for o in self.prods if o != n)}
         self.assertEqual(starts - V2_READ_ONLY, set(self.cases))
 
+    def test_the_appendix_names_what_no_fixture_checks(self):
+        """The appendix claims fixture coverage only for what this test covers (TD-189): each start the test
+        exempts is named in its opening paragraph, and each other production that paragraph names is one a
+        fixtured start reaches."""
+        spec = (ROOT / "SPEC.md").read_text(encoding="utf-8")
+        para = re.search(r"^\*\*The fixtures are the authority\*\*.*?(?=\n\n)", spec, re.M | re.S).group(0)
+        named = set(re.findall(r"`([A-Za-z][\w-]*)`", para)) & set(self.prods)
+        self.assertLessEqual(V2_READ_ONLY, named, "the appendix names each start no fixture checks")
+        covered = set().union(*(names_used(self.prods, s) for s in self.cases))
+        self.assertLessEqual(named - V2_READ_ONLY, covered, "a production the appendix calls checked has fixtures")
+
 
 if __name__ == "__main__":
     unittest.main()
