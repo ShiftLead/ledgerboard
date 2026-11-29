@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-183",
+ "holder": null,
  "branch": "build-td-183",
  "pr": 504,
  "entered_at": "2026-11-29T10:04:54Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "317f0d53ca06ae5793de099b25e14bf2d12b5e3a",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "317f0d53ca06ae5793de099b25e14bf2d12b5e3a",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-29T10:04:54Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 317f0d5. SPEC's subject_kind() sentence now names all six kinds the code returns (edit, append, archive, queue, lift, migrate); the cited section exists; the docstring now names lift. The new test fails on the old SPEC (it lacked migrate) and passes at head. ruff, 326 tests and 485 fixtures pass; merges clean onto main. No findings.",
+   "by": "ao-ledgerboard-protected-read-td-183",
+   "to": "merge",
+   "head": "317f0d53ca06ae5793de099b25e14bf2d12b5e3a",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-183",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-29T10:06:12Z",
+    "ended": "2026-11-29T10:33:51Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 253971,
+      "cache_write": 41077,
+      "input": 10,
+      "output": 3234,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.0468
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-29T10:33:51Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-183": {}
  },
  "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "317f0d53ca06ae5793de099b25e14bf2d12b5e3a",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
