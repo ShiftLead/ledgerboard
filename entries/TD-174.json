@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-174",
+ "holder": null,
  "branch": "build-td-174",
  "pr": 495,
  "entered_at": "2026-11-29T07:59:52Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "905ef6e985732e17916b324210bc331473832577",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "905ef6e985732e17916b324210bc331473832577",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-29T07:59:52Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 905ef6e. SPEC.md The Log now gives a bare-head Status its own bullet (nothing lifted, note leaves it, archive and reopen drop it with no was: line), which is what _lift_status() and _status_to_log() do and what fixtures/ledger_writer/status_reopen_done expects; the unknown-word and no-date cases keep their was: copy. The new unit test pins both archive and reopen and would fail if the code copied. Suite 322 OK, fixtures 484 passed, ruff clean, cadence/precheck green at that head. No findings.",
+   "by": "ao-ledgerboard-protected-read-td-174",
+   "to": "merge",
+   "head": "905ef6e985732e17916b324210bc331473832577",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-174",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-29T08:00:19Z",
+    "ended": "2026-11-29T08:02:55Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 322061,
+      "cache_write": 49212,
+      "input": 12,
+      "output": 3645,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.2471
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-29T08:02:55Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-174": {}
  },
  "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "905ef6e985732e17916b324210bc331473832577",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
