@@ -3341,9 +3341,11 @@ def decided_file(title: str, ref: str, answers: list[str], default: int | None, 
                  by: str | None = None) -> str:
     """A new item file already decided (v3.0), for a person's answer given elsewhere (on a ledger entry):
     `## <title>`, a `decide` with no `Session`, its `Context` the ref, `Due` today, its `Answers` (a form written
-    unmarked, its words as given) and `Decided: <today>[ by <by>] — <words>`. It takes the
-    arguments v2's ``decided_line()`` took; refused for empty words, a value of more than one line, a ``by`` outside the person grammar, or a
-    file the reader would not read back. An answer ending in `(by …)` is words."""
+    unmarked, its words as given) and `Decided: <today>[ by <by>] — <words>`, words that fill a form written as
+    its fill, the head as offered (``fill_form()``, as a decide writes them). It takes the arguments v2's
+    ``decided_line()`` took; refused for empty words, words that are a form unfilled (*<head> needs its words*),
+    a value of more than one line, a ``by`` outside the person grammar, or a file the reader would not read back.
+    An answer ending in `(by …)` is words."""
     today = _civil_date(today, "today is written")
     ref = _item_value(ref, "the ref")
     head = _item_value(title, "the title", empty=True) or ref
@@ -3359,6 +3361,7 @@ def decided_file(title: str, ref: str, answers: list[str], default: int | None, 
             continue
         label, cons, _ = split_answer(_item_value(a, "an answer"))
         opts.append(_written_answer(label, cons, i == default and not is_form(label)))  # v2.8: no mark on a form
+    said = fill_form(said, opts) or said  # decide's rule (v2.8): a form's fill, the head as offered
     header = [("Kind", "decide"), ("Added", today), ("Context", ref), ("Due", today)]
     header += [("Answers", " | ".join(opts))] if opts else []
     header.append(("Decided", f"{today}{f' by {by}' if by else ''} — {said}"))

@@ -1888,7 +1888,9 @@ item meant, its body included. From v3.0 it refuses no field's name in any of th
 
 An answer given elsewhere (on a ledger entry) is written as an already decided `decide` item with no `Session`
 (`decided_file(title, ref, answers, default, words, today, by=None)`): `## <title>`, its `Context` the ref, `Due`
-today, its `Answers`, and `Decided: <today>[ by <by>] — <words>`, with **decide**'s refusals.
+today, its `Answers`, and `Decided: <today>[ by <by>] — <words>`, with **decide**'s refusals: words that fill one
+of its forms are written as the fill, the head as offered, and words that are a form as offered, unfilled, or a
+form's head and `:` alone, are refused (*<head> needs its words*), as *Edits* says of a decide.
 
 **A snapshot against the ledger** (`parts_problems(item, entries, archived=())`, v2.6) lists, and never raises, why
 a `decide` item's `Parts:` does not match the ledger. `item` is an item file's text or a `BoardItem` (from v3.0; a

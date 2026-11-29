@@ -540,6 +540,42 @@
    "words": "Hold: after the freeze"
   },
   {
+   "fn": "decided_file",
+   "title": "Ship the release",
+   "ref": "TD-12",
+   "answers": [
+    "Go",
+    "Hold: <note>"
+   ],
+   "default": 0,
+   "name": "decided_form_unfilled",
+   "words": "Hold: <note>"
+  },
+  {
+   "fn": "decided_file",
+   "title": "Ship the release",
+   "ref": "TD-12",
+   "answers": [
+    "Go",
+    "Hold: <note>"
+   ],
+   "default": 0,
+   "name": "decided_form_head_only",
+   "words": "Hold:"
+  },
+  {
+   "fn": "decided_file",
+   "title": "Ship the release",
+   "ref": "TD-12",
+   "answers": [
+    "Go",
+    "Hold: <note>"
+   ],
+   "default": 0,
+   "name": "decided_form_fill_spelling",
+   "words": "hold : after the freeze"
+  },
+  {
    "name": "decided_by",
    "fn": "decided_file",
    "title": "Ship the release",
