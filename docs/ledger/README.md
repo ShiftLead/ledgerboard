@@ -13,15 +13,26 @@ IDs are `TD-` plus a zero-padded three-digit number, assigned in order and never
 An entry's fields are the `**Name:** value` lines right under its heading, up to the first blank line (cadence.md §2). To add this repo's own fields, declare their values on one line here, e.g. `Fields: Owner = grinder | designer; Kind = build | design-first` — `scripts/ledger.py --list --owner grinder` and `--fields` then read them.
 
 ---
-<!-- Entry template. File an entry with the writer, never by hand: `agent-cadence run ledger.py new --id TD-NNN
---title "…" --priority Medium --why FILE …` (`--take` from the counter, `--blocked-by`, `--part-of`, `--location`,
-`--ask`, `--context`, `--fix`, `--done-when`), and edit it with `set`, `edit` and `note`. The writer writes `Added`,
-`Status` and `Id take`, and the Log's lines; never type them. What it writes, with every optional part shown:
+<!-- Entry template. File an entry with the writer, never by hand, in three steps (the commands at this repo's
+agent-cadence pin):
+
+1. `agent-cadence run ledger.py new --title "…" --priority Medium --why FILE` (and any of `--type`, `--blocked-by`,
+   `--part-of`, `--location`, `--fix FILE`, `--done-when FILE`). It takes the id from the counter itself and writes
+   `Added`, `Status` and `Id take`; `--id TD-NNN` is only for an id already taken from the counter. `new` writes no
+   Ask or Event section, so it refuses a `decision (…)` or `event (…)` gate: leave those gates out here.
+2. `agent-cadence run ledger.py edit TD-NNN --section Ask --from FILE`, and likewise `--section Context` and
+   `--section "Event (<name>)"`, for each section the gates need.
+3. `agent-cadence run ledger.py set TD-NNN --blocked-by "…"` with every gate, the decision and event ones now
+   among them; `set` writes a Log line `gate added:` for each decision or event gate it adds.
+
+Later edits use `set`, `edit` and `note`. Never type `Added`, `Status`, `Id take` or the Log's lines. An
+illustration of an entry's shape, with every optional part shown (an entry filed by the steps above, its Log
+written by step 3):
 
 ## TD-001: Short title of the problem
 
 **Priority:** Medium
-**Type:** debt
+**Type:** feature
 **Added:** 2026-01-02
 **Status:** Open
 **Id take:** 0123456789abcdef0123456789abcdef
@@ -45,10 +56,13 @@ check: file-contains acme/vendor files/lib.py "v2.4"
 
 **Log:**
 - 2026-01-02: gate added: decision (pat)
+- 2026-01-02: gate added: event (vendor-ships)
 
 Notes:
-- Header fields are one line each, with no blank line among them; `Location` is a body section, never a header
-  field (SPEC.md *Retired words*), as are `Waits`, `Taken by` and a header `Resolved`.
+- Header fields are one line each, with no blank line among them. Four words are retired (SPEC.md *Retired
+  words*) and each is an error: `Waits` is replaced by an `until YYYY-MM-DD` or `event (<name>)` gate in
+  `Blocked by` (a body `Waits` gates nothing, and the entry stays pickable); `Taken by` by the `Id take` field;
+  `Location` and `Resolved` are body sections, never header fields.
 - `Type` is debt (the default; omit it) or feature; within a Priority, debt is picked first (cadence.md §2).
 - `Blocked by` holds only its items, comma-separated: ids (`TD-NNN` or `<repo>#TD-NNN`), then the gates
   `decision (<person>)`, `until YYYY-MM-DD` and `event (<name>)`; omit it when nothing blocks the entry, and pickable
