@@ -2039,8 +2039,8 @@ back; it never runs git, the network or anything of a consumer's. Its actions:
   and `--plan` among them, it prints `left open: <ids> still carry <gate>` on stderr, and `--plan`'s JSON carries
   `left_open` beside its empty `changes`. Any other answer writes as without it.
   An item whose Context names another repo's entry (`<repo>#TD-n`) is answered on the board alone and stays
-  decided but open, its lift being a tool PR in that repo (`--ledger` refused), after the same `People:` and
-  `Answered by:` checks. An item whose Context names a gate but not one entry is answered on the board alone,
+  decided but open, its lift being a tool PR in that repo, after the same `People:` and `Answered by:` checks;
+  `--ledger` and `--board-only` are refused there, before those checks, since it has no ledger half here (TD-188). An item whose Context names a gate but not one entry is answered on the board alone,
   closed per `closes()` (a waiting-only answer closes it). `--ledger` and `--board-only` on any item but a lift's
   are a refusal;
 - **`fmt`** — `canonical_item_file()` of every open item file (each `*.md` file directly in the board's directory
