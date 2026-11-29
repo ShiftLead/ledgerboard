@@ -2,17 +2,18 @@
  "id": "TD-168",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-168",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-168",
  "pr": 488,
- "entered_at": "2026-11-29T15:16:54Z",
+ "entered_at": "2026-11-29T15:33:17Z",
  "counts": {
   "build:work-pushed": 2,
-  "review:changes-wanted": 1
+  "review:changes-wanted": 1,
+  "review:ship": 1
  },
- "moves": 3,
- "offers": 1,
+ "moves": 4,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -20,9 +21,9 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "fcb19d64048595fef551f407826fbc00a5cf3ca9",
+   "head": "1f5621ce7da20dfeeb1e163f1768ee6e642a726d",
    "stage": "review",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -152,6 +153,59 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-29T15:16:54Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Ship at 1f5621c. Done when is met by its second branch: README's Status keeps no release list. Checked by refs: git tag --sort=-v:refname puts v3.5 first; SPEC.md Versions says how a ledger or board declares its major; release.sh checks headers only at a tag; the TD-168 archive move matches its siblings; the merge with current origin/main is clean. I ran no suite (cadence/precheck is success on the head). 1 finding, a non-blocking nit: README.md:26 says that at a release's tag the first line of each file in ledgerboard/ names that release, but tags v1.0 to v2.2 have no ledgerboard/ directory (the package was ledgerboard.py at the root, whose first line names the release); the directory starts at v2.3.",
+   "by": "ao-ledgerboard-review-td-168",
+   "to": "protected-read",
+   "head": "1f5621ce7da20dfeeb1e163f1768ee6e642a726d",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-168",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-29T15:21:17Z",
+    "ended": "2026-11-29T15:33:17Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 0,
+      "cache_write": 0,
+      "input": 0,
+      "output": 0,
+      "turns": 0,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.0
+      }
+     }
+    },
+    "spent_before": {
+     "claude-sonnet-5-5": {
+      "input": 12,
+      "output": 5550,
+      "cache_read": 337969,
+      "cache_write": 51510,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.3292
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-29T15:33:17Z"
   }
  ],
  "intent": null,
