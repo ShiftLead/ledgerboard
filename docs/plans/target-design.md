@@ -1118,6 +1118,7 @@ The watch list is the ledger itself: every open `event (…)` gate. There is not
 - **Across repos.** Today the resolver answers only `open | archived | unresolved` (ledgerboard.py:61). It is extended to return the archived entry's **Status word and successor id**. Then `check()` and `pickable()` can apply the rules above to an `other#TD-m`.
   - Another repo's archive cannot rewrite this repo's text. **Rewiring a cross-repo dependent is the gate sweep's job**: it finds a dependent naming a Superseded `other#TD-m` and opens a tool PR in this repo. Until then `check()` reports it as ℹ.
   - A dependent naming a Dropped `other#TD-m` goes to the board as `decide`.
+  - *(Amended 2026-11-29, TD-175: neither sweep step was built, in ledgerboard's `sweep()` or agent-cadence's sweep script. `check()` reports such a dependent as ℹ, and someone rewires or decides it by hand; SPEC's *Superseded and dropped* and the `cross-superseded` text say so, where they promised the sweep would. A tool that does it would be a feature of its own, designed then.)*
 
 ---
 
