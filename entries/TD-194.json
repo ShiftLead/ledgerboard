@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-194",
+ "holder": null,
  "branch": "build-td-194",
  "pr": 517,
  "entered_at": "2026-11-29T18:35:28Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "c469b4a81c7c0f50208a4f85fdd971bd108d2836",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "c469b4a81c7c0f50208a4f85fdd971bd108d2836",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-29T18:35:28Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Ready at c469b4a. Checked myself in a clone of the head: ruff clean, 331 tests, 487 fixtures. Each of the nine guards forced off alone fails fixtures/verdict (seven change expected.json; lift-not-answered raises TypeError and lift-board-diff raises), so Done when is met: the three lift-people guards and lift-own-ref each fail a test, and every other guard named is held. Three non-blocking findings, all about parts of a guard that no fixture holds; the code is right today in each. (1) lift-own-ref's case folding: with 'other.lower() == repo.lower()' cut to 'other == repo' all 487 fixtures pass, and a Context of Acme/Widgets#TD-5 in repo acme/widgets then answers carve_out True where the shipped code answers lift-own-ref \u2014 the fail-open direction, worth one case. (2) lift-people: dropping the Answered-by test from the owner guard (so 'any' behaves as owner) passes every fixture, as does comparing the gate's person to People with case; both fail closed. (3) Compound guards: in lift-board-diff 'h_item is None' (the earlier review's finding) and 'h_item.id != b_item.id' can each be dropped, and in lift-files 'path is None' and the archive-prefix test can each be dropped, with all fixtures passing; the entry asks for the guard, not each part, and the last two look unreachable since the ids come from the base's open files. A follow-up entry could hold (1) to (3).",
+   "by": "ao-ledgerboard-protected-read-td-194",
+   "to": "merge",
+   "head": "c469b4a81c7c0f50208a4f85fdd971bd108d2836",
+   "findings": {
+    "all": 3,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-194",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-29T18:35:49Z",
+    "ended": "2026-11-29T18:41:19Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 683546,
+      "cache_write": 63598,
+      "input": 22,
+      "output": 7697,
+      "turns": 10,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.8279
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-29T18:41:19Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-194": {}
  },
  "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "c469b4a81c7c0f50208a4f85fdd971bd108d2836",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
