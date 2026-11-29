@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-196",
+ "holder": null,
  "branch": "td-196-cross-repo-gate-off-people",
  "pr": 521,
  "entered_at": "2026-11-29T21:06:58Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "674e5d4e9724c6ba2d7c191cdc66ea418d8f58a6",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "674e5d4e9724c6ba2d7c191cdc66ea418d8f58a6",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -138,6 +143,47 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-29T21:06:58Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 674e5d4. Head: ruff pass, 337 tests, 488 fixtures. Gate-person guard forced False: only board_writer/decide_cross_repo_gate_off_people fails (487/488, and the two suite tests that run the fixtures). Owner guard forced False: only decide_cross_repo_wrong_person fails, so the new fixture pins the gate-person guard alone. Removed answerer guard is unreachable: _may_answer() has one caller, _decide_ledger(), reached only from plan_edit() after who_answered(), which returns a name on People: or refuses (an empty People: line is refused there too); no People: line returns early in both. Fixture writes nothing (before == after). SPEC's 'same People: and Answered by: checks' still holds. Both Done-when clauses met.",
+   "by": "ao-ledgerboard-protected-read-td-196",
+   "to": "merge",
+   "head": "674e5d4e9724c6ba2d7c191cdc66ea418d8f58a6",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-196",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-29T21:09:03Z",
+    "ended": "2026-11-29T22:07:14Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 325350,
+      "cache_write": 46372,
+      "input": 12,
+      "output": 4584,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.2381
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-29T22:07:14Z"
   }
  ],
  "intent": null,
@@ -148,5 +194,10 @@
   "ao-ledgerboard-protected-read-td-196": {}
  },
  "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "674e5d4e9724c6ba2d7c191cdc66ea418d8f58a6",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
