@@ -23,4 +23,4 @@ reader and writer of a ledger or board calls the `ledgerboard` package.
 Releases are tagged; each consumer vendors the package, each file's first line naming its release and hash. Why it
 is shaped this way: [ShiftLead ADR 2026-10-12](https://github.com/ShiftLead/shiftlead/blob/main/docs/decisions/2026-10-12-ledgerboard-dev-cadence-shiftlead.md).
 
-**Status:** released. This page keeps no release list of its own, so it cannot fall behind: the repo's `v<x.y>` tags are the releases (`git tag --sort=-v:refname` puts the newest first), the first line of each file in `ledgerboard/` names the release it holds, and SPEC.md's *Versions* says how a ledger or board declares the major it is written in.
+**Status:** released. This page keeps no release list of its own, so it cannot fall behind: the repo's `v<x.y>` tags are the releases (`git tag --sort=-v:refname` puts the newest first), at a release's tag the first line of each file in `ledgerboard/` names that release (between releases, main may hold unreleased changes under the last release's header), and SPEC.md's *Versions* says how a ledger or board declares the major it is written in.
