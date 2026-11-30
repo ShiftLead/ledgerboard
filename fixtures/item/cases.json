@@ -1057,8 +1057,8 @@
    "text": "## Rotate the key\n\n**Kind:** decide\n**Added:** 2026-11-11\n**Context:** TD-1\n**Due:** 2026-11-20\n**Answers:** Go (default) | Wait\n**Lifts:** Go\n"
   },
   {
-   "name": "lifts_names_none",
-   "text": "## Rotate the key\n\n**Kind:** decide\n**Added:** 2026-11-11\n**Context:** TD-1\n**Due:** 2026-11-20\n**Answers:** Go (default) | Wait\n**Lifts:** | Go\n"
+   "name": "lifts_not_an_answer",
+   "text": "## Rotate the key\n\n**Kind:** decide\n**Added:** 2026-11-11\n**Context:** TD-1\n**Due:** 2026-11-20\n**Answers:** Go (default) | Ship | Wait\n**Lifts:** Shipp\n"
   },
   {
    "name": "lifts_twice",

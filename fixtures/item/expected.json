@@ -2605,7 +2605,7 @@
   "gate_context_two_entries": "context: a decide that lifts a gate names exactly one entry in its Context",
   "kind_upper_case": "kind: 'Act' is written in lower case",
   "lifts_go": "lifts: `Lifts: Go` is what no `Lifts` means: leave it out",
-  "lifts_names_none": "lifts: `Lifts` names one or more of the answers",
+  "lifts_not_an_answer": "lifts: not one of the item's answers: Shipp",
   "lifts_on_act": "lifts: an act carries no `Lifts`: only a decide's answer lifts; lifts: `Lifts: Go` is what no `Lifts` means: leave it out",
   "lifts_twice": "lifts: an answer stands twice",
   "log_not_last": "log: the Log is the file's last part",
