@@ -9,7 +9,7 @@ and ended 2026-11-15: D5 moved to v3.3 (v3.2 was tagged, #359, so the build wait
 one build-changing finding (F82, the shared release paragraph), applied and read by round 8's design review, which
 raised nothing build-changing (F85–F90, minor, applied). Build-changing by the design reviews, rounds 1–8: 4, 1, 1,
 2, 1, 1, 1, 0. Recurring topics judged again in round 8: D4's trust argument sound, the release number a matter of
-the two v3.3 plans agreeing, unreadable text settled. Paul's answer is the board's decide item, *Go* recommended.
+the two v3.3 plans agreeing, unreadable text settled. Paul answered **Go** (2026-11-15, #374): build TD-123 (B1).
 The record: [docs/reviews/TD-115.md](../reviews/TD-115.md).
 
 **Entry:** [TD-115](../ledger/archive/TD-115.md). Asked for by agent-cadence's grinder (its TD-262, 2026-11-15).
