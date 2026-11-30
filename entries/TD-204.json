@@ -2,17 +2,17 @@
  "id": "TD-204",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-204",
+ "stage": "build",
+ "holder": null,
  "branch": "td-204-utf8-tests",
  "pr": 530,
- "entered_at": "2026-11-30T11:59:48Z",
+ "entered_at": "2026-11-30T12:25:50Z",
  "counts": {
   "build:work-pushed": 2,
-  "review:changes-wanted": 1
+  "review:changes-wanted": 2
  },
- "moves": 3,
- "offers": 1,
+ "moves": 4,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -20,7 +20,7 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "3230bfc1953ee4334d83ed7e9939db2a00fd7d50",
+   "head": "a97714ca4cd5aff1dd842290b5a45fba58e98bdf",
    "stage": "review",
    "outcome": "changes-wanted"
   }
@@ -152,6 +152,59 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-30T11:59:48Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Changes wanted at a97714ca: 1 finding, 1 blocking. BLOCKING: Done when does not hold against current main (a8b11dfa). main moved 3 commits past the merged ef84de9f, and TD-206 (#532) added tests/test_docs.py. Its line 19, (folder / link).resolve(), runs on every link in docs/plans, including the literal '](\u2026)' that docs/plans/TD-111-person-text.md:258 holds, and the file system encoding cannot encode that character. The head merged with a8b11dfa (clean merge), whole suite: under LC_ALL=C PYTHONUTF8=0 PYTHONCOERCECLOCALE=0, 413 tests, 1 error, 2 skips (test_docs.PlanLinks.test_each_ledger_link_opens_a_file, UnicodeEncodeError); under an ISO-8859-1 locale also 1 error, 2 skips; usual locale OK. main alone fails test_docs the same way under C. Merging would archive TD-204 as Resolved with the suite still failing under its command. Fix: bring the branch up to main, make ledger_links not hand an unencodable link to the file system (for example os.path.normpath in place of resolve(), or skip a link the encoding cannot hold), rerun under the command and update the PR body's counts. Checked and sound at a97714ca itself: 411 tests OK under C (2 skips), ISO-8859-1 (2 skips) and the usual locale; fixtures 492/492; ruff clean; the new tests fail with the run.py change removed, with errors= removed, and with either stream left out; TD-266's reproductions and TD-261's board --help one hold; the earlier review's 4 findings are dealt with.",
+   "by": "ao-ledgerboard-review-td-204",
+   "to": "build",
+   "head": "a97714ca4cd5aff1dd842290b5a45fba58e98bdf",
+   "findings": {
+    "all": 1,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-204",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-30T12:01:55Z",
+    "ended": "2026-11-30T12:25:50Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 656426,
+      "cache_write": 60031,
+      "input": 20,
+      "output": 9589,
+      "turns": 10,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.4673
+      }
+     }
+    },
+    "spent_before": {
+     "claude-sonnet-5-5": {
+      "input": 30,
+      "output": 16121,
+      "cache_read": 1295452,
+      "cache_write": 97648,
+      "turns": 15,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.811
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-30T12:25:50Z"
   }
  ],
  "intent": null,
