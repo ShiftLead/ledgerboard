@@ -2156,8 +2156,11 @@ ledger as a directory*); a write takes a v2 directory, and a v1 file is refused 
   decision for another reassigns it (`reassign_gate()`), with `--by` and `--why`. Who may run either (a session a
   person started) is the caller's to check; the writer records `by`. These flags on a `set` that drops no
   decision are a usage error. With `--delegate <name> --scope <name>` (v3.4), the lift's Log line names the
-  delegation (`lift_gate(delegate=, scope=)`); both or neither, only with `--by` and an explicit `--answer` on a
-  lift, else a usage error. The writer reads no board: such a `set` is reviewed;
+  delegation (`lift_gate(delegate=, scope=)`); both or neither, only with an explicit `--answer` on a lift (not
+  an override or a reassign), else a usage error (exit 2). A `set` that drops a decision without `--by`, whether a
+  lift, an override or a reassign, delegated or not, is refused (exit 1): that comes before the checks an override
+  or a reassign makes of its flags, `--delegate` among them, and after both-or-neither and the explicit
+  `--answer`. The writer reads no board: such a `set` is reviewed;
 - **`lift TD-n --gate "<gate>" --by <who>`** — one gate lifted (`lift_gate()`, *Lifting a gate*), its inputs one
   shape exactly: a decision with `--answer` and at most one board flag (with `--people P,…` and `--answered-by
   any`, anyone listed may answer); an event with `--answer` and `--people`, or with a host's `--evidence`; `until`
