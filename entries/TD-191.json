@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-191",
+ "holder": null,
  "branch": "build-td-191",
  "pr": 514,
  "entered_at": "2026-11-30T05:27:46Z",
@@ -13,7 +13,7 @@
   "review:ship": 1
  },
  "moves": 4,
- "offers": 1,
+ "offers": 2,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -206,6 +206,30 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-30T05:27:46Z"
+  },
+  {
+   "from": "protected-read",
+   "to": "protected-read",
+   "outcome": "lost",
+   "by": "home",
+   "reason": "silent",
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-191",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": null,
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-30T05:29:18Z",
+    "ended": "2026-11-30T07:31:15Z",
+    "models": {},
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-30T07:31:15Z"
   }
  ],
  "intent": null,
