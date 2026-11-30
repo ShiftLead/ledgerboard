@@ -1,10 +1,12 @@
-"""The writers' refusals of bad input that no fixture reaches (TD-198): each case calls one writer function with
-the input one refusal names and checks that refusal's words, so deleting the refusal fails a test. decided_file()'s
+"""The writers' refusals of bad input that no fixture or other test holds (TD-198): each case calls one writer
+function, or a command line, with the input one refusal names and checks that refusal's words, so deleting the
+refusal fails a test. decided_file()'s
 two read-back guards are reached by making the reader disagree: no input is known to reach either (a fuzz of the
 two writers found one for item_file()'s guard alone), and SPEC states the rule they hold."""
 
 import contextlib
 import io
+import json
 import os
 import sys
 import tempfile
@@ -53,6 +55,7 @@ class ItemFile(Case):
         self.refused("answers is a list of strings", item, "decide", answers="Go | Not yet", detail=DETAIL)
         self.refused("an answer may not carry ` (default)`", item, "decide", answers=["Go (default)", "No"],
                      detail=DETAIL)
+        self.refused("two answers have the same label", item, "decide", answers=["Go", "Go — at once"], detail=DETAIL)
         self.refused("default is the index of one of the 2 answers, not 2", item, "decide", answers=["Go", "No"],
                      default=2, detail=DETAIL)
         self.refused("a decide needs its detail block's question, recommended", item, "decide",
@@ -149,6 +152,16 @@ class Gates(Case):
                      {"TD-5": ENTRY.format(gate="decision (pat)").replace("TD-501", "TD-5")}, "Go", "pat lee",
                      "2026-01-15", ["pat"], None)
 
+    def test_decide_lift_keeps_an_unlisted_answerer_off_a_waiting_line(self):
+        """A waiting-only answer never reaches lift_gate(), so only decide_lift()'s own refusal keeps `lee` out."""
+        for gate, answered_by in (("decision (pat)", "any"), ("event (deploy)", None)):
+            with self.subTest(gate=gate):
+                q = item("decide", "Go on the split?", context=f"TD-5 {gate}", answers=["Go", "Not yet"], default=0,
+                         detail=DETAIL)
+                entries = {"TD-5": ENTRY.format(gate=gate).replace("TD-501", "TD-5")}
+                self.refused("lee is not on the board's People: (pat)", L.decide_lift, q, entries, "Not yet", "lee",
+                             "2026-01-15", ["pat"], answered_by)
+
 
 README = "# Board\n\nLedgerboard: 3\nPeople: pat\n"
 ID = "2026-01-10-a1000001"
@@ -185,6 +198,16 @@ class BoardWriter(Case):
         self.refused("an answered item needs both --said", add, self.board, "Go?", due=DUE, by="pat", today=TODAY)
         self.refused("--id 'nope' is no item id", add, self.board, "Go?", due=DUE, kind="act", id="nope",
                      today=TODAY)
+
+    def test_the_command_line_refuses_a_decided_items_fields_before_it_reads_the_others(self):
+        """SPEC's refusal order: plan_add() makes the same two refusals, but only after --parts and --detail are
+        read, so each bad value alongside shows that build()'s own come first."""
+        decided = ("add", "--board", self.board, "--text", "Go?", "--decided", "Go", "--by", "pat", "--json")
+        for flag, value, words in (("--doer", "acme/widgets", B.DOER_DECIDED), ("--scope", "design", B.SCOPE_DECIDED)):
+            with self.subTest(flag=flag):
+                code, out = run_board(*decided, flag, value, "--detail", "{")
+                self.assertEqual(code, 1)
+                self.assertEqual(json.loads(out)["refused"], words)
 
     def test_plan_edit(self):
         edit = B.plan_edit
