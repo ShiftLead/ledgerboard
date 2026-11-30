@@ -2,17 +2,18 @@
  "id": "TD-187",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-187",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-187",
  "pr": 508,
- "entered_at": "2026-11-29T17:08:55Z",
+ "entered_at": "2026-11-30T05:06:21Z",
  "counts": {
   "build:work-pushed": 2,
-  "review:changes-wanted": 1
+  "review:changes-wanted": 1,
+  "review:ship": 1
  },
- "moves": 3,
- "offers": 2,
+ "moves": 4,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -20,9 +21,9 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "641b87fbf12abf684a7639838edf8b174fac128f",
+   "head": "947aa8213fa098efb81399d3c85e77e86a716e26",
    "stage": "review",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -200,6 +201,59 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-30T04:57:21Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Reviewed PR #508 at 947aa82. Ready. The closing rule now matches closes(): with one entry and one gate, only a waiting-only answer closes another repo's item, and with no one gate it stays open. The three findings of the 641b87f review are dealt with. In a clone at the head, 338 tests passed, 487 fixtures passed and ruff was clean; the branch merges cleanly into current origin/main. 1 (not blocking; the claim predates this PR). SPEC.md:2042-2046 (The board writer) still says any item whose Context names another repo's entry is answered 'after the same People: and Answered by: checks', and that the ledger flags are refused 'before those checks'. board.py runs _may_answer() only for one entry and one gate. Probed with plan_edit on 'People: pat, robin' under owner: 'other#TD-3 decision (zed) event (ships)', answered by pat, is accepted; 'other#TD-3 TD-4 decision (robin)', answered 'Not yet' by pat, is accepted and closes the item. Only the answerer's People: check (who_answered) applies to these. Cure: move the checks clause into the sentence about one entry and one gate.",
+   "by": "ao-ledgerboard-review-td-187",
+   "to": "protected-read",
+   "head": "947aa8213fa098efb81399d3c85e77e86a716e26",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-187",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-30T05:00:26Z",
+    "ended": "2026-11-30T05:06:21Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 752008,
+      "cache_write": 78497,
+      "input": 20,
+      "output": 9892,
+      "turns": 10,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.5633
+      }
+     }
+    },
+    "spent_before": {
+     "claude-sonnet-5-5": {
+      "input": 44,
+      "output": 18697,
+      "cache_read": 1570613,
+      "cache_write": 150495,
+      "turns": 22,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.1032
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-30T05:06:21Z"
   }
  ],
  "intent": null,
