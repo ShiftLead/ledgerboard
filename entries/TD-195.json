@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-195",
+ "holder": null,
  "branch": "build-td-195",
  "pr": 519,
  "entered_at": "2026-11-30T10:59:06Z",
@@ -14,7 +14,7 @@
  },
  "moves": 8,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -23,6 +23,11 @@
   "review": {
    "head": "cdb76c1310257cf2af0a6c5b2a983d5a87219c3f",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "cdb76c1310257cf2af0a6c5b2a983d5a87219c3f",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -410,6 +415,47 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-30T10:59:06Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at cdb76c1: ready. At that head ruff, the 409 tests and the 492 fixtures pass, and only tests and the entry's archive change. I ran about 100 hand-written mutants of ask_pr_verdict() against AskVerdictConditions and the ask fixtures (the only callers), then probed each survivor on trees built from ask-plain. Removing any check SPEC lists fails a case, so the Done when is met. 2 findings, neither blocking; both are rewrites that keep a check but weaken it. 1. SPEC's 'D its Due and Added, with no session or host' has no case that differs only there. An item with '**Due:** 2026-03-01', with a '**Session:** w-1' line, or with Context 'TD-170 decision (sam)' answers ask-item as shipped; with item_file() given item.due, item.session and item.host, or item.context in place of day, None, None and x['context'], each carves out and every case passes. One test with those three items, expecting ask-item, holds it. 2. The class docstring says a guard dropped or loosened fails here; dropped is true, loosened is not. Besides the earlier review's same-length files list (still open at this head), these pass every case and carve out where shipped refuses: added[0].startswith(BOARD_DIR) for startswith(pre), with the item at docs/user_attentionX2026-01-15-f4a90453.md (shipped: ask-files); base_tree.get(added[0]) for 'added[0] in base_tree', with the base holding the item path as an empty file (shipped: ask-files); ask_subject_parts(subject.strip()), with a subject that opens with a space (shipped: ask-subject). Add those cases or have the docstring say 'dropped'.",
+   "by": "ao-ledgerboard-protected-read-td-195",
+   "to": "merge",
+   "head": "cdb76c1310257cf2af0a6c5b2a983d5a87219c3f",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-195",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-30T11:00:13Z",
+    "ended": "2026-11-30T11:14:52Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 1389706,
+      "cache_write": 94505,
+      "input": 34,
+      "output": 22987,
+      "turns": 17,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 3.3872
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-30T11:14:52Z"
   }
  ],
  "intent": null,
@@ -444,5 +490,10 @@
   "ao-ledgerboard-protected-read-td-195": {}
  },
  "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "cdb76c1310257cf2af0a6c5b2a983d5a87219c3f",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
