@@ -1,7 +1,12 @@
 {
  "base": "8ecaff00b44ac5ce78afdbc0a222afa6e81b05d0",
- "ended": null,
- "holder": "ao-ledgerboard-audit-lb-grind-tests-audit",
+ "ended": {
+  "at": "2026-11-30T13:00:04Z",
+  "by": "ao-ledgerboard-audit-lb-grind-tests-audit",
+  "outcome": "findings-filed",
+  "reason": "TD-302, TD-303, TD-304, TD-305, TD-306, TD-307, TD-308, TD-309, TD-310, TD-311 filed in PR #543, merged"
+ },
+ "holder": null,
  "offers": 1,
  "started_at": "2026-11-30T10:59:44Z"
 }
