@@ -2,17 +2,18 @@
  "id": "TD-197",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-197",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-197",
  "pr": 522,
- "entered_at": "2026-11-30T06:18:07Z",
+ "entered_at": "2026-11-30T07:20:43Z",
  "counts": {
   "build:work-pushed": 2,
-  "review:changes-wanted": 1
+  "review:changes-wanted": 1,
+  "review:ship": 1
  },
- "moves": 3,
- "offers": 1,
+ "moves": 4,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -20,9 +21,9 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "8ef76bbd01ded0fd2a2bdca47a7f7dc6c24fde57",
+   "head": "785236ce7d328235076a468639a8e1d4ab4ec749",
    "stage": "review",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -152,6 +153,59 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-30T06:18:07Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 785236c. Done when met: each of the entry's fifteen removals, rerun one at a time, fails a fixture at the head and passes main's (737e68c) fixtures. Head: fixtures 487/0, suite 337 OK, ruff clean. Trial merge with main: fixtures 488/0, ledger check 0 errors. The earlier blocking finding (the entry's line 3671) is cured and the PR body now matches.",
+   "by": "ao-ledgerboard-review-td-197",
+   "to": "protected-read",
+   "head": "785236ce7d328235076a468639a8e1d4ab4ec749",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-197",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-30T06:57:00Z",
+    "ended": "2026-11-30T07:20:43Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 760011,
+      "cache_write": 76761,
+      "input": 22,
+      "output": 7453,
+      "turns": 10,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.5336
+      }
+     }
+    },
+    "spent_before": {
+     "claude-sonnet-5-5": {
+      "input": 22,
+      "output": 8881,
+      "cache_read": 702717,
+      "cache_write": 58849,
+      "turns": 11,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.4648
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-30T07:20:43Z"
   }
  ],
  "intent": null,
