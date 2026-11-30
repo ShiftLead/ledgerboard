@@ -2,22 +2,29 @@
  "id": "TD-201",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-201",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-201",
  "pr": 526,
- "entered_at": "2026-11-30T06:41:01Z",
+ "entered_at": "2026-11-30T08:25:58Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "4c477536ae59e7e493d2f43b12f352052fac36ff",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -79,6 +86,47 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-30T06:41:01Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 4c477536. Ready: LocalClock meets the Done when. It passes with the real writer under TZ UTC, America/New_York, Pacific/Kiritimati and Etc/GMT+12. In all four, _today() returning the UTC date, 2000-01-01 or 2026-11-30 fails it, as does a locally dated ledger half. Merged with origin/main e62b7cb9: 367 tests OK, 491 fixtures passed, ruff clean. One non-blocking finding: tests/test_board_writer.py runs no 'add --said' without --today. That reply's Log line is dated by its own call (ledgerboard/board.py:497, today=_today(today)). Changing that argument to the UTC date or to 2000-01-01 when --today is absent left LocalClock and the whole 345-test suite at 4c477536 passing. Optional fix: add --said and --by to the add case, or a fifth test, asserting the '- DAY: <by>: <said>' line is the local date.",
+   "by": "ao-ledgerboard-review-td-201",
+   "to": "protected-read",
+   "head": "4c477536ae59e7e493d2f43b12f352052fac36ff",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-201",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-30T08:13:41Z",
+    "ended": "2026-11-30T08:25:58Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 540308,
+      "cache_write": 79461,
+      "input": 16,
+      "output": 7861,
+      "turns": 8,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.5045
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-30T08:25:58Z"
   }
  ],
  "intent": null,
