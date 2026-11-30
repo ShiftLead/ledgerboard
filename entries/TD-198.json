@@ -2,17 +2,17 @@
  "id": "TD-198",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "build",
- "holder": "ao-ledgerboard-build-td-198",
+ "stage": "review",
+ "holder": null,
  "branch": "build-td-198",
  "pr": 523,
- "entered_at": "2026-11-29T23:54:37Z",
+ "entered_at": "2026-11-30T06:35:32Z",
  "counts": {
-  "build:work-pushed": 1,
+  "build:work-pushed": 2,
   "review:changes-wanted": 1
  },
- "moves": 2,
- "offers": 1,
+ "moves": 3,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -103,6 +103,55 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-29T23:54:37Z"
+  },
+  {
+   "from": "build",
+   "outcome": "work-pushed",
+   "reason": "All three findings on PR #523 have cases (four raises); each of the 172 raises in the named functions, replaced by pass one at a time, now fails a fixture or test. Precheck green at 4c18095.",
+   "by": "ao-ledgerboard-build-td-198",
+   "to": "review",
+   "head": "4c180950cad1a90f02bdd14e7a254f9a2f05abee",
+   "run": {
+    "session": "ao-ledgerboard-build-td-198",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-30T06:20:18Z",
+    "ended": "2026-11-30T06:35:32Z",
+    "models": {
+     "claude-opus-5-5": {
+      "cache_read": 916121,
+      "cache_write": 62223,
+      "input": 30,
+      "output": 7699,
+      "turns": 13,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.8351
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-5": {
+      "input": 106,
+      "output": 40562,
+      "cache_read": 5968573,
+      "cache_write": 300404,
+      "turns": 53,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 4.4086
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-30T06:35:32Z"
   }
  ],
  "intent": null,
