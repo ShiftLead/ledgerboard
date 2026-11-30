@@ -2,22 +2,29 @@
  "id": "TD-203",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-203",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-203",
  "pr": 529,
- "entered_at": "2026-11-30T07:26:34Z",
+ "entered_at": "2026-11-30T11:17:29Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "17865728d4b8375b26446d9831fa6cf46fc6ba01",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-30T07:26:34Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read head 17865728. Both tests run on PinnedClock, so Done when holds: suite 341, fixtures 488 and ruff pass, five local-clock mutations of _today() fail both tests under UTC, Etc/GMT+12 and Pacific/Kiritimati, and the ledger check has 0 errors. #528 is open and edits the same two tests, so whichever merges second conflicts.",
+   "by": "ao-ledgerboard-review-td-203",
+   "to": "protected-read",
+   "head": "17865728d4b8375b26446d9831fa6cf46fc6ba01",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-203",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-30T11:12:27Z",
+    "ended": "2026-11-30T11:17:29Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 321671,
+      "cache_write": 88468,
+      "input": 10,
+      "output": 4670,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.4649
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-30T11:17:29Z"
   }
  ],
  "intent": null,
