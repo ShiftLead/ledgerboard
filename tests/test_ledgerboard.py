@@ -1648,10 +1648,10 @@ class AskVerdictConditions(unittest.TestCase):  # TD-195: each condition of ask_
       standing, which `before` does not read.
     - ask-item: is_item_id() holds a real day, and parse_item() takes its id from the path, so `_real_day(day)` and
       `item.id != rel[:-3]` add nothing. The sweep files one decide at most: the entry has one decision (ask_gate()
-      refuses one that has any) and no results, so several are held by patching the sweep. Nor is its item refused:
-      tripwire() has refused a bad repo, the dates are read, ask-check has refused answers entry_answers() cannot
-      offer (it makes their item itself) and an Ask that is not one line of words, and every other value is the
-      sweep's own words or words it collapses to one line; a refusal is held by patching the sweep too.
+      refuses one that has any) and no results, so several are held by patching the sweep. Nor does the sweep itself
+      refuse: tripwire() has refused a bad repo, the dates are read, and the rest it is given is the verdict's own;
+      that is held by patching it too. Its item can be refused: the person's name is in its context, and a name that
+      holds an id makes that context name two entries.
 
     The trees of hiding() reach the rest of ask-check and ask-flagged: the base's TD-170.md closes an HTML comment
     another file opens, so the question, which rewrites the section that closes it, uncovers what lay between."""
@@ -1787,6 +1787,12 @@ class AskVerdictConditions(unittest.TestCase):  # TD-195: each condition of ask_
         self.assertEqual([k for k, _ in self.review(base, self.asked(base, t="2026-01-14"))], ["ask-check"])
         self.assertEqual(self.verdict(base, self.asked(base)), self.CARVES)
 
+    def test_the_base_archive(self):  # a gate on an archived id is in each tree's check, or in neither
+        base = self.with_fields("**Blocked by:** TD-151\n")
+        base["docs/ledger/archive/TD-151.md"] = self.filed(151).replace("**Status:** Open",
+                                                                        "**Status:** Dropped 2026-01-11")
+        self.assertEqual(self.verdict(base, self.asked(base)), self.CARVES)
+
     def test_the_base_rank_file(self):  # a line neither tree's rank can read is no error the question adds
         base, _ = self.plain()
         base[L.rank_path(L.LEDGER_DIR)] = "not a rank line\n"
@@ -1881,12 +1887,18 @@ class AskVerdictConditions(unittest.TestCase):  # TD-195: each condition of ask_
         self.assertEqual(self.review({**base, self.ITEM: head[self.ITEM]}, gone),
                          self.files_review([self.ENTRY, self.ITEM]))
 
-    def test_a_note_whose_day_is_no_day(self):
+    def test_a_head_that_does_not_end_in_the_note(self):
         base, head = self.plain()
         for bad in ("- 2026-02-30: asked by the stage record: n-ask-plain",
-                    "- 2026-01-15: asked by the stage record: n-ask-plain\r"):
+                    "- 2026-01-15: asked by the stage record: n-ask-plain\r",
+                    "- 2026-01-15: asked by the stage record: n-ask-plain\n",  # one final newline is left off
+                    "- 2026-01-15: asked by the stage record: n-ask-plain\n\n",
+                    "- 2026-01-15: asked by the stage record: ",  # a nonce is one or more characters
+                    *(f"- 2026-01-15: asked by the stage record: n-ask{ws}plain"  # none of them Unicode whitespace
+                      for ws in " \t\v\f\x1c\x85\xa0\u2003\u2028\u3000")):
             text = head[self.ENTRY].replace("- 2026-01-15: asked by the stage record: n-ask-plain", bad)
             with self.subTest(bad=bad):
+                self.assertNotEqual(text, head[self.ENTRY])
                 self.assertEqual(self.review(base, {**head, self.ENTRY: text}),
                                  [("ask-sections", f"{self.ENTRY} does not end in the line - <day>: "
                                                    f"{L.ASK_NOTE}<nonce>")])
@@ -1966,6 +1978,17 @@ class AskVerdictConditions(unittest.TestCase):  # TD-195: each condition of ask_
         finally:
             L.sweep = real
         self.assertEqual(got, [("ask-item", "the sweep files 2 decide items for TD-170, not one")])
+
+    def test_an_item_that_is_refused(self):  # each name is a person's, and holds an id beside the entry's own
+        base, _ = self.plain()
+        board = L.BOARD_DIR + "/README.md"
+        for person in ("TD-5", "x.TD-5", "pat-TD-5"):
+            asks = {**base, board: base[board].replace("People: pat, sam", f"People: pat, sam, {person}")}
+            with self.subTest(person=person):
+                got = self.verdict(asks, self.asked(asks, person=person), person=person)
+                self.assertEqual(got, {"carve_out": False, "flags": [], "review": [
+                    ("ask-item", "the sweep's item is refused: a decide that lifts a gate names exactly one entry in "
+                                 "its context")]})
 
     def test_a_sweep_that_is_refused(self):  # no tree reaches it (see the class)
         base, head = self.plain()
