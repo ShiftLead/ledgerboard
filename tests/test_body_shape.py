@@ -68,6 +68,15 @@ class TheAsk(unittest.TestCase):
         text = entry("**Why:** a.\n\n**Ask:** Go?\n\nThe review is done.")
         self.assertEqual(L._entry_ask(text, "t"), "Go? The review is done.")
 
+    def test_the_first_ask_outside_a_comment_is_the_entrys(self):  # TD-207
+        for hidden in ("**Ask:**", "**Ask:** Template?", "**Ask:** Template? --> and <!-- more"):
+            body = f"**Why:** a.\n\n<!-- t\n\n{hidden}\n-->\n\n"
+            self.assertEqual(L._entry_ask(entry(body + "**Ask:** Real question?"), "the title"), "Real question?")
+            self.assertEqual(L._entry_ask(entry(body + "**Fix:** b."), "the title"), "the title")
+        # after the real one, and a lead that only opens a comment
+        self.assertEqual(L._entry_ask(entry("**Ask:** One?\n\n<!-- t\n\n**Ask:** Two?\n-->"), "t"), "One?")
+        self.assertEqual(L._entry_ask(entry("**Ask:** One? <!-- t\n\n**Ask:** Two?\n-->"), "t"), "One?")
+
     def test_a_tab_indented_ask_is_not_flagged(self):
         self.assertEqual(kinds(entry("**Why:** a.\n\n\t**Ask:** Go?")), [])
 
@@ -130,6 +139,20 @@ class Migrate(unittest.TestCase):
         with self.assertRaises(Refused):
             L.migrate_body(entry("**Why:** a.\n\n**Team.** b."), ("Team",))
         self.assertIn("**Note:** b.", L.migrate_body(entry("**Why:** a.\n\n**Note.** b.")))
+
+    def test_an_ask_in_a_comment_is_neither_counted_nor_rewritten(self):  # TD-207
+        hidden = "<!-- t\n\n**Ask:** Template\nover lines?\n-->"
+        for body, want in (
+                (f"{hidden}\n\n**Ask:** Real\nquestion?\n\nMore.",
+                 f"{hidden}\n\n**Ask:** Real question?\n\n**Context:**\n\nMore."),
+                (f"**Ask:** Real\nquestion?\n\n{hidden}\n\n**Fix:** b.",
+                 f"**Ask:** Real question?\n\n{hidden}\n\n**Fix:** b."),
+                (f"{hidden}\n\n**Why** a.", f"{hidden}\n\n**Why:** a.")):
+            once = L.migrate_body(entry(body))
+            self.assertEqual(once, L.canonical(entry(want)))
+            self.assertEqual((L.migrate_body(once), L.body_problems(once)), (once, []))
+        with self.assertRaisesRegex(Refused, "2 Ask sections"):
+            L.migrate_body(entry(f"{hidden}\n\n**Ask:** One\nmore?\n\n**Ask:** Two?"))
 
     def test_a_comment_in_a_label_is_refused(self):
         with self.assertRaises(Refused):

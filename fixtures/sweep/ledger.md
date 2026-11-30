@@ -678,3 +678,37 @@ Ledgerboard: 2
 and the banner is read by every visitor.
 
 **Fix:** show it.
+
+## TD-284: A commented-out template's Ask before the real one (v3.6)
+
+**Priority:** Low
+**Added:** 2026-09-01
+**Status:** Open
+**Blocked by:** decision (pat)
+
+**Why:** a case.
+
+<!-- template
+
+**Ask:**
+-->
+
+**Ask:** Should the footer name its author?
+
+**Fix:** name it.
+
+## TD-285: An Ask only inside a comment, so the title is asked (v3.6)
+
+**Priority:** Low
+**Added:** 2026-09-01
+**Status:** Open
+**Blocked by:** decision (pat)
+
+**Why:** a case.
+
+<!-- template
+
+**Ask:** Should the template be asked?
+--> with words after it
+
+**Fix:** none.
