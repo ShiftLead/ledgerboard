@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "build",
- "holder": null,
+ "holder": "ao-ledgerboard-build-td-197",
  "branch": "build-td-197",
  "pr": 522,
  "entered_at": "2026-11-29T22:37:08Z",
@@ -12,7 +12,7 @@
   "review:changes-wanted": 1
  },
  "moves": 2,
- "offers": 0,
+ "offers": 1,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -108,7 +108,19 @@
  "intent": null,
  "closed_at": null,
  "spent_before": {
-  "ao-ledgerboard-build-td-197": {},
+  "ao-ledgerboard-build-td-197": {
+   "claude-opus-5-5": {
+    "input": 66,
+    "output": 9733,
+    "cache_read": 2259813,
+    "cache_write": 61040,
+    "turns": 32,
+    "unweighed": 0,
+    "figure": {
+     "\u2248$": 1.1352
+    }
+   }
+  },
   "ao-ledgerboard-review-td-197": {}
  },
  "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148",
