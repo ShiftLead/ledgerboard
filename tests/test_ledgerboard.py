@@ -588,12 +588,10 @@ class Doer(unittest.TestCase):
         self.assertEqual(L.CONTEXT_RE.search("Context: TD-4. Doer: acme.").group("ctx"), "TD-4.")
         self.assertEqual(L.PARTS_RE.match(" Parts: TD-4. Doer: acme.").group("ids"), "TD-4.")
 
-    def test_every_field_name_set_finds_it(self):
-        for name in ("WRITER_FIELD_RE", "GATE_FIELD_RE"):
-            with self.subTest(name=name):
-                m = getattr(L, name).search("x Doer: y")
-                self.assertIsNotNone(m)
-                self.assertIn("Doer:", m.group(0))
+    def test_the_gates_field_name_set_finds_it(self):
+        m = L.GATE_FIELD_RE.search("x Doer: y")
+        self.assertIsNotNone(m)
+        self.assertIn("Doer:", m.group(0))
 
 
 class AnswerForms(unittest.TestCase):
@@ -1618,6 +1616,457 @@ class LedgerLiftVerdict(unittest.TestCase):  # v3.3 (TD-115, TD-123): what the l
             self.assertIsNone(L.edit_action(line))
             self.assertIsNone(L.subject_id(line))
         self.assertIsNone(L.lift_subject_parts(None))
+
+    def test_an_entry_kept_in_the_ledgers_readme_takes_review(self):  # TD-195: its own file, at the base
+        base, head = self.trees("lift-none")
+        path, readme = "docs/ledger/TD-160.md", "docs/ledger/README.md"
+        moved = {k: v for k, v in base.items() if k != path}
+        moved[readme] = base[readme] + "\n" + base[path]
+        got = self.verdict(moved, {**head, readme: moved[readme]})
+        self.assertEqual(got["review"], [("ledger-lift-entry", "TD-160 is not one open file directly in docs/ledger/ "
+                                                               "at the base")])
+
+
+class AskVerdictConditions(unittest.TestCase):  # TD-195: each condition of ask_pr_verdict() off one passing PR
+    """Each test changes the `ask-plain` fixture's PR in one way and expects the one review its guard names, so a
+    guard dropped or loosened fails here. No person's press stands behind the carve-out, so these are its proof.
+
+    Operands no tree reaches, each held by an earlier one or by what feeds it:
+
+    - ask-subject: ask_subject_parts() reads None as no ask, as it reads "".
+    - ask-entry: entry_path() names only a path its tree holds, so neither `tree.get(path) is None` can hold.
+    - ask-files: `len(added) != 1` leaves `rel` empty, which `.md` refuses; a changed path the head lacks the base
+      holds, so `added[0] not in head_tree` is inside `added[0] in base_tree`; `"/" in rel` is inside is_item_id().
+    - ask-sections: a section's text always opens with its lead's bold run (LEAD_RE), so that check is its count's.
+      The writers drop a section's trailing newline, so the one left off its words changes no bytes they write; a text
+      canonical() refuses past _entry_parts() is ask_gate()'s to refuse or not to write, so its reason alone moves.
+    - ask-check: check() makes every standing flag ℹ, so `not r.get("standing")` is inside the level's test; and
+      ask-files has held the rank file unchanged, and its flags read that file alone, so every one the head's check
+      gives is in the base's: the head's rank file adds nothing. The base against itself only sets levels and
+      standing, which `before` does not read. Every flag's text names its entry and no two
+      kinds share one, so same()'s text alone tells flags apart: its kind and its id add nothing.
+    - ask-item: is_item_id() holds a real day, and parse_item() takes its id from the path, so `_real_day(day)` and
+      `item.id != rel[:-3]` add nothing. The sweep files one decide at most: the entry has one decision (ask_gate()
+      refuses one that has any) and no results, so several are held by patching the sweep. Nor does the sweep itself
+      refuse: tripwire() has refused a bad repo, the dates are read, and the rest it is given is the verdict's own;
+      that is held by patching it too. Its item can be refused: the person's name is in its context, and a name that
+      holds an id makes that context name two entries.
+
+    The trees of hiding() reach the rest of ask-check and ask-flagged: the base's TD-170.md closes an HTML comment
+    another file opens, so the question, which rewrites the section that closes it, uncovers what lay between."""
+    D = MergeGateVerdicts.D
+    trees = MergeGateVerdicts.trees
+    SUBJECT = "shiftlead: ask pat on TD-170 (session n/a)"
+    ENTRY = "docs/ledger/TD-170.md"
+    ITEM = "docs/user_attention/2026-01-15-f4a90453.md"
+    README = "docs/ledger/README.md"
+
+    def verdict(self, base, head, files=None, created="2026-01-15", merged="2026-01-15", person="pat", commits=1,
+                repo="acme/widgets"):
+        if files is None:
+            files = sorted(p for p in {*base, *head} if base.get(p) != head.get(p))
+        return L.ask_pr_verdict(base, head, files, self.SUBJECT.replace("pat", person), commits, created, merged, repo)
+
+    def review(self, base, head, files=None):
+        got = self.verdict(base, head, files)
+        self.assertFalse(got["carve_out"])
+        return got["review"]
+
+    def plain(self):
+        return self.trees("ask-plain")
+
+    def files_review(self, changed):
+        return [("ask-files", f"the PR changes {sorted(changed)}, and a question changes {self.ENTRY} and adds one "
+                              f"item file directly in {L.BOARD_DIR}/")]
+
+    def moved_item(self, base, head, to):
+        head = {k: v for k, v in head.items() if k != self.ITEM}
+        head[(L.BOARD_DIR + "/" + to).replace("user_attention/../", "")] = self.plain()[1][self.ITEM]
+        return base, head
+
+    def asked(self, base, t="2026-01-15", d="2026-01-15", person="pat"):
+        """The head a writer makes of ``base``, asking as ask-plain does, its Log dated ``t`` and its item ``d``."""
+        text = L.ask_gate(base[self.ENTRY], person, "Should the widget report ship this week?",
+                          "The report is built and nobody has read it.",
+                          ["Ship — a session ships it", "Not yet — nobody ships it until you say"], ["Ship"],
+                          "n-ask-plain", t)
+        item = self.plain()[1][self.ITEM].replace("2026-01-15", d).replace("decision (pat)", f"decision ({person})")
+        item = item.replace("Only pat", f"Only {person}")
+        return {**base, self.ENTRY: text, f"{L.BOARD_DIR}/{d}-f4a90453.md": item}
+
+    @staticmethod
+    def filed(n, extra="", body=""):
+        return (f"## TD-{n}: Entry {n}\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-10\n"
+                f"**Status:** Open\n{extra}\n**Why:** invented work number {n}.\n{body}")
+
+    def with_fields(self, extra):
+        """ask-plain's base with header lines added to the entry."""
+        base, _ = self.plain()
+        return {**base, self.ENTRY: base[self.ENTRY].replace("**Status:** Open\n", f"**Status:** Open\n{extra}")}
+
+    def hiding(self, hidden, more=None):
+        """A base whose ledger hides ``hidden`` (a file's text) in an HTML comment that the entry's own Context
+        closes. The entry is read from a first copy above the comment."""
+        base, _ = self.plain()
+        why = "**Why:** invented work number 170.\n"
+        return {**base, "docs/ledger/TD-160.md": base[self.ENTRY] + "\n## Notes\n\nopens <!-- here\n",
+                "docs/ledger/TD-167.md": hidden, **(more or {}),
+                self.ENTRY: base[self.ENTRY].replace(why, why + "\n**Context:** it ends --> here\n")}
+
+    CARVES = {"carve_out": True, "flags": [], "review": []}
+
+    def test_the_plain_case_carves_out(self):
+        base, head = self.plain()
+        self.assertEqual(self.verdict(base, head), self.CARVES)
+        self.assertEqual(self.asked(base), head)
+
+    def test_dates_or_a_count_it_cannot_read_are_refused(self):
+        base, head = self.plain()
+        for over in ({"created": "2026-01-16"}, {"commits": True}, {"commits": -1}, {"commits": "1"}, {"commits": 1.0},
+                     {"commits": None}, {"created": "soon"}, {"merged": "soon"}, {"repo": "not a repo"}):
+            with self.subTest(over=over), self.assertRaises(L.Refused):
+                self.verdict(base, head, **over)
+
+    def test_a_pr_of_no_commits(self):
+        self.assertEqual(self.verdict(*self.plain(), commits=0)["review"],
+                         [("ask-subject", "a question's PR is one commit, squash-merged; this has 0")])
+
+    def test_a_head_with_no_board_or_a_v2_one(self):
+        base, head = self.plain()
+        none = {k: v for k, v in head.items() if not k.startswith(L.BOARD_DIR + "/")}
+        v2 = {**none, L.BOARD_V2_PATH: "# Needs the user\n\nKinds: decide | act | look | watch | fyi\nPeople: pat, sam\n"}
+        self.assertEqual(self.review(base, none), [("ask-no-board", f"the PR has no board at {L.BOARD_DIR}/ or "
+                                                    f"{L.BOARD_V2_PATH} at its base or head")])
+        self.assertEqual(self.review(base, v2), [("ask-board-v2", "the PR's board is a v2 board at its base or head: "
+                                                  "a v3 writer writes none")])
+
+    def test_an_entry_in_the_readme_beside_an_archived_file(self):  # its file is not directly in the ledger
+        base, _ = self.plain()
+        moved = {k: v for k, v in base.items() if k != self.ENTRY}
+        moved[self.README] = base[self.README] + "\n" + base[self.ENTRY]
+        moved["docs/ledger/archive/TD-170.md"] = base[self.ENTRY].replace("**Status:** Open", "**Status:** Resolved 2026-01-11")
+        self.assertEqual(self.review(moved, moved),
+                         [("ask-entry", f"TD-170 is not one open file directly in {L.LEDGER_DIR}/ at the base")])
+
+    def test_an_entry_the_head_holds_in_two_files(self):
+        base, head = self.plain()
+        self.assertEqual(self.review(base, {**head, "docs/ledger/TD-0170.md": head[self.ENTRY]}),
+                         [("ask-entry", f"the head does not hold {self.ENTRY} open")])
+
+    def test_an_entry_the_head_resolves_in_its_own_file(self):
+        base, head = self.plain()
+        text = head[self.ENTRY].replace("**Status:** Open", "**Status:** Resolved 2026-01-15")
+        self.assertNotEqual(text, head[self.ENTRY])
+        self.assertEqual(self.review(base, {**head, self.ENTRY: text}),
+                         [("ask-entry", f"the head does not hold {self.ENTRY} open")])
+
+    def test_a_head_file_that_is_not_one_entry(self):
+        base, head = self.plain()
+        got = self.review(base, {**head, self.ENTRY: self.filed(171) + "\n" + head[self.ENTRY]})
+        self.assertEqual([k for k, _ in got], ["ask-sections"])
+        self.assertTrue(got[0][1].startswith(f"{self.ENTRY} does not read as one entry: "), got)
+
+    def test_the_base_ledgers_declared_fields(self):  # an Ask it declares is a header field
+        base, head = self.plain()
+        declares = {self.README: base[self.README].replace("Ledgerboard: 2\n", "Ledgerboard: 2\nFields: Ask = yes | no\n")}
+        self.assertEqual(self.review({**base, **declares}, {**head, **declares}),
+                         [("ask-bytes", "ask_gate refuses the question: TD-170's Ask is a header field here, so a "
+                                        "question's Ask section is not written")])
+
+    def test_a_flag_the_base_has_already_is_not_added(self):
+        base = self.with_fields("**Blocked by:** TD-999\n")  # ℹ standing in the base's check, ⚠ in the head's
+        self.assertEqual(self.verdict(base, self.asked(base)), self.CARVES)
+
+    def test_an_error_the_question_adds(self):
+        base = self.with_fields("**Pickable:** yes\n")
+        said = ("the head ledger adds: ⚠ TD-170: its Pickable line says yes, the derived pickable is no — the line is "
+                "only a field (cadence.md §2.12)")
+        self.assertEqual(self.review(base, self.asked(base)), [("ask-check", said)])
+
+    def test_the_check_is_at_the_log_date(self):
+        # at T the until still holds, so each tree's Pickable line is as wrong as the other's
+        base = self.with_fields("**Blocked by:** until 2026-01-15\n**Pickable:** yes\n")
+        self.assertEqual(self.verdict(base, self.asked(base, t="2026-01-14")), self.CARVES)
+        self.assertEqual([k for k, _ in self.review(base, self.asked(base))], ["ask-check"])
+        # and so is the head's check: an entry it uncovers is as wrong at T, and right a day later
+        base = self.hiding(self.filed(167, "**Blocked by:** until 2026-01-15\n**Pickable:** yes\n"))
+        self.assertEqual([k for k, _ in self.review(base, self.asked(base, t="2026-01-14"))], ["ask-check"])
+        self.assertEqual(self.verdict(base, self.asked(base)), self.CARVES)
+
+    def test_the_base_archive(self):  # a gate on an archived id is in each tree's check, or in neither
+        base = self.with_fields("**Blocked by:** TD-151\n")
+        base["docs/ledger/archive/TD-151.md"] = self.filed(151).replace("**Status:** Open",
+                                                                        "**Status:** Dropped 2026-01-11")
+        self.assertEqual(self.verdict(base, self.asked(base)), self.CARVES)
+
+    def test_the_base_rank_file(self):  # a line neither tree's rank can read is no error the question adds
+        for extra in ("", "**Blocked by:** beta#TD-3\n"):  # nor is the rank file what resolves another repo's id
+            base = self.with_fields(extra)
+            base[L.rank_path(L.LEDGER_DIR)] = "not a rank line\n"
+            with self.subTest(extra=extra):
+                self.assertEqual(self.verdict(base, self.asked(base)), self.CARVES)
+
+    def test_an_event_beside_the_question(self):  # the sweep is given no results, so it files nothing for one
+        base = self.with_fields("**Blocked by:** event (ship)\n")
+        self.assertEqual(self.verdict(base, self.asked(base)), self.CARVES)
+
+    def test_what_an_uncovered_entry_adds_to_the_check(self):
+        for extra, kinds in (("", []), ("**Blocked by:** TD-999\n", ["ask-check"]),
+                             ("**Blocked by:** until 2026-01-12\n", []),  # until-past: new, not standing, no error
+                             ("**Blocked by:** beta#TD-3\n", [])):  # cross-repo: an error, aside
+            base = self.hiding(self.filed(167, extra))
+            got = self.verdict(base, self.asked(base))
+            with self.subTest(extra=extra):
+                self.assertEqual([k for k, _ in got["review"]], kinds)
+                self.assertEqual(got["carve_out"], not kinds)
+
+    def test_an_error_of_a_kind_and_entry_the_base_has_another_of(self):  # its words are what makes it new
+        base = self.hiding(self.filed(181, "**Blocked by:** TD-999\n"),
+                           {"docs/ledger/TD-181.md": self.filed(181, "**Blocked by:** TD-998\n")})
+        got = self.review(base, self.asked(base))
+        self.assertEqual([k for k, _ in got], ["ask-check"])
+        self.assertIn("TD-181: Blocked by TD-999, which names no entry", got[0][1])
+
+    def test_a_flag_on_an_entry_the_question_leaves_as_it_was(self):  # ℹ against the base ledger, as its edit's is ⚠
+        base = self.hiding(self.filed(167, "**Part of:** TD-181\n"),  # so TD-181 is no longer pickable
+                           {"docs/ledger/TD-181.md": self.filed(181, "**Pickable:** yes\n")})
+        self.assertEqual(self.verdict(base, self.asked(base)), self.CARVES)
+
+    def test_people_the_head_alone_declares(self):
+        base, head = self.plain()
+        board = L.BOARD_DIR + "/README.md"
+        self.assertEqual(self.review({**base, board: base[board].replace("People: pat, sam\n", "")}, head),
+                         [("ask-no-people", "the base board declares no People: line, so who may be asked is "
+                                            "unchecked")])
+
+    def test_people_in_any_case(self):
+        base, _ = self.plain()
+        board = L.BOARD_DIR + "/README.md"
+        for listed, person in (("Pat, sam", "pat"), ("pat, sam", "Pat")):
+            cased = {**base, board: base[board].replace("People: pat, sam", f"People: {listed}")}
+            with self.subTest(listed=listed, person=person):
+                self.assertEqual(self.verdict(cased, self.asked(cased, person=person), person=person), self.CARVES)
+
+    def test_each_bound_of_the_dates(self):
+        base, _ = self.plain()
+        day = "2026-01-{}".format
+        for created, merged, t, d, why in (
+                (15, 15, 14, 14, None), (15, 15, 13, 14, "Log 14 15"), (15, 15, 14, 13, "Added 14 16"),
+                (17, 17, 15, 16, "Log 16 17"), (14, 15, 15, 15, None), (14, 14, 15, 15, "Log 13 14"),
+                (14, 20, 15, 15, None), (14, 20, 16, 15, "Log 13 15"), (14, None, 15, 15, None),
+                (14, None, 16, 15, "Log 13 15"), (15, None, 16, 14, None), (15, None, 13, 14, "Log 14 16"),
+                (15, None, 14, 13, "Added 14 16"), (14, None, 15, 16, "Added 13 15"), (15, 17, 15, 18, None),
+                (15, 17, 15, 19, "Added 14 18"), (15, 15, 15, 16, None), (15, 15, 15, 17, "Added 14 16")):
+            got = self.verdict(base, self.asked(base, day(t), day(d)), created=day(created),
+                               merged=None if merged is None else day(merged))
+            with self.subTest(created=created, merged=merged, t=t, d=d):
+                if why is None:
+                    self.assertEqual(got, self.CARVES)
+                    continue
+                which, lo, hi = why.split()
+                said = f"the {which} date {day(t if which == 'Log' else d)} is outside {day(lo)} .. {day(hi)}"
+                self.assertEqual(got["review"], [("ask-date", said)])
+
+    def test_an_entry_kept_in_the_ledgers_readme_at_the_base(self):
+        base, head = self.plain()
+        moved = {k: v for k, v in base.items() if k != self.ENTRY}
+        moved[self.README] = base[self.README] + "\n" + base[self.ENTRY]
+        self.assertEqual(self.review(moved, {**head, self.README: moved[self.README]}),
+                         [("ask-entry", f"TD-170 is not one open file directly in {L.LEDGER_DIR}/ at the base")])
+
+    def test_an_entry_the_head_moves_out_of_its_file(self):
+        base, head = self.plain()
+        for name, to in (("into the README", self.README), ("into the archive", "docs/ledger/archive/TD-170.md"),
+                         ("to another name", "docs/ledger/TD-0170.md")):
+            moved = {k: v for k, v in head.items() if k != self.ENTRY}
+            moved[to] = (moved.get(to, "") + "\n" if to == self.README else "") + head[self.ENTRY]
+            with self.subTest(name):
+                self.assertEqual(self.review(base, moved),
+                                 [("ask-entry", f"the head does not hold {self.ENTRY} open")])
+
+    def test_files_that_are_not_what_the_trees_change(self):
+        base, head = self.plain()
+        changed = [self.ENTRY, self.ITEM]
+        for files in ([*changed, "README.md"], [self.ENTRY]):
+            with self.subTest(files=files):
+                self.assertEqual(self.review(base, head, files),
+                                 [("ask-files", f"the PR's files {sorted(files)} are not what its trees change "
+                                                f"{changed}")])
+
+    def test_an_entry_the_pr_leaves_as_it_was(self):
+        base, head = self.plain()
+        self.assertEqual(self.review(base, {**head, self.ENTRY: base[self.ENTRY]}), self.files_review([self.ITEM]))
+
+    def test_an_added_file_that_is_no_item_file_directly_in_the_board(self):
+        for to in ("2026-01-15-f4a90453xmd", "notes.md", "archive/2026-01/2026-01-15-f4a90453.md",
+                   "2026-02-30-f4a90453.md", "../user_attentiom/2026-01-15-f4a90453.md"):
+            base, head = self.moved_item(*self.plain(), to)
+            with self.subTest(to=to):
+                self.assertEqual(self.review(base, head), self.files_review(sorted({*head} - {*base}) + [self.ENTRY]))
+
+    def test_a_question_that_adds_no_item(self):
+        base, head = self.plain()
+        self.assertEqual(self.review(base, {**base, self.ENTRY: head[self.ENTRY]}), self.files_review([self.ENTRY]))
+
+    def test_an_item_file_the_base_holds_already(self):
+        base, head = self.plain()
+        old = "## An older note\n\n**Kind:** fyi\n**Added:** 2026-01-15\n"
+        self.assertEqual(self.review({**base, self.ITEM: old}, head), self.files_review([self.ENTRY, self.ITEM]))
+
+    def test_an_item_file_the_head_removes(self):
+        base, head = self.plain()
+        gone = {k: v for k, v in head.items() if k != self.ITEM}
+        self.assertEqual(self.review({**base, self.ITEM: head[self.ITEM]}, gone),
+                         self.files_review([self.ENTRY, self.ITEM]))
+
+    def test_a_head_that_does_not_end_in_the_note(self):
+        base, head = self.plain()
+        for bad in ("- 2026-02-30: asked by the stage record: n-ask-plain",
+                    "- 2026-01-15: asked by the stage record: n-ask-plain\r",
+                    "- 2026-01-15: asked by the stage record: n-ask-plain\n",  # one final newline is left off
+                    "- 2026-01-15: asked by the stage record: n-ask-plain\n\n",
+                    "- 2026-W03-4: asked by the stage record: n-ask-plain",  # an ISO day, not written as one
+                    "2026-01-15: asked by the stage record: n-ask-plain",
+                    "- 2026-01-15: kim: asked by the stage record: n-ask-plain",
+                    "- 2026-01-15: asked by the stage record: ",  # a nonce is one or more characters
+                    *(f"- 2026-01-15: asked by the stage record: n-ask{ws}plain"  # none of them Unicode whitespace
+                      for ws in " \t\v\f\x1c\x85\xa0\u2003\u2028\u3000")):
+            text = head[self.ENTRY].replace("- 2026-01-15: asked by the stage record: n-ask-plain", bad)
+            with self.subTest(bad=bad):
+                self.assertNotEqual(text, head[self.ENTRY])
+                self.assertEqual(self.review(base, {**head, self.ENTRY: text}),
+                                 [("ask-sections", f"{self.ENTRY} does not end in the line - <day>: "
+                                                   f"{L.ASK_NOTE}<nonce>")])
+
+    def test_not_one_each_of_the_four_sections(self):
+        base, head = self.plain()
+        text = head[self.ENTRY]
+        for name, lead in (("Ask", "**Ask:** Should"), ("Context", "**Context:** The"),
+                           ("Answers", "**Answers:** Ship"), ("Lifts", "**Lifts:** Ship")):
+            for how, new in (("twice", f"**{name}:** again\n\n{lead}"), ("none", lead.replace(f"**{name}:** ", ""))):
+                with self.subTest(name=name, how=how):
+                    self.assertEqual(self.review(base, {**head, self.ENTRY: text.replace(lead, new, 1)}),
+                                     [("ask-sections", f"{self.ENTRY} does not hold exactly one {name} section")])
+
+    def test_an_item_file_that_reads_as_no_item(self):
+        base, head = self.plain()
+        for text in ("", "hello\n"):
+            with self.subTest(text=text):
+                self.assertEqual(self.review(base, {**head, self.ITEM: text}),
+                                 [("ask-item", f"{self.ITEM} does not read as an item whose id carries its Added "
+                                               "day")])
+
+    def test_an_item_whose_added_day_is_not_its_ids(self):
+        base, head = self.plain()
+        for day in ("2026-01-14", "2026-01-16"):
+            text = head[self.ITEM].replace("**Added:** 2026-01-15", f"**Added:** {day}")
+            with self.subTest(day=day):
+                self.assertEqual(self.review(base, {**head, self.ITEM: text}),
+                                 [("ask-item", f"{self.ITEM} does not read as an item whose id carries its Added "
+                                               "day")])
+
+    def test_text_more_or_less_than_the_writers(self):  # an item that says more sorts after it, one cut short is in it
+        base, head = self.plain()
+        item = head[self.ITEM]
+        for text in (item + "\nmore\n", item + "\n", item.removesuffix("\n"), item.rpartition("**")[0]):
+            with self.subTest(item=text):
+                self.assertEqual(self.review(base, {**head, self.ITEM: text}),
+                                 [("ask-item", f"{self.ITEM} is not the decide the sweep files, byte for byte")])
+        self.assertEqual(self.review(base, {**head, self.ENTRY: head[self.ENTRY].removesuffix("\n")}),
+                         [("ask-bytes", f"{self.ENTRY} is not what ask_gate writes, byte for byte")])
+
+    def test_a_sweep_that_files_no_decide(self):  # a stale decide on the base board covers the gate already
+        base, head = self.plain()
+        stale = {L.BOARD_DIR + "/2026-01-12-0a0b0c0d.md":
+                 "## An older question about the widget report\n\n**Kind:** decide\n**Added:** 2026-01-12\n"
+                 "**Context:** TD-170 decision (pat)\n**Due:** 2026-02-01\n"
+                 "**Answers:** Go — a session goes | Not yet — nobody goes\n"}
+        self.assertEqual(self.review({**base, **stale}, {**head, **stale}),
+                         [("ask-item", "the sweep files 0 decide items for TD-170, not one")])
+
+    def test_the_sweeps_days_and_repo(self):
+        item = ("## An older question about the widget report\n\n**Kind:** decide\n**Added:** 2026-01-12\n"
+                "**Context:** {}\n**Due:** 2026-02-01\n**Answers:** Go — a session goes | Not yet — nobody goes\n{}")
+        at = L.BOARD_DIR + "/2026-01-12-0a0b0c0d.md"
+        none = [("ask-item", "the sweep files 0 decide items for TD-170, not one")]
+        base, _ = self.plain()
+        # D is the board's day: an answer dated after it is within the re-ask window of 0 days, one on it is not
+        for day, t, d, want in (("16", "16", "15", none), ("16", "15", "16", []), ("15", "15", "15", [])):
+            answered = {**base, at.replace("user_attention/", "user_attention/archive/2026-01/"): item.format(
+                "TD-170 decision (pat)", f"**Decided:** 2026-01-{day} by pat — Not yet\n"
+                                         f"**Closed:** 2026-01-{day} — kept waiting\n")}
+            got = self.verdict(answered, self.asked(answered, f"2026-01-{t}", f"2026-01-{d}"), merged="2026-01-16")
+            with self.subTest(answered=day, t=t, d=d):
+                self.assertEqual(got["review"], want)
+        # T is the Log's day: a kept-waiting line dated after it, likewise
+        waited = {**base, self.ENTRY: base[self.ENTRY].rstrip("\n") + "\n- 2026-01-16: kept waiting: decision (pat) — "
+                                                                      'by pat; answer "Not yet"\n'}
+        for t, d, want in (("15", "16", none), ("16", "15", [])):
+            got = self.verdict(waited, self.asked(waited, f"2026-01-{t}", f"2026-01-{d}"), merged="2026-01-16")
+            with self.subTest(waited=t, d=d):
+                self.assertEqual(got["review"], want)
+        # repo: an item of this repo's board may name the entry by it
+        named = {**base, at: item.format("acme/widgets#TD-170 decision (pat)", "")}
+        self.assertEqual(self.review(named, self.asked(named)), none)
+
+    def test_an_act_the_sweep_files_beside_the_decide(self):  # an earlier lift on a board no one reads: its audit
+        base, _ = self.plain()
+        base[self.ENTRY] = base[self.ENTRY].rstrip("\n") + ('\n- 2026-01-11: gate lifted: decision (pat) — by pat; '
+                                                            'answer "Go"; board gadgets\n')
+        head = self.asked(base)
+        got = L.sweep([head[self.ENTRY]], [L._tree_board(base, "acme/widgets")], {}, "2026-01-15", "2026-01-15",
+                      reask_days=0, repo="acme/widgets")
+        self.assertEqual(sorted(x["kind"] for its in got["to_file"].values() for x in its), ["act", "decide"])
+        self.assertEqual(self.verdict(base, head), self.CARVES)
+
+    def test_a_sweep_that_files_several_decides(self):  # no tree reaches it: the entry carries one gate
+        base, head = self.plain()
+        real = L.sweep
+
+        def twice(*a, **k):
+            got = real(*a, **k)
+            return {**got, "to_file": {u: its + its for u, its in got["to_file"].items()}}
+        try:
+            L.sweep = twice
+            got = self.review(base, head)
+        finally:
+            L.sweep = real
+        self.assertEqual(got, [("ask-item", "the sweep files 2 decide items for TD-170, not one")])
+
+    def test_an_item_that_is_refused(self):  # each name is a person's, and holds an id beside the entry's own
+        base, _ = self.plain()
+        board = L.BOARD_DIR + "/README.md"
+        for person in ("TD-5", "x.TD-5", "pat-TD-5"):
+            asks = {**base, board: base[board].replace("People: pat, sam", f"People: pat, sam, {person}")}
+            with self.subTest(person=person):
+                got = self.verdict(asks, self.asked(asks, person=person), person=person)
+                self.assertEqual(got, {"carve_out": False, "flags": [], "review": [
+                    ("ask-item", "the sweep's item is refused: a decide that lifts a gate names exactly one entry in "
+                                 "its context")]})
+
+    def test_a_sweep_that_is_refused(self):  # no tree reaches it (see the class)
+        base, head = self.plain()
+        real = L.sweep
+
+        def refuse(*a, **k):
+            raise L.Refused("no such sweep")
+        try:
+            L.sweep = refuse
+            got = self.review(base, head)
+        finally:
+            L.sweep = real
+        self.assertEqual(got, [("ask-item", "the sweep's item is refused: no such sweep")])
+
+    def test_a_flag_is_a_reason(self):  # the question uncovers an earlier TD-180, which carries another decision
+        gated = self.filed(180, "**Blocked by:** decision (sam)\n", "\n**Ask:** Go?\n")
+        base = self.hiding(gated.replace("(sam)", "(kim)"), {"docs/ledger/TD-180.md": gated})
+        got = self.verdict(base, self.asked(base))
+        self.assertEqual([k for k, _ in got["flags"]], ["tripwire-unanswered"])
+        self.assertEqual((got["carve_out"], got["review"]), (False, [("ask-flagged", "the tripwire flags the PR")]))
+        head = self.asked(base)  # the flags are the tripwire's for the PR's own subject: it exempts a migration's
+        got = L.ask_pr_verdict(base, head, [self.ENTRY, self.ITEM], "ledger: migrate v3.0 (3 entries)", 1, "2026-01-15",
+                               "2026-01-15", "acme/widgets")
+        self.assertEqual((got["flags"], [k for k, _ in got["review"]]), ([], ["ask-subject"]))
 
 
 class UnknownStatus(unittest.TestCase):
