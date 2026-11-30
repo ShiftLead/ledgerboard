@@ -2,17 +2,18 @@
  "id": "TD-203",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-203",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-203",
  "pr": 529,
- "entered_at": "2026-11-30T11:17:29Z",
+ "entered_at": "2026-11-30T11:26:01Z",
  "counts": {
   "build:work-pushed": 1,
-  "review:ship": 1
+  "review:ship": 1,
+  "protected-read:changes-wanted": 1
  },
- "moves": 2,
- "offers": 1,
+ "moves": 3,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -23,6 +24,11 @@
    "head": "17865728d4b8375b26446d9831fa6cf46fc6ba01",
    "stage": "review",
    "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "17865728d4b8375b26446d9831fa6cf46fc6ba01",
+   "stage": "protected-read",
+   "outcome": "changes-wanted"
   }
  },
  "history": [
@@ -103,6 +109,47 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-30T11:17:29Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "changes-wanted",
+   "reason": "Read head 17865728. On its own the head is sound: suite 341, fixtures 488 and ruff pass, and both tests hold at any start instant. Two things stop it shipping. 1 (blocking) The head no longer merges. #528 (TD-202) merged as ef84de9f and rewrote the same two tests; a trial merge of main into the head conflicts in tests/test_ledger_writer.py. The resolved tests are code nobody has read yet. 2 (blocking) The resolution the PR text proposes, this version standing alone with local_zone, ZONES and assert_utc_day dropped, would undo part of TD-202. PinnedClock is 04:30 UTC, so only a naive read is on another date; a _today() that converts to the machine's zone, datetime.now(timezone.utc).astimezone().date(), passes both tests under TZ=UTC and Pacific/Kiritimati (any zone east of UTC-4:30) and fails only under Etc/GMT+12. Main's tests fail that same stand-in in every zone I ran. Resolve by keeping TD-202's zone setting and pinning the clock inside it (run each test on PinnedClock within local_zone for both ZONES, expecting 2026-01-16), so one instant answers every read and the local date still differs from UTC's whatever the machine's zone. The PR's claim about main is right and worth keeping: on main the strftime guard is read after the retry loop, so a UTC midnight between them fails the <-24> zone, and TD-203 is still open there. 3 (not blocking) Text to correct with the rebase: the PR body says #528 is open; and PinnedClock's docstring ('still 2026-01-15 on the machine's own clock') holds only for a naive now(), not for a conversion to the machine's zone.",
+   "by": "ao-ledgerboard-protected-read-td-203",
+   "to": "build",
+   "head": "17865728d4b8375b26446d9831fa6cf46fc6ba01",
+   "findings": {
+    "all": 3,
+    "blocking": 2
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-203",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-30T11:21:33Z",
+    "ended": "2026-11-30T11:26:01Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 301421,
+      "cache_write": 38339,
+      "input": 12,
+      "output": 4499,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.0672
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-30T11:26:01Z"
   }
  ],
  "intent": null,
