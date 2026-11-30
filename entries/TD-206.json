@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-206",
+ "holder": null,
  "branch": "build-td-206",
  "pr": 532,
  "entered_at": "2026-11-30T12:00:04Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "f3c2b110d835e990fa14c230268d016f32f64f3d",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "f3c2b110d835e990fa14c230268d016f32f64f3d",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-30T12:00:04Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Ready at f3c2b110. Done when is met: all 40 ledger links in the 33 tracked plans open a file at the head, and the two that are not in the archive (TD-124, TD-148) also exist on current origin/main, with which the head merges cleanly. Run in a scratch clone at the head: ruff clean, suite 369 OK, fixtures 492/0, ledger --check 0 errors. The new test is not vacuous: run against the base commit's plans it fails on exactly the three links the entry names. No plan uses a reference-style or HTML link today, and the one bare docs/ledger/TD-111.md in TD-067's plan is a fixture overlay path in prose, not a link. The docstring's claim holds: the pinned ledger.py archive prints 'a link to the moved file, left as it was' and rewrites nothing outside the ledger. I confirm the earlier review's three findings as real and non-blocking. Two more of the same kind in tests/test_docs.py, neither hit by a plan today: 1. A link's query string or percent-encoding is read as part of the file name (../ledger/TD-n.md?x, TD-0%301.md), so a link that opens would be reported broken; only the #anchor is cut. 2. An HTML link (<a href=...>) to a ledger file is not scanned, so a broken one would pass.",
+   "by": "ao-ledgerboard-protected-read-td-206",
+   "to": "merge",
+   "head": "f3c2b110d835e990fa14c230268d016f32f64f3d",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-206",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-30T12:05:39Z",
+    "ended": "2026-11-30T12:12:44Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 817383,
+      "cache_write": 53723,
+      "input": 26,
+      "output": 6473,
+      "turns": 13,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.6027
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-30T12:12:44Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-206": {}
  },
  "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "f3c2b110d835e990fa14c230268d016f32f64f3d",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
