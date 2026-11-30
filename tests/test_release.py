@@ -104,13 +104,12 @@ def _run(run: Path, *args, stdin: bytes | None = None):
     return subprocess.run([sys.executable, str(run), *args], input=stdin, capture_output=True, check=False)
 
 
-def _ascii_names() -> bool:
-    """Whether a non-ASCII file name cannot be written here (an ASCII file system encoding, TD-204)."""
+def _utf8_names() -> bool:
+    """Whether Python reads and writes a file's name as UTF-8 here (TD-204)."""
     try:
-        os.fsencode("\u00e9")
+        return os.fsencode("\u00e9") == "\u00e9".encode()
     except UnicodeEncodeError:
-        return True
-    return False
+        return False
 
 
 # A locale that is not UTF-8, with Python's own switch to UTF-8 off (PEP 538, PEP 540).
@@ -277,7 +276,7 @@ class Manifest(unittest.TestCase):
         self.assertIn(b"fixtures: 'link.md': not a regular file", r.stderr)
         self.assertEqual((self.root / "MANIFEST").read_bytes(), before)
 
-    @unittest.skipIf(_ascii_names(), "the file system encoding cannot hold the name")
+    @unittest.skipUnless(_utf8_names(), "the file system encoding is not UTF-8 (TD-266)")
     def test_a_non_ascii_name(self):
         self.write("\u00e9.md")
         self.stamp()
@@ -304,10 +303,9 @@ class Manifest(unittest.TestCase):
 
     def test_odd_names(self):
         self.stamp()
-        for name, want in ((b"bad\xff.md", "'bad\\udcff.md': a name that is not UTF-8"),
-                           (b"a\nb.md", "'a\\nb.md': a path holding a newline, a carriage return or a backslash"),
-                           (b"a\\b.md", "'a\\\\b.md': a path holding a newline, a carriage return or a backslash"),
-                           (b"c\xff\\d.md", "'c\\udcff\\\\d.md': a name that is not UTF-8")):
+        escaped = "a path holding a newline, a carriage return or a backslash"
+        for name, want in ((b"bad\xff.md", "a name that is not UTF-8"), (b"a\nb.md", escaped),
+                           (b"a\\b.md", escaped), (b"c\xff\\d.md", "a name that is not UTF-8")):
             with self.subTest(name=name):
                 try:
                     with open(os.path.join(os.fsencode(self.root), name), "wb") as f:
@@ -315,8 +313,8 @@ class Manifest(unittest.TestCase):
                 except OSError:
                     self.skipTest("the file system refuses the name")
                 got = self.problems()
-                self.assertEqual(got, [want])
                 os.unlink(os.path.join(os.fsencode(self.root), name))
+                self.assertEqual(got, [f"{os.fsdecode(name)!r}: {want}"])
 
     def test_the_release_mismatch(self):
         self.stamp("2.4")
@@ -367,7 +365,7 @@ class Manifest(unittest.TestCase):
     def tracked(self, *paths: bytes):
         return _run(self.run_py, "--check-tracked", stdin=b"".join(p + b"\0" for p in paths))
 
-    @unittest.skipIf(_ascii_names(), "the file system encoding cannot hold the name")
+    @unittest.skipUnless(_utf8_names(), "the file system encoding is not UTF-8 (TD-266)")
     def test_check_tracked(self):
         self.write("\u00e9.md")
         self.stamp()
@@ -397,6 +395,25 @@ class Manifest(unittest.TestCase):
         self.assertEqual((r.returncode, r.stderr), (1, want))
         r = check("--check-header", "--module", str(self.package()))
         self.assertEqual((r.returncode, r.stdout, r.stderr), (1, b"header: ok (v2.4)\n" + want, b""))
+
+    def test_a_surrogate_is_written_as_its_escape(self):  # TD-204
+        empty = os.path.join(os.fsencode(self.tmp), b"empty\xff")
+        try:
+            os.mkdir(empty)
+        except OSError:
+            self.skipTest("the file system refuses the name")
+        utf8 = {**ASCII_ENV, "PYTHONUTF8": "1"}
+        for env in (ASCII_ENV, utf8):
+            with self.subTest(utf8=env is utf8):
+                def run(*args, env=env):
+                    return subprocess.run([sys.executable, str(self.run_py), *args], env=env, capture_output=True, check=False)
+                r = run("--check-header", "--module", empty)
+                self.assertEqual((r.returncode, r.stderr), (1, b""))
+                self.assertEqual(r.stdout.split(b"\n")[0],
+                                 f"header: {self.tmp}/empty\\udcff holds no *.py file".encode())
+                r = run(b"extra\xff")
+                self.assertEqual((r.returncode, r.stdout), (2, b""))
+                self.assertIn(b"unrecognized arguments: extra\\udcff\n", r.stderr)
 
     # 6b
     def test_paths_with_spaces(self):

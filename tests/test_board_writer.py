@@ -432,14 +432,14 @@ class LocalClock(unittest.TestCase):
 
     def archived(self, board, id):
         path, = Path(board, "archive").rglob(f"{id}.md")
-        return path.read_text()
+        return path.read_text(encoding="utf-8")
 
     def test_an_add_is_dated_by_the_local_clock(self):
         def write(tmp):
             board = make_board(tmp, {})
             self.ok("add", "--board", board, "--text", "Merge it", "--kind", "fyi", "--context", "PR #12")
             path, = (p for p in Path(board).glob("*.md") if p.name != "README.md")
-            added = self.dates(path.read_text(), r"^\*\*Added:\*\* DAY$")
+            added = self.dates(path.read_text(encoding="utf-8"), r"^\*\*Added:\*\* DAY$")
             self.assertEqual(path.name[:10], added[0])  # the id's day too
             return added
         self.each_zone(write)
@@ -448,7 +448,7 @@ class LocalClock(unittest.TestCase):
         def write(tmp):
             board = make_board(tmp)
             self.ok("reply", "--board", board, "--id", ID, "--text", "Looking", "--by", "pat")
-            return self.dates(Path(board, f"{ID}.md").read_text(), r"^- DAY: pat: Looking$")
+            return self.dates(Path(board, f"{ID}.md").read_text(encoding="utf-8"), r"^- DAY: pat: Looking$")
         self.each_zone(write)
 
     def test_a_done_is_dated_by_the_local_clock(self):
@@ -463,11 +463,11 @@ class LocalClock(unittest.TestCase):
             board = make_board(tmp, {f"{DECIDE_ID}.md": DECIDE_ITEM}, DECIDE_README)
             led = Path(tmp, "ledger")
             led.mkdir()
-            (led / "README.md").write_text("# Ledger\n\nLedgerboard: 2\n")
-            (led / "TD-001.md").write_text(DECIDE_ENTRY)
+            (led / "README.md").write_text("# Ledger\n\nLedgerboard: 2\n", encoding="utf-8")
+            (led / "TD-001.md").write_text(DECIDE_ENTRY, encoding="utf-8")
             self.ok("decide", "--board", board, "--id", DECIDE_ID, "--answer", "Go", "--ledger", str(led))
             return (self.dates(self.archived(board, DECIDE_ID), r"^\*\*Closed:\*\* DAY")
-                    + self.dates((led / "TD-001.md").read_text(), r"^- DAY: gate lifted"))
+                    + self.dates((led / "TD-001.md").read_text(encoding="utf-8"), r"^- DAY: gate lifted"))
         self.each_zone(write)
 
 
