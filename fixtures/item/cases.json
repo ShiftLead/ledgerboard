@@ -1007,6 +1007,66 @@
   {
    "name": "scope_no_name_on_act",
    "text": "## Say Go to the merge\n\n**Kind:** act\n**Added:** 2026-11-11\n**Context:** TD-70\n**Scope:** merge line\n**Due:** 2026-11-18\n"
+  },
+  {
+   "name": "kind_upper_case",
+   "text": "## Rotate the key\n\n**Kind:** Act\n**Added:** 2026-11-11\n**Context:** TD-1\n**Due:** 2026-11-20\n"
+  },
+  {
+   "name": "no_added",
+   "text": "## Rotate the key\n\n**Kind:** act\n**Context:** TD-1\n**Due:** 2026-11-20\n"
+  },
+  {
+   "name": "no_context",
+   "text": "## Rotate the key\n\n**Kind:** act\n**Added:** 2026-11-11\n**Due:** 2026-11-20\n"
+  },
+  {
+   "name": "due_on_fyi",
+   "text": "## Rotate the key\n\n**Kind:** fyi\n**Added:** 2026-11-11\n**Context:** TD-1\n**Due:** 2026-11-20\n"
+  },
+  {
+   "name": "no_due",
+   "text": "## Rotate the key\n\n**Kind:** act\n**Added:** 2026-11-11\n**Context:** TD-1\n"
+  },
+  {
+   "name": "two_defaults_decided",
+   "text": "## Rotate the key\n\n**Kind:** decide\n**Added:** 2026-11-11\n**Context:** TD-1\n**Due:** 2026-11-20\n**Answers:** Go (default) | Wait (default)\n**Decided:** 2026-11-12 — Go\n"
+  },
+  {
+   "name": "one_answer_decide",
+   "text": "## Rotate the key\n\n**Kind:** decide\n**Added:** 2026-11-11\n**Context:** TD-1\n**Due:** 2026-11-20\n**Answers:** Go (default)\n"
+  },
+  {
+   "name": "two_defaults_open",
+   "text": "## Rotate the key\n\n**Kind:** decide\n**Added:** 2026-11-11\n**Context:** TD-1\n**Due:** 2026-11-20\n**Answers:** Go (default) | Wait (default)\n"
+  },
+  {
+   "name": "look_answers_off",
+   "text": "## Rotate the key\n\n**Kind:** look\n**Added:** 2026-11-11\n**Context:** TD-1\n**Due:** 2026-11-20\n**Answers:** Works | Broken\n"
+  },
+  {
+   "name": "answers_on_act",
+   "text": "## Rotate the key\n\n**Kind:** act\n**Added:** 2026-11-11\n**Context:** TD-1\n**Due:** 2026-11-20\n**Answers:** Go (default) | Wait\n"
+  },
+  {
+   "name": "lifts_on_act",
+   "text": "## Rotate the key\n\n**Kind:** act\n**Added:** 2026-11-11\n**Context:** TD-1\n**Due:** 2026-11-20\n**Lifts:** Go\n"
+  },
+  {
+   "name": "lifts_go",
+   "text": "## Rotate the key\n\n**Kind:** decide\n**Added:** 2026-11-11\n**Context:** TD-1\n**Due:** 2026-11-20\n**Answers:** Go (default) | Wait\n**Lifts:** Go\n"
+  },
+  {
+   "name": "lifts_not_an_answer",
+   "text": "## Rotate the key\n\n**Kind:** decide\n**Added:** 2026-11-11\n**Context:** TD-1\n**Due:** 2026-11-20\n**Answers:** Go (default) | Ship | Wait\n**Lifts:** Shipp\n"
+  },
+  {
+   "name": "lifts_twice",
+   "text": "## Rotate the key\n\n**Kind:** decide\n**Added:** 2026-11-11\n**Context:** TD-1\n**Due:** 2026-11-20\n**Answers:** Go (default) | Ship | Wait\n**Lifts:** Ship | ship\n"
+  },
+  {
+   "name": "gate_context_two_entries",
+   "text": "## Rotate the key\n\n**Kind:** decide\n**Added:** 2026-11-11\n**Context:** TD-1 and TD-2\n**Due:** 2026-11-20\n**Answers:** Go (default) | Ship | Wait\n**Lifts:** Ship\n"
   }
  ],
  "canonical": [
