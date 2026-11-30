@@ -344,7 +344,9 @@ class Manifest(unittest.TestCase):
     def test_a_stamp_leaves_no_temporary_file(self):
         self.stamp()
         mode = stat.S_IMODE(os.stat(self.root / "MANIFEST").st_mode)
-        self.assertTrue(mode & 0o044 or os.umask(os.umask(0)) & 0o044, oct(mode))  # readable by others, umask allowing
+        umask = os.umask(0)
+        os.umask(umask)
+        self.assertEqual(oct(mode), oct(0o666 & ~umask))  # the umask's mode, not mkstemp's 0600
         names = sorted(p.name for p in self.root.iterdir() if p.name != "__pycache__")  # the import's, not the stamp's
         self.assertEqual(names, ["MANIFEST", "a.md", "run.py"])
 
