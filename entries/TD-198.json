@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-198",
+ "holder": null,
  "branch": "build-td-198",
  "pr": 523,
  "entered_at": "2026-11-30T07:49:10Z",
@@ -14,7 +14,7 @@
  },
  "moves": 4,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -23,6 +23,11 @@
   "review": {
    "head": "4c180950cad1a90f02bdd14e7a254f9a2f05abee",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "4c180950cad1a90f02bdd14e7a254f9a2f05abee",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -206,6 +211,47 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-30T07:49:10Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 4c18095. My own run replaced each of the 172 raises in the named functions by pass, one at a time: 0 survive (78 fail the new test file, 85 the fixtures, 9 the older tests), and the unchanged copy passes all three. The 7 removals are unreachable on reading: the removed parameters had one caller each, which turned the refusals off, and _one_line() refuses empty words first. Neither consumer's tree uses the removed names. Suite (363) and fixtures (488) pass at head.",
+   "by": "ao-ledgerboard-protected-read-td-198",
+   "to": "merge",
+   "head": "4c180950cad1a90f02bdd14e7a254f9a2f05abee",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-198",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-30T07:55:01Z",
+    "ended": "2026-11-30T08:10:24Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 1613668,
+      "cache_write": 97304,
+      "input": 38,
+      "output": 13361,
+      "turns": 18,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 3.0179
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-30T08:10:24Z"
   }
  ],
  "intent": null,
@@ -240,5 +286,10 @@
   "ao-ledgerboard-protected-read-td-198": {}
  },
  "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "4c180950cad1a90f02bdd14e7a254f9a2f05abee",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
