@@ -5,10 +5,11 @@
 
 A **ledger** (``docs/technical_debt.md``) is a file of ``## TD-NNN: title`` entries, each with a
 header block of ``**Name:** value`` fields, a summary table, and an archive beside it — or, from
-v2, a directory of one ``TD-NNN.md`` per entry (``docs/ledger/``) that ``load()`` reads as the same text. A **board**
-(``docs/user_attention.md``) is a file of ``- [ ] [kind] YYYY-MM-DD (session …) — text`` items with
-trailing ``Due:``/``Answers:``/``Decided:`` fields, reply tails and a detail block; from v3.0 an item is also a
-file of its own (``## <words>``, a header block, a detail block and a Log), named by its id.
+v2, a directory of one ``TD-NNN.md`` per entry (``docs/ledger/``) that ``load()`` reads as the same text. A **board** is a
+set of items for a person: from v3.0 a directory (``docs/user_attention/``) of one file per item, named by its id
+(``## <words>``, a header block, a detail block and a Log), a closed item's under ``archive/<YYYY-MM>/``. A v2
+board, one file (``docs/user_attention.md``) of ``- [ ] [kind] YYYY-MM-DD (session …) — text`` lines with its
+archive file beside it, is read and never written; ``split_board()`` converts one.
 
 Everything here is a pure function over text: no git, no network, no file system, no roster.
 What a caller needs from outside the text is passed in — the cross-repo resolver of
