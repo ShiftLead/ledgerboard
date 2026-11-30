@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-205",
+ "holder": null,
  "branch": "build-td-205",
  "pr": 531,
  "entered_at": "2026-11-30T11:46:55Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "f750f43cf3c41e16df5e1fff8bdff7158d779ef9",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "f750f43cf3c41e16df5e1fff8bdff7158d779ef9",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-30T11:46:55Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at f750f43c. The test now reads the umask once and compares MANIFEST's mode with 0o666 & ~umask, which is what _stamp() sets. Run here: it passes under umask 022, 077 and 000 (also 027, 002); with _stamp()'s chmod removed it fails under 022 (0o600 != 0o644) and 000 (0o600 != 0o666) and passes under 077, as Done when says. The old test on main fails under 077 as the entry describes. Full suite (367 tests) passes under 022 and 077, fixtures 492 passed, ruff clean. Only the test and the entry's archive change. No findings.",
+   "by": "ao-ledgerboard-protected-read-td-205",
+   "to": "merge",
+   "head": "f750f43cf3c41e16df5e1fff8bdff7158d779ef9",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-205",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-30T11:49:44Z",
+    "ended": "2026-11-30T11:55:54Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 367836,
+      "cache_write": 74509,
+      "input": 12,
+      "output": 3863,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.7754
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-30T11:55:54Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-205": {}
  },
  "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "f750f43cf3c41e16df5e1fff8bdff7158d779ef9",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
