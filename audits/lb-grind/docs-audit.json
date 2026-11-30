@@ -1,7 +1,12 @@
 {
  "base": "7e7733083d655f655af569206e880cafc7570c24",
- "ended": null,
- "holder": "ao-ledgerboard-audit-lb-grind-docs-audit",
+ "ended": {
+  "at": "2026-11-30T12:58:50Z",
+  "by": "ao-ledgerboard-audit-lb-grind-docs-audit",
+  "outcome": "findings-filed",
+  "reason": "Filed TD-267, TD-268, TD-269, TD-270, TD-271, TD-272, TD-273, TD-274, TD-275, TD-276, TD-277, TD-278, TD-279, TD-280, TD-281, TD-282, TD-283, TD-284, TD-285, TD-286, TD-287, TD-288, TD-289, TD-290, TD-291, TD-292, TD-293, TD-294, TD-295, TD-296, TD-297, TD-298, TD-299, TD-300, TD-301 (PR #542, merged)"
+ },
+ "holder": null,
  "offers": 1,
  "started_at": "2026-11-30T12:04:39Z"
 }
