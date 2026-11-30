@@ -2,17 +2,18 @@
  "id": "TD-195",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-195",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-195",
  "pr": 519,
- "entered_at": "2026-11-30T09:11:24Z",
+ "entered_at": "2026-11-30T10:59:06Z",
  "counts": {
   "build:work-pushed": 4,
-  "review:changes-wanted": 3
+  "review:changes-wanted": 3,
+  "review:ship": 1
  },
- "moves": 7,
- "offers": 1,
+ "moves": 8,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -20,9 +21,9 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "781141784a0d6e3db0eb103fffd769c6f9e67eb4",
+   "head": "cdb76c1310257cf2af0a6c5b2a983d5a87219c3f",
    "stage": "review",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -356,6 +357,59 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-30T09:11:24Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at cdb76c1: ready. At that head ruff, the 409 tests and the 492 fixtures pass. The earlier reviews' cases are in, and I found no condition SPEC lists for ask_pr_verdict() whose check can be removed unnoticed, so the Done when is met. I ran 1495 mutants of the function against AskVerdictConditions and the ask fixtures (the only callers in tests); the 87 survivors I read fall in the classes the docstring and PR body name. 1 finding, non-blocking: a loosening outside those mutant kinds survives. With 'set(files) != changed' rewritten to 'len(set(files)) != len(changed)', those cases all pass, and ask-plain with files=[docs/ledger/TD-170.md, README.md] carves out (shipped: ask-files). test_files_that_are_not_what_the_trees_change uses only lists of another length; one same-length list naming another path would hold it.",
+   "by": "ao-ledgerboard-review-td-195",
+   "to": "protected-read",
+   "head": "cdb76c1310257cf2af0a6c5b2a983d5a87219c3f",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-195",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-30T10:32:54Z",
+    "ended": "2026-11-30T10:59:06Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 2395772,
+      "cache_write": 131828,
+      "input": 48,
+      "output": 20304,
+      "turns": 23,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.2096
+      }
+     }
+    },
+    "spent_before": {
+     "claude-sonnet-5-5": {
+      "input": 150,
+      "output": 83088,
+      "cache_read": 7378656,
+      "cache_write": 356433,
+      "turns": 73,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 3.7326
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-30T10:59:06Z"
   }
  ],
  "intent": null,
