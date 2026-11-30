@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-197",
+ "holder": null,
  "branch": "build-td-197",
  "pr": 522,
  "entered_at": "2026-11-30T07:20:43Z",
@@ -14,7 +14,7 @@
  },
  "moves": 4,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -23,6 +23,11 @@
   "review": {
    "head": "785236ce7d328235076a468639a8e1d4ab4ec749",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "785236ce7d328235076a468639a8e1d4ab4ec749",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -206,6 +211,47 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-30T07:20:43Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 785236c. Done when met: each of the entry's fifteen removals, rerun one at a time (each line's text matched to the entry's commit), fails the item fixture at the head and on a trial merge with main (fe088a3), and passes main's own fixtures. Head: fixtures 487/0, suite 337 OK, ruff clean. Trial merge: fixtures 491/0, suite 341 OK, ruff clean, ledger check 0 errors. Code and SPEC unchanged; the PR body matches what the code does.",
+   "by": "ao-ledgerboard-protected-read-td-197",
+   "to": "merge",
+   "head": "785236ce7d328235076a468639a8e1d4ab4ec749",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-197",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-30T07:37:33Z",
+    "ended": "2026-11-30T07:53:04Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 456129,
+      "cache_write": 46741,
+      "input": 16,
+      "output": 5591,
+      "turns": 8,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.3286
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-30T07:53:04Z"
   }
  ],
  "intent": null,
@@ -240,5 +286,10 @@
   "ao-ledgerboard-protected-read-td-197": {}
  },
  "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "785236ce7d328235076a468639a8e1d4ab4ec749",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
