@@ -1645,7 +1645,8 @@ class AskVerdictConditions(unittest.TestCase):  # TD-195: each condition of ask_
     - ask-check: check() makes every standing flag ℹ, so `not r.get("standing")` is inside the level's test; and
       ask-files has held the rank file unchanged, and its flags read that file alone, so every one the head's check
       gives is in the base's: the head's rank file adds nothing. The base against itself only sets levels and
-      standing, which `before` does not read.
+      standing, which `before` does not read. Every flag's text names its entry and no two
+      kinds share one, so same()'s text alone tells flags apart: its kind and its id add nothing.
     - ask-item: is_item_id() holds a real day, and parse_item() takes its id from the path, so `_real_day(day)` and
       `item.id != rel[:-3]` add nothing. The sweep files one decide at most: the entry has one decision (ask_gate()
       refuses one that has any) and no results, so several are held by patching the sweep. Nor does the sweep itself
@@ -1828,6 +1829,11 @@ class AskVerdictConditions(unittest.TestCase):  # TD-195: each condition of ask_
         self.assertEqual([k for k, _ in got], ["ask-check"])
         self.assertIn("TD-181: Blocked by TD-999, which names no entry", got[0][1])
 
+    def test_a_flag_on_an_entry_the_question_leaves_as_it_was(self):  # ℹ against the base ledger, as its edit's is ⚠
+        base = self.hiding(self.filed(167, "**Part of:** TD-181\n"),  # so TD-181 is no longer pickable
+                           {"docs/ledger/TD-181.md": self.filed(181, "**Pickable:** yes\n")})
+        self.assertEqual(self.verdict(base, self.asked(base)), self.CARVES)
+
     def test_people_the_head_alone_declares(self):
         base, head = self.plain()
         board = L.BOARD_DIR + "/README.md"
@@ -1850,7 +1856,8 @@ class AskVerdictConditions(unittest.TestCase):  # TD-195: each condition of ask_
                 (15, 15, 14, 14, None), (15, 15, 13, 14, "Log 14 15"), (15, 15, 14, 13, "Added 14 16"),
                 (17, 17, 15, 16, "Log 16 17"), (14, 15, 15, 15, None), (14, 14, 15, 15, "Log 13 14"),
                 (14, 20, 15, 15, None), (14, 20, 16, 15, "Log 13 15"), (14, None, 15, 15, None),
-                (14, None, 16, 15, "Log 13 15"), (14, None, 15, 16, "Added 13 15"), (15, 17, 15, 18, None),
+                (14, None, 16, 15, "Log 13 15"), (15, None, 16, 14, None), (15, None, 13, 14, "Log 14 16"),
+                (15, None, 14, 13, "Added 14 16"), (14, None, 15, 16, "Added 13 15"), (15, 17, 15, 18, None),
                 (15, 17, 15, 19, "Added 14 18"), (15, 15, 15, 16, None), (15, 15, 15, 17, "Added 14 16")):
             got = self.verdict(base, self.asked(base, day(t), day(d)), created=day(created),
                                merged=None if merged is None else day(merged))
@@ -1950,6 +1957,25 @@ class AskVerdictConditions(unittest.TestCase):  # TD-195: each condition of ask_
                 self.assertEqual(self.review(base, {**head, self.ITEM: text}),
                                  [("ask-item", f"{self.ITEM} does not read as an item whose id carries its Added "
                                                "day")])
+
+    def test_an_item_whose_added_day_is_not_its_ids(self):
+        base, head = self.plain()
+        for day in ("2026-01-14", "2026-01-16"):
+            text = head[self.ITEM].replace("**Added:** 2026-01-15", f"**Added:** {day}")
+            with self.subTest(day=day):
+                self.assertEqual(self.review(base, {**head, self.ITEM: text}),
+                                 [("ask-item", f"{self.ITEM} does not read as an item whose id carries its Added "
+                                               "day")])
+
+    def test_text_more_or_less_than_the_writers(self):  # an item that says more sorts after it, one cut short is in it
+        base, head = self.plain()
+        item = head[self.ITEM]
+        for text in (item + "\nmore\n", item + "\n", item.removesuffix("\n"), item.rpartition("**")[0]):
+            with self.subTest(item=text):
+                self.assertEqual(self.review(base, {**head, self.ITEM: text}),
+                                 [("ask-item", f"{self.ITEM} is not the decide the sweep files, byte for byte")])
+        self.assertEqual(self.review(base, {**head, self.ENTRY: head[self.ENTRY].removesuffix("\n")}),
+                         [("ask-bytes", f"{self.ENTRY} is not what ask_gate writes, byte for byte")])
 
     def test_a_sweep_that_files_no_decide(self):  # a stale decide on the base board covers the gate already
         base, head = self.plain()
