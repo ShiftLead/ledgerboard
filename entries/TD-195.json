@@ -2,17 +2,17 @@
  "id": "TD-195",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-195",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-195",
  "pr": 519,
- "entered_at": "2026-11-30T06:04:44Z",
+ "entered_at": "2026-11-30T06:55:48Z",
  "counts": {
   "build:work-pushed": 2,
-  "review:changes-wanted": 1
+  "review:changes-wanted": 2
  },
- "moves": 3,
- "offers": 1,
+ "moves": 4,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -20,7 +20,7 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "81ce2d849279840ecdee35f9d14947019922a21d",
+   "head": "1b578d892a9928d254012b05f1258a0e0d193311",
    "stage": "review",
    "outcome": "changes-wanted"
   }
@@ -152,6 +152,59 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-30T06:04:44Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Read at 1b578d892a9928d254012b05f1258a0e0d193311. At this head ruff, the 374 tests and the 488 fixtures pass. The earlier review's missing cases are now held: of 342 mutants of ask_pr_verdict() that I ran against the class, the fixtures and the suite, 26 survived, and apart from finding 2 they are ones the docstring names, equivalent rewrites, or changes to message order or to arguments no SPEC condition turns on. Three findings remain. BLOCKING 1. The sweep's refusal IS reachable, so the \"shown unreachable\" argument is wrong. AskVerdictConditions' docstring says \"Nor is its item refused: ... every other value is the sweep's own words or words it collapses to one line\", test_a_sweep_that_is_refused says \"no tree reaches it\", and the PR body says a refused one is held by patching sweep. Take ask-plain, add TD-5 to the base board's People: (People: pat, sam, TD-5) and ask that person with asked(base, person='TD-5'): the shipped verdict is ('ask-item', \\\"the sweep's item is refused: a decide that lifts a gate names exactly one entry in its context\\\"). item_file() refuses because the context 'TD-170 decision (TD-5)' names two entries; x.TD-5 and pat-TD-5 do the same. That is the only refusal here I found a tree for, and nothing holds it: with the item_file() call moved out of the try, the whole suite and fixtures/run.py still exit 0, and this tree raises Refused out of the verdict, against SPEC ('a sweep filing no decide or several or a refusal being this too'; only tripwire(), the dates and commits may escape). The patched test raises from sweep() alone. Add the real-tree case, and correct the docstring and the PR body. NOT BLOCKING 2. A survivor not among the 14 named, though the PR body says the check() calls' arguments were swapped and all survivors are named: check(b_led, b_arch, b_led, ...) rewritten to check(b_led, b_led, b_arch, ...) passes the suite and fixtures. It is reachable: a base whose TD-170 is Blocked by an archived Dropped entry (an id with no open file, e.g. TD-151) carves out as shipped and answers ask-check with the swap. So no case holds that the base check reads the base's archive. It only makes the verdict stricter. Add the case or correct the claim. 3. Two clauses SPEC lists for ask-sections have no case and are not named: 'less its one final newline' (head.removesuffix('\\\\n') as head.rstrip('\\\\n') survives all) and the nonce being 'one or more characters none of them Unicode whitespace' (in ASK_NOTE_LINE_RE, \\\\S+ as \\\\S* survives all, as does an ASCII-only whitespace class). For an extra final newline, an empty nonce and a no-break space in it, shipped answers ask-sections; the mutants leave the later checks to refuse, so by ask_gate()'s own rules only the reason should move. Add the cases or say so in the docstring.",
+   "by": "ao-ledgerboard-review-td-195",
+   "to": "build",
+   "head": "1b578d892a9928d254012b05f1258a0e0d193311",
+   "findings": {
+    "all": 3,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-195",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-30T06:06:59Z",
+    "ended": "2026-11-30T06:55:48Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 2908049,
+      "cache_write": 127965,
+      "input": 58,
+      "output": 27773,
+      "turns": 28,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.3713
+      }
+     }
+    },
+    "spent_before": {
+     "claude-sonnet-5-5": {
+      "input": 54,
+      "output": 30246,
+      "cache_read": 2558892,
+      "cache_write": 118457,
+      "turns": 26,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.2882
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-30T06:55:48Z"
   }
  ],
  "intent": null,
