@@ -2805,6 +2805,30 @@ canonical form changes, and `subject_kind()` reads every subject as before.
 sweep does, so `cross-superseded` now ends `name <id> instead`, as `blocker-superseded` does, where it said the
 gate sweep rewires it. Its kind, level and standing are unchanged; only the text a person reads changes.
 
+**v3.6 passes a question in a comment** (TD-176; *The body's shape*, *The ledger writer*): `field-lines` no longer
+flags an `Ask` whose lead is on a line inside an HTML comment (a commented-out template), so a check or a ledger write
+whose entry gains one, empty or running past its line, passes where v3.5 refused it, and `migrate-body` leaves an
+entry whose only fault it was as it is, where v3.5 refused it. Such an `Ask` is not counted in the base either, so
+it no longer offsets a fault of an `Ask` outside a comment. No parse changes.
+
+**v3.6 fills a form in an answer recorded after the fact** (TD-181; *Edits*): `decided_file()`, so the board writer's
+`add --decided` too, writes words that fill one of the item's forms as a decide does, the head as offered (`hold: x`
+was kept as typed), and refuses a form unfilled, as offered or its head and `:` alone (*<head> needs its words*),
+which v3.5 wrote as the answer. An item already written so reads as before.
+
+**v3.6 refuses a new question on two gates** (TD-182; *The merge gate's verdicts*): `uncovered_decisions()` refuses,
+as `decision-no-lift`, a new `decide` item on this repo's board whose Context names a decision among two or more
+gates, whatever its answers, which v3.5 did not refuse for that. The kind is v3.5's with new words; an item already
+on the base board is not refused, and no parse changes.
+
+**v3.6 refuses `--board-only` on another repo's item** (TD-188; *The board writer*): a `decide` on an item whose
+Context names one entry, another repo's, and one gate refuses `--board-only`, as it already refused `--ledger`; v3.5 took it
+and wrote the same answer it writes with neither flag, so a caller leaves the flag out.
+
+**v3.6 previews a format pass** (TD-192; *The ledger writer*): `ledger.py fmt` takes `--plan`, a usage error in v3.5.
+SPEC now says only a gated write takes `--base`, which is no change: `fmt`, `migrate-body`, `split` and `relink`
+never took it.
+
 ## Appendix: grammar
 
 The grammars below are informative (v2.3: the open item line, a person's name and the rank file; v2.4: `Blocked by` and an Event section; v2.7: the entry header and the Log; v3.0: the item file; v3.3: the ledger lift's commit subject; later releases add the rest).
