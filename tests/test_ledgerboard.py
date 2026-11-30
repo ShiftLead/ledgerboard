@@ -1794,8 +1794,14 @@ class AskVerdictConditions(unittest.TestCase):  # TD-195: each condition of ask_
         self.assertEqual(self.verdict(base, self.asked(base)), self.CARVES)
 
     def test_the_base_rank_file(self):  # a line neither tree's rank can read is no error the question adds
-        base, _ = self.plain()
-        base[L.rank_path(L.LEDGER_DIR)] = "not a rank line\n"
+        for extra in ("", "**Blocked by:** beta#TD-3\n"):  # nor is the rank file what resolves another repo's id
+            base = self.with_fields(extra)
+            base[L.rank_path(L.LEDGER_DIR)] = "not a rank line\n"
+            with self.subTest(extra=extra):
+                self.assertEqual(self.verdict(base, self.asked(base)), self.CARVES)
+
+    def test_an_event_beside_the_question(self):  # the sweep is given no results, so it files nothing for one
+        base = self.with_fields("**Blocked by:** event (ship)\n")
         self.assertEqual(self.verdict(base, self.asked(base)), self.CARVES)
 
     def test_what_an_uncovered_entry_adds_to_the_check(self):
@@ -1893,6 +1899,9 @@ class AskVerdictConditions(unittest.TestCase):  # TD-195: each condition of ask_
                     "- 2026-01-15: asked by the stage record: n-ask-plain\r",
                     "- 2026-01-15: asked by the stage record: n-ask-plain\n",  # one final newline is left off
                     "- 2026-01-15: asked by the stage record: n-ask-plain\n\n",
+                    "- 2026-W03-4: asked by the stage record: n-ask-plain",  # an ISO day, not written as one
+                    "2026-01-15: asked by the stage record: n-ask-plain",
+                    "- 2026-01-15: kim: asked by the stage record: n-ask-plain",
                     "- 2026-01-15: asked by the stage record: ",  # a nonce is one or more characters
                     *(f"- 2026-01-15: asked by the stage record: n-ask{ws}plain"  # none of them Unicode whitespace
                       for ws in " \t\v\f\x1c\x85\xa0\u2003\u2028\u3000")):
@@ -2009,6 +2018,10 @@ class AskVerdictConditions(unittest.TestCase):  # TD-195: each condition of ask_
         got = self.verdict(base, self.asked(base))
         self.assertEqual([k for k, _ in got["flags"]], ["tripwire-unanswered"])
         self.assertEqual((got["carve_out"], got["review"]), (False, [("ask-flagged", "the tripwire flags the PR")]))
+        head = self.asked(base)  # the flags are the tripwire's for the PR's own subject: it exempts a migration's
+        got = L.ask_pr_verdict(base, head, [self.ENTRY, self.ITEM], "ledger: migrate v3.0 (3 entries)", 1, "2026-01-15",
+                               "2026-01-15", "acme/widgets")
+        self.assertEqual((got["flags"], [k for k, _ in got["review"]]), ([], ["ask-subject"]))
 
 
 class UnknownStatus(unittest.TestCase):
