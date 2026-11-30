@@ -313,7 +313,7 @@
   }
  ],
  "intent": null,
- "closed_at": null,
+ "closed_at": "2026-11-30T05:28:33Z",
  "spent_before": {
   "ao-ledgerboard-build-td-187": {
    "claude-opus-5-5": {
