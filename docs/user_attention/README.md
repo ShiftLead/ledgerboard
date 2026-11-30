@@ -8,6 +8,9 @@ Items that need the user to act or decide, plus in-flight work parked by a sessi
 moment they arise** and close them when handled, never delete them. Keep this board small: durable debt belongs in
 [the ledger](../ledger/); this board is only "a human must act or decide."
 
+Work a session parks is an item too, added with `agent-cadence run board_edit.py add` and naming its pushed branch.
+A line written in this file is no item: it has no due date, and no report or sweep shows it.
+
 This directory is the board (ledgerboard v3, split in TD-120): one file per item, `<id>.md`, and closed items under
 `archive/<YYYY-MM>/`. The item file's form is `SPEC.md`'s *The item file*. Write and edit an item only through
 `agent-cadence run board_edit.py` (`add`, then `done`, `snooze`, `due`, `decide`, `reply` by `--id`), never by
@@ -24,6 +27,3 @@ someone who has not read your session: **Context**, **Question**, **Caveats** (w
 **Recommended** and **Otherwise**. A `look` carries the fixed pair `Works | Not right: <what>`. The person's answer
 is recorded by `board_edit.py decide`, never by hand. Closing an item (`board_edit.py done --why <why>`) moves its
 file into `archive/`; nothing is deleted.
-
-## In-flight (parked by a session)
-- (none)
