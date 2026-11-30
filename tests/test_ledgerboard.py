@@ -588,12 +588,10 @@ class Doer(unittest.TestCase):
         self.assertEqual(L.CONTEXT_RE.search("Context: TD-4. Doer: acme.").group("ctx"), "TD-4.")
         self.assertEqual(L.PARTS_RE.match(" Parts: TD-4. Doer: acme.").group("ids"), "TD-4.")
 
-    def test_every_field_name_set_finds_it(self):
-        for name in ("WRITER_FIELD_RE", "GATE_FIELD_RE"):
-            with self.subTest(name=name):
-                m = getattr(L, name).search("x Doer: y")
-                self.assertIsNotNone(m)
-                self.assertIn("Doer:", m.group(0))
+    def test_the_gates_field_name_set_finds_it(self):
+        m = L.GATE_FIELD_RE.search("x Doer: y")
+        self.assertIsNotNone(m)
+        self.assertIn("Doer:", m.group(0))
 
 
 class AnswerForms(unittest.TestCase):

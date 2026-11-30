@@ -2350,24 +2350,19 @@ def _sentence(body: str) -> str:
 DETAIL_PARTS = ("context", "question", "caveats", "recommended")  # a detail block's parts, in order
 DETAIL_KEYS = (*DETAIL_PARTS, "otherwise")  # `otherwise` is written on the Recommended bullet
 DECIDE_NEEDS = ("context", "question", "recommended")
-WRITER_FIELD_RE = re.compile(r"\b(?:Context|Parts|Doer|Hide until|Answers|Lifts|Decided|Closed):|\b(?i:due):")  # Due: in any case, as DUE_RE
 DATE_ONLY_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
 HEAD_NAME_BAD_RE = re.compile(r"[\s`,;)]")  # what would end a head's name early, as HEAD_RE reads it
 
 
-def _item_words(value: object, what: str, *, field_names: bool = True) -> str:
-    """`value` with its whitespace collapsed; refused when empty, more than one line, or carrying
-    a field's name (the reader would read it as the field; the refusal names the first one, as written). With
-    ``field_names`` False (v3.0, an item file's value, a line of its own) a field's name is words."""
+def _item_words(value: object, what: str) -> str:
+    """`value` with its whitespace collapsed; refused when empty or more than one line. A field's name is words
+    (v3.0: an item file's value is a line of its own)."""
     raw = str(value if value is not None else "").strip()
     if len(raw.splitlines()) > 1:
         raise Refused(f"{what} is one line: put the rest on that line")
     words = " ".join(raw.split())
     if not words:
         raise Refused(f"{what} is empty")
-    if field_names and (f := WRITER_FIELD_RE.search(words)):
-        raise Refused(f"{what} carries a field's name ({f.group(0)}) — the reader would read it as the field; "
-                      "say it in other words")
     return words
 
 
@@ -2383,11 +2378,10 @@ def _civil_date(value: object, what: str) -> str:
     raise Refused(f"{what} as YYYY-MM-DD, not {value!r}")
 
 
-def _detail_lines(detail: Mapping, label: str | None, *, file: bool = False) -> list[str]:
-    """The detail block's lines from `detail`'s parts: each part a bullet two spaces in, its
-    further strings nested bullets four in. `label` opens Recommended (a decide's default). With ``file``
-    (v3.0, an item file's body) each part is at column 0, its nested bullets two in, and a field's name is words."""
-    fn = not file
+def _detail_lines(detail: Mapping, label: str | None) -> list[str]:
+    """The detail block's lines from `detail`'s parts, an item file's body (v3.0): each part a bullet at column 0,
+    its further strings nested bullets two in. `label` opens Recommended (a decide's default). A field's name is
+    words."""
     if not isinstance(detail, Mapping):
         raise Refused("detail is a mapping of the block's parts")
     unknown = sorted(str(k) for k in detail if k not in DETAIL_KEYS)
@@ -2407,7 +2401,7 @@ def _detail_lines(detail: Mapping, label: str | None, *, file: bool = False) -> 
         values = [value] if isinstance(value, str) else list(value)
         if not values:
             raise Refused(f"the detail block's {part} is empty")
-        said = _item_words(values[0], f"the detail block's {part}", field_names=fn)
+        said = _item_words(values[0], f"the detail block's {part}")
         words = _sentence(said)
         if part == "recommended":
             lead = f"{label}{CONSEQUENCE_SEP.rstrip()}".casefold() if label is not None else None
@@ -2417,29 +2411,23 @@ def _detail_lines(detail: Mapping, label: str | None, *, file: bool = False) -> 
             if label is not None:
                 words = f"{label}{CONSEQUENCE_SEP}{words}"
             if "otherwise" in detail:
-                other = _item_words(detail["otherwise"], "the detail block's otherwise", field_names=fn)
+                other = _item_words(detail["otherwise"], "the detail block's otherwise")
                 words += f" **Otherwise:** {_sentence(other)}"
-        out.append(f"  - **{part.capitalize()}:** {words}")
-        out += [f"    - {_item_words(v, f'a nested bullet under {part}', field_names=fn)}" for v in values[1:]]
-    return [ln[2:] for ln in out] if file else out
+        out.append(f"- **{part.capitalize()}:** {words}")
+        out += [f"  - {_item_words(v, f'a nested bullet under {part}')}" for v in values[1:]]
+    return out
 
 
-def _answer_parts(answers: object, *, file: bool = False) -> list[tuple[str, str]]:
+def _answer_parts(answers: object) -> list[tuple[str, str]]:
     """Each offered answer as (label, consequence), whitespace collapsed; refused where the reader
-    would read it otherwise. With ``file`` (v3.0, an item file's `Answers` line) a field's name and a reply's
-    shape are words."""
+    would read it otherwise. A field's name and a reply's shape are words (v3.0: an item file's `Answers` line)."""
     if not isinstance(answers, (list, tuple)) or not all(isinstance(a, str) for a in answers):
         raise Refused("answers is a list of strings, one answer each")
     parts = []
     for a in answers:
-        said = _item_words(a, "an answer", field_names=not file)
-        if not file and REPLY_TAIL_RE.search(said):
-            raise Refused("an answer's consequence may not read as a reply (` — <name>, <date>: `) — "
-                          "say it in other words")
-        label, sep, cons = said.partition(CONSEQUENCE_SEP)
-        label, cons = label.strip(), cons.strip()
-        if not label or (sep and not cons):
-            raise Refused(f"an answer is `<label>` or `<label> — <consequence>`, not {said!r}")
+        said = _item_words(a, "an answer")
+        label, _, cons = said.partition(CONSEQUENCE_SEP)
+        label, cons = label.strip(), cons.strip()  # neither empty: `said` is collapsed and stripped, the separator spaced
         if DEFAULT_MARK_RE.search(label) or DEFAULT_MARK_RE.search(cons):
             raise Refused("an answer may not carry ` (default)`: the mark is the writer's — give default")
         parts.append((label, cons))
@@ -3260,7 +3248,7 @@ def item_file(text: str, due: str | None, today: str, session: str | None, host:
             raise Refused(fault)
         parts = sorted(parts, key=_num)
 
-    offered = _answer_parts(answers, file=True) if answers is not None else []
+    offered = _answer_parts(answers) if answers is not None else []
     if kind == "decide":
         if len(offered) < 2:
             raise Refused("a decide offers two or more answers")
@@ -3308,7 +3296,7 @@ def item_file(text: str, due: str | None, today: str, session: str | None, host:
     if waits:
         raise Refused(f"{waits[0]!r} only keeps the gate waiting — it never lifts (v2.4)")
     label = offered[default][0] if offered and default is not None else None
-    body = _detail_lines(detail, label if kind == "decide" else None, file=True) if detail is not None else []
+    body = _detail_lines(detail, label if kind == "decide" else None) if detail is not None else []
     if parts is not None and not any(_lifting(lbl, lifted or None, [x for x, _ in offered]) for lbl, _ in offered):
         raise Refused("a decide with parts offers an answer that lifts (Go, or one named in lifts): "
                       "a snapshot no answer lifts is a question no press can act on")
@@ -6566,9 +6554,7 @@ def lift_gate(text: str, gate: str, by: str, *, answer: str | None = None, evide
             raise Refused(f"lifting {gate} takes no {', '.join(stray)}")
 
     def label() -> str:
-        said = _one_line("the answer", answer)
-        if not said:
-            raise Refused(f"lifting {gate} by a person's answer needs the answer")
+        said = _one_line("the answer", answer)  # refused when it has no words
         if waiting_only(said):
             raise Refused(f"{said!r} only keeps the gate waiting — it never lifts")
         return said
@@ -6581,9 +6567,7 @@ def lift_gate(text: str, gate: str, by: str, *, answer: str | None = None, evide
             raise Refused(f"who lifts, {by!r}, is not a person's name")
         if override is not None:
             only("override")
-            why = _one_line("the override's why", override)
-            if not why:
-                raise Refused("an override lift needs its why")
+            why = _one_line("the override's why", override)  # refused when it has no words
             written, value = _without(text, gate)
             return _logged(text, "lift", value, [f"gate lifted: {written} — by {by}; override: {why}"], day)
         only("answer", "suffix")
@@ -6728,9 +6712,7 @@ def reassign_gate(text: str, frm: str, to: str, *, by: str, why: str, today: dat
             raise Refused(f"{who!r} is not a person's name")
     if a.lower() == b.lower():
         raise Refused(f"a reassign names another person: decision ({a}) is already {b}'s")
-    said = _one_line("the reassign's why", why)
-    if not said:
-        raise Refused("a reassign needs its why")
+    said = _one_line("the reassign's why", why)  # refused when it has no words
     if not entries(text) or _carried(text, f"decision ({a})") is None:
         raise Refused(f"the entry does not carry decision ({a}) on an open entry")
     if _carried(text, f"decision ({b})") is not None:
@@ -6796,10 +6778,8 @@ def decide_lift(item: BoardItem | str, entries: Mapping[str, str], label: str, b
     gate = _one_gate(gate)
     if "#" in ref:
         raise Refused(f"{ref} is another repo's entry — its lift is a tool PR there, through lift_gate")
-    said = _one_line("the answer", label)
+    said = _one_line("the answer", label)  # refused when it has no words
     by = " ".join(str(by or "").split())
-    if not said:
-        raise Refused("the answer is empty")
     if not is_person(by):
         raise Refused(f"who answered, {by!r}, is not a person's name")
     who = _delegated_by(by, delegate, scope)  # v3.4: refused as lift_gate() refuses it
