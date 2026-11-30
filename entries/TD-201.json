@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-201",
+ "holder": null,
  "branch": "build-td-201",
  "pr": 526,
  "entered_at": "2026-11-30T08:25:58Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "4c477536ae59e7e493d2f43b12f352052fac36ff",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "4c477536ae59e7e493d2f43b12f352052fac36ff",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -127,6 +132,47 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-30T08:25:58Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 4c477536. Ready: LocalClock meets the Done when. I ran it with the real writer and with the date swapped, under machine TZ UTC, America/New_York, Pacific/Kiritimati and Etc/GMT+12. The real writer passes in all four. With no --today, a board date taken from the UTC clock, a fixed 2000-01-01, 2026-11-29, 2026-11-30 or 2026-12-01, or the UTC date plus or minus a day fails all four tests in every zone; a ledger half dated by the local clock fails the decide test. The zone helper puts the caller's TZ back, and a write that crosses UTC midnight is made again. At the head: 345 tests OK, 488 fixtures passed, ruff clean; it merges cleanly with origin/main 5f65d9fb (not re-run merged). One non-blocking finding, the same one the first review raised: no test runs 'add --said --by' without --today. That reply's Log line takes its date from its own call (ledgerboard/board.py:497); dating it by the UTC clock leaves LocalClock and the whole 345-test suite passing. Optional fix: add --said and --by to the add test and assert the '- DAY: <by>: <said>' line carries the local date.",
+   "by": "ao-ledgerboard-protected-read-td-201",
+   "to": "merge",
+   "head": "4c477536ae59e7e493d2f43b12f352052fac36ff",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-201",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-30T08:28:20Z",
+    "ended": "2026-11-30T08:35:54Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 531736,
+      "cache_write": 53875,
+      "input": 18,
+      "output": 6070,
+      "turns": 9,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.5141
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-30T08:35:54Z"
   }
  ],
  "intent": null,
@@ -137,5 +183,10 @@
   "ao-ledgerboard-protected-read-td-201": {}
  },
  "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "4c477536ae59e7e493d2f43b12f352052fac36ff",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
