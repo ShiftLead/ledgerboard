@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-203",
+ "holder": null,
  "branch": "build-td-203",
  "pr": 529,
  "entered_at": "2026-11-30T11:54:14Z",
@@ -14,7 +14,7 @@
  },
  "moves": 5,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -26,9 +26,9 @@
    "outcome": "ship"
   },
   "protected-read": {
-   "head": "17865728d4b8375b26446d9831fa6cf46fc6ba01",
+   "head": "f9236701789017f041f76a32ece8be37e1e06513",
    "stage": "protected-read",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -252,6 +252,59 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-30T11:54:14Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read head f9236701 (merge-base ef84de9f; merges clean with main 1c829167); no findings. Done when holds: with spies on the test module's datetime, the time module and date.today(), the two tests make no real-clock read and still pass. ruff, the suite (409) and the fixtures (492) pass; ledger check 0 errors and TD-203's archived file is in canonical form. The correct clock passes and eight wrong ones (naive now, two local-zone conversions, date.today, datetime.today, strftime, fromtimestamp, UTC less a day) fail both tests in both zones under TZ UTC, Etc/GMT+12, Pacific/Kiritimati, America/New_York and Asia/Kolkata, so TD-202's guard is kept. A 24-hour zone raises ValueError on conversion and the 23-hour zones give 01-17 and 01-15, as the PR says. My earlier BLOCK's three points are addressed.",
+   "by": "ao-ledgerboard-protected-read-td-203",
+   "to": "merge",
+   "head": "f9236701789017f041f76a32ece8be37e1e06513",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-203",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-30T11:58:40Z",
+    "ended": "2026-11-30T12:03:15Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 553828,
+      "cache_write": 85796,
+      "input": 16,
+      "output": 6978,
+      "turns": 8,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 2.2034
+      }
+     }
+    },
+    "spent_before": {
+     "claude-fable-5-2": {
+      "input": 16,
+      "output": 6338,
+      "cache_read": 427762,
+      "cache_write": 40833,
+      "turns": 8,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.2407
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-30T12:03:15Z"
   }
  ],
  "intent": null,
@@ -298,5 +351,10 @@
   }
  },
  "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "f9236701789017f041f76a32ece8be37e1e06513",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
