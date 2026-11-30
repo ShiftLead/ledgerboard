@@ -2,18 +2,18 @@
  "id": "TD-203",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-203",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-203",
  "pr": 529,
- "entered_at": "2026-11-30T11:45:15Z",
+ "entered_at": "2026-11-30T11:54:14Z",
  "counts": {
   "build:work-pushed": 2,
-  "review:ship": 1,
+  "review:ship": 2,
   "protected-read:changes-wanted": 1
  },
- "moves": 4,
- "offers": 1,
+ "moves": 5,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -21,7 +21,7 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "17865728d4b8375b26446d9831fa6cf46fc6ba01",
+   "head": "f9236701789017f041f76a32ece8be37e1e06513",
    "stage": "review",
    "outcome": "ship"
   },
@@ -199,6 +199,59 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-30T11:45:15Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read head f9236701 on main ef84de9f; no findings. Done when holds: neither test reads the real clock (profiled, with a positive control). ruff, the suite (409) and the fixtures (492) pass, ledger check 0 errors. Correct code passes and the PR's six wrong clocks fail both tests under TZ UTC, Etc/GMT+12, Pacific/Kiritimati, America/New_York and unset, so TD-202's Done when still holds. A 24-hour zone raises ValueError on conversion, as the PR says. The earlier BLOCK's three points are addressed.",
+   "by": "ao-ledgerboard-review-td-203",
+   "to": "protected-read",
+   "head": "f9236701789017f041f76a32ece8be37e1e06513",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-203",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-30T11:48:45Z",
+    "ended": "2026-11-30T11:54:14Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 337833,
+      "cache_write": 54342,
+      "input": 12,
+      "output": 6455,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.3495
+      }
+     }
+    },
+    "spent_before": {
+     "claude-sonnet-5-5": {
+      "input": 18,
+      "output": 7729,
+      "cache_read": 783738,
+      "cache_write": 94096,
+      "turns": 9,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6105
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-30T11:54:14Z"
   }
  ],
  "intent": null,
