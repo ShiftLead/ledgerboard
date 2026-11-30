@@ -169,6 +169,8 @@ Fixtures, each an invented input and its expected JSON:
   ``judge_takes()`` of each id's ``Id take`` against a counter's takes (v3.0: a ``Taken by`` is no take).
 - ``ledger/escaped.md`` (v2.2): ``Escaped from`` is the format's own field — a ledger with a
   ``Fields:`` line flags an undeclared field beside it, never it.
+- ``ledger/fields_flagged.md`` (TD-200): a ``Fields:`` line's unreadable parts (no ``=``, no name, no values) and the
+  format's own fields redeclared on it are each flagged and ignored, and the part that does read still holds.
 """
 
 from __future__ import annotations
