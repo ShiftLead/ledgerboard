@@ -477,6 +477,17 @@ class Lifts(unittest.TestCase):
             L.lift_gate(ctx, "decision (pat)", "pat", answer="Not yet", today=TODAY)
         self.assertNotIn("**Blocked by:**", L.lift_gate(ctx, "decision (pat)", "pat", answer="One more round", today=TODAY))
 
+    def test_another_repos_item_closes_only_on_a_waiting_only_answer(self):  # TD-187: one rule, SPEC's two places
+        item = self.ITEM.replace("TD-002 decision", "other#TD-3 decision").replace("Go | Not yet", "Go | Not yet | Ask again")
+        self.assertTrue(L.closes(item, "Not yet", {}))
+        self.assertFalse(L.closes(item, "Go", {}))
+        self.assertFalse(L.closes(item, "Ask again", {}))
+        for ctx in ("other#TD-3", "other#TD-3 decision (robin) event (ships)"):  # no one gate: open on any answer
+            with self.subTest(ctx=ctx):
+                bare = item.replace("other#TD-3 decision (pat)", ctx)
+                self.assertNotEqual(bare, item)
+                self.assertFalse(L.closes(bare, "Not yet", {}))
+
     def test_a_lifted_entry_is_pickable(self):
         got = L.decide_lift(self.ITEM, {"TD-002": self.GATED}, "Go", "pat", TODAY, ["pat"], None)["TD-002"]
         self.assertEqual([e["id"] for e in L.pickable("# Ledger\n\n" + got, "", today=TODAY)["pickable"]], ["TD-002"])
@@ -2084,3 +2095,18 @@ class LedgerReadmeTemplate(unittest.TestCase):  # TD-171: the template docs/ledg
         recs = L.check(old + entry, "", old=old, today="2026-01-15")
         self.assertEqual([r["text"] for r in recs if r["id"] == "TD-001"], [])
         self.assertEqual(L.canonical(entry), entry)
+
+
+class ItemFileContextPeriod(unittest.TestCase):  # TD-186: an item file's Context is recorded as written
+    FILE = "## Do it\n\n**Kind:** act\n**Added:** 2026-11-01\n**Context:** TD-001.\n**Due:** 2026-11-05\n"
+
+    def test_a_final_period_typed_by_hand_is_kept_and_passes_the_file_check(self):
+        self.assertIsNone(L.item_file_problem(self.FILE))
+        rec = L.item_record(L.parse_item(self.FILE, "2026-11-01-0123abcd.md"), date(2026, 11, 2))
+        self.assertEqual((rec["context"], rec["refs"]), ("TD-001.", ["TD-001"]))
+
+    def test_the_writer_drops_one_final_period_so_it_can_write_one(self):
+        self.assertEqual(L.item_file("Do it", "2026-11-05", "2026-11-01", None, None, "TD-001..", kind="act"),
+                         self.FILE)
+        self.assertEqual(L.parse_item(L.item_file("Do it", "2026-11-05", "2026-11-01", None, None, "TD-001.",
+                                                  kind="act")).context, "TD-001")

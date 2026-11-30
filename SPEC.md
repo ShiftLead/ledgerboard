@@ -1725,8 +1725,9 @@ the directory; on an empty `Board`, the path that was missing).
   gate*). `item_record()` gives an item's record, of either major, with `text` the item's words and no `line`, and
   these keys (v3.0), every other key as before: `id`, a string
   `"YYYY-MM-DD-<8 hex>"`, or `null` for a v2 line with no readable date; `path`, a string, the file's path in the
-  directory (`""` for a v2 item); `added`, `"YYYY-MM-DD"` or `null`; `context`, a string, the Context without its
-  final period, or `null` for an item with none; `refs`, as before, the refs of `context` (*The board*,
+  directory (`""` for a v2 item); `added`, `"YYYY-MM-DD"` or `null`; `context`, a string, a v2 line's Context without its
+  final period, an item file's `Context` value as written (a final period kept: `item_file()` drops one from the
+  context it is given and `item_file_problem()` faults none), or `null` for an item with none; `refs`, as before, the refs of `context` (*The board*,
   `Context:`), so a v2 item's never one read from a reply; `closed`, `{"date": "YYYY-MM-DD", "why": <string> |
   null}` (both `null` for an archived file with no `Closed:` in its form, and for a v2 closed line with no readable
   `Closed:` date: one whose date is no day, its `Closed` kept as written in its fields, or one with no `Closed:` at
@@ -2039,9 +2040,12 @@ back; it never runs git, the network or anything of a consumer's. Its actions:
   entries left, and the person's answer is the Log's `; shared board item left open` line. In every mode, `--json`
   and `--plan` among them, it prints `left open: <ids> still carry <gate>` on stderr, and `--plan`'s JSON carries
   `left_open` beside its empty `changes`. Any other answer writes as without it.
-  An item whose Context names another repo's entry (`<repo>#TD-n`) is answered on the board alone and stays
-  decided but open, its lift being a tool PR in that repo, after the same `People:` and `Answered by:` checks;
-  `--ledger` and `--board-only` are refused there, before those checks, since it has no ledger half here (TD-188). An item whose Context names a gate but not one entry is answered on the board alone,
+  An item whose Context names another repo's entry (`<repo>#TD-n`) is answered on the board alone, after the same
+  `People:` and `Answered by:` checks, and closed per `closes()`. Where the Context names that entry and one gate, a
+  lifting answer or a work order leaves it decided but open, the lift being a tool PR in that repo, and a
+  waiting-only one closes it (`kept waiting`); with no one gate, it stays decided but open on any answer.
+  `--ledger` and `--board-only` are refused there, before those checks, since it has no ledger half here (TD-188).
+  An item whose Context names a gate but not one entry is answered on the board alone,
   closed per `closes()` (a waiting-only answer closes it). `--ledger` and `--board-only` on any item but a lift's
   are a refusal;
 - **`fmt`** — `canonical_item_file()` of every open item file (each `*.md` file directly in the board's directory
@@ -2803,6 +2807,10 @@ gate sweep rewires it. Its kind, level and standing are unchanged; only the text
 The grammars below are informative (v2.3: the open item line, a person's name and the rank file; v2.4: `Blocked by` and an Event section; v2.7: the entry header and the Log; v3.0: the item file; v3.3: the ledger lift's commit subject; later releases add the rest).
 **The fixtures are the authority** (`fixtures/grammar/`): each production has at least one fixture the module
 accepts and one it refuses, and a test checks every fixture against these productions, so the two cannot drift.
+One grammar is the exception: the open item line's (`item-line`, a v2 board's) has no fixtures, because since
+v3.0 no module function judges that line, so no fixture can hold the module's verdict on it. The productions only
+`item-line` uses are a description no fixture checks, and can drift; one it shares with another grammar (`date`,
+`entry-id`, `answer-sep`, …) is checked through that grammar's fixtures.
 The notation is the W3C's EBNF (as in XML 1.0): `::=` defines, `|` separates choices, `?`, `*` and `+` follow
 what they repeat, `"…"` is literal text, `[…]` a character class (`^` negates it, `#xN` is a code point), and
 `(…)` groups. What a production cannot say is said in prose under its block.
@@ -2811,7 +2819,9 @@ what they repeat, `"…"` is literal text, `[…]` a character class (`^` negate
 
 An item line as the v2.x writers wrote it (v2.x's *The form the writers write*): a line `item_problem()` gives
 None for (v2.x; v3.0 removes `item_problem()`).
-Its line ending is not part of it.
+Its line ending is not part of it. No fixture checks the productions only `item-line` uses (the appendix's opening
+says why). The others this block defines are checked, through the fixtures of other grammars that use them: `date`,
+`digit`, `head-name`, `entry-id`, `repo`, `repo-part`, `label-start`, `label-char`, `answer-sep` and `char`.
 
 ```ebnf
 item-line      ::= "- [ ] " ( decide-item | look-item | fyi-item | act-item | other-item | decided-item )
