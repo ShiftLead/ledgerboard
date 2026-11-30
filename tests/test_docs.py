@@ -1,0 +1,45 @@
+"""The design plans' links to the ledger open a tracked file. Archiving an entry moves its file, and
+`ledger.py archive` names each link to it from outside the ledger and leaves it to the author (TD-206)."""
+
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PLANS = ROOT / "docs" / "plans"
+LEDGER = ROOT / "docs" / "ledger"
+LINK = re.compile(r"\]\(\s*<?([^)\s>#]+)|^ {0,3}\[[^\]\n]+\]:\s*<?([^\s>#]+)", re.M)  # inline, and by reference
+
+
+def ledger_links(text, folder):
+    """Each relative link of a page in `folder` that lands in docs/ledger/, as (link, the path it opens)."""
+    found = []
+    for m in LINK.finditer(text):
+        link = m[1] or m[2]
+        path = (folder / link).resolve()
+        if "://" not in link and path.is_relative_to(LEDGER):
+            found.append((link, path))
+    return found
+
+
+class PlanLinks(unittest.TestCase):
+    def test_links_are_read(self):
+        text = "[a](../ledger/TD-001.md#why) [b](x.md) [c](https://e.invalid/ledger/TD-002.md)\n[d]: ../ledger/archive/TD-003.md\n"
+        self.assertEqual([link for link, _ in ledger_links(text, PLANS)],
+                         ["../ledger/TD-001.md", "../ledger/archive/TD-003.md"])
+
+    def test_each_ledger_link_opens_a_file(self):
+        plans = sorted(PLANS.rglob("*.md"))
+        self.assertTrue(plans)
+        read, broken = 0, []
+        for plan in plans:
+            for link, path in ledger_links(plan.read_text(encoding="utf-8"), plan.parent):
+                read += 1
+                if not path.exists():
+                    broken.append(f"{plan.relative_to(ROOT)}: {link}")
+        self.assertTrue(read)
+        self.assertEqual(broken, [], "a plan's link to a ledger entry opens nothing (archived since?)")
+
+
+if __name__ == "__main__":
+    unittest.main()
