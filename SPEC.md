@@ -2804,9 +2804,9 @@ The grammars below are informative (v2.3: the open item line, a person's name an
 **The fixtures are the authority** (`fixtures/grammar/`): each production has at least one fixture the module
 accepts and one it refuses, and a test checks every fixture against these productions, so the two cannot drift.
 One grammar is the exception: the open item line's (`item-line`, a v2 board's) has no fixtures, because since
-v3.0 no module function judges that line, so no fixture can hold the module's verdict on it. Its block is a
-description no test checks, and a production only it uses can drift; one it shares with another grammar (`date`,
-`entry-id`, `answer-sep`, …) is checked there.
+v3.0 no module function judges that line, so no fixture can hold the module's verdict on it. The productions only
+`item-line` uses are a description no fixture checks, and can drift; one it shares with another grammar (`date`,
+`entry-id`, `answer-sep`, …) is checked through that grammar's fixtures.
 The notation is the W3C's EBNF (as in XML 1.0): `::=` defines, `|` separates choices, `?`, `*` and `+` follow
 what they repeat, `"…"` is literal text, `[…]` a character class (`^` negates it, `#xN` is a code point), and
 `(…)` groups. What a production cannot say is said in prose under its block.
@@ -2815,8 +2815,9 @@ what they repeat, `"…"` is literal text, `[…]` a character class (`^` negate
 
 An item line as the v2.x writers wrote it (v2.x's *The form the writers write*): a line `item_problem()` gives
 None for (v2.x; v3.0 removes `item_problem()`).
-Its line ending is not part of it. No fixture checks this block (the appendix's opening names why): it describes
-the v2 line and is not test-checked.
+Its line ending is not part of it. No fixture checks the productions only `item-line` uses (the appendix's opening
+says why). The others this block defines are checked, through the fixtures of other grammars that use them: `date`,
+`digit`, `head-name`, `entry-id`, `repo`, `repo-part`, `label-start`, `label-char`, `answer-sep` and `char`.
 
 ```ebnf
 item-line      ::= "- [ ] " ( decide-item | look-item | fyi-item | act-item | other-item | decided-item )
