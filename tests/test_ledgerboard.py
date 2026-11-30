@@ -1754,6 +1754,13 @@ class AskVerdictConditions(unittest.TestCase):  # TD-195: each condition of ask_
         self.assertEqual(self.review(base, {**head, "docs/ledger/TD-0170.md": head[self.ENTRY]}),
                          [("ask-entry", f"the head does not hold {self.ENTRY} open")])
 
+    def test_an_entry_the_head_resolves_in_its_own_file(self):
+        base, head = self.plain()
+        text = head[self.ENTRY].replace("**Status:** Open", "**Status:** Resolved 2026-01-15")
+        self.assertNotEqual(text, head[self.ENTRY])
+        self.assertEqual(self.review(base, {**head, self.ENTRY: text}),
+                         [("ask-entry", f"the head does not hold {self.ENTRY} open")])
+
     def test_a_head_file_that_is_not_one_entry(self):
         base, head = self.plain()
         got = self.review(base, {**head, self.ENTRY: self.filed(171) + "\n" + head[self.ENTRY]})
@@ -1813,6 +1820,20 @@ class AskVerdictConditions(unittest.TestCase):  # TD-195: each condition of ask_
             with self.subTest(extra=extra):
                 self.assertEqual([k for k, _ in got["review"]], kinds)
                 self.assertEqual(got["carve_out"], not kinds)
+
+    def test_an_error_of_a_kind_and_entry_the_base_has_another_of(self):  # its words are what makes it new
+        base = self.hiding(self.filed(181, "**Blocked by:** TD-999\n"),
+                           {"docs/ledger/TD-181.md": self.filed(181, "**Blocked by:** TD-998\n")})
+        got = self.review(base, self.asked(base))
+        self.assertEqual([k for k, _ in got], ["ask-check"])
+        self.assertIn("TD-181: Blocked by TD-999, which names no entry", got[0][1])
+
+    def test_people_the_head_alone_declares(self):
+        base, head = self.plain()
+        board = L.BOARD_DIR + "/README.md"
+        self.assertEqual(self.review({**base, board: base[board].replace("People: pat, sam\n", "")}, head),
+                         [("ask-no-people", "the base board declares no People: line, so who may be asked is "
+                                            "unchecked")])
 
     def test_people_in_any_case(self):
         base, _ = self.plain()
