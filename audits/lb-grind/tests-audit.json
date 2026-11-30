@@ -1,11 +1,7 @@
 {
- "base": "cf36de26b2a074182636ef6ae12966b2f80d2801",
- "ended": {
-  "at": "2026-11-30T04:57:05Z",
-  "outcome": "lost",
-  "reason": "lost twice; the audit waits for its next clock"
- },
- "holder": null,
- "offers": 2,
- "started_at": "2026-11-30T04:57:05Z"
+ "base": "8ecaff00b44ac5ce78afdbc0a222afa6e81b05d0",
+ "ended": null,
+ "holder": "ao-ledgerboard-audit-lb-grind-tests-audit",
+ "offers": 1,
+ "started_at": "2026-11-30T10:59:44Z"
 }
