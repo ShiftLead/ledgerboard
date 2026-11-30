@@ -1,6 +1,6 @@
 # Ledgerboard: the target design
 
-Draft 62 for Paul's review, 2026-11-02. **The review loop converged at round 20, and again on the changes since (§0.57, §0.58);** draft 31 records your answers on draft 30 (§0.28), draft 32 writes in the two changes you then agreed: the writers move into ledgerboard (§1.1) and boards name several people (§6.2), drafts 33–35 fold in three reviews of those changes (§0.29–§0.31), draft 36 adds four more moves into the module (§1.2), and drafts 37–62 fold in their reviews (§0.33–§0.58). Not committed. Annotate inline.
+Draft 62, 2026-11-02, the design Paul said go on that day (#57), amended since by the designs that changed it. **The review loop converged at round 20, and again on the changes since (§0.57, §0.58);** draft 31 records your answers on draft 30 (§0.28), draft 32 writes in the two changes you then agreed: the writers move into ledgerboard (§1.1) and boards name several people (§6.2), drafts 33–35 fold in three reviews of those changes (§0.29–§0.31), draft 36 adds four more moves into the module (§1.2), and drafts 37–62 fold in their reviews (§0.33–§0.58). *You* in this document is Paul.
 
 History:
 - **Draft 1:** your first comments.

@@ -2,7 +2,7 @@
 
 **Status:** Draft 7, 2026-11-18 (session lb-designer). Class: **wide** (a change to the published, vendored
 format: what `sweep()` files and what `uncovered_decisions()` refuses; cap 6 rounds, cadence.md §4.8). The rounds
-ended by the stop rule after round 5: build-changing findings per round 4, 3, 1, 1, 0; the closing fact-check 0 (two minors applied). The author recommends Go. The record: [docs/reviews/TD-150.md](../reviews/TD-150.md). In plain words:
+ended by the stop rule after round 5: build-changing findings per round 4, 3, 1, 1, 0; the closing fact-check 0 (two minors applied). The author recommended Go, and Paul answered **Go** (2026-11-18, #443): build TD-151 (B1). The record: [docs/reviews/TD-150.md](../reviews/TD-150.md). In plain words:
 [docs/synopses/TD-150.md](../synopses/TD-150.md).
 
 **Entry:** [TD-150](../ledger/archive/TD-150.md), asked for by agent-cadence's grinder for its TD-291 (a bought review
