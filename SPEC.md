@@ -2040,9 +2040,12 @@ back; it never runs git, the network or anything of a consumer's. Its actions:
   entries left, and the person's answer is the Log's `; shared board item left open` line. In every mode, `--json`
   and `--plan` among them, it prints `left open: <ids> still carry <gate>` on stderr, and `--plan`'s JSON carries
   `left_open` beside its empty `changes`. Any other answer writes as without it.
-  An item whose Context names another repo's entry (`<repo>#TD-n`) is answered on the board alone and stays
-  decided but open, its lift being a tool PR in that repo, after the same `People:` and `Answered by:` checks;
-  `--ledger` and `--board-only` are refused there, before those checks, since it has no ledger half here (TD-188). An item whose Context names a gate but not one entry is answered on the board alone,
+  An item whose Context names another repo's entry (`<repo>#TD-n`) is answered on the board alone, after the same
+  `People:` and `Answered by:` checks, and closed per `closes()`. Where the Context names that entry and one gate, a
+  lifting answer or a work order leaves it decided but open, the lift being a tool PR in that repo, and a
+  waiting-only one closes it (`kept waiting`); with no one gate, it stays decided but open on any answer.
+  `--ledger` and `--board-only` are refused there, before those checks, since it has no ledger half here (TD-188).
+  An item whose Context names a gate but not one entry is answered on the board alone,
   closed per `closes()` (a waiting-only answer closes it). `--ledger` and `--board-only` on any item but a lift's
   are a refusal;
 - **`fmt`** — `canonical_item_file()` of every open item file (each `*.md` file directly in the board's directory

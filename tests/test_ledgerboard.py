@@ -477,6 +477,17 @@ class Lifts(unittest.TestCase):
             L.lift_gate(ctx, "decision (pat)", "pat", answer="Not yet", today=TODAY)
         self.assertNotIn("**Blocked by:**", L.lift_gate(ctx, "decision (pat)", "pat", answer="One more round", today=TODAY))
 
+    def test_another_repos_item_closes_only_on_a_waiting_only_answer(self):  # TD-187: one rule, SPEC's two places
+        item = self.ITEM.replace("TD-002 decision", "other#TD-3 decision").replace("Go | Not yet", "Go | Not yet | Ask again")
+        self.assertTrue(L.closes(item, "Not yet", {}))
+        self.assertFalse(L.closes(item, "Go", {}))
+        self.assertFalse(L.closes(item, "Ask again", {}))
+        for ctx in ("other#TD-3", "other#TD-3 decision (robin) event (ships)"):  # no one gate: open on any answer
+            with self.subTest(ctx=ctx):
+                bare = item.replace("other#TD-3 decision (pat)", ctx)
+                self.assertNotEqual(bare, item)
+                self.assertFalse(L.closes(bare, "Not yet", {}))
+
     def test_a_lifted_entry_is_pickable(self):
         got = L.decide_lift(self.ITEM, {"TD-002": self.GATED}, "Go", "pat", TODAY, ["pat"], None)["TD-002"]
         self.assertEqual([e["id"] for e in L.pickable("# Ledger\n\n" + got, "", today=TODAY)["pickable"]], ["TD-002"])
