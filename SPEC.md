@@ -1082,7 +1082,10 @@ tool PR in that repo); a Context entry missing or archived (in `archived`, or it
 `Parts:` id in neither `entries` nor `archived`, of another repo, or, given as a text, not `Part of` the Context
 entry (the snapshot does not match); a gate's person not on `People:`; an answerer not on
 `People:`, or, for a decision under `owner`, not the gate's person. An event has no gate person, so anyone on
-`People:` may answer it. Its output for an entry is byte for byte `lift_gate()`'s for the same answer.
+`People:` may answer it. On a lifting answer, each entry whose gate it lifts is byte for byte `lift_gate()`'s
+output for the same answer, the Context entry's apart from the `gate lift skipped` lines logged after it (a Context
+entry that no longer carries the gate gets those lines alone). An entry logged `kept waiting` is not `lift_gate()`'s
+output: `lift_gate()` refuses a waiting-only answer, and lifts the gate on a work order.
 
 **A lift the merge gate could not count** (v3.6). On a `decision (<p>)` gate, `decide_lift()` refuses a lifting
 answer that would lift the gate from an entry when the item's Context goes on past the gate, or, that failing, when
@@ -1895,7 +1898,9 @@ item meant, its body included. From v3.0 it refuses no field's name in any of th
 
 An answer given elsewhere (on a ledger entry) is written as an already decided `decide` item with no `Session`
 (`decided_file(title, ref, answers, default, words, today, by=None)`): `## <title>`, its `Context` the ref, `Due`
-today, its `Answers`, and `Decided: <today>[ by <by>] — <words>`, with **decide**'s refusals.
+today, its `Answers`, and `Decided: <today>[ by <by>] — <words>`, with **decide**'s refusals: words that fill one
+of its forms are written as the fill, the head as offered, and words that are a form as offered, unfilled, or a
+form's head and `:` alone, are refused (*<head> needs its words*), as *Edits* says of a decide.
 
 **A snapshot against the ledger** (`parts_problems(item, entries, archived=())`, v2.6) lists, and never raises, why
 a `decide` item's `Parts:` does not match the ledger. `item` is an item file's text or a `BoardItem` (from v3.0; a
@@ -1972,7 +1977,7 @@ importable library (`plan_add`, `plan_edit`, `plan_fmt`, `plan_split`, `plan_ran
 being the command people run). It reads the files it is given, applies the module's edit, and writes the files
 back; it never runs git, the network or anything of a consumer's. Its actions:
 - **`list`** — every open item's record (`item_record()`), read-only; its plain line `<id>`, a tab, the due tag
-  (`-` for none), a tab and the item's words, `-` for `<id>` on a v2 item with no id; the board a directory, the
+  (`due_tag()`'s words, `no due date` for an item with none), a tab and the item's words, `-` for `<id>` on a v2 item with no id; the board a directory, the
   stub, or a v2 file;
 - **`show`** (v3.0) — the board for a person (`show_board(board, today, hidden=False)`): for each item
   `needs_you()` gives, in its order, the line `*<id> · <class>*`, then the item's file as read, its trailing `\r`
@@ -2013,7 +2018,8 @@ back; it never runs git, the network or anything of a consumer's. Its actions:
   faults refuses every answer. The caller supplies the name of the person who answered; a commit's author is
   never one, since an agent commits under the person's name. With `--delegate <name>` (v3.4), a delegated answer:
   refused, before `who_answered()`, with `--board-only` (`--delegate writes its own ledger half, never
-  --board-only`) and on any action but `decide` (`--delegate is a decide's`, the CLI's usage error); after it,
+  --board-only`) and on any action but `decide` (`plan_edit()`'s `--delegate is a decide's`; the CLI refuses it
+  first, a usage error, exit 2, `<action> does not take --delegate`); after it,
   `delegate_problem()`'s message for the first rule that fails, before the item edit and the ledger half. The
   answer is then written in the delegated form, the delegate as the grant spells it, its ledger half by the
   decide lift in the delegated Log form. `add --decided` takes no `--delegate`;
@@ -2034,8 +2040,8 @@ back; it never runs git, the network or anything of a consumer's. Its actions:
   and `--plan` among them, it prints `left open: <ids> still carry <gate>` on stderr, and `--plan`'s JSON carries
   `left_open` beside its empty `changes`. Any other answer writes as without it.
   An item whose Context names another repo's entry (`<repo>#TD-n`) is answered on the board alone and stays
-  decided but open, its lift being a tool PR in that repo (`--ledger` refused), after the same `People:` and
-  `Answered by:` checks. An item whose Context names a gate but not one entry is answered on the board alone,
+  decided but open, its lift being a tool PR in that repo, after the same `People:` and `Answered by:` checks;
+  `--ledger` and `--board-only` are refused there, before those checks, since it has no ledger half here (TD-188). An item whose Context names a gate but not one entry is answered on the board alone,
   closed per `closes()` (a waiting-only answer closes it). `--ledger` and `--board-only` on any item but a lift's
   are a refusal;
 - **`fmt`** — `canonical_item_file()` of every open item file (each `*.md` file directly in the board's directory
@@ -2182,7 +2188,8 @@ ledger as a directory*); a write takes a v2 directory, and a v1 file is refused 
   span or a fenced block are left (an indented code block is read as prose), and paths are compared as text: a
   link that named no file before names none after. `--why` is required and not empty;
 - **`fmt [TD-n …]`** — each entry named, else every entry open and archived, in canonical form (`canonical()`);
-  an entry it refuses is reported with why and left alone. `--check` lists what would change and writes nothing.
+  an entry it refuses is reported with why and left alone. `--check` lists what would change and writes nothing;
+  `--plan` (v3.6) prints the plan as every write does, `refused` listing `{path, why}`. No `gate()` runs.
 - **`migrate-body`** (v3.3) — every entry of the ledger and its archive rewritten so `check()` flags no
   `lead-form`, `glued-lead` or `field-lines`, keeping each section's text and order as v3.3 reads them: a lead
   with no colon gains one inside the bold (`**Done when** x` → `**Done when:** x`; a label's trailing `.` or `:` inside the
@@ -2209,15 +2216,16 @@ ledger as a directory*); a write takes a v2 directory, and a v1 file is refused 
   `gate()` runs. `--plan` prints the plan as every write does; `refused` lists `{path, why}`; exit 1 when it
   refuses any, or with `--check` when it would change any, as `fmt`.
 
-**A write is refused** when the ledger after it has a `check()` error the ledger before it does not, both checked
+**A gated write is refused** when the ledger after it has a `check()` error the ledger before it does not, both checked
 against one `old`: the ledger text of `--base`, else of the ledger as it stands. So a fault already there never
 blocks an unrelated write. Every ℹ the write brings, and `cross-repo`, is a note it prints, never a refusal. What
 the consumer judges beside it (the id against its counter, a wait written in prose, a blocker in a repo it read)
-it judges on the `--plan`.
+it judges on the `--plan`. Every write but `fmt`, `migrate-body`, `split` and `relink` is gated; those four run no
+`gate()`, so they take no `--base` (a usage error, exit 2).
 
 A ledger write prints the paths it changed, or one JSON object with `--json` (`subject` is null: a ledger edit has
 no commit subject of its own, so the caller names its commit). `--plan` prints the changes as JSON (each path and
-its new text, `null` for a file removed) and writes nothing. A write of several files is both or neither, as the board writer's is. The caller
+its new text, `null` for a file removed) and writes nothing; every write takes it. A write of several files is both or neither, as the board writer's is. The caller
 passes what lies outside the files: the id, who filed the entry, the date (`--today`, else the UTC clock: every
 ledger date is the UTC date) and the state of other repos' entries — in-process the `resolve` callback, on the
 command line `--resolved <file>`, a JSON object from `<repo>#TD-n` to `{"state": "open" | "archived" |

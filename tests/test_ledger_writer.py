@@ -275,6 +275,48 @@ class Write(unittest.TestCase):
             self.assertIn("not read", err)
 
 
+class PlanAndBase(unittest.TestCase):  # v3.6 (TD-192): every write takes --plan; a gated one alone takes --base
+    UNGATED = ("fmt", "migrate-body", "split", "relink")
+
+    def test_every_write_takes_plan_and_only_a_gated_one_takes_base(self):
+        for cmd in W.WRITES:
+            flags = {f for act in W._write_parser(cmd)._actions for f in act.option_strings}
+            with self.subTest(cmd=cmd):
+                self.assertIn("--plan", flags)
+                self.assertEqual("--base" in flags, cmd not in self.UNGATED)
+
+    def test_the_usage_text_names_the_ungated_writes(self):
+        self.assertIn("every write: [--plan]", W.__doc__)
+        self.assertIn("a gated write (every write but fmt, migrate-body, split and relink): [--base PATH]", W.__doc__)
+
+    def test_fmt_plan_prints_the_changes_and_writes_nothing(self):
+        loose = E1 + "\n\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            d = ledger(tmp, **{"TD-001.md": loose})
+            code, out, err = run("fmt", "--plan", "--ledger", d)
+            self.assertEqual(code, 0, err)
+            got = json.loads(out)
+            self.assertEqual(got["action"], "fmt")
+            self.assertEqual({c["path"]: c["text"] for c in got["changes"]}, {os.path.join(d, "TD-001.md"): E1})
+            self.assertEqual(got["refused"], [])
+            self.assertEqual(Path(d, "TD-001.md").read_text(), loose)
+
+    def test_fmt_plan_exits_1_on_a_refused_entry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = ledger(tmp)
+            Path(d, "TD-001.md").write_bytes(E1.encode() + b"\xff\n")
+            code, out, _ = run("fmt", "--plan", "--ledger", d)
+            self.assertEqual(code, 1)
+            self.assertEqual([r["path"] for r in json.loads(out)["refused"]], [os.path.join(d, "TD-001.md")])
+
+    def test_an_ungated_write_refuses_base(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = ledger(tmp)
+            code, _, err = run("fmt", "--base", d, "--ledger", d)
+            self.assertEqual(code, 2)
+            self.assertIn("unrecognized arguments: --base", err)
+
+
 class Relink(unittest.TestCase):
     def test_a_moved_file_keeps_its_targets(self):
         got = W.relink("[a](../plans/x.md#y) [b](TD-002.md \"t\") [c](dir/)", "docs/ledger", "docs/ledger/archive")
