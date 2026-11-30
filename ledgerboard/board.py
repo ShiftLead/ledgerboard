@@ -636,7 +636,8 @@ def plan_edit(board: str, action: str, id: str, *, to: str | None = None,
 
 def _may_answer(board: Board, gate_: str, by: str) -> None:
     """``decide_lift()``'s People: and Answered by: checks, for an item it does not lift (another repo's entry):
-    the gate's person and who answered are on `People:`, and under `owner` a decision is answered by its person."""
+    the gate's person is on `People:`, and under `owner` a decision is answered by its person. That who answered is
+    on `People:` is ``who_answered()``'s refusal, which ``plan_edit()`` runs first (TD-196)."""
     people = board_people(board)
     if people is None:
         return
@@ -644,8 +645,6 @@ def _may_answer(board: Board, gate_: str, by: str) -> None:
     person = gate_[len("decision ("):-1] if gate_.startswith("decision") else None
     if person is not None and person.lower() not in on:
         raise Refused(f"the gate's person {person} is not on the board's People: ({', '.join(people)})")
-    if by.lower() not in on:
-        raise Refused(f"{by} is not on the board's People: ({', '.join(people)}) — only a listed person answers")
     if person is not None and (answered_by(board) or "owner").lower() == "owner" and by.lower() != person.lower():
         raise Refused(f"only {person} answers for {gate_} on a board whose Answered by is owner, not {by}")
 
@@ -661,7 +660,7 @@ def _decide_ledger(board_path: str, board: Board, item: BoardItem, label: str | 
     ledger already) nothing is written there, and ``closes()`` reads the ledger as it stands; a lifting answer
     that does not close the item (a listed entry still carries the gate) reports ``left_open``, those ids as the
     item spells them in its order, and the gate, and the board is not written (v2.7). An item naming another
-    repo's entry is answered on the board alone and stays open."""
+    repo's entry is answered on the board alone and stays open, ``ledger`` and ``board_only`` refused (TD-188)."""
     file = item.raw
     ref, gate_ = _item_gate(item)
     if ref is None or gate_ is None:
@@ -671,6 +670,8 @@ def _decide_ledger(board_path: str, board: Board, item: BoardItem, label: str | 
     if "#" in ref:
         if ledger is not None:
             raise Refused(f"{ref} is another repo's entry: its lift is a tool PR there, so no --ledger here")
+        if board_only:  # TD-188: no ledger half here for --board-only to say is written already
+            raise Refused(f"{ref} is another repo's entry: it is answered on the board alone, so no --board-only")
         _may_answer(board, gate_, by)
         return closes(file, label or "", {}), {}, {"entries": [], "board_only": True}
     from . import ledger as L  # the ledger writer imports this module, so it is loaded here, when needed

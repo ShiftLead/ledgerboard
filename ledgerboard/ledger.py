@@ -6,7 +6,7 @@
     python3 -m ledgerboard.ledger --pickable | --list | --counts F[,F] | --fields | --summary | --check
                                   [--ledger PATH] [--archive PATH] [--base PATH] [--where F=V]...
                                   [--type T] [--owner O] [--kind K] [--pickable yes|no]
-    python3 -m ledgerboard.ledger fmt  [TD-n ...] [--check]
+    python3 -m ledgerboard.ledger fmt  [TD-n ...] [--check] [--plan]
     python3 -m ledgerboard.ledger migrate-body [TD-n ...] [--check] [--plan]
     python3 -m ledgerboard.ledger new  --id TD-n --title T --priority P --why FILE|- [--ask FILE|- [--context FILE|-]]
                                        [--fix FILE|-] [--done-when FILE|-] [--type ...] [--added D] [--owner O] [--kind K]
@@ -18,8 +18,8 @@
                                        [--by WHO [--answer L] [--board R | --no-board-item | --shared-item]
                                         [--delegate D --scope S]   (a delegated answer, v3.4)
                                         | --by WHO --override WHY | --by WHO --why W]
-    python3 -m ledgerboard.ledger split [--archive FILE] [--to DIR] [--also FILE...]
-    python3 -m ledgerboard.ledger relink FILE... [--was FILE]
+    python3 -m ledgerboard.ledger split [--archive FILE] [--to DIR] [--also FILE...] [--plan]
+    python3 -m ledgerboard.ledger relink FILE... [--was FILE] [--plan]
     python3 -m ledgerboard.ledger lift TD-n --gate G --by WHO [--answer L] [--evidence E]
                                        [--board R | --no-board-item | --shared-item] [--people P,...]
                                        [--answered-by owner|any]
@@ -29,7 +29,8 @@
                                           [--superseded-by ID | --dropped] [--also FILE...]
     python3 -m ledgerboard.ledger reopen TD-n --why W [--also FILE...]
     python3 -m ledgerboard.ledger renumber TD-n --id TD-m [--take NONCE] [--also FILE...]
-        every command: [--ledger PATH] [--resolved FILE] [--today D] [--json]; a write: [--base PATH] [--plan]
+        every command: [--ledger PATH] [--resolved FILE] [--today D] [--json]; every write: [--plan];
+        a gated write (every write but fmt, migrate-body, split and relink): [--base PATH]
 
 A report reads a v1 ledger file or a v2 directory through ``load()``; a write takes a v2 directory and
 refuses a v1 file (*split first*). Every write reads the files, applies the module's edit
@@ -39,10 +40,11 @@ prints the paths it changed (``--json``: one object; a ledger edit has no commit
 A move (``archive``, ``reopen``, ``renumber``) writes the new file and removes the old, its relative links
 rewritten for its new directory and every link to it, in the ledger and in ``--also``'s files, repointed.
 
-A write is refused when the ledger after it has a ``check()`` error the ledger before it does not, both
+A gated write is refused when the ledger after it has a ``check()`` error the ledger before it does not, both
 checked against one base: ``--base`` (the ledger where the change started, a v1 file or a v2 directory,
 as the caller reads it from its default branch), else the ledger as it stands. So a fault already there
 never blocks an unrelated write. ``cross-repo`` and every ℹ the write brings are notes, never refusals.
+``fmt``, ``migrate-body``, ``split`` and ``relink`` run no ``gate()``, so they take no ``--base``.
 
 It never runs git, the network or anything of a consumer's. The caller passes what lies outside the
 files: the entry's id (``new --id``, taken from its counter), who filed it (``--by``, ``--session``), the
@@ -1148,7 +1150,7 @@ def _write_parser(cmd: str) -> argparse.ArgumentParser:
             ap.add_argument("--also", nargs="+", action="extend", default=[], metavar="FILE",
                             help="other files whose links to the moved file are rewritten")
     _common(ap, write_cmd=cmd not in ("fmt", "migrate-body", "split", "relink"))
-    if cmd in ("split", "relink", "migrate-body"):
+    if cmd in ("fmt", "split", "relink", "migrate-body"):
         ap.add_argument("--plan", action="store_true", help="print the changes as JSON and write nothing")
     return ap
 
