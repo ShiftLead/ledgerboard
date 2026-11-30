@@ -2,22 +2,29 @@
  "id": "TD-206",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-206",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-206",
  "pr": 532,
- "entered_at": "2026-11-30T09:26:56Z",
+ "entered_at": "2026-11-30T12:00:04Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "f3c2b110d835e990fa14c230268d016f32f64f3d",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-30T09:26:56Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Ready at f3c2b110. Done when is met: every ledger link in docs/plans opens a file at the head; the only two non-archive targets (TD-124, TD-148) exist and are Open. Run in a scratch clone: suite (369) OK, fixtures 492/0, ruff clean, ledger --check 0 errors. With the plans reverted to the base the new test fails on exactly the three links; it passes on a merge with current origin/main. The claim that the pinned `ledger.py archive` only names outside links is borne out. Three non-blocking findings in tests/test_docs.py, none hit by a plan today: 1. The LINK scan does not skip code spans or fenced blocks (the package's relink() does), so a plan quoting an example link to a missing ledger file in code would fail the suite although it is not a link. 2. A root-relative link (/docs/ledger/TD-n.md) resolves to the filesystem root, is not under LEDGER and is skipped, so a broken one would pass. 3. The docstring says the links open a tracked file, but the test uses path.exists(): an untracked file or a directory also passes (same thing in the precheck's clean tree, for files).",
+   "by": "ao-ledgerboard-review-td-206",
+   "to": "protected-read",
+   "head": "f3c2b110d835e990fa14c230268d016f32f64f3d",
+   "findings": {
+    "all": 3,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-206",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-30T11:55:13Z",
+    "ended": "2026-11-30T12:00:04Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 316650,
+      "cache_write": 52404,
+      "input": 12,
+      "output": 6463,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.3376
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-30T12:00:04Z"
   }
  ],
  "intent": null,
