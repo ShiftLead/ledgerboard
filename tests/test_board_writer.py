@@ -8,10 +8,12 @@ import importlib.util
 import io
 import json
 import os
+import re
 import sys
 import tempfile
+import time
 import unittest
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from unittest import mock
 
@@ -384,6 +386,89 @@ class Review(unittest.TestCase):
                 B._pairs(["TD-1=5", "TD-1=6"], [])
             with self.assertRaisesRegex(B.Refused, "twice"):
                 B._pairs(["TD-1=5"], ["TD-1"])
+
+
+@contextlib.contextmanager
+def zone(tz: str):
+    """The process's local clock in the zone ``tz`` (a POSIX TZ), the caller's own put back after."""
+    try:
+        with mock.patch.dict(os.environ, {"TZ": tz}):
+            time.tzset()
+            yield
+    finally:
+        time.tzset()
+
+
+class LocalClock(unittest.TestCase):
+    """With no ``--today``, the board's date is the local clock's and the ledger's the UTC clock's (SPEC *The board
+    writer*). Each write runs 24 hours ahead of UTC and 24 hours behind, so at any hour and whatever the machine's
+    own zone, the local date is the day after the UTC one, then the day before."""
+
+    ZONES = (("AHEAD-24", 1), ("BEHIND24", -1))  # a POSIX offset counts west; 24 hours is its most
+
+    def each_zone(self, write):
+        """``write(tmp)`` in each zone gives the dates it wrote, the board's alone or the board's and the ledger's.
+        One that crosses midnight is made again."""
+        for tz, days in self.ZONES:
+            with self.subTest(tz=tz):
+                for _ in range(2):
+                    utc = datetime.now(timezone.utc).date()
+                    with tempfile.TemporaryDirectory() as tmp, zone(tz):
+                        got = write(tmp)
+                    if datetime.now(timezone.utc).date() == utc:
+                        break
+                want = [(utc + timedelta(days=days)).isoformat(), utc.isoformat()]
+                self.assertEqual(got, want[:len(got)])
+
+    def ok(self, *argv):
+        code, _, err = run(*argv)
+        self.assertEqual(code, 0, err)
+
+    def dates(self, text, pattern):
+        """The one date ``pattern`` finds in ``text``."""
+        found = re.findall(pattern.replace("DAY", r"(\d{4}-\d{2}-\d{2})"), text, re.M)
+        self.assertEqual(len(found), 1, text)
+        return found
+
+    def archived(self, board, id):
+        path, = Path(board, "archive").rglob(f"{id}.md")
+        return path.read_text()
+
+    def test_an_add_is_dated_by_the_local_clock(self):
+        def write(tmp):
+            board = make_board(tmp, {})
+            self.ok("add", "--board", board, "--text", "Merge it", "--kind", "fyi", "--context", "PR #12")
+            path, = (p for p in Path(board).glob("*.md") if p.name != "README.md")
+            added = self.dates(path.read_text(), r"^\*\*Added:\*\* DAY$")
+            self.assertEqual(path.name[:10], added[0])  # the id's day too
+            return added
+        self.each_zone(write)
+
+    def test_a_reply_is_dated_by_the_local_clock(self):
+        def write(tmp):
+            board = make_board(tmp)
+            self.ok("reply", "--board", board, "--id", ID, "--text", "Looking", "--by", "pat")
+            return self.dates(Path(board, f"{ID}.md").read_text(), r"^- DAY: pat: Looking$")
+        self.each_zone(write)
+
+    def test_a_done_is_dated_by_the_local_clock(self):
+        def write(tmp):
+            board = make_board(tmp)
+            self.ok("done", "--board", board, "--id", ID)
+            return self.dates(self.archived(board, ID), r"^\*\*Closed:\*\* DAY")
+        self.each_zone(write)
+
+    def test_a_decide_dates_the_board_by_the_local_clock_and_the_ledger_by_utc(self):
+        def write(tmp):
+            board = make_board(tmp, {f"{DECIDE_ID}.md": DECIDE_ITEM}, DECIDE_README)
+            led = Path(tmp, "ledger")
+            led.mkdir()
+            (led / "README.md").write_text("# Ledger\n\nLedgerboard: 2\n")
+            (led / "TD-001.md").write_text(DECIDE_ENTRY)
+            self.ok("decide", "--board", board, "--id", DECIDE_ID, "--answer", "Go", "--ledger", str(led))
+            return (self.dates(self.archived(board, DECIDE_ID), r"^\*\*Closed:\*\* DAY")
+                    + self.dates((led / "TD-001.md").read_text(), r"^- DAY: gate lifted"))
+        self.each_zone(write)
 
 
 class Usage(unittest.TestCase):
