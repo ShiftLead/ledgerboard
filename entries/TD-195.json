@@ -2,17 +2,17 @@
  "id": "TD-195",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-195",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-195",
  "pr": 519,
- "entered_at": "2026-11-30T07:18:53Z",
+ "entered_at": "2026-11-30T07:35:30Z",
  "counts": {
   "build:work-pushed": 3,
-  "review:changes-wanted": 2
+  "review:changes-wanted": 3
  },
- "moves": 5,
- "offers": 1,
+ "moves": 6,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -20,7 +20,7 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "1b578d892a9928d254012b05f1258a0e0d193311",
+   "head": "781141784a0d6e3db0eb103fffd769c6f9e67eb4",
    "stage": "review",
    "outcome": "changes-wanted"
   }
@@ -254,6 +254,59 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-30T07:18:53Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Reviewed at 7811417. Suite (377), fixtures (488) and ruff pass at this head; the new lift-guard test fails with its guard forced off. I ran my own mutants of ask_pr_verdict() (adds tuple-element drops and base/head name swaps), then ran the ones below against the whole suite and the fixtures. 1 (BLOCKING). The ask-check comparison key is not held. In same() (ledgerboard/__init__.py, inside ask_pr_verdict), changing `return r[\"kind\"], r[\"id\"], r[\"text\"].lstrip(\"\u26a0\u2139 \")` to `return r[\"kind\"], r[\"id\"]` leaves the suite OK and fixtures 488/0, and it opens the carve-out. Probe: base = self.hiding(self.filed(181, \"**Blocked by:** TD-999\\n\"), {\"docs/ledger/TD-181.md\": self.filed(181, \"**Blocked by:** TD-998\\n\")}), head = self.asked(base). Shipped: review ask-check (\"TD-181: Blocked by TD-999, which names no entry...\"). Mutant: carve_out True, no flags, no review. So a loosened guard merges a PR unreviewed with everything green, against the class docstring (\"a guard dropped or loosened fails here\"); the PR body mutant list does not drop tuple elements and its survivors omit this. Fix: add that case to AskVerdictConditions, expecting the ask-check review. 2 (non-blocking). \"The head holds that file open\" has no case for the entry left at its own path with an archived Status. Reading htext from open plus archived texts of the head (`{**_tree_ledger(head_tree)[1], **_tree_ledger(head_tree)[0]}.get(num)`) passes the suite and fixtures; the reason only moves, ask-entry to ask-bytes (no carve-out). A head with **Status:** Resolved <day> in docs/ledger/TD-170.md, expecting ask-entry, holds it. 3 (non-blocking). \"Whose base declares People:\" is not held to the base: board_people(b_board) -> board_people(h_board) passes the suite and fixtures; the reason only moves, ask-no-people to ask-files. A base without the People: line and a head with it, expecting ask-no-people, holds it. The class docstring names neither 2 nor 3 as unheld.",
+   "by": "ao-ledgerboard-review-td-195",
+   "to": "build",
+   "head": "781141784a0d6e3db0eb103fffd769c6f9e67eb4",
+   "findings": {
+    "all": 3,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-195",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-30T07:22:53Z",
+    "ended": "2026-11-30T07:35:30Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 1340958,
+      "cache_write": 102575,
+      "input": 30,
+      "output": 20829,
+      "turns": 15,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.8868
+      }
+     }
+    },
+    "spent_before": {
+     "claude-sonnet-5-5": {
+      "input": 116,
+      "output": 60930,
+      "cache_read": 5773284,
+      "cache_write": 250751,
+      "turns": 56,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 2.7672
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-30T07:35:30Z"
   }
  ],
  "intent": null,
