@@ -28,7 +28,7 @@ ENV = {
 
 
 def git(cwd, *args):
-    return subprocess.run(["git", *args], cwd=cwd, env=ENV, check=True, capture_output=True, text=True).stdout.strip()
+    return subprocess.run(["git", *args], cwd=cwd, env=ENV, check=True, capture_output=True, text=True, encoding="utf-8").stdout.strip()
 
 
 @unittest.skipUnless(shutil.which("git") and shutil.which("bash"), "needs git and bash")
@@ -58,7 +58,7 @@ class ReleaseTag(unittest.TestCase):
 
     def tag(self, cwd):
         return subprocess.run(["bash", "release.sh", "--tag", self.version], cwd=cwd, env=ENV, check=False,
-                              capture_output=True, text=True)
+                              capture_output=True, text=True, encoding="utf-8")
 
     def test_a_worktree_at_a_detached_origin_main_tags(self):
         wt = self.tmp / "wt"
@@ -102,6 +102,20 @@ def _load(run: Path):
 
 def _run(run: Path, *args, stdin: bytes | None = None):
     return subprocess.run([sys.executable, str(run), *args], input=stdin, capture_output=True, check=False)
+
+
+def _ascii_names() -> bool:
+    """Whether a non-ASCII file name cannot be written here (an ASCII file system encoding, TD-204)."""
+    try:
+        os.fsencode("\u00e9")
+    except UnicodeEncodeError:
+        return True
+    return False
+
+
+# A locale that is not UTF-8, with Python's own switch to UTF-8 off (PEP 538, PEP 540).
+ASCII_ENV = {**ENV, "LC_ALL": "C", "PYTHONUTF8": "0", "PYTHONCOERCECLOCALE": "0"}
+ASCII_ENV.pop("PYTHONIOENCODING", None)
 
 
 def _symlinks_work(d: Path) -> bool:
@@ -263,6 +277,7 @@ class Manifest(unittest.TestCase):
         self.assertIn(b"fixtures: 'link.md': not a regular file", r.stderr)
         self.assertEqual((self.root / "MANIFEST").read_bytes(), before)
 
+    @unittest.skipIf(_ascii_names(), "the file system encoding cannot hold the name")
     def test_a_non_ascii_name(self):
         self.write("\u00e9.md")
         self.stamp()
@@ -352,6 +367,7 @@ class Manifest(unittest.TestCase):
     def tracked(self, *paths: bytes):
         return _run(self.run_py, "--check-tracked", stdin=b"".join(p + b"\0" for p in paths))
 
+    @unittest.skipIf(_ascii_names(), "the file system encoding cannot hold the name")
     def test_check_tracked(self):
         self.write("\u00e9.md")
         self.stamp()
@@ -370,6 +386,17 @@ class Manifest(unittest.TestCase):
     def test_check_tracked_with_no_manifest(self):
         r = self.tracked(b"a.md", b"run.py")
         self.assertEqual((r.returncode, r.stderr.decode()), (1, f"fixtures: {self.m.NO_MANIFEST}\n"))
+
+    def test_the_messages_are_utf8_in_any_locale(self):  # TD-204
+        def check(*args, stdin=None):
+            return subprocess.run([sys.executable, str(self.run_py), *args], input=stdin, env=ASCII_ENV,
+                                  capture_output=True, check=False)
+        want = f"fixtures: {self.m.NO_MANIFEST}\n".encode()
+        self.assertIn("\u2014".encode(), want)
+        r = check("--check-tracked", stdin=b"")
+        self.assertEqual((r.returncode, r.stderr), (1, want))
+        r = check("--check-header", "--module", str(self.package()))
+        self.assertEqual((r.returncode, r.stdout, r.stderr), (1, b"header: ok (v2.4)\n" + want, b""))
 
     # 6b
     def test_paths_with_spaces(self):
@@ -450,9 +477,9 @@ class StampStep(unittest.TestCase):
             (d / "fixtures" / "run.py").write_text(
                 "import sys\n"
                 "if sys.argv[1] == '--stamp':\n    open('fixtures/MANIFEST', 'w').write('new\\n')\n"
-                f"else:\n    sys.stdin.buffer.read(); print('stub: differs', file=sys.stderr); sys.exit({tracked_exit})\n")
+                f"else:\n    sys.stdin.buffer.read(); print('stub: differs', file=sys.stderr); sys.exit({tracked_exit})\n", encoding="utf-8")
             if committed:
-                (d / "fixtures" / "MANIFEST").write_text("old\n")
+                (d / "fixtures" / "MANIFEST").write_text("old\n", encoding="utf-8")
             git(d, "init", "-q", "-b", "main")
             git(d, "add", ".")
             git(d, "commit", "-qm", "seed")
@@ -460,7 +487,7 @@ class StampStep(unittest.TestCase):
 
         def run(d: Path):
             return subprocess.run(["bash", "-c", f"set -euo pipefail; v=9.9; {block}"], cwd=d, env=ENV,
-                                  capture_output=True, text=True, check=False)
+                                  capture_output=True, text=True, encoding="utf-8", check=False)
         d = repo(1, committed=False)
         r = run(d)
         self.assertEqual((r.returncode, r.stderr), (2, "stub: differs\n"))
@@ -468,11 +495,11 @@ class StampStep(unittest.TestCase):
         d = repo(1, committed=True)
         r = run(d)
         self.assertEqual(r.returncode, 2)
-        self.assertEqual((d / "fixtures" / "MANIFEST").read_text(), "old\n")
+        self.assertEqual((d / "fixtures" / "MANIFEST").read_text(encoding="utf-8"), "old\n")
         d = repo(0, committed=False)
         r = run(d)
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertEqual((d / "fixtures" / "MANIFEST").read_text(), "new\n")
+        self.assertEqual((d / "fixtures" / "MANIFEST").read_text(encoding="utf-8"), "new\n")
 
 
 if __name__ == "__main__":

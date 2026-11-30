@@ -45,16 +45,16 @@ def make_board(root: str, files: dict[str, str] | None = None, readme: str | Non
     d = os.path.join(root, "board")
     os.makedirs(d)
     if readme is not None:
-        Path(d, "README.md").write_text(readme)
+        Path(d, "README.md").write_text(readme, encoding="utf-8")
     for rel, text in (files if files is not None else {f"{ID}.md": ITEM}).items():
         os.makedirs(os.path.dirname(os.path.join(d, rel)), exist_ok=True)
-        Path(d, rel).write_text(text)
+        Path(d, rel).write_text(text, encoding="utf-8")
     return d
 
 
 def snapshot(d: str) -> dict[str, str]:
     """Every file under ``d``, by its relative path."""
-    return {str(p.relative_to(d)): p.read_text() for p in sorted(Path(d).rglob("*")) if p.is_file()}
+    return {str(p.relative_to(d)): p.read_text(encoding="utf-8") for p in sorted(Path(d).rglob("*")) if p.is_file()}
 
 
 class Boundary(unittest.TestCase):
@@ -76,7 +76,7 @@ class Boundary(unittest.TestCase):
             pkg.mkdir(parents=True)
             for f in ("__init__.py", "board.py"):
                 (pkg / f).write_bytes((ROOT / "ledgerboard" / f).read_bytes())
-            (pkg.parent / "__init__.py").write_text("")
+            (pkg.parent / "__init__.py").write_text("", encoding="utf-8")
             sys.path.insert(0, tmp)
             try:
                 mod = importlib.import_module("host.ledgerboard.board")
@@ -91,8 +91,8 @@ class BothOrNeither(unittest.TestCase):
     def test_a_failed_rename_restores_every_file(self):
         with tempfile.TemporaryDirectory() as tmp:
             one, two = os.path.join(tmp, "one.md"), os.path.join(tmp, "two.md")
-            Path(one).write_text("one\n")
-            Path(two).write_text("two\n")
+            Path(one).write_text("one\n", encoding="utf-8")
+            Path(two).write_text("two\n", encoding="utf-8")
             plan = B.Plan("reply", None, {one: "one changed\n", two: "two changed\n"})
             real = os.replace
             calls = []
@@ -106,13 +106,13 @@ class BothOrNeither(unittest.TestCase):
             with mock.patch.object(B.os, "replace", flaky):
                 with self.assertRaises(OSError):
                     B.apply(plan)
-            self.assertEqual((Path(one).read_text(), Path(two).read_text()), ("one\n", "two\n"))
+            self.assertEqual((Path(one).read_text(encoding="utf-8"), Path(two).read_text(encoding="utf-8")), ("one\n", "two\n"))
             self.assertEqual(sorted(os.listdir(tmp)), ["one.md", "two.md"])  # no temporary file left
 
     def test_a_failed_rename_removes_a_file_it_created(self):
         with tempfile.TemporaryDirectory() as tmp:
             old, new = os.path.join(tmp, "old.md"), os.path.join(tmp, "new.md")
-            Path(old).write_text("old\n")
+            Path(old).write_text("old\n", encoding="utf-8")
             plan = B.Plan("done", None, {new: "new\n", old: "changed\n"})  # the new file first
 
             def flaky(src, dst):
@@ -123,7 +123,7 @@ class BothOrNeither(unittest.TestCase):
             with mock.patch.object(B.os, "replace", flaky):
                 with self.assertRaises(OSError):
                     B.apply(plan)
-            self.assertEqual(Path(old).read_text(), "old\n")
+            self.assertEqual(Path(old).read_text(encoding="utf-8"), "old\n")
             self.assertEqual(os.listdir(tmp), ["old.md"])
 
     def test_the_command_says_so_and_exits_4(self):
@@ -179,7 +179,7 @@ class ReviewFixes(unittest.TestCase):
             board = make_board(tmp)
             self.assertEqual(run("done", "--board", board, "--id", ID, "--why", "merged. .", "--today",
                                  "2026-01-15")[0], 0)
-            self.assertIn("**Closed:** 2026-01-15 — merged\n", Path(board, ARCHIVED).read_text())
+            self.assertIn("**Closed:** 2026-01-15 — merged\n", Path(board, ARCHIVED).read_text(encoding="utf-8"))
 
 
 class TheMove(unittest.TestCase):
@@ -207,7 +207,7 @@ class TheMove(unittest.TestCase):
                 B.apply(plan)
             self.assertEqual(steps, [("write", ARCHIVED), ("remove", f"{ID}.md")])
             self.assertEqual(sorted(snapshot(board)), sorted(["README.md", ARCHIVED]))
-            self.assertIn("**Closed:** 2026-01-15", Path(board, ARCHIVED).read_text())
+            self.assertIn("**Closed:** 2026-01-15", Path(board, ARCHIVED).read_text(encoding="utf-8"))
 
     def test_a_failed_removal_leaves_nothing(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -253,8 +253,8 @@ class DecideLift(unittest.TestCase):
         self.board = make_board(self.tmp.name, {f"{DECIDE_ID}.md": DECIDE_ITEM}, DECIDE_README)
         self.led = os.path.join(self.tmp.name, "ledger")
         os.makedirs(self.led)
-        Path(self.led, "README.md").write_text("# Ledger\n\nLedgerboard: 2\n")
-        Path(self.led, "TD-001.md").write_text(DECIDE_ENTRY)
+        Path(self.led, "README.md").write_text("# Ledger\n\nLedgerboard: 2\n", encoding="utf-8")
+        Path(self.led, "TD-001.md").write_text(DECIDE_ENTRY, encoding="utf-8")
         self.before = snapshot(self.board)
 
     def tearDown(self):
@@ -275,18 +275,18 @@ class DecideLift(unittest.TestCase):
             code, _, err = self.decide()
         self.assertEqual(code, 4, err)
         self.assertEqual(snapshot(self.board), self.before)
-        self.assertEqual(Path(self.led, "TD-001.md").read_text(), DECIDE_ENTRY)
+        self.assertEqual(Path(self.led, "TD-001.md").read_text(encoding="utf-8"), DECIDE_ENTRY)
 
     def test_both_files_are_written_and_the_item_moves(self):
         code, out, err = self.decide()
         self.assertEqual(code, 0, err)
         self.assertFalse(os.path.exists(os.path.join(self.board, f"{DECIDE_ID}.md")))
-        self.assertIn("**Closed:** 2026-01-15 — lifted", Path(self.board, DECIDE_ARCHIVED).read_text())
-        self.assertIn('gate lifted: decision (robin) — by robin; answer "Go"', Path(self.led, "TD-001.md").read_text())
+        self.assertIn("**Closed:** 2026-01-15 — lifted", Path(self.board, DECIDE_ARCHIVED).read_text(encoding="utf-8"))
+        self.assertIn('gate lifted: decision (robin) — by robin; answer "Go"', Path(self.led, "TD-001.md").read_text(encoding="utf-8"))
 
     def test_a_ledger_it_cannot_use_exits_2_as_the_ledger_writer_does(self):
         v1 = os.path.join(self.tmp.name, "technical_debt.md")
-        Path(v1).write_text("# Ledger\n\n" + DECIDE_ENTRY)
+        Path(v1).write_text("# Ledger\n\n" + DECIDE_ENTRY, encoding="utf-8")
         code, _, err = run("decide", "--board", self.board, "--id", DECIDE_ID, "--answer", "Go",
                            "--ledger", v1, "--today", "2026-01-15")
         self.assertEqual(code, 2, err)
@@ -322,10 +322,10 @@ class BoardOnlyLeftOpen(unittest.TestCase):  # v2.7: a --board-only lift that do
                                 DECIDE_README)
         self.led = os.path.join(self.tmp.name, "ledger")
         os.makedirs(self.led)
-        Path(self.led, "README.md").write_text("# Ledger\n\nLedgerboard: 2\n")
-        Path(self.led, "TD-008.md").write_text(_part(8, True, parent=True))
-        Path(self.led, "TD-009.md").write_text(_part(9, False))
-        Path(self.led, "TD-010.md").write_text(_part(10, True))
+        Path(self.led, "README.md").write_text("# Ledger\n\nLedgerboard: 2\n", encoding="utf-8")
+        Path(self.led, "TD-008.md").write_text(_part(8, True, parent=True), encoding="utf-8")
+        Path(self.led, "TD-009.md").write_text(_part(9, False), encoding="utf-8")
+        Path(self.led, "TD-010.md").write_text(_part(10, True), encoding="utf-8")
         self.before = snapshot(self.board)
 
     def tearDown(self):
@@ -348,7 +348,7 @@ class BoardOnlyLeftOpen(unittest.TestCase):  # v2.7: a --board-only lift that do
         self.assertEqual(snapshot(self.board), self.before)
 
     def test_a_context_entry_nothing_has_lifted_is_left_open(self):
-        Path(self.led, "TD-001.md").write_text(DECIDE_ENTRY)
+        Path(self.led, "TD-001.md").write_text(DECIDE_ENTRY, encoding="utf-8")
         plan = B.plan_edit(self.board, "decide", DECIDE_ID, answer="Go", by="robin", today="2026-01-15",
                            ledger=self.led, board_only=True)
         self.assertEqual((plan.changes, plan.info["left_open"]), ({}, ["TD-1"]))
@@ -540,14 +540,14 @@ class Draw(unittest.TestCase):
         got = json.loads(out)
         self.assertEqual(got["id"], f"{self.TODAY}-0000000a")
         self.assertEqual(got["paths"], [os.path.join(self.board, f"{self.TODAY}-0000000a.md")])
-        self.assertIn("## Rotate the key\n", Path(self.board, f"{self.TODAY}-0000000a.md").read_text())
+        self.assertIn("## Rotate the key\n", Path(self.board, f"{self.TODAY}-0000000a.md").read_text(encoding="utf-8"))
 
     def test_a_held_name_is_drawn_again(self):
         (code, out, err), drawn = self.add(["11111111", "22222222", "33333333", "0000000c"])
         self.assertEqual(code, 0, err)
         self.assertEqual(drawn.call_count, 4)  # an open item's, an archived one's and an unread file's names held
         self.assertEqual(json.loads(out)["id"], f"{self.TODAY}-0000000c")
-        self.assertEqual(Path(self.board, f"{self.TODAY}-33333333.md").read_text(), "Notes kept by hand, not an item.\n")
+        self.assertEqual(Path(self.board, f"{self.TODAY}-33333333.md").read_text(encoding="utf-8"), "Notes kept by hand, not an item.\n")
 
     def test_eight_held_names_are_refused(self):
         (code, out, err), drawn = self.add(["11111111", "22222222", "33333333"] * 2 + ["11111111", "22222222",
@@ -575,10 +575,10 @@ class AddParts(unittest.TestCase):  # v2.6: add --parts, a decide's Parts: snaps
         self.board = make_board(self.tmp.name, {})
         self.led = os.path.join(self.tmp.name, "ledger")  # ledger/ beside the board
         os.makedirs(self.led)
-        Path(self.led, "README.md").write_text("# Ledger\n\nLedgerboard: 2\n")
-        Path(self.led, "TD-004.md").write_text("## TD-004: The parent\n\n**Priority:** Medium\n**Status:** Open\n\n**Why:** w.\n")
-        Path(self.led, "TD-009.md").write_text(self.PART.format("TD-009", "TD-004"))
-        Path(self.led, "TD-010.md").write_text(self.PART.format("TD-010", "TD-005"))  # not Part of TD-4
+        Path(self.led, "README.md").write_text("# Ledger\n\nLedgerboard: 2\n", encoding="utf-8")
+        Path(self.led, "TD-004.md").write_text("## TD-004: The parent\n\n**Priority:** Medium\n**Status:** Open\n\n**Why:** w.\n", encoding="utf-8")
+        Path(self.led, "TD-009.md").write_text(self.PART.format("TD-009", "TD-004"), encoding="utf-8")
+        Path(self.led, "TD-010.md").write_text(self.PART.format("TD-010", "TD-005"), encoding="utf-8")  # not Part of TD-4
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -604,7 +604,7 @@ class AddParts(unittest.TestCase):  # v2.6: add --parts, a decide's Parts: snaps
         os.rename(self.led, self.led + ".gone")
         code, _, err = self.add()
         self.assertEqual(code, 0, err)
-        self.assertNotIn("**Parts:**", Path(self.board, f"{self.NEW}.md").read_text())
+        self.assertNotIn("**Parts:**", Path(self.board, f"{self.NEW}.md").read_text(encoding="utf-8"))
 
     def test_the_checks_run_in_order(self):
         before = snapshot(self.board)
@@ -624,10 +624,10 @@ class AddParts(unittest.TestCase):  # v2.6: add --parts, a decide's Parts: snaps
             self.assertEqual(snapshot(self.board), before)
 
     def test_a_matching_snapshot_is_written(self):
-        Path(self.led, "TD-010.md").write_text(self.PART.format("TD-010", "TD-004"))
+        Path(self.led, "TD-010.md").write_text(self.PART.format("TD-010", "TD-004"), encoding="utf-8")
         code, _, err = self.add("--parts", "TD-10", "--parts", "TD-9")
         self.assertEqual(code, 0, err)
-        text = Path(self.board, f"{self.NEW}.md").read_text()
+        text = Path(self.board, f"{self.NEW}.md").read_text(encoding="utf-8")
         self.assertIn("**Context:** TD-4 decision (pat)\n**Parts:** TD-9, TD-10\n**Due:**", text)
 
 
@@ -669,7 +669,7 @@ class HideNotes(unittest.TestCase):
             board = make_board(tmp)
             code, out, err = run("snooze", "--board", board, "--id", ID, "--to", "2026-01-29", "--today", "2026-01-15")
             self.assertEqual(code, 0)
-            self.assertIn("**Hide until:** 2026-01-29\n", Path(board, f"{ID}.md").read_text())
+            self.assertIn("**Hide until:** 2026-01-29\n", Path(board, f"{ID}.md").read_text(encoding="utf-8"))
             self.assertEqual(out.splitlines()[-1], os.path.join(board, f"{ID}.md"))
             self.assertEqual(err.splitlines(), [f"{ID}: ℹ " + self.LATE])
 
@@ -680,7 +680,7 @@ class HideNotes(unittest.TestCase):
                                "--plan")
             self.assertEqual(code, 0)
             self.assertEqual(json.loads(out)["item_notes"], [{"id": ID, "note": self.LATE}])
-            self.assertEqual(Path(board, f"{ID}.md").read_text(), ITEM)
+            self.assertEqual(Path(board, f"{ID}.md").read_text(encoding="utf-8"), ITEM)
 
     def test_which_writes_carry_the_key(self):
         with tempfile.TemporaryDirectory() as tmp:

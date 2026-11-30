@@ -18,7 +18,8 @@ not match, or two name different releases). It then checks this set's ``MANIFEST
 names and the sha256 of every other file here, which must match, with no file missing or added, and the same
 release as the package (exit 1 on any difference). ``--stamp <x.y>`` writes that ``MANIFEST`` for this set,
 and ``--check-tracked`` compares its paths with the NUL-separated paths on stdin (what git tracks, which
-``release.sh`` pipes in; this file runs no git); ``release.sh`` runs both. Stdlib only.
+``release.sh`` pipes in; this file runs no git); ``release.sh`` runs both. Its messages, on stdout and stderr, are
+UTF-8 whatever the locale (TD-204). Stdlib only.
 
 Fixtures, each an invented input and its expected JSON:
 - ``ledger/<case>.md`` (+ ``<case>.archive.md``, optional ``<case>.resolve.json`` mapping a
@@ -1668,4 +1669,6 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    for _stream in (sys.stdout, sys.stderr):  # the messages are UTF-8 whatever the locale (TD-204)
+        _stream.reconfigure(encoding="utf-8", errors="backslashreplace")
     sys.exit(main())
