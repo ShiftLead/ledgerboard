@@ -255,7 +255,7 @@ class Package(unittest.TestCase):
 
     def py(self, path: Path, code: str):
         return subprocess.run([sys.executable, "-I", "-c", f"import sys; sys.path.insert(0, {str(path)!r}); {code}"],
-                              capture_output=True, text=True, check=False)
+                              capture_output=True, text=True, encoding="utf-8", check=False)
 
     def test_no_module_file_beside_the_package(self):  # Python would prefer the package; a stale file confuses readers
         self.assertFalse((ROOT / "ledgerboard.py").exists())
@@ -269,7 +269,7 @@ class Package(unittest.TestCase):
 
     def test_loads_as_a_subpackage(self):
         (self.tmp / "outer").mkdir()
-        (self.tmp / "outer" / "__init__.py").write_text("")
+        (self.tmp / "outer" / "__init__.py").write_text("", encoding="utf-8")
         self.copy(self.tmp / "outer")
         r = self.py(self.tmp, "from outer import ledgerboard; from outer.ledgerboard import probe; "
                               "assert probe.KEY is ledgerboard.item_key; import sys; "
@@ -279,7 +279,7 @@ class Package(unittest.TestCase):
     def test_the_fixtures_run_against_a_package_copy(self):  # --module takes the directory, its imports resolved
         pkg = self.copy(self.tmp)
         r = subprocess.run([sys.executable, str(ROOT / "fixtures" / "run.py"), "--module", str(pkg)],
-                           capture_output=True, text=True, check=False)
+                           capture_output=True, text=True, encoding="utf-8", check=False)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         before = set(sys.modules)
         self.addCleanup(lambda: [sys.modules.pop(m) for m in set(sys.modules) - before])
@@ -295,7 +295,7 @@ class Package(unittest.TestCase):
         run = [sys.executable, str(_stamped_runner(self.tmp)), "--check-header", "--module", str(pkg)]
 
         def check():
-            return subprocess.run(run, capture_output=True, text=True, check=False)
+            return subprocess.run(run, capture_output=True, text=True, encoding="utf-8", check=False)
         (pkg / "__init__.py").write_bytes(_stamped(b'"""doc"""\n'))
         (pkg / "board.py").write_bytes(_stamped(b"from . import x\n"))
         r = check()
@@ -315,7 +315,7 @@ class Package(unittest.TestCase):
 
 class Fixtures(unittest.TestCase):
     def test_fixtures_pass(self):
-        r = subprocess.run([sys.executable, str(ROOT / "fixtures" / "run.py")], capture_output=True, text=True, check=False)
+        r = subprocess.run([sys.executable, str(ROOT / "fixtures" / "run.py")], capture_output=True, text=True, encoding="utf-8", check=False)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
 

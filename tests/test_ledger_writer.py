@@ -32,7 +32,7 @@ def ledger(tmp: str, **extra: str) -> str:
     d = os.path.join(tmp, "ledger")
     os.makedirs(d)
     for name, text in {"README.md": README, "TD-001.md": E1, **extra}.items():
-        Path(d, name).write_text(text)
+        Path(d, name).write_text(text, encoding="utf-8")
     return d
 
 
@@ -120,7 +120,7 @@ class ArchivedNote(unittest.TestCase):
         d = ledger(tmp)
         os.makedirs(os.path.join(d, "archive"))
         path = os.path.join(d, "archive", "TD-005.md")
-        Path(path).write_text(ARCHIVED.format(status=status))
+        Path(path).write_text(ARCHIVED.format(status=status), encoding="utf-8")
         return d, path
 
     def test_a_note_is_written_where_the_archived_entry_is(self):
@@ -177,13 +177,13 @@ class InProcess(unittest.TestCase):
                                "--today", "2026-01-15", "--json")
             self.assertEqual(code, 3)
             self.assertIn('"needs": ["other-repo#TD-9"]', out)
-            self.assertEqual(Path(d, "TD-001.md").read_text(), E1)
+            self.assertEqual(Path(d, "TD-001.md").read_text(encoding="utf-8"), E1)
 
     def test_a_bad_resolved_file(self):
         with tempfile.TemporaryDirectory() as tmp:
             d = ledger(tmp)
             bad = os.path.join(tmp, "r.json")
-            Path(bad).write_text('{"TD-9": {"state": "open"}}')
+            Path(bad).write_text('{"TD-9": {"state": "open"}}', encoding="utf-8")
             code, _, err = run("--pickable", "--ledger", d, "--resolved", bad, "--today", "2026-01-15")
             self.assertEqual(code, 2)
             self.assertIn("<repo>#TD-n", err)
@@ -214,7 +214,7 @@ class Location(unittest.TestCase):  # v2.7 (TD-058 D4): the Location is a body s
                 self.assertIn("edit TD-1 --section Location", err)
             code, _, _ = run("set", "TD-1", "--location", "", "--ledger", d, "--today", "2026-01-15")
             self.assertEqual(code, 0)
-            self.assertNotIn("Location", Path(d, "TD-001.md").read_text())
+            self.assertNotIn("Location", Path(d, "TD-001.md").read_text(encoding="utf-8"))
 
     def test_check_grades_a_header_location_an_error_whatever_the_edit(self):  # v3.0: a retired error
         old = "# Ledger\n\nLedgerboard: 2\n\n## TD-001: x\n\n**Priority:** Low\n**Location:** a\n\n**Why:** w.\n"
@@ -231,7 +231,7 @@ class Retitle(unittest.TestCase):  # v2.8 (TD-068 B1): set --title and edit --re
         with tempfile.TemporaryDirectory() as tmp:
             d = ledger(tmp)
             src = Path(tmp, "s.md")
-            src.write_text("x\n")
+            src.write_text("x\n", encoding="utf-8")
             for extra in (["--remove", "--from", str(src)], []):
                 code, out, _ = run("edit", "TD-001", "--section", "Status", *extra, "--ledger", d, "--json")
                 self.assertEqual(code, 2, out)
@@ -242,7 +242,7 @@ class Retitle(unittest.TestCase):  # v2.8 (TD-068 B1): set --title and edit --re
             d = ledger(tmp)
             code, out, _ = run("set", "TD-001", "--title", "A narrower scope", "--ledger", d, "--today", "2026-01-15")
             self.assertEqual(code, 0, out)
-            text = Path(d, "TD-001.md").read_text()
+            text = Path(d, "TD-001.md").read_text(encoding="utf-8")
             self.assertTrue(text.startswith("## TD-001: A narrower scope\n"))
             self.assertIn('- 2026-01-15: retitled: was "The parser drops a trailing comment"\n', text)
 
@@ -265,7 +265,7 @@ class Write(unittest.TestCase):
                 code, _, err = run("set", "TD-1", "--priority", "High", "--ledger", d, "--today", "2026-01-15")
             self.assertEqual(code, 4)
             self.assertIn("every file restored", err)
-            self.assertEqual(Path(d, "TD-001.md").read_text(), E1)
+            self.assertEqual(Path(d, "TD-001.md").read_text(encoding="utf-8"), E1)
             self.assertEqual(sorted(os.listdir(d)), ["README.md", "TD-001.md"])
 
     def test_a_failed_move_restores_the_file_and_makes_no_directory(self):
@@ -280,7 +280,7 @@ class Write(unittest.TestCase):
             with mock.patch("ledgerboard.board.os.unlink", side_effect=unlink):
                 code, _, err = run("archive", "TD-1", "--why", "fixed", "--ledger", d, "--today", "2026-01-15")
             self.assertEqual(code, 4, err)
-            self.assertEqual(Path(d, "TD-001.md").read_text(), E1)
+            self.assertEqual(Path(d, "TD-001.md").read_text(encoding="utf-8"), E1)
             self.assertFalse(Path(d, "archive").exists())
 
     def test_a_failed_rename_takes_back_the_directory_it_made(self):
@@ -329,7 +329,7 @@ class PlanAndBase(unittest.TestCase):  # v3.6 (TD-192): every write takes --plan
             self.assertEqual(got["action"], "fmt")
             self.assertEqual({c["path"]: c["text"] for c in got["changes"]}, {os.path.join(d, "TD-001.md"): E1})
             self.assertEqual(got["refused"], [])
-            self.assertEqual(Path(d, "TD-001.md").read_text(), loose)
+            self.assertEqual(Path(d, "TD-001.md").read_text(encoding="utf-8"), loose)
 
     def test_fmt_plan_exits_1_on_a_refused_entry(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -418,7 +418,7 @@ class Split(unittest.TestCase):
                   "**Status:** Open\n", "**Status:** Open\n**Blocked by:** TD-001\n"))
         with tempfile.TemporaryDirectory() as tmp:
             f = os.path.join(tmp, "technical_debt.md")
-            Path(f).write_text(v1)
+            Path(f).write_text(v1, encoding="utf-8")
             before = W.Ledger.open(f)
             plan = W.plan_split(before)
             W.apply(plan)
@@ -433,7 +433,7 @@ class Module(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             d = ledger(tmp)
             r = subprocess.run([sys.executable, "-m", "ledgerboard.ledger", "--summary", "--ledger", d,
-                                "--today", "2026-01-15"], cwd=ROOT, capture_output=True, text=True, timeout=60, check=False)
+                                "--today", "2026-01-15"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", timeout=60, check=False)
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertIn("| TD-001 | The parser drops a trailing comment |", r.stdout)
 
@@ -483,7 +483,7 @@ class DecisionMissing(unittest.TestCase):  # v3.1 (TD-112, TD-109 B1): an Ask wi
 
     def test_a_decide_lift_leaves_its_entry_clean(self):  # the plan's board_writer case: D2's decide lift end state
         case = Path(__file__).resolve().parent.parent / "fixtures" / "board_writer" / "decide_lift_default_ledger"
-        argv = json.loads((case / "cmd.json").read_text())["argv"]
+        argv = json.loads((case / "cmd.json").read_text(encoding="utf-8"))["argv"]
         from ledgerboard import board as B
         with tempfile.TemporaryDirectory() as tmp:
             shutil.copytree(case / "before", tmp, dirs_exist_ok=True)
@@ -493,7 +493,7 @@ class DecisionMissing(unittest.TestCase):  # v3.1 (TD-112, TD-109 B1): an Ask wi
                 with contextlib.redirect_stdout(io.StringIO()):
                     self.assertEqual(B.main(argv), 0)
                 led = W.Ledger.open("docs/ledger")
-                self.assertIn("gate lifted: decision (Robin)", Path("docs/ledger/TD-001.md").read_text())
+                self.assertIn("gate lifted: decision (Robin)", Path("docs/ledger/TD-001.md").read_text(encoding="utf-8"))
                 flags = L.check(*led.texts(), today="2026-01-15")
             finally:
                 os.chdir(cwd)
@@ -502,7 +502,7 @@ class DecisionMissing(unittest.TestCase):  # v3.1 (TD-112, TD-109 B1): an Ask wi
     def test_set_ask_refused_in_a_ledger_declaring_ask_even_over_a_body_ask(self):  # F48
         with tempfile.TemporaryDirectory() as tmp:
             d = ledger(tmp, **{"TD-002.md": self.ASKED})
-            Path(d, "README.md").write_text(README + "\nFields: Ask = pat | kim\n")
+            Path(d, "README.md").write_text(README + "\nFields: Ask = pat | kim\n", encoding="utf-8")
             with self.assertRaisesRegex(Refused, "declares Ask"):
                 W.plan_edit(W.Ledger.open(d), "set", "TD-002", fields={"Priority": "High"}, ask="pat says go.",
                             today="2026-01-15")
