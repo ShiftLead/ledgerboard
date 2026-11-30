@@ -139,6 +139,31 @@ class Grammar(unittest.TestCase):
         starts = {n for n in self.prods if not any(n in names_used(self.prods, o) for o in self.prods if o != n)}
         self.assertEqual(starts - V2_READ_ONLY, set(self.cases))
 
+    def test_the_appendix_names_what_no_fixture_checks(self):
+        """The appendix claims fixture coverage only for what this test covers (TD-189). Its opening paragraph says
+        of each start the test exempts that it has no fixtures and that the productions only it uses are unchecked,
+        and each other production it names is one a fixtured start reaches. The note over an exempt start's block
+        says the same, and names exactly the block's productions that a fixtured start reaches."""
+        spec = (ROOT / "SPEC.md").read_text(encoding="utf-8")
+        covered = set().union(*(names_used(self.prods, s) for s in self.cases))
+
+        def named(prose: str) -> set[str]:
+            return set(re.findall(r"`([A-Za-z][\w-]*)`", prose)) & set(self.prods)
+
+        para = re.search(r"^\*\*The fixtures are the authority\*\*.*?(?=\n\n)", spec, re.M | re.S).group(0)
+        self.assertLessEqual(named(para) - V2_READ_ONLY, covered, "a production the appendix calls checked has fixtures")
+        for start in sorted(V2_READ_ONLY):
+            with self.subTest(start=start):
+                opening = " ".join(para.split())
+                self.assertRegex(opening, rf"\(`{start}`[^)]*\) has no fixtures")
+                self.assertRegex(opening, rf"productions only `{start}` uses are a description no fixture checks")
+                note, block = re.search(rf"\n### [^\n]*\n((?:(?!\n#|```).)*)```ebnf\n({start}\s+::=.*?)```",
+                                        spec, re.S).groups()
+                self.assertIn(f"No fixture checks the productions only `{start}` uses", " ".join(note.split()))
+                defined = set(ebnf(f"```ebnf\n{block}```\n"))
+                self.assertEqual(named(note) - {start}, defined & covered,
+                                 "the note names exactly the block's productions other grammars' fixtures check")
+
 
 if __name__ == "__main__":
     unittest.main()
