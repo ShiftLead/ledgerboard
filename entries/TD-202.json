@@ -2,22 +2,29 @@
  "id": "TD-202",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-202",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-202",
  "pr": 528,
- "entered_at": "2026-11-30T06:54:46Z",
+ "entered_at": "2026-11-30T11:10:05Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 2,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "dab904719ba307bd08369f33c20c849bd8794164",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -79,6 +86,47 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-30T10:30:11Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Ship, read at dab90471. Done when is met: with _today() replaced by date.today(), datetime.now().date(), datetime.fromtimestamp(time.time()).date() or time.strftime (AssertionError), or by either astimezone() form (ValueError: CPython refuses a 24h offset), both tests fail under TZ unset, UTC, Pacific/Kiritimati, Etc/GMT+12, America/New_York and the two test zones; unchanged code passes under all. The hour was not varied; the 24h offset covers it. ruff, 341 tests and 488 fixtures pass; ledger check 0 errors; merges cleanly with main. 1 non-blocking finding: tests/test_ledger_writer.py:87 reads the local date after the loop's last midnight check, so UTC midnight falling between them makes the <-24>+24 run fail spuriously (local date equals day; reproduced with a faked clock). The window is tiny; the cure is to read the local date inside the loop, before the re-check.",
+   "by": "ao-ledgerboard-review-td-202",
+   "to": "protected-read",
+   "head": "dab904719ba307bd08369f33c20c849bd8794164",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-202",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.332 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-11-30T11:00:35Z",
+    "ended": "2026-11-30T11:10:05Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 618507,
+      "cache_write": 59352,
+      "input": 20,
+      "output": 10521,
+      "turns": 10,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.4664
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
+   },
+   "at": "2026-11-30T11:10:05Z"
   }
  ],
  "intent": null,
