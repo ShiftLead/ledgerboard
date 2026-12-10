@@ -58,6 +58,11 @@ Fixtures, each an invented input and its expected JSON:
   the gate, ``board_problems()`` over ``Board``s (``gate``, each board a ``{path, files}`` read through
   ``load_board()``); and D7's one rule for a string, ``closes()`` and ``parts_problems()`` of an item file and of
   v2 strings (``strings``), which v3.0 takes as no item: ``closes()`` refuses one, ``parts_problems()`` gives ``[]``.
+- ``delegates/cases.json`` → ``delegates/expected.json`` (v3.4): delegated answers — each case a call (``fn``) over
+  boards built from a ``README.md`` text (``readme``) and item files (``items``): ``board_delegates()``,
+  ``delegates_problems()`` and ``board_problems()`` (each with an ``old`` board, where the case gives one),
+  ``delegation_covers()``, ``delegates_changed()`` and ``delegate_problem()``; or ``parse_decided_delegation()`` of a
+  ``Decided`` value. A ``Refused`` is recorded as ``{"refused": why}``.
 - ``sweep/cases.json`` → ``sweep/expected.json`` (v2.4): ``sweep()`` and ``covers()`` over ``sweep/``'s ledger and
   boards, each read whole through ``load_board()`` (v3.0: a board names its file, its archive beside it as
   ``<stem>_archive.md``, or a ``dir``; ``to_close`` lists ids, ``covers()`` names each item by id); the ``sets``,
@@ -134,7 +139,12 @@ Fixtures, each an invented input and its expected JSON:
   production, strings that production's EBNF accepts and refuses, and the module's verdict on each:
   ``item_file_problem()`` of a whole item file (v3.0; v3.0 retired the ``item-line`` start, whose judge was
   ``item_problem()``), ``rank()``'s flags of a rank file, ``parse_gates()`` of a ``Blocked by`` (v2.4,
-  whose ``person`` productions hold a person's name), ``parse_event_section()`` of an Event section (v2.4).
+  whose ``person`` productions hold a person's name), ``parse_event_section()`` of an Event section (v2.4),
+  ``status_problem()`` of a Status value on a minimal entry, ``log_line()`` of a Log line (one it reads as
+  ``malformed`` is refused) and ``canonical()`` of a header block (v2.7), ``_real_day()`` of an ``Added`` value,
+  whole (v3.0), ``lift_subject_parts()`` of a ledger lift's commit subject (v3.3), ``board_delegates()`` of a
+  ``Delegates:`` line as a directory board's preamble, its grants re-rendered as the line itself (v3.4), and
+  ``ask_subject_parts()`` of a tool's question's commit subject (v3.6).
   ``tests/test_grammar.py`` checks the appendix's EBNF against these verdicts.
 - ``origins/cases.json`` → ``origins/expected.json`` (v2.4): repos and origins — ``origin_key()`` and
   ``origin_path()`` of ssh, https and unreadable URLs; ``item_key()`` of two lines differing only in a repo's

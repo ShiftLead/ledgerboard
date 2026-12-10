@@ -314,6 +314,28 @@ class Package(unittest.TestCase):
 
 
 class Fixtures(unittest.TestCase):
+    def setUp(self):
+        self.tree = ast.parse((ROOT / "fixtures" / "run.py").read_text(encoding="utf-8"))
+        self.bullets = ast.get_docstring(self.tree).split("\n- ")[1:]
+
+    def function(self, name):
+        return next(n for n in self.tree.body if isinstance(n, ast.FunctionDef) and n.name == name)
+
+    def test_the_list_of_fixtures_describes_every_group(self):  # TD-214
+        read = {n.right.value for n in ast.walk(self.function("cases"))
+                if isinstance(n, ast.BinOp) and isinstance(n.left, ast.Name) and n.left.id == "root"}
+        self.assertIn("delegates", read)
+        listed = {b.split("/", 1)[0].lstrip("`") for b in self.bullets}
+        self.assertEqual(read - listed, set())
+
+    def test_the_grammar_line_names_every_judge(self):  # TD-214
+        judges = {n.func.attr for f in ("grammar_cases", "_delegates_canonical") for n in ast.walk(self.function(f))
+                  if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
+                  and isinstance(n.func.value, ast.Name) and n.func.value.id == "L"} - {"Board"}  # Board: an input
+        self.assertIn("ask_subject_parts", judges)
+        line = next(b for b in self.bullets if b.startswith("``grammar/"))
+        self.assertEqual({j for j in judges if f"``{j}()``" not in line}, set())
+
     def test_fixtures_pass(self):
         r = subprocess.run([sys.executable, str(ROOT / "fixtures" / "run.py")], capture_output=True, text=True, check=False)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
