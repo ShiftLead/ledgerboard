@@ -183,9 +183,9 @@ class BoardWriter(Case):
     def make(self, name: str, readme: str, items: dict[str, str]) -> str:
         d = os.path.join(self.tmp.name, name)
         os.makedirs(d)
-        Path(d, "README.md").write_text(readme)
+        Path(d, "README.md").write_text(readme, encoding="utf-8")
         for i, text in items.items():
-            Path(d, f"{i}.md").write_text(text)
+            Path(d, f"{i}.md").write_text(text, encoding="utf-8")
         return d
 
     def test_plan_add(self):
@@ -258,8 +258,8 @@ class LedgerWriter(Case):
         self.addCleanup(tmp.cleanup)
         d = os.path.join(tmp.name, "ledger")
         os.makedirs(d)
-        Path(d, "README.md").write_text("# Ledger\n\nLedgerboard: 2\n")
-        Path(d, "TD-001.md").write_text(E1.format(blocked=f"**Blocked by:** {blocked}\n" if blocked else ""))
+        Path(d, "README.md").write_text("# Ledger\n\nLedgerboard: 2\n", encoding="utf-8")
+        Path(d, "TD-001.md").write_text(E1.format(blocked=f"**Blocked by:** {blocked}\n" if blocked else ""), encoding="utf-8")
         return W.Ledger.open(d)
 
     def test_plan_new(self):
