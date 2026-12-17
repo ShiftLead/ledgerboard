@@ -1181,6 +1181,24 @@
    "flags": [],
    "refusals": []
   },
+  "a new decision, its only item closed with an answer": {
+   "flags": [],
+   "refusals": [
+    [
+     "decision-uncovered",
+     "TD-160 gains decision (pat) and no open decide item on this repo's board asks it — file the item in the same PR"
+    ]
+   ]
+  },
+  "a new decision, its only item closed with no answer": {
+   "flags": [],
+   "refusals": [
+    [
+     "decision-uncovered",
+     "TD-160 gains decision (pat) and no open decide item on this repo's board asks it — file the item in the same PR"
+    ]
+   ]
+  },
   "deferred: a part whose parent carries the gate and a live blocker": {
    "flags": [
     [

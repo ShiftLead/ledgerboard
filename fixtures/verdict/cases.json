@@ -1256,6 +1256,14 @@
    "boards": []
   },
   {
+   "name": "a new decision, its only item closed with an answer",
+   "boards": []
+  },
+  {
+   "name": "a new decision, its only item closed with no answer",
+   "boards": []
+  },
+  {
    "name": "a new decision with no item",
    "boards": []
   },
