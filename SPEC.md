@@ -1308,7 +1308,9 @@ broken`, `can no longer happen`, `Still waiting on`, `holds no decided item`) re
 v2 line, words a Context or a reply holds are none of them). It is filed only when no item of that
 identity is open on any board read, none was answered within `reask_days` with a label that does not lift (dated by
 its `Decided:`, not its `Closed:`), and the entry's Log has no `kept waiting` line for the gate within it
-(here and for the decision's own item, a line whose date is no day of the calendar opens no window, v4.0). An item
+(here and for the decision's own item, a line whose date is no day of the calendar opens no window, v4.0). The
+`; board <repo>` audit's `act` is the one exception to that last condition: it is filed whatever `kept waiting` lines
+the Log holds, since such a line says the gate still waits, never that an answer stands behind a lift. An item
 closed with the why `lifted`, whatever its answer, or closed with no answer, opens no window, here and for the
 decision's own item: its question is settled, so a gate added again is asked at once (v4.0; until then an answer
 that does not lift opened one even so). A lifting answer whose lift never happened owes it, and is the `decision
