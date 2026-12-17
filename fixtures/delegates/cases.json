@@ -190,6 +190,16 @@
    "scope": "design-go"
   },
   {
+   "name": "covers: a delegate not granted, where another is",
+   "fn": "delegation_covers",
+   "board": {
+    "readme": "# Attention board\n\nLedgerboard: 3\nPeople: pat, sam\nDelegates: director for pat (merge-line, design-go); director for sam (merge-line)\n"
+   },
+   "delegate": "stranger",
+   "person": "pat",
+   "scope": "merge-line"
+  },
+  {
    "name": "covers: one bad grant voids the line",
    "fn": "delegation_covers",
    "board": {

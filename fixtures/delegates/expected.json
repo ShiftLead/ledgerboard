@@ -11,6 +11,9 @@
  "changed: reordered grants and scopes, and whitespace": {
   "ok": false
  },
+ "covers: a delegate not granted, where another is": {
+  "ok": false
+ },
  "covers: a grant": {
   "ok": true
  },
