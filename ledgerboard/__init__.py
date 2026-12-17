@@ -8937,10 +8937,13 @@ def _one_items_change(changed: list[str], base_tree: Mapping[str, str], head_tre
                       ) -> tuple[str, str] | None:
     """(the base file, the head file) of the board's changed paths (each relative to its directory) when they are
     one item's (v3.0, SPEC *The merge gate's verdicts* (b)): one open `<id>.md` changed in place, or one open
-    `<id>.md` removed and `archive/<YYYY-MM>/<id>.md` added, the same id; else None."""
+    `<id>.md` removed and `archive/<YYYY-MM>/<id>.md` added, the same id; else None.
+
+    A verdict fixture holds each condition but the three marked *implied*, which another one here always backs."""
     pre = BOARD_DIR + "/"
 
     def open_name(rel: str) -> bool:
+        # the "/" test is implied: is_item_id() matches the whole name, and an id holds no "/"
         return "/" not in rel and rel.endswith(".md") and is_item_id(rel[:-3])
     if len(changed) == 1:
         rel = changed[0]
@@ -8955,6 +8958,7 @@ def _one_items_change(changed: list[str], base_tree: Mapping[str, str], head_tre
     parts = a.split("/")
     if len(parts) != 3 or not BOARD_MONTH_RE.fullmatch(parts[1]) or parts[2] != o:
         return None
+    # a changed path is in one tree at least, so "o not in base" is implied by "o in head", "a not in head" by "a in base"
     if pre + o not in base_tree or pre + o in head_tree or pre + a in base_tree or pre + a not in head_tree:
         return None
     return o, a
