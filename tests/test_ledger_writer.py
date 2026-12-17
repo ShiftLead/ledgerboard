@@ -372,6 +372,49 @@ class Relink(unittest.TestCase):
         text = "- a step:\n\n      ```\n      [f](../n.md)\n      ```\n"
         self.assertEqual(W.relink(text, "docs/ledger", "docs/ledger/archive"), text)
 
+    def moves(self, text: str) -> None:
+        """``text`` moved into the archive: a link to ``../go.md`` is rewritten, one to ``../stay.md`` left."""
+        self.assertEqual(W.relink(text, "docs/ledger", "docs/ledger/archive"), text.replace("../go.md", "../../go.md"))
+
+    def test_where_a_fenced_block_ends(self):
+        for text in ("```\n[a](../stay.md)\n```\n[b](../go.md)\n",
+                     "````\n```\n[a](../stay.md)\n````\n[b](../go.md)\n",  # a shorter run closes nothing
+                     "```\n~~~\n[a](../stay.md)\n```\n[b](../go.md)\n",  # nor does the other character
+                     "~~~\n~~~ x\n[a](../stay.md)\n~~~\n[b](../go.md)\n",  # nor a run with words after it
+                     "```\n    ```\n[a](../stay.md)\n```\n[b](../go.md)\n",  # nor one indented four spaces
+                     "[b](../go.md)\n```\n\n[a](../stay.md)\n",  # unclosed, to the end
+                     "```\r\n[a](../stay.md)\r\n```\r\n[b](../go.md)\r\n"):
+            with self.subTest(text):
+                self.moves(text)
+
+    def test_a_fence_is_a_list_items_only_while_the_item_is_open(self):
+        for text in ("- ```\n  [a](../stay.md)\n\n  [a](../stay.md)\n  ```\n\n[b](../go.md)\n",  # on the item's own line
+                     "1. - x\n\n     ~~~\n     [a](../stay.md)\n     ~~~\n\n[b](../go.md)\n",
+                     "- x\nruns on\n\n      ~~~\n      [a](../stay.md)\n      ~~~\n\n[b](../go.md)\n",
+                     "- x\n\nProse.\n\n    ~~~\n\n[b](../go.md)\n",  # the item is over
+                     "- x\n# Head\n\n    ~~~\n\n[b](../go.md)\n",
+                     "* * *\n\n    ~~~\n\n[b](../go.md)\n",  # a break, no item
+                     "100. x\n    ~~~\n\n[b](../go.md)\n",  # the item's paragraph running on
+                     "    - x\n\n    ~~~\n\n[b](../go.md)\n"):  # an indented block, no item
+            with self.subTest(text):
+                self.moves(text)
+
+    def test_what_a_code_span_is(self):
+        for text in ("`` [a](../stay.md) ` `` [b](../go.md)", "`a\n[a](../stay.md)` [b](../go.md)",
+                     "a ` b [b](../go.md)\n\nc ` d", "a `` b [b](../go.md) ` c",
+                     "a ` b\n```\n[a](../stay.md)\n```\n[b](../go.md) ` c",  # no span runs across a fenced block
+                     "```a``` b [b](../go.md)\n\n[b](../go.md)\n"):
+            with self.subTest(text):
+                self.moves(text)
+
+    def test_a_definition_after_a_rewritten_link_is_told_from_code_at_its_own_place(self):
+        self.moves("[b](../go.md) " * 9 + "\n\n```\n[a]: ../stay.md\n```\n")
+        self.moves("[b](../go.md) " * 9 + "\n\n```\nx\n```\n[b]: ../go.md\n\n```\n" + "x\n" * 9 + "```\n")
+
+    def test_a_title_and_a_footnote(self):
+        self.moves('[b](../go.md "a \\" b") [b](../go.md \'a \\\' b\') [b](../go.md (a \\) b))')
+        self.moves("[^1]: words [b](../go.md)\n[^note]: ../stay.md\n[b]: ../go.md 'a title'\n")
+
     def test_a_link_to_a_moved_file_follows_it(self):
         got = W.relink("[x](ledger/TD-001.md#why) [y](ledger/TD-002.md)", "docs", "docs",
                        {"docs/ledger/TD-001.md": "docs/ledger/archive/TD-001.md"})
