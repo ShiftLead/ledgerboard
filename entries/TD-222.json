@@ -2,22 +2,29 @@
  "id": "TD-222",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-222",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-222",
  "pr": 559,
- "entered_at": "2026-12-17T16:40:42Z",
+ "entered_at": "2026-12-17T16:48:25Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "3ed6824775601ea1d564cb5434c1207fd903ea22",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T16:40:42Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Ready, read at 3ed68247. Fixtures 517/517, the 426 tests and ruff pass; it merges cleanly with origin/main. I turned off each read-back check the entry names in a clone: every one fails a fixture, except respace()'s, which is marked and fails tests/test_refusals.py. The form-feed case is a fixture, and the two SPEC additions match the code. One finding, non-blocking: the PR body says that with each condition inside each check turned off, 'only the four marked conditions survive'. `got is None` in canonical_item_file() (ledgerboard/__init__.py:3745) also survives the fixtures and test_refusals.py and carries no mark. It looks unreachable, since _item_render() always writes a '## ' heading and then a field line that FIELD_RE matches, so it wants a one-line comment or a narrower claim. (respace()'s in_future and got[t] conditions also survive, but its check is marked as a whole.)",
+   "by": "ao-ledgerboard-review-td-222",
+   "to": "protected-read",
+   "head": "3ed6824775601ea1d564cb5434c1207fd903ea22",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-222",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T16:41:39Z",
+    "ended": "2026-12-17T16:48:25Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 185427,
+      "cache_write": 53229,
+      "input": 8,
+      "output": 2157,
+      "turns": 4,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.2716
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T16:48:25Z"
   }
  ],
  "intent": null,
