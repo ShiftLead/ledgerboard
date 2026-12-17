@@ -4374,6 +4374,38 @@
       "kind": "decide",
       "lifts": null,
       "text": "Should the untitled entry be kept?"
+     },
+     {
+      "answers": [
+       "Go",
+       "Not yet"
+      ],
+      "context": "TD-289 decision (pat)",
+      "default": null,
+      "detail": {
+       "context": "The footer shows the month today.",
+       "question": "Should the footer show the year?",
+       "recommended": "Only pat can say: Go lifts the gate, and Not yet keeps it waiting, asked again in 0 days"
+      },
+      "kind": "decide",
+      "lifts": null,
+      "text": "Should the footer show the year?"
+     },
+     {
+      "answers": [
+       "Go",
+       "Not yet"
+      ],
+      "context": "TD-290 decision (pat)",
+      "default": null,
+      "detail": {
+       "context": "TD-290 (A Context only inside a comment, so no context is read (v4.0)) waits on decision (pat), and no board item asked for it",
+       "question": "Should the footer show the week?",
+       "recommended": "Only pat can say: Go lifts the gate, and Not yet keeps it waiting, asked again in 0 days"
+      },
+      "kind": "decide",
+      "lifts": null,
+      "text": "Should the footer show the week?"
      }
     ],
     "github.com/acme/beta": [
@@ -5026,6 +5058,38 @@
       "kind": "decide",
       "lifts": null,
       "text": "Should the untitled entry be kept?"
+     },
+     {
+      "answers": [
+       "Go",
+       "Not yet"
+      ],
+      "context": "TD-289 decision (pat)",
+      "default": null,
+      "detail": {
+       "context": "The footer shows the month today.",
+       "question": "Should the footer show the year?",
+       "recommended": "Only pat can say: Go lifts the gate, and Not yet keeps it waiting, asked again in 30 days"
+      },
+      "kind": "decide",
+      "lifts": null,
+      "text": "Should the footer show the year?"
+     },
+     {
+      "answers": [
+       "Go",
+       "Not yet"
+      ],
+      "context": "TD-290 decision (pat)",
+      "default": null,
+      "detail": {
+       "context": "TD-290 (A Context only inside a comment, so no context is read (v4.0)) waits on decision (pat), and no board item asked for it",
+       "question": "Should the footer show the week?",
+       "recommended": "Only pat can say: Go lifts the gate, and Not yet keeps it waiting, asked again in 30 days"
+      },
+      "kind": "decide",
+      "lifts": null,
+      "text": "Should the footer show the week?"
      }
     ],
     "github.com/acme/beta": [
@@ -5725,6 +5789,38 @@
       "kind": "decide",
       "lifts": null,
       "text": "Should the untitled entry be kept?"
+     },
+     {
+      "answers": [
+       "Go",
+       "Not yet"
+      ],
+      "context": "TD-289 decision (pat)",
+      "default": null,
+      "detail": {
+       "context": "The footer shows the month today.",
+       "question": "Should the footer show the year?",
+       "recommended": "Only pat can say: Go lifts the gate, and Not yet keeps it waiting, asked again in 30 days"
+      },
+      "kind": "decide",
+      "lifts": null,
+      "text": "Should the footer show the year?"
+     },
+     {
+      "answers": [
+       "Go",
+       "Not yet"
+      ],
+      "context": "TD-290 decision (pat)",
+      "default": null,
+      "detail": {
+       "context": "TD-290 (A Context only inside a comment, so no context is read (v4.0)) waits on decision (pat), and no board item asked for it",
+       "question": "Should the footer show the week?",
+       "recommended": "Only pat can say: Go lifts the gate, and Not yet keeps it waiting, asked again in 30 days"
+      },
+      "kind": "decide",
+      "lifts": null,
+      "text": "Should the footer show the week?"
      }
     ],
     "github.com/acme/beta": [

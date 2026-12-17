@@ -29,6 +29,13 @@ class EntryContext(unittest.TestCase):
         self.assertEqual(L._entry_context(entry("**Why:** a.\n\n**Ask:** Go?")), "")
         self.assertEqual(L._entry_context("## TD-001: X\n\nnot a field\n"), "")
 
+    def test_a_context_in_a_comment_is_not_the_sweeps(self):  # TD-262: the sweep reads its text comments dropped
+        hidden = "<!-- t\n\n**Context:** template words\n-->"
+        for body, want in ((f"{hidden}\n\n**Ask:** Go?\n\n**Context:** real.", "real."),
+                           (f"**Ask:** Go?\n\n{hidden}", "")):
+            texts = L._entry_texts(entry(body))
+            self.assertEqual(L._entry_context(texts["TD-001"]), want)
+
 
 class Ordinal(unittest.TestCase):
     def test_spelling(self):
@@ -168,6 +175,19 @@ class Migrate(unittest.TestCase):
             self.assertEqual((L.migrate_body(once), L.body_problems(once)), (once, []))
         with self.assertRaisesRegex(Refused, "2 Ask sections"):
             L.migrate_body(entry(f"{hidden}\n\n**Ask:** One\nmore?\n\n**Ask:** Two?"))
+
+    def test_a_context_in_a_comment_does_not_refuse_the_move(self):  # TD-262
+        hidden = "<!-- t\n\n**Context:** template words\n-->"
+        for body, want in (
+                (f"{hidden}\n\n**Ask:** Real\nquestion?\n\nMore.",
+                 f"{hidden}\n\n**Ask:** Real question?\n\n**Context:**\n\nMore."),
+                (f"**Ask:** Real\nquestion?\n\nMore.\n\n{hidden}",
+                 f"**Ask:** Real question?\n\n**Context:**\n\nMore.\n\n{hidden}")):
+            once = L.migrate_body(entry(body))
+            self.assertEqual(once, L.canonical(entry(want)))
+            self.assertEqual((L.migrate_body(once), L.body_problems(once)), (once, []))
+        with self.assertRaisesRegex(Refused, "Context section beside"):
+            L.migrate_body(entry(f"{hidden}\n\n**Ask:** One\nmore?\n\nMore.\n\n**Context:** real."))
 
     def test_an_unmigrated_entry_is_read_by_its_old_leads(self):  # v4.0: migrate-body stays, for a late ledger
         old = "**Why** a.\n\n**Ask** Go?\n\nThe review is done.\n\n**Fix**: b.\n\n**Done when** c."

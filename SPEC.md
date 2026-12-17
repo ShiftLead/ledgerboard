@@ -710,7 +710,10 @@ flagged, by any of the four (v3.6: an `Ask` in a commented-out template, which `
 An `Ask` whose lead's line starts inside a comment is not the entry's Ask to the gate sweep or to `migrate-body`
 (v3.6): the sweep reads the first `Ask` whose lead is outside every comment, or the title where there is none (where that is
 empty too, *The gate sweep* gives the words), and
-`migrate-body` counts and rewrites only such Asks. It stays a section to the writers.
+`migrate-body` counts and rewrites only such Asks. It stays a section to the writers. So with a `Context` (v4.0,
+TD-262): the sweep reads an entry's `Context` with HTML comments dropped, so one whose lead lies inside a comment is
+none and the first outside every comment is the entry's, and `migrate-body` counts only a `Context` whose lead's line
+starts outside every comment when it refuses one beside an Ask with more to move.
 A bold run anywhere else is prose. Faults are counted per key (entry, kind, and the lead's `field_key`;
 entry and kind for `fence-open`), each flag's text carrying its ordinal (*the 1st*) and no line: with no `old`
 all are ℹ; with `old`, the count `old` has of a key is ℹ and the rest errors, an entry absent from `old` counting
@@ -1219,7 +1222,8 @@ decision the sweep would otherwise ask is in flight (below); one that raises pro
   so), on **the person's board**: this repo's own if its `People:` lists `<p>`, else the
   listing board with the lowest pick key (`origin_key`, bytewise; boards with no readable origin after, by lowercased
   basename). Its Context is `TD-n decision (<p>)`, written `<repo>#TD-n …` on another repo's board. From v3.3 its
-  detail block's context is the entry's `**Context:**` section (*The entry*, *Data fields*), its whitespace collapsed
+  detail block's context is the entry's `**Context:**` section (*The entry*, *Data fields*; read with HTML comments
+  dropped, so the first outside every comment, *The body's shape*), its whitespace collapsed
   to one line, where the entry has one; else it is the sentence earlier releases wrote, `TD-n (<title>) waits on
   decision (<p>), and no board item asked for it`, with no ` (<title>)` where the title is empty (v4.0). When no board
   lists `<p>`: an `act`, `decision (<p>) on TD-n has no board: …`, on this repo's own board.
@@ -2077,7 +2081,11 @@ written (`n/a` too), or None.
 importable library (`plan_add`, `plan_edit`, `plan_fmt`, `plan_split`, `plan_rank`, each returning a `Plan`, `show`, and
 `apply(plan)`) and a command line (`python3 -m ledgerboard.board <action>`, a consumer's wrapper
 being the command people run). It reads the files it is given, applies the module's edit, and writes the files
-back; it never runs git, the network or anything of a consumer's. Its actions:
+back; it never runs git, the network or anything of a consumer's. Run as a command, it writes its stdout and stderr
+as UTF-8 whatever the locale (v4.0): a byte of an argument or a path that is not UTF-8 in the locale (Python holds it
+as a surrogate) goes out on stdout as the byte it was, so a printed path names the file written, and on stderr as its
+backslash escape; a closed stream is left closed. `main()` called in a process writes to that process's streams as
+they are. Its actions:
 - **`list`** — every open item's record (`item_record()`), read-only; its plain line `<id>`, a tab, the due tag
   (`due_tag()`'s words, `no due date` for an item with none), a tab and the item's words, `-` for `<id>` on a v2 item with no id; the board a directory, the
   stub, or a v2 file;
@@ -2215,7 +2223,9 @@ an importable library (`Ledger.open(path)`, then `plan_new`, `plan_edit`, `plan_
 `apply(plan)`) and a command line (`python3 -m ledgerboard.ledger …`, a consumer's wrapper being the
 command people run). It reads the files it is given, applies the module's edit, and writes the files back; it
 never runs git, the network or anything of a consumer's. A report reads a v1 file or a v2 directory (*The
-ledger as a directory*); a write takes a v2 directory, and a v1 file is refused (*split first*).
+ledger as a directory*); a write takes a v2 directory, and a v1 file is refused (*split first*). Run as a command, it
+writes its stdout and stderr as UTF-8 whatever the locale, as the board writer does (v4.0), a printed path the
+bytes of the file it names.
 - **the reports**, read-only: `--pickable` (the pick order, the blocked entries and the flags), `--list` (every
   entry the filters keep: `--where FIELD=VALUE`, its aliases `--type`, `--owner`, `--kind`, and `--pickable
   yes|no`), `--counts FIELD[,FIELD]`, `--fields`, `--summary` (the table a v2 ledger does not store) and
@@ -2315,7 +2325,8 @@ ledger as a directory*); a write takes a v2 directory, and a v1 file is refused 
   with no colon gains one inside the bold (`**Done when** x` → `**Done when:** x`; a label's trailing `.` or `:` inside the
   bold, and one `:` after it, give way to the colon), a glued lead gains a blank line above it, and an `Ask` of more than
   one line keeps its first paragraph joined to one line and moves the rest, as written, under a
-  `**Context:**` lead after it (an entry that already has a `Context` section is refused). A glued lead's and
+  `**Context:**` lead after it (an entry that already has a `Context` section is refused; v4.0: one whose lead lies
+  inside a comment is not counted, *The body's shape*). A glued lead's and
   an Ask's rewrite each add one section boundary, on purpose; every other section reads back the same, or the
   entry is refused and kept, as is one with `fence-open` and an Ask whose first paragraph holds a list or a
   fence, an Ask whose lead's line is empty, or one `_entry_parts()` or `canonical()` refuses; the rest are
@@ -3059,6 +3070,14 @@ such a Status as prose: `note` left it, and `archive` and `reopen` copied it who
 still do `Resolved. by hand`, whose `by` names no id. Only these writers change; every field, flag, item key and
 existing Log line reads as before.
 
+**v4.0 writes the command lines' output as UTF-8 in any locale** (TD-261; *The board writer*, *The ledger
+writer*): `python3 -m ledgerboard.board` and `python3 -m ledgerboard.ledger` write stdout and stderr as UTF-8, where v3.5
+took the locale's encoding and, in one that is not UTF-8, stopped part-way with `UnicodeEncodeError` at the first
+character of the commands' own text the locale could not hold (a dash, in `--help` and `--pickable`), a write's
+files by then already changed. A byte the locale does not decode (Python's surrogate) still goes out on stdout as
+the byte it was, as in v3.5, so a printed path is the one written, and on stderr as its backslash escape. `main()` called in a process, and every library function, are
+unchanged.
+
 **v4.0 prints a write's notes on the entries it left alone** (TD-255; *The ledger writer*): a gated write's `notes`
 hold each new flag on an entry the write did not change, where v3.5 left them out, so an `archive` that ends an
 entry's last blocker says so (`blockers-archived`). `gate()` returns them too, and so does each write's `notes` with
@@ -3079,6 +3098,13 @@ an item with none closes byte for byte as before. A decide that closes rewrites 
 answer too, while the entry's Log keeps the answer as given; `lift_pr_verdict()` takes the answer as given from
 the new Log lines or the item's fixed answers, the one whose links rewritten give the closed file's, so a lift
 whose answer holds a relative link, however it spells the path (`./x.md`, `a//b.md`), keeps its carve-out.
+
+**v4.0 moves an Ask's rest beside a commented-out Context** (TD-262; *The body's shape*, *The ledger writer*):
+`migrate-body` no longer counts a `Context` whose lead lies inside an HTML comment (a commented-out template) when it
+refuses an entry with a `Context` beside an Ask of several paragraphs, so such an entry is migrated, its rest moved
+under a new `**Context:**` after the Ask, where v3.5 refused it. SPEC now also says what the sweep has always done:
+it reads the `Context` with comments dropped, so one inside a comment was never the detail's context. No parse
+changes, and an entry with no `Context` lead inside a comment is migrated as before.
 
 ## Appendix: grammar
 
