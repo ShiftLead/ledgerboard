@@ -6,22 +6,27 @@
  "team": "lb-grind",
  "flow": null,
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-job-pr-546",
+ "holder": null,
  "branch": "lift/TD-135/until-2026-12-16",
  "pr": 546,
- "entered_at": "2026-12-17T15:12:12Z",
+ "entered_at": "2026-12-17T15:13:38Z",
  "counts": {
   "build:work-pushed": 1,
   "review:ship": 1
  },
  "moves": 2,
- "offers": 1,
- "waits": null,
+ "offers": 0,
+ "waits": "merging",
  "person_line": null,
  "verdicts": {
   "review": {
    "head": "f6c41bff3027c8db2f3a26fe13e0036a19b7dadb",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "f6c41bff3027c8db2f3a26fe13e0036a19b7dadb",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -43,7 +48,21 @@
    "to": "protected-read",
    "head": "f6c41bff3027c8db2f3a26fe13e0036a19b7dadb",
    "at": "2026-12-17T15:12:12Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read f6c41bf. The diff removes only 'until 2026-12-16' from TD-135's Blocked by and adds the Log line; the date is reached (2026-12-17 UTC), TD-134 is archived Resolved 2026-11-17, and both consumer migrate PRs D7 waits on are merged (agent-cadence#263, shiftlead#4107, 2026-11-18), so no pr-merged event is owed in the until's place. Precheck green. One finding, not blocking: TD-135's Fix still says pr-merged events are to be added to Blocked by 'in place of the until' and that those PRs cannot be seen yet, which is now out of date; the v4.0 builder should name the two merged PRs there, and still owes the migrate-body --check on each consumer's origin/main.",
+   "by": "ao-ledgerboard-protected-read-job-pr-546",
+   "to": "merge",
+   "head": "f6c41bff3027c8db2f3a26fe13e0036a19b7dadb",
+   "at": "2026-12-17T15:13:38Z"
   }
  ],
- "closed_at": null
+ "closed_at": null,
+ "merging": {
+  "head": "f6c41bff3027c8db2f3a26fe13e0036a19b7dadb",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
