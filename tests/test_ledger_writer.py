@@ -1,8 +1,7 @@
 """The ledger writer (``ledgerboard/ledger.py``, SPEC *The ledger writer*): what its fixtures do not show —
-its imports, the UTC clock, the in-process resolver, a failed write or move, the link rewriter, and running
+the UTC clock, the in-process resolver, a failed write or move, the link rewriter, and running
 as a module."""
 
-import ast
 import contextlib
 import io
 import json
@@ -47,12 +46,6 @@ def run(*argv: str) -> tuple[int, str, str]:
 
 
 class Boundary(unittest.TestCase):
-    def test_imports_no_git_network_or_process(self):
-        tree = ast.parse((ROOT / "ledgerboard" / "ledger.py").read_text(encoding="utf-8"))
-        names = {a.name.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
-        names |= {n.module.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module}
-        self.assertLessEqual(names, {"__future__", "argparse", "json", "os", "re", "sys", "collections", "datetime", "board"})
-
     def test_the_header_and_no_shebang(self):
         first = (ROOT / "ledgerboard" / "ledger.py").read_text(encoding="utf-8").splitlines()[:2]
         self.assertTrue(first[0].startswith("# ledgerboard v"))

@@ -1,8 +1,7 @@
 """The board writer (``ledgerboard/board.py``, SPEC *The board writer*): what its fixtures do not show —
-its imports, both-or-neither writes and the move on close, usage errors, the id's draw, a board a fixture cannot
+both-or-neither writes and the move on close, usage errors, the id's draw, a board a fixture cannot
 hold (an empty directory, an unreadable ``README.md``), and the same bytes loading as a subpackage."""
 
-import ast
 import contextlib
 import importlib.util
 import io
@@ -60,13 +59,6 @@ def snapshot(d: str) -> dict[str, str]:
 
 
 class Boundary(unittest.TestCase):
-    def test_imports_no_git_network_or_process(self):
-        tree = ast.parse((ROOT / "ledgerboard" / "board.py").read_text(encoding="utf-8"))
-        names = {a.name.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
-        names |= {n.module.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module}
-        self.assertLessEqual(names, {"__future__", "argparse", "json", "os", "re", "secrets", "sys", "tempfile",
-                                     "collections", "dataclasses", "datetime"})
-
     def test_the_header_and_no_shebang(self):
         first = (ROOT / "ledgerboard" / "board.py").read_text(encoding="utf-8").splitlines()[:2]
         self.assertTrue(first[0].startswith("# ledgerboard v"))

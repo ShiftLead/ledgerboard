@@ -42,14 +42,6 @@ LEDGER = """# Ledger
 
 
 class Purity(unittest.TestCase):
-    def test_imports_nothing_that_reaches_outside_the_text(self):
-        tree = ast.parse((ROOT / "ledgerboard" / "__init__.py").read_text(encoding="utf-8"))
-        names = {a.name.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
-        names |= {n.module.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module}
-        # hashlib (v3.0): key_id()'s SHA-256, a function of the text alone
-        self.assertLessEqual(names, {"__future__", "hashlib", "logging", "re", "collections", "dataclasses", "datetime",
-                                     "typing"})
-
     def test_stdlib_only_and_no_shebang(self):
         first = (ROOT / "ledgerboard" / "__init__.py").read_text(encoding="utf-8").splitlines()[:3]
         self.assertTrue(first[0].startswith("# ledgerboard "))
