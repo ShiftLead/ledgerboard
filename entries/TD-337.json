@@ -2,17 +2,18 @@
  "id": "TD-337",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-337",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-337",
  "pr": 616,
- "entered_at": "2026-12-17T22:21:07Z",
+ "entered_at": "2026-12-17T22:24:54Z",
  "counts": {
   "build:work-pushed": 1,
-  "review:ship": 1
+  "review:ship": 1,
+  "protected-read:changes-wanted": 1
  },
- "moves": 2,
- "offers": 1,
+ "moves": 3,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -23,6 +24,11 @@
    "head": "d4bd4c374918ec758b0bfee74d80fa02d6688818",
    "stage": "review",
    "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "d4bd4c374918ec758b0bfee74d80fa02d6688818",
+   "stage": "protected-read",
+   "outcome": "changes-wanted"
   }
  },
  "history": [
@@ -103,6 +109,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T22:21:07Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "changes-wanted",
+   "reason": "Read at d4bd4c374918ec758b0bfee74d80fa02d6688818. 1 (blocking). A lift whose answer holds a relative link loses its carve-out: the v4.0 writer and the v4.0 verdict disagree. ledgerboard/board.py plan_edit() relinks the whole closed file, its `Decided:` line included, while the ledger half logs the answer as given. lift_pr_verdict() (ledgerboard/__init__.py, `label, d = h_item.decided`) reads the label back from the relinked head file and passes it to decide_lift(), so the recomputed Log line differs and the verdict is review, `lift-ledger`. Reproduced from the new fixture \"a lift, closed in the same write, its links rewritten for the archive\", its base item given `Answers: Go: <how> | Not yet` and `Lifts: Go: <how>`, by running `board.py decide --answer \"Go: as [plan](../plans/cache.md)\" --by pat`, then lift_pr_verdict() on the result. The entry Log has `answer \"Go: as [plan](../plans/cache.md)\"`, the archived item `Decided: 2026-01-15 by pat \u2014 Go: as [plan](../../../plans/cache.md)`, and the verdict is carve_out False, \"docs/ledger/TD-100.md is not what decide_lift writes, byte for byte\". The same steps on the merge base (32ff399b) give carve_out True. A fixed answer holding a link, listed in Answers and Lifts, fails the same way. It fails safe (ordinary review), but it is a regression this PR causes, the reason it gives is misleading, and neither the SPEC v4.0 note nor the PR text names it: both say only a v3.x/v4.0 mix goes to review. Wanted: the verdict recomputes from the answer as it was given (the label before the relink, for the decide_lift and edit_item calls), or the writer leaves the `Decided:` value as written and SPEC says so; plus a verdict fixture whose lifting answer holds a relative link. Checked and sound: the Done when is met by board_writer/done_relinks; the suite (495) and the fixtures (545) pass; the ordinary lift with links in the body or title keeps its carve-out end to end; ledger.relink() matched the old one over 60,000 random cases but for 162, and the five of those I looked at all involved paths opening with `//`; no name moved into the module collides.",
+   "by": "ao-ledgerboard-protected-read-td-337",
+   "to": "build",
+   "head": "d4bd4c374918ec758b0bfee74d80fa02d6688818",
+   "findings": {
+    "all": 1,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-337",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T22:21:26Z",
+    "ended": "2026-12-17T22:24:54Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 691208,
+      "cache_write": 100479,
+      "input": 18,
+      "output": 9288,
+      "turns": 9,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 2.647
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T22:24:54Z"
   }
  ],
  "intent": null,
