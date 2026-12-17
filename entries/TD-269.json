@@ -2,19 +2,19 @@
  "id": "TD-269",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-269",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-269",
  "pr": 571,
- "entered_at": "2026-12-17T18:19:05Z",
+ "entered_at": "2026-12-17T18:22:27Z",
  "counts": {
   "build:work-pushed": 4,
-  "review:changes-wanted": 2,
+  "review:changes-wanted": 3,
   "review:ship": 1,
   "protected-read:refused": 1
  },
- "moves": 8,
- "offers": 1,
+ "moves": 9,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -22,7 +22,7 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "19ce1a761f45f927a55ca879ff1b0111b4e1f5db",
+   "head": "4ffc23c4863219a4f2dbf81b27cc01d2c7f866f7",
    "stage": "review",
    "outcome": "changes-wanted"
   },
@@ -413,6 +413,59 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T18:19:05Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Read at 4ffc23c4; suite 453 and fixtures 537 pass. 1. BLOCKING: a Dropped archived entry is read as Resolved and releases its dependant, where main (78556642) holds it. Archive text: '## TD-1:' / blank / '**Priority:** High' / blank / '**status:** Dropped 2026-01-01' / blank / '**Why:** it once read' / blank / '**Status:** Resolved 2025-12-01'. Ledger: TD-2 with '**Blocked by:** TD-1'. Run at both commits: main has _archived_status dropped and TD-2 blocked; this head has resolved and TD-2 pickable. Cause: under an untitled heading with the first field alone, the header is now only the Priority paragraph, so Status goes through _below_header() (ledgerboard/__init__.py, _below_header's last line), which prefers the first line in the format's own spelling over the first line. A '**status:**' in the paragraph main read as the header loses to any later '**Status:**' in the body. Control: without the later line, or with a title on the heading, both commits read dropped. This contradicts the v4.0 note in SPEC.md, that an entry whose first field stands alone above its Status still holds what waits on it, and none of the six Dropped fixtures has a second Status line. Fix so that a Status read below an untitled header is the first one that says something, whatever its spelling (or, if several disagree, the one that holds), and add this shape with a dependant to fixtures/ledger/empty_title.archive.md. 2. Not blocking: in the same shape, and under a field-shaped title line such as '**Title:** A thing' followed by a blank line, the non-lifted fields of the next paragraph (Owner, Kind, Added, Id take) were read on main and are now dropped. Run: owner: pat is in fields on main and absent at this head, so --where owner=pat no longer finds the entry, and a lost Id take weakens the id-take check. SPEC's v4.0 note says every field is read and that the next paragraph's fields are read as before. Either read them or say in SPEC that only Priority, Type, Blocked by, Part of and Status are read there.",
+   "by": "ao-ledgerboard-review-td-269",
+   "to": "build",
+   "head": "4ffc23c4863219a4f2dbf81b27cc01d2c7f866f7",
+   "findings": {
+    "all": 2,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-269",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T18:19:46Z",
+    "ended": "2026-12-17T18:22:27Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 635760,
+      "cache_write": 73450,
+      "input": 20,
+      "output": 6583,
+      "turns": 10,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.4868
+      }
+     }
+    },
+    "spent_before": {
+     "claude-sonnet-5-5": {
+      "input": 68,
+      "output": 21886,
+      "cache_read": 2179660,
+      "cache_write": 201618,
+      "turns": 34,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.4614
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T18:22:27Z"
   }
  ],
  "intent": null,
