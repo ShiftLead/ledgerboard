@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-304",
+ "holder": null,
  "branch": "build-td-304",
  "pr": 575,
  "entered_at": "2026-12-17T18:43:09Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "3f9997be8a90e16c873580892f444b88fd7fd57a",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "3f9997be8a90e16c873580892f444b88fd7fd57a",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T18:43:09Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 3f9997be8a90e16c873580892f444b88fd7fd57a. Done when is met: I removed each of the entry's four rules from _dated_anew() in turn and the new test failed each time, on the case the PR names; the four further removals the PR claims fail it too. Unchanged, the suite (454), the fixtures (537) and ruff pass. One finding, not blocking and outside the entry's Done when: no case holds which line counts when there are several. These three changes, made one at a time, still pass the whole suite and every fixture: the floor taken from the old Log's last line instead of its latest date (max(dates) -> dates[-1]); P taken from the gate's first old line instead of its last (was[-1] -> was[0]); L taken from the first added line instead of the last (now[-1] -> now[len(was)]). SPEC.md's event-undated says latest, last and last. The code is right today; three more rows in the same table would hold it: an old Log out of date order, two old gate added lines, and two lines added in one edit.",
+   "by": "ao-ledgerboard-protected-read-td-304",
+   "to": "merge",
+   "head": "3f9997be8a90e16c873580892f444b88fd7fd57a",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-304",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T18:44:23Z",
+    "ended": "2026-12-17T18:48:37Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 253603,
+      "cache_write": 59163,
+      "input": 10,
+      "output": 3409,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.4172
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T18:48:37Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-304": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "3f9997be8a90e16c873580892f444b88fd7fd57a",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
