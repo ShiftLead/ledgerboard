@@ -894,12 +894,14 @@ outside themselves, so an entry downstream of a cycle, however good its key, sti
 (`docs/ledger/rank.yml`), with no setting of its own. Its grammar: `#`
 comment lines first, then one line per entry, `TD-NNN: <key>`, sorted by key; nothing else. It is
 YAML-shaped but read only through `rank()`, which takes every key as a string (`09` is a key, not a
-number). The reader flags a line it cannot read and a repeated id (⚠, the first line holds), and a
+number). Its ids match by number, as everywhere in the rank, so a line for `TD-7` and one for `TD-007` are one
+entry's (v4.0). The reader flags a line it cannot read and a repeated id (⚠, the first line holds), and a
 blank line, a comment below the first entry, a line out of key order, or (v2.3) a key longer than 64
 characters (`KEY_NOTE_AT`), which a respace shortens (ℹ). The writer
-(`set_rank()`) sets or removes the given ids' lines, places a new line at its key's place, and keeps
-every other line byte for byte (a new line takes the file's own line ending); it refuses a result that does not
-read back with those ids so set or removed. A line for an archived entry is ignored — only open members carry a
+(`set_rank()`) sets or removes the given ids' lines, however a line pads its id, writes a line it sets with the id
+as given (v4.0), places a new line at its key's place, and keeps
+every other line byte for byte (a new line takes the file's own line ending); it refuses one entry set under two
+spellings of its id (v4.0), and a result that does not read back with those ids so set or removed. A line for an archived entry is ignored — only open members carry a
 card's key — and harmless until its card is wholly archived.
 
 **Rank writes** are made by a tool, each in a commit (and PR) that changes the rank file alone,
@@ -3013,6 +3015,12 @@ holds otherwise, where v3.5 said nothing. What `split_board()` writes is unchang
 its own members, where v3.5 took the best key among every member left, so an entry blocked by one of them could come
 ahead of it. Only the order within a card that holds a cycle changes; no parse, card key, pickable or flag does.
 
+**v4.0 matches the rank file's ids by number** (TD-243; *The rank*): `rank()` flags a line for `TD-7` after one for
+`TD-007` as a repeated id and gives the first alone, where v3.5 gave both with no flag, so `check()` gives an error for
+such a file and `respace()` refuses it until one line is removed. `set_rank()` sets or removes an entry's line however
+the line pads its id, where v3.5 left it beside the new one or in place, and a `renumber` moves such a line too. A
+rank file that spells each entry's id one way reads as before, and is written as before by a caller that spells it so.
+
 ## Appendix: grammar
 
 The grammars below are informative (v2.3: the open item line, a person's name and the rank file; v2.4: `Blocked by` and an Event section; v2.7: the entry header and the Log; v3.0: the item file; v3.3: the ledger lift's commit subject; later releases add the rest).
@@ -3251,8 +3259,8 @@ eol            ::= #xD #xA | [#xA-#xD#x1C-#x1E#x85#x2028#x2029]
 line-char      ::= [^#xA-#xD#x1C-#x1E#x85#x2028#x2029]
 ```
 
-What the productions leave to prose: the lines are sorted by key (`key_order()`), no id stands twice, and no key
-is longer than 64 characters (`KEY_NOTE_AT`). The last line may end without its `eol`, as `comment` and
+What the productions leave to prose: the lines are sorted by key (`key_order()`), no id stands twice, however it
+is padded, and no key is longer than 64 characters (`KEY_NOTE_AT`). The last line may end without its `eol`, as `comment` and
 `rank-entry` show.
 
 ### The entry header and the Log (v2.7)
