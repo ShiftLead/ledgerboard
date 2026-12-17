@@ -2791,6 +2791,38 @@
     }
    }
   },
+  "answered, no lift, closed done: a decision added again waits out the window": {
+   "2026-10-15": {}
+  },
+  "answered, no lift, closed done: an event's question waits out the window when its gate is added again": {
+   "2026-10-15": {}
+  },
+  "answered, no lift, closed lifted: a decision added again is asked at once": {
+   "2026-10-15": {
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "decide",
+       "TD-1 decision (pat)",
+       "An invented entry"
+      ]
+     ]
+    }
+   }
+  },
+  "answered, no lift, closed lifted: an event's question is filed at once when its gate is added again": {
+   "2026-10-15": {
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "decide",
+       "TD-1 event (ready)",
+       "event (ready) on TD-1 can no longer happen."
+      ]
+     ]
+    }
+   }
+  },
   "answered, no lift: a decision is not asked for 30 days, then asked": {
    "2026-11-03": {},
    "2026-11-04": {
@@ -5421,6 +5453,14 @@
   }
  },
  "sets": {
+  "closed_lifted": {
+   "to_close": {},
+   "to_file": {
+    "example.com/acme/widgets": [
+     "event (eps-ready) on TD-212 can no longer happen."
+    ]
+   }
+  },
   "head_in_reply": {
    "to_close": {},
    "to_file": {
