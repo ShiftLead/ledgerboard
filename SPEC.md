@@ -1369,7 +1369,9 @@ the gate, or by a new `gate lifted … answer` line whose suffix fits the board 
 `decided`, being what covers). Where the diff adds several such lines for one gate, the last is the one read, its
 suffix and its `by` alike:
 - **no suffix:** an item covering the gate at the base carries a new or changed `Decided:` at the head (open and
-  decided, or closed), or, decided already, is newly closed with the why `lifted` (`Closed: D — lifted`; on a v2
+  decided, or closed; v4.0: where the head moved the item, a close, the base answer is read from the base file with
+  its links rewritten by `relink_item()` for the head file's path, so a `Decided:` whose links the close alone
+  rewrote is no new or changed answer), or, decided already, is newly closed with the why `lifted` (`Closed: D — lifted`; on a v2
   line `— lifted.`) (the last part of a shared item an older
   writer decided; from v2.7 the last part's item is undecided at the base and gains its `Decided:` with its
   `Closed:`);
@@ -3098,6 +3100,9 @@ an item with none closes byte for byte as before. A decide that closes rewrites 
 answer too, while the entry's Log keeps the answer as given; `lift_pr_verdict()` takes the answer as given from
 the new Log lines or the item's fixed answers, the one whose links rewritten give the closed file's, so a lift
 whose answer holds a relative link, however it spells the path (`./x.md`, `a//b.md`), keeps its carve-out.
+`tripwire()` compares a moved item's head answer with its base answer relinked the same way, so closing an item
+already decided, with a why other than `lifted`, is no new answer however its links were rewritten: a lift with no
+suffix that only closes it is still flagged (`tripwire-no-decided`).
 
 **v4.0 moves an Ask's rest beside a commented-out Context** (TD-262; *The body's shape*, *The ledger writer*):
 `migrate-body` no longer counts a `Context` whose lead lies inside an HTML comment (a commented-out template) when it

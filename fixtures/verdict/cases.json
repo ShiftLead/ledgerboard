@@ -1678,6 +1678,13 @@
    "delete": [
     "docs/user_attention/2026-01-06-54236abb.md"
    ]
+  },
+  {
+   "name": "a decided item whose answer holds a link, closed for another reason",
+   "subject": "ledger: set TD-100 (session w-1)",
+   "delete": [
+    "docs/user_attention/2026-01-06-85a7b461.md"
+   ]
   }
  ],
  "uncovered": [

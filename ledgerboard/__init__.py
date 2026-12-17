@@ -8651,6 +8651,15 @@ def _answer_of(it: BoardItem) -> tuple:
     return it.decided, it.decided_by, it.decided_delegate, it.decided_scope
 
 
+def _moved_answer(it: BoardItem, hit: BoardItem, base_tree: Mapping[str, str]) -> tuple:
+    """The base item ``it``'s answer as the tripwire compares it with its head counterpart ``hit`` (v4.0): where the
+    head moved the item (a close), the base file's links rewritten by ``relink_item()`` for the head's path first,
+    as the close rewrote them, so a `Decided:` whose links the close alone rewrote is no new or changed answer."""
+    text = base_tree.get(f"{BOARD_DIR}/{it.path}") if it.path and hit.path and it.path != hit.path else None
+    moved = parse_item(relink_item(text, it.path, hit.path), it.path) if text is not None else None
+    return _answer_of(moved if moved is not None else it)
+
+
 def _covering_ids(*covering: Sequence[tuple[BoardItem, str]]) -> str:
     """The ids of the covering items two tripwire flags name (v3.6, SPEC *The merge gate's verdicts*): each once,
     in id order (bytewise), joined by ``, ``; an item with no id is left out, so ``""`` when every one lacks one."""
@@ -8668,7 +8677,8 @@ def tripwire(base_tree: Mapping[str, str], head_tree: Mapping[str, str], subject
     ``override:`` line for it, or by a new ``gate lifted … answer`` line whose suffix fits the board:
 
     - none: an item covering the gate at the base (covers(), state ``open`` or ``decided``) carries a new or
-      changed `Decided:` at the head, decided or closed, or, already decided, is newly closed with the why
+      changed `Decided:` at the head, decided or closed (v4.0: compared with the base answer's links rewritten as
+      the close rewrites them, ``_moved_answer()``), or, already decided, is newly closed with the why
       ``lifted`` (``Closed: D — lifted``; on a v2 line ``— lifted.``) (the
       last part of a shared item an older writer decided; from v2.7 the last part's item is undecided at the base
       and gains its `Decided:` with its `Closed:`);
@@ -8726,7 +8736,7 @@ def tripwire(base_tree: Mapping[str, str], head_tree: Mapping[str, str], subject
             answered_here = []  # the covering items the head answers: (base item, head item)
             for it, s in cov_b:
                 for hit in h_by.get(_ident(it), []):
-                    gained = hit.decided is not None and _answer_of(hit) != _answer_of(it)
+                    gained = hit.decided is not None and _answer_of(hit) != _moved_answer(it, hit, base_tree)
                     newly_lifted = (it.decided is not None and it.closed is None and hit.closed is not None
                                     and hit.closed[1] == "lifted" and hit.decided is not None)
                     if gained or newly_lifted:

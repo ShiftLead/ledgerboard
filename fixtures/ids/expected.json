@@ -103,15 +103,6 @@
    [],
    []
   ],
-  "taken_for_another_branch_warns": [
-   [],
-   [
-    [
-     "id-branch",
-     "taken for another branch: TD-130 (elsewhere)"
-    ]
-   ]
-  ],
   "taken_by_only_no_take": [
    [
     [
@@ -120,6 +111,15 @@
     ]
    ],
    []
+  ],
+  "taken_for_another_branch_warns": [
+   [],
+   [
+    [
+     "id-branch",
+     "taken for another branch: TD-130 (elsewhere)"
+    ]
+   ]
   ]
  },
  "next_id": [
