@@ -1,5 +1,5 @@
-# docs/cadence.toml — this repo's cadence settings (TD-096). Consumer-owned: sync.sh creates it
-# once and never overwrites it. People write it; tools only read it and never rewrite it, so a
+# docs/cadence.toml — this repo's cadence settings (TD-096). Consumer-owned: `agent-cadence adopt`
+# creates it once and never overwrites it. People write it; tools only read it and never rewrite it, so a
 # comment saying why a value was chosen is safe here (cadence.md §9.18).
 #
 # Every tool reads a value through `agent-cadence run cadence_config.py get <key>` (Python >= 3.11).
@@ -32,15 +32,13 @@ precheck = "ruff check . && python3 -m unittest discover -s tests && python3 fix
 ledger-ids-host = "off"
 
 # --- opt-outs (cadence.md Adoption checklist step 9): what this repo does not adopt, each
-# naming the ADR that decided it. Read by sync.sh and sync.sh --verify; --verify reports each
-# as OPTED-OUT. Nothing uncommented here means the whole cadence is adopted.
+# naming the ADR that decided it. Read by `agent-cadence adopt` (through `cadence_config.py
+# opt-outs`). Nothing uncommented here means the whole cadence is adopted.
 #
 # [not-adopted]
 # "§4" = "docs/decisions/0001-….md"
-#     §4 (branch → PR → squash) is not how this repo works: agent-cadence hook pre-push is
-#     neither shipped nor locked (an unedited copy is removed; an edited one is kept, with a
-#     WARN), no pre-push shim is installed (an existing one is removed either way), and
-#     sync-all.sh pushes its sync branch for the owner to merge instead of opening a PR.
+#     §4 (branch → PR → squash) is not how this repo works: adopt installs no pre-push shim
+#     (an existing one is removed).
 #
 # [skip-seed]
 # "docs/claude-memory/MEMORY.md" = "docs/decisions/0001-….md"

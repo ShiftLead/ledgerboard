@@ -1,6 +1,6 @@
 # AGENTS.md
 
-<!-- Seeded by agent-cadence's sync.sh (TD-092): created once if missing, never overwritten — this
+<!-- Seeded by `agent-cadence adopt` (TD-092): created once if missing, never overwritten — this
      file is the repo's own. Codex and most agent tools read AGENTS.md; Claude Code reads CLAUDE.md,
      so a repo keeps its map here and makes CLAUDE.md the one line `@AGENTS.md` (cadence.md §7.6).
      Keep the first section first: it is how a session in any tool gets the cadence's wake-up. -->
