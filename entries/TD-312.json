@@ -2,22 +2,29 @@
  "id": "TD-312",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "first-read",
- "holder": "ao-ledgerboard-first-read-td-312",
+ "stage": "second-read",
+ "holder": null,
  "branch": "design-td-312",
  "pr": 556,
- "entered_at": "2026-12-17T16:12:37Z",
+ "entered_at": "2026-12-17T16:17:05Z",
  "counts": {
-  "design:work-pushed": 1
+  "design:work-pushed": 1,
+  "first-read:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "first-read": {
+   "head": "d898c3d45005ff9dfab5015f23c2069546a1eb98",
+   "stage": "first-read",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "design",
@@ -66,6 +73,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T16:12:37Z"
+  },
+  {
+   "from": "first-read",
+   "outcome": "ship",
+   "reason": "Ready, read at d898c3d4. Docs only. Round 7 and its closing fact-checks are recorded, the fixes are in the plan, the synopsis says where the design stands, TD-148's end-of-rounds item is back on the board, and TD-312 archives in this PR. Two findings, neither blocking. Both can go into the next round or B1. 1. The plan's *Consumers* paragraph says a repo whose checker is still on an earlier release \"sees one thing from a vN writer: a Log written above a closing rule is a log-line error\". There are at least two more. On main, `edit --section Ask` on an entry ending `**Why:** Invented.` / blank / `---` puts the Ask below the break, and body_problems() is clean. vN puts it above the break, and main's body_problems() flags that entry field-lines. In the same way an `**Answers:** Go | Not yet` written as the last section above the rule makes main's entry_answers() refuse it (answers-unusable), where main's own writer's output is read. The order it advises (checker first) still holds. The sentence, and the SPEC Versions text that names only log-line, should name these too. 2. *A fence line in a comment* calls its exception \"a flag on a hand-written shape\", and the list of newly refused writes does not have it, but writes are refused on that shape too. Take Fix `Steps.`, a comment holding a fence line, `More words.`, blank, `---`, then a second comment holding a fence line. main accepts `note` on it (run). Under D1 the body without the tail ends in an open raw fence, so the new `**Log:**` falls inside it (_entry_sections() returns one Fix section) and edit_entry()'s older read-back refuses. The tail check does not fire, because the tail is unchanged. So every Log-writing write on such an entry, a lift included, becomes refused. The plan should say so, or cut differently, and hold it with a fixture.",
+   "by": "ao-ledgerboard-first-read-td-312",
+   "to": "second-read",
+   "head": "d898c3d45005ff9dfab5015f23c2069546a1eb98",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-first-read-td-312",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T16:13:06Z",
+    "ended": "2026-12-17T16:17:05Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 1704399,
+      "cache_write": 129885,
+      "input": 34,
+      "output": 26230,
+      "turns": 17,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.1228
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T16:17:05Z"
   }
  ],
  "intent": null,
