@@ -5735,8 +5735,10 @@ STATUS_WORDS = ("open", "resolved", "superseded", "dropped", "designed", "built"
                 "done", "moved", "obe")
 # The head, read whole or not at all: the word is followed by its end, a `:`, its date or `by`, or by a
 # `.` and then any of those or whitespace; a date or a `by <id>` there is part of the head, and is followed
-# by the end, whitespace or a `:`. So `Resolved. Shipped it` is a head and a tail (TD-242), and
-# `In progress`, `Open, held`, `Resolved 2026-10-03.` and `Open 2026-01-01T10:00` are prose.
+# by the end, whitespace or a `:`. A lowercase `by` and whitespace straight after the word, its `.` or its
+# date always begins a `by <id>`, so with no id there the Status is prose. So `Resolved. Shipped it` is a
+# head and a tail (TD-242), and `In progress`, `Open, held`, `Resolved 2026-10-03.`,
+# `Open 2026-01-01T10:00`, `Resolved by hand` and `Resolved. by hand` are prose.
 STATUS_HEAD_RE = re.compile(
     r"^(?P<word>[A-Za-z]+)(?:\.(?=$|:|[ \t])|(?=$|:|[ \t]+\d{4}-\d{2}-\d{2}|[ \t]+by[ \t]))"
     r"(?:[ \t]+(?P<date>\d{4}-\d{2}-\d{2})(?![\d-])|(?![ \t]+\d{4}-\d{2}-\d{2}))"
@@ -6042,7 +6044,9 @@ def status_notes_to_log(text: str) -> str:
     line that would begin with a writer's prefix is written ``note: <text>``. The Status is left as
     ``<Word>[.] [D] [by <id>]``. The word is not in bold and is followed by its end, ``:``, its date or
     ``by``, or by a ``.`` and then any of those or whitespace, so the words of ``Resolved. Shipped it`` are
-    its tail; a date or ``by <id>`` there is followed by the end, whitespace or ``:``. An unknown word, a
+    its tail; a date or ``by <id>`` there is followed by the end, whitespace or ``:``. A lowercase ``by``
+    and whitespace straight after the word, its ``.`` or its date always begins a ``by <id>``, so with no
+    id there (``Resolved. by hand``) the Status is prose. For prose, an unknown word, a
     Status with nothing after its head, or text with no date to give it: the text is returned as given, not
     reformatted. Refused for an entry ``canonical()`` refuses, and when
     there are notes to lift into a Log that is not the body's last section."""

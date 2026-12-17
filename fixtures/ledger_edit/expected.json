@@ -2865,6 +2865,9 @@
   },
   "note_lifts_words_after_a_period": {
    "ok": "## TD-094: x\n\n**Added:** 2026-01-02\n**Status:** Open.\n\n**Why:** w\n\n**Log:**\n- 2026-01-02: Half built\n- 2026-01-20: looked again\n"
+  },
+  "archive_copies_a_by_without_an_id_whole": {
+   "ok": "## TD-094: x\n\n**Added:** 2026-01-02\n**Status:** Resolved 2026-01-20\n\n**Why:** w\n\n**Resolved:** 2026-01-20\n\n**Log:**\n- 2026-01-02: was: Open. by design, held\n- 2026-01-20: archived: Resolved — done\n"
   }
  },
  "entry_text": {
@@ -3563,6 +3566,42 @@
    "log_problems": [],
    "status_notes_to_log": {
     "ok": "## TD-094: x\n\n**Added:** 2026-01-02\n**Status:** Resolved.Shipped it\n\n**Why:** w\n"
+   }
+  },
+  "by_without_an_id_is_prose": {
+   "gate_added": {},
+   "gate_age": {},
+   "log_lines": [],
+   "log_problems": [],
+   "status_notes_to_log": {
+    "ok": "## TD-094: x\n\n**Added:** 2026-01-02\n**Status:** Resolved by hand\n\n**Why:** w\n"
+   }
+  },
+  "period_then_by_an_id_then_words": {
+   "gate_added": {},
+   "gate_age": {},
+   "log_lines": [],
+   "log_problems": [],
+   "status_notes_to_log": {
+    "ok": "## TD-094: x\n\n**Added:** 2026-01-02\n**Status:** Superseded. by TD-095\n\n**Why:** w\n\n**Log:**\n- 2026-01-02: it moved\n"
+   }
+  },
+  "period_then_by_without_an_id_is_prose": {
+   "gate_added": {},
+   "gate_age": {},
+   "log_lines": [],
+   "log_problems": [],
+   "status_notes_to_log": {
+    "ok": "## TD-094: x\n\n**Added:** 2026-01-02\n**Status:** Resolved. by hand\n\n**Why:** w\n"
+   }
+  },
+  "period_then_capital_by_is_a_tail": {
+   "gate_added": {},
+   "gate_age": {},
+   "log_lines": [],
+   "log_problems": [],
+   "status_notes_to_log": {
+    "ok": "## TD-094: x\n\n**Added:** 2026-01-02\n**Status:** Open.\n\n**Why:** w\n\n**Log:**\n- 2026-01-02: By design, held\n"
    }
   }
  }
