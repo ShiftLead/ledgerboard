@@ -356,6 +356,39 @@ class BoardOnlyLeftOpen(unittest.TestCase):  # v2.7: a --board-only lift that do
         self.assertNotIn("left_open", plan.info)
 
 
+class CrossRepoRefusalOrder(unittest.TestCase):
+    """Another repo's item given ``--ledger`` or ``--board-only`` (SPEC *The board writer*, TD-258): who answered is
+    checked first, then the option, then the gate's person and ``Answered by:``."""
+
+    OPTIONS = (({"ledger": "ledger"}, "so no --ledger here"), ({"board_only": True}, "so no --board-only"))
+
+    def refusal(self, gate: str, by: str, **option) -> str:
+        item = L.item_file("Go there?", "2026-01-20", "2026-01-12", None, None, f"tools#TD-4 {gate}", kind="decide",
+                           answers=["Go", "Not yet"], default=0,
+                           detail={"context": "It waits.", "question": "Go?", "recommended": "ready"})
+        with tempfile.TemporaryDirectory() as tmp:
+            board = make_board(tmp, {f"{ID}.md": item}, "# Board\n\nLedgerboard: 3\nPeople: robin, sam\n")
+            before = snapshot(board)
+            with self.assertRaises(L.Refused) as e:
+                B.plan_edit(board, "decide", ID, answer="Go", by=by, today="2026-01-15", **option)
+            self.assertEqual(snapshot(board), before)
+        return str(e.exception)
+
+    def test_a_by_off_people_is_refused_before_the_option(self):
+        for option, _ in self.OPTIONS:
+            with self.subTest(option=option):
+                self.assertEqual(self.refusal("decision (robin)", "kim", **option),
+                                 "--by kim is not on the board's People: (robin, sam)")
+
+    def test_the_option_is_refused_before_the_gates_person_and_answered_by(self):
+        for gate, without in (("decision (kim)", "the gate's person kim is not on"),
+                              ("decision (robin)", "only robin answers for")):
+            self.assertIn(without, self.refusal(gate, "sam"))  # the later check does refuse it
+            for option, words in self.OPTIONS:
+                with self.subTest(gate=gate, option=option):
+                    self.assertIn(words, self.refusal(gate, "sam", **option))
+
+
 class Review(unittest.TestCase):
     def test_a_new_file_takes_the_umask_mode(self):
         with tempfile.TemporaryDirectory() as tmp:
