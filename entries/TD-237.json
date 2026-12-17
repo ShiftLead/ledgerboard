@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-237",
+ "holder": null,
  "branch": "build-td-237",
  "pr": 566,
  "entered_at": "2026-12-17T17:08:18Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "6a275b00238033bf0394e9f2764539c537f75dbd",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "6a275b00238033bf0394e9f2764539c537f75dbd",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T17:08:18Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 6a275b0. Done when is met: SPEC, check() and the writer agree on an undeclared field and on Tracker in a ledger that declares Fields: (run by hand through set, edit, edit --remove and reopen). Suite (436), fixtures (524) and ruff pass; taking tracker out of the own fields fails 3 tests and 5 fixtures. None of the 3 findings blocks. (1) The PR now conflicts with main in SPEC.md, so it cannot merge as it stands: TD-236 (#564) added its own v4.0 note at the same place. Keep both notes; merged that way with main at a6ff022, the suite (445) and fixtures (524) pass. (2) Confirmed from the earlier review: the v4.0 note leaves out that a ledger whose Fields: line declares only Tracker now declares no field, so its other undeclared fields stop being flagged and refused (set --field Area=x is written there). One sentence in the note covers it. (3) SPEC's Fields: paragraph says the writer refuses a new, or a set, that brings an undeclared field; reopen of an archived entry that carries one is refused too (undeclared-field, exit 1) and is not named.",
+   "by": "ao-ledgerboard-protected-read-td-237",
+   "to": "merge",
+   "head": "6a275b00238033bf0394e9f2764539c537f75dbd",
+   "findings": {
+    "all": 3,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-237",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T17:08:27Z",
+    "ended": "2026-12-17T17:11:52Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 374676,
+      "cache_write": 88461,
+      "input": 12,
+      "output": 5812,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 2.1536
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T17:11:52Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-237": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "6a275b00238033bf0394e9f2764539c537f75dbd",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
