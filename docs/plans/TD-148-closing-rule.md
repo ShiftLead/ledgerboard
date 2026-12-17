@@ -1,6 +1,6 @@
 # TD-148: an entry's closing rule is no section's text
 
-**Status:** Draft 8, 2026-12-17 (round 7, TD-312). Class: **wide** (a change to the published, vendored format:
+**Status:** Draft 9, 2026-12-17 (round 7, TD-312). Class: **wide** (a change to the published, vendored format:
 what `check()` flags, what three readers read and where the writers put what they add; cap 6 rounds, cadence.md
 §4.8). Round 7, past the cap, is the one Paul's answer **One more round** bought (2026-12-16). The record:
 [docs/reviews/TD-148.md](../reviews/TD-148.md). In plain words: [docs/synopses/TD-148.md](../synopses/TD-148.md).
@@ -18,8 +18,8 @@ above it, and so the last line of that entry's last section. Where that section 
 
 - `check()` flags it `field-lines` (`_body_faults()` on that body returns `[('field-lines', 'ask', 'lines', 0)]`, the Ask's line): the break
   is text past the Ask's line. With the break above the Ask instead, nothing is flagged.
-- The Ask a person reads is `Should it? Yes or no. ---` (`_entry_ask()`): until v4.0 an Ask's later paragraphs are
-  read with it (v3.3, *Text a person reads*), so the break reaches the `decide` the gate sweep files.
+- An entry whose last section is its `**Context:**` gives the gate sweep a context ending in `---`
+  (`_entry_context()`). (Through v3.5 the Ask a person reads ends in it too; from v4.0, TD-135, an Ask is its line.)
 - With `**Answers:** Go | Not yet` as the last section instead, `entry_answers()` refuses it (*the **Answers:**
   field runs past its line*), so `check()` flags the gated entry `answers-unusable` and the sweep offers no answers.
 - With the `**Log:**` as the last section instead, `check()` flags `log-line` (*Log line '---' is not …*), and
@@ -43,10 +43,10 @@ the body, the last line of whatever section came before. An entry that ended in 
   files.
 - Canonical form keeps the body byte for byte (SPEC *Canonical form*); changing what it writes is a release each
   consumer reformats its entries for once, which this design does not need: no entry's canonical bytes change.
-- The release that carries this design is **v3.N**: N is one more than the minor of the
-  highest v3 tag when B1's PR merges (v3.6 while v3.5 is the highest tag; v3.1, never tagged, is passed over). B1
-  joins that release beside whatever SPEC already gives it. The builder writes the number wherever this plan's SPEC
-  text says `v3.N`.
+- The release that carries this design is written **vN** here: the release SPEC's newest *Versions* paragraph names,
+  while that release has no tag when B1's PR merges (v4.0 today, TD-135's), else the next minor above the highest
+  tag. B1 joins that release beside whatever SPEC already gives it, and the builder writes its number wherever this
+  plan's SPEC text says `vN`.
 - The module reads one entry's text without knowing which layout it came from: `body_problems(text)`,
   `entry_answers(entry_text)` and `canonical(text)` take an entry, not a ledger.
 
@@ -113,7 +113,7 @@ write may put one blank line before it (*Writers*, below).
   such a `---` as the line's setext underline, a heading, so it is the line's, never a separator; the v1 seed
   agent-cadence ships (`files/docs/technical_debt.md`) sets its rules after a blank line, and the case agent-cadence
   TD-283 reports is that form.
-- **Every version.** The rule is read in v1, in v2 and from v4.0: a split entry keeps its v1 separator, and a v2
+- **Every version.** The rule is read in a v1 ledger and a v2 one alike: a split entry keeps its v1 separator, and a v2
   file written by hand may end with one; telling them apart would need the ledger's layout, which an entry's text
   does not carry.
 
@@ -187,7 +187,7 @@ byte for any entry. `check()` flags less, but for one shape: the tail held only 
 so taking it out of a section removes text a flag can name and adds none, on the raw and the comment-dropped paths
 alike, except that a fence line in a comment in the tail no longer pairs one above it (D1, *A fence line in a
 comment*), a new `fence-open`. No item key, canonical form or Log line
-changes: a minor release.
+changes, so it asks for no major release of its own.
 
 ## Options weighed
 
@@ -216,11 +216,11 @@ The build adds or changes these, word for word.
 
 **The entry** (SPEC *The entry*), *The body* bullet's first sentence, from *is everything after the header block.* to:
 
-> is everything after the header block, its closing tail (below, v3.N) aside.
+> is everything after the header block, its closing tail (below, vN) aside.
 
 and a new bullet after *The body* bullet and its sub-bullets, before *Data fields*:
 
-> - **The closing rule** (v3.N). Read on the body with HTML comments dropped (each comment and its newlines
+> - **The closing rule** (vN). Read on the body with HTML comments dropped (each comment and its newlines
 >   removed), the body's last line with words is the entry's **closing rule** when it is a thematic break — up to
 >   three spaces, then three or more of one of `-`, `*` or `_`, with any spaces or tabs between and after them and
 >   nothing else — outside a code fence, and it is the body's first line or the line above it is blank (a line is
@@ -241,52 +241,52 @@ and a new bullet after *The body* bullet and its sub-bullets, before *Data field
 **Canonical form**, the body's line, changed from *the body byte for byte, with its leading and trailing blank lines
 dropped and one trailing newline* to:
 
-> - the body byte for byte, with its leading and trailing blank lines dropped (its closing tail, v3.N, kept as
+> - the body byte for byte, with its leading and trailing blank lines dropped (its closing tail, vN, kept as
 >   written as its end), and one trailing newline.
 
 **The body's shape** (v3.3), after its first sentence (*… cut at `## ` headings outside HTML comments:*), the
 sentence before the list of kinds gains:
 
-> … `check()` flags four kinds on each open entry's raw body, its closing tail aside (v3.N, *The entry*), cut at
+> … `check()` flags four kinds on each open entry's raw body, its closing tail aside (vN, *The entry*), cut at
 > `## ` headings outside HTML comments: …
 
 **The body's shape** (v3.3), its `fence-open` clause, *(fence lines inside a comment count, as the writers read
 them)*, becomes:
 
-> (fence lines inside a comment count, as the writers read them, but for a comment in the closing tail, v3.N,
+> (fence lines inside a comment count, as the writers read them, but for a comment in the closing tail, vN,
 > *The entry*)
 
 **The ledger writer**, *`migrate-body`* (v3.3), at the end of its bullet:
 
-> An entry's closing tail (v3.N, *The entry*) is no section's text: an Ask whose only text past its line is the
+> An entry's closing tail (vN, *The entry*) is no section's text: an Ask whose only text past its line is the
 > closing tail is already migrated, and a rewritten entry keeps the closing tail as its end.
 
 **The ledger as a directory**, *Migration*, after *… is its file with trailing blank lines trimmed to one newline.*:
 
-> A `---` between two v1 entries is the first's closing rule (v3.N, *The entry*), kept in its file.
+> A `---` between two v1 entries is the first's closing rule (vN, *The entry*), kept in its file.
 
 **The merge gate's verdicts**, `ask_pr_verdict()`'s `ask-sections` condition, its opening *the head file's text, less
 its one final newline, ends in the line* becomes:
 
-> the head file's text, less its one final newline, and less its closing tail (v3.N, *The entry*) and the newline
+> the head file's text, less its one final newline, and less its closing tail (vN, *The entry*) and the newline
 > before that where it has one, ends in the line
 
 **Versions**, a new paragraph after the last one there:
 
-> **v3.N reads an entry's closing rule as the entry's** (TD-148; *The entry*, *Canonical form*, *The body's shape*,
+> **vN reads an entry's closing rule as the entry's** (TD-148; *The entry*, *Canonical form*, *The body's shape*,
 > *The ledger writer*, *The ledger as a directory*, *The merge gate's verdicts*): a thematic break that is the body's last line with words, read
 > with comments dropped, below a blank line or with no line above it, is no section's text, nor is the rest of its
 > closing tail. `check()` no longer flags a data field or a Log that is the last section before it (`field-lines`,
-> `log-line`), `entry_answers()` reads an `Answers` or `Lifts` that is the last section before it, the Ask a person
-> reads and its context leave it out, and `migrate-body` leaves it in place; a fence line in a comment in the
+> `log-line`), `entry_answers()` reads an `Answers` or `Lifts` that is the last section before it, the context a person
+> reads leaves it out, and `migrate-body` leaves it in place; a fence line in a comment in the
 > closing tail no longer pairs one above it (`fence-open`). Writers put what they add before it, where they put it
 > after until now, and `ask_pr_verdict()` reads the question's note above the closing tail. The last section of an entry with one reads without it; an entry without one reads and flags as before,
 > and writes as before, but that a write which would end it in such a break is now refused, as is one
 > that would change the closing tail of an entry with one. An earlier release reads
-> a Log that a v3.N writer put above a closing rule as holding a line that is no Log line (`log-line`). No item key, canonical form or Log line changes.
+> a Log that a vN writer put above a closing rule as holding a line that is no Log line (`log-line`). No item key, canonical form or Log line changes.
 
-**Elsewhere in SPEC.** *An entry's own answers* (a field that runs past its line), *Text a person reads* (an Ask's
-later paragraphs) and the Log's line rule are not amended: each reads a section, and the new *The entry* bullet
+**Elsewhere in SPEC.** *An entry's own answers* (a field that runs past its line), *Text a person reads* (an entry's
+context) and the Log's line rule are not amended: each reads a section, and the new *The entry* bullet
 takes the closing tail out of every section for every reader. Where the writers' bullets say *the end of the body*
 (`set`, `note`, `edit`, `archive`), the new bullet's *Every writer keeps the closing tail … after what it adds* is the
 rule for the tail.
@@ -340,7 +340,7 @@ All invented, no real ledger's text. Each `check()` case calls `check()` (so `bo
   migrated: not written, not refused); `fmt --check` on a split file ending in its rule (no change), and the
   report's `--check --base` over an edit of it (no `not-canonical`).
 - `fixtures/sweep/`: the `decide` the sweep files for a gated entry ending `**Ask:** Should it? Yes or no. / (blank) /
-  ---` (its text without `---`); and a gated entry ending `**Answers:** Go | Not yet / (blank) / **Lifts:** Go / (blank) / ---`
+  **Context:** Two costs. / (blank) / ---` (its text and its context without `---`); and a gated entry ending `**Answers:** Go | Not yet / (blank) / **Lifts:** Go / (blank) / ---`
   (its answers offered, no `answers-unusable`).
 - `fixtures/verdict/` `ask` cases: a question asked on an entry whose base file ends `(blank) / ---` (`carve_out`
   true, the head's note above the rule), and the same head with its rule deleted (`ask-bytes`).
@@ -350,14 +350,14 @@ All invented, no real ledger's text. Each `check()` case calls `check()` (so `bo
 ## Builds
 
 One build, **B1**: the SPEC text above, the reading at `_entry_parts()` and `_render()` (D1), `migrate-body`'s
-case (D2), `ask_pr_verdict()`'s last line (D1), and the fixtures, in one PR, for the next minor release (v3.N, *What
+case (D2), `ask_pr_verdict()`'s last line (D1), and the fixtures, in one PR, for release vN (*What
 is already settled*). Done when
 that PR has merged with the SPEC text, the fixtures, and the suite, the fixtures and ruff green.
 
 **Consumers.** None changes its code: each takes the release in its routine vendor PR, agent-cadence first, then
-ShiftLead's sync PR (AGENTS.md). A repo whose checker is still on an earlier release sees one thing from a v3.N
+ShiftLead's sync PR (AGENTS.md). A repo whose checker is still on an earlier release sees one thing from a vN
 writer: a Log written above a closing rule is a `log-line` error there, since that reader takes the `---` as a Log
-line. It clears when the repo's own copy moves to v3.N, so a repo takes v3.N in its checker (its agent-cadence pin)
+line. It clears when the repo's own copy moves to vN, so a repo takes vN in its checker (its agent-cadence pin)
 before a tool that writes its entries does; the vendor order above already has agent-cadence first. Until a consumer vendors it, a closing-rule `field-lines` on a standing ledger is
 ℹ (counted against `old`, v3.3) and an error only on an entry an edit changed, and agent-cadence's v1 seed (`files/docs/technical_debt.md`) needs no change. No consumer entry is filed.
 
@@ -365,12 +365,12 @@ before a tool that writes its entries does; the vendor order above already has a
 
 - Removing the rule from split files (D3, *Options weighed*).
 - A thematic break anywhere else in a body: it is prose, or text past a data field's line, as in v3.3.
-- A v2 file that a writer before v3.N already wrote past its rule (a Log appended after a split entry's `---`):
+- A v2 file that a writer before vN already wrote past its rule (a Log appended after a split entry's `---`):
   the `---` is mid-body text there, flagged under an Ask as before, and no rule about trailing lines reaches it.
   Its hand fix, in a PR of its own, is to delete the `---` line (or move it last); `check()` names the Ask's
   `field-lines`, so such a file is found.
 - An entry whose `---` sits directly under its header block, no blank line between: the header block holds a line
   that is not a field, so `_entry_parts()` refuses it (*Ledger entries and their edits*) and the writers leave it to
   a person, as today.
-- TD-135 (v4.0, the strict reader) needs no change: D1 is read in every version, and v4.0 reads a data field as its
+- TD-135 (v4.0, the strict reader, merged) is unchanged: v4.0 reads a data field as its
   line with the rule already outside the body.
