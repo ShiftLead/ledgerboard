@@ -2,7 +2,8 @@
 function, or a command line, with the input one refusal names and checks that refusal's words, so deleting the
 refusal fails a test. decided_file()'s
 two read-back guards are reached by making the reader disagree: no input is known to reach either (a fuzz of the
-two writers found one for item_file()'s guard alone), and SPEC states the rule they hold."""
+two writers found one for item_file()'s guard alone), and SPEC states the rule they hold. respace()'s is reached
+the same way (TD-222): the other read-back guards are held by fixtures."""
 
 import contextlib
 import io
@@ -161,6 +162,16 @@ class Gates(Case):
                 entries = {"TD-5": ENTRY.format(gate=gate).replace("TD-501", "TD-5")}
                 self.refused("lee is not on the board's People: (pat)", L.decide_lift, q, entries, "Not yet", "lee",
                              "2026-01-15", ["pat"], answered_by)
+
+
+class Respace(Case):
+    RANK = "TD-001: 2|0|000000zzzzzzzzzz1\nTD-002: 2|0|000000zzzzzzzzzz2\n"
+
+    def test_keys_that_would_not_keep_the_files_order_are_refused(self):
+        self.assertEqual(L.respace(self.RANK, "")[1], ["TD-001", "TD-002"])  # as it stands, both are shortened
+        real = L._spread
+        with mock.patch.object(L, "_spread", lambda lo, hi, n: real(lo, hi, n)[::-1]):
+            self.refused("the respaced keys would not keep the file's order", L.respace, self.RANK, "")
 
 
 README = "# Board\n\nLedgerboard: 3\nPeople: pat\n"

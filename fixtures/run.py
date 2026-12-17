@@ -36,7 +36,9 @@ Fixtures, each an invented input and its expected JSON:
   of one board compared* says; ``board/split_notes.json`` holds ``split_board_notes()`` of each such split.
 - ``board_split/<case>/`` (v3.0): ``board.md`` and an optional ``archive.md`` through ``split_board()`` — the
   files or the refusal, ``split_board_notes()`` of them, and whether each line's persisted key (the hash a
-  consumer's ``board:<8 hex>`` holds) ends an id — against ``expected.json``.
+  consumer's ``board:<8 hex>`` holds) ends an id — against ``expected.json``. ``readback_*`` (TD-222): a split
+  refused because its files read back as other items, another ``People:``, ``Answered by:`` or ``Delegates:``, or
+  with a problem of their own.
 - ``board_dir/<case>/`` (v3.0): ``board/`` (or ``case.json``'s ``path``, relative to the case, which need not
   exist; its ``unreadable`` paths read as None) through ``load_board()`` — its form, major, path and problems, its
   reads as ``board/``'s, ``board_dir_problems()`` and ``version_problem()``, and with ``since`` the ids such a read
@@ -133,7 +135,8 @@ Fixtures, each an invented input and its expected JSON:
   refused, or the ids it ``needs`` — except ``report_*_plain*``, each report's plain text in
   ``expected_stdout.txt`` as ``board_writer/``'s ``show`` has it. From v3.1, ``ask_*``: ``set --ask`` and ``new --ask`` and their refusals, the
   old two writes each refused, the writes over an ungated Ask (a standing one passes, a ``renumber`` or ``reopen``
-  is refused), and ``--check`` of the ledger a decide lift left (``ask_check_after_decide``).
+  is refused), and ``--check`` of the ledger a decide lift left (``ask_check_after_decide``). ``split_readback_*``
+  and ``body_migrate_readback_refused`` (TD-222): a rewrite refused because it reads back as something else.
 - ``status/cases.json`` → ``status/expected.json`` (v2.7; ``migrate/``'s ``status_problem`` group until v3.0, which
   removed ``migrate_entry()``): ``status_problem()`` of each form, in its place and out of it.
 - ``person_text/cases.json`` → ``person_text/expected.json`` (v3.2): *Text a person reads* — each case a call

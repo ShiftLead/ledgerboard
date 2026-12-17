@@ -1093,6 +1093,18 @@
   {
    "name": "refused_repeated",
    "text": "## Rotate the key\n\n**Kind:** act\n**Added:** 2026-11-11\n**Session:** w-9 on host-a\n**Context:** TD-1\n**Due:** 2026-11-20\n**Due:** 2026-11-21\n"
+  },
+  {
+   "name": "refused_context_ends_in_two_crs",
+   "text": "## Rotate the key\n\n**Kind:** act\n**Added:** 2026-11-11\n**Context:** TD-1\r\r\n**Due:** 2026-11-20\n"
+  },
+  {
+   "name": "refused_closed_ends_in_two_crs",
+   "text": "## Rotate the key\n\n**Kind:** act\n**Added:** 2026-11-11\n**Context:** TD-1\n**Due:** 2026-11-20\n**Closed:** 2026-11-19\r\r\n"
+  },
+  {
+   "name": "refused_body_line_ends_in_two_crs",
+   "text": "## Rotate the key\n\n**Kind:** act\n**Added:** 2026-11-11\n**Context:** TD-1\n**Due:** 2026-11-20\n\n- **Context:** The key is old.\r\r\n"
   }
  ],
  "ids": {
