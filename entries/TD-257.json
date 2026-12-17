@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-257",
+ "holder": null,
  "branch": "build-td-257",
  "pr": 609,
  "entered_at": "2026-12-17T21:29:00Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "6c7537f6379a91857cfc565c0eadefd9568b704b",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "6c7537f6379a91857cfc565c0eadefd9568b704b",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -91,6 +96,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T21:29:00Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 6c7537f6379a91857cfc565c0eadefd9568b704b. Ready: the Done when holds. Checked: the whole appendix as it reads merged with main (#608 included; git merges the two cleanly) was read for refusals no function makes, and none is left. The seven test lines and a wider matrix (ten field-name spellings, opening or after a dash or no-break space, in text, Context, label and an fyi Context) were run through v2.8 item_problem(), which refuses every one, and through split_board() and item_file_problem() at the head: split_board() refuses none. The few item files faulted are faulted by the item file own rules (an empty heading, a lone answer, a Doer on a decide), as the new sentence says. The suite (489), the fixtures (544) and ruff pass at the head; cadence/precheck is green. The new test also passes without the SPEC change, as it must with no code change: it pins the behaviour the text now describes. 1 finding, not blocking (nit): SPEC.md, the open item line: \"no line the v2.x writers wrote opens one with it\" is too wide. v2.0 to v2.2 had no item_problem(), and v2.2 item_line() writes \"Parts: x. Context: TD-1.\" and \"Say go. Context: Due: x.\" without refusing; SPEC *Versions* says itself that the refusal came in v2.3. \"the writers from v2.3\" would be exact. The block is headed v2.3, so a reader is unlikely to be misled.",
+   "by": "ao-ledgerboard-protected-read-td-257",
+   "to": "merge",
+   "head": "6c7537f6379a91857cfc565c0eadefd9568b704b",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-257",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T21:29:30Z",
+    "ended": "2026-12-17T21:31:57Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 243860,
+      "cache_write": 62399,
+      "input": 10,
+      "output": 5153,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.5667
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T21:31:57Z"
   }
  ],
  "intent": null,
@@ -101,5 +147,10 @@
   "ao-ledgerboard-protected-read-td-257": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "6c7537f6379a91857cfc565c0eadefd9568b704b",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
