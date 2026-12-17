@@ -2,17 +2,18 @@
  "id": "TD-271",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-271",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-271",
  "pr": 628,
- "entered_at": "2026-12-17T23:50:56Z",
+ "entered_at": "2026-12-17T23:54:31Z",
  "counts": {
   "build:work-pushed": 1,
-  "review:ship": 1
+  "review:ship": 1,
+  "protected-read:changes-wanted": 1
  },
- "moves": 2,
- "offers": 1,
+ "moves": 3,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -23,6 +24,11 @@
    "head": "c00c9f476fdbd4c9551d3dee2dc05dd56cd456c8",
    "stage": "review",
    "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "c00c9f476fdbd4c9551d3dee2dc05dd56cd456c8",
+   "stage": "protected-read",
+   "outcome": "changes-wanted"
   }
  },
  "history": [
@@ -103,6 +109,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T23:50:56Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "changes-wanted",
+   "reason": "Read at c00c9f476fdbd4c9551d3dee2dc05dd56cd456c8. Fixtures (544) and suite (502) pass on that head; the two new cases do pin a Why-only edit as standing and a Priority edit as an error. One thing must change before this ships: the new SPEC sentence still says things check() does not do, which is the fault TD-271 was filed for. 1 (blocking) SPEC.md The ledger, the waits-on graph (lines 387-390), and the v4.0 note. (a) 'the graph is written in header fields alone' contradicts SPEC's own header-block passage: a Blocked by or Part of written below the header block is read where the header lacks it, and it is an edge of the graph. (b) So 'an edit to an entry's body alone leaves both flags standing' is false: with TD-22 Blocked by TD-21, adding '**Blocked by:** TD-22' below TD-21's header block (the header untouched) gives TD-21 an error cycle flag; the same with a Part of below the header. The PR body's 'a body edit can neither make a cycle nor break one' is false for the same reason. (c) 'an edit to the header block of any entry on a cycle fails' is false too: reordering the header's lines, respelling Blocked by as blocked-by, adding a non-field line to the header, or a blank line that drops Blocked by below the header all leave the flag standing. check() compares the fields it reads (name and value, lifted below-header lines among them, order and spelling aside), not the header block's text. Wanted: word the rule by the fields read rather than the header block's text, drop or correct the 'header fields alone' reason, and add a fixture case for a body-only edit that adds a below-header Blocked by on a cycle (an error), so the text and a fixture agree on every body-only edit. 2 (not blocking) fixtures/ledger_edit/expected.json: the diff also rewrites the key order of answers_unusable_against_old and answers_unusable_no_old. The values are identical, but the PR body says only the two new cases' expected output changed. 3 (not blocking, behaviour older than this PR) a legacy edge made from the part's side passes: with TD-23 Blocked by TD-24, giving TD-24 'Part of: TD-23' leaves legacy-part on the untouched parent as standing information, so the edit that creates the edge is not refused. The new text is consistent with this (the parent's fields did not change), but its reason covers cycles only; worth an entry of its own if the edit should fail.",
+   "by": "ao-ledgerboard-protected-read-td-271",
+   "to": "build",
+   "head": "c00c9f476fdbd4c9551d3dee2dc05dd56cd456c8",
+   "findings": {
+    "all": 3,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-271",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T23:51:17Z",
+    "ended": "2026-12-17T23:54:31Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 641542,
+      "cache_write": 104641,
+      "input": 16,
+      "output": 7539,
+      "turns": 8,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 2.6303
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T23:54:31Z"
   }
  ],
  "intent": null,
