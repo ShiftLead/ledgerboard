@@ -43,8 +43,10 @@ the body, the last line of whatever section came before. An entry that ended in 
   files.
 - Canonical form keeps the body byte for byte (SPEC *Canonical form*); changing what it writes is a release each
   consumer reformats its entries for once, which this design does not need: no entry's canonical bytes change.
-- The release that carries this design is **v3.N**: N is the first v3 minor with no tag when B1's PR merges. The
-  builder writes that number wherever this plan's SPEC text says `v3.N`.
+- The release that carries this design is **v3.N**: N is one more than the minor of the
+  highest v3 tag when B1's PR merges (v3.6 while v3.5 is the highest tag; v3.1, never tagged, is passed over). B1
+  joins that release beside whatever SPEC already gives it. The builder writes the number wherever this plan's SPEC
+  text says `v3.N`.
 - The module reads one entry's text without knowing which layout it came from: `body_problems(text)`,
   `entry_answers(entry_text)` and `canonical(text)` take an entry, not a ledger.
 
@@ -85,7 +87,7 @@ write may put one blank line before it (*Writers*, below).
   `---` is then read by nothing (bar that fallback, where it is the last section's text, as today), as in v1 it
   separated entries and meant nothing. A reader given an entry's text
   with comments already dropped finds the same rule as the raw readers, since the rule is decided on that text
-  for both; the suite checks the two paths agree on every `check` fixture but the fence-in-a-comment one.
+  for both; the suite checks the two paths on the new `check` cases (*The fixtures*).
 - **Writers** keep the tail, verbatim, as the entry's end, after everything they write: a Log made or a line
   appended (`note`, `set`, `lift`, `archive`, `reopen`), a section added or replaced (`edit --section`, the Fix's
   replacement on `archive`), a tool's question (`ask_gate()`, whose note is then the Log's last line, above the
@@ -120,19 +122,30 @@ dropped) into the body without the tail and the tail (`""` for none), deciding t
 dropped and mapping the cut back to the text it was given. `_entry_parts()` keeps its three-tuple and
 returns the body without the tail, so every reader built on it needs no change; `_entry_tail(text)`, new, returns
 the tail of the body `_entry_parts()` cut. `_render()` gains a `tail` argument (default `""`), written after the
-body: as the body when the body is empty; else on the line after it, with one blank line first where the tail's
+body: as the body, its leading blank lines dropped, when the body is empty; else on the line after it, with one blank line first where the tail's
 comment-dropped text does not open with a blank line (*Writers*, above). Each writer that renders an entry passes `_entry_tail()` of the text it was given: `canonical()`,
 `edit_entry()` (every action in `ENTRY_ACTIONS`: `set`, `note`, `edit`, `archive`, `reopen`, `renumber`,
 `rename_ref`), `_logged()` (the lift's write, among others),
 `status_notes_to_log()` and `migrate_body()` — every caller of `_render()` but `entry_text()`, whose new entry has
 none; each then runs `canonical()`, which cuts the tail again
-and keeps it. `_readback()` returns the tail as a fifth element, so `canonical()`'s own read-back covers it; the writers'
-checks (`edit_entry()`'s and `_logged()`'s sections compared) do not, and the writers' fixtures (*The fixtures*)
-are what hold each writer to keeping the tail. `_entry_tail(text)` normalises line ends as `_entry_parts()` does
+and keeps it. `_readback()` returns the tail as a fifth element, so `canonical()`'s own read-back covers it. The writers' checks
+(`edit_entry()`'s and `_logged()`'s sections compared) do not see it, so each caller of `_render()` but `canonical()`
+also makes **the tail check** (below). `_entry_tail(text)` normalises line ends as `_entry_parts()` does
 and cuts the whole body, before any trim of the tail, itself. `_body_faults()` keeps its contract (a body in, faults out); `body_problems()` and
 `migrate_body()` give it the body without the tail. `_raw_entry_texts()` and `_entry_texts()` cut at `## `
 headings as today and need no change, nor does `ledger.py`'s read of `_entry_parts(out)[2]` after an edit, which
 then reads the body without the tail, as meant.
+
+**The tail check.** Before its other read-back, `edit_entry()`, `_logged()`, `status_notes_to_log()`,
+`migrate_body()` and `entry_text()` each compare `_entry_tail()` of what they are about to return with the tail they
+were given (`""` for `entry_text()`), leading blank lines dropped from both, and refuse a difference. So a writer that
+forgets the tail is refused, not silent. It also refuses two writes that were accepted before, each on an entry with
+no closing rule: words that end the body in a thematic break below a blank line (`edit --section Fix` with `Steps.`, a
+blank line, `---` where the Fix is last; a new entry whose last section ends so), and an `edit --remove` that leaves
+such a break last. Written, the break would leave its section and become the entry's closing rule, which nobody asked
+for. The refusal says: *the entry would end in a thematic break, which is its closing rule and no section's text —
+leave the break out, or delete it by hand first*. Where the entry has a closing rule already, the same words are
+accepted: the typed break is then text above the rule, as *The one line* says.
 
 **The question's verdict.** `ask_pr_verdict()` asks that the head entry file's last line be the note `ask_gate()`
 ends on, and it reads that line from the raw file. With the tail kept below the Log, the file ends in the tail, and
@@ -160,7 +173,8 @@ in a v2 file is read by nothing, and costs one line. `split_notes()` names nothi
 ### What it changes for a reader
 
 Before D1 a closing rule is the last line of the last section. Under D1 that section's text ends before the
-tail. A ledger with no closing rule reads, flags and writes exactly as before. `canonical()` writes no different
+tail. A ledger with no closing rule reads and flags exactly as before, and
+writes as before but for the two refusals of *The tail check*. `canonical()` writes no different
 byte for any entry. `check()` flags less, but for one shape: the tail held only a break, blank lines and comments,
 so taking it out of a section removes text a flag can name and adds none, on the raw and the comment-dropped paths
 alike, except that a fence line in a comment in the tail no longer pairs one above it (D1, *A fence line in a
@@ -209,7 +223,8 @@ and a new bullet after *The body* bullet and its sub-bullets, before *Data field
 >   with comments dropped alike. A v1 ledger's `---` between entries is the entry above's closing rule, and a
 >   split keeps it in that entry's file. Every writer keeps the closing tail as written, as the entry's end, after what it
 >   adds or replaces, with one blank line put between them where the closing tail, with comments dropped, does not
->   open with a blank line and the body above it is not empty. A fence line inside a comment in the closing tail pairs with none above it (`fence-open`).
+>   open with a blank line and the body above it is not empty. On an entry with no closing rule, a write that would
+>   end the body in one (a section's words ending in such a line, or a section removed from below it) is refused. A fence line inside a comment in the closing tail pairs with none above it (`fence-open`).
 >   Only the last such line is one; a break with words after it, or with words on the line above it (a setext
 >   underline), is text.
 
@@ -255,8 +270,9 @@ its one final newline, ends in the line* becomes:
 > `log-line`), `entry_answers()` reads an `Answers` or `Lifts` that is the last section before it, the Ask a person
 > reads and its context leave it out, and `migrate-body` leaves it in place; a fence line in a comment in the
 > closing tail no longer pairs one above it (`fence-open`). Writers put what they add before it, where they put it
-> after until now, and `ask_pr_verdict()` reads the question's note above the closing tail. The last section of an entry with one reads without it; an entry without one reads, flags and writes as
-> before. No item key, canonical form or Log line changes.
+> after until now, and `ask_pr_verdict()` reads the question's note above the closing tail. The last section of an entry with one reads without it; an entry without one reads and flags as before,
+> and writes as before, but that a write which would end it in such a break is now refused. An earlier release reads
+> a Log that a v3.N writer put above a closing rule as holding a line that is no Log line (`log-line`). No item key, canonical form or Log line changes.
 
 **Elsewhere in SPEC.** *An entry's own answers* (a field that runs past its line), *Text a person reads* (an Ask's
 later paragraphs) and the Log's line rule are not amended: each reads a section, and the new *The entry* bullet
@@ -284,8 +300,11 @@ All invented, no real ledger's text. Each `check()` case calls `check()` (so `bo
   `Ask / (blank) / --- / (blank) / ---` (the upper one); `Ask / (blank) / --- / (blank) / More words.`; `Ask /
   (blank) / --` and `Ask / (blank) / -*-`; `Ask / (blank) / ``` / --- / ``` ` (in a fence, no rule); `**Ask:** x
   <!-- c / (blank) / --> / ---` (the drop glues the `---` to the Ask). Flagged `fence-open`: `<!-- / ``` / --> /
-  Ask / (blank) / --- / (blank) / <!-- / ``` / -->` (the stated exception; the dropped path clean). Every case but
-  the last is also read through the comment-dropped path, which flags the same.
+  Ask / (blank) / --- / (blank) / <!-- / ``` / -->` (the stated exception; the dropped path clean). The suite
+  also reads each of these cases' entries with comments dropped first, and compares `body_problems()`,
+  `log_problems()`, `entry_answers()` (its result or refusal), `_entry_ask()` and `_entry_context()` with the raw
+  reading: equal for every one but the last. Older `check` fixtures are not compared: some hold leads and fences in
+  comments, which the two paths read differently with or without this rule.
 - `fixtures/ledger_edit/` `canonical` cases: an entry with a closing rule after one blank line and after three
   (each byte for byte); a body that is only `---` (byte for byte); `<!-- c -->`, a
   blank line, `---` as the whole body (byte for byte, the whole body its tail); a line of
@@ -293,12 +312,17 @@ All invented, no real ledger's text. Each `check()` case calls `check()` (so `bo
   no blank (byte for byte, no blank inserted); and a rule with trailing spaces (byte for byte); each run twice (idempotent).
 - `fixtures/ledger_edit/` `edit_entry` cases, on an entry ending `**Fix:** …`, three blank lines and `---`: `note`
   (the Log made above the tail, the tail kept); a second `note` (the line appended above it); `edit --section Done
-  when` adding a section, and replacing the Fix (each above the rule); `edit --section Ask --remove` on an ungated entry
+  when` adding a section, and replacing the Fix (each above the rule); `renumber` and `rename_ref` (the tail kept); `edit --section Ask --remove` on an ungated entry
   whose body is its Ask, a blank line and `---` (the body left is `---` alone); `archive` and `reopen` (the Resolved line
   and Log above it); `set --blocked-by` adding a gate, whose `gate added` Log line is made above it; and `note` and `edit --section` on an entry whose body is
   only `---`, and on one whose body is `<!-- a`, `-->---` (the new text, one blank line, then the tail); and
   `note` on one whose body is `<!-- c --> / ---`, and on one whose body is `Fix / <!-- c --> / ---` (the Log, then the
   tail, no blank inserted: both tails open blank only once dropped).
+- *The tail check*: `edit --section Fix` with the words `Steps. / (blank) / ---` on an entry that ends in its Fix with
+  no rule (refused, in the check's words), and on one with a closing rule (accepted, the typed break above the rule);
+  `edit --section Ask --remove` on an ungated `Fix / (blank) / --- / (blank) / Ask` (refused, the same words); and an
+  `entry_text` case whose last section ends `(blank) / ---` (refused, the same words). In `fixtures/lift/`, a
+  `lift_gate()` and a `reassign_gate()` on an entry with a closing rule (the Log line above it, the tail kept).
 - `fixtures/ledger_writer/`: `migrate-body` on a ledger holding an entry whose Ask has a second paragraph and a
   closing rule (the Context made, the tail last, as written) and one whose only extra line is the rule (already
   migrated: not written, not refused); `fmt --check` on a split file ending in its rule (no change), and the
@@ -319,7 +343,10 @@ is already settled*). Done when
 that PR has merged with the SPEC text, the fixtures, and the suite, the fixtures and ruff green.
 
 **Consumers.** None changes its code: each takes the release in its routine vendor PR, agent-cadence first, then
-ShiftLead's sync PR (AGENTS.md). Until a consumer vendors it, a closing-rule `field-lines` on a standing ledger is
+ShiftLead's sync PR (AGENTS.md). A repo whose checker is still on an earlier release sees one thing from a v3.N
+writer: a Log written above a closing rule is a `log-line` error there, since that reader takes the `---` as a Log
+line. It clears when the repo's own copy moves to v3.N, so a repo takes v3.N in its checker (its agent-cadence pin)
+before a tool that writes its entries does; the vendor order above already has agent-cadence first. Until a consumer vendors it, a closing-rule `field-lines` on a standing ledger is
 ℹ (counted against `old`, v3.3) and an error only on an entry an edit changed, and agent-cadence's v1 seed (`files/docs/technical_debt.md`) needs no change. No consumer entry is filed.
 
 ## Not done
