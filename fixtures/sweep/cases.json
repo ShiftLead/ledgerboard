@@ -1903,6 +1903,193 @@
    ]
   },
   {
+   "name": "no such day: a gate added line is skipped for the gate's other line",
+   "entries": {
+    "TD-1": {
+     "blocked": "event (ready)",
+     "log": [
+      "2026-10-01: filed by a-1",
+      "2026-10-04: gate added: event (ready)",
+      "2026-10-32: gate added: event (ready)"
+     ]
+    },
+    "TD-2": {
+     "blocked": "until 2026-10-01"
+    }
+   },
+   "results": [
+    [
+     "TD-1",
+     "ready",
+     "not yet"
+    ]
+   ],
+   "days": [
+    "2026-11-03",
+    "2026-11-04"
+   ]
+  },
+  {
+   "name": "no such day: a gate's only line is skipped for the first Log line",
+   "entries": {
+    "TD-1": {
+     "blocked": "event (ready)",
+     "log": [
+      "2026-10-04: looked",
+      "2026-09-31: gate added: event (ready)"
+     ]
+    },
+    "TD-2": {
+     "blocked": "until 2026-10-01"
+    }
+   },
+   "results": [
+    [
+     "TD-1",
+     "ready",
+     "not yet"
+    ]
+   ],
+   "days": [
+    "2026-11-03",
+    "2026-11-04"
+   ]
+  },
+  {
+   "name": "no such day: the first Log line is skipped for the next",
+   "entries": {
+    "TD-1": {
+     "blocked": "event (ready)",
+     "log": [
+      "2026-09-31: looked",
+      "2026-10-04: looked again"
+     ]
+    },
+    "TD-2": {
+     "blocked": "until 2026-10-01"
+    }
+   },
+   "results": [
+    [
+     "TD-1",
+     "ready",
+     "not yet"
+    ]
+   ],
+   "days": [
+    "2026-11-03",
+    "2026-11-04"
+   ]
+  },
+  {
+   "name": "no such day: a Log with no day is skipped for Added",
+   "entries": {
+    "TD-1": {
+     "blocked": "event (ready)",
+     "added": "2026-10-04",
+     "log": [
+      "2026-09-31: gate added: event (ready)"
+     ]
+    },
+    "TD-2": {
+     "blocked": "until 2026-10-01"
+    }
+   },
+   "results": [
+    [
+     "TD-1",
+     "ready",
+     "not yet"
+    ]
+   ],
+   "days": [
+    "2026-11-03",
+    "2026-11-04"
+   ]
+  },
+  {
+   "name": "no such day: an Added that is none gives no age",
+   "entries": {
+    "TD-1": {
+     "blocked": "event (ready)",
+     "added": "2026-09-31"
+    },
+    "TD-2": {
+     "blocked": "until 2026-10-01"
+    }
+   },
+   "results": [
+    [
+     "TD-1",
+     "ready",
+     "not yet"
+    ]
+   ],
+   "days": [
+    "2026-12-31"
+   ]
+  },
+  {
+   "name": "no such day: a decision kept waiting then is asked",
+   "entries": {
+    "TD-1": {
+     "blocked": "decision (pat)",
+     "log": [
+      "2026-10-32: kept waiting: decision (pat) — by pat; answer \"Not yet\""
+     ]
+    },
+    "TD-2": {
+     "blocked": "until 2026-10-01"
+    }
+   },
+   "days": [
+    "2026-11-03"
+   ]
+  },
+  {
+   "name": "no such day: a decision's other kept waiting line still holds it",
+   "entries": {
+    "TD-1": {
+     "blocked": "decision (pat)",
+     "log": [
+      "2026-10-05: kept waiting: decision (pat) — by pat; answer \"Not yet\"",
+      "2026-10-32: kept waiting: decision (pat) — by pat; answer \"Not yet\""
+     ]
+    },
+    "TD-2": {
+     "blocked": "until 2026-10-01"
+    }
+   },
+   "days": [
+    "2026-11-03",
+    "2026-11-04"
+   ]
+  },
+  {
+   "name": "no such day: an event's question kept waiting then is filed",
+   "entries": {
+    "TD-1": {
+     "blocked": "event (ready)",
+     "log": [
+      "2026-10-32: kept waiting: event (ready) — by pat; answer \"Rewrite the check\""
+     ]
+    },
+    "TD-2": {
+     "blocked": "until 2026-10-01"
+    }
+   },
+   "results": [
+    [
+     "TD-1",
+     "ready",
+     "impossible"
+    ]
+   ],
+   "days": [
+    "2026-11-03"
+   ]
+  },
+  {
    "name": "audit: an unanswered item does not satisfy it",
    "entries": {
     "TD-1": {

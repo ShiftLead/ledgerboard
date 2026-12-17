@@ -1132,6 +1132,17 @@ class TheLog(unittest.TestCase):
         self.assertEqual(L.gate_age(text, "decision (Pat)"), date(2026, 1, 9))
         self.assertEqual(L.gate_age(text, "until 2026-05-01"), date(2026, 1, 3))
 
+    def test_a_log_date_that_is_no_day_is_flagged(self):  # v4.0 (TD-267): an error where the edit changed the entry
+        old = L.edit_entry(self.ENTRY, "note", today="2026-01-03", words="looked")
+        new = old.replace("- 2026-01-03: looked", "- 2026-02-30: looked")
+        self.assertEqual(L.log_problems(old), [])
+
+        def flags(was):
+            return [(r["level"], r["standing"]) for r in L.check("# L\n\n" + new, "", old="# L\n\n" + was,
+                                                                  today="2026-01-20") if r["kind"] == "log-line"]
+        self.assertEqual(flags(old), [("error", False)])
+        self.assertEqual(flags(new), [("info", True)])
+
     def test_gate_added_of_an_unreadable_log_is_none(self):  # v2.5: no day to count from, and check() goes on
         two = ("## TD-084: Two Logs\n\n**Priority:** Low\n**Blocked by:** event (x)\n\n**Why:** w\n\n"
                "**Event (x):** the next record.\ncheck: host-log s \"x\"\n\n**Log:**\n- 2026-01-02: gate added: event (x)"

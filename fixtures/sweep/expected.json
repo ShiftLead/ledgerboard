@@ -3118,6 +3118,189 @@
     }
    }
   },
+  "no such day: a Log with no day is skipped for Added": {
+   "2026-11-03": {
+    "lifts": [
+     [
+      "TD-2",
+      "until 2026-10-01"
+     ]
+    ]
+   },
+   "2026-11-04": {
+    "lifts": [
+     [
+      "TD-2",
+      "until 2026-10-01"
+     ]
+    ],
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "decide",
+       "TD-1 event (ready)",
+       "Still waiting on event (ready) for TD-1?"
+      ]
+     ]
+    }
+   }
+  },
+  "no such day: a decision kept waiting then is asked": {
+   "2026-11-03": {
+    "lifts": [
+     [
+      "TD-2",
+      "until 2026-10-01"
+     ]
+    ],
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "decide",
+       "TD-1 decision (pat)",
+       "An invented entry"
+      ]
+     ]
+    }
+   }
+  },
+  "no such day: a decision's other kept waiting line still holds it": {
+   "2026-11-03": {
+    "lifts": [
+     [
+      "TD-2",
+      "until 2026-10-01"
+     ]
+    ]
+   },
+   "2026-11-04": {
+    "lifts": [
+     [
+      "TD-2",
+      "until 2026-10-01"
+     ]
+    ],
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "decide",
+       "TD-1 decision (pat)",
+       "An invented entry"
+      ]
+     ]
+    }
+   }
+  },
+  "no such day: a gate added line is skipped for the gate's other line": {
+   "2026-11-03": {
+    "lifts": [
+     [
+      "TD-2",
+      "until 2026-10-01"
+     ]
+    ]
+   },
+   "2026-11-04": {
+    "lifts": [
+     [
+      "TD-2",
+      "until 2026-10-01"
+     ]
+    ],
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "decide",
+       "TD-1 event (ready)",
+       "Still waiting on event (ready) for TD-1?"
+      ]
+     ]
+    }
+   }
+  },
+  "no such day: a gate's only line is skipped for the first Log line": {
+   "2026-11-03": {
+    "lifts": [
+     [
+      "TD-2",
+      "until 2026-10-01"
+     ]
+    ]
+   },
+   "2026-11-04": {
+    "lifts": [
+     [
+      "TD-2",
+      "until 2026-10-01"
+     ]
+    ],
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "decide",
+       "TD-1 event (ready)",
+       "Still waiting on event (ready) for TD-1?"
+      ]
+     ]
+    }
+   }
+  },
+  "no such day: an Added that is none gives no age": {
+   "2026-12-31": {
+    "lifts": [
+     [
+      "TD-2",
+      "until 2026-10-01"
+     ]
+    ]
+   }
+  },
+  "no such day: an event's question kept waiting then is filed": {
+   "2026-11-03": {
+    "lifts": [
+     [
+      "TD-2",
+      "until 2026-10-01"
+     ]
+    ],
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "decide",
+       "TD-1 event (ready)",
+       "event (ready) on TD-1 can no longer happen."
+      ]
+     ]
+    }
+   }
+  },
+  "no such day: the first Log line is skipped for the next": {
+   "2026-11-03": {
+    "lifts": [
+     [
+      "TD-2",
+      "until 2026-10-01"
+     ]
+    ]
+   },
+   "2026-11-04": {
+    "lifts": [
+     [
+      "TD-2",
+      "until 2026-10-01"
+     ]
+    ],
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "decide",
+       "TD-1 event (ready)",
+       "Still waiting on event (ready) for TD-1?"
+      ]
+     ]
+    }
+   }
+  },
   "owing: a lift logged the day before the answer is its lift": {
    "2026-11-03": {
     "to_file": {
