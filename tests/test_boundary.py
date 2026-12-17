@@ -1,6 +1,7 @@
 """The package's boundary (AGENTS.md *What this repo is*): the module reads no file, and none of the three files
 runs a process or reaches the network. Held by reading each file's source, so a call on a path no test takes is
-still seen: its imports, what it uses of each import, and the builtins that need no import."""
+still seen: its imports, what it uses of each import, the builtins that need no import, and in the module the
+methods that read through a path or an open file it is passed."""
 
 import ast
 import importlib
@@ -27,10 +28,13 @@ ALLOWED = {
 # Builtins that run code the source does not show, or reach every other builtin by name; and the ones that read.
 HIDDEN = {"__builtins__", "__import__", "__loader__", "__spec__", "breakpoint", "compile", "eval", "exec", "globals"}
 READS = {"input", "open"}
+# And the methods that read through a value passed in, a path or an open file, with no import to show it.
+READ_METHODS = {"exists", "glob", "is_dir", "is_file", "iterdir", "lstat", "open", "read", "read_bytes", "read_text",
+                "readinto", "readline", "readlines", "readlink", "rglob", "stat", "walk"}
 
 
 def outside(file: str, source: str) -> list[str]:
-    """What ``source``, as the package's ``file``, uses beyond ``ALLOWED`` and the builtins it may call."""
+    """What ``source``, as the package's ``file``, uses beyond ``ALLOWED`` and the builtins and methods it may call."""
     tree, allowed, found = ast.parse(source), ALLOWED[file], []
     refused = HIDDEN | READS if file == "__init__.py" else HIDDEN
     parent = {child: node for node in ast.walk(tree) for child in ast.iter_child_nodes(node)}
@@ -67,6 +71,8 @@ def outside(file: str, source: str) -> list[str]:
                 if sub := use(node, module, a.name):
                     bound[a.asname or a.name] = sub
     for node in ast.walk(tree):
+        if file == "__init__.py" and isinstance(node, ast.Attribute) and node.attr in READ_METHODS:
+            found.append(f"{file}:{node.end_lineno}: .{node.attr}")
         if not isinstance(node, ast.Name):
             continue
         if node.id in refused:
@@ -110,7 +116,9 @@ class Boundary(unittest.TestCase):
 
     def test_a_file_read_in_the_module_is_refused(self):
         self.assert_refused(
-            "__init__.py", "open(path).read()", "read = open; read(path)", "input()", "import os", "import io",
+            "__init__.py", "open(path).read()", "read = open; read(path)", "input()", "path.read_text()",
+            "path.read_bytes()", "path.open()", "read = path.read_text; read()", "list(path.iterdir())",
+            "path.parent.glob('*')", "path.exists()", "path.read()", "path.readlines()", "import os", "import io",
             "from pathlib import Path", "from . import board", "from .board import fs_read", "import logging.config",
             "logging.FileHandler(path)", "from logging import FileHandler", "logging.os.listdir(path)",
             "eval('open')(path)", "__import__('os')", "__builtins__['open'](path)", "globals()['__builtins__']")

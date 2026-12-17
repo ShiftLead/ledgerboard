@@ -47,9 +47,9 @@ subpackage; and `fixtures/` (a Markdown input and its expected JSON per case). *
 
 - **Never in the package:** git, the network, the machine roster, forges, trackers, delivery,
   sweeps, sessions, or logic that knows either consumer. The module reads no file; the writers read
-  and write only the files they are given. `tests/test_boundary.py` holds each file's imports and
-  calls to this. What a caller needs from outside the text is
-  passed in (the cross-repo resolver of `pickable()`). Two named exceptions: the release header's
+  and write only the files they are given. `tests/test_boundary.py` refuses a file read in
+  the module, and a process call or a network import in any of the three files; it does not check
+  which files the writers touch. What a caller needs from outside the text is passed in (the cross-repo resolver of `pickable()`). Two named exceptions: the release header's
   SYNCED FILE line names agent-cadence as the vendoring repo, and the subject parser still reads the
   three `shiftlead: …` insert subjects written before ledgerboard existed.
 - **Public repo:** fixtures are invented, never copied from a real repo's ledger or board; no
