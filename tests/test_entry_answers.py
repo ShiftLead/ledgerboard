@@ -44,6 +44,12 @@ class EntryAnswersRefusals(unittest.TestCase):
             with self.subTest(want=want):
                 self.assertIn(want, refusal(body))
 
+    def test_an_old_spelling_is_refused_never_prose(self):  # v4.0: TD-119's step-1 scan keeps matching it
+        for body in ("**Answers**: Go | Not yet\n", "**Answers** Go | Not yet\n", "**Lifts**: Go\n",
+                     "**Answers:** Go | No\n\n**Lifts**: Go\n", "**Fix:** x\n\n**answers** Go | No\n"):
+            with self.subTest(body=body):
+                self.assertIn("starts no section", refusal(body))
+
     def test_the_first_fault_is_named(self):
         # A field running past its line comes before the Lifts with no Answers.
         self.assertIn("runs past its line", refusal("**Lifts:** Go\nmore\n"))

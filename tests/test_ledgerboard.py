@@ -908,10 +908,10 @@ class EntryWriters(unittest.TestCase):  # v2.2: one entry's canonical form (ledg
 
     def test_a_section_runs_to_the_next_lead(self):
         body = ("words first\n\n**Why:** a\n\nb\n\n**Fix (to design):** c\n\n**Fix:** d\n- e\n\n- f\n\n"
-                "```\n\n**Not:** a lead\n```\n\n**Done when** g")
+                "```\n\n**Not:** a lead\n```\n\n**Done when:** g\n\n**Nor** this\n\n**Or**: this")
         got = [(lead, t.split("\n")[-1]) for lead, t in L._entry_sections(body)]
         self.assertEqual(got, [(None, "words first"), ("Why:", "b"), ("Fix (to design):", "**Fix (to design):** c"),
-                               ("Fix:", "```"), ("Done when", "**Done when** g")])
+                               ("Fix:", "```"), ("Done when:", "**Or**: this")])  # v4.0: a non-strict lead is prose
         self.assertEqual([L._section_key(x) for x in ("Done when", "Done when:", "Fix (to design):")],
                          ["done when", "done when", "fix (to design)"])
 
