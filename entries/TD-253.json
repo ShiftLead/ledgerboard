@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-253",
+ "holder": null,
  "branch": "build-td-253",
  "pr": 605,
  "entered_at": "2026-12-17T21:08:40Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "0e3af2b0813e6a36b4cc040faa1e71e43c25538f",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "0e3af2b0813e6a36b4cc040faa1e71e43c25538f",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T21:08:40Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 0e3af2b0. SPEC.md, the delegates_problems() docstring and _delegates_problems() now agree, and match design D2 (TD-132 plan, line 91): a self-grant skips the two People: faults only. I ran the entry's own example and three others against the function; the suite (484) and the fixtures (544) pass. The new fixture holds both halves: pat is on People:, so an added People: fault would fail it, and so would dropping the repeated scope or repeated grant. One finding, not blocking: ledgerboard/__init__.py:2804, the reflowed docstring leaves one line of 206 characters where its neighbours wrap below 120; ruff.toml does not select E501, so no check fails.",
+   "by": "ao-ledgerboard-protected-read-td-253",
+   "to": "merge",
+   "head": "0e3af2b0813e6a36b4cc040faa1e71e43c25538f",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-253",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T21:09:09Z",
+    "ended": "2026-12-17T21:11:01Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 115278,
+      "cache_write": 37722,
+      "input": 6,
+      "output": 1845,
+      "turns": 3,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.8756
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T21:11:01Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-253": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "0e3af2b0813e6a36b4cc040faa1e71e43c25538f",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
