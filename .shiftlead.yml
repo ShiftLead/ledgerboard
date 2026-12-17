@@ -3,7 +3,8 @@
 #
 # `held:` names the paths a PR is reviewed on before it merges: the boundary (the package, the
 # spec, the fixtures, the release script, the tests), AGENTS.md and the README. A release (stamp
-# and tag) stays Paul's: the consumers vendor tags only.
+# and tag) is the person's, or a session's the person has told to cut that release
+# (docs/releasing.md *Who cuts one*): the consumers vendor tags only.
 held: ["ledgerboard/**", "SPEC.md", "fixtures/**", "release.sh", "tests/**", "AGENTS.md", "README.md"]
 
 # The repo's whole check (AGENTS.md *Commands*); stdlib only, so a fresh worktree needs nothing.
