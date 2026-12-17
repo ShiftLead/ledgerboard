@@ -3,6 +3,15 @@
   "crlf": {
    "ok": "## Rotate the key\n\n**Kind:** act\n**Added:** 2026-11-11\n**Session:** w-9 on host-a\n**Context:** TD-1\n**Due:** 2026-11-20\n\n- **Context:** kept.\n"
   },
+  "refused_body_line_ends_in_two_crs": {
+   "refused": "the rewrite would change what the reader reads: fix the file by hand"
+  },
+  "refused_closed_ends_in_two_crs": {
+   "refused": "the rewrite would change what the reader reads: fix the file by hand"
+  },
+  "refused_context_ends_in_two_crs": {
+   "refused": "the rewrite would change what the reader reads: fix the file by hand"
+  },
   "refused_not_a_field": {
    "refused": "header: 'not a field' is no field: make it one, or move it out of the header block"
   },

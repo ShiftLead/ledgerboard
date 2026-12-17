@@ -849,7 +849,8 @@ number). The reader flags a line it cannot read and a repeated id (⚠, the firs
 blank line, a comment below the first entry, a line out of key order, or (v2.3) a key longer than 64
 characters (`KEY_NOTE_AT`), which a respace shortens (ℹ). The writer
 (`set_rank()`) sets or removes the given ids' lines, places a new line at its key's place, and keeps
-every other line byte for byte (a new line takes the file's own line ending). A line for an archived entry is ignored — only open members carry a
+every other line byte for byte (a new line takes the file's own line ending); it refuses a result that does not
+read back with those ids so set or removed. A line for an archived entry is ignored — only open members carry a
 card's key — and harmless until its card is wholly archived.
 
 **Rank writes** are made by a tool, each in a commit (and PR) that changes the rank file alone,
@@ -1814,7 +1815,8 @@ item only when it is added.
   the `Due` v2 reads lying inside another field's words or a reply's (fix it first; a date-shaped `Due` there that
   v2 does not read stays in those words); and a result that `load_board()`
   does not read back as the same items (open and closed, at one date, compared as *Reading a board* compares two
-  reads), or that `board_dir_problems()` flags under any rule but the one that names a field not in its form or
+  reads) with the same `People:`, `Answered by:` and `Delegates:` (a relative link in one of those lines, moved one
+  directory up, reads differently), or that `board_dir_problems()` flags under any rule but the one that names a field not in its form or
   on the wrong kind. A field on a kind that does not take it, a `Doer` spelled as the writer would not and a
   `Due` on an `fyi` are carried and named; an unreadable `Due` on any other kind is carried and reported as
   `due_error`, as on a v2 line, and named by no rule.

@@ -89,6 +89,9 @@
    "idempotent": true,
    "ok": "## TD-042: Nothing but a heading\n"
   },
+  "refused_form_feed_after_status": {
+   "refused": "the canonical form would not read back the entry's fields and body unchanged — nothing was written"
+  },
   "refused_lifted": {
    "refused": "its Blocked by line is below the header block, where the reader still lifts it — move it into the header block, by hand"
   },

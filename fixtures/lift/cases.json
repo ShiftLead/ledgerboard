@@ -1373,6 +1373,18 @@
    "by": "pat",
    "answer": "Go",
    "scope": "merge-line"
+  },
+  {
+   "name": "header_comment_refused",
+   "file": "TD-581",
+   "gate": "until 2026-01-12",
+   "by": "host-a"
+  },
+  {
+   "name": "open_fence_refused",
+   "file": "TD-582",
+   "gate": "until 2026-01-12",
+   "by": "host-a"
   }
  ],
  "same_text": [

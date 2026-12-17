@@ -387,6 +387,18 @@
       "lines": {
         "TD-2": "é"
       }
+    },
+    {
+      "text": "TD-1: 0h\f\nTD-2: 1a\n",
+      "lines": {
+        "TD-1": "2b"
+      }
+    },
+    {
+      "text": "TD-1: 0h\f\nTD-2: 1a\n",
+      "lines": {
+        "TD-1": null
+      }
     }
   ],
   "rank_paths": [
@@ -453,6 +465,10 @@
     {
       "text": "# The rank: one `TD-NNN: <key>` line per entry, sorted by key (ledgerboard SPEC, The rank).\n# Written by a tool; read only through ledgerboard's rank().\nTD-006: 2|0|000006zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz1\nTD-005: 2|0|000030i\n",
       "ledger": "# L\n\n## TD-005: x\n\n**Priority:** Medium\n\n**Type:** debt\n\n**Why:** x\n\n## TD-006: x\n\n**Priority:** Medium\n\n**Type:** debt\n\n**Why:** x\n\n"
+    },
+    {
+      "text": "TD-001: 2|0|000000zzzzzzzzzzzz\f\n",
+      "ledger": "# L\n\n## TD-001: x\n\n**Priority:** Medium\n\n**Why:** x\n"
     }
   ],
   "split_notes": [

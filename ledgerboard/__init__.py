@@ -1201,6 +1201,8 @@ def respace(text: str, ledger: str, *, fixed: Iterable[str] = (), repo: str = ""
     def rel(a: str, b: str) -> int:
         return (key_order(a) > key_order(b)) - (key_order(a) < key_order(b))
     after = {k: new_key.get(k, k) for k in before}
+    # no input is known to reach this refusal: _spread() puts each key strictly inside its own gap, and set_rank()
+    # has read every changed line back (tests/test_refusals.py reaches it by making _spread() answer wrongly)
     if any(rel(after[a], after[b]) != rel(a, b) for a in before for b in before) \
             or any(in_future(k) or in_future(v) for k, v in new_key.items()) \
             or any(got[t] != new_key.get(k, k) for t, k in lines.items()):
@@ -4341,6 +4343,8 @@ def _split_check(board: str, archive: str, files: dict[str, str]) -> None:
         if diff:
             raise Refused(f"the split would not read back the same items: {diff[0]} reads differently — nothing "
                           "was split")
+    # no input is known to reach the ties: they are read off the records just compared. The other three differ where
+    # README.md's links move one directory up, inside the line itself
     if ties(old) != ties(new) or board_people(old) != board_people(new) or answered_by(old) != answered_by(new) \
             or board_delegates(old) != board_delegates(new):
         raise Refused("the split would not read back the same board: what needs the person, People:, Answered "
@@ -4604,6 +4608,7 @@ def split(ledger: str, archive: str) -> dict[str, str]:
     for old, new, what in ((ledger, new_ledger, "ledger"), (archive, new_archive, "archive")):
         if sorted(entries(old), key=lambda e: _num(e["id"])) != entries(new):
             raise Refused(f"the split {what} would not read back the same entries — nothing was split")
+    # declared() is read off declarations()'s lines, so it differs only where they do
     if declared(ledger) != declared(new_ledger) or declarations(ledger) != declarations(new_ledger):
         raise Refused("the split README would not declare the same Fields: — nothing was split")
     if format_major(new_ledger) != 2:
@@ -5216,6 +5221,7 @@ def migrate_body(text: str, declared_fields=()) -> str:
         first = _lead(lines[a]) if lead is not None else None
         after = "\n".join([lines[a][first.end():] if first else lines[a], *lines[a + 1:b]])
         actual.append([_section_key(lead) if lead is not None else None, after.strip()])
+    # no input is known to leave a fault where the sections read as expected: the first test is the one reached
     if actual != expected or _body_faults(new_body):
         raise Refused(f"{tid}: the rewrite would not read back its sections under the declared rewrites alone — "
                       "fix it by hand")
@@ -6532,6 +6538,7 @@ def _logged(text: str, what: str, value: str | None, lines: list[str], day: str)
     got = (e["id"], e["title"], e["fields"],
            [(_section_key(lead) if lead is not None else None, t) for lead, t in _entry_sections(_entry_parts(out)[2])])
     tail = log_lines(out)[-len(lines):] if lines else []
+    # no input is known to reach the Log's two tests, which `got`'s own Log section covers
     if got != want or [r["text"] for r in tail] != lines or any(r["kind"] in ("note", "malformed") for r in tail):
         raise Refused(f"after the {what} the entry would not read back as meant — edit by hand")
     return out

@@ -43,6 +43,10 @@
   {
    "name": "refused_no_header",
    "text": "## TD-057: A body with no fields before it\n\nsome words\n"
+  },
+  {
+   "name": "refused_form_feed_after_status",
+   "text": "## TD-058: A form feed ends the Status line\n\n**Priority:** Low\n**Status:** Open\f\n**Why:** a reason.\n"
   }
  ],
  "entry_text": [
