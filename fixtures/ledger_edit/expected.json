@@ -1601,6 +1601,30 @@
   ],
   "body_shape_no_old": [
    {
+    "field": "blocked by",
+    "id": "TD-831",
+    "kind": "ask-missing",
+    "level": "info",
+    "standing": false,
+    "text": "ℹ TD-831: Blocked by names decision (pat) and the entry has no **Ask:** — say what the person owes, a go included"
+   },
+   {
+    "field": "blocked by",
+    "id": "TD-832",
+    "kind": "ask-missing",
+    "level": "info",
+    "standing": false,
+    "text": "ℹ TD-832: Blocked by names decision (pat) and the entry has no **Ask:** — say what the person owes, a go included"
+   },
+   {
+    "field": "blocked by",
+    "id": "TD-834",
+    "kind": "ask-missing",
+    "level": "info",
+    "standing": false,
+    "text": "ℹ TD-834: Blocked by names decision (pat) and the entry has no **Ask:** — say what the person owes, a go included"
+   },
+   {
     "field": "done when",
     "id": "TD-801",
     "kind": "lead-form",
@@ -1909,6 +1933,30 @@
   ],
   "body_shape_standing": [
    {
+    "field": "blocked by",
+    "id": "TD-831",
+    "kind": "ask-missing",
+    "level": "info",
+    "standing": true,
+    "text": "ℹ TD-831: Blocked by names decision (pat) and the entry has no **Ask:** — say what the person owes, a go included"
+   },
+   {
+    "field": "blocked by",
+    "id": "TD-832",
+    "kind": "ask-missing",
+    "level": "info",
+    "standing": true,
+    "text": "ℹ TD-832: Blocked by names decision (pat) and the entry has no **Ask:** — say what the person owes, a go included"
+   },
+   {
+    "field": "blocked by",
+    "id": "TD-834",
+    "kind": "ask-missing",
+    "level": "info",
+    "standing": true,
+    "text": "ℹ TD-834: Blocked by names decision (pat) and the entry has no **Ask:** — say what the person owes, a go included"
+   },
+   {
     "field": "done when",
     "id": "TD-801",
     "kind": "lead-form",
@@ -2199,6 +2247,96 @@
     "kind": "glued-lead",
     "standing": false,
     "text": "ℹ TD-802: the 1st `**lifts:**` lead is glued to the line above, so it opens no section (glued-lead): add a blank line above it to make it the section its writer meant (migrate-body does), or reword the line so it does not open with a lead"
+   }
+  ],
+  "repadded_ids_stay_standing": [
+   {
+    "field": "blocked by",
+    "id": "TD-012",
+    "kind": "ask-missing",
+    "level": "info",
+    "standing": true,
+    "text": "ℹ TD-012: Blocked by names decision (Pat) and the entry has no **Ask:** — say what the person owes, a go included"
+   },
+   {
+    "field": "priority",
+    "id": "TD-016",
+    "kind": "priority",
+    "level": "info",
+    "standing": true,
+    "text": "ℹ TD-016: Priority 'Soon' is not High, Medium or Low — read after Low; write High, Medium or Low"
+   },
+   {
+    "field": "blocked by",
+    "id": "TD-017",
+    "kind": "ask-missing",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-017: Blocked by names decision (Pat) and the entry has no **Ask:** — say what the person owes, a go included"
+   },
+   {
+    "field": "blocked by",
+    "id": "TD-18",
+    "kind": "ask-missing",
+    "level": "info",
+    "standing": true,
+    "text": "ℹ TD-18: Blocked by names decision (Pat) and the entry has no **Ask:** — say what the person owes, a go included"
+   },
+   {
+    "field": "blocked by",
+    "id": "TD-018",
+    "kind": "ask-missing",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-018: Blocked by names decision (Pat) and the entry has no **Ask:** — say what the person owes, a go included"
+   },
+   {
+    "field": "blocked by",
+    "id": "TD-19",
+    "kind": "ask-missing",
+    "level": "info",
+    "standing": true,
+    "text": "ℹ TD-19: Blocked by names decision (Pat) and the entry has no **Ask:** — say what the person owes, a go included"
+   },
+   {
+    "field": "blocked by",
+    "id": "TD-019",
+    "kind": "ask-missing",
+    "level": "info",
+    "standing": true,
+    "text": "ℹ TD-019: Blocked by names decision (Pat) and the entry has no **Ask:** — say what the person owes, a go included"
+   },
+   {
+    "field": "blocked by",
+    "id": "TD-020",
+    "kind": "ask-missing",
+    "level": "info",
+    "standing": true,
+    "text": "ℹ TD-020: Blocked by names decision (Pat) and the entry has no **Ask:** — say what the person owes, a go included"
+   },
+   {
+    "field": "log",
+    "id": "TD-013",
+    "kind": "log-line",
+    "level": "info",
+    "standing": true,
+    "text": "ℹ TD-013: its Log line '- 2026-01-02 a line with no colon' is not `- YYYY-MM-DD: words`"
+   },
+   {
+    "field": "event",
+    "id": "TD-014",
+    "kind": "event-undated",
+    "level": "info",
+    "standing": true,
+    "text": "ℹ TD-014: its event (apply) gate's host-log check has no gate added: event (apply) Log line to count from (none, or a gate lifted after the last)"
+   },
+   {
+    "field": "done when",
+    "id": "TD-015",
+    "kind": "lead-form",
+    "level": "info",
+    "standing": true,
+    "text": "ℹ TD-015: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
    }
   ]
  },
