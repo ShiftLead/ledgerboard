@@ -85,6 +85,13 @@
    }
   },
   {
+   "name": "faults: a delegate for itself, its scope and its grant repeated",
+   "fn": "delegates_problems",
+   "board": {
+    "readme": "# Attention board\n\nLedgerboard: 3\nPeople: pat, sam\nDelegates: pat for pat (merge-line, merge-line); pat for pat (design-go)\n"
+   }
+  },
+  {
    "name": "faults: a repeated grant",
    "fn": "delegates_problems",
    "board": {

@@ -2799,11 +2799,10 @@ def board_delegates(content: Board) -> list[tuple[str, str | None, list[str] | N
 
 def delegates_problems(board: Board, old: Board | None = None) -> list[tuple[str, str]]:
     """``(path, problem)`` for the board's `Delegates:` preamble line (v3.4): a grant outside the form, a person
-    not on `People:`, a delegate on `People:`, a delegate granted for itself (that fault alone for its grant), two
-    grants of one delegate for one person, a scope named twice in a grant, a line that lists no grant, and a second
-    line. A fault is an error when the edit introduces it — the board's `Delegates:` lines, a second among them, differ
-    from ``old``'s, or ``old`` is None —
-    and opens `ℹ` otherwise. Names are compared case-insensitively. Each is named as people_problems() names them."""
+    not on `People:`, a delegate on `People:`, a delegate granted for itself (neither `People:` fault is added for
+    that grant; the others are), two grants of one delegate for one person, a scope named twice in a grant, a line
+    that lists no grant, and a second line. A fault is an error when the edit introduces it — the board's
+    `Delegates:` lines, a second among them, differ from ``old``'s, or ``old`` is None — and opens `ℹ` otherwise. Names are compared case-insensitively. Each is named as people_problems() names them."""
     board = _a_board(board, "delegates_problems()")
     found = _delegates_problems(*_preamble(board), board_people(board))
     if not found:
