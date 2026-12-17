@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-258",
+ "holder": null,
  "branch": "TD-258-refusal-order",
  "pr": 610,
  "entered_at": "2026-12-17T21:33:03Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "bcb3070756ffba2627637abd5553d7c26d5f9c36",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "bcb3070756ffba2627637abd5553d7c26d5f9c36",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -91,6 +96,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T21:33:03Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at bcb3070756ffba2627637abd5553d7c26d5f9c36. SPEC.md states the order the code runs: plan_edit() calls who_answered(), then _decide_ledger() refuses --ledger/--board-only, then _may_answer() checks the gate's person and Answered by. Both new tests pass, and each fails when I move its check in a scratch clone (option before who_answered; _may_answer before the option). It merges cleanly with origin/main; cadence/precheck is green (I did not rerun the full suite). 1 finding, not blocking: with --delegate, delegate_problem() runs between who_answered() and the option refusal, and its rules 3 (who may answer, Answered by included) and 4 (another repo's entry) refuse first, so the new sentence's 'before the checks ... under Answered by' holds only for an undelegated decide. The 'who answered' bullet already puts delegate_problem() before the ledger half, so the order can be worked out from the spec; a few words here would save the reader that.",
+   "by": "ao-ledgerboard-protected-read-td-258",
+   "to": "merge",
+   "head": "bcb3070756ffba2627637abd5553d7c26d5f9c36",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-258",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T21:33:37Z",
+    "ended": "2026-12-17T21:34:32Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 167250,
+      "cache_write": 43856,
+      "input": 8,
+      "output": 2475,
+      "turns": 4,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.0428
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T21:34:32Z"
   }
  ],
  "intent": null,
@@ -101,5 +147,10 @@
   "ao-ledgerboard-protected-read-td-258": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "bcb3070756ffba2627637abd5553d7c26d5f9c36",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
