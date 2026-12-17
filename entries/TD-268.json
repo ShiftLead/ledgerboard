@@ -2,17 +2,18 @@
  "id": "TD-268",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-268",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-268",
  "pr": 570,
- "entered_at": "2026-12-17T17:50:01Z",
+ "entered_at": "2026-12-17T17:52:29Z",
  "counts": {
   "build:work-pushed": 2,
-  "review:changes-wanted": 1
+  "review:changes-wanted": 1,
+  "review:ship": 1
  },
- "moves": 3,
- "offers": 1,
+ "moves": 4,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -20,9 +21,9 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "85c096fe03715b79a3d9bb3d1e833cd891e4d3ad",
+   "head": "5f6a978045c1c6ba8cadd5000befb604c609927d",
    "stage": "review",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -152,6 +153,59 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T17:50:01Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 5f6a9780; suite (453) and fixtures (535) pass. Done when is met: a Blocked by below the header holds its entry in any spelling the header takes, with several lines unioned. Two non-blocking findings. (1) SPEC.md Versions v4.0 says 'no line added or respelled below the header makes a held entry pickable'. That holds for Blocked by only: a parent TD-1 held by a child whose body has '**part-of:** TD-1' becomes pickable once '**Part of:** TD-3' is added below it, because the exact spelling is read first (run at head). Scope the sentence to Blocked by. (2) The body patterns are not fence-aware, so the wider spelling now lifts lines quoted in a code block. A body with a fenced '**type:** string' read clean on main and took a note; at head it gets an error 'unknown Type string' and every edit refuses it, advising a move into the header. A fenced '**blocked by:** nothing' likewise becomes an unreadable blocker. The exact spelling already did this and it fails closed, but it is new for these spellings and neither SPEC nor the fixtures name it; worth a follow-up entry.",
+   "by": "ao-ledgerboard-review-td-268",
+   "to": "protected-read",
+   "head": "5f6a978045c1c6ba8cadd5000befb604c609927d",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-268",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T17:50:07Z",
+    "ended": "2026-12-17T17:52:29Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 342599,
+      "cache_write": 105161,
+      "input": 10,
+      "output": 7283,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.562
+      }
+     }
+    },
+    "spent_before": {
+     "claude-sonnet-5-5": {
+      "input": 16,
+      "output": 6552,
+      "cache_read": 809734,
+      "cache_write": 127924,
+      "turns": 8,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.7392
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T17:52:29Z"
   }
  ],
  "intent": null,
