@@ -1,8 +1,24 @@
 {
  "base": "f5307287433c5618cf01e01dea66258632cce0c0",
- "ended": null,
- "holder": "ao-ledgerboard-audit-lb-grind-tests-audit",
+ "ended": {
+  "at": "2026-12-17T16:45:37Z",
+  "by": "ao-ledgerboard-audit-lb-grind-tests-audit",
+  "outcome": "findings-filed",
+  "reason": "TD-316, TD-317, TD-318: six conditions in the gate sweep, the merge check and the Ask reader that can be changed with every test and fixture passing"
+ },
+ "filing": 560,
+ "filing_head": "a2298146947c332814189c9e10d2054ebaa90490",
+ "filing_merge": {
+  "since": "2026-12-17T16:45:37Z"
+ },
+ "handed": [
+  {
+   "pr": 560,
+   "read_from": "8ecaff00b44ac5ce78afdbc0a222afa6e81b05d0"
+  }
+ ],
+ "holder": null,
  "offers": 1,
- "read_from": "8ecaff00b44ac5ce78afdbc0a222afa6e81b05d0",
+ "read_from": "f5307287433c5618cf01e01dea66258632cce0c0",
  "started_at": "2026-12-17T16:28:14Z"
 }
