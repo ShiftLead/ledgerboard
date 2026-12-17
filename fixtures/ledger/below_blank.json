@@ -112,6 +112,110 @@
    "text": "ℹ TD-742: its Priority line is below the header block — read anyway; move it up (cadence.md §2.12)"
   },
   {
+   "field": "priority",
+   "id": "TD-743",
+   "kind": "priority",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-743: has no Priority — read after Low; write High, Medium or Low"
+  },
+  {
+   "field": "priority",
+   "id": "TD-744",
+   "kind": "priority",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-744: has no Priority — read after Low; write High, Medium or Low"
+  },
+  {
+   "field": "priority",
+   "id": "TD-745",
+   "kind": "priority",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-745: Priority 'High/medium' is not High, Medium or Low — read after Low; write High, Medium or Low"
+  },
+  {
+   "field": "priority",
+   "id": "TD-745",
+   "kind": "below-header",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-745: its Priority line is below the header block — read anyway; move it up (cadence.md §2.12)"
+  },
+  {
+   "field": "priority",
+   "id": "TD-746",
+   "kind": "priority",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-746: Priority '(high)' is not High, Medium or Low — read after Low; write High, Medium or Low"
+  },
+  {
+   "field": "priority",
+   "id": "TD-746",
+   "kind": "below-header",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-746: its Priority line is below the header block — read anyway; move it up (cadence.md §2.12)"
+  },
+  {
+   "field": "priority",
+   "id": "TD-747",
+   "kind": "priority",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-747: has no Priority — read after Low; write High, Medium or Low"
+  },
+  {
+   "field": "priority",
+   "id": "TD-748",
+   "kind": "priority",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-748: has no Priority — read after Low; write High, Medium or Low"
+  },
+  {
+   "field": "priority",
+   "id": "TD-749",
+   "kind": "priority",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-749: has no Priority — read after Low; write High, Medium or Low"
+  },
+  {
+   "field": "priority",
+   "id": "TD-750",
+   "kind": "below-header",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-750: its Priority line is below the header block — read anyway; move it up (cadence.md §2.12)"
+  },
+  {
+   "field": "priority",
+   "id": "TD-751",
+   "kind": "below-header",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-751: its Priority line is below the header block — read anyway; move it up (cadence.md §2.12)"
+  },
+  {
+   "field": "priority",
+   "id": "TD-752",
+   "kind": "priority",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-752: Priority '—' is not High, Medium or Low — read after Low; write High, Medium or Low"
+  },
+  {
+   "field": "priority",
+   "id": "TD-752",
+   "kind": "below-header",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-752: its Priority line is below the header block — read anyway; move it up (cadence.md §2.12)"
+  },
+  {
    "field": "blocked by",
    "id": "TD-734",
    "kind": "misplaced-name",
@@ -126,6 +230,54 @@
    "level": "info",
    "standing": false,
    "text": "ℹ TD-740: a body section named Blocked by belongs in the header — remove it with edit TD-740 --section Blocked by --remove"
+  },
+  {
+   "field": "priority",
+   "id": "TD-743",
+   "kind": "misplaced-name",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-743: a body section named Priority belongs in the header — set Priority first, then remove it with edit TD-743 --section Priority --remove"
+  },
+  {
+   "field": "priority",
+   "id": "TD-744",
+   "kind": "misplaced-name",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-744: a body section named Priority belongs in the header — remove it with edit TD-744 --section Priority --remove"
+  },
+  {
+   "field": "priority",
+   "id": "TD-747",
+   "kind": "misplaced-name",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-747: a body section named Priority belongs in the header — set Priority first, then remove it with edit TD-747 --section Priority --remove"
+  },
+  {
+   "field": "priority",
+   "id": "TD-748",
+   "kind": "misplaced-name",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-748: a body section named Priority belongs in the header — set Priority first, then remove it with edit TD-748 --section Priority --remove"
+  },
+  {
+   "field": "priority",
+   "id": "TD-749",
+   "kind": "misplaced-name",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-749: a body section named Priority belongs in the header — set Priority first, then remove it with edit TD-749 --section Priority --remove"
+  },
+  {
+   "field": "fix",
+   "id": "TD-747",
+   "kind": "glued-lead",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-747: the 1st `**fix:**` lead is glued to the line above, so it opens no section (glued-lead): add a blank line above it to make it the section its writer meant (migrate-body does), or reword the line so it does not open with a lead"
   }
  ],
  "check_since_empty": [
@@ -234,6 +386,110 @@
    "text": "ℹ TD-742: its Priority line is below the header block — read anyway; move it up (cadence.md §2.12)"
   },
   {
+   "field": "priority",
+   "id": "TD-743",
+   "kind": "priority",
+   "level": "error",
+   "standing": false,
+   "text": "⚠ TD-743: has no Priority — read after Low; write High, Medium or Low"
+  },
+  {
+   "field": "priority",
+   "id": "TD-744",
+   "kind": "priority",
+   "level": "error",
+   "standing": false,
+   "text": "⚠ TD-744: has no Priority — read after Low; write High, Medium or Low"
+  },
+  {
+   "field": "priority",
+   "id": "TD-745",
+   "kind": "priority",
+   "level": "error",
+   "standing": false,
+   "text": "⚠ TD-745: Priority 'High/medium' is not High, Medium or Low — read after Low; write High, Medium or Low"
+  },
+  {
+   "field": "priority",
+   "id": "TD-745",
+   "kind": "below-header",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-745: its Priority line is below the header block — read anyway; move it up (cadence.md §2.12)"
+  },
+  {
+   "field": "priority",
+   "id": "TD-746",
+   "kind": "priority",
+   "level": "error",
+   "standing": false,
+   "text": "⚠ TD-746: Priority '(high)' is not High, Medium or Low — read after Low; write High, Medium or Low"
+  },
+  {
+   "field": "priority",
+   "id": "TD-746",
+   "kind": "below-header",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-746: its Priority line is below the header block — read anyway; move it up (cadence.md §2.12)"
+  },
+  {
+   "field": "priority",
+   "id": "TD-747",
+   "kind": "priority",
+   "level": "error",
+   "standing": false,
+   "text": "⚠ TD-747: has no Priority — read after Low; write High, Medium or Low"
+  },
+  {
+   "field": "priority",
+   "id": "TD-748",
+   "kind": "priority",
+   "level": "error",
+   "standing": false,
+   "text": "⚠ TD-748: has no Priority — read after Low; write High, Medium or Low"
+  },
+  {
+   "field": "priority",
+   "id": "TD-749",
+   "kind": "priority",
+   "level": "error",
+   "standing": false,
+   "text": "⚠ TD-749: has no Priority — read after Low; write High, Medium or Low"
+  },
+  {
+   "field": "priority",
+   "id": "TD-750",
+   "kind": "below-header",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-750: its Priority line is below the header block — read anyway; move it up (cadence.md §2.12)"
+  },
+  {
+   "field": "priority",
+   "id": "TD-751",
+   "kind": "below-header",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-751: its Priority line is below the header block — read anyway; move it up (cadence.md §2.12)"
+  },
+  {
+   "field": "priority",
+   "id": "TD-752",
+   "kind": "priority",
+   "level": "error",
+   "standing": false,
+   "text": "⚠ TD-752: Priority '—' is not High, Medium or Low — read after Low; write High, Medium or Low"
+  },
+  {
+   "field": "priority",
+   "id": "TD-752",
+   "kind": "below-header",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-752: its Priority line is below the header block — read anyway; move it up (cadence.md §2.12)"
+  },
+  {
    "field": "blocked by",
    "id": "TD-734",
    "kind": "misplaced-name",
@@ -248,6 +504,54 @@
    "level": "info",
    "standing": false,
    "text": "ℹ TD-740: a body section named Blocked by belongs in the header — remove it with edit TD-740 --section Blocked by --remove"
+  },
+  {
+   "field": "priority",
+   "id": "TD-743",
+   "kind": "misplaced-name",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-743: a body section named Priority belongs in the header — set Priority first, then remove it with edit TD-743 --section Priority --remove"
+  },
+  {
+   "field": "priority",
+   "id": "TD-744",
+   "kind": "misplaced-name",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-744: a body section named Priority belongs in the header — remove it with edit TD-744 --section Priority --remove"
+  },
+  {
+   "field": "priority",
+   "id": "TD-747",
+   "kind": "misplaced-name",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-747: a body section named Priority belongs in the header — set Priority first, then remove it with edit TD-747 --section Priority --remove"
+  },
+  {
+   "field": "priority",
+   "id": "TD-748",
+   "kind": "misplaced-name",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-748: a body section named Priority belongs in the header — set Priority first, then remove it with edit TD-748 --section Priority --remove"
+  },
+  {
+   "field": "priority",
+   "id": "TD-749",
+   "kind": "misplaced-name",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-749: a body section named Priority belongs in the header — set Priority first, then remove it with edit TD-749 --section Priority --remove"
+  },
+  {
+   "field": "fix",
+   "id": "TD-747",
+   "kind": "glued-lead",
+   "level": "error",
+   "standing": false,
+   "text": "⚠ TD-747: the 1st `**fix:**` lead is glued to the line above, so it opens no section (glued-lead): add a blank line above it to make it the section its writer meant (migrate-body does), or reword the line so it does not open with a lead"
   }
  ],
  "declared": {},
@@ -437,6 +741,42 @@
   },
   {
    "blocked_by": [],
+   "card_key": "1|0|000750",
+   "cross_repo": [],
+   "fields": {
+    "priority": "**High**",
+    "status": "Open"
+   },
+   "id": "TD-750",
+   "key": "1|0|000750",
+   "part_of": null,
+   "parts_gates": {},
+   "parts_open": [],
+   "pickable": true,
+   "priority": "High",
+   "title": "A Priority below the header in emphasis is read",
+   "type": "debt"
+  },
+  {
+   "blocked_by": [],
+   "card_key": "1|0|000751",
+   "cross_repo": [],
+   "fields": {
+    "priority": "`High`",
+    "status": "Open"
+   },
+   "id": "TD-751",
+   "key": "1|0|000751",
+   "part_of": null,
+   "parts_gates": {},
+   "parts_open": [],
+   "pickable": true,
+   "priority": "High",
+   "title": "A Priority below the header in backticks is read",
+   "type": "debt"
+  },
+  {
+   "blocked_by": [],
    "card_key": "3|1|000737",
    "cross_repo": [],
    "fields": {
@@ -470,6 +810,146 @@
    "pickable": true,
    "priority": "?",
    "title": "A blank Priority that ends the header takes no word from the text below",
+   "type": "debt"
+  },
+  {
+   "blocked_by": [],
+   "card_key": "4|0|000743",
+   "cross_repo": [],
+   "fields": {
+    "status": "Open"
+   },
+   "id": "TD-743",
+   "key": "4|0|000743",
+   "part_of": null,
+   "parts_gates": {},
+   "parts_open": [],
+   "pickable": true,
+   "priority": "?",
+   "title": "A blank Priority below a header that lacks one takes no word from the text after it",
+   "type": "debt"
+  },
+  {
+   "blocked_by": [],
+   "card_key": "4|0|000744",
+   "cross_repo": [],
+   "fields": {
+    "priority": "",
+    "status": "Open"
+   },
+   "id": "TD-744",
+   "key": "4|0|000744",
+   "part_of": null,
+   "parts_gates": {},
+   "parts_open": [],
+   "pickable": true,
+   "priority": "?",
+   "title": "A blank Priority below a header that leaves it blank takes no word from the text after it",
+   "type": "debt"
+  },
+  {
+   "blocked_by": [],
+   "card_key": "4|0|000745",
+   "cross_repo": [],
+   "fields": {
+    "priority": "High/Medium",
+    "status": "Open"
+   },
+   "id": "TD-745",
+   "key": "4|0|000745",
+   "part_of": null,
+   "parts_gates": {},
+   "parts_open": [],
+   "pickable": true,
+   "priority": "High/medium",
+   "title": "A Priority below the header whose value opens with no word is read as a header line is",
+   "type": "debt"
+  },
+  {
+   "blocked_by": [],
+   "card_key": "4|0|000746",
+   "cross_repo": [],
+   "fields": {
+    "priority": "(High)",
+    "status": "Open"
+   },
+   "id": "TD-746",
+   "key": "4|0|000746",
+   "part_of": null,
+   "parts_gates": {},
+   "parts_open": [],
+   "pickable": true,
+   "priority": "(high)",
+   "title": "A Priority below the header that says something before a word is the field, and a later one is not",
+   "type": "debt"
+  },
+  {
+   "blocked_by": [],
+   "card_key": "4|0|000747",
+   "cross_repo": [],
+   "fields": {
+    "status": "Open"
+   },
+   "id": "TD-747",
+   "key": "4|0|000747",
+   "part_of": null,
+   "parts_gates": {},
+   "parts_open": [],
+   "pickable": true,
+   "priority": "?",
+   "title": "A blank Priority below a header that lacks one, a field line after it",
+   "type": "debt"
+  },
+  {
+   "blocked_by": [],
+   "card_key": "4|0|000748",
+   "cross_repo": [],
+   "fields": {
+    "status": "Open"
+   },
+   "id": "TD-748",
+   "key": "4|0|000748",
+   "part_of": null,
+   "parts_gates": {},
+   "parts_open": [],
+   "pickable": true,
+   "priority": "?",
+   "title": "A blank Priority below a header that lacks one, a list item after it",
+   "type": "debt"
+  },
+  {
+   "blocked_by": [],
+   "card_key": "4|0|000749",
+   "cross_repo": [],
+   "fields": {
+    "status": "Open"
+   },
+   "id": "TD-749",
+   "key": "4|0|000749",
+   "part_of": null,
+   "parts_gates": {},
+   "parts_open": [],
+   "pickable": true,
+   "priority": "?",
+   "title": "A blank Priority below a header that lacks one ends the entry",
+   "type": "debt"
+  },
+  {
+   "blocked_by": [],
+   "card_key": "4|0|000752",
+   "cross_repo": [],
+   "fields": {
+    "priority": "— High",
+    "status": "Open"
+   },
+   "id": "TD-752",
+   "key": "4|0|000752",
+   "part_of": null,
+   "parts_gates": {},
+   "parts_open": [],
+   "pickable": true,
+   "priority": "—",
+   "title": "A Priority below the header that opens with a dash is the field, and a later one is not",
    "type": "debt"
   },
   {
@@ -583,6 +1063,97 @@
    "kind": "below-header",
    "level": "info",
    "text": "ℹ TD-742: its Priority line is below the header block — read anyway; move it up (cadence.md §2.12)"
+  },
+  {
+   "field": "priority",
+   "id": "TD-743",
+   "kind": "priority",
+   "level": "info",
+   "text": "ℹ TD-743: has no Priority — read after Low; write High, Medium or Low"
+  },
+  {
+   "field": "priority",
+   "id": "TD-744",
+   "kind": "priority",
+   "level": "info",
+   "text": "ℹ TD-744: has no Priority — read after Low; write High, Medium or Low"
+  },
+  {
+   "field": "priority",
+   "id": "TD-745",
+   "kind": "priority",
+   "level": "info",
+   "text": "ℹ TD-745: Priority 'High/medium' is not High, Medium or Low — read after Low; write High, Medium or Low"
+  },
+  {
+   "field": "priority",
+   "id": "TD-745",
+   "kind": "below-header",
+   "level": "info",
+   "text": "ℹ TD-745: its Priority line is below the header block — read anyway; move it up (cadence.md §2.12)"
+  },
+  {
+   "field": "priority",
+   "id": "TD-746",
+   "kind": "priority",
+   "level": "info",
+   "text": "ℹ TD-746: Priority '(high)' is not High, Medium or Low — read after Low; write High, Medium or Low"
+  },
+  {
+   "field": "priority",
+   "id": "TD-746",
+   "kind": "below-header",
+   "level": "info",
+   "text": "ℹ TD-746: its Priority line is below the header block — read anyway; move it up (cadence.md §2.12)"
+  },
+  {
+   "field": "priority",
+   "id": "TD-747",
+   "kind": "priority",
+   "level": "info",
+   "text": "ℹ TD-747: has no Priority — read after Low; write High, Medium or Low"
+  },
+  {
+   "field": "priority",
+   "id": "TD-748",
+   "kind": "priority",
+   "level": "info",
+   "text": "ℹ TD-748: has no Priority — read after Low; write High, Medium or Low"
+  },
+  {
+   "field": "priority",
+   "id": "TD-749",
+   "kind": "priority",
+   "level": "info",
+   "text": "ℹ TD-749: has no Priority — read after Low; write High, Medium or Low"
+  },
+  {
+   "field": "priority",
+   "id": "TD-750",
+   "kind": "below-header",
+   "level": "info",
+   "text": "ℹ TD-750: its Priority line is below the header block — read anyway; move it up (cadence.md §2.12)"
+  },
+  {
+   "field": "priority",
+   "id": "TD-751",
+   "kind": "below-header",
+   "level": "info",
+   "text": "ℹ TD-751: its Priority line is below the header block — read anyway; move it up (cadence.md §2.12)"
+  },
+  {
+   "field": "priority",
+   "id": "TD-752",
+   "kind": "priority",
+   "level": "info",
+   "text": "ℹ TD-752: Priority '—' is not High, Medium or Low — read after Low; write High, Medium or Low"
+  },
+  {
+   "field": "priority",
+   "id": "TD-752",
+   "kind": "below-header",
+   "level": "info",
+   "text": "ℹ TD-752: its Priority line is below the header block — read anyway; move it up (cadence.md §2.12)"
   }
  ],
  "pickable": [
@@ -590,8 +1161,18 @@
   "TD-734",
   "TD-735",
   "TD-736",
+  "TD-750",
+  "TD-751",
   "TD-737",
   "TD-739",
+  "TD-743",
+  "TD-744",
+  "TD-745",
+  "TD-746",
+  "TD-747",
+  "TD-748",
+  "TD-749",
+  "TD-752",
   "TD-742"
  ],
  "rows": []

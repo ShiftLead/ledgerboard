@@ -61,7 +61,7 @@ def _named(key: str) -> str:
     return r"^\*\*" + r"(?:[-_]|[^\S\n])+".join(f"(?i:{w})" for w in key.split()) + r"[^\S\n]*:\*\*"
 
 
-PRIORITY_RE = re.compile(_named("priority") + r"\s*(\w+)", re.MULTILINE)
+PRIORITY_RE = re.compile(_named("priority") + r"[ \t]*(.*?)[ \t]*$", re.MULTILINE)  # one line only
 BLOCKED_RE = re.compile(_named("blocked by") + r"[ \t]*(.*?)[ \t]*$", re.MULTILINE)  # one line only
 PART_OF_RE = re.compile(_named("part of") + r"[ \t]*(.*?)[ \t]*$", re.MULTILINE)  # one parent, same ledger (v2.1)
 TYPE_RE = re.compile(_named("type") + r"[ \t]*(.*?)[ \t]*$", re.MULTILINE)
@@ -295,7 +295,9 @@ def entries(text: str) -> list[dict]:
             blank = key in fields  # v4.0: a header line left blank hides no line below it that says something
             if not (fields.get(key) or "").strip(" \t\r") and (key != "status" or not title):
                 value = _below_header(rest, key, rx)
-                if value is not None and (value.strip(" \t\r") or not blank):
+                # v4.0: a blank Priority below lifts nothing (TD-324): it is a misplaced section, and the entry stays
+                # editable, as when v3.5 found no word after it
+                if value is not None and (value.strip(" \t\r") or not (blank or key == "priority")):
                     fields[key] = value
                     if key not in below:
                         below.append(key)
