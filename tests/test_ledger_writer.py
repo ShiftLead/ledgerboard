@@ -665,10 +665,6 @@ class DecisionMissing(unittest.TestCase):  # v3.1 (TD-112, TD-109 B1): an Ask wi
                             today="2026-01-15")
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 # A locale that is not UTF-8, with Python's own switch to UTF-8 off (PEP 538, PEP 540).
 ASCII_ENV = {**os.environ, "LC_ALL": "C", "PYTHONUTF8": "0", "PYTHONCOERCECLOCALE": "0", "PYTHONPATH": str(ROOT)}
 ASCII_ENV.pop("PYTHONIOENCODING", None)
@@ -716,3 +712,32 @@ class Utf8Output(unittest.TestCase):  # TD-261: each command line writes UTF-8 w
                 W.main(["--help"])
         self.assertIs(type(out), io.StringIO)
         self.assertIn("usage:", out.getvalue())
+
+    def test_a_write_prints_a_non_ascii_path_as_its_bytes(self):  # a surrogate goes out on stdout as its byte
+        with tempfile.TemporaryDirectory() as tmp:
+            os.mkdir(os.path.join(tmp, "\u00e9"))
+            d = ledger(os.path.join(tmp, "\u00e9"))
+            r = self.cmd("ledger", "note", "TD-1", "x", "--ledger", d, "--today", "2026-01-15")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            printed = r.stdout.decode("utf-8").splitlines()
+            self.assertEqual(printed, [os.path.join(d, "TD-001.md")])
+            self.assertTrue(Path(printed[0]).is_file())
+
+    def closed(self, redirect: str, module: str, *argv: str) -> subprocess.CompletedProcess:
+        return subprocess.run(["sh", "-c", f'"$0" -m ledgerboard.{module} "$@" {redirect}', sys.executable, *argv],
+                              env=ASCII_ENV, capture_output=True, check=False, cwd=ROOT)
+
+    def test_a_closed_stream_is_left_alone(self):  # Python sets a closed stream to None
+        for redirect in (">&-", "2>&-"):
+            for module in ("board", "ledger"):
+                with self.subTest(redirect=redirect, module=module):
+                    self.assertEqual(self.closed(redirect, module, "--help").returncode, 0)
+        with tempfile.TemporaryDirectory() as tmp:
+            d = ledger(tmp)
+            r = self.closed(">&-", "ledger", "note", "TD-1", "a closed stdout", "--ledger", d, "--today", "2026-01-15")
+            self.assertEqual((r.returncode, r.stderr), (0, b""))
+            self.assertIn("a closed stdout", Path(d, "TD-001.md").read_text(encoding="utf-8"))
+
+
+if __name__ == "__main__":
+    unittest.main()

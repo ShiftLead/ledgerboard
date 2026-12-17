@@ -1514,6 +1514,9 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    for _stream in (sys.stdout, sys.stderr):  # the output is UTF-8 whatever the locale (TD-261)
-        _stream.reconfigure(encoding="utf-8", errors="backslashreplace")
+    # The output is UTF-8 whatever the locale (TD-261). A byte of a path that is not UTF-8 (a surrogate)
+    # goes out on stdout as the byte it was, and on stderr as its backslash escape; a closed stream is None.
+    for _stream, _errors in ((sys.stdout, "surrogateescape"), (sys.stderr, "backslashreplace")):
+        if _stream is not None:
+            _stream.reconfigure(encoding="utf-8", errors=_errors)
     sys.exit(main())
