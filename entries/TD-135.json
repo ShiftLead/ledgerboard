@@ -2,22 +2,29 @@
  "id": "TD-135",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-135",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-135",
  "pr": 552,
- "entered_at": "2026-12-17T15:40:16Z",
+ "entered_at": "2026-12-17T15:44:09Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "b0a3d905e7f242c2b1a624740ceafef77e213c88",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T15:40:16Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Ready at b0a3d905. The reader does what TD-135 says. Suite (422 tests), fixtures (506) and ruff pass; migrate-body --check exits 0 on this repo's ledger at the head; it merges cleanly with main at 00770229. I did not re-run the two consumer ledgers. Two findings, neither blocking. 1. SPEC.md:2854-2856 (Versions v4.0) says a migrated ledger \"reads exactly as before, but for an old-form lead on a line inside an HTML comment\". That is false, and the same paragraph contradicts it: ask-missing also changes on migrated ledgers. Run at both commits, on entries gated decision (pat) with no body faults: an entry whose only Ask is in a closed code fence has no flag on main (45f3c295) and gets ask-missing at the head; `**ask:**` or `**Ask :**` gets ask-missing on main and none at the head. The PR's consumer comparison (sections, Ask, Context, body flags) would not have caught this. Add the ask-missing change as a second exception to that sentence (the plan's D7 has the same claim). 2. On a ledger with an old-form lead left below a Fix, `archive` now deletes that lead's text with exit 0 and no refusal or note. Run at both commits: an open entry with Why, `**Fix:** steps.`, `**Done when** the thing works.`, `**Related**: TD-012.`, then `archive TD-001 --pr 5 --why built`: main keeps Done when and Related, the head removes both. `edit --section Fix` does the same (fixture edit_non_strict_leads_are_the_fix_s_prose). Versions discloses it for an unmigrated ledger, but a hand-written `**Done when**` added after migration hits it too. Consider a follow-up entry: have archive and edit refuse to replace a section that holds a lead-form paragraph.",
+   "by": "ao-ledgerboard-review-td-135",
+   "to": "protected-read",
+   "head": "b0a3d905e7f242c2b1a624740ceafef77e213c88",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-135",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T15:41:19Z",
+    "ended": "2026-12-17T15:44:09Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 762287,
+      "cache_write": 124923,
+      "input": 18,
+      "output": 5761,
+      "turns": 9,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.7098
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T15:44:09Z"
   }
  ],
  "intent": null,
