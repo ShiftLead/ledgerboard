@@ -25,7 +25,7 @@ def kinds(text: str) -> list[tuple[str, str]]:
 class EntryContext(unittest.TestCase):
     def test_read_and_fallbacks(self):
         self.assertEqual(L._entry_context(entry("**Why:** a.\n\n**Ask:** Go?\n\n**Context:** one\ntwo.")), "one two.")
-        self.assertEqual(L._entry_context(entry("**Why:** a.\n\n**Ask:** Go?\n\n**Context**: because.")), "because.")
+        self.assertEqual(L._entry_context(entry("**Why:** a.\n\n**Ask:** Go?\n\n**Context**: because.")), "")
         self.assertEqual(L._entry_context(entry("**Why:** a.\n\n**Ask:** Go?")), "")
         self.assertEqual(L._entry_context("## TD-001: X\n\nnot a field\n"), "")
 
@@ -64,9 +64,24 @@ class TheAsk(unittest.TestCase):
         self.assertEqual(kinds(text), [("field-lines", "ask")])
         self.assertEqual(L._entry_ask(text, "the title"), "the title")
 
-    def test_until_v4_the_whole_section_is_read(self):
-        text = entry("**Why:** a.\n\n**Ask:** Go?\n\nThe review is done.")
-        self.assertEqual(L._entry_ask(text, "t"), "Go? The review is done.")
+    def test_the_ask_is_its_line(self):  # v4.0
+        for past in ("\n\nThe review is done.", "\nor not?", "\n\n**Done when** it is."):
+            text = entry(f"**Why:** a.\n\n**Ask:** Go?{past}")
+            self.assertEqual(L._entry_ask(text, "t"), "Go?")
+            self.assertIn(("field-lines", "ask"), kinds(text))
+        self.assertEqual(L._entry_ask(entry("**Ask:**\nGo?"), "the title"), "the title")  # no value on its line
+
+    def test_a_non_strict_ask_is_no_ask(self):  # v4.0
+        for lead in ("**Ask** Go?", "**Ask**: Go?"):
+            text = entry(f"**Why:** a.\n\n{lead}")
+            self.assertEqual((L._entry_ask(text, "the title"), kinds(text)), ("the title", [("lead-form", "ask")]))
+
+    def test_ask_missing_reads_the_section(self):  # v4.0; an entry the parts refuse is read from its heading down
+        refused = "## TD-001: X\n\n**Status:** Open\nnot a field\n\n"
+        for head in (HEAD, refused):
+            for body, has in (("**Ask:** Go?", True), ("**ask :** Go?", True), ("**Why:** a.\n**Ask:** Go?", False),
+                              ("```\n\n**Ask:** Go?\n```", False), ("**Ask** Go?", False), ("**Ask (later):** Go?", False)):
+                self.assertEqual(L._has_ask(head + body + "\n"), has, (head, body))
 
     def test_the_first_ask_outside_a_comment_is_the_entrys(self):  # TD-207
         for hidden in ("**Ask:**", "**Ask:** Template?", "**Ask:** Template? --> and <!-- more"):
@@ -153,6 +168,19 @@ class Migrate(unittest.TestCase):
             self.assertEqual((L.migrate_body(once), L.body_problems(once)), (once, []))
         with self.assertRaisesRegex(Refused, "2 Ask sections"):
             L.migrate_body(entry(f"{hidden}\n\n**Ask:** One\nmore?\n\n**Ask:** Two?"))
+
+    def test_an_unmigrated_entry_is_read_by_its_old_leads(self):  # v4.0: migrate-body stays, for a late ledger
+        old = "**Why** a.\n\n**Ask** Go?\n\nThe review is done.\n\n**Fix**: b.\n\n**Done when** c."
+        want = "**Why:** a.\n\n**Ask:** Go?\n\n**Context:**\n\nThe review is done.\n\n**Fix:** b.\n\n**Done when:** c."
+        self.assertEqual(L.migrate_body(entry(old)), entry(want))
+        with self.assertRaisesRegex(Refused, "2 Ask sections"):
+            L.migrate_body(entry("**Ask** One?\n\n**Ask:** Two?"))
+
+    def test_an_old_lead_in_a_comment_ends_no_ask(self):  # v4.0 reads it as prose, so the words after it are the Ask's
+        hidden = "<!-- t\n\n**Fix** hidden\n-->"
+        once = L.migrate_body(entry(f"**Ask:** Go?\n\n{hidden}\n\nMore."))
+        self.assertEqual(once, entry(f"**Ask:** Go?\n\n**Context:**\n\n{hidden}\n\nMore."))
+        self.assertEqual((L.migrate_body(once), L.body_problems(once)), (once, []))
 
     def test_a_comment_in_a_label_is_refused(self):
         with self.assertRaises(Refused):

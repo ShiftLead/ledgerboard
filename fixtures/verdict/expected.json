@@ -1411,6 +1411,16 @@
     ]
    ]
   },
+  "a closed item's file added beside a README change, its open file kept": {
+   "carve_out": false,
+   "flags": [],
+   "review": [
+    [
+     "lift-board-diff",
+     "the board changes are not one item's file changed in place or moved to archive/"
+    ]
+   ]
+  },
   "a decide lift that edits the archived part": {
    "carve_out": false,
    "flags": [],
@@ -1466,6 +1476,46 @@
     ]
    ]
   },
+  "a decide whose one board file is a new item, already answered": {
+   "carve_out": false,
+   "flags": [],
+   "review": [
+    [
+     "lift-board-diff",
+     "the board changes are not one item's file changed in place or moved to archive/"
+    ]
+   ]
+  },
+  "a decide whose one board file is an item's name with another ending": {
+   "carve_out": false,
+   "flags": [],
+   "review": [
+    [
+     "lift-board-diff",
+     "the board changes are not one item's file changed in place or moved to archive/"
+    ]
+   ]
+  },
+  "a decide whose one board file is an open item, deleted": {
+   "carve_out": false,
+   "flags": [],
+   "review": [
+    [
+     "lift-board-diff",
+     "the board changes are not one item's file changed in place or moved to archive/"
+    ]
+   ]
+  },
+  "a decide whose one board file is the board's README": {
+   "carve_out": false,
+   "flags": [],
+   "review": [
+    [
+     "lift-board-diff",
+     "the board changes are not one item's file changed in place or moved to archive/"
+    ]
+   ]
+  },
   "a finished lift left open": {
    "carve_out": false,
    "flags": [],
@@ -1486,10 +1536,50 @@
     ]
    ]
   },
+  "a lift archived a directory too deep, its path not listed": {
+   "carve_out": false,
+   "flags": [
+    [
+     "tripwire-no-decided",
+     "TD-100 lifts decision (Pat), and no item covering it on this repo's board gains a Decided: in the same diff (asked by 2026-01-06-85a7b461)"
+    ]
+   ],
+   "review": [
+    [
+     "lift-board-diff",
+     "the board changes are not one item's file changed in place or moved to archive/"
+    ]
+   ]
+  },
+  "a lift archived under a month that is none, its path not listed": {
+   "carve_out": false,
+   "flags": [
+    [
+     "tripwire-no-decided",
+     "TD-100 lifts decision (Pat), and no item covering it on this repo's board gains a Decided: in the same diff (asked by 2026-01-06-85a7b461)"
+    ]
+   ],
+   "review": [
+    [
+     "lift-board-diff",
+     "the board changes are not one item's file changed in place or moved to archive/"
+    ]
+   ]
+  },
   "a lift by a form's fill": {
    "carve_out": true,
    "flags": [],
    "review": []
+  },
+  "a lift left open that also changes the board's README": {
+   "carve_out": false,
+   "flags": [],
+   "review": [
+    [
+     "lift-board-diff",
+     "the board changes are not one item's file changed in place or moved to archive/"
+    ]
+   ]
   },
   "a lift not yet merged": {
    "carve_out": true,
@@ -1513,6 +1603,41 @@
     [
      "lift-files",
      "TD-100's file is not one open file at the base and head"
+    ]
+   ]
+  },
+  "a lift whose archive file is already at the base": {
+   "carve_out": false,
+   "flags": [],
+   "review": [
+    [
+     "lift-board-diff",
+     "the board changes are not one item's file changed in place or moved to archive/"
+    ]
+   ]
+  },
+  "a lift whose archive file is another item's": {
+   "carve_out": false,
+   "flags": [
+    [
+     "tripwire-no-decided",
+     "TD-100 lifts decision (Pat), and no item covering it on this repo's board gains a Decided: in the same diff (asked by 2026-01-06-85a7b461)"
+    ]
+   ],
+   "review": [
+    [
+     "lift-board-diff",
+     "the board changes are not one item's file changed in place or moved to archive/"
+    ]
+   ]
+  },
+  "a lift whose closed item's open file is left behind, changed": {
+   "carve_out": false,
+   "flags": [],
+   "review": [
+    [
+     "lift-board-diff",
+     "the board changes are not one item's file changed in place or moved to archive/"
     ]
    ]
   },

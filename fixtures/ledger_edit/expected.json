@@ -109,7 +109,7 @@
   },
   "reordered": {
    "idempotent": true,
-   "ok": "## TD-040: An entry written by hand, its fields out of order\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Open 2026-01-12: half built\n**Blocked by:** TD-012\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Pickable:** no\n\nSome words before the first lead, kept as they are.\n\n**Why:** the reason, in two paragraphs.\n\nThe second paragraph of the Why.\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Fix:** the steps:\n- one\n- two\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when** the steps are done.\n\n**Related:** TD-012.\n"
+   "ok": "## TD-040: An entry written by hand, its fields out of order\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Open 2026-01-12: half built\n**Blocked by:** TD-012\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Pickable:** no\n\nSome words before the first lead, kept as they are.\n\n**Why:** the reason, in two paragraphs.\n\nThe second paragraph of the Why.\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Fix:** the steps:\n- one\n- two\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when:** the steps are done.\n\n**Related:** TD-012.\n"
   },
   "retired_after_part_of": {
    "idempotent": true,
@@ -1537,7 +1537,7 @@
     "kind": "lead-form",
     "level": "info",
     "standing": true,
-    "text": "ℹ TD-851: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form): write it `**done when:**` to keep it a section, or reword the paragraph to open with words; it is read as a lead until v4.0 (ledger.py migrate-body respells it)"
+    "text": "ℹ TD-851: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
    },
    {
     "field": "done when",
@@ -1545,7 +1545,7 @@
     "kind": "lead-form",
     "level": "info",
     "standing": true,
-    "text": "ℹ TD-852: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form): write it `**done when:**` to keep it a section, or reword the paragraph to open with words; it is read as a lead until v4.0 (ledger.py migrate-body respells it)"
+    "text": "ℹ TD-852: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
    },
    {
     "field": "done when",
@@ -1553,7 +1553,7 @@
     "kind": "lead-form",
     "level": "error",
     "standing": false,
-    "text": "⚠ TD-852: the 2nd `**done when**` lead is not a strict `**Name:**` (lead-form): write it `**done when:**` to keep it a section, or reword the paragraph to open with words; it is read as a lead until v4.0 (ledger.py migrate-body respells it)"
+    "text": "⚠ TD-852: the 2nd `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
    },
    {
     "field": "fix",
@@ -1569,7 +1569,7 @@
     "kind": "lead-form",
     "level": "error",
     "standing": false,
-    "text": "⚠ TD-854: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form): write it `**done when:**` to keep it a section, or reword the paragraph to open with words; it is read as a lead until v4.0 (ledger.py migrate-body respells it)"
+    "text": "⚠ TD-854: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
    },
    {
     "field": "done when",
@@ -1577,7 +1577,7 @@
     "kind": "lead-form",
     "level": "error",
     "standing": false,
-    "text": "⚠ TD-856: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form): write it `**done when:**` to keep it a section, or reword the paragraph to open with words; it is read as a lead until v4.0 (ledger.py migrate-body respells it)"
+    "text": "⚠ TD-856: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
    },
    {
     "field": "done when",
@@ -1585,7 +1585,7 @@
     "kind": "lead-form",
     "level": "info",
     "standing": true,
-    "text": "ℹ TD-857: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form): write it `**done when:**` to keep it a section, or reword the paragraph to open with words; it is read as a lead until v4.0 (ledger.py migrate-body respells it)"
+    "text": "ℹ TD-857: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
    },
    {
     "field": "note",
@@ -1603,7 +1603,7 @@
     "kind": "lead-form",
     "level": "info",
     "standing": false,
-    "text": "ℹ TD-801: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form): write it `**done when:**` to keep it a section, or reword the paragraph to open with words; it is read as a lead until v4.0 (ledger.py migrate-body respells it)"
+    "text": "ℹ TD-801: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
    },
    {
     "field": "done when",
@@ -1611,7 +1611,7 @@
     "kind": "lead-form",
     "level": "info",
     "standing": false,
-    "text": "ℹ TD-802: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form): write it `**done when:**` to keep it a section, or reword the paragraph to open with words; it is read as a lead until v4.0 (ledger.py migrate-body respells it)"
+    "text": "ℹ TD-802: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
    },
    {
     "field": "fix",
@@ -1715,7 +1715,7 @@
     "kind": "lead-form",
     "level": "info",
     "standing": false,
-    "text": "ℹ TD-817: the 1st `**why**` lead is not a strict `**Name:**` (lead-form): write it `**why:**` to keep it a section, or reword the paragraph to open with words; it is read as a lead until v4.0 (ledger.py migrate-body respells it)"
+    "text": "ℹ TD-817: the 1st `**why**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**why:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
    },
    {
     "field": "fix",
@@ -1779,7 +1779,7 @@
     "kind": "lead-form",
     "level": "info",
     "standing": false,
-    "text": "ℹ TD-828: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form): write it `**done when:**` to keep it a section, or reword the paragraph to open with words; it is read as a lead until v4.0 (ledger.py migrate-body respells it)"
+    "text": "ℹ TD-828: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
    },
    {
     "field": "done when",
@@ -1787,7 +1787,7 @@
     "kind": "lead-form",
     "level": "info",
     "standing": false,
-    "text": "ℹ TD-828: the 2nd `**done when**` lead is not a strict `**Name:**` (lead-form): write it `**done when:**` to keep it a section, or reword the paragraph to open with words; it is read as a lead until v4.0 (ledger.py migrate-body respells it)"
+    "text": "ℹ TD-828: the 2nd `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
    },
    {
     "field": "body",
@@ -1795,7 +1795,47 @@
     "kind": "lead-form",
     "level": "info",
     "standing": false,
-    "text": "ℹ TD-829: the 1st nameless lead is not a strict `**Name:**` (lead-form): write it `**Name:**` to keep it a section, or reword the paragraph to open with words; it is read as a lead until v4.0 (ledger.py migrate-body respells it)"
+    "text": "ℹ TD-829: the 1st nameless lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**Name:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
+   },
+   {
+    "field": "ask",
+    "id": "TD-831",
+    "kind": "glued-lead",
+    "level": "info",
+    "standing": false,
+    "text": "ℹ TD-831: the 1st `**ask:**` lead is glued to the line above, so it opens no section (glued-lead): add a blank line above it to make it the section its writer meant (migrate-body does), or reword the line so it does not open with a lead"
+   },
+   {
+    "field": "ask",
+    "id": "TD-834",
+    "kind": "lead-form",
+    "level": "info",
+    "standing": false,
+    "text": "ℹ TD-834: the 1st `**ask**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**ask:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
+   },
+   {
+    "field": "ask",
+    "id": "TD-835",
+    "kind": "field-lines",
+    "level": "info",
+    "standing": false,
+    "text": "ℹ TD-835: the 1st `**ask:**` section runs past its lead's line (field-lines): an Ask is one line, `**Ask:** <the question>` — move the rest under a `**Context:**` section after it (migrate-body does)"
+   },
+   {
+    "field": "done when",
+    "id": "TD-835",
+    "kind": "lead-form",
+    "level": "info",
+    "standing": false,
+    "text": "ℹ TD-835: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
+   },
+   {
+    "field": "ask",
+    "id": "TD-836",
+    "kind": "field-lines",
+    "level": "info",
+    "standing": false,
+    "text": "ℹ TD-836: the 1st `**ask:**` section runs past its lead's line (field-lines): an Ask is one line, `**Ask:** <the question>` — move the rest under a `**Context:**` section after it (migrate-body does)"
    }
   ],
   "body_shape_old_none": [
@@ -1805,7 +1845,7 @@
     "kind": "lead-form",
     "level": "info",
     "standing": false,
-    "text": "ℹ TD-851: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form): write it `**done when:**` to keep it a section, or reword the paragraph to open with words; it is read as a lead until v4.0 (ledger.py migrate-body respells it)"
+    "text": "ℹ TD-851: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
    },
    {
     "field": "done when",
@@ -1813,7 +1853,7 @@
     "kind": "lead-form",
     "level": "info",
     "standing": false,
-    "text": "ℹ TD-852: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form): write it `**done when:**` to keep it a section, or reword the paragraph to open with words; it is read as a lead until v4.0 (ledger.py migrate-body respells it)"
+    "text": "ℹ TD-852: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
    },
    {
     "field": "done when",
@@ -1821,7 +1861,7 @@
     "kind": "lead-form",
     "level": "info",
     "standing": false,
-    "text": "ℹ TD-852: the 2nd `**done when**` lead is not a strict `**Name:**` (lead-form): write it `**done when:**` to keep it a section, or reword the paragraph to open with words; it is read as a lead until v4.0 (ledger.py migrate-body respells it)"
+    "text": "ℹ TD-852: the 2nd `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
    },
    {
     "field": "fix",
@@ -1837,7 +1877,7 @@
     "kind": "lead-form",
     "level": "info",
     "standing": false,
-    "text": "ℹ TD-854: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form): write it `**done when:**` to keep it a section, or reword the paragraph to open with words; it is read as a lead until v4.0 (ledger.py migrate-body respells it)"
+    "text": "ℹ TD-854: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
    },
    {
     "field": "done when",
@@ -1845,7 +1885,7 @@
     "kind": "lead-form",
     "level": "info",
     "standing": false,
-    "text": "ℹ TD-856: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form): write it `**done when:**` to keep it a section, or reword the paragraph to open with words; it is read as a lead until v4.0 (ledger.py migrate-body respells it)"
+    "text": "ℹ TD-856: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
    },
    {
     "field": "done when",
@@ -1853,7 +1893,7 @@
     "kind": "lead-form",
     "level": "info",
     "standing": false,
-    "text": "ℹ TD-857: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form): write it `**done when:**` to keep it a section, or reword the paragraph to open with words; it is read as a lead until v4.0 (ledger.py migrate-body respells it)"
+    "text": "ℹ TD-857: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
    },
    {
     "field": "note",
@@ -1871,7 +1911,7 @@
     "kind": "lead-form",
     "level": "info",
     "standing": true,
-    "text": "ℹ TD-801: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form): write it `**done when:**` to keep it a section, or reword the paragraph to open with words; it is read as a lead until v4.0 (ledger.py migrate-body respells it)"
+    "text": "ℹ TD-801: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
    },
    {
     "field": "done when",
@@ -1879,7 +1919,7 @@
     "kind": "lead-form",
     "level": "info",
     "standing": true,
-    "text": "ℹ TD-802: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form): write it `**done when:**` to keep it a section, or reword the paragraph to open with words; it is read as a lead until v4.0 (ledger.py migrate-body respells it)"
+    "text": "ℹ TD-802: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
    },
    {
     "field": "fix",
@@ -1983,7 +2023,7 @@
     "kind": "lead-form",
     "level": "info",
     "standing": true,
-    "text": "ℹ TD-817: the 1st `**why**` lead is not a strict `**Name:**` (lead-form): write it `**why:**` to keep it a section, or reword the paragraph to open with words; it is read as a lead until v4.0 (ledger.py migrate-body respells it)"
+    "text": "ℹ TD-817: the 1st `**why**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**why:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
    },
    {
     "field": "fix",
@@ -2047,7 +2087,7 @@
     "kind": "lead-form",
     "level": "info",
     "standing": true,
-    "text": "ℹ TD-828: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form): write it `**done when:**` to keep it a section, or reword the paragraph to open with words; it is read as a lead until v4.0 (ledger.py migrate-body respells it)"
+    "text": "ℹ TD-828: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
    },
    {
     "field": "done when",
@@ -2055,7 +2095,7 @@
     "kind": "lead-form",
     "level": "info",
     "standing": true,
-    "text": "ℹ TD-828: the 2nd `**done when**` lead is not a strict `**Name:**` (lead-form): write it `**done when:**` to keep it a section, or reword the paragraph to open with words; it is read as a lead until v4.0 (ledger.py migrate-body respells it)"
+    "text": "ℹ TD-828: the 2nd `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
    },
    {
     "field": "body",
@@ -2063,7 +2103,47 @@
     "kind": "lead-form",
     "level": "info",
     "standing": true,
-    "text": "ℹ TD-829: the 1st nameless lead is not a strict `**Name:**` (lead-form): write it `**Name:**` to keep it a section, or reword the paragraph to open with words; it is read as a lead until v4.0 (ledger.py migrate-body respells it)"
+    "text": "ℹ TD-829: the 1st nameless lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**Name:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
+   },
+   {
+    "field": "ask",
+    "id": "TD-831",
+    "kind": "glued-lead",
+    "level": "info",
+    "standing": true,
+    "text": "ℹ TD-831: the 1st `**ask:**` lead is glued to the line above, so it opens no section (glued-lead): add a blank line above it to make it the section its writer meant (migrate-body does), or reword the line so it does not open with a lead"
+   },
+   {
+    "field": "ask",
+    "id": "TD-834",
+    "kind": "lead-form",
+    "level": "info",
+    "standing": true,
+    "text": "ℹ TD-834: the 1st `**ask**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**ask:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
+   },
+   {
+    "field": "ask",
+    "id": "TD-835",
+    "kind": "field-lines",
+    "level": "info",
+    "standing": true,
+    "text": "ℹ TD-835: the 1st `**ask:**` section runs past its lead's line (field-lines): an Ask is one line, `**Ask:** <the question>` — move the rest under a `**Context:**` section after it (migrate-body does)"
+   },
+   {
+    "field": "done when",
+    "id": "TD-835",
+    "kind": "lead-form",
+    "level": "info",
+    "standing": true,
+    "text": "ℹ TD-835: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
+   },
+   {
+    "field": "ask",
+    "id": "TD-836",
+    "kind": "field-lines",
+    "level": "info",
+    "standing": true,
+    "text": "ℹ TD-836: the 1st `**ask:**` section runs past its lead's line (field-lines): an Ask is one line, `**Ask:** <the question>` — move the rest under a `**Context:**` section after it (migrate-body does)"
    }
   ],
   "answers_unusable_against_old": [
@@ -2080,7 +2160,7 @@
     "id": "TD-802",
     "field": "answers",
     "kind": "answers-unusable",
-    "text": "⚠ TD-802: the gate sweep cannot offer its own answers (answers-unusable): an Answers or Lifts lead that starts no section (glued to the line above it, or indented) (the first fault found)",
+    "text": "⚠ TD-802: the gate sweep cannot offer its own answers (answers-unusable): an Answers or Lifts lead that starts no section (glued to the line above it, indented, or not written **Answers:** or **Lifts:**) (the first fault found)",
     "standing": false
    },
    {
@@ -2106,7 +2186,7 @@
     "id": "TD-802",
     "field": "answers",
     "kind": "answers-unusable",
-    "text": "ℹ TD-802: the gate sweep cannot offer its own answers (answers-unusable): an Answers or Lifts lead that starts no section (glued to the line above it, or indented) (the first fault found)",
+    "text": "ℹ TD-802: the gate sweep cannot offer its own answers (answers-unusable): an Answers or Lifts lead that starts no section (glued to the line above it, indented, or not written **Answers:** or **Lifts:**) (the first fault found)",
     "standing": false
    },
    {
@@ -2121,13 +2201,13 @@
  },
  "edit_entry": {
   "archive": {
-   "ok": "## TD-040: An entry written by hand, its fields out of order\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Resolved 2026-01-20\n**Blocked by:** TD-012\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Pickable:** no\n\nSome words before the first lead, kept as they are.\n\n**Why:** the reason, in two paragraphs.\n\nThe second paragraph of the Why.\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Resolved:** 2026-01-20 (PR #12) — `src/thing.py` and its test\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when** the steps are done.\n\n**Related:** TD-012.\n\n**Log:**\n- 2026-01-12: half built\n- 2026-01-20: archived: Resolved — built\n"
+   "ok": "## TD-040: An entry written by hand, its fields out of order\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Resolved 2026-01-20\n**Blocked by:** TD-012\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Pickable:** no\n\nSome words before the first lead, kept as they are.\n\n**Why:** the reason, in two paragraphs.\n\nThe second paragraph of the Why.\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Resolved:** 2026-01-20 (PR #12) — `src/thing.py` and its test\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when:** the steps are done.\n\n**Related:** TD-012.\n\n**Log:**\n- 2026-01-12: half built\n- 2026-01-20: archived: Resolved — built\n"
   },
   "archive_after_reopen": {
    "ok": "## TD-062: An archived entry\n\n**Priority:** Low\n**Status:** Resolved 2026-01-20\n\n**Why:** a reason.\n\n**Resolved:** 2026-01-20 (PR #17)\n\n**Log:**\n- 2026-01-05: built\n- 2026-01-20: reopened — it broke\n- 2026-01-20: archived: Resolved — fixed\n"
   },
   "archive_as_is": {
-   "ok": "## TD-040: An entry written by hand, its fields out of order\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Resolved 2026-01-20\n**Blocked by:** TD-012\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Pickable:** no\n\nSome words before the first lead, kept as they are.\n\n**Why:** the reason, in two paragraphs.\n\nThe second paragraph of the Why.\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Fix:** the steps:\n- one\n- two\n\n**Resolved:** 2026-01-20 (PR #12)\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when** the steps are done.\n\n**Related:** TD-012.\n\n**Log:**\n- 2026-01-12: half built\n- 2026-01-20: archived: Resolved — built as it says\n"
+   "ok": "## TD-040: An entry written by hand, its fields out of order\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Resolved 2026-01-20\n**Blocked by:** TD-012\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Pickable:** no\n\nSome words before the first lead, kept as they are.\n\n**Why:** the reason, in two paragraphs.\n\nThe second paragraph of the Why.\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Fix:** the steps:\n- one\n- two\n\n**Resolved:** 2026-01-20 (PR #12)\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when:** the steps are done.\n\n**Related:** TD-012.\n\n**Log:**\n- 2026-01-12: half built\n- 2026-01-20: archived: Resolved — built as it says\n"
   },
   "archive_copies_an_unknown_status_whole": {
    "ok": "## TD-082: A Status no lift reads\n\n**Priority:** Low\n**Added:** 2026-01-02\n**Status:** Resolved 2026-01-20\n\n**Why:** a reason.\n\n**Resolved:** 2026-01-20 (PR #9)\n\n**Log:**\n- 2026-01-02: was: **Live check held** until the next run\n- 2026-01-20: archived: Resolved — held long enough\n"
@@ -2148,10 +2228,10 @@
    "ok": "## TD-081: Notes written into the Status before the Log\n\n**Priority:** Low\n**Added:** 2026-01-02 found while building TD-80\n**Status:** Resolved 2026-01-20\n\n**Why:** a reason.\n\n**Resolved:** 2026-01-20 (PR #12) — `src/thing.py`\n\n**Log:**\n- 2026-01-02: was: Open\n- 2026-01-03: an earlier line\n- 2026-01-03: was: Resolved 2026-01-03: done too soon\n- 2026-01-04: half built 2026-01-06: the rest built\n- 2026-01-05: a later line\n- 2026-01-20: archived: Resolved — all built\n"
   },
   "archive_no_fix": {
-   "ok": "## TD-060: A decision with no Fix section\n\n**Priority:** Medium\n**Kind:** decision\n**Status:** Resolved 2026-01-20\n\n**Why:** a choice to make.\n\n**Ask:** which way?\n\n**Done when** it is decided.\n\n**Related:** TD-012.\n\n**Resolved:** 2026-01-20 (PR #14)\n\n**Log:**\n- 2026-01-20: archived: Resolved — decided\n"
+   "ok": "## TD-060: A decision with no Fix section\n\n**Priority:** Medium\n**Kind:** decision\n**Status:** Resolved 2026-01-20\n\n**Why:** a choice to make.\n\n**Ask:** which way?\n\n**Done when:** it is decided.\n\n**Related:** TD-012.\n\n**Resolved:** 2026-01-20 (PR #14)\n\n**Log:**\n- 2026-01-20: archived: Resolved — decided\n"
   },
   "archive_no_pr": {
-   "ok": "## TD-040: An entry written by hand, its fields out of order\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Resolved 2026-01-20\n**Blocked by:** TD-012\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Pickable:** no\n\nSome words before the first lead, kept as they are.\n\n**Why:** the reason, in two paragraphs.\n\nThe second paragraph of the Why.\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Resolved:** 2026-01-20 — `docs/thing.md`\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when** the steps are done.\n\n**Related:** TD-012.\n\n**Log:**\n- 2026-01-12: half built\n- 2026-01-20: archived: Resolved — done by hand\n"
+   "ok": "## TD-040: An entry written by hand, its fields out of order\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Resolved 2026-01-20\n**Blocked by:** TD-012\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Pickable:** no\n\nSome words before the first lead, kept as they are.\n\n**Why:** the reason, in two paragraphs.\n\nThe second paragraph of the Why.\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Resolved:** 2026-01-20 — `docs/thing.md`\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when:** the steps are done.\n\n**Related:** TD-012.\n\n**Log:**\n- 2026-01-12: half built\n- 2026-01-20: archived: Resolved — done by hand\n"
   },
   "archive_qualified_fix_only_no_status": {
    "ok": "## TD-061: No Status, and only a qualified Fix\n\n**Priority:** Low\n**Added:** 2026-01-03\n**Status:** Resolved 2026-01-20\n\n**Why:** a reason.\n\n**Fix (to design):** the shape first.\n\n**Resolved:** 2026-01-20 (PR #15)\n\n**Log:**\n- 2026-01-20: archived: Resolved — designed\n"
@@ -2166,7 +2246,7 @@
    "refused": "a superseded entry keeps its Why and Fix: no pr, pointer or as_is"
   },
   "archive_superseded": {
-   "ok": "## TD-040: An entry written by hand, its fields out of order\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Superseded 2026-01-20 by TD-070\n**Blocked by:** TD-012\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Pickable:** no\n\nSome words before the first lead, kept as they are.\n\n**Why:** the reason, in two paragraphs.\n\nThe second paragraph of the Why.\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Fix:** the steps:\n- one\n- two\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when** the steps are done.\n\n**Related:** TD-012.\n\n**Log:**\n- 2026-01-12: half built\n- 2026-01-20: archived: Superseded — TD-070 does it all\n"
+   "ok": "## TD-040: An entry written by hand, its fields out of order\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Superseded 2026-01-20 by TD-070\n**Blocked by:** TD-012\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Pickable:** no\n\nSome words before the first lead, kept as they are.\n\n**Why:** the reason, in two paragraphs.\n\nThe second paragraph of the Why.\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Fix:** the steps:\n- one\n- two\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when:** the steps are done.\n\n**Related:** TD-012.\n\n**Log:**\n- 2026-01-12: half built\n- 2026-01-20: archived: Superseded — TD-070 does it all\n"
   },
   "archive_superseded_by_another_repo": {
    "ok": "## TD-400: The entry to archive\n\n**Priority:** Medium\n**Status:** Superseded 2026-01-20 by acme/tools#TD-3\n\n**Why:** w\n\n**Fix:** f\n\n**Log:**\n- 2026-01-20: archived: Superseded — moved\n"
@@ -2187,16 +2267,13 @@
    "ok": "## TD-081: Notes written into the Status before the Log\n\n**Priority:** Low\n**Added:** 2026-01-02 found while building TD-80\n**Status:** Open 2026-01-04: half built 2026-01-06: the rest built — was: Resolved 2026-01-03: done too soon — was: Open\n\n**Why:** a reason.\n\n**Related:** TD-80.\n\n**Log:**\n- 2026-01-03: an earlier line\n- 2026-01-05: a later line\n"
   },
   "edit_adds_after_why": {
-   "ok": "## TD-040: An entry written by hand, its fields out of order, waiting on a person\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Open 2026-01-12: half built\n**Blocked by:** TD-012, decision (pat)\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Pickable:** no\n\nSome words before the first lead, kept as they are.\n\n**Why:** the reason, in two paragraphs.\n\nThe second paragraph of the Why.\n\n**Ask:** which way?\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Fix:** the steps:\n- one\n- two\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when** the steps are done.\n\n**Related:** TD-012.\n"
+   "ok": "## TD-040: An entry written by hand, its fields out of order, waiting on a person\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Open 2026-01-12: half built\n**Blocked by:** TD-012, decision (pat)\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Pickable:** no\n\nSome words before the first lead, kept as they are.\n\n**Why:** the reason, in two paragraphs.\n\nThe second paragraph of the Why.\n\n**Ask:** which way?\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Fix:** the steps:\n- one\n- two\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when:** the steps are done.\n\n**Related:** TD-012.\n"
   },
   "edit_adds_after_why_beside_a_qualified_fix": {
    "ok": "## TD-061: No Status, and only a qualified Fix\n\n**Priority:** Low\n**Added:** 2026-01-03\n\n**Why:** a reason.\n\n**Fix:** choose, then build.\n\n**Fix (to design):** the shape first.\n"
   },
   "edit_adds_before_done_when_no_why": {
-   "ok": "## TD-066: No Why\n\n**Priority:** Low\n\n**Fix:** steps.\n\n**Done when** done.\n\n**Related:** TD-012.\n"
-  },
-  "edit_done_when_without_colon": {
-   "ok": "## TD-040: An entry written by hand, its fields out of order\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Open 2026-01-12: half built\n**Blocked by:** TD-012\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Pickable:** no\n\nSome words before the first lead, kept as they are.\n\n**Why:** the reason, in two paragraphs.\n\nThe second paragraph of the Why.\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Fix:** the steps:\n- one\n- two\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when** all three are done.\n\n**Related:** TD-012.\n"
+   "ok": "## TD-066: No Why\n\n**Priority:** Low\n\n**Fix:** steps.\n\n**Done when:** done.\n\n**Related:** TD-012.\n"
   },
   "edit_entry_field_allowed": {
    "ok": "## TD-077: A Tracker field\n\n**Priority:** Low\n**Tracker:** ABC-1\n\n**Why:** w\n\n**Tracker:** x\n"
@@ -2218,9 +2295,6 @@
   },
   "edit_redates_a_changed_host_log_check": {
    "ok": "## TD-122: An entry waiting on a host's log\n\n**Priority:** Medium\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** event (apply)\n\n**Why:** w\n\n**Event (apply):** the next Apply.\ncheck: host-log team-events kind press times 2 \"Apply\"\n\n**Log:**\n- 2026-01-02: gate added: event (apply)\n- 2026-01-20: gate added: event (apply)\n"
-  },
-  "edit_refused_bold_paragraph": {
-   "refused": "after the edit the entry would not read back as meant, with the rest unchanged — rephrase it, or edit by hand"
   },
   "edit_refused_changed_host_log_check_without_today": {
    "refused": "edit makes event (apply)'s host-log check a new wait, which the Log dates — pass today (v2.5)"
@@ -2277,7 +2351,7 @@
    "ok": "## TD-061: No Status, and only a qualified Fix\n\n**Priority:** Low\n**Added:** 2026-01-03\n\n**Why:** a reason.\n\n**Waits:** x\n\n**Fix (to design):** the shape first.\n"
   },
   "edit_why": {
-   "ok": "## TD-040: An entry written by hand, its fields out of order\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Open 2026-01-12: half built\n**Blocked by:** TD-012\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Pickable:** no\n\nSome words before the first lead, kept as they are.\n\n**Why:** a new reason.\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Fix:** the steps:\n- one\n- two\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when** the steps are done.\n\n**Related:** TD-012.\n"
+   "ok": "## TD-040: An entry written by hand, its fields out of order\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Open 2026-01-12: half built\n**Blocked by:** TD-012\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Pickable:** no\n\nSome words before the first lead, kept as they are.\n\n**Why:** a new reason.\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Fix:** the steps:\n- one\n- two\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when:** the steps are done.\n\n**Related:** TD-012.\n"
   },
   "edit_why_with_today": {
    "ok": "## TD-122: An entry waiting on a host's log\n\n**Priority:** Medium\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** event (apply)\n\n**Why:** another reason\n\n**Event (apply):** the next Apply.\ncheck: host-log team-events kind press \"Apply\"\n\n**Log:**\n- 2026-01-02: gate added: event (apply)\n"
@@ -2286,7 +2360,7 @@
    "ok": "## TD-122: An entry waiting on a host's log\n\n**Priority:** Medium\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** event (apply)\n\n**Why:** w\n\n**Event (apply):** the build team's next Apply.\ncheck: host-log team-events kind press \"Apply\"\n\n**Log:**\n- 2026-01-02: gate added: event (apply)\n"
   },
   "note": {
-   "ok": "## TD-040: An entry written by hand, its fields out of order\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Open 2026-01-12\n**Blocked by:** TD-012\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Pickable:** no\n\nSome words before the first lead, kept as they are.\n\n**Why:** the reason, in two paragraphs.\n\nThe second paragraph of the Why.\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Fix:** the steps:\n- one\n- two\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when** the steps are done.\n\n**Related:** TD-012.\n\n**Log:**\n- 2026-01-12: half built\n- 2026-01-20: the second half built\n"
+   "ok": "## TD-040: An entry written by hand, its fields out of order\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Open 2026-01-12\n**Blocked by:** TD-012\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Pickable:** no\n\nSome words before the first lead, kept as they are.\n\n**Why:** the reason, in two paragraphs.\n\nThe second paragraph of the Why.\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Fix:** the steps:\n- one\n- two\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when:** the steps are done.\n\n**Related:** TD-012.\n\n**Log:**\n- 2026-01-12: half built\n- 2026-01-20: the second half built\n"
   },
   "note_leaves_an_unknown_status": {
    "ok": "## TD-082: A Status no lift reads\n\n**Priority:** Low\n**Added:** 2026-01-02\n**Status:** **Live check held** until the next run\n\n**Why:** a reason.\n\n**Fix:** the steps.\n\n**Log:**\n- 2026-01-20: looked\n"
@@ -2373,7 +2447,7 @@
    "ok": "## TD-080: An entry whose Log holds every writer shape\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** decision (Kim), until 2026-03-01, event (tool-v3)\n\n**Why:** a reason.\n\n**Ask:** go or not?\n\n**Log:**\n- 2026-01-02: filed by Kim, session plan-7, while other-repo#TD-40: \"file the \"tool\" entry\"\n- 2026-01-02: gate added: decision (Kim)\n- 2026-01-03: gate added: until 2026-03-01\n- 2026-01-04: gate added: event (tool-v3)\n- 2026-01-05: kept waiting: decision (Kim) — by Kim; answer \"Not yet\"\n- 2026-01-06: gate reassigned: decision (Kim) → decision (Lee) — by Kim; away a month\n- 2026-01-07: gate lifted: decision (Lee) — by Lee; answer \"Go\"; board other-repo\n- 2026-01-07: gate lifted: decision (Lee) — by Kim; override: Lee is away\n- 2026-01-08: gate lifted: event (tool-v3) — by box-1; pr-merged passed; tool#31\n- 2026-01-08: gate lifted: event (tool-v3) — by Kim; answer \"Drop it\"\n- 2026-01-09: gate lifted: until 2026-03-01 — by box-1; date reached\n- 2026-01-09: gate lift skipped: TD-81 no longer carries decision (Kim)\n- 2026-01-10: archived: Dropped — nothing needs it\n- 2026-01-11: reopened — it is needed after all\n- 2026-01-11: was: Built 2026-01-10: half of it\n- 2026-01-12: note: was: a lifted note that would read as a writer line\n- 2026-01-12: a tool of the future wrote this: unknown, kept byte for byte\n- 2026-01-13: gate lifted: by hand, in no shape\n- 2026-01-14: retitled: was \"An \"old\" title\"\n- 2026-01-14: retitled: the old one\n"
   },
   "renumber": {
-   "ok": "## TD-140: An entry written by hand, its fields out of order\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Open 2026-01-12: half built\n**Blocked by:** TD-012\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Pickable:** no\n\nSome words before the first lead, kept as they are.\n\n**Why:** the reason, in two paragraphs.\n\nThe second paragraph of the Why.\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Fix:** the steps:\n- one\n- two\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when** the steps are done.\n\n**Related:** TD-012.\n"
+   "ok": "## TD-140: An entry written by hand, its fields out of order\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Open 2026-01-12: half built\n**Blocked by:** TD-012\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Pickable:** no\n\nSome words before the first lead, kept as they are.\n\n**Why:** the reason, in two paragraphs.\n\nThe second paragraph of the Why.\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Fix:** the steps:\n- one\n- two\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when:** the steps are done.\n\n**Related:** TD-012.\n"
   },
   "renumber_leaves_the_log": {
    "ok": "## TD-180: An entry whose Log holds every writer shape\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** decision (Kim), until 2026-03-01, event (tool-v3)\n\n**Why:** a reason.\n\n**Ask:** go or not?\n\n**Log:**\n- 2026-01-02: filed by Kim, session plan-7, while other-repo#TD-4: \"file the \"tool\" entry\"\n- 2026-01-02: gate added: decision (Kim)\n- 2026-01-03: gate added: until 2026-03-01\n- 2026-01-04: gate added: event (tool-v3)\n- 2026-01-05: kept waiting: decision (Kim) — by Kim; answer \"Not yet\"\n- 2026-01-06: gate reassigned: decision (Kim) → decision (Lee) — by Kim; away a month\n- 2026-01-07: gate lifted: decision (Lee) — by Lee; answer \"Go\"; board other-repo\n- 2026-01-07: gate lifted: decision (Lee) — by Kim; override: Lee is away\n- 2026-01-08: gate lifted: event (tool-v3) — by box-1; pr-merged passed; tool#31\n- 2026-01-08: gate lifted: event (tool-v3) — by Kim; answer \"Drop it\"\n- 2026-01-09: gate lifted: until 2026-03-01 — by box-1; date reached\n- 2026-01-09: gate lift skipped: TD-81 no longer carries decision (Kim)\n- 2026-01-10: archived: Dropped — nothing needs it\n- 2026-01-11: reopened — it is needed after all\n- 2026-01-11: was: Built 2026-01-10: half of it\n- 2026-01-12: note: was: a lifted note that would read as a writer line\n- 2026-01-12: a tool of the future wrote this: unknown, kept byte for byte\n- 2026-01-13: gate lifted: by hand, in no shape\n- 2026-01-14: retitled: was \"An \"old\" title\"\n- 2026-01-14: retitled: the old one\n"
@@ -2400,7 +2474,7 @@
    "ok": "## TD-083: An archived Status with no date of its own\n\n**Priority:** Low\n**Added:** 2026-01-02\n**Status:** Open\n\n**Why:** a reason.\n\n**Resolved:** 2026-01-09 (PR #5)\n\n**Log:**\n- 2026-01-09: built in the first pass\n- 2026-01-20: reopened — not done\n"
   },
   "set_blocked_by_canonical_order": {
-   "ok": "## TD-040: An entry written by hand, its fields out of order\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Open 2026-01-12: half built\n**Blocked by:** TD-4, decision (kim), until 2026-02-01\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Pickable:** no\n\nSome words before the first lead, kept as they are.\n\n**Why:** the reason, in two paragraphs.\n\nThe second paragraph of the Why.\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Fix:** the steps:\n- one\n- two\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when** the steps are done.\n\n**Related:** TD-012.\n\n**Log:**\n- 2026-01-20: gate added: decision (kim)\n- 2026-01-20: gate added: until 2026-02-01\n"
+   "ok": "## TD-040: An entry written by hand, its fields out of order\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Open 2026-01-12: half built\n**Blocked by:** TD-4, decision (kim), until 2026-02-01\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Pickable:** no\n\nSome words before the first lead, kept as they are.\n\n**Why:** the reason, in two paragraphs.\n\nThe second paragraph of the Why.\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Fix:** the steps:\n- one\n- two\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when:** the steps are done.\n\n**Related:** TD-012.\n\n**Log:**\n- 2026-01-20: gate added: decision (kim)\n- 2026-01-20: gate added: until 2026-02-01\n"
   },
   "set_drops_a_gate_logs_nothing": {
    "ok": "## TD-121: An entry with a gate\n\n**Priority:** Medium\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** TD-3\n\n**Why:** w\n\n**Log:**\n- 2026-01-02: gate added: decision (kim)\n"
@@ -2409,7 +2483,7 @@
    "ok": "## TD-076: A header Title\n\n**Priority:** Low\n\n**Why:** w\n"
   },
   "set_fields": {
-   "ok": "## TD-040: An entry written by hand, its fields out of order\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Open 2026-01-12: half built\n**Blocked by:** TD-012\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Waits:** the next run\n\nSome words before the first lead, kept as they are.\n\n**Why:** the reason, in two paragraphs.\n\nThe second paragraph of the Why.\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Fix:** the steps:\n- one\n- two\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when** the steps are done.\n\n**Related:** TD-012.\n"
+   "ok": "## TD-040: An entry written by hand, its fields out of order\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Open 2026-01-12: half built\n**Blocked by:** TD-012\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Waits:** the next run\n\nSome words before the first lead, kept as they are.\n\n**Why:** the reason, in two paragraphs.\n\nThe second paragraph of the Why.\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Fix:** the steps:\n- one\n- two\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when:** the steps are done.\n\n**Related:** TD-012.\n"
   },
   "set_keeps_a_gate_without_today": {
    "ok": "## TD-121: An entry with a gate\n\n**Priority:** Medium\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** decision (Kim)\n\n**Why:** w\n\n**Log:**\n- 2026-01-02: gate added: decision (kim)\n"
@@ -2421,7 +2495,7 @@
    "ok": "## TD-121: An entry with a gate\n\n**Priority:** Medium\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** TD-3, decision (Kim), until 2026-02-01, event (ships)\n\n**Why:** w\n\n**Log:**\n- 2026-01-02: gate added: decision (kim)\n- 2026-01-20: gate added: until 2026-02-01\n- 2026-01-20: gate added: event (ships)\n"
   },
   "set_makes_the_log_for_a_gate": {
-   "ok": "## TD-040: An entry written by hand, its fields out of order\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Open 2026-01-12: half built\n**Blocked by:** TD-012, decision (kim)\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Pickable:** no\n\nSome words before the first lead, kept as they are.\n\n**Why:** the reason, in two paragraphs.\n\nThe second paragraph of the Why.\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Fix:** the steps:\n- one\n- two\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when** the steps are done.\n\n**Related:** TD-012.\n\n**Log:**\n- 2026-01-20: gate added: decision (kim)\n"
+   "ok": "## TD-040: An entry written by hand, its fields out of order\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Open 2026-01-12: half built\n**Blocked by:** TD-012, decision (kim)\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Pickable:** no\n\nSome words before the first lead, kept as they are.\n\n**Why:** the reason, in two paragraphs.\n\nThe second paragraph of the Why.\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Fix:** the steps:\n- one\n- two\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when:** the steps are done.\n\n**Related:** TD-012.\n\n**Log:**\n- 2026-01-20: gate added: decision (kim)\n"
   },
   "set_migrates_old_form": {
    "ok": "## TD-120: An entry in the old form\n\n**Priority:** Medium\n**Blocked by:** TD-3, decision (pat), until 2026-02-01\n\n**Why:** w\n\n**Ask:** the board's 2026-01-03 item\n\n**Log:**\n- 2026-01-20: gate added: decision (pat)\n- 2026-01-20: gate added: until 2026-02-01\n"
@@ -2460,7 +2534,7 @@
    "refused": "the Log is a section its writers write, never a header field"
   },
   "set_refused_old_form": {
-   "ok": "## TD-040: An entry written by hand, its fields out of order\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Open 2026-01-12: half built\n**Blocked by:** decision (kim) — after the review\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Pickable:** no\n\nSome words before the first lead, kept as they are.\n\n**Why:** the reason, in two paragraphs.\n\nThe second paragraph of the Why.\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Fix:** the steps:\n- one\n- two\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when** the steps are done.\n\n**Related:** TD-012.\n"
+   "ok": "## TD-040: An entry written by hand, its fields out of order\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Open 2026-01-12: half built\n**Blocked by:** decision (kim) — after the review\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Pickable:** no\n\nSome words before the first lead, kept as they are.\n\n**Why:** the reason, in two paragraphs.\n\nThe second paragraph of the Why.\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Fix:** the steps:\n- one\n- two\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when:** the steps are done.\n\n**Related:** TD-012.\n"
   },
   "set_refused_title_field": {
    "refused": "the title is the heading: use set --title"
@@ -2490,7 +2564,7 @@
    "refused": "a section follows the entry's Log, which is the body's last — move it above the Log, by hand"
   },
   "set_title_no_log": {
-   "ok": "## TD-040: A narrower scope\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Open 2026-01-12: half built\n**Blocked by:** TD-012\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Pickable:** no\n\nSome words before the first lead, kept as they are.\n\n**Why:** the reason, in two paragraphs.\n\nThe second paragraph of the Why.\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Fix:** the steps:\n- one\n- two\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when** the steps are done.\n\n**Related:** TD-012.\n\n**Log:**\n- 2026-01-20: retitled: was \"An entry written by hand, its fields out of order\"\n"
+   "ok": "## TD-040: A narrower scope\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Open 2026-01-12: half built\n**Blocked by:** TD-012\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Pickable:** no\n\nSome words before the first lead, kept as they are.\n\n**Why:** the reason, in two paragraphs.\n\nThe second paragraph of the Why.\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Fix:** the steps:\n- one\n- two\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when:** the steps are done.\n\n**Related:** TD-012.\n\n**Log:**\n- 2026-01-20: retitled: was \"An entry written by hand, its fields out of order\"\n"
   },
   "set_title_quotes": {
    "ok": "## TD-071: A plain title\n\n**Priority:** Low\n**Status:** Open\n\n**Why:** w\n\n**Log:**\n- 2026-01-20: retitled: was \"An \"old\" title\"\n"
@@ -2581,6 +2655,21 @@
   },
   "set_ask_field_with_gate": {
    "ok": "## TD-813: No Ask, no decision\n\n**Priority:** Low\n**Status:** Open\n**Blocked by:** decision (pat)\n**Ask:** pat says which way.\n\n**Why:** w\n\n**Fix:** f\n\n**Log:**\n- 2026-01-15: gate added: decision (pat)\n"
+  },
+  "edit_adds_beside_a_non_strict_lead": {
+   "ok": "## TD-067: Written before the strict form\n\n**Priority:** Low\n**Status:** Open\n\n**Why:** a reason.\n\n**Done when:** all done.\n\n**Fix:** steps.\n\n**Done when** done.\n\n**Related**: TD-012.\n"
+  },
+  "edit_bold_paragraph_is_prose": {
+   "ok": "## TD-040: An entry written by hand, its fields out of order\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Open 2026-01-12: half built\n**Blocked by:** TD-012\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Pickable:** no\n\nSome words before the first lead, kept as they are.\n\n**Why:** a.\n\n**Bold** opens no section\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Fix:** the steps:\n- one\n- two\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when:** the steps are done.\n\n**Related:** TD-012.\n"
+  },
+  "edit_done_when": {
+   "ok": "## TD-040: An entry written by hand, its fields out of order\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Open 2026-01-12: half built\n**Blocked by:** TD-012\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Pickable:** no\n\nSome words before the first lead, kept as they are.\n\n**Why:** the reason, in two paragraphs.\n\nThe second paragraph of the Why.\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Fix:** the steps:\n- one\n- two\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when:** all three are done.\n\n**Related:** TD-012.\n"
+  },
+  "edit_non_strict_leads_are_the_fix_s_prose": {
+   "ok": "## TD-067: Written before the strict form\n\n**Priority:** Low\n**Status:** Open\n\n**Why:** a reason.\n\n**Fix:** other steps.\n"
+  },
+  "edit_refused_lead_paragraph": {
+   "refused": "after the edit the entry would not read back as meant, with the rest unchanged — rephrase it, or edit by hand"
   }
  },
  "entry_text": {
@@ -2623,9 +2712,6 @@
   "new_refused_title_section": {
    "refused": "the title is the heading: use set --title"
   },
-  "refused_bold_paragraph": {
-   "refused": "the entry would not read back with these fields and sections — a paragraph opening in bold starts a section of its own; rephrase it"
-  },
   "refused_field_lines": {
    "refused": "the Location field is one line (cadence.md §2.12)"
   },
@@ -2649,6 +2735,12 @@
   },
   "unreadable_blocked_by_written_as_given": {
    "ok": "## TD-123: t\n\n**Priority:** Low\n**Blocked by:** until soon, TD-3\n\n**Why:** w\n"
+  },
+  "bold_paragraph_is_prose": {
+   "ok": "## TD-055: x\n\n**Priority:** Low\n\n**Why:** a reason.\n\n**Bold** opens no section\n\n**Nor**: this\n"
+  },
+  "refused_lead_paragraph": {
+   "refused": "the entry would not read back with these fields and sections — a paragraph opening with **Name:** starts a section of its own; rephrase it"
   }
  },
  "log": {

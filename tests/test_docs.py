@@ -1,6 +1,7 @@
 """The design plans' links to the ledger open a tracked file. Archiving an entry moves its file, and
 `ledger.py archive` names each link to it from outside the ledger and leaves it to the author (TD-206)."""
 
+import os.path
 import re
 import unittest
 from pathlib import Path
@@ -12,11 +13,12 @@ LINK = re.compile(r"\]\(\s*<?([^)\s>#]+)|^ {0,3}\[[^\]\n]+\]:\s*<?([^\s>#]+)", r
 
 
 def ledger_links(text, folder):
-    """Each relative link of a page in `folder` that lands in docs/ledger/, as (link, the path it opens)."""
+    """Each relative link of a page in `folder` that lands in docs/ledger/, as (link, the path it opens).
+    The path is worked out as text: a page may hold a link the file system encoding cannot name."""
     found = []
     for m in LINK.finditer(text):
         link = m[1] or m[2]
-        path = (folder / link).resolve()
+        path = Path(os.path.normpath(folder / link))
         if "://" not in link and path.is_relative_to(LEDGER):
             found.append((link, path))
     return found
@@ -27,6 +29,10 @@ class PlanLinks(unittest.TestCase):
         text = "[a](../ledger/TD-001.md#why) [b](x.md) [c](https://e.invalid/ledger/TD-002.md)\n[d]: ../ledger/archive/TD-003.md\n"
         self.assertEqual([link for link, _ in ledger_links(text, PLANS)],
                          ["../ledger/TD-001.md", "../ledger/archive/TD-003.md"])
+
+    def test_a_link_no_file_system_can_name_is_read_past(self):
+        text = "[a](\ud800) [b](../ledger/TD-001.md)"  # a lone surrogate, which UTF-8 cannot encode either
+        self.assertEqual([link for link, _ in ledger_links(text, PLANS)], ["../ledger/TD-001.md"])
 
     def test_each_ledger_link_opens_a_file(self):
         plans = sorted(PLANS.rglob("*.md"))

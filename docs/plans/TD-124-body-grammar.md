@@ -270,7 +270,9 @@ refuses (`_entry_parts()` alone; `check()` calls no `canonical()`) is not read f
    and stays: a migrated ledger reads the same under v3.N and v4.0, bar a non-strict lead inside a comment (below). The reader reads D1 and D3 alone: a
    non-strict lead is prose, a data field is its line. Nothing in a migrated ledger reads differently, except a
    non-strict lead on a line inside a comment, which D2 leaves unflagged and unrewritten: a section under v3.N,
-   prose under v4.0, and hidden text either way.
+   prose under v4.0, and hidden text either way. As built (B3, TD-135): `migrate-body` still reads a `lead-form`
+   paragraph as a section, so a late ledger is cured, and reads an old-form lead inside a comment as v4.0 does, as
+   prose: where one stood between an Ask and more words, those words are the Ask's, and move to its Context.
 
 The way not taken, **one v4.0** that reads strictly at once, makes every unmigrated consumer ledger read differently
 on the day it vendors (44 open ShiftLead `Done when` sections joining their Fix), and needs the migrate run in the

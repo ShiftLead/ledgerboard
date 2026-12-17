@@ -18,7 +18,8 @@ not match, or two name different releases). It then checks this set's ``MANIFEST
 names and the sha256 of every other file here, which must match, with no file missing or added, and the same
 release as the package (exit 1 on any difference). ``--stamp <x.y>`` writes that ``MANIFEST`` for this set,
 and ``--check-tracked`` compares its paths with the NUL-separated paths on stdin (what git tracks, which
-``release.sh`` pipes in; this file runs no git); ``release.sh`` runs both. Stdlib only.
+``release.sh`` pipes in; this file runs no git); ``release.sh`` runs both. Its messages, on stdout and stderr, are
+UTF-8 whatever the locale (TD-204). Stdlib only.
 
 Fixtures, each an invented input and its expected JSON:
 - ``ledger/<case>.md`` (+ ``<case>.archive.md``, optional ``<case>.resolve.json`` mapping a
@@ -58,6 +59,11 @@ Fixtures, each an invented input and its expected JSON:
   the gate, ``board_problems()`` over ``Board``s (``gate``, each board a ``{path, files}`` read through
   ``load_board()``); and D7's one rule for a string, ``closes()`` and ``parts_problems()`` of an item file and of
   v2 strings (``strings``), which v3.0 takes as no item: ``closes()`` refuses one, ``parts_problems()`` gives ``[]``.
+- ``delegates/cases.json`` → ``delegates/expected.json`` (v3.4): delegated answers — each case a call (``fn``) over
+  boards built from a ``README.md`` text (``readme``) and item files (``items``): ``board_delegates()``,
+  ``delegates_problems()`` and ``board_problems()`` (each with an ``old`` board, where the case gives one),
+  ``delegation_covers()``, ``delegates_changed()`` and ``delegate_problem()``; or ``parse_decided_delegation()`` of a
+  ``Decided`` value. A ``Refused`` is recorded as ``{"refused": why}``.
 - ``sweep/cases.json`` → ``sweep/expected.json`` (v2.4): ``sweep()`` and ``covers()`` over ``sweep/``'s ledger and
   boards, each read whole through ``load_board()`` (v3.0: a board names its file, its archive beside it as
   ``<stem>_archive.md``, or a ``dir``; ``to_close`` lists ids, ``covers()`` names each item by id); the ``sets``,
@@ -72,6 +78,8 @@ Fixtures, each an invented input and its expected JSON:
   a blocker in flight.
 - ``ledger/belowheader.md`` (TD-049): a ``decision`` gate below the header block — ``check()`` gives its ℹ and
   reads on, where v2.4 raised, so the next entry's reassign note still comes.
+- ``ledger/ask_sections.md`` (v4.0): ``ask-missing`` reads the ``Ask`` section, so an Ask glued to the line above, in
+  a fence, in a comment or in an old spelling is none, and one in lower case is one.
 - ``ledger/parts.md`` (v2.1): ``Part of`` — a parent with open and with archived parts, the order,
   and each check; ``components()`` of it joins through the field.
 - ``ledger/cards_after_gate.md`` (TD-177): ``components()`` joins a ``Blocked by`` id written after a gate
@@ -120,7 +128,8 @@ Fixtures, each an invented input and its expected JSON:
   none): an empty board is ``tests/``'.
 - ``ledger_writer/<case>/`` (v2.4): the ledger writer, ``ledger.py`` — laid out as ``board_writer/``'s cases, each
   ``argv`` carrying ``--json`` so what it prints is one object: a report, the paths written, the plan, why it
-  refused, or the ids it ``needs``. From v3.1, ``ask_*``: ``set --ask`` and ``new --ask`` and their refusals, the
+  refused, or the ids it ``needs`` — except ``report_*_plain*``, each report's plain text in
+  ``expected_stdout.txt`` as ``board_writer/``'s ``show`` has it. From v3.1, ``ask_*``: ``set --ask`` and ``new --ask`` and their refusals, the
   old two writes each refused, the writes over an ungated Ask (a standing one passes, a ``renumber`` or ``reopen``
   is refused), and ``--check`` of the ledger a decide lift left (``ask_check_after_decide``).
 - ``status/cases.json`` → ``status/expected.json`` (v2.7; ``migrate/``'s ``status_problem`` group until v3.0, which
@@ -134,7 +143,12 @@ Fixtures, each an invented input and its expected JSON:
   production, strings that production's EBNF accepts and refuses, and the module's verdict on each:
   ``item_file_problem()`` of a whole item file (v3.0; v3.0 retired the ``item-line`` start, whose judge was
   ``item_problem()``), ``rank()``'s flags of a rank file, ``parse_gates()`` of a ``Blocked by`` (v2.4,
-  whose ``person`` productions hold a person's name), ``parse_event_section()`` of an Event section (v2.4).
+  whose ``person`` productions hold a person's name), ``parse_event_section()`` of an Event section (v2.4),
+  ``status_problem()`` of a Status value on a minimal entry, ``log_line()`` of a Log line (one it reads as
+  ``malformed`` is refused) and ``canonical()`` of a header block (v2.7), ``_real_day()`` of an ``Added`` value,
+  whole (v3.0), ``lift_subject_parts()`` of a ledger lift's commit subject (v3.3), ``board_delegates()`` of a
+  ``Delegates:`` line as a directory board's preamble, its grants re-rendered as the line itself (v3.4), and
+  ``ask_subject_parts()`` of a tool's question's commit subject (v3.6).
   ``tests/test_grammar.py`` checks the appendix's EBNF against these verdicts.
 - ``origins/cases.json`` → ``origins/expected.json`` (v2.4): repos and origins — ``origin_key()`` and
   ``origin_path()`` of ssh, https and unreadable URLs; ``item_key()`` of two lines differing only in a repo's
@@ -1670,4 +1684,6 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    for _stream in (sys.stdout, sys.stderr):  # the messages are UTF-8 whatever the locale (TD-204)
+        _stream.reconfigure(encoding="utf-8", errors="backslashreplace")
     sys.exit(main())

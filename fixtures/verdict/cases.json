@@ -1100,6 +1100,143 @@
    "commits": 1,
    "created_at": "2026-01-15",
    "merged_at": "2026-01-15"
+  },
+  {
+   "name": "a lift whose closed item's open file is left behind, changed",
+   "files": [
+    "docs/ledger/TD-100.md",
+    "docs/user_attention/2026-01-06-85a7b461.md",
+    "docs/user_attention/archive/2026-01/2026-01-06-85a7b461.md"
+   ],
+   "subject": "board: decide Warm the cache nightly?: Go (session w-1)",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": "2026-01-15"
+  },
+  {
+   "name": "a lift whose archive file is already at the base",
+   "files": [
+    "docs/ledger/TD-100.md",
+    "docs/user_attention/2026-01-06-85a7b461.md",
+    "docs/user_attention/archive/2026-01/2026-01-06-85a7b461.md"
+   ],
+   "subject": "board: decide Warm the cache nightly?: Go (session w-1)",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": "2026-01-15",
+   "delete": [
+    "docs/user_attention/2026-01-06-85a7b461.md"
+   ]
+  },
+  {
+   "name": "a decide whose one board file is the board's README",
+   "files": [
+    "docs/user_attention/README.md"
+   ],
+   "subject": "board: decide Warm the cache nightly?: Go (session w-1)",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": "2026-01-15"
+  },
+  {
+   "name": "a decide whose one board file is an item's name with another ending",
+   "files": [
+    "docs/user_attention/2026-01-06-85a7b461.bk"
+   ],
+   "subject": "board: decide Warm the cache nightly?: Go (session w-1)",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": "2026-01-15"
+  },
+  {
+   "name": "a decide whose one board file is a new item, already answered",
+   "files": [
+    "docs/user_attention/2026-01-06-0a1b2c3d.md"
+   ],
+   "subject": "board: decide Warm the cache nightly?: Go (session w-1)",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": "2026-01-15"
+  },
+  {
+   "name": "a decide whose one board file is an open item, deleted",
+   "files": [
+    "docs/user_attention/2026-01-06-85a7b461.md"
+   ],
+   "subject": "board: decide Warm the cache nightly?: Go (session w-1)",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": "2026-01-15",
+   "delete": [
+    "docs/user_attention/2026-01-06-85a7b461.md"
+   ]
+  },
+  {
+   "name": "a lift left open that also changes the board's README",
+   "files": [
+    "docs/ledger/TD-100.md",
+    "docs/user_attention/2026-01-06-85a7b461.md",
+    "docs/user_attention/README.md"
+   ],
+   "subject": "board: decide Warm the cache nightly?: Go (session w-1)",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": "2026-01-15"
+  },
+  {
+   "name": "a closed item's file added beside a README change, its open file kept",
+   "files": [
+    "docs/ledger/TD-100.md",
+    "docs/user_attention/README.md",
+    "docs/user_attention/archive/2026-01/2026-01-06-85a7b461.md"
+   ],
+   "subject": "board: decide Warm the cache nightly?: Go (session w-1)",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": "2026-01-15"
+  },
+  {
+   "name": "a lift whose archive file is another item's",
+   "files": [
+    "docs/ledger/TD-100.md",
+    "docs/user_attention/2026-01-06-85a7b461.md",
+    "docs/user_attention/archive/2026-01/2026-01-06-be7088b5.md"
+   ],
+   "subject": "board: decide Warm the cache nightly?: Go (session w-1)",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": "2026-01-15",
+   "delete": [
+    "docs/user_attention/2026-01-06-85a7b461.md"
+   ]
+  },
+  {
+   "name": "a lift archived under a month that is none, its path not listed",
+   "files": [
+    "docs/ledger/TD-100.md",
+    "docs/user_attention/2026-01-06-85a7b461.md"
+   ],
+   "subject": "board: decide Warm the cache nightly?: Go (session w-1)",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": "2026-01-15",
+   "delete": [
+    "docs/user_attention/2026-01-06-85a7b461.md"
+   ]
+  },
+  {
+   "name": "a lift archived a directory too deep, its path not listed",
+   "files": [
+    "docs/ledger/TD-100.md",
+    "docs/user_attention/2026-01-06-85a7b461.md"
+   ],
+   "subject": "board: decide Warm the cache nightly?: Go (session w-1)",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": "2026-01-15",
+   "delete": [
+    "docs/user_attention/2026-01-06-85a7b461.md"
+   ]
   }
  ],
  "tripwire": [

@@ -9,9 +9,9 @@ rejected), 2, 2; the fact-checks' apart), then a closing fact-check (F166–F173
 build-changing findings (F174–F182); its closing fact-check raised 7 more (F183–F192, applied). Paul answered `One more
 round` again (2026-11-11): round 8's design review read the whole plan and F183–F192 and raised nothing
 build-changing (SHIP; two minor, F193–F194, applied), so the rounds end; its closing fact-check raised only minor
-findings (F195–F200, applied). With nothing build-changing unread, the recommendation is Go. Draft 8 holds every finding's
+findings (F195–F200, applied). With nothing build-changing unread, the recommendation was Go. Draft 8 holds every finding's
 fix. Target design §7.1–§7.3's roster path was amended in PR #200 on Paul's note of 2026-11-11 (the record: [docs/reviews/TD-058.md](../reviews/TD-058.md)). The
-builds are filed only on Paul's go after the rounds.
+builds were to be filed only on Paul's go after the rounds; he answered **Go** (2026-11-11), and they are TD-060 to TD-064 (B0 to B4).
 
 **Entry:** [TD-058](../ledger/archive/TD-058.md). **Source:** [target design](target-design.md) §2.1, §2.2, §7.1 (the v2.7
 row and its amendments), §7.2 step 6, §7.3, §7.4.

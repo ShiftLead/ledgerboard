@@ -47,7 +47,10 @@ entry; `<repo>` as below), then **gates** (v2.4), each one of
 - `decision (<person>)` — a person owes an answer, a go included; `<person>` is a person's name (*Appendix:
   grammar*), compared case-insensitively. The entry carries an `**Ask:**` section saying what the
   person owes: without one, `check()` flags it (`ask-missing`; an error on an entry the edit changed —
-  its whole text, as for the Log — ℹ on a standing ledger). The converse is flagged too (v3.1): an open entry with
+  its whole text, as for the Log — ℹ on a standing ledger). From v4.0 it reads the body's sections (*The entry*),
+  HTML comments dropped first, so an `**Ask:**` line in a code fence or glued to the line above it is no Ask; before,
+  it took any line beginning exactly `**Ask:**`. A header `Ask` field counts as one, and an entry whose header
+  block cannot be read has its sections read from the heading down. The converse is flagged too (v3.1): an open entry with
   an Ask — a body section led `**Ask:**`, or a header `Ask` field — whose `Blocked by` names no decision, and
   which is not answered, waits on a person that no reader shows (`decision-missing`; an error on an entry the edit
   changed — its whole text — ℹ on a standing ledger). Here a retired item (`hold`, a role in `decision (…)`) and
@@ -80,12 +83,13 @@ one-line body field `**Answers:**`, in the form of a board `decide`'s `Answers:`
 lift its gate in a one-line body field `**Lifts:**`, each an answer's whole label (a form by its offered label,
 `Hold: <note>`); with no `**Lifts:**`, `Go` lifts. Each is a body section that is its lead's line alone, HTML
 comments dropped first, its lead's name matched as every lead's is (case aside, whitespace folded); its value
-is the line after its lead's bold run, leading whitespace removed, then one `:` where the bold run held none.
+is the line after its lead's bold run, trimmed.
 A header field of either name, and a qualified lead (`**Answers (…):**`), are not these.
 `entry_answers(entry_text)` reads them: None when the entry has neither; `{"answers", "default", "lifts"}` when
 they can be offered (each answer with its ` (default)` mark removed and a literal `|`, the marked one's index or
 None, the `**Lifts:**` labels or None); and it raises `Refused`, naming why, for an `Answers` or `Lifts` lead in
-the body, outside a code fence that closes, that starts no section (glued to the line before it, or indented),
+the body, outside a code fence that closes, that starts no section (glued to the line before it, indented, or, from
+v4.0, in an old spelling, `**Answers** …` or `**Answers**: …`, so it is refused and never read as prose),
 a bold run named `Answers` or `Lifts` inside either field's line (a run tried at every `**`), two answers whose
 labels are equal with case and whitespace folded, an entry with
 either field that `_entry_parts()` refuses, two of one name, a field whose section runs past its line (a line
@@ -515,20 +519,20 @@ tell an entry it would have written from one it would not. A reader reads either
   paragraph opens the body or follows a blank line. The section runs through every following paragraph up to
   the next lead, so a Fix keeps its bullets. A paragraph inside a code fence opens no section: a fence opens on a
   line of three or more backticks or tildes (indented at most three spaces), and closes on a bare line of the
-  same character at least as long. (v3.3: a paragraph opening with a bold run with no colon, `**Done when**`,
-  or with the colon after it, `**Done when**:`, is still read as a lead until v4.0, and `check()` flags it,
-  `lead-form`.)
+  same character at least as long. From v4.0 nothing else is a lead: a paragraph opening with a bold run with no
+  colon, `**Done when**`, or with the colon after it, `**Done when**:`, opens no section, so it is prose of the
+  section above it, and `check()` flags it (`lead-form`).
   - A lead's name is its bold text less the colon, matched by `field_key`: `Done when:` and `done when:` are one
     name.
   - A qualified lead (`**Fix (to design):**`, a dated `**Note (…):**`) is its own section, matched
     only by its whole text.
   - A body lead named like a field (`**Location:**` in the body) is a body section, never a field.
   - Text before the first lead is an unnamed section, kept as written.
-- **Data fields** (v3.3). A section the tools read a value from is a **data field**: its lead's line alone,
+- **Data fields** (v3.3; from v4.0 read so). A section the tools read a value from is a **data field**: its lead's line alone,
   `**Name:** value`, the value the line after the lead's bold run, whitespace trimmed. The format's are
   `Ask`; where *An entry's own answers* is in this SPEC, `Answers` and `Lifts` too, as that section reads them
   (on a gated entry, flagged there, never `field-lines`). Anything after the lead's line in a data field's section (a line glued below it,
-  or a later paragraph before the next lead), or an empty value, is a fault, `field-lines`. `Context` is a
+  or a later paragraph before the next lead), or an empty value, is a fault, `field-lines`, and never read. `Context` is a
   reserved prose name, read as the Ask's context (*Text a person reads*). An Event section (*Events*) keeps its own two-line grammar. Every other section is prose, read only
   as text.
 
@@ -559,8 +563,9 @@ Its rule: the result reads back the same id, title, fields and body, or nothing 
 each, and an empty value is left out. Each section is written `**<name>:** <text>`; a first section
 with no name is the unnamed one, written as given. It is refused for an id that is not `TD-n`, a
 title that is empty or more than one line, a field that would not read back as one line or is named
-twice, and sections that would not read back as given (a section's paragraph that opens in bold
-would start a section of its own). From v2.8 it also refuses a field named `Title` or `Log`, and a section named
+twice, and sections that would not read back as given (a section's paragraph that opens with a lead,
+`**Name:**`, would start a section of its own; from v4.0 one that opens with any other bold run is written as prose,
+which `check()` flags, `lead-form`). From v2.8 it also refuses a field named `Title` or `Log`, and a section named
 `Title` or a header name (*edit*, below), the ledger's `Fields:` names given as `declared_fields`. A `Blocked by` is written as the writers write it (*The ledger*):
 its ids, then its gates in their order. With `filed` (v2.4: `today`, `who`, `session`, `words`, and
 optionally `while`), it writes the entry's Log: the `filed by` line, then one `gate added: <gate>` line
@@ -638,7 +643,7 @@ them. An entry `canonical()` refuses is not read for it. `check()` reads the Log
 
 **The body's shape** (v3.3). `check()` flags four kinds on each open entry's raw body, cut at `## ` headings
 outside HTML comments: `lead-form`, a paragraph that opens with a bold run that is not a lead (no colon, the
-colon after the bold, no name, or a name opening with whitespace; read as a lead until v4.0), its message naming
+colon after the bold, no name, or a name opening with whitespace; it opens no section), its message naming
 the strict spelling and rewording; `glued-lead`, a line at its first column, outside a fence and the header
 block, that opens with `**Name:**` but starts no paragraph (a comment-only line above it is text), and an `Ask`
 lead after up to three spaces or after a `>` prefix (up to three spaces before each `>`, any spaces or tabs after
@@ -2201,7 +2206,8 @@ ledger as a directory*); a write takes a v2 directory, and a v1 file is refused 
   an entry it refuses is reported with why and left alone. `--check` lists what would change and writes nothing;
   `--plan` (v3.6) prints the plan as every write does, `refused` listing `{path, why}`. No `gate()` runs.
 - **`migrate-body`** (v3.3) — every entry of the ledger and its archive rewritten so `check()` flags no
-  `lead-form`, `glued-lead` or `field-lines`, keeping each section's text and order as v3.3 reads them: a lead
+  `lead-form`, `glued-lead` or `field-lines`, keeping each section's text and order as v3 read them (from v4.0 this writer alone still reads
+  a `lead-form` paragraph as the section its writer meant, so a ledger that meets v4.0 unmigrated is still cured): a lead
   with no colon gains one inside the bold (`**Done when** x` → `**Done when:** x`; a label's trailing `.` or `:` inside the
   bold, and one `:` after it, give way to the colon), a glued lead gains a blank line above it, and an `Ask` of more than
   one line keeps its first paragraph joined to one line and moves the rest, as written, under a
@@ -2209,8 +2215,9 @@ ledger as a directory*); a write takes a v2 directory, and a v1 file is refused 
   an Ask's rewrite each add one section boundary, on purpose; every other section reads back the same, or the
   entry is refused and kept, as is one with `fence-open` and an Ask whose first paragraph holds a list or a
   fence, an Ask whose lead's line is empty, or one `_entry_parts()` or `canonical()` refuses; the rest are
-  written as one write. The guard compares (section key, text after the lead) with the v3.3 reading under the
-  declared rewrites alone, on the raw body as the writers read it, a lead inside an HTML comment left as it is;
+  written as one write. The guard compares (section key, text after the lead) with that reading under the
+  declared rewrites alone, on the raw body as the writers read it, a lead inside an HTML comment left as it is (an
+  old-form one there is prose, v4.0);
   a respelling that changes a lead's key to another section's key, a name this format reads or a header name is
   refused (an Ask's first paragraph ending only at a blank line outside comment spans; every refusal only on an
   entry with a fault or a declared transform, a clean entry being already migrated, except an entry
@@ -2412,9 +2419,8 @@ item (`None`, a board with no such line, reads as no names), and the caller's fo
   line.
 - **an entry's Ask**, on any write of it (`new`, `edit --section Ask`, and `set --ask` where the writer has it):
   the Ask's line after its `**Ask:**` lead, the sentence, `question=True`, and the entry's `**Context:**`
-  section, where it has one, the context (v3.3: an Ask is a data field, *The entry*; until v4.0 an Ask's first
-  paragraph is still the sentence, joined, and its later paragraphs still its context, flagged `field-lines`; an
-  entry with both a `**Context:**` section and later Ask paragraphs has the `**Context:**` section as its context). An entry's answers (*An entry's own answers*, v3.3) are passed with it, `entry_answers()`'s `answers`, else a
+  section, where it has one, the context (an Ask is a data field, *The entry*: from v4.0 its later lines and
+  paragraphs, flagged `field-lines`, are neither the sentence nor the context). An entry's answers (*An entry's own answers*, v3.3) are passed with it, `entry_answers()`'s `answers`, else a
   repo's own `Answers` field, read as a board's `Answers:` value (`parse_answers_value()`), and none where
   `entry_answers()` refuses them (`check()` names that fault); a write of the entry's `**Answers:**` section
   alone runs rule 2 over its answers with no sentence (`sentence=None`);
@@ -2808,10 +2814,49 @@ canonical form changes, and `subject_kind()` reads every subject as before.
 sweep does, so `cross-superseded` now ends `name <id> instead`, as `blocker-superseded` does, where it said the
 gate sweep rewires it. Its kind, level and standing are unchanged; only the text a person reads changes.
 
+**v3.6 passes a question in a comment** (TD-176; *The body's shape*, *The ledger writer*): `field-lines` no longer
+flags an `Ask` whose lead is on a line inside an HTML comment (a commented-out template), so a check or a ledger write
+whose entry gains one, empty or running past its line, passes where v3.5 refused it, and `migrate-body` leaves an
+entry whose only fault it was as it is, where v3.5 refused it. Such an `Ask` is not counted in the base either, so
+it no longer offsets a fault of an `Ask` outside a comment. No parse changes.
+
+**v3.6 fills a form in an answer recorded after the fact** (TD-181; *Edits*): `decided_file()`, so the board writer's
+`add --decided` too, writes words that fill one of the item's forms as a decide does, the head as offered (`hold: x`
+was kept as typed), and refuses a form unfilled, as offered or its head and `:` alone (*<head> needs its words*),
+which v3.5 wrote as the answer. An item already written so reads as before.
+
+**v3.6 refuses a new question on two gates** (TD-182; *The merge gate's verdicts*): `uncovered_decisions()` refuses,
+as `decision-no-lift`, a new `decide` item on this repo's board whose Context names a decision among two or more
+gates, whatever its answers, which v3.5 did not refuse for that. The kind is v3.5's with new words; an item already
+on the base board is not refused, and no parse changes.
+
+**v3.6 refuses `--board-only` on another repo's item** (TD-188; *The board writer*): a `decide` on an item whose
+Context names one entry, another repo's, and one gate refuses `--board-only`, as it already refused `--ledger`; v3.5 took it
+and wrote the same answer it writes with neither flag, so a caller leaves the flag out.
+
+**v3.6 previews a format pass** (TD-192; *The ledger writer*): `ledger.py fmt` takes `--plan`, a usage error in v3.5.
+SPEC now says only a gated write takes `--base`, which is no change: `fmt`, `migrate-body`, `split` and `relink`
+never took it.
+
 **v3.6 reads no Ask inside a comment** (TD-207; *The body's shape*, *The gate sweep*, *The ledger writer*): the
 sweep's `decide` takes the first `Ask` whose lead lies outside every HTML comment, where it took the first of any, so
 a commented-out template no longer hides an entry's question; and `migrate-body` counts only such Asks, so a template
 beside a real Ask is no longer refused as two. An entry with no Ask lead inside a comment reads as before.
+
+**v4.0 reads the body's strict form alone** (TD-135; *The ledger*, *The entry*, *The body's shape*, *Text a person
+reads*, *The ledger writer*), the second of v3.3's two steps. A lead is `**Name:**`: a paragraph opening with a bold
+run with no colon, or with the colon after it, opens no section and is prose of the section above it, still flagged
+`lead-form`. A data field is its line: the gate sweep's question is the `Ask`'s line, where it joined the whole
+section, and a `Context` is read under its strict lead alone. `ask-missing` reads the `Ask` section, so one glued
+or in a fence no longer counts and one in lower case now does. `entry_answers()` refuses the old spellings of
+`Answers` and `Lifts`, which it read, rather than leave them prose. `entry_text()` and `edit` refuse a section's
+paragraph only where it opens with a strict lead; the ledger writer still refuses the rest, as a new `lead-form`.
+`check()`'s four kinds and `migrate-body` stay. **A ledger is migrated before its reader runs v4.0**: `migrate-body
+--check` exits 0 on it, open and archived entries alike. Such a ledger reads exactly as before, but for an old-form
+lead on a line inside an HTML comment, a section before and prose now, hidden text either way. One that is not
+migrated has its old-form sections joined to the one above, so an `archive`, or an `edit` of that one, replaces them
+with it: run `migrate-body` first. The ledger declares no new major (`Ledgerboard: 2` names its directory form), and no
+item key, canonical form or Log line changes; nor does any board.
 
 ## Appendix: grammar
 
