@@ -2,17 +2,17 @@
  "id": "TD-211",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "build",
- "holder": "ao-ledgerboard-build-td-211",
+ "stage": "review",
+ "holder": null,
  "branch": "build-td-211",
  "pr": 537,
- "entered_at": "2026-12-17T15:25:47Z",
+ "entered_at": "2026-12-17T15:31:06Z",
  "counts": {
-  "build:work-pushed": 1,
+  "build:work-pushed": 2,
   "review:changes-wanted": 1
  },
- "moves": 2,
- "offers": 1,
+ "moves": 3,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -103,6 +103,55 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T15:25:47Z"
+  },
+  {
+   "from": "build",
+   "outcome": "work-pushed",
+   "reason": "Rebased on main (TD-111 keeps main's archive link and this PR's Go); TD-098's Status now counts round 8 (R63-R96, F351-F502). Precheck green on 4c6caba1.",
+   "by": "ao-ledgerboard-build-td-211",
+   "to": "review",
+   "head": "4c6caba1b04b906485999da453e21b962d3c56e6",
+   "run": {
+    "session": "ao-ledgerboard-build-td-211",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T15:28:12Z",
+    "ended": "2026-12-17T15:31:06Z",
+    "models": {
+     "claude-opus-5-5": {
+      "cache_read": 311246,
+      "cache_write": 59313,
+      "input": 781,
+      "output": 4675,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6334
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-5": {
+      "input": 32,
+      "output": 10711,
+      "cache_read": 1549230,
+      "cache_write": 124055,
+      "turns": 15,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.5166
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T15:31:06Z"
   }
  ],
  "intent": null,
