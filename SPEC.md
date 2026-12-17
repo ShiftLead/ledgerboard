@@ -2132,7 +2132,9 @@ back; it never runs git, the network or anything of a consumer's. Its actions:
   `People:` and `Answered by:` checks, and closed per `closes()`. Where the Context names that entry and one gate, a
   lifting answer or a work order leaves it decided but open, the lift being a tool PR in that repo, and a
   waiting-only one closes it (`kept waiting`); with no one gate, it stays decided but open on any answer.
-  `--ledger` and `--board-only` are refused there, before those checks, since it has no ledger half here (TD-188).
+  `--ledger` and `--board-only` are refused there, since it has no ledger half here (TD-188): after `who_answered()`,
+  which every `decide` runs before its ledger half, so a `--by` it refuses is refused as that, and before the checks
+  of the gate's person against `People:` and of who answers under `Answered by:`.
   Any other item whose Context names a gate, but not exactly one entry and one gate, is answered on the board alone,
   closed per `closes()`: with exactly one gate, a waiting-only answer closes it and any other leaves it decided but
   open; with two or more, it stays decided but open on any answer. `--ledger` and `--board-only` on any item but a lift's
