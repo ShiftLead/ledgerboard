@@ -120,6 +120,30 @@
   "retired_after_part_of": {
    "idempotent": true,
    "ok": "## TD-041: A Waits and a header Location, placed after Part of in the file's order\n\n**Priority:** Low\n**Status:** Open\n**Part of:** TD-012\n**location:** `src/thing.py`\n**Waits:** the vendor's next release\n**Tracker:** ABC-123\n\n**Why:** a reason.\n"
+  },
+  "comment_title": {
+   "idempotent": true,
+   "ok": "## TD-077: <!-- x -->\n\n**Status:** Open\n**Blocked by:** decision (pat)\n\n**Why:** w\n\n**Ask:** go?\n"
+  },
+  "empty_title": {
+   "idempotent": true,
+   "ok": "## TD-077:\n\n**Status:** Open\n**Blocked by:** decision (pat)\n\n**Why:** w\n\n**Ask:** go?\n"
+  },
+  "title_below_heading": {
+   "refused": "the paragraph after its heading is its header block, and 'An old export' is not a field — an entry with a body needs its fields first; add them by hand"
+  },
+  "empty_title_status_below": {
+   "refused": "its Status line is below the header block, where the reader still lifts it — move it into the header block, by hand"
+  },
+  "empty_title_fields_below": {
+   "refused": "its Priority, Owner line is below the header block, where the reader still lifts it — move it into the header block, by hand"
+  },
+  "empty_title_two_blockers": {
+   "refused": "its Blocked by line is below the header block, where the reader still lifts it — move it into the header block, by hand"
+  },
+  "empty_title_crlf": {
+   "idempotent": true,
+   "ok": "## TD-077:\n\n**Status:** Open\n**Blocked by:** decision (pat)\n\n**Why:** w\n\n**Ask:** go?\n"
   }
  },
  "check": {
@@ -2829,6 +2853,12 @@
   },
   "edit_refused_lead_paragraph": {
    "refused": "after the edit the entry would not read back as meant, with the rest unchanged — rephrase it, or edit by hand"
+  },
+  "note_empty_title": {
+   "ok": "## TD-077:\n\n**Status:** Open\n**Blocked by:** decision (pat)\n\n**Why:** w\n\n**Ask:** go?\n\n**Log:**\n- 2026-01-20: the gate stays\n"
+  },
+  "set_title_from_empty": {
+   "ok": "## TD-077: A real title\n\n**Status:** Open\n**Blocked by:** decision (pat)\n\n**Why:** w\n\n**Ask:** go?\n\n**Log:**\n- 2026-01-20: retitled: was \"\"\n"
   }
  },
  "entry_text": {

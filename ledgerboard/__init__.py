@@ -44,7 +44,7 @@ logger = logging.getLogger("ledgerboard")
 # The ledger
 # ---------------------------------------------------------------------------------------------
 
-HEADING_RE = re.compile(r"^## (TD-(\d+)):\s*(.*)$", re.MULTILINE)
+HEADING_RE = re.compile(r"^## (TD-(\d+)):[^\S\n]*(.*)$", re.MULTILINE)
 SECTION_RE = re.compile(r"^## ", re.MULTILINE)
 ROW_RE = re.compile(r"^\|\s*(TD-(\d+))\s*\|\s*(.*?)\s*\|\s*(.*?)\s*\|", re.MULTILINE)
 FIELD_RE = re.compile(r"^\*\*([A-Za-z][^*:\n]*?):\*\*[ \t]*(.*?)[ \t]*$")  # one line, one field
@@ -65,6 +65,7 @@ PRIORITY_RE = re.compile(_named("priority") + r"\s*(\w+)", re.MULTILINE)
 BLOCKED_RE = re.compile(_named("blocked by") + r"[ \t]*(.*?)[ \t]*$", re.MULTILINE)  # one line only
 PART_OF_RE = re.compile(_named("part of") + r"[ \t]*(.*?)[ \t]*$", re.MULTILINE)  # one parent, same ledger (v2.1)
 TYPE_RE = re.compile(_named("type") + r"[ \t]*(.*?)[ \t]*$", re.MULTILINE)
+STATUS_RE = re.compile(_named("status") + r"[ \t]*(.*?)[ \t]*$", re.MULTILINE)  # read below an untitled header alone
 TYPES = ("debt", "feature")  # pick order within a Priority; the first is the default
 COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)  # the seed template's example entry lives in one
 ID_ITEM_RE = re.compile(r"^TD-(\d+)$")
@@ -119,22 +120,84 @@ def _status_word(status: str | None) -> str:
     return m.group(0).strip("*_`").rstrip(".:") or m.group(0)
 
 
+def _status_read(status: str) -> str:
+    """How an archived entry's Status reads: ``superseded``, ``dropped``, ``unknown-status`` or ``resolved``
+    (``_archived_status()`` says what each is)."""
+    word = first_word(status)
+    if word in ("superseded", "dropped"):
+        return word
+    return "resolved" if _status_word(status) == "" or word in STATUS_WORDS else "unknown-status"
+
+
+def _holding_status(values: Sequence[str]) -> str:
+    """Of several Status values under a heading with no title (v4.0), the one that holds what waits on the entry: the
+    first Dropped, else the first unknown word, else the first Superseded, else the first that says something."""
+    said = [v for v in values if v]
+    rank = ("dropped", "unknown-status", "superseded", "resolved")
+    return min(said, key=lambda v: rank.index(_status_read(v)), default="")  # min() keeps the first of equals
+
+
 def header_block(body: str) -> dict[str, str]:
     """Every ``**Name:** value`` line of the header block: after the heading's blank lines, up to the next blank line."""
     fields: dict[str, str] = {}
-    for line in _header_split(body)[0]:
+    started = False
+    for line in body.split("\n"):
+        if not line.strip():
+            if started:
+                break
+            continue
+        started = True
         m = FIELD_RE.match(line)
         if m:
             fields.setdefault(field_key(m.group(1)), m.group(2))  # a repeated field: the first wins
     return fields
 
 
-def _header_split(body: str) -> tuple[list[str], str]:
-    """(the header block's lines, the text below it) of an entry's body."""
-    lines = body.split("\n")
-    start = next((i for i, line in enumerate(lines) if line.strip()), len(lines))
-    end = next((i for i in range(start, len(lines)) if not lines[i].strip()), len(lines))
-    return lines[start:end], "\n".join(lines[end:])
+def _below_paragraphs(body: str, n: int) -> str:
+    """The text below an entry body's first ``n`` paragraphs."""
+    lines, i = body.split("\n"), 0
+    for _ in range(n):
+        while i < len(lines) and not lines[i].strip():
+            i += 1
+        while i < len(lines) and lines[i].strip():
+            i += 1
+    return "\n".join(lines[i:])
+
+
+def _untitled_header(body: str) -> tuple[dict[str, str], list[str], int]:
+    """``(fields, below, n)`` of an entry whose heading has no title (v4.0, SPEC *The header block*): ``fields`` its
+    header block's, ``below`` the names read from under that block, which are flagged, ``n`` how many paragraphs were
+    read or passed over. A first paragraph with no field in it (a title written below its heading) is passed over. A first paragraph of one field line alone is read with the
+    paragraph after it, where that one names a field of ``ENTRY_ORDER`` or ``HEADER_NAMES``. Of several lines of one
+    name, no hold is lost to another line: ``Blocked by`` is the items of every such line of the body, ``Status`` is
+    ``_holding_status()``'s, and any other is the first that says something."""
+    paras: list[list[str]] = [[]]
+    for line in body.split("\n"):
+        if line.strip():
+            paras[-1].append(line)
+        elif paras[-1]:
+            paras.append([])
+            if len(paras) > 2:
+                break
+    read = [[(field_key(m.group(1)), m.group(2).strip(" \t\r")) for m in map(FIELD_RE.match, p) if m] for p in paras]
+    first, second = read[0], read[1] if len(read) > 1 else []
+    n = 1
+    if not first:
+        first, second, n = second, [], 2
+    elif len(paras[0]) > 1 or not any(k in HEADER_NAMES or k in map(field_key, ENTRY_ORDER) for k, _ in second):
+        second = []
+    else:
+        n = 2
+    values: dict[str, list[str]] = {}
+    for key, value in first + second:
+        values.setdefault(key, []).append(value)
+    fields = {k: _holding_status(vs) if k == "status" else next(filter(None, vs), "") for k, vs in values.items()}
+    below = list(dict.fromkeys(k for k, _ in second))
+    if "blocked by" in fields:
+        fields["blocked by"] = _below_header(body, "blocked by", BLOCKED_RE) or ""
+        if "blocked by" not in below and len(BLOCKED_RE.findall(body)) > sum(k == "blocked by" for k, _ in first):
+            below.append("blocked by")
+    return fields, below, n
 
 
 def declared(text: str) -> tuple[dict[str, tuple[str, ...]], list[str]]:
@@ -169,17 +232,20 @@ def declarations(text: str) -> list[str]:
     return FIELDS_DECL_RE.findall(text[: first.start() if first else len(text)])
 
 
-def _below_header(below: str, key: str, rx: re.Pattern) -> str | None:
-    """The value of a field in the text below the header block, or None for no such line (v4.0, SPEC *The ledger*). A
-    line with an empty value is read only where every one is empty. Of several that say something, ``Blocked by``
-    is all their values, each different one once, so no line's blocker is lost to another's; any other field is the
-    first line in the format's own spelling, else the first."""
-    found = list(rx.finditer(below))
+def _below_header(text: str, key: str, rx: re.Pattern) -> str | None:
+    """The value of a field in ``text``, what is below the header block, or None for no such line (v4.0, SPEC *The
+    ledger*). A line with an empty value is read only where every one is empty. Of several that say something, ``Blocked by``
+    is all their values, each different one once, so no line's blocker is lost to another's; ``Status``, read so under
+    a heading with no title alone, is ``_holding_status()``'s; any other field is the first line in the format's own
+    spelling, else the first."""
+    found = list(rx.finditer(text))
     said = [m for m in found if m.group(1).strip(" \t\r")]  # a CRLF file's line ending is no value
     if not said:
         return found[0].group(1) if found else None
     if key == "blocked by" and len(said) > 1:
         return ", ".join(dict.fromkeys(m.group(1).strip(" \t\r") for m in said))
+    if key == "status":
+        return _holding_status([m.group(1).strip(" \t\r") for m in said])
     return next((m for m in said if m.group(0).startswith(f"**{key.capitalize()}:**")), said[0]).group(1)
 
 
@@ -189,26 +255,29 @@ def entries(text: str) -> list[dict]:
     HTML comments are dropped first: the seed ledger's entry template is a commented-out
     `## TD-001: …` that is not an entry. Priority, Type, Blocked by and Part of come from the
     header block; where it lacks one or leaves it blank, one written further down the body, its name in any spelling
-    the header takes (v4.0), is still read (the safe direction) and flagged."""
+    the header takes (v4.0), is still read (the safe direction) and flagged. Under a heading with no title a Status is
+    read so too, and ``_untitled_header()`` reads the header (v4.0)."""
     text = COMMENT_RE.sub("", text)
     out = []
     for m in HEADING_RE.finditer(text):
         nxt = SECTION_RE.search(text, m.end())  # a body ends at the next `## ` heading of any kind
         body = text[m.end(): nxt.start() if nxt else len(text)]
-        fields, rest = header_block(body), _header_split(body)[1]
-        below = []
+        title = m.group(3).strip()
+        fields, below, n = (header_block(body), [], 1) if title else _untitled_header(body)
+        rest = _below_paragraphs(body, n)
         for key, rx in (("priority", PRIORITY_RE), ("type", TYPE_RE), ("blocked by", BLOCKED_RE),
-                        ("part of", PART_OF_RE)):
+                        ("part of", PART_OF_RE), ("status", STATUS_RE)):
             blank = key in fields  # v4.0: a header line left blank hides no line below it that says something
-            if not (fields.get(key) or "").strip(" \t\r"):
+            if not (fields.get(key) or "").strip(" \t\r") and (key != "status" or not title):
                 value = _below_header(rest, key, rx)
                 if value is not None and (value.strip(" \t\r") or not blank):
                     fields[key] = value
-                    below.append(key)
+                    if key not in below:
+                        below.append(key)
         prio = first_word(fields.get("priority")) or None
         type_raw = fields.get("type") or None
         blocked = fields.get("blocked by") or None  # an empty field (the template's line left blank) blocks nothing
-        out.append({"id": m.group(1), "title": m.group(3).strip(),
+        out.append({"id": m.group(1), "title": title,
                     "priority": prio.capitalize() if prio else None,
                     "type_raw": (type_raw.split() or [None])[0] if type_raw else None,  # a value of only \r or NBSP is no Type
                     "blocked_raw": blocked, "part_of_raw": fields.get("part of") or None,
@@ -537,12 +606,10 @@ def _archived_status(archive: str) -> dict[int, dict]:
     out: dict[int, dict] = {}
     for e in entries(archive):
         status = e["fields"].get("status") or ""
-        word, written = first_word(status), _status_word(status)
+        word = first_word(status)
         by = re.search(rf"\bby[ \t]+({LOG_ID})(?![\w#/-]|\.\w)", status, re.IGNORECASE) if word == "superseded" else None
-        read = ("resolved" if written == "" or word in STATUS_WORDS and word not in ("superseded", "dropped")
-                else word if word in ("superseded", "dropped") else "unknown-status")
-        out.setdefault(_num(e["id"]), {"id": e["id"], "word": read, "successor": by.group(1) if by else None,
-                                       "status_word": written})
+        out.setdefault(_num(e["id"]), {"id": e["id"], "word": _status_read(status),
+                                       "successor": by.group(1) if by else None, "status_word": _status_word(status)})
     return out
 
 
@@ -7807,8 +7874,10 @@ def _sweep_item(cond: str, tid: str, ref: str, gate: str, *, ask: str = "", titl
     ``**Context:**`` (``context``, v3.3) as its detail block's context, where the entry has one, and (v3.3) the
     entry's own answers (``own``, ``entry_answers()``'s), else `Go | Not yet`; ``unusable`` (the entry's answers
     refused) adds a clause to its context, and ``near`` (v3.6, ``_near_clause()``) ends it, one trailing ``.`` of
-    what came before dropped."""
+    what came before dropped. An entry with neither an Ask nor a title (``ask`` empty, v4.0) is asked as
+    ``<ref> waits on <gate>``."""
     kind = SWEEP_KINDS[cond]
+    ask = ask or f"{ref} waits on {gate}"
     ctx = f"{ref} {gate}" + (" board " + extra if cond == "audit" else "")
     out: dict = {"text": ask if cond == "uncovered" else _sweep_text(cond, tid, gate, extra), "context": ctx,
                  "kind": kind, "answers": None, "default": None, "detail": None, "lifts": None}
@@ -7822,7 +7891,8 @@ def _sweep_item(cond: str, tid: str, ref: str, gate: str, *, ask: str = "", titl
                         for lbl in labels if waiting_only(lbl))
         if any(lbl not in up and not waiting_only(lbl) for lbl in labels):
             said += ", and the other answers leave it standing"
-        why = context or f"{tid} ({title}) waits on {gate}, and no board item asked for it"
+        named = f"{tid} ({title})" if title else tid
+        why = context or f"{named} waits on {gate}, and no board item asked for it"
         if unusable:
             why += "; its own answers could not be offered (the ledger check names why)"
         if near:

@@ -14,7 +14,9 @@ entry is not an entry.
 
 **Entries.** An entry starts at a `## TD-NNN: title` heading and runs to the next `## ` heading of
 any kind. `TD-` plus a number (zero-padded to three digits by convention), assigned in order, never
-reused.
+reused. The title is the rest of the heading's own line: one that is empty, or only an HTML comment, reads as an
+empty title, and the lines below it are the entry's as under any heading (v4.0). A title written on a line below its
+heading is never read as the title, and *the header block* says what is read past it.
 
 **An entry an edit changed** is judged against its old self: `check()`, given the ledger before the edit (`old`),
 matches the two by their ids' number, so `## TD-12` made `## TD-012` is the same entry, and the padding of the id in
@@ -40,6 +42,20 @@ gives it no `misplaced-name`, and every edit, `edit`'s `remove` among them, refu
 into the header by hand (*Canonical form*). Where the header's field says something, the header's is read and the line
 below is a misplaced section (*edit*). `check()` reads on past a field below the header: it never raises on an entry
 `entries()` reads (TD-049).
+**Under a heading with no title** (v4.0) more is read, so that a title written below its heading, or a blank line
+after the first field, loses no field and no hold:
+- Where the first paragraph has no field in it, it is passed over, and the header block is the paragraph after it (one
+  paragraph is passed over, no more).
+- Where the first paragraph is one field line alone, the fields of the paragraph after it are read too, each flagged
+  `below-header`, if that paragraph names a field of the header: one of the format's own (but `Location`, a body
+  section), `Owner` or `Kind`. Else that paragraph is the body's, as a `Why` is.
+- A `Status` further down is read where none is read above, or only a blank one, and flagged the same.
+- Of several lines of one name read so, `Blocked by` is the items of every such line in the entry; `Status` is the one
+  that holds what waits on the entry, whatever its spelling (the first Dropped, else the first word the reader does
+  not know, else the first Superseded, else the first that says something); any other field is the first that says
+  something.
+
+The writers refuse an entry of any of these shapes until its lines are put right by hand (*Canonical form*).
 A `Priority` other than High, Medium or Low (v2.4) is read after Low and flagged (`priority`): an error on
 an entry the edit changed, ℹ on a standing ledger.
 
@@ -580,7 +596,9 @@ to lose or duplicate a line of, leaving that for a person to fix:
 - a line that is not a field (a wrapped `Location`);
 - a repeated field;
 - a field written below the header block that the reader still lifts (a `Priority`, `Type`,
-  `Blocked by` or `Part of`, in any spelling the header takes).
+  `Blocked by` or `Part of`, in any spelling the header takes, and under a heading with no title any field *the header
+  block* reads there);
+- under a heading with no title, a first paragraph with no field in it, which the reader passes over.
 
 Its rule: the result reads back the same id, title, fields and body, or nothing is written.
 
@@ -680,7 +698,8 @@ comment count, as the writers read them); and `field-lines`, an `Ask` with text 
 in-comment lines aside) or with no value once comments are dropped. A lead on a line inside a comment is never
 flagged, by any of the four (v3.6: an `Ask` in a commented-out template, which `field-lines` flagged before).
 An `Ask` whose lead's line starts inside a comment is not the entry's Ask to the gate sweep or to `migrate-body`
-(v3.6): the sweep reads the first `Ask` whose lead is outside every comment, or the title where there is none, and
+(v3.6): the sweep reads the first `Ask` whose lead is outside every comment, or the title where there is none (where that is
+empty too, *The gate sweep* gives the words), and
 `migrate-body` counts and rewrites only such Asks. It stays a section to the writers.
 A bold run anywhere else is prose. Faults are counted per key (entry, kind, and the lead's `field_key`;
 entry and kind for `fence-open`), each flag's text carrying its ordinal (*the 1st*) and no line: with no `old`
@@ -1176,13 +1195,15 @@ decision the sweep would otherwise ask is in flight (below); one that raises pro
 - **`decision (<p>)`**, not covered and with no `kept waiting` Log line for it newer than `reask_days`, and no item
   `covers()` finds answered without a lift within `reask_days` (one closed `lifted` is not counted, v4.0: *One filing
   rule*), not held by an answer owing a lift (below), and not deferred (v3.5, below): a `decide` whose text is the entry's Ask (the first outside a comment, *The body's shape*; else its
-  title), its answers the entry's own (*An entry's own answers*: `entry_answers()`'s `answers`, `default` and `lifts`),
+  title; else, v4.0, where the title is empty too, `<ref> waits on decision (<p>)`, `<ref>` the entry as the item's
+  Context spells it), its answers the entry's own (*An entry's own answers*: `entry_answers()`'s `answers`, `default` and `lifts`),
   else `Answers: Go | Not yet.` (v3.3: also when the entry's answers are refused, its detail context then saying
   so), on **the person's board**: this repo's own if its `People:` lists `<p>`, else the
   listing board with the lowest pick key (`origin_key`, bytewise; boards with no readable origin after, by lowercased
   basename). Its Context is `TD-n decision (<p>)`, written `<repo>#TD-n …` on another repo's board. From v3.3 its
   detail block's context is the entry's `**Context:**` section (*The entry*, *Data fields*), its whitespace collapsed
-  to one line, where the entry has one; else it is the sentence earlier releases wrote. When no board
+  to one line, where the entry has one; else it is the sentence earlier releases wrote, `TD-n (<title>) waits on
+  decision (<p>), and no board item asked for it`, with no ` (<title>)` where the title is empty (v4.0). When no board
   lists `<p>`: an `act`, `decision (<p>) on TD-n has no board: …`, on this repo's own board.
   An **answer owing a lift** (v2.7) is an item `covers()` would find for an entry's `decision (<p>)`, closed, whose
   `Decided:` label lifts, dated `D` no later than `today_local`, given by `<p>` (or by no one named, or, under `Answered by: any`, by a name on
@@ -2953,6 +2974,19 @@ raised there, and one such date could stop the sweep for every entry. `check()` 
 error on an entry the edit changed and information on a standing one, so an Ask whose Log holds one is not read as
 answered until the date is fixed (`decision-missing`). No parse, item key, canonical form or Log line changes.
 
+**v4.0 reads a title from its heading's line alone** (TD-269; *The ledger*): under a heading with no title, or with
+only an HTML comment for one, v3.5 took the next line that was not blank as the title. A header block's first field
+was lost so, and a `Blocked by` there no longer held its entry; where the next line was another entry's heading, that
+entry was not read. The title is now empty and every field is read. An edit of such an entry keeps its header, and
+`set` gives it a title. The gate sweep now asks about such an entry: with no `Ask` to take its words from either, its
+decide says `TD-n waits on decision (<p>)` (*The gate sweep*). A title written on a line below its heading, which v3.5
+read as the title, now reads as no title: the entry's title is empty and that line is prose, and the fields in the
+paragraph after it are read as before, so an archived entry of that shape with `Status` Dropped still holds what waits
+on it. So are those after a first field that stands in a paragraph of its own, and where two lines give a `Status` or a
+`Blocked by`, the one that holds is not lost to the other (*The header block*). Put such a title on the
+heading's line, and such fields in one paragraph, by hand. An entry with a title on its heading's line reads as
+before, and no item key, canonical form or Log line changes.
+
 **v4.0 names an answer a split leaves behind** (TD-276; *The board as a directory*, *Migration*):
 `split_board_notes()` gives `open twin's line not carried` for an open line whose `Decided` its closed twin lacks or
 holds otherwise, where v3.5 said nothing. What `split_board()` writes is unchanged.
@@ -3252,7 +3286,7 @@ line's date is read as written, and one that is no day is flagged and skipped: *
 grammar's `digit` is ASCII alone (the writers write ASCII). The reader drops the spaces and tabs before and after
 a field's value, and a `\r` that ends a line; a lone `\r` inside a header line ends that line, and an HTML
 comment left open there is refused, so neither is a field line `canonical()` takes. A header block names each field once, and a Priority, Type, Blocked by or Part of line below
-it is one `canonical()` refuses, since `entries()` would lift it; the order of the fields is a rendering rule, not a
+it is one `canonical()` refuses, since `entries()` would lift it (under a heading with no title, any field the reader takes from below it); the order of the fields is a rendering rule, not a
 grammar one (*the canonical form*). Their cases are in `fixtures/status/`, `fixtures/grammar/` and `ledger_edit/check/status_*`. A
 `log-line` fixture is a writer's shape only: any other words after the date are a note, which the judge accepts
 and no production does, so the refusing side is a line `log_line()` reads as `malformed` (a writer's prefix out of

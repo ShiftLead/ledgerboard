@@ -103,3 +103,30 @@ High words open this paragraph.
 **Why:** a reason.
 
 **Blocked by:** TD-732
+
+## TD-741:
+
+**Priority:**
+**Status:**
+**Blocked by:**
+
+**Why:** a heading with no title, each of its fields blank in the header and one below.
+
+**Priority:** High
+
+**Status:** Open
+
+**Blocked by:** decision (Pat)
+
+**Ask:** say go on the export format.
+
+## TD-742:
+
+**Status:** Open
+
+**Type:**
+**Priority:**
+
+High words open this paragraph, under a heading with no title and a first field alone.
+
+**Type:** feature
