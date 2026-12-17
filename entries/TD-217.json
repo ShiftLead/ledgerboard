@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-217",
+ "holder": null,
  "branch": "build-td-217",
  "pr": 553,
  "entered_at": "2026-12-17T16:22:29Z",
@@ -14,7 +14,7 @@
  },
  "moves": 5,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -26,9 +26,9 @@
    "outcome": "ship"
   },
   "protected-read": {
-   "head": "f2521a0c7c190659d8842e27790f4bcfbaeceae4",
+   "head": "1ea30ea8db345ea306a7ea9078c3d99a41328bea",
    "stage": "protected-read",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -252,6 +252,59 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T16:22:29Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 1ea30ea8. Done when is met: each change the entry probed (the three tripwire-by ways, a reassign and an override of another gate, the repo in other capitals) now fails a fixture. Both blocking findings from my read of f2521a0c are closed (People and Answered by read from the head board, and the other entry's gate read from the base, each fail a fixture), and so are its two others. The suite (427) and fixtures (506) pass at the head and merged with today's main. The new SPEC sentence matches lifts[-1]. No code in ledgerboard/ changes. I ran about 60 single changes of tripwire() and _answer_of() against the tripwire fixtures. NOT BLOCKING. Findings 1-3 are changes that still pass the whole suite and every fixture, each with an input I ran where the shipped code and the changed one differ; none is named by the entry, and the PR body does not list them. 1. The scope in the compared answer. Drop it.decided_scope from _answer_of(): all green. Input: the fixture 'a shared item left open, the delegate who answered it changed', with the head's Decided differing from the base's only in its scope, (merge-line) to (release-line). Shipped: tripwire-shared-decided; changed: []. SPEC names decided_scope in the tuple, so this is the one most worth a case. 2. Two shared items left open. Let the tripwire-shared-decided check read cov_h[:1] only: all green. Input: two items covering the gate, one of them gaining a Decided. Shipped: flagged whichever it is; changed: missed for one of them. 3. Two covering items answered by different people on an any board. Change any(...) to all(...) in the tripwire-by check: all green. Input: sam's lift, one item decided by sam, the other by pat. Shipped: []; changed: tripwire-by. SPEC says 'the covering item's head Decided: names by', and does not say which where there are two. 4. The archived entry's Log line says 'every change the entry names fails a fixture'. The entry's Why also names the 'decided is not None' and 'closed is None' operands, and two of those (it.decided is not None, it.closed is None in newly_lifted) still pass, being equivalent, as the PR body says. Already raised by the review at this head.",
+   "by": "ao-ledgerboard-protected-read-td-217",
+   "to": "merge",
+   "head": "1ea30ea8db345ea306a7ea9078c3d99a41328bea",
+   "findings": {
+    "all": 4,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-217",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T16:23:12Z",
+    "ended": "2026-12-17T16:27:53Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 411580,
+      "cache_write": 84332,
+      "input": 12,
+      "output": 7464,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 2.1628
+      }
+     }
+    },
+    "spent_before": {
+     "claude-fable-5-2": {
+      "input": 18,
+      "output": 12233,
+      "cache_read": 676400,
+      "cache_write": 92548,
+      "turns": 9,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 2.6319
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T16:27:53Z"
   }
  ],
  "intent": null,
@@ -298,5 +351,10 @@
   }
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "1ea30ea8db345ea306a7ea9078c3d99a41328bea",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
