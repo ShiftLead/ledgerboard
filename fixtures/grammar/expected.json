@@ -126,6 +126,10 @@
     "why": null
    },
    {
+    "accepted": true,
+    "why": null
+   },
+   {
     "accepted": false,
     "why": [
      "TD-1; TD-2"
@@ -166,6 +170,20 @@
     "why": [
      "TD-x"
     ]
+   },
+   {
+    "accepted": false,
+    "why": [
+     "until 2026-01-٢٠"
+    ]
+   },
+   {
+    "accepted": true,
+    "why": null
+   },
+   {
+    "accepted": true,
+    "why": null
    }
   ],
   "entry-id": [
@@ -440,6 +458,22 @@
     "why": null
    },
    {
+    "accepted": true,
+    "why": null
+   },
+   {
+    "accepted": true,
+    "why": null
+   },
+   {
+    "accepted": true,
+    "why": null
+   },
+   {
+    "accepted": true,
+    "why": null
+   },
+   {
     "accepted": false,
     "why": "it has no check: line — the last line is check: <type> <args>"
    }
@@ -448,6 +482,10 @@
    {
     "accepted": true,
     "why": null
+   },
+   {
+    "accepted": false,
+    "why": "its first line says the event in plain words, after the lead"
    },
    {
     "accepted": false,
@@ -486,6 +524,16 @@
    {
     "accepted": false,
     "why": "its check: host-log takes <source> [kind <kind>] [times <N>] \"<text>\": kind, then times, each once, in that order"
+   }
+  ],
+  "nonspace": [
+   {
+    "accepted": true,
+    "why": null
+   },
+   {
+    "accepted": false,
+    "why": "its first line says the event in plain words, after the lead"
    }
   ],
   "path": [
@@ -710,6 +758,14 @@
     "why": null
    },
    {
+    "accepted": true,
+    "why": null
+   },
+   {
+    "accepted": true,
+    "why": null
+   },
+   {
     "accepted": false,
     "why": "answers: an empty answer between bars; answers: each answer has its own label"
    }
@@ -722,6 +778,26 @@
    {
     "accepted": false,
     "why": "header: written `**Answers:** <value>`, one space after the name and none at the line's end, not '**Answers:**Go | No'"
+   },
+   {
+    "accepted": false,
+    "why": "answers: an empty answer between bars; answers: each answer has its own label"
+   },
+   {
+    "accepted": false,
+    "why": "answers: an empty answer between bars; answers: each answer has its own label"
+   },
+   {
+    "accepted": false,
+    "why": "header: written `**Answers:** <value>`, one space after the name and none at the line's end, not '**Answers:** Go | Split '"
+   },
+   {
+    "accepted": false,
+    "why": "header: written `**Answers:** <value>`, one space after the name and none at the line's end, not '**Answers:** Go | Split\\t'"
+   },
+   {
+    "accepted": false,
+    "why": "answers: an empty answer between bars; answers: each answer has its own label"
    }
   ],
   "body-line": [
@@ -860,6 +936,10 @@
    {
     "accepted": false,
     "why": "session: 'w-9 on host;a' is not `<name>` or `<name> on <host>`"
+   },
+   {
+    "accepted": false,
+    "why": "header: '9' is no field"
    }
   ],
   "hide-field": [
@@ -880,6 +960,10 @@
    {
     "accepted": false,
     "why": "header: written `**Answers:** <value>`, one space after the name and none at the line's end, not '**Answers:**  Go | No'"
+   },
+   {
+    "accepted": false,
+    "why": "header: written `**Answers:** <value>`, one space after the name and none at the line's end, not '**Answers:** Go | Split — it waits '"
    }
   ],
   "item-body": [
@@ -1080,6 +1164,14 @@
    {
     "accepted": false,
     "why": "session: 'w 9' is not `<name>` or `<name> on <host>`"
+   },
+   {
+    "accepted": false,
+    "why": "context: no `Context`; due: no `Due` (every kind but fyi carries one); body: '**Context:** TD-1' is no detail bullet (`- ` at column 0, or nested under one)"
+   },
+   {
+    "accepted": false,
+    "why": "file: each line ends in `\\n` alone"
    }
   ]
  },
@@ -1572,6 +1664,10 @@
     "why": [
      "⚠ rank line 2: cannot read 'TD-4 0i' — write TD-NNN: <key>"
     ]
+   },
+   {
+    "accepted": true,
+    "why": []
    }
   ],
   "rank-file": [

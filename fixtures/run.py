@@ -177,7 +177,8 @@ Fixtures, each an invented input and its expected JSON:
   ``{"error": "ValueError"}``; or ``{"constant": name}``, its result the constant's value. The expected results
   are written from SPEC's text and its examples, never from the module's output.
 - ``grammar/cases.json`` → ``grammar/expected.json`` (v2.3): SPEC's grammar appendix — per start symbol and
-  production, strings that production's EBNF accepts and refuses, and the module's verdict on each:
+  production, strings that production's EBNF accepts and refuses (and, under ``differ``, strings SPEC's prose names
+  that the EBNF judges otherwise than the module), and the module's verdict on each:
   ``item_file_problem()`` of a whole item file (v3.0; v3.0 retired the ``item-line`` start, whose judge was
   ``item_problem()``), ``rank()``'s flags of a rank file, ``parse_gates()`` of a ``Blocked by`` (v2.4,
   whose ``person`` productions hold a person's name), ``parse_event_section()`` of an Event section (v2.4),
@@ -1507,7 +1508,7 @@ def grammar_cases(L, spec: dict) -> dict:
         "ask-subject": lambda s: (L.ask_subject_parts(s) is not None, None),  # v3.6: a tool's question's subject
         "delegates-line": lambda s: (_delegates_canonical(L, s), None),  # v3.4
     }
-    return {start: ({prod: [dict(zip(("accepted", "why"), judge[start](s))) for s in g["accept"] + g["refuse"]]
+    return {start: ({prod: [dict(zip(("accepted", "why"), judge[start](s))) for s in g["accept"] + g["refuse"] + g.get("differ", [])]
                      for prod, g in groups.items()}
                     if (start != "lift-subject" or hasattr(L, "lift_subject_parts"))
                     and (start != "ask-subject" or hasattr(L, "ask_subject_parts"))
