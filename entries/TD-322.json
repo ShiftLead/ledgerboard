@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-322",
+ "holder": null,
  "branch": "build-td-322",
  "pr": 577,
  "entered_at": "2026-12-17T18:54:14Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "40b084b57801c2f2ff6b736e6788e3a14d0569fa",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "40b084b57801c2f2ff6b736e6788e3a14d0569fa",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T18:54:14Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read 40b084b5. The Done when holds: a blank header Blocked by with decision (pat) below the header now reads as blocked and is flagged below-header; the merge base left it pickable. Checks: ruff clean, 454 tests and 539 fixtures pass at the head, 541 fixtures pass on the merge with current main, cadence/precheck is green. The new tests fail against the merge base module. A 150,000-entry random comparison with the merge base found no Priority, Type, Blocked by or Part of value lost or changed where the base read one, and a 60,000-entry one found the same for Status. 1 finding, non-blocking, the same one the review stage raised, reproduced here: PRIORITY_RE (\\s*(\\w+)) crosses line ends, so with a blank Priority in the header, a blank **Priority:** below and then a paragraph \"See the notes.\", the head reads priority See, flags below-header and canonical() refuses, where the merge base read None and passed. That contradicts \"with nothing said below it, reads as before\" in SPEC (Versions, v4.0) and the PR body. It loses no blocker, and main already misreads the same text when the header has no Priority line. Cure: match Priority on one line ([ \\t]*), with a fixture; it fits a follow-up entry, and none is filed on this branch.",
+   "by": "ao-ledgerboard-protected-read-td-322",
+   "to": "merge",
+   "head": "40b084b57801c2f2ff6b736e6788e3a14d0569fa",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-322",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T18:54:40Z",
+    "ended": "2026-12-17T18:57:47Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 186752,
+      "cache_write": 60833,
+      "input": 8,
+      "output": 4811,
+      "turns": 4,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.504
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T18:57:47Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-322": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "40b084b57801c2f2ff6b736e6788e3a14d0569fa",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
