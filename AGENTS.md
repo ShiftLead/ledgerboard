@@ -43,7 +43,8 @@ The ledger and board formats, defined once (README). These live here and nothing
 stdlib-only file of pure functions over text: parse, check, edit, the commit subject of an edit),
 and beside it the two file-level writers, `ledger.py` and `board.py`, as they land (target design
 §1.1), which import the module relatively so the same bytes load as a top-level package and as a
-subpackage; and `fixtures/` (a Markdown input and its expected JSON per case). **Status:** v1.0 is TD-001's release. Its boundary is [ShiftLead's ADR 2026-10-12](https://github.com/ShiftLead/shiftlead/blob/main/docs/decisions/2026-10-12-ledgerboard-dev-cadence-shiftlead.md), as `docs/plans/target-design.md` §1.1 amends it (the ADR's own amendment is ShiftLead's PR):
+subpackage; and `fixtures/` (per group, its input — Markdown files, a JSON
+file of cases, or both — and its expected JSON; the list at the top of `fixtures/run.py` describes each group). **Status:** v1.0 is TD-001's release. Its boundary is [ShiftLead's ADR 2026-10-12](https://github.com/ShiftLead/shiftlead/blob/main/docs/decisions/2026-10-12-ledgerboard-dev-cadence-shiftlead.md), as `docs/plans/target-design.md` §1.1 amends it (the ADR's own amendment is ShiftLead's PR):
 
 - **Never in the package:** git, the network, the machine roster, forges, trackers, delivery,
   sweeps, sessions, or logic that knows either consumer. The module reads no file; the writers read
