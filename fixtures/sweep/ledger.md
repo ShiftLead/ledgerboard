@@ -712,3 +712,32 @@ and the banner is read by every visitor.
 --> with words after it
 
 **Fix:** none.
+
+## TD-286:
+
+**Priority:** Low
+**Added:** 2026-09-01
+**Status:** Open
+**Blocked by:** decision (pat)
+
+**Why:** no title and no Ask, so the words name the entry and its gate (v4.0).
+
+## TD-287: <!-- no title yet -->
+
+**Priority:** Low
+**Added:** 2026-09-01
+**Status:** Open
+**Blocked by:** decision (kim)
+
+**Why:** only a comment for a title, its person on another repo's board (v4.0).
+
+## TD-288:
+
+**Priority:** Low
+**Added:** 2026-09-01
+**Status:** Open
+**Blocked by:** decision (pat)
+
+**Why:** no title, its Ask asked (v4.0).
+
+**Ask:** Should the untitled entry be kept?

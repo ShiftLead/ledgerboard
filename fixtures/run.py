@@ -89,6 +89,8 @@ Fixtures, each an invented input and its expected JSON:
 - ``ledger/empty_title.md`` (v4.0, TD-269): a heading with no title, or only a comment for one, reads as an empty
   title, and every field of its header block is read; the entry after one with no text is read too. ``ledger_edit/``'s
   ``empty_title``, ``comment_title`` and ``note_empty_title`` keep the header, ``set_title_from_empty`` titles it.
+  ``sweep/``'s TD-286 to TD-288 are asked with no title: by entry and gate where there is no Ask, on this repo's board
+  and on another's, and the rerun files each with ``item_file()``.
 - ``ledger/ask_sections.md`` (v4.0): ``ask-missing`` reads the ``Ask`` section, so an Ask glued to the line above, in
   a fence, in a comment or in an old spelling is none, and one in lower case is one.
 - ``ledger/parts.md`` (v2.1): ``Part of`` — a parent with open and with archived parts, the order,

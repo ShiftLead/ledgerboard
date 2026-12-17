@@ -7790,8 +7790,10 @@ def _sweep_item(cond: str, tid: str, ref: str, gate: str, *, ask: str = "", titl
     ``**Context:**`` (``context``, v3.3) as its detail block's context, where the entry has one, and (v3.3) the
     entry's own answers (``own``, ``entry_answers()``'s), else `Go | Not yet`; ``unusable`` (the entry's answers
     refused) adds a clause to its context, and ``near`` (v3.6, ``_near_clause()``) ends it, one trailing ``.`` of
-    what came before dropped."""
+    what came before dropped. An entry with neither an Ask nor a title (``ask`` empty, v4.0) is asked as
+    ``<ref> waits on <gate>``."""
     kind = SWEEP_KINDS[cond]
+    ask = ask or f"{ref} waits on {gate}"
     ctx = f"{ref} {gate}" + (" board " + extra if cond == "audit" else "")
     out: dict = {"text": ask if cond == "uncovered" else _sweep_text(cond, tid, gate, extra), "context": ctx,
                  "kind": kind, "answers": None, "default": None, "detail": None, "lifts": None}
@@ -7805,7 +7807,8 @@ def _sweep_item(cond: str, tid: str, ref: str, gate: str, *, ask: str = "", titl
                         for lbl in labels if waiting_only(lbl))
         if any(lbl not in up and not waiting_only(lbl) for lbl in labels):
             said += ", and the other answers leave it standing"
-        why = context or f"{tid} ({title}) waits on {gate}, and no board item asked for it"
+        named = f"{tid} ({title})" if title else tid
+        why = context or f"{named} waits on {gate}, and no board item asked for it"
         if unusable:
             why += "; its own answers could not be offered (the ledger check names why)"
         if near:

@@ -679,7 +679,8 @@ comment count, as the writers read them); and `field-lines`, an `Ask` with text 
 in-comment lines aside) or with no value once comments are dropped. A lead on a line inside a comment is never
 flagged, by any of the four (v3.6: an `Ask` in a commented-out template, which `field-lines` flagged before).
 An `Ask` whose lead's line starts inside a comment is not the entry's Ask to the gate sweep or to `migrate-body`
-(v3.6): the sweep reads the first `Ask` whose lead is outside every comment, or the title where there is none, and
+(v3.6): the sweep reads the first `Ask` whose lead is outside every comment, or the title where there is none (where that is
+empty too, *The gate sweep* gives the words), and
 `migrate-body` counts and rewrites only such Asks. It stays a section to the writers.
 A bold run anywhere else is prose. Faults are counted per key (entry, kind, and the lead's `field_key`;
 entry and kind for `fence-open`), each flag's text carrying its ordinal (*the 1st*) and no line: with no `old`
@@ -1175,13 +1176,15 @@ decision the sweep would otherwise ask is in flight (below); one that raises pro
 - **`decision (<p>)`**, not covered and with no `kept waiting` Log line for it newer than `reask_days`, and no item
   `covers()` finds answered without a lift within `reask_days` (one closed `lifted` is not counted, v4.0: *One filing
   rule*), not held by an answer owing a lift (below), and not deferred (v3.5, below): a `decide` whose text is the entry's Ask (the first outside a comment, *The body's shape*; else its
-  title), its answers the entry's own (*An entry's own answers*: `entry_answers()`'s `answers`, `default` and `lifts`),
+  title; else, v4.0, where the title is empty too, `<ref> waits on decision (<p>)`, `<ref>` the entry as the item's
+  Context spells it), its answers the entry's own (*An entry's own answers*: `entry_answers()`'s `answers`, `default` and `lifts`),
   else `Answers: Go | Not yet.` (v3.3: also when the entry's answers are refused, its detail context then saying
   so), on **the person's board**: this repo's own if its `People:` lists `<p>`, else the
   listing board with the lowest pick key (`origin_key`, bytewise; boards with no readable origin after, by lowercased
   basename). Its Context is `TD-n decision (<p>)`, written `<repo>#TD-n …` on another repo's board. From v3.3 its
   detail block's context is the entry's `**Context:**` section (*The entry*, *Data fields*), its whitespace collapsed
-  to one line, where the entry has one; else it is the sentence earlier releases wrote. When no board
+  to one line, where the entry has one; else it is the sentence earlier releases wrote, `TD-n (<title>) waits on
+  decision (<p>), and no board item asked for it`, with no ` (<title>)` where the title is empty (v4.0). When no board
   lists `<p>`: an `act`, `decision (<p>) on TD-n has no board: …`, on this repo's own board.
   An **answer owing a lift** (v2.7) is an item `covers()` would find for an entry's `decision (<p>)`, closed, whose
   `Decided:` label lifts, dated `D` no later than `today_local`, given by `<p>` (or by no one named, or, under `Answered by: any`, by a name on
@@ -2948,7 +2951,8 @@ answered until the date is fixed (`decision-missing`). No parse, item key, canon
 only an HTML comment for one, v3.5 took the next line that was not blank as the title. A header block's first field
 was lost so, and a `Blocked by` there no longer held its entry; where the next line was another entry's heading, that
 entry was not read. The title is now empty and every field is read. An edit of such an entry keeps its header, and
-`set` gives it a title. An entry with a title reads as before, and no item key, canonical form or Log line changes.
+`set` gives it a title. The gate sweep now asks about such an entry: with no `Ask` to take its words from either, its
+decide says `TD-n waits on decision (<p>)` (*The gate sweep*). An entry with a title reads as before, and no item key, canonical form or Log line changes.
 
 ## Appendix: grammar
 
