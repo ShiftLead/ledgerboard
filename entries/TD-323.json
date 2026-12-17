@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-323",
+ "holder": null,
  "branch": "build-td-323",
  "pr": 580,
  "entered_at": "2026-12-17T19:19:24Z",
@@ -14,7 +14,7 @@
  },
  "moves": 4,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -23,6 +23,11 @@
   "review": {
    "head": "02cd3fc951b1d9bee18e33ded3464d7758572a68",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "02cd3fc951b1d9bee18e33ded3464d7758572a68",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -206,6 +211,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T19:19:24Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 02cd3fc9 (still the head). Done when is met: a header with a blank Blocked by line and then decision (pat) is held and flagged repeated-field; on main 6d2f8937 the same entry is pickable with no flag. Merged with main 6d2f8937: 458 tests, 542 fixtures and ruff pass; with main's module put back, the two new tests and repeated_field.json fail, so they do test the change. My own 40,000-entry random comparison with main (blank, comment, NBSP and junk values, several spellings, titled and untitled, CRLF): no Blocked by item lost, no entry newly pickable by its own blockers, and no entry without a repeated field reads differently. 1 finding, non-blocking, the one the earlier review raised, reproduced here: with '**Part of:**' blank then '**Part of:** TD-1' in the header and '**Part of:** TD-2' below it, main holds the parent TD-2 and this head makes TD-2 pickable; the same with an unreadable second line ('TD-2x'). Not blocking because an entry has one parent, SPEC.md states that the header's line wins, the repeat is flagged on the child, and it needs three Part of lines in one entry. The PR body names which parent is read but not that the other parent is released, and no fixture holds that case: worth a follow-up entry.",
+   "by": "ao-ledgerboard-protected-read-td-323",
+   "to": "merge",
+   "head": "02cd3fc951b1d9bee18e33ded3464d7758572a68",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-323",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T19:19:50Z",
+    "ended": "2026-12-17T19:23:38Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 182604,
+      "cache_write": 62641,
+      "input": 8,
+      "output": 5023,
+      "turns": 4,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.5497
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T19:23:38Z"
   }
  ],
  "intent": null,
@@ -240,5 +286,10 @@
   "ao-ledgerboard-protected-read-td-323": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "02cd3fc951b1d9bee18e33ded3464d7758572a68",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
