@@ -2,17 +2,18 @@
  "id": "TD-217",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-217",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-217",
  "pr": 553,
- "entered_at": "2026-12-17T15:56:23Z",
+ "entered_at": "2026-12-17T16:00:49Z",
  "counts": {
   "build:work-pushed": 1,
-  "review:ship": 1
+  "review:ship": 1,
+  "protected-read:changes-wanted": 1
  },
- "moves": 2,
- "offers": 1,
+ "moves": 3,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -23,6 +24,11 @@
    "head": "f2521a0c7c190659d8842e27790f4bcfbaeceae4",
    "stage": "review",
    "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "f2521a0c7c190659d8842e27790f4bcfbaeceae4",
+   "stage": "protected-read",
+   "outcome": "changes-wanted"
   }
  },
  "history": [
@@ -103,6 +109,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T15:56:23Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "changes-wanted",
+   "reason": "Read at f2521a0c. The 24 new cases are right as far as they go: each change the entry names now fails at least one, and the suite and fixtures pass at the head; the fixtures also pass merged with today's main. But conditions SPEC states, inside the entry's Fix (\"each way tripwire-by applies\", \"the surviving ... shared-item conditions\"), can still be changed with the whole suite (419 tests) and every fixture (505) passing. I ran both against each change below, and probed each with an input where the shipped code flags and the changed one returns []. BLOCKING 1. tripwire-by reads the BASE board, and nothing holds that. SPEC: \"unless it has no suffix, the base board says `Answered by: any` and lists `by`\". Change both `board_people(b_board[2])` and `answered_by(b_board[2])` to h_board: all green. Probes, each with sam lifting decision (pat) and the item's Decided: by sam: (a) base README `People: pat` + `Answered by: any`, head adds sam to People; (b) base README `People: pat, sam` with no `Answered by:`, head adds `Answered by: any`. Shipped: tripwire-by both times; changed: []. This is the check that stops a PR from granting itself the right to answer. Add a case for each of (a) and (b). 2. \"another entry it lists still carries the gate\" is not held to the HEAD. Change `_carried(h_open.get(_num(x)), gate)` to `b_open`: all green. Probe: TD-111 and TD-112 both lifted in one diff with \"; shared board item left open\", the item left open. Shipped: tripwire-shared for each; changed: []. Add that case. With these, correct the archived entry's Log line (\"24 tripwire cases hold each condition SPEC states\") and the PR body (\"one or more for each sentence in SPEC.md's The merge gate's verdicts\"): neither is true at this head. The PR body's seven unreachable changes are also not the only survivors. NOT BLOCKING 3. The shared-item branch's answer comparison is held only for the answer text. Change `_answer_of(it) != base_dec[...]` to compare `it.decided` alone: all green. Probe: a shared item decided \"by pat \u2014 Not yet\" at the base and \"by sam \u2014 Not yet\" at the head, left open. Shipped: tripwire-shared-decided; changed: []. SPEC (v3.4) says the whole tuple is compared; the existing delegate case holds only the no-suffix branch. 4. `rec = lifts[-1]` changed to `lifts[0]`: all green. Probe: two new lift lines for the gate, \"; board acme/other\" then \"; board Acme/Widgets\". Shipped: tripwire-board; changed: []. SPEC does not say which line counts, so either add a case and a sentence or file it.",
+   "by": "ao-ledgerboard-protected-read-td-217",
+   "to": "build",
+   "head": "f2521a0c7c190659d8842e27790f4bcfbaeceae4",
+   "findings": {
+    "all": 4,
+    "blocking": 2
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-217",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T15:56:40Z",
+    "ended": "2026-12-17T16:00:49Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 457781,
+      "cache_write": 89243,
+      "input": 14,
+      "output": 10617,
+      "turns": 7,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 2.4303
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T16:00:49Z"
   }
  ],
  "intent": null,
