@@ -2342,6 +2342,18 @@ class UnknownStatus(unittest.TestCase):
                 self.assertIn("(Xyzzy)", recs[0]["text"])
 
 
+class MissingPreambleLines(unittest.TestCase):  # TD-248: only a missing `People:` is named, under its file's path
+    def test_a_board_with_neither_line(self):
+        files = {"board/README.md": "# Needs the user\n\nLedgerboard: 3\n"}
+        for board, path in ((L.load_board("board", L._tree_ls(files), files.get), "README.md"),
+                            (v2board("# Needs the user\n"), "board.md")):
+            with self.subTest(path=path):
+                (named, problem), = L.people_problems(board)
+                self.assertEqual(named, path)
+                self.assertTrue(problem.startswith("ℹ people: no `People:` line"), problem)
+                self.assertEqual(L.answered_by_problems(board), [])
+
+
 class SplitBoard(unittest.TestCase):  # v3.0 (TD-108, TD-098's B5): split_board() then load_board() gives the items back
     @staticmethod
     def boards():
