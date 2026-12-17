@@ -46,7 +46,8 @@ Fixtures, each an invented input and its expected JSON:
 - ``edit/cases.json`` → ``edit/expected.json``: the line predicates, the version reader (v1.0), and
   ``bold_head()`` (from v3.0 a heading too, read whole), ``is_not_right_form()`` and ``fill_not_right()`` (v1.1), and the rank —
   ``queue_subject()``, ``implicit_key()``, ``key_order()``, ``midpoint()``, ``rank()``, ``set_rank()``,
-  ``rank_path()`` and ``components()`` of a ledger fixture's entries (v1.2), and ``respace()`` (v2.3), and
+  ``rank_path()`` and ``components()`` of a ledger fixture's entries (v1.2), and ``respace()`` (v2.3), the three
+  that read a rank file also given one entry's id padded two ways (v4.0, TD-243), and
   ``split_notes()`` of a README and ``item_notes()`` of a line, or (v3.0) of an item file, at the file's ``today``
   (v2.4); ``item_key()`` of lines that carry a ``Hide until`` (v2.3); and answer forms (v2.8): ``is_form()``,
   ``form_head()`` and ``fill_form()``. v3.0 retired its groups of the v2 line writers (``edit_line()``,
@@ -93,6 +94,10 @@ Fixtures, each an invented input and its expected JSON:
   line is passed over for one that says something, every ``Blocked by`` line's items hold the entry, and any other
   field is the first line that says something. TD-761 and TD-762: where one of the header's ``Blocked by`` lines is
   blank, a decision below the header holds the entry too; TD-763: where none is, the line below is misplaced. TD-759 and TD-760 are the same under a heading with no title.
+- ``ledger/cycle_order.md`` (TD-241, v4.0): the order within a card that holds a cycle. Each card's best key is on an
+  entry downstream, which still comes after what blocks it: of a ``Blocked by`` cycle (TD-801 to TD-803), of a
+  ``Part of`` one (TD-811 to TD-813), of two cycles in a row (TD-821 to TD-825), and of a cycle that itself waits on
+  an entry outside it (TD-831 to TD-834).
 - ``ledger/empty_title.md`` (v4.0, TD-269): a heading with no title, or only a comment for one, reads as an empty
   title, and every field of its header block is read; the entry after one with no text is read too. TD-726 to TD-731
   wait on an archived entry that is Dropped, its title on a line below the heading (with and without a blank line,
@@ -163,7 +168,9 @@ Fixtures, each an invented input and its expected JSON:
   is refused), and ``--check`` of the ledger a decide lift left (``ask_check_after_decide``). ``split_readback_*``
   and ``body_migrate_readback_refused`` (TD-222): a rewrite refused because it reads back as something else.
   ``archive_links_*`` (v4.0, TD-239): the links a move rewrites and leaves, around each form of code, an escaped
-  title and a footnote.
+  title and a footnote. ``renumber_rank_padded`` (v4.0, TD-243): the rank line moves though it pads the id otherwise.
+  ``archive_resolved`` and the other archives of TD-001, the only blocker of TD-002, print TD-002's
+  ``blockers-archived`` among their ``notes`` (v4.0, TD-255).
 - ``status/cases.json`` → ``status/expected.json`` (v2.7; ``migrate/``'s ``status_problem`` group until v3.0, which
   removed ``migrate_entry()``): ``status_problem()`` of each form, in its place and out of it.
 - ``person_text/cases.json`` → ``person_text/expected.json`` (v3.2): *Text a person reads* — each case a call

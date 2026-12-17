@@ -182,6 +182,17 @@ class Rank(unittest.TestCase):
                 self.assertLess(L.key_order(m), L.key_order(top))
             top = m
 
+    def test_a_midpoint_ends_in_zero_only_as_a_prefix_of_the_upper_key(self):  # TD-246
+        self.assertEqual(L.midpoint("1", "10|"), "10")
+        keys = ["".join(p) for n in (1, 2, 3) for p in itertools.product("01z|", repeat=n) if p[0] != "|"]
+        for a, b in itertools.product([None, *keys], repeat=2):
+            try:
+                m = L.midpoint(a, b)
+            except L.Refused:
+                continue
+            if m.endswith("0"):
+                self.assertTrue(b is not None and b.startswith(m), (a, b, m))
+
     def test_components_join_both_directions(self):
         led = RANKED + "\n## TD-005: Names the first\n\n**Priority:** Low\n**Blocked by:** TD-001, x#TD-9\n"
         comps = L.components(L.entries(led))
@@ -503,6 +514,23 @@ class Lifts(unittest.TestCase):
                 self.assertNotEqual(bare, item)
                 self.assertFalse(L.closes(bare, "Not yet", {}))
 
+    def test_an_answer_closes_only_an_item_naming_exactly_one_gate(self):  # TD-247
+        for ctx, shut in (("TD-002 decision (pat)", True), ("TD-002 TD-003 decision (pat)", True), ("decision (pat)", True),
+                          ("TD-002 decision (pat), decision (pat)", True),  # one gate, written twice
+                          ("TD-002", False), ("TD-002 decision (pat), event (ships)", False),
+                          ("TD-002 TD-003 decision (pat), event (ships)", False),
+                          ("TD-002 decision (pat), decision (robin)", False)):
+            with self.subTest(ctx=ctx):
+                item = self.ITEM.replace("TD-002 decision (pat)", ctx)
+                self.assertIn(f"**Context:** {ctx}\n", item)
+                self.assertIs(L.closes(item, "Not yet", {}), shut)
+                if shut:
+                    self.assertIn("— kept waiting", L.edit_item(item, "decide", answer="Not yet", by="pat", today=TODAY, close=True))
+                    continue
+                self.assertFalse(L.closes(item, "Go", {}))
+                with self.assertRaisesRegex(L.Refused, "names exactly one gate"):
+                    L.edit_item(item, "decide", answer="Not yet", by="pat", today=TODAY, close=True)
+
     def test_a_lifted_entry_is_pickable(self):
         got = L.decide_lift(self.ITEM, {"TD-002": self.GATED}, "Go", "pat", TODAY, ["pat"], None)["TD-002"]
         self.assertEqual([e["id"] for e in L.pickable("# Ledger\n\n" + got, "", today=TODAY)["pickable"]], ["TD-002"])
@@ -557,6 +585,22 @@ class Parts(unittest.TestCase):
             hand = (f"## Go?\n\n**Kind:** decide\n**Added:** 2026-01-15\n**Context:** {context}\n"
                     f"**Parts:** {', '.join(parts)}\n**Due:** 2026-01-20\n**Answers:** Go | Not yet\n")
             self.assertEqual(L.parts_problems(hand, self.ENTRIES), [f"item: {r.exception}"])
+
+    def test_an_item_files_parts_are_read_by_parse_item(self):  # TD-252: never by parse_parts(), a v2 line's reader
+        item = self.line(parts=["TD-9"])
+        self.assertEqual((L.parse_parts(item), L.parse_item(item).parts), ([], ["TD-9"]))
+        self.assertEqual(L.parts_problems(item, {}), ["TD-4: missing", "TD-9: missing"])
+        for value in ("TD-9 TD-10", "TD-9, foo", "foo"):  # not in its form: no id, though parse_parts() finds one in a line
+            hand = item.replace("**Parts:** TD-9\n", f"**Parts:** {value}\n")
+            self.assertNotEqual(hand, item)
+            self.assertEqual(L.parse_item(hand).parts, [])
+            self.assertEqual(L.parts_problems(hand, {}), [])
+        v2 = ("- [ ] decide 2026-01-15 (session `w-1`) — Go? Context: TD-4 decision (pat). Parts: TD-9. Due: 2026-01-20. "
+              "Answers: Go | Not yet.")
+        self.assertEqual(L.parse_parts(v2), ["TD-9"])
+        (read,) = v2board(f"# Needs the user\n\n## Open\n\n{v2}\n").items
+        self.assertEqual((read.kind, read.parts), ("decide", ["TD-9"]))
+        self.assertEqual(L.parts_problems(read, {}), ["TD-4: missing", "TD-9: missing"])
 
     def test_inputs_json_cannot_carry(self):
         line = self.line()
@@ -1116,9 +1160,23 @@ class TheLog(unittest.TestCase):
         self.assertTrue(all(r["level"] == "error" for r in L.check(bad, "", old=good, today=TODAY) if r["field"] == "log"))
         self.assertFalse([r for r in L.check(good, "", today=TODAY) if r["field"] == "log"])
 
+    def test_words_after_a_bare_period_are_a_tail(self):
+        # TD-242: the period ends the word, as SPEC *The Log* reads it, and stays in the head.
+        text = "## TD-6: x\n\n**Added:** 2026-01-02\n**Status:** Resolved. Shipped it\n\n**Why:** w\n"
+        lifted = L.status_notes_to_log(text)
+        self.assertIn("**Status:** Resolved.\n", lifted)
+        self.assertTrue(lifted.endswith("**Log:**\n- 2026-01-02: Shipped it\n"), lifted)
+        self.assertEqual(L.status_notes_to_log(lifted), lifted)
+        archived = L.edit_entry(text, "archive", today="2026-02-01", why="done")
+        self.assertIn("- 2026-01-02: Shipped it\n", archived)
+        self.assertNotIn("was:", archived)
+
     def test_a_status_lifts_only_from_a_word_its_end_a_colon_or_its_date_follow(self):
         for status in ("In progress: x", "Open, held", "Open; held", "**Open** x", "Openly x", "Open x",
-                       "Resolved 2026-01-05.", "Open 2026-01-01T10:00", "Open 2026-01-01 by TD-9. x"):
+                       "Resolved 2026-01-05.", "Open 2026-01-01T10:00", "Open 2026-01-01 by TD-9. x",
+                       "Open.held", "Open.. held", "Resolved. 2026-01-05, held", "Resolved.",
+                       "Resolved by hand", "Resolved. by hand", "Resolved. 2026-01-05 by hand",
+                       "Open. by TD-9, held"):
             with self.subTest(status):
                 text = self.ENTRY.replace("**Status:** Open", f"**Status:** {status}")
                 self.assertEqual(L.status_notes_to_log(text), text)
@@ -2298,6 +2356,18 @@ class UnknownStatus(unittest.TestCase):
                 recs = [r for r in L.check(led, arc, old, today=TODAY) if r["kind"] == "blocker-unknown-status"]
                 self.assertEqual([(r["id"], r["level"]) for r in recs], [("TD-001", level)])
                 self.assertIn("(Xyzzy)", recs[0]["text"])
+
+
+class MissingPreambleLines(unittest.TestCase):  # TD-248: only a missing `People:` is named, under its file's path
+    def test_a_board_with_neither_line(self):
+        files = {"board/README.md": "# Needs the user\n\nLedgerboard: 3\n"}
+        for board, path in ((L.load_board("board", L._tree_ls(files), files.get), "README.md"),
+                            (v2board("# Needs the user\n"), "board.md")):
+            with self.subTest(path=path):
+                (named, problem), = L.people_problems(board)
+                self.assertEqual(named, path)
+                self.assertTrue(problem.startswith("ℹ people: no `People:` line"), problem)
+                self.assertEqual(L.answered_by_problems(board), [])
 
 
 class SplitBoard(unittest.TestCase):  # v3.0 (TD-108, TD-098's B5): split_board() then load_board() gives the items back

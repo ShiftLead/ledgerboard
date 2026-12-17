@@ -43,7 +43,8 @@ rewritten for its new directory and every link to it, in the ledger and in ``--a
 A gated write is refused when the ledger after it has a ``check()`` error the ledger before it does not, both
 checked against one base: ``--base`` (the ledger where the change started, a v1 file or a v2 directory,
 as the caller reads it from its default branch), else the ledger as it stands. So a fault already there
-never blocks an unrelated write. ``cross-repo`` and every ℹ the write brings are notes, never refusals.
+never blocks an unrelated write. ``cross-repo`` and every ℹ the write brings, on an entry it changed or on
+another, are notes, never refusals.
 ``fmt``, ``migrate-body``, ``split`` and ``relink`` run no ``gate()``, so they take no ``--base``.
 
 It never runs git, the network or anything of a consumer's. The caller passes what lies outside the
@@ -440,12 +441,13 @@ def gate(led: Ledger, changes: Mapping[str, str | None], *, base: Ledger | None 
     """The two-level refusal: Refused naming each ``check()`` error the ledger after ``changes`` has that the
     ledger before them does not (``cross-repo`` aside), both checked against one ``old``, ``base``'s ledger
     text, else the ledger before the write. The notes the write brings (each new ℹ, and ``cross-repo``)
-    are returned."""
+    are returned, those on entries the write did not change among them (v4.0): ``check()`` marks such a flag
+    standing, by its entry, though the write made it."""
     day = _today(today)
     old = (base or led).texts()[0]
     before = {_same(r) for r in _flags(led, old, resolve, day)}
     after = _flags(led.overlay(changes), old, resolve, day)
-    new = [r for r in after if _same(r) not in before and not r.get("standing")]
+    new = [r for r in after if _same(r) not in before]
     refuse = [r for r in new if r["level"] == "error" and r["kind"] != "cross-repo"]
     if refuse:
         raise Refused("; ".join(r["text"] for r in refuse))
@@ -812,7 +814,7 @@ def plan_renumber(led: Ledger, tid: str, new: str, *, take: str | None = None, a
             changes[p] = got
     rank_file = rank_path(led.path)
     rank_text = led.read(rank_file)
-    key = rank(rank_text)[0].get(old) if rank_text else None
+    key = next((k for t, k in rank(rank_text or "")[0].items() if int(t[3:]) == int(old[3:])), None)
     if key is not None:
         changes[rank_file] = set_rank(led.files.get(rank_file, rank_text), {old: None, new: key})
     changes = _relinked(led, changes, also, {path: dst})

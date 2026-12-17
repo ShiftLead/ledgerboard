@@ -678,9 +678,13 @@ them. An entry `canonical()` refuses is not read for it. `check()` reads the Log
   - It reads the Status as `<Word>[.] [YYYY-MM-DD] [by <id>] [[:] <tail>] [ — was: <Status>]…`,
     where `<Word>` is a known one: `Open`, `Resolved`, `Superseded`, `Dropped`, or one v2.7's
     `migrate` maps (`Designed`, `Built`, `Partly`, `Live`, `In`, `Done`, `Moved`, `OBE`), in any case,
-    not in bold, and followed by its end, a `.`, a `:`, its date or `by`. A date or `by <id>` in the
-    head is followed by the end, whitespace or a `:`. So `In progress`, `Open, held`, `**Open** x`,
-    `Resolved 2026-10-03.` and `Open 2026-01-01T10:00` are prose, and nothing is lifted from them.
+    not in bold, and followed by its end, a `:`, its date or `by`, or by a `.` and then any of those or
+    whitespace. A date or `by <id>` in the head is followed by the end, whitespace or a `:`. A lowercase
+    `by` and whitespace straight after the word, its `.` or its date always begins a `by <id>`, so with
+    no id there the Status is prose. So the words of `Resolved. Shipped it` are a tail, lifted, and the
+    Status is left `Resolved.` (v4.0); `In progress`, `Open, held`, `Open.held`, `**Open** x`,
+    `Resolved 2026-10-03.`, `Open 2026-01-01T10:00`, `Resolved by hand` and `Resolved. by hand` are prose,
+    and nothing is lifted from them.
   - The tail becomes **one** Log line, verbatim (a date inside it stays prose), dated by the Status's
     date, else the `**Resolved:**` line's, else `Added`'s. Each `— was:` segment becomes its own `was:
     <Status>` line, dated by its own date or the same fallbacks.
@@ -885,19 +889,23 @@ digit, so none sorts below `0`).
 else the best implicit key among them. So a card the person placed keeps its place: a Priority edit
 on a lined card moves nothing, and a member added later takes the card's key. Cards sort by key,
 ties by their lowest id; within a card an entry comes after every member it is blocked by and every
-member that is `Part of` it, then by its own key (a cycle is broken by key).
+member that is `Part of` it, then by its own key. A cycle is broken by key among its own members: where every
+member left waits on another, the next is the best key among the members of the cycles that wait on nothing left
+outside themselves, so an entry downstream of a cycle, however good its key, still comes after what blocks it.
 
 **The rank file** is named from the ledger's path: `<ledger stem>_rank.yml` beside it
 (`docs/technical_debt_rank.yml`; `rank_path()`), or `rank.yml` inside a v2 directory
 (`docs/ledger/rank.yml`), with no setting of its own. Its grammar: `#`
 comment lines first, then one line per entry, `TD-NNN: <key>`, sorted by key; nothing else. It is
 YAML-shaped but read only through `rank()`, which takes every key as a string (`09` is a key, not a
-number). The reader flags a line it cannot read and a repeated id (⚠, the first line holds), and a
+number). Its ids match by number, as everywhere in the rank, so a line for `TD-7` and one for `TD-007` are one
+entry's (v4.0). The reader flags a line it cannot read and a repeated id (⚠, the first line holds), and a
 blank line, a comment below the first entry, a line out of key order, or (v2.3) a key longer than 64
 characters (`KEY_NOTE_AT`), which a respace shortens (ℹ). The writer
-(`set_rank()`) sets or removes the given ids' lines, places a new line at its key's place, and keeps
-every other line byte for byte (a new line takes the file's own line ending); it refuses a result that does not
-read back with those ids so set or removed. A line for an archived entry is ignored — only open members carry a
+(`set_rank()`) sets or removes the given ids' lines, however a line pads its id, writes a line it sets with the id
+as given (v4.0), places a new line at its key's place, and keeps
+every other line byte for byte (a new line takes the file's own line ending); it refuses one entry set under two
+spellings of its id (v4.0), and a result that does not read back with those ids so set or removed. A line for an archived entry is ignored — only open members carry a
 card's key — and harmless until its card is wholly archived.
 
 **Rank writes** are made by a tool, each in a commit (and PR) that changes the rank file alone,
@@ -1101,9 +1109,10 @@ grammar, compared case-insensitively. `board_delegates(content)` returns the gra
 `(delegate, person, scopes)` each, a piece outside the form as `(piece, None, None)`, `[]` for a line that holds
 no grant, or None with no line.
 `delegates_problems(board, old=None)` names a grant outside the form, a person not on `People:`, a delegate on
-`People:`, a delegate granted for itself (that fault alone for the grant), two grants of one delegate for one
-person, a scope named twice in a grant, a line that lists no grant, and a second line. A fault is an error when
-the edit introduces it (its `Delegates:` lines, a second one among them, differ from `old`'s, or `old` is None) and ℹ otherwise, so a standing bad
+`People:`, a delegate granted for itself (neither `People:` fault is added for that grant; the others are), two
+grants of one delegate for one person, a scope named twice in a grant, a line that lists no grant, and a second
+line. A fault is an error when the edit introduces it (its `Delegates:` lines, a second one among them, differ from
+`old`'s, or `old` is None) and ℹ otherwise, so a standing bad
 grant never blocks the board's other writes. On a standing board (`board_problems()` with no `old`) an open item
 whose delegated answer the current line no longer covers is ℹ. A line with any such fault grants nothing:
 `delegation_covers(board, delegate, person, scope)` is true only on a faultless line holding that grant. No
@@ -1159,10 +1168,12 @@ text is. Each refusal names its cure. An answer with nothing left to lift, a wai
 such an item write as above, and an `event (<name>)` gate is not affected.
 
 **Closing on the answer** (v2.4): `closes(item, label, entries_after)` says whether answering closes the item in
-the same write. On an item whose Context names a gate, a waiting-only answer closes it, and a lifting one does
-when the Context names this repo's entry (a bare `TD-n`) and nothing listed still carries the gate after the write
+the same write. On an item whose Context names exactly one gate (a `decision` or an `event`, one written twice alike
+counting once), a waiting-only answer closes it, and a lifting one does when the Context also names exactly one
+entry, this repo's (a bare `TD-n`), and nothing listed still carries the gate after the write
 — neither that entry nor any `Parts:` id (an id `entries_after` lacks carries nothing). Its callers give it the
-open entries' texts alone, so an archived part, left out, carries nothing (v2.6). Every other answer is a
+open entries' texts alone, so an archived part, left out, carries nothing (v2.6). On an item whose Context names no
+gate, or two or more, no answer closes it, a waiting-only one included. Every other answer is a
 work order, and the item stays open until whoever acts on it closes it; a lifting answer on another repo's entry
 stays open until that repo's lift merges. A lifting answer that does not close the item is never written on it by
 the `set by=` route's board half (*The board writer*, v2.7): the item stays unanswered until the person answers it
@@ -1298,7 +1309,9 @@ broken`, `can no longer happen`, `Still waiting on`, `holds no decided item`) re
 v2 line, words a Context or a reply holds are none of them). It is filed only when no item of that
 identity is open on any board read, none was answered within `reask_days` with a label that does not lift (dated by
 its `Decided:`, not its `Closed:`), and the entry's Log has no `kept waiting` line for the gate within it
-(here and for the decision's own item, a line whose date is no day of the calendar opens no window, v4.0). An item
+(here and for the decision's own item, a line whose date is no day of the calendar opens no window, v4.0). The
+`; board <repo>` audit's `act` is the one exception to that last condition: it is filed whatever `kept waiting` lines
+the Log holds, since such a line says the gate still waits, never that an answer stands behind a lift. An item
 closed with the why `lifted`, whatever its answer, or closed with no answer, opens no window, here and for the
 decision's own item: its question is settled, so a gate added again is asked at once (v4.0; until then an answer
 that does not lift opened one even so). A lifting answer whose lift never happened owes it, and is the `decision
@@ -1791,8 +1804,8 @@ the directory; on an empty `Board`, the path that was missing).
   `who_answered(board, by)` does through `board_people()`; and a consumer calls
   `version_problem(board)` before it trusts the rest. `people_problems(board)` and
   `answered_by_problems(board)` of a `Board` give `(path, problem)` pairs, the path `README.md` for a board read
-  from a directory and the basename of `Board.path` for one read from a file; a missing `People:` or `Answered
-  by:` line is named under that path too. `board_problems()` raises `Refused` for a `board` read from a file (*The
+  from a directory and the basename of `Board.path` for one read from a file; a missing `People:` line is named
+  under that path too. `board_problems()` raises `Refused` for a `board` read from a file (*The
   gate*). `item_record()` gives an item's record, of either major, with `text` the item's words and no `line`, and
   these keys (v3.0), every other key as before: `id`, a string
   `"YYYY-MM-DD-<8 hex>"`, or `null` for a v2 line with no readable date; `path`, a string, the file's path in the
@@ -1912,9 +1925,10 @@ sets that is there is rewritten in place. A line it adds or rewrites ends as the
 - **due** sets the item's `Due:`, the real deadline;
 - **done** sets `Closed: <today>`, or `Closed: <today> — <why>`;
 - **decide** sets `Decided: <today> — <answer>`, or with `by` `Decided: <today> by <by> — <answer>`, replacing an
-  earlier one. It refuses a `by` that is not a person's name. With `close`, on an item whose Context names a
-  gate, it also sets `Closed: <today> — kept waiting` for a waiting-only answer or `Closed: <today> — lifted` for a
-  lifting one, and refuses any other answer (`closes()` says when to pass it). An answer that fills one of the
+  earlier one. It refuses a `by` that is not a person's name. With `close`, on an item whose Context names exactly
+  one gate, it also sets `Closed: <today> — kept waiting` for a waiting-only answer or `Closed: <today> — lifted` for a
+  lifting one; it refuses any other answer, and an item whose Context names no gate or two or more (`closes()` says
+  when to pass it). An answer that fills one of the
   item's forms is written as its fill, the head as offered (v2.8); one that is a form as offered, unfilled, is
   refused (*<head> needs its words*). With `delegate` (v3.4), it writes the delegated form, the delegate as the
   grant spells it, the person as `People:` does, the scope as the item's `Scope` does, and refuses an answer
@@ -1979,7 +1993,8 @@ form's head and `:` alone, are refused (*<head> needs its words*), as *Edits* sa
 **A snapshot against the ledger** (`parts_problems(item, entries, archived=())`, v2.6) lists, and never raises, why
 a `decide` item's `Parts:` does not match the ledger. `item` is an item file's text or a `BoardItem` (from v3.0; a
 v2 line before it), and its form is left to `item_file_problem()`. A text `parse_item()` reads as no open item, an
-item that is no `decide` or is decided, or one whose `Parts:` holds no id `parse_parts()` reads gives `[]`. One
+item that is no `decide` or is decided, or one whose `Parts:` holds no id its reader reads (`parse_item()`
+for an item file; `parse_parts()` only for a v2 line, in its `BoardItem`) gives `[]`. One
 whose Context or parts the check `item_file()` shares faults gives `item: <that fault>` alone (v3.0; `line: <that
 fault>` before it), the fault one of `context: not one entry and one decision` (a Context naming two entries, or
 going on past its gate, among them), `<id>: another repo's entry`, `<id>: not an id`, `<id>: the Context's entry`
@@ -2118,8 +2133,9 @@ back; it never runs git, the network or anything of a consumer's. Its actions:
   lifting answer or a work order leaves it decided but open, the lift being a tool PR in that repo, and a
   waiting-only one closes it (`kept waiting`); with no one gate, it stays decided but open on any answer.
   `--ledger` and `--board-only` are refused there, before those checks, since it has no ledger half here (TD-188).
-  An item whose Context names a gate but not one entry is answered on the board alone,
-  closed per `closes()` (a waiting-only answer closes it). `--ledger` and `--board-only` on any item but a lift's
+  Any other item whose Context names a gate, but not exactly one entry and one gate, is answered on the board alone,
+  closed per `closes()`: with exactly one gate, a waiting-only answer closes it and any other leaves it decided but
+  open; with two or more, it stays decided but open on any answer. `--ledger` and `--board-only` on any item but a lift's
   are a refusal;
 - **`fmt`** — `canonical_item_file()` of every open item file (each `*.md` file directly in the board's directory
   but `README.md`; archived files, other names and subdirectories untouched, and an `*.md` file whose name is no
@@ -2306,9 +2322,11 @@ ledger as a directory*); a write takes a v2 directory, and a v1 file is refused 
 
 **A gated write is refused** when the ledger after it has a `check()` error the ledger before it does not, both checked
 against one `old`: the ledger text of `--base`, else of the ledger as it stands. So a fault already there never
-blocks an unrelated write. Every ℹ the write brings, and `cross-repo`, is a note it prints, never a refusal. What
-the consumer judges beside it (the id against its counter, a wait written in prose, a blocker in a repo it read)
-it judges on the `--plan`. Every write but `fmt`, `migrate-body`, `split` and `relink` is gated; those four run no
+blocks an unrelated write. Every ℹ the write brings, and `cross-repo`, is a note it prints, never a refusal, whether
+it is on an entry the write changed or on another (v4.0): an `archive` that ends an entry's last blocker prints that
+entry's `blockers-archived`. A flag the ledger before the write had is not printed again.
+What the consumer judges beside it (the id against its counter, a wait written in prose, a blocker in a repo it
+read) it judges on the `--plan`. Every write but `fmt`, `migrate-body`, `split` and `relink` is gated; those four run no
 `gate()`, so they take no `--base` (a usage error, exit 2).
 
 A ledger write prints the paths it changed, or one JSON object with `--json` (`subject` is null: a ledger edit has
@@ -3007,6 +3025,27 @@ before, and no item key, canonical form or Log line changes.
 `split_board_notes()` gives `open twin's line not carried` for an open line whose `Decided` its closed twin lacks or
 holds otherwise, where v3.5 said nothing. What `split_board()` writes is unchanged.
 
+**v4.0 orders an entry after the cycle that blocks it** (TD-241; *The rank*): a cycle in a card is broken by key among
+its own members, where v3.5 took the best key among every member left, so an entry blocked by one of them could come
+ahead of it. Only the order within a card that holds a cycle changes; no parse, card key, pickable or flag does.
+
+**v4.0 matches the rank file's ids by number** (TD-243; *The rank*): `rank()` flags a line for `TD-7` after one for
+`TD-007` as a repeated id and gives the first alone, where v3.5 gave both with no flag, so `check()` gives an error for
+such a file and `respace()` refuses it until one line is removed. `set_rank()` sets or removes an entry's line however
+the line pads its id, where v3.5 left it beside the new one or in place, and a `renumber` moves such a line too. A
+rank file that spells each entry's id one way reads as before, and is written as before by a caller that spells it so.
+
+**v4.0 lifts the words after a Status's bare period** (TD-242; *The Log*): `note`, `archive` and `reopen` move the
+words of `Resolved. Shipped it` into the Log as a note, and a `— was:` after the period as its own line. v3.5 read
+such a Status as prose: `note` left it, and `archive` and `reopen` copied it whole into one `was:` line, as they
+still do `Resolved. by hand`, whose `by` names no id. Only these writers change; every field, flag, item key and
+existing Log line reads as before.
+
+**v4.0 prints a write's notes on the entries it left alone** (TD-255; *The ledger writer*): a gated write's `notes`
+hold each new flag on an entry the write did not change, where v3.5 left them out, so an `archive` that ends an
+entry's last blocker says so (`blockers-archived`). `gate()` returns them too, and so does each write's `notes` with
+`--json` or `--plan`. No write is refused that was not, and no parse, item key, canonical form or Log line changes.
+
 ## Appendix: grammar
 
 The grammars below are informative (v2.3: the open item line, a person's name and the rank file; v2.4: `Blocked by` and an Event section; v2.7: the entry header and the Log; v3.0: the item file; v3.3: the ledger lift's commit subject; later releases add the rest).
@@ -3245,8 +3284,8 @@ eol            ::= #xD #xA | [#xA-#xD#x1C-#x1E#x85#x2028#x2029]
 line-char      ::= [^#xA-#xD#x1C-#x1E#x85#x2028#x2029]
 ```
 
-What the productions leave to prose: the lines are sorted by key (`key_order()`), no id stands twice, and no key
-is longer than 64 characters (`KEY_NOTE_AT`). The last line may end without its `eol`, as `comment` and
+What the productions leave to prose: the lines are sorted by key (`key_order()`), no id stands twice, however it
+is padded, and no key is longer than 64 characters (`KEY_NOTE_AT`). The last line may end without its `eol`, as `comment` and
 `rank-entry` show.
 
 ### The entry header and the Log (v2.7)
