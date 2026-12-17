@@ -1,18 +1,6 @@
 {
- "base": "6a591c961e367f04b13eb6f8d0ed6c5c92889d27",
- "ended": {
-  "at": "2026-12-17T20:08:15Z",
-  "by": "ao-ledgerboard-audit-lb-grind-tests-audit",
-  "outcome": "findings-filed",
-  "reason": "TD-327, TD-328, TD-329, TD-330, TD-331, TD-332, TD-333, TD-334: 18 test gaps in the range, grouped by cause, filed in #591"
- },
- "filing": 591,
- "filing_gate": {
-  "at": "2026-12-17T21:09:01Z",
-  "outcome": "unread",
-  "reason": "no reading for an hour: the merge gate gave no reading"
- },
- "filing_head": "7f3a8236b8cfdfa5511c076aaedef16cbcbad8af",
+ "base": "a293e8732ded3aa2700eb20b6eaa2c8791616249",
+ "ended": null,
  "handed": [
   {
    "pr": 560,
@@ -23,8 +11,8 @@
    "read_from": "f5307287433c5618cf01e01dea66258632cce0c0"
   }
  ],
- "holder": null,
+ "holder": "ao-ledgerboard-audit-lb-grind-tests-audit",
  "offers": 1,
  "read_from": "6a591c961e367f04b13eb6f8d0ed6c5c92889d27",
- "started_at": "2026-12-17T19:23:49Z"
+ "started_at": "2026-12-17T21:32:26Z"
 }
