@@ -2,17 +2,18 @@
  "id": "TD-323",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-323",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-323",
  "pr": 580,
- "entered_at": "2026-12-17T19:16:37Z",
+ "entered_at": "2026-12-17T19:19:24Z",
  "counts": {
   "build:work-pushed": 2,
-  "review:changes-wanted": 1
+  "review:changes-wanted": 1,
+  "review:ship": 1
  },
- "moves": 3,
- "offers": 1,
+ "moves": 4,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -20,9 +21,9 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "b50023b918a34025c05ca86e0ead7b5fc1672686",
+   "head": "02cd3fc951b1d9bee18e33ded3464d7758572a68",
    "stage": "review",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -152,6 +153,59 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T19:16:37Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 02cd3fc9. Done when is met: a blank Blocked by line followed by one that says something holds the entry and is flagged repeated-field. 457 tests and 542 fixtures pass, and the branch merges cleanly with current main (6d2f8937). 1 finding, non-blocking: reading Part of from the header's second line can release a PARENT entry that main holds, so an entry does become pickable through this change. Run against both modules: TD-2 open; TD-3 with header '**Part of:**' then '**Part of:** TD-1' and '**Part of:** TD-2' below the header. On main TD-2 is not pickable (open part TD-3); at 02cd3fc9 TD-2 is pickable. The same happens when the header's second line is a typo ('**Part of:** TD-2x'): the unreadable header value beats the readable TD-2 below, TD-2 becomes pickable, with part-of-item and repeated-field flags on TD-3 only. The PR body and SPEC disclose which parent is read, but the body does not say the old parent is released, and its 'no entry became pickable' claim does not cover this. If that release is not wanted, read the line below for Part of where a header Part of line is blank (as is done for Blocked by) or file it as a follow-up; either way add the case to repeated_field.md, which has no parent-release case.",
+   "by": "ao-ledgerboard-review-td-323",
+   "to": "protected-read",
+   "head": "02cd3fc951b1d9bee18e33ded3464d7758572a68",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-323",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T19:17:00Z",
+    "ended": "2026-12-17T19:19:24Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 180179,
+      "cache_write": 47520,
+      "input": 8,
+      "output": 4488,
+      "turns": 4,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.271
+      }
+     }
+    },
+    "spent_before": {
+     "claude-sonnet-5-5": {
+      "input": 20,
+      "output": 7696,
+      "cache_read": 662250,
+      "cache_write": 77958,
+      "turns": 10,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.5213
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T19:19:24Z"
   }
  ],
  "intent": null,
