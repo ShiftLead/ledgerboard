@@ -2064,7 +2064,9 @@ written (`n/a` too), or None.
 importable library (`plan_add`, `plan_edit`, `plan_fmt`, `plan_split`, `plan_rank`, each returning a `Plan`, `show`, and
 `apply(plan)`) and a command line (`python3 -m ledgerboard.board <action>`, a consumer's wrapper
 being the command people run). It reads the files it is given, applies the module's edit, and writes the files
-back; it never runs git, the network or anything of a consumer's. Its actions:
+back; it never runs git, the network or anything of a consumer's. Run as a command, it writes its stdout and stderr
+as UTF-8 whatever the locale, a character UTF-8 cannot hold (a surrogate) as its backslash escape (v4.0); `main()`
+called in a process writes to that process's streams as they are. Its actions:
 - **`list`** — every open item's record (`item_record()`), read-only; its plain line `<id>`, a tab, the due tag
   (`due_tag()`'s words, `no due date` for an item with none), a tab and the item's words, `-` for `<id>` on a v2 item with no id; the board a directory, the
   stub, or a v2 file;
@@ -2201,7 +2203,8 @@ an importable library (`Ledger.open(path)`, then `plan_new`, `plan_edit`, `plan_
 `apply(plan)`) and a command line (`python3 -m ledgerboard.ledger …`, a consumer's wrapper being the
 command people run). It reads the files it is given, applies the module's edit, and writes the files back; it
 never runs git, the network or anything of a consumer's. A report reads a v1 file or a v2 directory (*The
-ledger as a directory*); a write takes a v2 directory, and a v1 file is refused (*split first*).
+ledger as a directory*); a write takes a v2 directory, and a v1 file is refused (*split first*). Run as a command, it
+writes its stdout and stderr as UTF-8 whatever the locale, as the board writer does (v4.0).
 - **the reports**, read-only: `--pickable` (the pick order, the blocked entries and the flags), `--list` (every
   entry the filters keep: `--where FIELD=VALUE`, its aliases `--type`, `--owner`, `--kind`, and `--pickable
   yes|no`), `--counts FIELD[,FIELD]`, `--fields`, `--summary` (the table a v2 ledger does not store) and
@@ -3042,6 +3045,13 @@ words of `Resolved. Shipped it` into the Log as a note, and a `— was:` after t
 such a Status as prose: `note` left it, and `archive` and `reopen` copied it whole into one `was:` line, as they
 still do `Resolved. by hand`, whose `by` names no id. Only these writers change; every field, flag, item key and
 existing Log line reads as before.
+
+**v4.0 writes the command lines' output as UTF-8 in any locale** (TD-261; *The board writer*, *The ledger
+writer*): `python3 -m ledgerboard.board` and `python3 -m ledgerboard.ledger` write stdout and stderr as UTF-8, a
+surrogate as its backslash escape, where v3.5 took the locale's encoding and, in one that is not UTF-8, stopped
+part-way with `UnicodeEncodeError` at the first character it could not hold (a dash, in `--help` and `--pickable`),
+a write's files by then already changed. `main()` called in a process, and every library function, are
+unchanged.
 
 **v4.0 prints a write's notes on the entries it left alone** (TD-255; *The ledger writer*): a gated write's `notes`
 hold each new flag on an entry the write did not change, where v3.5 left them out, so an `archive` that ends an

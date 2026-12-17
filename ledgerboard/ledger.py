@@ -1514,4 +1514,6 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    for _stream in (sys.stdout, sys.stderr):  # the output is UTF-8 whatever the locale (TD-261)
+        _stream.reconfigure(encoding="utf-8", errors="backslashreplace")
     sys.exit(main())

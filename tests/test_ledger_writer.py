@@ -667,3 +667,52 @@ class DecisionMissing(unittest.TestCase):  # v3.1 (TD-112, TD-109 B1): an Ask wi
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# A locale that is not UTF-8, with Python's own switch to UTF-8 off (PEP 538, PEP 540).
+ASCII_ENV = {**os.environ, "LC_ALL": "C", "PYTHONUTF8": "0", "PYTHONCOERCECLOCALE": "0", "PYTHONPATH": str(ROOT)}
+ASCII_ENV.pop("PYTHONIOENCODING", None)
+BLOCKED = E1.replace("TD-001", "TD-002").replace("**Status:** Open\n", "**Status:** Open\n**Blocked by:** TD-001\n")
+
+
+class Utf8Output(unittest.TestCase):  # TD-261: each command line writes UTF-8 whatever the locale
+    def cmd(self, module: str, *argv: str) -> subprocess.CompletedProcess:
+        return subprocess.run([sys.executable, "-m", f"ledgerboard.{module}", *argv], env=ASCII_ENV,
+                              capture_output=True, check=False, cwd=ROOT)
+
+    def test_the_locale_is_not_utf8(self):
+        r = subprocess.run([sys.executable, "-c", "import sys; print(sys.stdout.encoding)"], env=ASCII_ENV,
+                           capture_output=True, check=True)
+        self.assertNotIn(b"utf", r.stdout.lower().replace(b"-", b""))
+
+    def test_board_help(self):
+        r = self.cmd("board", "--help")
+        self.assertEqual((r.returncode, r.stderr), (0, b""))
+        self.assertIn("\u2014", r.stdout.decode("utf-8"))
+
+    def test_ledger_pickable_with_a_blocked_entry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = ledger(tmp, **{"TD-002.md": BLOCKED})
+            r = self.cmd("ledger", "--pickable", "--ledger", d, "--today", "2026-01-15")
+        self.assertEqual((r.returncode, r.stderr), (0, b""))
+        out = r.stdout.decode("utf-8")
+        self.assertIn("Blocked (1):", out)
+        self.assertIn("\u2014 by TD-001", out)
+
+    def test_a_write_prints_its_note_after_writing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = ledger(tmp, **{"TD-002.md": BLOCKED})
+            r = self.cmd("ledger", "archive", "TD-1", "--why", "fixed", "--ledger", d, "--today", "2026-01-15")
+            self.assertEqual(r.returncode, 0)
+            self.assertEqual(r.stdout.decode("utf-8").splitlines(),
+                             [os.path.join(d, "TD-001.md"), os.path.join(d, "archive", "TD-001.md")])
+            self.assertIn("note \u2014 \u2139 TD-002: every blocker is archived", r.stderr.decode("utf-8"))
+            self.assertTrue(Path(d, "archive", "TD-001.md").is_file())
+
+    def test_in_process_main_leaves_the_streams(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            with self.assertRaises(SystemExit):
+                W.main(["--help"])
+        self.assertIs(type(out), io.StringIO)
+        self.assertIn("usage:", out.getvalue())
