@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-135",
+ "holder": null,
  "branch": "build-td-135",
  "pr": 552,
  "entered_at": "2026-12-17T15:44:09Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "b0a3d905e7f242c2b1a624740ceafef77e213c88",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "b0a3d905e7f242c2b1a624740ceafef77e213c88",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T15:44:09Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Ready at b0a3d905. The reader does what TD-135 and the plan's B3 say. Checked here: suite (422), fixtures (506) and ruff pass; with main's package in place of the PR's, 5 fixture groups and the new reader tests fail, so they do test the change; it merges cleanly with today's main. I re-ran D7's gate on fresh exports of origin/main for all three ledgers (ledgerboard 297 entries, agent-cadence 125 at d2600183, shiftlead 2989 at adf720a0): migrate-body --check exits 0 with both readers, and sections, Ask, Context, answers, body flags and whether an Ask is found are the same for every entry. Three findings, none blocking. 1. SPEC.md:2855 (Versions v4.0) says a migrated ledger 'reads exactly as before' but for an old-form lead in a comment. Confirmed false, as the last reader said: ask-missing changes too. With no body flags on either version, an entry whose only Ask is in a closed fence gains ask-missing, and one led '**ask:**' or '**Ask :**' loses it. The same paragraph states the change, so the sentence needs a second exception. 2. New: that sentence's 'hidden text either way' (also in the plan's D7) is not always true. Where visible words follow the comment's end, they move too: after a Fix, a comment holding '**Old** hidden', then 'More words.', main reads 'More words.' in section Old and the head reads it in Fix. After an Ask, the same shape is clean on main and gets field-lines at the head, so a ledger that passes migrate-body --check on v3 can fail it on v4.0. The plan's 'As built' note says this for an Ask; SPEC does not. None of the three ledgers has one. 3. Confirmed from the last reader: with '**Done when** ...' or '**Related**: ...' below a Fix, archive exits 0 and deletes that text, and edit of the Fix does too; main keeps it. Versions says so for an unmigrated ledger, and check() flags the lead, but a hand-written one added later is lost the same way. Worth a follow-up entry: refuse to replace a section that holds a lead-form paragraph. For whoever merges: v3.6 is still untagged, and once this merges the next release can only be v4.0, so cut v3.6 first if it is wanted on its own.",
+   "by": "ao-ledgerboard-protected-read-td-135",
+   "to": "merge",
+   "head": "b0a3d905e7f242c2b1a624740ceafef77e213c88",
+   "findings": {
+    "all": 3,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-135",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T15:44:25Z",
+    "ended": "2026-12-17T15:47:53Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 476843,
+      "cache_write": 107515,
+      "input": 14,
+      "output": 7199,
+      "turns": 7,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 2.6296
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T15:47:53Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-135": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "b0a3d905e7f242c2b1a624740ceafef77e213c88",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
