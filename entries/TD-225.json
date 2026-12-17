@@ -2,22 +2,29 @@
  "id": "TD-225",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-225",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-225",
  "pr": 579,
- "entered_at": "2026-12-17T18:59:27Z",
+ "entered_at": "2026-12-17T19:02:26Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:changes-wanted": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "b025c9ac291b594eaae3f87f35b386e42d5c510a",
+   "stage": "review",
+   "outcome": "changes-wanted"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T18:59:27Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Read at b025c9ac. Suite (455), fixtures (540) and ruff pass there, and the import, os and open checks work as described. 1. (blocking) tests/test_boundary.py, outside(): a plain file read in __init__.py still passes, so the Done when (\"Adding a file read to __init__.py ... fails a test\") is not met, though the PR archives the entry as Resolved. Only the builtins open/input and attributes of imported modules are checked; a method on a passed-in value is never looked at. Verified: appending `def zz(path): path.read_text()` or `def zz(path): return path.read_bytes()` to __init__.py makes outside() return [], so test_the_package_stays_inside stays green with no import and no disguise. Fix: in __init__.py refuse attribute access to the file-read names (at least read_text, read_bytes, open; also iterdir/glob/rglob if wanted) and add `path.read_text()` and `path.read_bytes()` to test_a_file_read_in_the_module_is_refused. 2. (not blocking) AGENTS.md:50 says the test holds each file's imports and calls \"to this\", and \"this\" includes \"the writers read and write only the files they are given\". The test does not check that: open, os.unlink, os.replace and os.rmdir are allowed in both or one of the writers on any path. Narrow the sentence to what is held (no file read in the module; no process or network in any file).",
+   "by": "ao-ledgerboard-review-td-225",
+   "to": "build",
+   "head": "b025c9ac291b594eaae3f87f35b386e42d5c510a",
+   "findings": {
+    "all": 2,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-225",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T19:00:27Z",
+    "ended": "2026-12-17T19:02:26Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 166470,
+      "cache_write": 45834,
+      "input": 8,
+      "output": 4551,
+      "turns": 4,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.2622
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T19:02:26Z"
   }
  ],
  "intent": null,
