@@ -49,9 +49,12 @@ field's value outside its vocabulary is an error. The format's own fields are ne
 naming one is flagged and ignored. **An undeclared field**, neither the format's own nor on the line, is always
 read, and its value is never validated. In a ledger that declares no field it is not flagged. In one that
 declares any, `check()` flags it (`undeclared-field`): an error on a new entry or one whose header block the
-edit changed, ℹ on a standing one. So the ledger writer refuses a `new`, or a `set`, that brings one, and
-a `reopen` of an archived entry that carries one: declare the field first. A field whose values are free cannot be
-declared, since the line takes only a list of values; in such a ledger, what it would say goes in the entry's body.
+edit changed, ℹ on a standing one. The ledger writer refuses a write that makes the flag (*The ledger writer*, a
+gated write): a `new`, or a `set`, that brings such a field, and a `reopen` or a `renumber` of an entry that
+carries one, since under its new place or number the entry is new to the ledger. Declare the field first, or take it
+off a standing entry with `set`. No other write to a standing entry that carries one is refused for it. A field
+whose values are free cannot be declared, since the line takes only a list of values; in such a ledger, what it
+would say goes in the entry's body.
 
 **`Blocked by`** — comma-separated items: ids, each `TD-NNN` or `<repo>#TD-NNN` (another repo's
 entry; `<repo>` as below), then **gates** (v2.4), each one of
@@ -2885,7 +2888,11 @@ there, where v3.5 refused them. A `Fields:` line that declares it has that part 
 ℹ while the line is unchanged), so its values are no longer checked: drop the part. A line that declares
 only `Tracker` now declares no field, so the ledger's other undeclared fields are neither flagged nor refused by the
 writer until it declares a field of its own. A body section named `Tracker` is a misplaced one (`misplaced-name`,
-an ℹ), which `edit` no longer adds and its `remove` takes. Every entry reads as before. SPEC also now says what `check()` has done with an undeclared field all along (*The ledger*, `Fields:`).
+an ℹ), in any ledger, with a `Fields:` line or none: `edit` no longer adds it and its `remove` takes it,
+`entry_text()`, and so `plan_new()`, refuses a section so named (*Tracker is a header field: use set*), and
+`migrate-body` refuses to respell the old-form lead `**Tracker.** ABC-123` into one, leaving the entry for a hand fix;
+v3.5 wrote such a section in all three. Every entry reads as before. SPEC also now says what `check()` and the writer
+have done with an undeclared field all along (*The ledger*, `Fields:`).
 
 **v4.0 matches an entry to its old self by number** (TD-236; *The ledger*): `check()` given `old` reads an entry whose
 heading's id an edit only re-padded (`TD-12`, `TD-012`) as the entry it was, so a flag it had stays standing, where

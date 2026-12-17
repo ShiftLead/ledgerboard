@@ -2856,6 +2856,9 @@
   "new_refused_title_section": {
    "refused": "the title is the heading: use set --title"
   },
+  "new_refused_tracker_section": {
+   "refused": "Tracker is a header field: use set"
+  },
   "refused_field_lines": {
    "refused": "the Location field is one line (cadence.md §2.12)"
   },

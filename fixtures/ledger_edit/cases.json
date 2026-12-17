@@ -396,6 +396,24 @@
    ]
   },
   {
+   "name": "new_refused_tracker_section",
+   "id": "TD-090",
+   "title": "t",
+   "fields": {
+    "Priority": "Low"
+   },
+   "sections": [
+    [
+     "Why",
+     "w"
+    ],
+    [
+     "Tracker",
+     "ABC-123"
+    ]
+   ]
+  },
+  {
    "name": "new_refused_declared_section",
    "id": "TD-090",
    "title": "t",
