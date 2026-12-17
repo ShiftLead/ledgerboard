@@ -122,17 +122,19 @@ def _status_word(status: str | None) -> str:
 def header_block(body: str) -> dict[str, str]:
     """Every ``**Name:** value`` line of the header block: after the heading's blank lines, up to the next blank line."""
     fields: dict[str, str] = {}
-    started = False
-    for line in body.split("\n"):
-        if not line.strip():
-            if started:
-                break
-            continue
-        started = True
+    for line in _header_split(body)[0]:
         m = FIELD_RE.match(line)
         if m:
             fields.setdefault(field_key(m.group(1)), m.group(2))  # a repeated field: the first wins
     return fields
+
+
+def _header_split(body: str) -> tuple[list[str], str]:
+    """(the header block's lines, the text below it) of an entry's body."""
+    lines = body.split("\n")
+    start = next((i for i, line in enumerate(lines) if line.strip()), len(lines))
+    end = next((i for i in range(start, len(lines)) if not lines[i].strip()), len(lines))
+    return lines[start:end], "\n".join(lines[end:])
 
 
 def declared(text: str) -> tuple[dict[str, tuple[str, ...]], list[str]]:
@@ -167,12 +169,12 @@ def declarations(text: str) -> list[str]:
     return FIELDS_DECL_RE.findall(text[: first.start() if first else len(text)])
 
 
-def _below_header(body: str, key: str, rx: re.Pattern) -> str | None:
-    """The value of a field written below the header block, or None for no such line (v4.0, SPEC *The ledger*). A
+def _below_header(below: str, key: str, rx: re.Pattern) -> str | None:
+    """The value of a field in the text below the header block, or None for no such line (v4.0, SPEC *The ledger*). A
     line with an empty value is read only where every one is empty. Of several that say something, ``Blocked by``
     is all their values, each different one once, so no line's blocker is lost to another's; any other field is the
     first line in the format's own spelling, else the first."""
-    found = list(rx.finditer(body))
+    found = list(rx.finditer(below))
     said = [m for m in found if m.group(1).strip(" \t\r")]  # a CRLF file's line ending is no value
     if not said:
         return found[0].group(1) if found else None
@@ -186,20 +188,21 @@ def entries(text: str) -> list[dict]:
 
     HTML comments are dropped first: the seed ledger's entry template is a commented-out
     `## TD-001: …` that is not an entry. Priority, Type, Blocked by and Part of come from the
-    header block; one written further down the body, its name in any spelling the header takes (v4.0), is still
-    read (the safe direction) and flagged."""
+    header block; where it lacks one or leaves it blank, one written further down the body, its name in any spelling
+    the header takes (v4.0), is still read (the safe direction) and flagged."""
     text = COMMENT_RE.sub("", text)
     out = []
     for m in HEADING_RE.finditer(text):
         nxt = SECTION_RE.search(text, m.end())  # a body ends at the next `## ` heading of any kind
         body = text[m.end(): nxt.start() if nxt else len(text)]
-        fields = header_block(body)
+        fields, rest = header_block(body), _header_split(body)[1]
         below = []
         for key, rx in (("priority", PRIORITY_RE), ("type", TYPE_RE), ("blocked by", BLOCKED_RE),
                         ("part of", PART_OF_RE)):
-            if key not in fields:
-                value = _below_header(body, key, rx)
-                if value is not None:
+            blank = key in fields  # v4.0: a header line left blank hides no line below it that says something
+            if not (fields.get(key) or "").strip(" \t\r"):
+                value = _below_header(rest, key, rx)
+                if value is not None and (value.strip(" \t\r") or not blank):
                     fields[key] = value
                     below.append(key)
         prio = first_word(fields.get("priority")) or None

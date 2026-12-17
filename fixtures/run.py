@@ -86,6 +86,8 @@ Fixtures, each an invented input and its expected JSON:
   holds its entry and is flagged, as are the other three names; one the header has too is a misplaced section.
   Of two lines of one name, an empty one is passed over, every ``Blocked by`` holds, and the exact spelling is read
   before another for the other three.
+- ``ledger/below_blank.md`` (TD-322, v4.0): each of the four names left blank in the header takes the line below that
+  says something, flagged; with nothing said below, the blank line stays the field and holds nothing.
 - ``ledger/ask_sections.md`` (v4.0): ``ask-missing`` reads the ``Ask`` section, so an Ask glued to the line above, in
   a fence, in a comment or in an old spelling is none, and one in lower case is one.
 - ``ledger/parts.md`` (v2.1): ``Part of`` — a parent with open and with archived parts, the order,

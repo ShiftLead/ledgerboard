@@ -30,14 +30,16 @@ comment. The format's own fields: `Priority` (High, Medium, Low), `Type` (debt �
 feature), `Added`, `Status`, `Blocked by`, `Location` (a body section from v2.7: *Retired words*), `Part of` (v2.1), `Escaped from` and `Id take` (v2.2), `Tracker` (v4.0). A
 `Priority`, `Type`, `Blocked by` or `Part of` written below the header block, its name in any spelling the header
 takes (v4.0: before, only the exact one), is still read where the header lacks that field, and flagged
-(ℹ `below-header`). **Where several such lines name one field** (v4.0), one with an empty value is passed over for
-one that says something. `Blocked by` is then every line's items together, a value written twice read once, so each
-line's blocker holds the entry; `Priority`, `Type` and `Part of` are the first line in the spelling above, else the
-first line. Such a line is the entry's field, not a misplaced section: `check()` gives it no
-`misplaced-name`, and every edit, `edit`'s `remove` among them, refuses the entry until the line is moved into the
-header by hand (*Canonical form*). Where the header has the field, the header's is read and the line below is a
-misplaced section (*edit*). `check()` reads on past a field below the header: it never
-raises on an entry `entries()` reads (TD-049).
+(ℹ `below-header`). A header line with an empty value (`**Blocked by:**` left blank, or holding only a comment) lacks
+its field wherever a line below says something (v4.0: before, the blank line won and hid it); where none does, the
+blank line is the field and one below is a misplaced section. **Where several such lines name one field** (v4.0), one
+with an empty value is passed over for one that says something. `Blocked by` is then every line's items together, a
+value written twice read once, so each line's blocker holds the entry; `Priority`, `Type` and `Part of` are the first
+line in the spelling above, else the first line. Such a line is the entry's field, not a misplaced section: `check()`
+gives it no `misplaced-name`, and every edit, `edit`'s `remove` among them, refuses the entry until the line is moved
+into the header by hand (*Canonical form*). Where the header's field says something, the header's is read and the line
+below is a misplaced section (*edit*). `check()` reads on past a field below the header: it never raises on an entry
+`entries()` reads (TD-049).
 A `Priority` other than High, Medium or Low (v2.4) is read after Low and flagged (`priority`): an error on
 an entry the edit changed, ℹ on a standing ledger.
 
@@ -2937,6 +2939,13 @@ moved into the header by hand; `edit --remove`, after a `set` of the field, took
 of one field, where v3.5 read the first in the exact spelling alone: an empty one no longer hides one that says
 something, and every `Blocked by` line's items hold the entry, so no line added or respelled below the header makes a
 held entry pickable. A ledger with no field below its header, or one line of each in the exact spelling, reads as before, and no item key, canonical form or Log line changes.
+
+**v4.0 reads past a blank header line** (TD-322; *The ledger*, *Canonical form*): a `Priority`, `Type`, `Blocked by` or
+`Part of` left blank in the header no longer hides one below the header that says something. That line is read and
+flagged `below-header`, so a `decision (<person>)` there holds its entry, where v3.5 left the entry pickable and gave the
+line `misplaced-name`. `canonical()` and every edit refuse such an entry until the line's value is moved into the header
+by hand. An entry with no such blank line, or with nothing said below it, reads as before, and no item key, canonical
+form or Log line changes.
 
 **v4.0 skips a date that is no day** (TD-267; *The Log*, *The gate sweep*): a Log line or an `Added` dated
 `2026-02-30` is skipped where a gate's age or a `kept waiting` window is read, and the next source is read; `gate_age()`

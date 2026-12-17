@@ -1230,6 +1230,22 @@ class Retitle(unittest.TestCase):  # v2.8 (TD-068 B1): what the fixtures do not 
                                 self.assertIn("Pat", got["decisions"])
                                 self.assertEqual(got["bad"], [])
 
+    def test_a_blank_header_line_hides_nothing_below_it(self):
+        # TD-322: an entry whose header leaves one of the four names blank reads as one whose header lacks it
+        for key, value in (("Priority", "High"), ("Type", "feature"), ("Blocked by", "decision (Pat)"), ("Part of", "TD-2")):
+            for name in (key, key.lower(), key.upper().replace(" ", "_")):
+                for blank in ("", "  ", " <!-- fill in -->"):
+                    for nl in ("\n", "\r\n"):
+                        text = (f"## TD-9: t\n\n**Status:** Open\n**{name}:**{blank}\n\n**Why:** w\n\n"
+                                f"**{key}:** {value}\n").replace("\n", nl)
+                        lacks = text.replace(f"**{name}:**{blank}{nl}", "", 1)
+                        with self.subTest(name=name, blank=blank, nl=nl):
+                            got, want = L.entries(text)[0], L.entries(lacks)[0]
+                            self.assertEqual(got, want)
+                            self.assertEqual(got["below"], [key.lower()])
+                            with self.assertRaises(L.Refused):
+                                L.canonical(text)
+
     def test_a_header_title_on_a_fields_ledger_is_misplaced_not_undeclared(self):
         led = "# Ledger\n\nFields: Owner = a | b\n\n" + self.ENTRY.replace("**Status:** Open\n", "**Status:** Open\n**Title:** x\n")
         kinds = [(r["kind"], r["field"]) for r in L.check(led, "", today=TODAY)]
