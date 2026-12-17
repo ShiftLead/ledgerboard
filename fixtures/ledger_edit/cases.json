@@ -2754,6 +2754,30 @@
      }
     }
    ]
+  },
+  {
+   "name": "note_lifts_words_after_a_period",
+   "text": "## TD-094: x\n\n**Added:** 2026-01-02\n**Status:** Open. Half built\n\n**Why:** w\n",
+   "steps": [
+    {
+     "action": "note",
+     "args": {
+      "words": "looked again"
+     }
+    }
+   ]
+  },
+  {
+   "name": "archive_lifts_words_after_a_period",
+   "text": "## TD-094: x\n\n**Added:** 2026-01-02\n**Status:** Open. Half built\n\n**Why:** w\n",
+   "steps": [
+    {
+     "action": "archive",
+     "args": {
+      "why": "done"
+     }
+    }
+   ]
   }
  ],
  "check": [
@@ -3029,6 +3053,26 @@
    "gates": [
     "event (ready)"
    ]
+  },
+  {
+   "name": "period_then_words",
+   "text": "## TD-094: x\n\n**Added:** 2026-01-02\n**Status:** Resolved. Shipped it\n\n**Why:** w\n",
+   "gates": []
+  },
+  {
+   "name": "period_then_was",
+   "text": "## TD-094: x\n\n**Added:** 2026-01-02\n**Status:** Open. — was: Resolved 2026-01-05. Shipped it\n\n**Why:** w\n",
+   "gates": []
+  },
+  {
+   "name": "period_then_words_unspaced_is_prose",
+   "text": "## TD-094: x\n\n**Added:** 2026-01-02\n**Status:** Resolved.Shipped it\n\n**Why:** w\n",
+   "gates": []
+  },
+  {
+   "name": "period_then_date_then_punctuation_is_prose",
+   "text": "## TD-094: x\n\n**Added:** 2026-01-02\n**Status:** Resolved. 2026-01-05, shipped it\n\n**Why:** w\n",
+   "gates": []
   }
  ],
  "archive_plan": [

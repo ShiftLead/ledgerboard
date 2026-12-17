@@ -1116,9 +1116,21 @@ class TheLog(unittest.TestCase):
         self.assertTrue(all(r["level"] == "error" for r in L.check(bad, "", old=good, today=TODAY) if r["field"] == "log"))
         self.assertFalse([r for r in L.check(good, "", today=TODAY) if r["field"] == "log"])
 
+    def test_words_after_a_bare_period_are_a_tail(self):
+        # TD-242: the period ends the word, as SPEC *The Log* reads it, and stays in the head.
+        text = "## TD-6: x\n\n**Added:** 2026-01-02\n**Status:** Resolved. Shipped it\n\n**Why:** w\n"
+        lifted = L.status_notes_to_log(text)
+        self.assertIn("**Status:** Resolved.\n", lifted)
+        self.assertTrue(lifted.endswith("**Log:**\n- 2026-01-02: Shipped it\n"), lifted)
+        self.assertEqual(L.status_notes_to_log(lifted), lifted)
+        archived = L.edit_entry(text, "archive", today="2026-02-01", why="done")
+        self.assertIn("- 2026-01-02: Shipped it\n", archived)
+        self.assertNotIn("was:", archived)
+
     def test_a_status_lifts_only_from_a_word_its_end_a_colon_or_its_date_follow(self):
         for status in ("In progress: x", "Open, held", "Open; held", "**Open** x", "Openly x", "Open x",
-                       "Resolved 2026-01-05.", "Open 2026-01-01T10:00", "Open 2026-01-01 by TD-9. x"):
+                       "Resolved 2026-01-05.", "Open 2026-01-01T10:00", "Open 2026-01-01 by TD-9. x",
+                       "Open.held", "Open.. held", "Resolved. 2026-01-05, held", "Resolved."):
             with self.subTest(status):
                 text = self.ENTRY.replace("**Status:** Open", f"**Status:** {status}")
                 self.assertEqual(L.status_notes_to_log(text), text)

@@ -5733,11 +5733,12 @@ LOG_SHAPES = (
 # Whoever adds one decides both roles.
 STATUS_WORDS = ("open", "resolved", "superseded", "dropped", "designed", "built", "partly", "live", "in",
                 "done", "moved", "obe")
-# The head, read whole or not at all: the word is followed by its end, a `:`, its date or `by`; a date
-# or a `by <id>` there is part of the head, and is followed by the end, whitespace or a `:`. So
+# The head, read whole or not at all: the word is followed by its end, a `:`, its date or `by`, or by a
+# `.` and then any of those or whitespace; a date or a `by <id>` there is part of the head, and is followed
+# by the end, whitespace or a `:`. So `Resolved. Shipped it` is a head and a tail (TD-242), and
 # `In progress`, `Open, held`, `Resolved 2026-10-03.` and `Open 2026-01-01T10:00` are prose.
 STATUS_HEAD_RE = re.compile(
-    r"^(?P<word>[A-Za-z]+)\.?(?=$|:|[ \t]+\d{4}-\d{2}-\d{2}|[ \t]+by[ \t])"
+    r"^(?P<word>[A-Za-z]+)(?:\.(?=$|:|[ \t])|(?=$|:|[ \t]+\d{4}-\d{2}-\d{2}|[ \t]+by[ \t]))"
     r"(?:[ \t]+(?P<date>\d{4}-\d{2}-\d{2})(?![\d-])|(?![ \t]+\d{4}-\d{2}-\d{2}))"
     rf"(?:[ \t]+by[ \t]+(?P<by>{LOG_ID})|(?![ \t]+by[ \t]))"
     r"(?=$|:|[ \t])")
@@ -6039,9 +6040,11 @@ def status_notes_to_log(text: str) -> str:
     ``**Resolved:**`` line's, else Added's; each ``— was:`` segment one ``was: <Status>`` line, dated
     by its own date or the same. Lines go in among the Log's by date, after any of an equal date; a
     line that would begin with a writer's prefix is written ``note: <text>``. The Status is left as
-    ``<Word> [D] [by <id>]``. The word is not in bold and is followed by its end, ``.``, ``:``, its
-    date or ``by``; a date or ``by <id>`` there is followed by the end, whitespace or ``:``. An unknown word, a Status with nothing after its head, or text with no date to give it: the
-    text is returned as given, not reformatted. Refused for an entry ``canonical()`` refuses, and when
+    ``<Word>[.] [D] [by <id>]``. The word is not in bold and is followed by its end, ``:``, its date or
+    ``by``, or by a ``.`` and then any of those or whitespace, so the words of ``Resolved. Shipped it`` are
+    its tail; a date or ``by <id>`` there is followed by the end, whitespace or ``:``. An unknown word, a
+    Status with nothing after its head, or text with no date to give it: the text is returned as given, not
+    reformatted. Refused for an entry ``canonical()`` refuses, and when
     there are notes to lift into a Log that is not the body's last section."""
     m, header, body = _entry_parts(canonical(text))
     sections = _entry_sections(body)
