@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-213",
+ "holder": null,
  "branch": "build-td-213",
  "pr": 539,
  "entered_at": "2026-12-17T15:30:32Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "a8ff3c96df495d7fa6b913a3b41b273099206818",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "a8ff3c96df495d7fa6b913a3b41b273099206818",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -91,6 +96,35 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T15:30:32Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "",
+   "by": "ao-ledgerboard-protected-read-td-213",
+   "to": "merge",
+   "head": "a8ff3c96df495d7fa6b913a3b41b273099206818",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-213",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T15:37:30Z",
+    "ended": "2026-12-17T15:38:05Z",
+    "models": {},
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T15:38:05Z"
   }
  ],
  "intent": null,
@@ -101,5 +135,10 @@
   "ao-ledgerboard-protected-read-td-213": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "a8ff3c96df495d7fa6b913a3b41b273099206818",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
