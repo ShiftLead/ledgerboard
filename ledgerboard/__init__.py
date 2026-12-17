@@ -1395,7 +1395,8 @@ def _card_order(live: list[dict], keys: dict[str, str], lined: dict[int, str],
     """Each live entry's (sort value, card key). The card key is the best lined key among the card's
     members when any has a line, else the best implicit key; the sort value is that key, the card's
     lowest id, then the entry's place in the card — after every member it is blocked by and every
-    part of it (``parent_of``: {part: parent}), else by key; a cycle is broken by key among its own members."""
+    part of it (``parent_of``: {part: parent}), else by key, then id number, then place in the file; a cycle is
+    broken so among its own members."""
     out: dict[str, tuple[tuple, str]] = {}
     raw = {e["id"]: e["blocked_raw"] for e in live}
     for comp in components(live):
@@ -1409,13 +1410,14 @@ def _card_order(live: list[dict], keys: dict[str, str], lined: dict[int, str],
         for c, par in (parent_of or {}).items():
             if par in deps and c in deps and c != par:
                 deps[par].add(c)
+        at = {t: i for i, t in enumerate(ids)}  # components() gives the members in file order
         left, pos = set(ids), 0
         while left:
             ready = [t for t in left if not deps[t] & left]
             if not ready:  # a cycle: key order breaks it, among the cycles that wait on nothing outside themselves
                 waits = {t: deps[t] & left for t in ids if t in left}
                 ready = [t for group in _on_cycles(waits) if all(waits[t] <= set(group) for t in group) for t in group]
-            nxt = min(ready, key=lambda t: (key_order(keys[t]), _num(t)))
+            nxt = min(ready, key=lambda t: (key_order(keys[t]), _num(t), at[t]))  # a full tie: file order (TD-335)
             out[nxt] = ((key_order(card), low, pos), card)
             left.discard(nxt)
             pos += 1

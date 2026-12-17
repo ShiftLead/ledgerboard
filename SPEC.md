@@ -892,7 +892,9 @@ digit, so none sorts below `0`).
 else the best implicit key among them. So a card the person placed keeps its place: a Priority edit
 on a lined card moves nothing, and a member added later takes the card's key. Cards sort by key,
 ties by their lowest id; within a card an entry comes after every member it is blocked by and every
-member that is `Part of` it, then by its own key. A cycle is broken by key among its own members: where every
+member that is `Part of` it, then by its own key, then its id's number, then its place in the file — so two
+entries of one card whose ids are one number written two ways (`TD-07`, `TD-007`), and whose keys are equal, come
+in the order the file holds them, on every read. A cycle is broken by key among its own members: where every
 member left waits on another, the next is the best key among the members of the cycles that wait on nothing left
 outside themselves, so an entry downstream of a cycle, however good its key, still comes after what blocks it.
 
@@ -3078,6 +3080,11 @@ refuses an entry with a `Context` beside an Ask of several paragraphs, so such a
 under a new `**Context:**` after the Ask, where v3.5 refused it. SPEC now also says what the sweep has always done:
 it reads the `Context` with comments dropped, so one inside a comment was never the detail's context. No parse
 changes, and an entry with no `Context` lead inside a comment is migrated as before.
+
+**v4.0 orders a full tie by the file** (TD-335; *The rank*): two entries of one card with equal keys and one id
+number written two ways (`TD-07`, `TD-007`) come in the order the file holds them, where v3.5 took whichever came
+first in a set, so the two could swap places from run to run. Such a ledger is still malformed; no other order,
+card key, pickable or flag changes.
 
 ## Appendix: grammar
 
