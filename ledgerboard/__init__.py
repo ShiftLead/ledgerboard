@@ -5461,8 +5461,9 @@ def entry_text(tid: str, title: str, fields, sections, *, filed: Mapping | None 
     field that is not one ``**Name:** value`` line, a field named twice, and sections that would not
     read back as given (a paragraph of a section's text that opens with a lead, ``**Name:**``, would start another).
 
-    A Blocked by (v2.4) is written with its ids first, then its gates in the canonical order; the old
-    form ``decision (<who>) <text>`` is refused.
+    A Blocked by (v2.4) is written with its ids first, then its gates in the canonical order; a value
+    holding an unreadable or retired item (the old form ``decision (<who>) <text>`` among them, v3.0) is
+    written as given, for ``check()`` to flag.
 
     ``filed`` (v2.4: {today, who, session, words, while}) writes the entry's Log: its first line,
     ``filed by <who>, session <s>[, while <id>]: "<words>"``, then one ``gate added: <gate>`` for each
