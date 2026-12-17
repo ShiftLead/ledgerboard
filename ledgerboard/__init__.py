@@ -8843,6 +8843,20 @@ def _verdict_day(value: object, what: str) -> date:
     return date.fromisoformat(utc_day(value, what))
 
 
+def _answer_as_given(said: str, item: BoardItem, frm: str, to: str, logged: Sequence[str]) -> str:
+    """The answer as given of a decide that closed ``item``, moving it from ``frm`` to ``to`` (v4.0): the close
+    rewrote the links in its `Decided:` answer ``said`` with the rest of the file, and ``relink()`` writes a path
+    normalised (``./x.md`` comes back as ``x.md``), so the answer is not read back from the closed file. It is the
+    first of the answers the new Log lines quote (``logged``), the item's own answers and `Lifts:`, each as written,
+    whose links rewritten for ``to`` read ``said``; else ``said`` with its links written back for ``frm``. Whichever
+    it is, the verdict still recomputes the closed file and the Log from it, byte for byte."""
+    a, b = frm.rpartition("/")[0], to.rpartition("/")[0]
+    for c in [*logged, *_labels(item.answers), *(item.lifts or [])]:
+        if relink(c, a, b, {frm: to}) == said:
+            return c
+    return relink(said, b, a, {to: frm})
+
+
 def lift_pr_verdict(base_tree: Mapping[str, str], head_tree: Mapping[str, str], files: Sequence[str], subject: str,
                     commits: int, created_at: date | datetime | str, merged_at: date | datetime | str | None,
                     repo: str) -> dict:
@@ -8861,8 +8875,8 @@ def lift_pr_verdict(base_tree: Mapping[str, str], head_tree: Mapping[str, str], 
     commit; the board's changes one item's (its open file changed in place, or moved to
     `archive/<YYYY-MM>/<id>.md`), which gains a `Decided: D by <p> — <label>` and no other answer had, its head
     file ``edit_item(base file, "decide", label, by, D, close=closes(…))`` byte for byte at ``item_path(id,
-    closed)``, its links rewritten by ``relink_item()`` on a close, ``label`` then read from the head file relinked back
-    to the base path (v4.0: the Log holds the answer as given); (c) for this repo's entry, a v2 ledger whose changed files are exactly the item's files and those
+    closed)``, its links rewritten by ``relink_item()`` on a close, ``label`` then the answer as given
+    (``_answer_as_given()``, v4.0); (c) for this repo's entry, a v2 ledger whose changed files are exactly the item's files and those
     decide_lift() changes, each byte-equal to its result, every new Log line one date T, with T within a day of
     ``created_at`` and not after the merge; for another repo's entry, the item's files alone, the gate's person
     and the answerer on `People:`; and the `Decided:` date D within ``created_at − 1`` and the merge (else
@@ -8918,9 +8932,10 @@ def lift_pr_verdict(base_tree: Mapping[str, str], head_tree: Mapping[str, str], 
     if commits != 1:
         return review("lift-commits", f"a lift PR is one commit, squash-merged; this has {commits}")
     label, d = h_item.decided
-    if h_rel != b_rel:  # v4.0: the close relinked the whole file, so the answer as given reads back from it unmoved
-        back = parse_item(relink_item(head_tree[pre + h_rel], h_rel, b_rel), b_rel)
-        label = back.decided[0] if back is not None and back.decided is not None else label
+    if h_rel != b_rel:  # v4.0: the close relinked the answer with the rest of the file
+        label = _answer_as_given(label, b_item, b_rel, h_rel, [
+            r["label"] for f in sorted(changed) if f.startswith(LEDGER_DIR + "/") and f in head_tree
+            for r in _new_log(base_tree.get(f), head_tree[f]) if r.get("label") is not None])
     by = h_item.decided_by
     if by is None:
         return review("lift-no-by", "the Decided: names no answerer (by <person>)")

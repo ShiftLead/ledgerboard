@@ -1609,6 +1609,36 @@ class MergeGateVerdicts(unittest.TestCase):  # v2.4: what the fixtures do not ca
         with self.assertRaises(L.Refused):
             L.lift_pr_verdict(base, head, files, subject, True, "2026-01-15", None, "acme/widgets")
 
+    def lift_as_written(self, name, answer):  # the decide writer's plan over a case's base tree, as a head tree
+        from ledgerboard import board as B
+        base, _ = self.trees(name)
+        with tempfile.TemporaryDirectory() as tmp:
+            for p, t in base.items():
+                (Path(tmp) / p).parent.mkdir(parents=True, exist_ok=True)
+                (Path(tmp) / p).write_text(t, encoding="utf-8")
+            plan = B.plan_edit(f"{tmp}/{L.BOARD_DIR}", "decide", "2026-01-06-85a7b461", answer=answer, by="pat",
+                               today="2026-01-15", ledger=f"{tmp}/docs/ledger")
+            head = dict(base)
+            for p, t in plan.changes.items():
+                rel = str(Path(p).relative_to(tmp))
+                if t is None:
+                    del head[rel]
+                else:
+                    head[rel] = t
+        files = sorted({*base, *head} - {p for p in base if base[p] == head.get(p)})
+        return L.lift_pr_verdict(base, head, files, plan.subject, 1, "2026-01-15", "2026-01-15", "acme/widgets")
+
+    def test_a_lift_keeps_its_carve_out_however_its_answer_spells_a_link(self):  # v4.0, TD-337: no round trip
+        ok = {"carve_out": True, "flags": [], "review": []}
+        written = "a lift whose written answer holds a relative link, closed and its links rewritten"
+        for link in ("../plans/cache.md", "./2026-01-07-aaaaaaaa.md", "../plans/./cache.md", "../plans//cache.md",
+                     "../plans/x/../cache.md", "archive/2026-01/2026-01-06-85a7b461.md", "2026-01-06-85a7b461.md",
+                     "<./x y.md>", "./x.md#top \"t\""):
+            with self.subTest(link=link):
+                self.assertEqual(self.lift_as_written(written, f"Go: as [plan]({link})"), ok)
+        fixed = "a lift whose fixed answer holds a dot-slash link, closed and its links rewritten"
+        self.assertEqual(self.lift_as_written(fixed, "Go as [plan](./cache-plan.md)"), ok)
+
     def test_a_lift_whose_answer_holds_a_link_keeps_its_carve_out_as_the_writer_writes_it(self):  # v4.0, TD-337
         from ledgerboard import board as B
         name = "a lift whose written answer holds a relative link, closed and its links rewritten"
