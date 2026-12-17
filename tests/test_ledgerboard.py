@@ -193,6 +193,17 @@ class Rank(unittest.TestCase):
             if m.endswith("0"):
                 self.assertTrue(b is not None and b.startswith(m), (a, b, m))
 
+    def test_one_number_written_two_ways_keeps_file_order_under_every_hash_seed(self):  # TD-335
+        def entry(tid):
+            return f"## {tid}: twin\n\n**Priority:** Low\n**Blocked by:** TD-009\n\n"
+        code = ("import sys, ledgerboard as L; r = L.pickable(sys.stdin.read(), '', today='2026-01-15'); "
+                "print(' '.join(e['id'] for e in r['entries']))")
+        for first, second in (("TD-007", "TD-07"), ("TD-07", "TD-007")):
+            led = "## TD-009: blocker\n\n**Priority:** High\n\n" + entry(first) + entry(second)
+            got = {subprocess.run([sys.executable, "-c", code], input=led, capture_output=True, text=True, check=True,
+                                  cwd=ROOT, env={"PYTHONHASHSEED": str(seed)}).stdout.strip() for seed in range(8)}
+            self.assertEqual(got, {f"TD-009 {first} {second}"})
+
     def test_components_join_both_directions(self):
         led = RANKED + "\n## TD-005: Names the first\n\n**Priority:** Low\n**Blocked by:** TD-001, x#TD-9\n"
         comps = L.components(L.entries(led))
