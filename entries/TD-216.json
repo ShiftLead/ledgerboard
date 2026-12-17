@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-216",
+ "holder": null,
  "branch": "build-td-216",
  "pr": 551,
  "entered_at": "2026-12-17T15:40:43Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "b33151687d57cb1021b00b837912dded3f279f45",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "b33151687d57cb1021b00b837912dded3f279f45",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T15:40:43Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at b3315168 against TD-216's Done when and SPEC (b). Removed each condition of _one_items_change() in turn, and each guard whole: dropping 'o in head' or 'a in base' turns its new fixture to carve_out True; every other condition's removal changes a fixture's reason or raises IndexError, except the three marked implied, whose comments hold by the code. 492 fixtures, 413 tests and ruff pass at the head; all 506 fixtures pass, with the same carve_out flips, merged with current main. No behaviour change. No findings.",
+   "by": "ao-ledgerboard-protected-read-td-216",
+   "to": "merge",
+   "head": "b33151687d57cb1021b00b837912dded3f279f45",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-216",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T15:48:46Z",
+    "ended": "2026-12-17T15:51:38Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 275045,
+      "cache_write": 74259,
+      "input": 10,
+      "output": 4288,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.7684
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T15:51:38Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-216": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "b33151687d57cb1021b00b837912dded3f279f45",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
