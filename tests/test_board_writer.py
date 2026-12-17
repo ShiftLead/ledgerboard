@@ -519,6 +519,27 @@ class Usage(unittest.TestCase):
                     with self.subTest(option=option):
                         self.assertIn(option, named)
 
+    def test_the_usage_block_shows_each_action_the_options_it_takes(self):
+        writes = set(B.ACTIONS) - {"list", "show"}
+        shown = {action: set() for action in B.ACTIONS}
+        of = []  # the actions the line's options are for; a form's continuation line keeps its form's
+        for line in B.__doc__.split("\n\n")[1].splitlines():
+            form = re.match(r"    python3 -m ledgerboard\.board (\w+) ", line)
+            shared = re.match(r"        (\S[^:\[]*): \[", line)
+            if form:
+                of = [form[1]]
+            elif shared:
+                of = {"every write (every action but list and show)": writes,
+                      "every action but show": set(B.ACTIONS) - {"show"}}.get(shared[1]) or shared[1].split(", ")
+            for action in of:
+                shown[action] |= set(re.findall(r"--[a-z][a-z-]*", line))
+        for action in B.ACTIONS:
+            takes = {"--action" if o == "queue" else "--" + o.replace("_", "-") for o in B.TAKES[action]}
+            takes |= {"--plan"} if action in writes else set()
+            takes |= {"--json"} if action != "show" else set()
+            with self.subTest(action=action):
+                self.assertEqual(shown[action], takes)
+
     def test_a_missing_option(self):
         code, _, err = run("reply", "--board", "b", "--id", ID, "--text", "hi")
         self.assertEqual(code, 2)
