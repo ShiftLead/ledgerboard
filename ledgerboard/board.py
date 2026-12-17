@@ -5,7 +5,8 @@
 
     python3 -m ledgerboard.board list    --board PATH [--today D]
     python3 -m ledgerboard.board show    --board PATH [--today D] [--hidden]
-    python3 -m ledgerboard.board add     --board PATH --text T [--id ID] [--due D] [--context C] [--kind K]
+    python3 -m ledgerboard.board add     --board PATH --text T [--id ID] [--due D] [--hide-until D]
+                                         [--context C] [--kind K]
                                          [--answer A]... [--default N] [--lift A]... [--detail JSON]
                                          [--session S [--host H]] [--said WORDS --by NAME]
                                          [--decided WORDS [--by NAME]]
