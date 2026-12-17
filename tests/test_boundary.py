@@ -94,18 +94,19 @@ class Boundary(unittest.TestCase):
                 self.assertEqual(outside(file, self.source(file)), [],
                                  "outside the boundary (AGENTS.md), or a harmless name to add to ALLOWED")
 
-    def assert_refused(self, file: str, *lines: str) -> None:
-        """Each of ``lines``, as a function added at the end of ``file``, is refused at its own line."""
-        source = self.source(file)
-        for line in lines:
-            with self.subTest(file=file, line=line):
-                body = "".join(f"    {part}\n" for part in line.split("; "))
-                added = f"{source}\ndef added(path):\n{body}"
-                start = source.count("\n") + 2  # the ``def`` line
-                got = outside(file, added)
-                self.assertTrue(got)
-                for problem in got:
-                    self.assertGreater(int(problem.split(":")[1]), start, problem)
+    def assert_refused(self, file: str, *added: str) -> None:
+        """Each of ``added``, as a function of its own at the end of ``file``, is refused at its own lines, and
+        nothing else is. One parse reads them all."""
+        source, spans = self.source(file), {}
+        for n, code in enumerate(added):
+            first = source.count("\n") + 1
+            source += f"def added_{n}(path):\n" + "".join(f"    {line}\n" for line in code.split("; "))
+            spans[code] = range(first, source.count("\n") + 1)
+        at = {int(problem.split(":")[1]) for problem in outside(file, source)}
+        for code, span in spans.items():
+            with self.subTest(file=file, code=code):
+                self.assertTrue(at & set(span))
+        self.assertLessEqual(at, {line for span in spans.values() for line in span})
 
     def test_a_file_read_in_the_module_is_refused(self):
         self.assert_refused(
