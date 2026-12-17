@@ -1276,6 +1276,46 @@ class Retitle(unittest.TestCase):  # v2.8 (TD-068 B1): what the fixtures do not 
                     with self.assertRaises(L.Refused):
                         L.canonical(text)
 
+    def test_a_repeated_header_field_loses_no_line_that_says_something(self):
+        # TD-323: a blank line of a name, above or below in the header, hides no other, and the repeat is flagged
+        values = (("Priority", "High"), ("Type", "feature"), ("Blocked by", "decision (Pat)"), ("Part of", "TD-2"),
+                  ("Status", "Open"), ("Owner", "pat"))
+        for (key, value), title, blank, nl in itertools.product(values, (" t", ""), ("", "  ", " <!-- fill in -->"),
+                                                                ("\n", "\r\n")):
+            for first, second in ((blank, " " + value), (" " + value, blank)):
+                text = (f"## TD-9:{title}\n\n**Added:** 2026-01-01\n**{key}:**{first}\n"
+                        f"**{key.upper().replace(' ', '_')}:**{second}\n\n**Why:** w\n").replace("\n", nl)
+                with self.subTest(key=key, title=title, first=first, second=second, nl=nl):
+                    got = L.entries(text)[0]
+                    self.assertEqual(got["fields"][key.lower()].strip(), value)
+                    self.assertEqual((got["repeated"], got["below"]), ([key.lower()], []))
+                    flags = [r for r in L.check(text, "", old="", today=TODAY) if r["kind"] == "repeated-field"]
+                    self.assertEqual([(r["level"], r["id"], r["field"]) for r in flags], [("info", "TD-9", key.lower())])
+                    with self.assertRaises(L.Refused):
+                        L.canonical(text)
+
+    def test_a_blocker_in_the_header_lets_go_of_none_below_a_blank_line(self):
+        # TD-323, PR #580's review: the header's other line, an archived blocker, once hid the decision below it
+        arc = "## TD-1: a\n\n**Status:** Resolved 2026-01-02\n"
+        blanks = ("", "  ", " <!-- fill in -->")
+        for title, blank, name, nl in itertools.product((" t", ""), blanks, ("Blocked by", "blocked-by"), ("\n", "\r\n")):
+            for lines in itertools.permutations((blank, " TD-1", " until 2026-01-03")):
+                head = "".join(f"**Blocked by:**{v}\n" for v in lines)
+                text = (f"## TD-9:{title}\n\n**Priority:** High\n**Status:** Open\n{head}\n**Why:** w\n\n"
+                        f"**{name}:** decision (Pat)\n\n**Blocked by:** TD-1\n\n**Ask:** a?\n").replace("\n", nl)
+                with self.subTest(title=title, lines=lines, name=name, nl=nl):
+                    got = L.entries(text)[0]
+                    gates = L.parse_gates(got["blocked_raw"])
+                    self.assertEqual((gates["ids"], gates["decisions"], gates["until"], gates["bad"]),
+                                     (["TD-1"], ["Pat"], ["2026-01-03"], []))
+                    self.assertEqual((got["below"], got["repeated"]), (["blocked by"], ["blocked by"]))
+                    self.assertEqual(L.pickable(text, arc, today=TODAY)["pickable"], [])
+                    kinds = {r["kind"] for r in L.check(text, arc, today=TODAY) if r["field"] == "blocked by"}
+                    self.assertLessEqual({"below-header", "repeated-field"}, kinds)
+                    self.assertNotIn("misplaced-name", kinds)
+                    with self.assertRaises(L.Refused):
+                        L.canonical(text)
+
     def test_a_header_title_on_a_fields_ledger_is_misplaced_not_undeclared(self):
         led = "# Ledger\n\nFields: Owner = a | b\n\n" + self.ENTRY.replace("**Status:** Open\n", "**Status:** Open\n**Title:** x\n")
         kinds = [(r["kind"], r["field"]) for r in L.check(led, "", today=TODAY)]
