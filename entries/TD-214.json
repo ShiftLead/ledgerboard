@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-214",
+ "holder": null,
  "branch": "build-td-214",
  "pr": 540,
  "entered_at": "2026-12-17T15:31:53Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "6aa18900097647b26d4ffde42b489d68c9b5e7c7",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "6aa18900097647b26d4ffde42b489d68c9b5e7c7",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -91,6 +96,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T15:31:53Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 6aa18900097647b26d4ffde42b489d68c9b5e7c7. Done when is met: every directory cases() reads has a line in the docstring, and the grammar line names every module function the judges call; each description and version was checked against delegates_cases(), grammar_cases() and _delegates_canonical(). Both new tests fail on the old docstring (delegates missing; seven judges missing) and pass at the head. Merged with origin/main at 1ace549: 419 tests OK, 505 fixtures passed, ruff clean. Two findings, neither blocking: 1. fixtures/run.py, the delegates/ line: it says a Refused is recorded as {\"refused\": why} but not that every other result is wrapped as {\"ok\": value}. No case in delegates/expected.json is a refusal today, so the form described is the one never seen and the form used is not described. 2. fixtures/run.py, grammar_cases()'s own docstring still lists the judges only up to v3.0, leaving out lift_subject_parts() (v3.3), board_delegates() (v3.4) and ask_subject_parts() (v3.6). Outside this entry's Done when, which is the module docstring's list, but it is the same gap.",
+   "by": "ao-ledgerboard-protected-read-td-214",
+   "to": "merge",
+   "head": "6aa18900097647b26d4ffde42b489d68c9b5e7c7",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-214",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T15:38:36Z",
+    "ended": "2026-12-17T15:40:31Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 277777,
+      "cache_write": 75789,
+      "input": 10,
+      "output": 4009,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.7858
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T15:40:31Z"
   }
  ],
  "intent": null,
@@ -101,5 +147,10 @@
   "ao-ledgerboard-protected-read-td-214": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "6aa18900097647b26d4ffde42b489d68c9b5e7c7",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
