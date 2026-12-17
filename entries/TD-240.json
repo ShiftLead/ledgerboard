@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-240",
+ "holder": null,
  "branch": "build-td-240",
  "pr": 568,
  "entered_at": "2026-12-17T17:25:33Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "f09e403c12daea20484aa9ed0f4629e835bad356",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "f09e403c12daea20484aa9ed0f4629e835bad356",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T17:25:33Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at f09e403c. The Done when is met: the sweep now ignores an item closed lifted for both an event's question and a decision's own, SPEC.md says the same in both places, and target-design \u00a71.2 already stated the rule. In a clone at the head, the suite (448 tests), the fixtures (525) and ruff pass; against the old module exactly the three closed-lifted cases change (each files nothing), and the two closed-done cases fix the other side. One finding, not blocking: no fixture holds the final-period tolerance in _answered_within() (_why_bare). The v2 fixture does not reach it, because the v2 parser already drops the period, so replacing _why_bare(it.closed[1]) with it.closed[1] still passes all 525 fixtures. It matters only for a v3 item whose why is written 'lifted.', which I checked by hand and which behaves correctly today; a rules case closed '2026-10-05 \u2014 lifted.' would hold it.",
+   "by": "ao-ledgerboard-protected-read-td-240",
+   "to": "merge",
+   "head": "f09e403c12daea20484aa9ed0f4629e835bad356",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-240",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T17:25:39Z",
+    "ended": "2026-12-17T17:28:07Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 253670,
+      "cache_write": 85964,
+      "input": 10,
+      "output": 3171,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.9413
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T17:28:07Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-240": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "f09e403c12daea20484aa9ed0f4629e835bad356",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
