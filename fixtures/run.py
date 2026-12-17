@@ -120,7 +120,8 @@ Fixtures, each an invented input and its expected JSON:
   none): an empty board is ``tests/``'.
 - ``ledger_writer/<case>/`` (v2.4): the ledger writer, ``ledger.py`` — laid out as ``board_writer/``'s cases, each
   ``argv`` carrying ``--json`` so what it prints is one object: a report, the paths written, the plan, why it
-  refused, or the ids it ``needs``. From v3.1, ``ask_*``: ``set --ask`` and ``new --ask`` and their refusals, the
+  refused, or the ids it ``needs`` — except ``report_*_plain*``, each report's plain text in
+  ``expected_stdout.txt`` as ``board_writer/``'s ``show`` has it. From v3.1, ``ask_*``: ``set --ask`` and ``new --ask`` and their refusals, the
   old two writes each refused, the writes over an ungated Ask (a standing one passes, a ``renumber`` or ``reopen``
   is refused), and ``--check`` of the ledger a decide lift left (``ask_check_after_decide``).
 - ``status/cases.json`` → ``status/expected.json`` (v2.7; ``migrate/``'s ``status_problem`` group until v3.0, which

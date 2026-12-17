@@ -434,6 +434,25 @@ class Split(unittest.TestCase):
             self.assertEqual([(r["id"], r["pickable"]) for r in got[0]], [(r["id"], r["pickable"]) for r in got[1]])
 
 
+class ReportUsage(unittest.TestCase):  # TD-199: a fixture holds the exit 2 alone, its words are on stderr
+    def test_each_usage_error_exits_2_and_says_why(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = ledger(tmp)
+            for argv, why in (
+                    ([], "give exactly one of --pickable, --list, --counts, --fields, --check, --summary"),
+                    (["--list", "--check"], "give exactly one of"),
+                    (["--pickable", "yes"], "--pickable yes|no filters --list or --counts"),
+                    (["--list", "--base", d], "--base applies to --check only"),
+                    (["--list", "--pickable", "maybe"], "--pickable takes yes or no, not 'maybe'"),
+                    (["--list", "--where", "owner"], "--where takes FIELD=VALUE, not 'owner'"),
+                    (["--check", "--type", "debt"], "filters apply to --list and --counts only"),
+                    (["--counts", "type,owner,kind"], "--counts takes one or two fields")):
+                with self.subTest(argv=argv):
+                    code, out, err = run(*argv, "--ledger", d, "--today", "2026-01-15")
+                    self.assertEqual((code, out), (2, ""))
+                    self.assertIn(f"error: {why}", err)
+
+
 class Module(unittest.TestCase):
     def test_run_as_a_module(self):
         with tempfile.TemporaryDirectory() as tmp:
