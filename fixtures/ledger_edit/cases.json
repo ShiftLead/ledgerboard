@@ -33,6 +33,10 @@
    "file": "lifted.md"
   },
   {
+   "name": "refused_lifted_hyphen",
+   "text": "## TD-046: A blocked-by below the header block\n\n**Priority:** Low\n**Status:** Open\n\n**Why:** a reason.\n\n**blocked-by:** TD-012\n"
+  },
+  {
    "name": "refused_two_entries",
    "file": "two_entries.md"
   },
@@ -2063,6 +2067,32 @@
      "action": "edit",
      "args": {
       "section": "Status",
+      "remove": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "edit_remove_stray_spelled",
+   "text": "## TD-047: A stray blocked-by under a header that has one\n\n**Priority:** Low\n**Status:** Open\n**Blocked by:** TD-012\n\n**Why:** w\n\n**blocked-by:** TD-013\n",
+   "steps": [
+    {
+     "action": "edit",
+     "args": {
+      "section": "Blocked by",
+      "remove": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "edit_remove_refused_lifted_spelled",
+   "text": "## TD-046: A blocked-by below the header block\n\n**Priority:** Low\n**Status:** Open\n\n**Why:** a reason.\n\n**blocked-by:** TD-012\n",
+   "steps": [
+    {
+     "action": "edit",
+     "args": {
+      "section": "blocked-by",
       "remove": true
      }
     }

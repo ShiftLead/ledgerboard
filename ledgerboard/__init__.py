@@ -53,10 +53,18 @@ CADENCE_FIELDS = ("priority", "type", "added", "status", "blocked by", "location
                   "escaped from", "id take", "tracker")  # the spec's own fields
 HEADER_NAMES = tuple(k for k in CADENCE_FIELDS if k != "location")  # v2.8: a body section so named is misplaced
 MISPLACED_FIELDS = ("title", "log")  # v2.8: never a header field — the heading's title, and the body's Log
-PRIORITY_RE = re.compile(r"^\*\*Priority:\*\*\s*(\w+)", re.MULTILINE)
-BLOCKED_RE = re.compile(r"^\*\*Blocked by:\*\*[ \t]*(.*?)[ \t]*$", re.MULTILINE)  # one line only
-PART_OF_RE = re.compile(r"^\*\*Part of:\*\*[ \t]*(.*?)[ \t]*$", re.MULTILINE)  # one parent, same ledger (v2.1)
-TYPE_RE = re.compile(r"^\*\*Type:\*\*[ \t]*(.*?)[ \t]*$", re.MULTILINE)
+
+
+def _named(key: str) -> str:
+    """The pattern of a line-opening ``**Name:**`` whose name ``field_key()`` reads as ``key``: any case, its words
+    parted by any run of spaces, ``-`` and ``_`` (v4.0), on one line."""
+    return r"^\*\*" + r"(?:[-_]|[^\S\n])+".join(f"(?i:{w})" for w in key.split()) + r"[^\S\n]*:\*\*"
+
+
+PRIORITY_RE = re.compile(_named("priority") + r"\s*(\w+)", re.MULTILINE)
+BLOCKED_RE = re.compile(_named("blocked by") + r"[ \t]*(.*?)[ \t]*$", re.MULTILINE)  # one line only
+PART_OF_RE = re.compile(_named("part of") + r"[ \t]*(.*?)[ \t]*$", re.MULTILINE)  # one parent, same ledger (v2.1)
+TYPE_RE = re.compile(_named("type") + r"[ \t]*(.*?)[ \t]*$", re.MULTILINE)
 TYPES = ("debt", "feature")  # pick order within a Priority; the first is the default
 COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)  # the seed template's example entry lives in one
 ID_ITEM_RE = re.compile(r"^TD-(\d+)$")
@@ -159,12 +167,27 @@ def declarations(text: str) -> list[str]:
     return FIELDS_DECL_RE.findall(text[: first.start() if first else len(text)])
 
 
+def _below_header(body: str, key: str, rx: re.Pattern) -> str | None:
+    """The value of a field written below the header block, or None for no such line (v4.0, SPEC *The ledger*). A
+    line with an empty value is read only where every one is empty. Of several that say something, ``Blocked by``
+    is all their values, each different one once, so no line's blocker is lost to another's; any other field is the
+    first line in the format's own spelling, else the first."""
+    found = list(rx.finditer(body))
+    said = [m for m in found if m.group(1).strip(" \t\r")]  # a CRLF file's line ending is no value
+    if not said:
+        return found[0].group(1) if found else None
+    if key == "blocked by" and len(said) > 1:
+        return ", ".join(dict.fromkeys(m.group(1).strip(" \t\r") for m in said))
+    return next((m for m in said if m.group(0).startswith(f"**{key.capitalize()}:**")), said[0]).group(1)
+
+
 def entries(text: str) -> list[dict]:
     """The ledger's entry bodies, in file order: id, title, priority, blocked (raw or None), fields.
 
     HTML comments are dropped first: the seed ledger's entry template is a commented-out
     `## TD-001: …` that is not an entry. Priority, Type, Blocked by and Part of come from the
-    header block; one written further down the body is still read (the safe direction) and flagged."""
+    header block; one written further down the body, its name in any spelling the header takes (v4.0), is still
+    read (the safe direction) and flagged."""
     text = COMMENT_RE.sub("", text)
     out = []
     for m in HEADING_RE.finditer(text):
@@ -175,9 +198,9 @@ def entries(text: str) -> list[dict]:
         for key, rx in (("priority", PRIORITY_RE), ("type", TYPE_RE), ("blocked by", BLOCKED_RE),
                         ("part of", PART_OF_RE)):
             if key not in fields:
-                bm = rx.search(body)
-                if bm:
-                    fields[key] = bm.group(1)
+                value = _below_header(body, key, rx)
+                if value is not None:
+                    fields[key] = value
                     below.append(key)
         prio = first_word(fields.get("priority")) or None
         type_raw = fields.get("type") or None
