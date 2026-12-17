@@ -1048,10 +1048,47 @@
    ]
   ],
   "a gate removed by hand, in the migrate commit": [],
+  "a gate removed by hand, its Log holding an older reassign": [
+   [
+    "tripwire-unanswered",
+    "TD-150 drops decision (pat) with no answer logged — a gate is lifted by its person's answer, reassigned (gate reassigned) or overridden (override:)"
+   ]
+  ],
   "a lift by someone other than the gate's person, owner board": [
    [
     "tripwire-by",
     "TD-150 lifts decision (pat) by sam, not pat — only the gate's person answers, or anyone listed on a board whose Answered by is any"
+   ]
+  ],
+  "a lift by the gate's person, the name in another case": [],
+  "a lift on an any board by someone its People does not list": [
+   [
+    "tripwire-by",
+    "TD-150 lifts decision (pat) by kim, not pat — only the gate's person answers, or anyone listed on a board whose Answered by is any"
+   ]
+  ],
+  "a lift whose decided item is closed for another reason": [
+   [
+    "tripwire-no-decided",
+    "TD-150 lifts decision (pat), and no item covering it on this repo's board gains a Decided: in the same diff (asked by 2026-01-06-54236abb)"
+   ]
+  ],
+  "a lift whose item is closed as lifted, its Decided gone": [
+   [
+    "tripwire-no-decided",
+    "TD-150 lifts decision (pat), and no item covering it on this repo's board gains a Decided: in the same diff (asked by 2026-01-06-54236abb)"
+   ]
+  ],
+  "a lift whose item loses its Decided": [
+   [
+    "tripwire-no-decided",
+    "TD-150 lifts decision (pat), and no item covering it on this repo's board gains a Decided: in the same diff (asked by 2026-01-06-54236abb)"
+   ]
+  ],
+  "a lift whose item was decided already and is left as it was": [
+   [
+    "tripwire-no-decided",
+    "TD-150 lifts decision (pat), and no item covering it on this repo's board gains a Decided: in the same diff (asked by 2026-01-06-54236abb)"
    ]
   ],
   "a lift with no suffix, and no item covering the gate at the base or the head": [
@@ -1061,6 +1098,34 @@
    ]
   ],
   "a reassign": [],
+  "a reassign of another gate": [
+   [
+    "tripwire-unanswered",
+    "TD-150 drops decision (pat) with no answer logged — a gate is lifted by its person's answer, reassigned (gate reassigned) or overridden (override:)"
+   ]
+  ],
+  "a shared item left open, beside a decided one filed in the same diff": [],
+  "a shared item left open, decided already at the base": [],
+  "a shared item left open, its Context entry alone still waiting": [],
+  "a shared item left open, its Decided removed": [],
+  "a shared item left open, its other part another repo's": [
+   [
+    "tripwire-shared",
+    "TD-111 lifts decision (pat) leaving a shared board item open, but no item it covers still asks another listed entry"
+   ]
+  ],
+  "a shared item left open, its other part waiting on someone else": [
+   [
+    "tripwire-shared",
+    "TD-111 lifts decision (pat) leaving a shared board item open, but no item it covers still asks another listed entry"
+   ]
+  ],
+  "a shared item said to be left open, filed in the same diff": [
+   [
+    "tripwire-shared",
+    "TD-111 lifts decision (pat) leaving a shared board item open, but no item it covers still asks another listed entry"
+   ]
+  ],
   "a shared item said to be left open, with nothing shared": [
    [
     "tripwire-shared",
@@ -1068,6 +1133,35 @@
    ]
   ],
   "a teammate's lift on an any board": [],
+  "a teammate's lift on an any board with no People": [
+   [
+    "tripwire-no-decided",
+    "TD-150 lifts decision (pat), and no item covering it on this repo's board gains a Decided: in the same diff (no item on this repo's board covers it: log the lift with the suffix \"; no board item\", or \"; board <repo>\" for an answer on another repo's board)"
+   ],
+   [
+    "tripwire-by",
+    "TD-150 lifts decision (pat) by sam, not pat — only the gate's person answers, or anyone listed on a board whose Answered by is any"
+   ]
+  ],
+  "a teammate's lift on an any board, its Decided naming no one": [
+   [
+    "tripwire-by",
+    "TD-150 lifts decision (pat) by sam, not pat — only the gate's person answers, or anyone listed on a board whose Answered by is any"
+   ]
+  ],
+  "a teammate's lift on an any board, its Decided naming the gate's person": [
+   [
+    "tripwire-by",
+    "TD-150 lifts decision (pat) by sam, not pat — only the gate's person answers, or anyone listed on a board whose Answered by is any"
+   ]
+  ],
+  "a teammate's lift on an any board, the name in another case": [],
+  "a teammate's lift on an any board, with a suffix": [
+   [
+    "tripwire-by",
+    "TD-150 lifts decision (pat) by sam, not pat — only the gate's person answers, or anyone listed on a board whose Answered by is any"
+   ]
+  ],
   "an answer on another repo's board": [],
   "an answer said to be on this repo's own board": [
    [
@@ -1075,14 +1169,38 @@
     "TD-150 lifts decision (pat) on board acme/widgets, which is this repo's own — its answer is on this board, written as Decided:"
    ]
   ],
+  "an answer said to be on this repo's own board, in other capitals": [
+   [
+    "tripwire-board",
+    "TD-150 lifts decision (pat) on board Acme/Widgets, which is this repo's own — its answer is on this board, written as Decided:"
+   ]
+  ],
+  "an answer to another gate": [
+   [
+    "tripwire-unanswered",
+    "TD-150 drops decision (pat) with no answer logged — a gate is lifted by its person's answer, reassigned (gate reassigned) or overridden (override:)"
+   ]
+  ],
   "an entry the diff archives": [],
   "an override": [],
+  "an override of another gate": [
+   [
+    "tripwire-unanswered",
+    "TD-150 drops decision (pat) with no answer logged — a gate is lifted by its person's answer, reassigned (gate reassigned) or overridden (override:)"
+   ]
+  ],
   "delegated: a change of the delegate alone, seen by the tripwire": [],
   "no board item, and none at base or head": [],
   "no board item, but the base had one (read the head alone and it passes)": [
    [
     "tripwire-no-board-item",
     "TD-150 lifts decision (pat) with no board item, but an open item on this repo's board asks it — answer that item (2026-01-06-54236abb)"
+   ]
+  ],
+  "no board item, but the head files one": [
+   [
+    "tripwire-no-board-item",
+    "TD-150 lifts decision (pat) with no board item, but an open item on this repo's board asks it — answer that item (2026-01-15-91aa0003)"
    ]
   ],
   "no board item, on a board with no People": [],
