@@ -295,7 +295,9 @@ def entries(text: str) -> list[dict]:
             blank = key in fields  # v4.0: a header line left blank hides no line below it that says something
             if not (fields.get(key) or "").strip(" \t\r") and (key != "status" or not title):
                 value = _below_header(rest, key, rx)
-                if value is not None and (value.strip(" \t\r") or not blank):
+                # v4.0: a blank Priority below lifts nothing (TD-324): it is a misplaced section, and the entry stays
+                # editable, as when v3.5 found no word after it
+                if value is not None and (value.strip(" \t\r") or not (blank or key == "priority")):
                     fields[key] = value
                     if key not in below:
                         below.append(key)

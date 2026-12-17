@@ -169,3 +169,55 @@ See the notes.
 **Priority:** (High)
 
 **Priority:** Low
+
+## TD-747: A blank Priority below a header that lacks one, a field line after it
+
+**Status:** Open
+
+**Why:** a reason.
+
+**Priority:**
+**Fix:** do it.
+
+## TD-748: A blank Priority below a header that lacks one, a list item after it
+
+**Status:** Open
+
+**Why:** a reason.
+
+**Priority:**
+- an item
+
+## TD-749: A blank Priority below a header that lacks one ends the entry
+
+**Status:** Open
+
+**Why:** a reason.
+
+**Priority:**
+
+## TD-750: A Priority below the header in emphasis is read
+
+**Status:** Open
+
+**Why:** a reason.
+
+**Priority:** **High**
+
+## TD-751: A Priority below the header in backticks is read
+
+**Status:** Open
+
+**Why:** a reason.
+
+**Priority:** `High`
+
+## TD-752: A Priority below the header that opens with a dash is the field, and a later one is not
+
+**Status:** Open
+
+**Why:** a reason.
+
+**Priority:** — High
+
+**Priority:** Low
