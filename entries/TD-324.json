@@ -2,18 +2,18 @@
  "id": "TD-324",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "build",
- "holder": "ao-ledgerboard-build-td-324",
+ "stage": "review",
+ "holder": null,
  "branch": "build-td-324",
  "pr": 623,
- "entered_at": "2026-12-17T23:12:06Z",
+ "entered_at": "2026-12-17T23:25:09Z",
  "counts": {
-  "build:work-pushed": 1,
+  "build:work-pushed": 2,
   "review:ship": 1,
   "protected-read:changes-wanted": 1
  },
- "moves": 3,
- "offers": 1,
+ "moves": 4,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -150,6 +150,55 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T23:12:06Z"
+  },
+  {
+   "from": "build",
+   "outcome": "work-pushed",
+   "reason": "Review fixes at 5f9a9aac: finding 1 \u2014 SPEC's v4.0 note and The ledger now say a below-header Priority is read as a header line is (whole value, first word by first_word()), naming what changes (High/Medium, (High)/\u2014/? before a later Low, **High**); fixtures TD-745/TD-746 hold it. Finding 2 (NBSP-only line) filed as TD-339. Precheck green.",
+   "by": "ao-ledgerboard-build-td-324",
+   "to": "review",
+   "head": "5f9a9aacda0e39be7ed4f2c4ade5c8a84f105258",
+   "run": {
+    "session": "ao-ledgerboard-build-td-324",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T23:17:10Z",
+    "ended": "2026-12-17T23:25:09Z",
+    "models": {
+     "claude-opus-5-5": {
+      "cache_read": 1177858,
+      "cache_write": 49366,
+      "input": 42,
+      "output": 7611,
+      "turns": 21,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.7829
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-5": {
+      "input": 58,
+      "output": 10573,
+      "cache_read": 1955380,
+      "cache_write": 67367,
+      "turns": 28,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.1417
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T23:25:09Z"
   }
  ],
  "intent": null,
