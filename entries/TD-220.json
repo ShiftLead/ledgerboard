@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-220",
+ "holder": null,
  "branch": "build-td-220",
  "pr": 557,
  "entered_at": "2026-12-17T16:24:16Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "3dc772a781be339757c7e7ca2eccab864a31daeb",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "3dc772a781be339757c7e7ca2eccab864a31daeb",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T16:24:16Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 3dc772a7. Done when holds: removing the not-canonical report fails report_check_base_not_canonical alone, removing archive-reopened fails report_check_base_reopened alone. Six narrower mutations (untouched judged, new skipped, refused passed, archive skipped, reopened counted lost, reopened as error) each fail one new case. 508 fixtures, 425 tests and ruff pass; merges cleanly with origin/main.",
+   "by": "ao-ledgerboard-protected-read-td-220",
+   "to": "merge",
+   "head": "3dc772a781be339757c7e7ca2eccab864a31daeb",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-220",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T16:28:40Z",
+    "ended": "2026-12-17T16:31:40Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 184401,
+      "cache_write": 64061,
+      "input": 8,
+      "output": 2403,
+      "turns": 4,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.4475
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T16:31:40Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-220": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "3dc772a781be339757c7e7ca2eccab864a31daeb",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
