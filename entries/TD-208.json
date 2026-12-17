@@ -2,17 +2,18 @@
  "id": "TD-208",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-208",
+ "stage": "build",
+ "holder": null,
  "branch": "td-208-versions",
  "pr": 534,
- "entered_at": "2026-12-17T15:15:28Z",
+ "entered_at": "2026-12-17T15:23:00Z",
  "counts": {
   "build:work-pushed": 1,
-  "review:ship": 1
+  "review:ship": 1,
+  "protected-read:changes-wanted": 1
  },
- "moves": 2,
- "offers": 1,
+ "moves": 3,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -23,6 +24,11 @@
    "head": "1ea769f28805d4b007ebb8716d13df2847bbbc30",
    "stage": "review",
    "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "1ea769f28805d4b007ebb8716d13df2847bbbc30",
+   "stage": "protected-read",
+   "outcome": "changes-wanted"
   }
  },
  "history": [
@@ -103,6 +109,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T15:15:28Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "changes-wanted",
+   "reason": "Read at 1ea769f28805d4b007ebb8716d13df2847bbbc30. One blocking finding: the PR conflicts with main in SPEC.md (GitHub: mergeable false, state dirty; git merge-tree agrees), so it cannot merge as it stands. TD-207 (#533, 6bfcd909) landed after this branch's base 8ecaff00 and added its own v3.6 paragraph ('v3.6 reads no Ask inside a comment') at the same place, the end of Versions before '## Appendix: grammar'. Fix: merge origin/main and keep both sides, TD-207's paragraph and this PR's five, then run the precheck on the new head. No wording change is needed: the TD-176 paragraph stays true beside TD-207's. The content is otherwise ready. I read the whole v3.5..origin/main diff of ledgerboard/ and found no behaviour change that Versions would leave out once both sides are kept. I ran v3.5 and origin/main side by side: TD-176 (field-lines and migrate-body on a commented Ask, and the base no longer offsetting a real fault), TD-181 (decided_file and add --decided), TD-182 (two gates refused, an item already on the base not), TD-188 (--board-only refused; v3.5's output identical to neither flag) and TD-192 (fmt --plan, a usage error in v3.5) all behave as written.",
+   "by": "ao-ledgerboard-protected-read-td-208",
+   "to": "build",
+   "head": "1ea769f28805d4b007ebb8716d13df2847bbbc30",
+   "findings": {
+    "all": 1,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-208",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T15:18:05Z",
+    "ended": "2026-12-17T15:23:00Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 1053281,
+      "cache_write": 144016,
+      "input": 24,
+      "output": 10856,
+      "turns": 12,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 3.6867
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T15:23:00Z"
   }
  ],
  "intent": null,
