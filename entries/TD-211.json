@@ -2,17 +2,18 @@
  "id": "TD-211",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-211",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-211",
  "pr": 537,
- "entered_at": "2026-12-17T15:31:06Z",
+ "entered_at": "2026-12-17T15:33:25Z",
  "counts": {
   "build:work-pushed": 2,
-  "review:changes-wanted": 1
+  "review:changes-wanted": 1,
+  "review:ship": 1
  },
- "moves": 3,
- "offers": 1,
+ "moves": 4,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -20,9 +21,9 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "c4c002dd7542857dc7b65c618b0b13defda53d10",
+   "head": "4c6caba1b04b906485999da453e21b962d3c56e6",
    "stage": "review",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -152,6 +153,59 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T15:31:06Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read 4c6caba1. Each answer, date, PR number and build id added checks against the archived board items, the build entries and docs/reviews/TD-098.md; no archived entry's plan Status still says it waits, and the target design's opening no longer says Not committed. One minor, not blocking: docs/plans/TD-098-board-migration-release.md Status dates the purchase of round 8 twice differently: 'an eighth (TD-106, 2026-11-14)' and 'Paul answered the item One more round (2026-11-13, #312), run as TD-106' (the board item's Decided line says 2026-11-13; TD-106's entry says 14).",
+   "by": "ao-ledgerboard-review-td-211",
+   "to": "protected-read",
+   "head": "4c6caba1b04b906485999da453e21b962d3c56e6",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-211",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T15:32:09Z",
+    "ended": "2026-12-17T15:33:25Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 527244,
+      "cache_write": 88053,
+      "input": 18,
+      "output": 5061,
+      "turns": 9,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.5083
+      }
+     }
+    },
+    "spent_before": {
+     "claude-sonnet-5-5": {
+      "input": 26,
+      "output": 8768,
+      "cache_read": 1121987,
+      "cache_write": 120837,
+      "turns": 13,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.7955
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T15:33:25Z"
   }
  ],
  "intent": null,
