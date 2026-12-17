@@ -54,7 +54,7 @@
    "ok": "## **Go on the parts?**\n\n**Kind:** decide\n**Added:** 2026-01-06\n**Session:** w-1\n**Context:** TD-500 decision (pat)\n**Parts:** TD-501, TD-502\n**Due:** 2026-01-20\n**Answers:** Go (default) | Not yet | One more round\n**Decided:** 2026-01-15 by pat — Go\n**Closed:** 2026-01-15 — lifted\n"
   },
   "no_gate_refused": {
-   "refused": "only an item whose Context names a gate is closed by its answer"
+   "refused": "only an item whose Context names exactly one gate is closed by its answer"
   },
   "not_a_decide_refused": {
    "refused": "only a decide closes the item it answers (close)"

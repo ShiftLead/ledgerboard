@@ -1163,10 +1163,12 @@ text is. Each refusal names its cure. An answer with nothing left to lift, a wai
 such an item write as above, and an `event (<name>)` gate is not affected.
 
 **Closing on the answer** (v2.4): `closes(item, label, entries_after)` says whether answering closes the item in
-the same write. On an item whose Context names a gate, a waiting-only answer closes it, and a lifting one does
-when the Context names this repo's entry (a bare `TD-n`) and nothing listed still carries the gate after the write
+the same write. On an item whose Context names exactly one gate (a `decision` or an `event`, one written twice alike
+counting once), a waiting-only answer closes it, and a lifting one does when the Context also names exactly one
+entry, this repo's (a bare `TD-n`), and nothing listed still carries the gate after the write
 — neither that entry nor any `Parts:` id (an id `entries_after` lacks carries nothing). Its callers give it the
-open entries' texts alone, so an archived part, left out, carries nothing (v2.6). Every other answer is a
+open entries' texts alone, so an archived part, left out, carries nothing (v2.6). On an item whose Context names no
+gate, or two or more, no answer closes it, a waiting-only one included. Every other answer is a
 work order, and the item stays open until whoever acts on it closes it; a lifting answer on another repo's entry
 stays open until that repo's lift merges. A lifting answer that does not close the item is never written on it by
 the `set by=` route's board half (*The board writer*, v2.7): the item stays unanswered until the person answers it
@@ -1916,9 +1918,10 @@ sets that is there is rewritten in place. A line it adds or rewrites ends as the
 - **due** sets the item's `Due:`, the real deadline;
 - **done** sets `Closed: <today>`, or `Closed: <today> — <why>`;
 - **decide** sets `Decided: <today> — <answer>`, or with `by` `Decided: <today> by <by> — <answer>`, replacing an
-  earlier one. It refuses a `by` that is not a person's name. With `close`, on an item whose Context names a
-  gate, it also sets `Closed: <today> — kept waiting` for a waiting-only answer or `Closed: <today> — lifted` for a
-  lifting one, and refuses any other answer (`closes()` says when to pass it). An answer that fills one of the
+  earlier one. It refuses a `by` that is not a person's name. With `close`, on an item whose Context names exactly
+  one gate, it also sets `Closed: <today> — kept waiting` for a waiting-only answer or `Closed: <today> — lifted` for a
+  lifting one; it refuses any other answer, and an item whose Context names no gate or two or more (`closes()` says
+  when to pass it). An answer that fills one of the
   item's forms is written as its fill, the head as offered (v2.8); one that is a form as offered, unfilled, is
   refused (*<head> needs its words*). With `delegate` (v3.4), it writes the delegated form, the delegate as the
   grant spells it, the person as `People:` does, the scope as the item's `Scope` does, and refuses an answer
@@ -2122,8 +2125,9 @@ back; it never runs git, the network or anything of a consumer's. Its actions:
   lifting answer or a work order leaves it decided but open, the lift being a tool PR in that repo, and a
   waiting-only one closes it (`kept waiting`); with no one gate, it stays decided but open on any answer.
   `--ledger` and `--board-only` are refused there, before those checks, since it has no ledger half here (TD-188).
-  An item whose Context names a gate but not one entry is answered on the board alone,
-  closed per `closes()` (a waiting-only answer closes it). `--ledger` and `--board-only` on any item but a lift's
+  Any other item whose Context names a gate, but not exactly one entry and one gate, is answered on the board alone,
+  closed per `closes()`: with exactly one gate, a waiting-only answer closes it and any other leaves it decided but
+  open; with two or more, it stays decided but open on any answer. `--ledger` and `--board-only` on any item but a lift's
   are a refusal;
 - **`fmt`** — `canonical_item_file()` of every open item file (each `*.md` file directly in the board's directory
   but `README.md`; archived files, other names and subdirectories untouched, and an `*.md` file whose name is no
