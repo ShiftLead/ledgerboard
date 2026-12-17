@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-335",
+ "holder": null,
  "branch": "build-td-335",
  "pr": 625,
  "entered_at": "2026-12-17T23:33:07Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "386e4739912aabb2d188650828119c0e8419fb63",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "386e4739912aabb2d188650828119c0e8419fb63",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -91,6 +96,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T23:33:07Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 386e4739. The tie-break does what the entry asks: _card_order() now ends its choice with the member's place in the file, and components() does give members in file order, so the choice is a total order. Checked by running: on main the twin case gives both orders across 8 hash seeds; at the head it gives the file's order for both file orders, and the same holds for twins downstream of a cycle (12 seeds). The new test cannot pass without the change (for any one seed, one of its two file orders fails on main). SPEC's The rank and the v4.0 note match the code; nothing else changes order. Suite 502, fixtures 544 and ruff pass at the head.",
+   "by": "ao-ledgerboard-protected-read-td-335",
+   "to": "merge",
+   "head": "386e4739912aabb2d188650828119c0e8419fb63",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-335",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T23:33:38Z",
+    "ended": "2026-12-17T23:36:15Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 170774,
+      "cache_write": 40889,
+      "input": 8,
+      "output": 3617,
+      "turns": 4,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.0414
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T23:36:15Z"
   }
  ],
  "intent": null,
@@ -101,5 +147,10 @@
   "ao-ledgerboard-protected-read-td-335": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "386e4739912aabb2d188650828119c0e8419fb63",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
