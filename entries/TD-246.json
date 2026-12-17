@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-246",
+ "holder": null,
  "branch": "build-td-246",
  "pr": 598,
  "entered_at": "2026-12-17T20:36:20Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "c18702144afa342ef1d3970f5acf67534e665579",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "c18702144afa342ef1d3970f5acf67534e665579",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T20:36:20Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at c18702144afa342ef1d3970f5acf67534e665579. The midpoint() docstring now says what SPEC.md The rank says, and the function bears it out: over about 538,000 ordered key pairs (keys of up to 4 characters from 0 1 z | - A, either end open) every result lay strictly between its ends, and every one ending in 0 was a prefix of the upper key. The function's code is unchanged from the merge base (syntax trees compared without the docstring). The new test fails when midpoint() is changed to write 0 past the prefix. Suite (481) and fixtures (544) pass at the head; it merges cleanly with main.",
+   "by": "ao-ledgerboard-protected-read-td-246",
+   "to": "merge",
+   "head": "c18702144afa342ef1d3970f5acf67534e665579",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-246",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T20:37:26Z",
+    "ended": "2026-12-17T20:40:06Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 123453,
+      "cache_write": 52180,
+      "input": 6,
+      "output": 3476,
+      "turns": 3,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.2483
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T20:40:06Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-246": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "c18702144afa342ef1d3970f5acf67534e665579",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
