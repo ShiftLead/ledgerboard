@@ -2,19 +2,19 @@
  "id": "TD-237",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-237",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-237",
  "pr": 566,
- "entered_at": "2026-12-17T17:28:18Z",
+ "entered_at": "2026-12-17T17:30:42Z",
  "counts": {
   "build:work-pushed": 3,
-  "review:ship": 1,
+  "review:ship": 2,
   "protected-read:refused": 1,
   "review:changes-wanted": 1
  },
- "moves": 6,
- "offers": 1,
+ "moves": 7,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -22,9 +22,9 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "ab48a915c755eba55a9392402d9cf2da5a359973",
+   "head": "7ce9b56beabb57c096252b5f1cf30c509e5458a1",
    "stage": "review",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   },
   "protected-read": {
    "head": "6a275b00238033bf0394e9f2764539c537f75dbd",
@@ -311,6 +311,59 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T17:28:18Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Ready at 7ce9b56. SPEC and the writer now agree on an undeclared field, Tracker included; suite (450) and fixtures (534) pass, and I ran set value change, set remove, retitle, note and archive on a standing entry carrying one: none refused, as SPEC says. 1 finding, non-blocking: SPEC.md's v4.0 note says a Fields: line that declares Tracker is flagged '(fields-decl: \u2139 while the line is unchanged)'. That holds only against a base. 'ledger --check' with no --base reports it as an error and exits 1. Reproduced on 'Fields: Owner = a | b; Tracker = x | y': main exits 0, this head exits 1. A consumer running --check without a base goes red on upgrade until it drops the part, so the note (and the release note) should say that.",
+   "by": "ao-ledgerboard-review-td-237",
+   "to": "protected-read",
+   "head": "7ce9b56beabb57c096252b5f1cf30c509e5458a1",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-237",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T17:28:40Z",
+    "ended": "2026-12-17T17:30:42Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 342994,
+      "cache_write": 77635,
+      "input": 12,
+      "output": 3151,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.4107
+      }
+     }
+    },
+    "spent_before": {
+     "claude-sonnet-5-5": {
+      "input": 40,
+      "output": 15055,
+      "cache_read": 1764744,
+      "cache_write": 208709,
+      "turns": 20,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.3384
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T17:30:42Z"
   }
  ],
  "intent": null,
