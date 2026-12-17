@@ -1795,8 +1795,8 @@ the directory; on an empty `Board`, the path that was missing).
   `who_answered(board, by)` does through `board_people()`; and a consumer calls
   `version_problem(board)` before it trusts the rest. `people_problems(board)` and
   `answered_by_problems(board)` of a `Board` give `(path, problem)` pairs, the path `README.md` for a board read
-  from a directory and the basename of `Board.path` for one read from a file; a missing `People:` or `Answered
-  by:` line is named under that path too. `board_problems()` raises `Refused` for a `board` read from a file (*The
+  from a directory and the basename of `Board.path` for one read from a file; a missing `People:` line is named
+  under that path too. `board_problems()` raises `Refused` for a `board` read from a file (*The
   gate*). `item_record()` gives an item's record, of either major, with `text` the item's words and no `line`, and
   these keys (v3.0), every other key as before: `id`, a string
   `"YYYY-MM-DD-<8 hex>"`, or `null` for a v2 line with no readable date; `path`, a string, the file's path in the
