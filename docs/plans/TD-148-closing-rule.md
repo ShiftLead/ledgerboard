@@ -138,14 +138,22 @@ then reads the body without the tail, as meant.
 
 **The tail check.** Before its other read-back, `edit_entry()`, `_logged()`, `status_notes_to_log()`,
 `migrate_body()` and `entry_text()` each compare `_entry_tail()` of what they are about to return with the tail they
-were given (`""` for `entry_text()`), leading blank lines dropped from both, and refuse a difference. So a writer that
-forgets the tail is refused, not silent. It also refuses two writes that were accepted before, each on an entry with
-no closing rule: words that end the body in a thematic break below a blank line (`edit --section Fix` with `Steps.`, a
-blank line, `---` where the Fix is last; a new entry whose last section ends so), and an `edit --remove` that leaves
-such a break last. Written, the break would leave its section and become the entry's closing rule, which nobody asked
-for. The refusal says: *the entry would end in a thematic break, which is its closing rule and no section's text —
-leave the break out, or delete it by hand first*. Where the entry has a closing rule already, the same words are
-accepted: the typed break is then text above the rule, as *The one line* says.
+were given (`""` for `entry_text()`), leading blank lines dropped from both, and refuse any difference. So a writer
+that forgets the tail is refused, not silent, and no write moves text into the tail or out of it. Four kinds of write
+that were accepted before are refused by it:
+
+- on an entry with no closing rule, words that end the body in a thematic break below a blank line (`edit --section
+  Fix` with `Steps.`, a blank line, `---` where the Fix is last; a new entry whose last section ends so), and an
+  `edit --remove` that leaves such a break last. Written, the break would leave its section and become the closing
+  rule, which nobody asked for. The refusal says: *the entry would end in a thematic break, which is its closing rule
+  and no section's text — leave the break out, or delete it by hand first*;
+- on an entry with a closing rule, words put right above it that end in a comment-only line (the comment would join
+  the tail), and words that open a code fence and never close it (the rule would be inside the fence, so no rule).
+  The refusal, for any difference where the tail given was not empty, says: *the entry's closing rule would not stay
+  its end as written — end the words with text, not a comment or an open code fence*.
+
+Where the entry has a closing rule already, words ending in a break are accepted: the typed break is then text above
+the rule, as *The one line* says.
 
 **The question's verdict.** `ask_pr_verdict()` asks that the head entry file's last line be the note `ask_gate()`
 ends on, and it reads that line from the raw file. With the tail kept below the Log, the file ends in the tail, and
@@ -174,7 +182,7 @@ in a v2 file is read by nothing, and costs one line. `split_notes()` names nothi
 
 Before D1 a closing rule is the last line of the last section. Under D1 that section's text ends before the
 tail. A ledger with no closing rule reads and flags exactly as before, and
-writes as before but for the two refusals of *The tail check*. `canonical()` writes no different
+writes as before but for the first two refusals of *The tail check*. `canonical()` writes no different
 byte for any entry. `check()` flags less, but for one shape: the tail held only a break, blank lines and comments,
 so taking it out of a section removes text a flag can name and adds none, on the raw and the comment-dropped paths
 alike, except that a fence line in a comment in the tail no longer pairs one above it (D1, *A fence line in a
@@ -223,8 +231,10 @@ and a new bullet after *The body* bullet and its sub-bullets, before *Data field
 >   with comments dropped alike. A v1 ledger's `---` between entries is the entry above's closing rule, and a
 >   split keeps it in that entry's file. Every writer keeps the closing tail as written, as the entry's end, after what it
 >   adds or replaces, with one blank line put between them where the closing tail, with comments dropped, does not
->   open with a blank line and the body above it is not empty. On an entry with no closing rule, a write that would
->   end the body in one (a section's words ending in such a line, or a section removed from below it) is refused. A fence line inside a comment in the closing tail pairs with none above it (`fence-open`).
+>   open with a blank line and the body above it is not empty. A write after which the closing
+>   tail, its leading blank lines aside, would not be the one the entry had is refused: on an entry with none, a
+>   section's words ending the body in such a line, or a section removed from below one; on an entry with one, words
+>   above it that end in a comment-only line or leave a code fence open. A fence line inside a comment in the closing tail pairs with none above it (`fence-open`).
 >   Only the last such line is one; a break with words after it, or with words on the line above it (a setext
 >   underline), is text.
 
@@ -271,7 +281,8 @@ its one final newline, ends in the line* becomes:
 > reads and its context leave it out, and `migrate-body` leaves it in place; a fence line in a comment in the
 > closing tail no longer pairs one above it (`fence-open`). Writers put what they add before it, where they put it
 > after until now, and `ask_pr_verdict()` reads the question's note above the closing tail. The last section of an entry with one reads without it; an entry without one reads and flags as before,
-> and writes as before, but that a write which would end it in such a break is now refused. An earlier release reads
+> and writes as before, but that a write which would end it in such a break is now refused, as is one
+> that would change the closing tail of an entry with one. An earlier release reads
 > a Log that a v3.N writer put above a closing rule as holding a line that is no Log line (`log-line`). No item key, canonical form or Log line changes.
 
 **Elsewhere in SPEC.** *An entry's own answers* (a field that runs past its line), *Text a person reads* (an Ask's
@@ -320,8 +331,9 @@ All invented, no real ledger's text. Each `check()` case calls `check()` (so `bo
   tail, no blank inserted: both tails open blank only once dropped).
 - *The tail check*: `edit --section Fix` with the words `Steps. / (blank) / ---` on an entry that ends in its Fix with
   no rule (refused, in the check's words), and on one with a closing rule (accepted, the typed break above the rule);
-  `edit --section Ask --remove` on an ungated `Fix / (blank) / --- / (blank) / Ask` (refused, the same words); and an
-  `entry_text` case whose last section ends `(blank) / ---` (refused, the same words). In `fixtures/lift/`, a
+  `edit --section Ask --remove` on an ungated `Fix / (blank) / --- / (blank) / Ask` (refused, the same words); on
+  an entry ending in its Fix and a closing rule, `edit --section Fix` with `x / (blank) / <!-- c -->` and with
+  ``x / (blank) / ``` `` (each refused, in the second message's words); and an `entry_text` case whose last section ends `(blank) / ---` (refused, in the first message's words). In `fixtures/lift/`, a
   `lift_gate()` and a `reassign_gate()` on an entry with a closing rule (the Log line above it, the tail kept).
 - `fixtures/ledger_writer/`: `migrate-body` on a ledger holding an entry whose Ask has a second paragraph and a
   closing rule (the Context made, the tail last, as written) and one whose only extra line is the rule (already
