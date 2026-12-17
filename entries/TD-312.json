@@ -2,17 +2,18 @@
  "id": "TD-312",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "second-read",
- "holder": "ao-ledgerboard-second-read-td-312",
+ "stage": "fact-check",
+ "holder": null,
  "branch": "design-td-312",
  "pr": 556,
- "entered_at": "2026-12-17T16:17:05Z",
+ "entered_at": "2026-12-17T16:24:28Z",
  "counts": {
   "design:work-pushed": 1,
-  "first-read:ship": 1
+  "first-read:ship": 1,
+  "second-read:ship": 1
  },
- "moves": 2,
- "offers": 1,
+ "moves": 3,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -22,6 +23,11 @@
   "first-read": {
    "head": "d898c3d45005ff9dfab5015f23c2069546a1eb98",
    "stage": "first-read",
+   "outcome": "ship"
+  },
+  "second-read": {
+   "head": "d898c3d45005ff9dfab5015f23c2069546a1eb98",
+   "stage": "second-read",
    "outcome": "ship"
   }
  },
@@ -114,6 +120,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T16:17:05Z"
+  },
+  {
+   "from": "second-read",
+   "outcome": "ship",
+   "reason": "Ready, read at d898c3d4 (same head as the first read). Docs only; TD-312's Done when is met: round 7 and its closing fact-checks are recorded, the fixes are in the plan, the synopsis says where the design stands, TD-148's end-of-rounds item is on the board, the entry archives here. I built D1 and the tail check on main (6e8c7894) in a scratch copy from the plan's words: the 425 tests and 506 fixture checks are green, and the plan's main outcomes I tried came out as written, F68's included. About 100,000 random write attempts, main against the copy: no canonical bytes differ, and outside the shape in finding 1 the only newly refused writes are the kinds The tail check names. Four findings, none blocking, for the next round, or for B1's Fix if the answer is Go. 1. (The first read's finding 2, confirmed by running, and wider.) With a fence line in a comment on each side of the closing rule, main accepts note and archive --as-is, and the copy refuses both through edit_entry()'s older read-back, not the tail check. Random runs also found such entries refused by edit --section and by migrate-body (fence-open). D1's 'A fence line in a comment' calls this only a flag. The reverse happens too: with the fence comment in the tail alone, writes main refuses are accepted. Say both, with a fixture. 2. (The first read's finding 1, confirmed in part by running.) 'Sees one thing from a vN writer' in Consumers is false: an Answers that vN's edit --section writes above the rule is refused by main's entry_answers() (runs past its line), where main's own output is read. An Ask put there follows from The problem's field-lines case; I did not run that write. SPEC's Versions text names only log-line. The checker-first order still holds. 3. docs/synopses/TD-148.md says round 7 tested that every tool agrees on about 57,000 made-up entries 'without finding a disagreement'. The record's R9 claims something else for those runs: no difference in canonical bytes, no comment split, no tail lost. Reword it to that. 4. cadence.md 4.8 has a closing fact-check repeat until it raises nothing. R12 raised four minor ones (F71 to F74) and the rounds stopped, with F68 to F74's fixes not run again. The plan's record, TD-148's synopsis and the board item say so or nearly so, so nobody is misled; the next round's opening fact-check should cover them.",
+   "by": "ao-ledgerboard-second-read-td-312",
+   "to": "fact-check",
+   "head": "d898c3d45005ff9dfab5015f23c2069546a1eb98",
+   "findings": {
+    "all": 4,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-second-read-td-312",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T16:18:07Z",
+    "ended": "2026-12-17T16:24:28Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 1005130,
+      "cache_write": 100585,
+      "input": 24,
+      "output": 10324,
+      "turns": 12,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 2.7794
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T16:24:28Z"
   }
  ],
  "intent": null,
