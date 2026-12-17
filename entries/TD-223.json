@@ -10,10 +10,29 @@
  "counts": {},
  "moves": 0,
  "offers": 1,
- "waits": null,
+ "waits": "person",
  "blocked": null,
- "answers": null,
- "asked": null,
+ "answers": {
+  "Archive the entry": {
+   "archive": true
+  },
+  "Build it anyway": "build",
+  "Something else: <what>": null
+ },
+ "asked": {
+  "nonce": "61f95a30a0ab",
+  "ask": "Build ended as not needed, what next?",
+  "context": "Already done by PR #567 (TD-239, merged 2026-12-17), which added test_where_a_fenced_block_ends to the Relink tests in tests/test_ledger_writer.py. Checked on main at adfddcb9 by removing each of the entry's five rules from _fenced_blocks() in ledgerboard/ledger.py, one at a time, and running the Relink tests: they pass unchanged, and each removal fails at least that test (a block closes; same character; at least as long; nothing after the closing fence; an unclosed block runs to the end). So the entry's Done when is met. No branch work or PR made. TD-223 is still Open in the ledger and can be archived as resolved by PR #567.",
+  "answers": {
+   "Archive the entry \u2014 the home archives it": {
+    "archive": true
+   },
+   "Build it anyway \u2014 a session builds it in this stage again": "build",
+   "Something else: <what> \u2014 a session takes your words back to the stage that asked": null
+  },
+  "at": "2026-12-17T18:53:25Z",
+  "after_merge": false
+ },
  "answer": null,
  "verdicts": {},
  "history": [
@@ -55,21 +74,7 @@
    "at": "2026-12-17T18:53:25Z"
   }
  ],
- "intent": {
-  "person": "paul",
-  "ask": "Build ended as not needed, what next?",
-  "context": "Already done by PR #567 (TD-239, merged 2026-12-17), which added test_where_a_fenced_block_ends to the Relink tests in tests/test_ledger_writer.py. Checked on main at adfddcb9 by removing each of the entry's five rules from _fenced_blocks() in ledgerboard/ledger.py, one at a time, and running the Relink tests: they pass unchanged, and each removal fails at least that test (a block closes; same character; at least as long; nothing after the closing fence; an unclosed block runs to the end). So the entry's Done when is met. No branch work or PR made. TD-223 is still Open in the ledger and can be archived as resolved by PR #567.",
-  "answers": {
-   "Archive the entry \u2014 the home archives it": {
-    "archive": true
-   },
-   "Build it anyway \u2014 a session builds it in this stage again": "build",
-   "Something else: <what> \u2014 a session takes your words back to the stage that asked": null
-  },
-  "at": "2026-12-17T18:53:25Z",
-  "nonce": "61f95a30a0ab",
-  "after_merge": false
- },
+ "intent": null,
  "closed_at": null,
  "spent_before": {
   "ao-ledgerboard-build-td-223": {}
