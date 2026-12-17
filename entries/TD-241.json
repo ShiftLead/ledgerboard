@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-241",
+ "holder": null,
  "branch": "build-td-241",
  "pr": 593,
  "entered_at": "2026-12-17T20:08:52Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "ba8e95e55ae627058e2f2f3d0a2c924e8dd3da17",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "ba8e95e55ae627058e2f2f3d0a2c924e8dd3da17",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T20:08:52Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at ba8e95e55ae627058e2f2f3d0a2c924e8dd3da17. No findings. The fallback now picks only from dependency loops that wait on nothing left outside themselves, as SPEC.md The rank says. Suite (480 tests) and fixtures (543) pass on a clone of the head. All four fixture groups order wrongly under main's module and correctly here, so the fixture tests the change. In my own random comparison of 8,000 ledgers with main: the 3,641 with no loop ordered the same; in the 4,359 with one, every dependency not on a loop was honoured (main broke one in 1,002); card keys, flags and the pickable list were equal in all. TD-335's run-to-run swap reproduced under six hash seeds.",
+   "by": "ao-ledgerboard-protected-read-td-241",
+   "to": "merge",
+   "head": "ba8e95e55ae627058e2f2f3d0a2c924e8dd3da17",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-241",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T20:09:56Z",
+    "ended": "2026-12-17T20:12:01Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 245997,
+      "cache_write": 65262,
+      "input": 10,
+      "output": 4990,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.6163
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T20:12:01Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-241": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "ba8e95e55ae627058e2f2f3d0a2c924e8dd3da17",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
