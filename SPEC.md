@@ -2322,9 +2322,11 @@ ledger as a directory*); a write takes a v2 directory, and a v1 file is refused 
 
 **A gated write is refused** when the ledger after it has a `check()` error the ledger before it does not, both checked
 against one `old`: the ledger text of `--base`, else of the ledger as it stands. So a fault already there never
-blocks an unrelated write. Every ℹ the write brings, and `cross-repo`, is a note it prints, never a refusal. What
-the consumer judges beside it (the id against its counter, a wait written in prose, a blocker in a repo it read)
-it judges on the `--plan`. Every write but `fmt`, `migrate-body`, `split` and `relink` is gated; those four run no
+blocks an unrelated write. Every ℹ the write brings, and `cross-repo`, is a note it prints, never a refusal, whether
+it is on an entry the write changed or on another (v4.0): an `archive` that ends an entry's last blocker prints that
+entry's `blockers-archived`. A flag the ledger before the write had is not printed again.
+What the consumer judges beside it (the id against its counter, a wait written in prose, a blocker in a repo it
+read) it judges on the `--plan`. Every write but `fmt`, `migrate-body`, `split` and `relink` is gated; those four run no
 `gate()`, so they take no `--base` (a usage error, exit 2).
 
 A ledger write prints the paths it changed, or one JSON object with `--json` (`subject` is null: a ledger edit has
@@ -3038,6 +3040,11 @@ words of `Resolved. Shipped it` into the Log as a note, and a `— was:` after t
 such a Status as prose: `note` left it, and `archive` and `reopen` copied it whole into one `was:` line, as they
 still do `Resolved. by hand`, whose `by` names no id. Only these writers change; every field, flag, item key and
 existing Log line reads as before.
+
+**v4.0 prints a write's notes on the entries it left alone** (TD-255; *The ledger writer*): a gated write's `notes`
+hold each new flag on an entry the write did not change, where v3.5 left them out, so an `archive` that ends an
+entry's last blocker says so (`blockers-archived`). `gate()` returns them too, and so does each write's `notes` with
+`--json` or `--plan`. No write is refused that was not, and no parse, item key, canonical form or Log line changes.
 
 ## Appendix: grammar
 

@@ -52,6 +52,39 @@ class Boundary(unittest.TestCase):
         self.assertIn("SYNCED FILE — canonical copy: ShiftLead/ledgerboard ledgerboard/ledger.py", first[1])
 
 
+class Notes(unittest.TestCase):
+    """The notes a gated write prints (SPEC *The ledger writer*, a gated write), on entries it did not change (TD-255)."""
+    WAITS = ("## TD-002: A weekly report\n\n**Priority:** Low\n**Added:** 2026-01-03\n**Status:** Open\n"
+             "**Blocked by:** TD-001\n\n**Why:** the totals are added up by hand.\n")
+    FREED = "ℹ TD-002: every blocker is archived (TD-001) — pickable; the Blocked by field can go"
+
+    def archive(self, d: str, tid: str = "TD-001", **kw) -> W.Plan:
+        return W.plan_archive(W.Ledger.open(d), tid, why="done", today="2026-01-15", **kw)
+
+    def test_an_archive_names_the_entry_it_frees(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = ledger(tmp, **{"TD-002.md": self.WAITS})
+            self.assertEqual(self.archive(d).info["notes"], [self.FREED])
+            code, out, err = run("archive", "TD-1", "--why", "done", "--ledger", d, "--today", "2026-01-15")
+            self.assertEqual((code, err), (0, f"note — {self.FREED}\n"))
+            self.assertEqual(Path(d, "TD-002.md").read_text(encoding="utf-8"), self.WAITS)
+
+    def test_a_blocker_left_open_frees_nothing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = ledger(tmp, **{"TD-002.md": self.WAITS.replace("TD-001\n", "TD-001, TD-003\n"),
+                               "TD-003.md": E1.replace("TD-001", "TD-003")})
+            self.assertEqual(self.archive(d).info["notes"], [])
+
+    def test_a_note_already_there_is_not_printed_again(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = ledger(tmp, **{"TD-002.md": self.WAITS, "TD-003.md": E1.replace("TD-001", "TD-003")})
+            base = W.Ledger.open(d)  # where the change started, before TD-001's archive
+            W.apply(self.archive(d))
+            for kw in ({}, {"base": base}):
+                with self.subTest(base=bool(kw)):
+                    self.assertEqual(self.archive(d, "TD-003", **kw).info["notes"], [])
+
+
 @contextlib.contextmanager
 def local_zone(tz: str):
     """The process's local zone is ``tz`` (a POSIX string, which needs no zone files)."""

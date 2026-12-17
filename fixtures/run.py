@@ -169,6 +169,8 @@ Fixtures, each an invented input and its expected JSON:
   and ``body_migrate_readback_refused`` (TD-222): a rewrite refused because it reads back as something else.
   ``archive_links_*`` (v4.0, TD-239): the links a move rewrites and leaves, around each form of code, an escaped
   title and a footnote. ``renumber_rank_padded`` (v4.0, TD-243): the rank line moves though it pads the id otherwise.
+  ``archive_resolved`` and the other archives of TD-001, the only blocker of TD-002, print TD-002's
+  ``blockers-archived`` among their ``notes`` (v4.0, TD-255).
 - ``status/cases.json`` → ``status/expected.json`` (v2.7; ``migrate/``'s ``status_problem`` group until v3.0, which
   removed ``migrate_entry()``): ``status_problem()`` of each form, in its place and out of it.
 - ``person_text/cases.json`` → ``person_text/expected.json`` (v3.2): *Text a person reads* — each case a call
