@@ -5,19 +5,26 @@
  "object": "546",
  "team": "lb-grind",
  "flow": null,
- "stage": "review",
- "holder": "ao-ledgerboard-review-job-pr-546",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "lift/TD-135/until-2026-12-16",
  "pr": 546,
- "entered_at": "2026-12-17T15:11:15Z",
+ "entered_at": "2026-12-17T15:12:12Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "person_line": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "f6c41bff3027c8db2f3a26fe13e0036a19b7dadb",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -27,6 +34,15 @@
    "to": "review",
    "head": "f6c41bff3027c8db2f3a26fe13e0036a19b7dadb",
    "at": "2026-12-17T15:11:15Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read f6c41bf: diff removes only 'until 2026-12-16' from TD-135's Blocked by and adds the Log line; date reached (today 2026-12-17), TD-134 archived Resolved 2026-11-17, consumer migrate PRs agent-cadence#263 and shiftlead#4107 both merged 2026-11-18.",
+   "by": "ao-ledgerboard-review-job-pr-546",
+   "to": "protected-read",
+   "head": "f6c41bff3027c8db2f3a26fe13e0036a19b7dadb",
+   "at": "2026-12-17T15:12:12Z"
   }
  ],
  "closed_at": null
