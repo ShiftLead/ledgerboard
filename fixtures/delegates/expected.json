@@ -69,6 +69,26 @@
    ]
   ]
  },
+ "faults: a delegate for itself, its scope and its grant repeated": {
+  "ok": [
+   [
+    "README.md",
+    "delegates: pat is granted for itself"
+   ],
+   [
+    "README.md",
+    "delegates: pat for pat names the scope merge-line twice"
+   ],
+   [
+    "README.md",
+    "delegates: pat is granted for itself"
+   ],
+   [
+    "README.md",
+    "delegates: pat for pat is granted twice"
+   ]
+  ]
+ },
  "faults: a delegate on People": {
   "ok": [
    [
