@@ -238,6 +238,13 @@
   ]
  },
  {
+  "name": "code_tokens: url-joined-span",
+  "fn": "code_tokens",
+  "args": [
+   "see https://x.io/`a_b` now, and https://x.io/(`c`)."
+  ]
+ },
+ {
   "name": "code_tokens: double-backtick-span",
   "fn": "code_tokens",
   "args": [

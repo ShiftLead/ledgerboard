@@ -2375,8 +2375,9 @@ place, by a stand-in (a backtick with no partner is a plain character). A piece 
 that no pattern, `ACTOR_WORDS`, `actors`, `people`, `coined` or `labels` entry reads, so *`foo`'s* is one word
 and *`a`/`b`* one word; each span or fence in it is a code token, spelled as the span is written or as `a code
 block`. Then, outside them, a markdown link's target (`](…)`, the `]` kept) and a bare
-URL are dropped; a bare URL is `https?://\S*` up to and not including a run of `. , ; : ! ? ) ] } " ' * _`
-that ends its piece, so *see https://x.io/guide?* keeps its `?`. The rest is read as whitespace-separated pieces; each is
+URL are dropped; a bare URL is `https?://` and what follows it up to whitespace or a stand-in, not including a
+run of `. , ; : ! ? ) ] } " ' * _` that ends it, so *see https://x.io/guide?* keeps its `?` and the span in
+*see https://x.io/`a_b` now* is still a code token. The rest is read as whitespace-separated pieces; each is
 stripped of leading `( [ { " ' * _` and trailing `. , ; : ! ? ) ] } " ' * _`, then of an ending `'s`, and a piece holding no letter or
 digit after the strip (`—`, `-`, `&`, `/`, `~/`) is no word; a letter and a digit are Python's (`str.isalnum()`
 of a character), and a pattern's classes are as written. A pattern below matches the whole stripped word unless
@@ -2933,6 +2934,10 @@ never took it.
 sweep's `decide` takes the first `Ask` whose lead lies outside every HTML comment, where it took the first of any, so
 a commented-out template no longer hides an entry's question; and `migrate-body` counts only such Asks, so a template
 beside a real Ask is no longer refused as two. An entry with no Ask lead inside a comment reads as before.
+
+**v3.6 ends a bare URL at a code span** (TD-260; *Text a person reads*): a bare URL runs to whitespace or a
+stand-in, where it ran to whitespace, so a code span joined to an address (*https://x.io/`a_b`*) is still a
+code token rather than dropped with it. Text with no span against an address reads as before.
 
 **v4.0 reads the body's strict form alone** (TD-135; *The ledger*, *The entry*, *The body's shape*, *Text a person
 reads*, *The ledger writer*), the second of v3.3's two steps. A lead is `**Name:**`: a paragraph opening with a bold
