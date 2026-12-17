@@ -1,0 +1,130 @@
+"""The package's boundary (AGENTS.md *What this repo is*): the module reads no file, and none of the three files
+runs a process or reaches the network. Held by reading each file's source, so a call on a path no test takes is
+still seen: its imports, what it uses of each import, and the builtins that need no import."""
+
+import ast
+import importlib
+import sys
+import types
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+# What a file may use of each module it imports: the names listed, or with ANY every name that is not itself a
+# module (``re.compile``, never ``json.codecs``). A module that can reach outside the text has its names listed.
+ANY = None
+TEXT = {"__future__": ANY, "collections": ANY, "collections.abc": ANY, "dataclasses": ANY, "datetime": ANY, "re": ANY}
+CLI = {"argparse": ANY, "json": ANY, "os.path": ANY, "sys": {"argv", "exit", "stderr", "stdin", "stdout"}}
+ALLOWED = {
+    # hashlib (v3.0): key_id()'s SHA-256, a function of the text alone
+    "__init__.py": {**TEXT, "hashlib": {"sha256"}, "logging": {"getLogger"}, "typing": ANY},
+    "board.py": {**TEXT, **CLI, "secrets": ANY, "tempfile": {"mkstemp"}, "ledgerboard": ANY, "ledgerboard.ledger": ANY,
+                 "os": {"chmod", "fdopen", "listdir", "mkdir", "replace", "rmdir", "sep", "stat", "umask", "unlink"}},
+    "ledger.py": {**TEXT, **CLI, "ledgerboard": ANY, "ledgerboard.board": ANY, "os": {"listdir", "sep"}},
+}
+# Builtins that run code the source does not show, or reach every other builtin by name; and the ones that read.
+HIDDEN = {"__builtins__", "__import__", "__loader__", "__spec__", "breakpoint", "compile", "eval", "exec", "globals"}
+READS = {"input", "open"}
+
+
+def outside(file: str, source: str) -> list[str]:
+    """What ``source``, as the package's ``file``, uses beyond ``ALLOWED`` and the builtins it may call."""
+    tree, allowed, found = ast.parse(source), ALLOWED[file], []
+    refused = HIDDEN | READS if file == "__init__.py" else HIDDEN
+    parent = {child: node for node in ast.walk(tree) for child in ast.iter_child_nodes(node)}
+    bound: dict[str, str] = {}  # each name an import gives a module anywhere in the file, to that module
+
+    def use(node: ast.AST, module: str, name: str) -> str | None:
+        """Record ``module.name`` if the file may not use it; the module it is, when it is one the file may use."""
+        full = f"{module}.{name}"
+        if full in allowed:
+            return full
+        names = allowed[module]
+        if names is ANY:
+            got = getattr(importlib.import_module(module), name, None)
+            ok = got is not None and not isinstance(got, types.ModuleType)
+        else:
+            ok = name in names
+        if not ok:
+            found.append(f"{file}:{node.lineno}: {full}")
+        return None
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for a in node.names:
+                if a.name not in allowed:
+                    found.append(f"{file}:{node.lineno}: import {a.name}")
+                else:
+                    bound[a.asname or a.name.split(".")[0]] = a.name if a.asname else a.name.split(".")[0]
+        elif isinstance(node, ast.ImportFrom):
+            module = ".".join(filter(None, ("ledgerboard" if node.level else "", node.module)))
+            if module not in allowed or node.level > 1:
+                found.append(f"{file}:{node.lineno}: from {'.' * node.level}{node.module or ''} import")
+                continue
+            for a in node.names:
+                if sub := use(node, module, a.name):
+                    bound[a.asname or a.name] = sub
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Name):
+            continue
+        if node.id in refused:
+            found.append(f"{file}:{node.lineno}: {node.id}")
+        module = bound.get(node.id)
+        while module:  # os, then os.path, then the name used of it
+            up = parent[node]
+            if not isinstance(up, ast.Attribute):  # passed on or renamed, where what is used of it is not seen
+                found.append(f"{file}:{node.lineno}: {module} itself, not a name of it")
+                break
+            module, node = use(up, module, up.attr), up
+    return found
+
+
+class Boundary(unittest.TestCase):
+    def source(self, file: str) -> str:
+        return (ROOT / "ledgerboard" / file).read_text(encoding="utf-8")
+
+    def test_every_file_of_the_package_is_held(self):
+        self.assertEqual({p.name for p in (ROOT / "ledgerboard").glob("*.py")}, set(ALLOWED))
+
+    def test_the_package_stays_inside(self):
+        for file in ALLOWED:
+            with self.subTest(file=file):
+                self.assertEqual(outside(file, self.source(file)), [],
+                                 "outside the boundary (AGENTS.md), or a harmless name to add to ALLOWED")
+
+    def assert_refused(self, file: str, *lines: str) -> None:
+        """Each of ``lines``, as a function added at the end of ``file``, is refused at its own line."""
+        source = self.source(file)
+        for line in lines:
+            with self.subTest(file=file, line=line):
+                body = "".join(f"    {part}\n" for part in line.split("; "))
+                added = f"{source}\ndef added(path):\n{body}"
+                start = source.count("\n") + 2  # the ``def`` line
+                got = outside(file, added)
+                self.assertTrue(got)
+                for problem in got:
+                    self.assertGreater(int(problem.split(":")[1]), start, problem)
+
+    def test_a_file_read_in_the_module_is_refused(self):
+        self.assert_refused(
+            "__init__.py", "open(path).read()", "read = open; read(path)", "input()", "import os", "import io",
+            "from pathlib import Path", "from . import board", "from .board import fs_read", "import logging.config",
+            "logging.FileHandler(path)", "from logging import FileHandler", "logging.os.listdir(path)",
+            "eval('open')(path)", "__import__('os')", "__builtins__['open'](path)", "globals()['__builtins__']")
+
+    def test_a_process_call_in_any_file_is_refused(self):
+        for file in ALLOWED:
+            self.assert_refused(
+                file, "import os; os.system('true')", "import os; os.popen('true')", "from os import system",
+                "import os as system_calls; system_calls.execv(path, [path])", "import os; run = os; run.fork()",
+                "import os; getattr(os, 'system')('true')", "import os; os.path.os.system('true')",
+                "import subprocess", "import socket", "import sys; sys.modules['os'].system('true')",
+                "from re import functools", "exec('import os')")
+        self.assert_refused("board.py", "tempfile._os.system('true')", "from . import ledger as L; L.os.system('true')")
+        self.assert_refused("ledger.py", "from .board import os", "from . import board as B; B.os.system('true')")
+
+
+if __name__ == "__main__":
+    unittest.main()
