@@ -167,6 +167,20 @@ def declarations(text: str) -> list[str]:
     return FIELDS_DECL_RE.findall(text[: first.start() if first else len(text)])
 
 
+def _below_header(body: str, key: str, rx: re.Pattern) -> str | None:
+    """The value of a field written below the header block, or None for no such line (v4.0, SPEC *The ledger*). A
+    line with an empty value is read only where every one is empty. Of several that say something, ``Blocked by``
+    is all their values, each different one once, so no line's blocker is lost to another's; any other field is the
+    first line in the format's own spelling, else the first."""
+    found = list(rx.finditer(body))
+    said = [m for m in found if m.group(1).strip(" \t\r")]  # a CRLF file's line ending is no value
+    if not said:
+        return found[0].group(1) if found else None
+    if key == "blocked by" and len(said) > 1:
+        return ", ".join(dict.fromkeys(m.group(1).strip(" \t\r") for m in said))
+    return next((m for m in said if m.group(0).startswith(f"**{key.capitalize()}:**")), said[0]).group(1)
+
+
 def entries(text: str) -> list[dict]:
     """The ledger's entry bodies, in file order: id, title, priority, blocked (raw or None), fields.
 
@@ -184,9 +198,9 @@ def entries(text: str) -> list[dict]:
         for key, rx in (("priority", PRIORITY_RE), ("type", TYPE_RE), ("blocked by", BLOCKED_RE),
                         ("part of", PART_OF_RE)):
             if key not in fields:
-                bm = rx.search(body)
-                if bm:
-                    fields[key] = bm.group(1)
+                value = _below_header(body, key, rx)
+                if value is not None:
+                    fields[key] = value
                     below.append(key)
         prio = first_word(fields.get("priority")) or None
         type_raw = fields.get("type") or None
@@ -5667,7 +5681,7 @@ def log_lines(text: str) -> list[dict]:
 def log_problems(text: str) -> list[tuple[str, str]]:
     """Why one entry's Log is not as its writers write it: [(kind, sentence)] — ``log-not-last`` (a
     section follows the Log, or two Logs) and ``log-line`` (a line that is not ``- YYYY-MM-DD:
-    words``, or a writer prefix not in its shape)."""
+    words``, a writer prefix not in its shape, or (v4.0) a date that is no day of the calendar)."""
     try:
         sections = _entry_sections(_entry_parts(text)[2])
     except Refused:
@@ -5687,6 +5701,8 @@ def log_problems(text: str) -> list[tuple[str, str]]:
             out.append(("log-line", f"its Log line {ln!r} is not `- YYYY-MM-DD: words`"))
         elif got["kind"] == "malformed":
             out.append(("log-line", f"its Log line {ln!r} begins with a writer's prefix but not in its shape"))
+        elif not _real_day(got["date"]):
+            out.append(("log-line", f"its Log line {ln!r} is dated {got['date']}, which is no day of the calendar"))
     return out
 
 
@@ -5759,10 +5775,11 @@ def _decision_missing(text: str, tid: str) -> str | None:
 def gate_age(text: str, gate: str) -> date | None:
     """The date ``gate`` (as written in Blocked by) has waited since, on one entry (SPEC *The Log*):
     its latest ``gate added``, ``kept waiting`` or ``gate reassigned`` (to it) Log line; else the
-    Log's first line; else the Added date; else None."""
+    Log's first line; else the Added date; else None. A date that is no day of the calendar (``2026-02-30``)
+    is skipped in each (v4.0), so the next one is read."""
     key, latest, first = _gate_key(gate), None, None
     for rec in log_lines(text):
-        if rec["date"] is None:
+        if not _real_day(rec["date"]):
             continue
         first = first or rec["date"]
         if rec["kind"] in LOG_AGE_KINDS and _gate_key(rec.get("to") or rec["gate"]) == key:
@@ -5770,7 +5787,7 @@ def gate_age(text: str, gate: str) -> date | None:
     if latest or first:
         return date.fromisoformat(latest or first)
     added = ISO_DAY_RE.search(_value(_entry_parts(text)[1], "added") or "")
-    return date.fromisoformat(added.group(0)) if added else None
+    return date.fromisoformat(added.group(0)) if added and _real_day(added.group(0)) else None
 
 
 def gate_added(text: str, gate: str) -> date | None:
@@ -7596,9 +7613,11 @@ def _unlifted_act(r: dict, num: int, key: str) -> bool:
 
 
 def _kept_waiting_within(text: str, gate: str, today: date, days: int) -> bool:
+    """Whether a ``kept waiting`` Log line for the gate is newer than ``days``. One whose date is no day of the
+    calendar is skipped (v4.0)."""
     key = _gate_key(gate)
     for rec in _log(text):
-        if rec["kind"] == "kept-waiting" and _gate_key(rec["gate"]) == key and rec["date"]:
+        if rec["kind"] == "kept-waiting" and _gate_key(rec["gate"]) == key and _real_day(rec["date"]):
             if (today - date.fromisoformat(rec["date"])).days < days:
                 return True
     return False

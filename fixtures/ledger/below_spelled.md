@@ -88,3 +88,113 @@ Ledgerboard: 2
 **Blocked by whom:** TD-711
 
 **Not blocked by:** TD-711
+
+## TD-719: An empty blocker in another spelling, then one in the exact spelling
+
+**Priority:** High
+**Status:** Open
+
+**Why:** a reason.
+
+**blocked by:**
+
+**Blocked by:** decision (Pat)
+
+**Ask:** say go on the export format.
+
+## TD-720: An empty blocker in the exact spelling, then one in another
+
+**Priority:** High
+**Status:** Open
+
+**Why:** a reason.
+
+**Blocked by:**
+
+**Blocked-by:** decision (Pat)
+
+**Ask:** say go on the export format.
+
+## TD-721: A closed blocker in another spelling, then a decision in the exact spelling
+
+**Priority:** High
+**Status:** Open
+
+**Why:** a reason.
+
+**Blocked-by:** TD-702
+
+**Blocked by:** decision (Pat)
+
+**Ask:** say go on the export format.
+
+## TD-722: A decision in another spelling, then a closed blocker in the exact spelling
+
+**Priority:** High
+**Status:** Open
+
+**Why:** a reason.
+
+**blocked by:** decision (Pat)
+
+**Blocked by:** TD-702
+
+**Ask:** say go on the export format.
+
+## TD-723: One blocker written twice
+
+**Priority:** High
+**Status:** Open
+
+**Why:** a reason.
+
+**blocked by:** TD-711
+
+**Blocked by:** TD-711
+
+## TD-724: Two empty blockers hold nothing
+
+**Priority:** High
+**Status:** Open
+
+**Why:** a reason.
+
+**blocked by:**
+
+**Blocked by:**
+
+## TD-725: The other three names twice, the exact spelling second
+
+**Status:** Open
+
+**Why:** a reason.
+
+**priority:** Low
+
+**Priority:** High
+
+**type:** feature
+
+**Type:** debt
+
+**part of:** none yet
+
+**Part of:** TD-711
+
+## TD-726: The other three names twice, the exact spelling empty or absent
+
+**Status:** Open
+
+**Why:** a reason.
+
+**Type:**
+
+**type:** feature
+
+**Part of:**
+
+**part-of:** TD-711
+
+**PRIORITY:** Medium
+
+**priority:** Low

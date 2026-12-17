@@ -2935,6 +2935,20 @@
     "decision (pat)",
     "decision (kim)"
    ]
+  },
+  {
+   "name": "no_such_day",
+   "text": "## TD-093: x\n\n**Priority:** Low\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** event (ready)\n\n**Why:** w\n\n**Log:**\n- 2026-02-30: looked\n- 2026-02-03: looked again\n- 2026-02-31: gate added: event (ready)\n",
+   "gates": [
+    "event (ready)"
+   ]
+  },
+  {
+   "name": "no_such_day_added",
+   "text": "## TD-093: x\n\n**Priority:** Low\n**Added:** 2026-02-30\n**Status:** Open\n**Blocked by:** event (ready)\n\n**Why:** w\n",
+   "gates": [
+    "event (ready)"
+   ]
   }
  ],
  "archive_plan": [

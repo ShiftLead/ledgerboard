@@ -3434,6 +3434,58 @@
    "status_notes_to_log": {
     "ok": "## TD-7: An entry a delegate answered for\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** decision (kim)\n\n**Why:** invented.\n\n**Log:**\n- 2026-01-02: gate added: decision (pat)\n- 2026-01-03: kept waiting: decision (pat) — by director for pat (merge-line); answer \"Not yet\"\n- 2026-01-04: gate lifted: decision (pat) — by director for pat (merge-line); answer \"Go\"\n- 2026-01-04: gate added: decision (kim)\n- 2026-01-05: kept waiting: decision (kim) — by kim; answer \"Not yet\"\n- 2026-01-06: kept waiting: decision (kim) — by director for kim; answer \"Not yet\"\n"
    }
+  },
+  "no_such_day": {
+   "gate_added": {
+    "event (ready)": null
+   },
+   "gate_age": {
+    "event (ready)": "2026-02-03"
+   },
+   "log_lines": [
+    {
+     "date": "2026-02-30",
+     "kind": "note",
+     "text": "looked"
+    },
+    {
+     "date": "2026-02-03",
+     "kind": "note",
+     "text": "looked again"
+    },
+    {
+     "date": "2026-02-31",
+     "gate": "event (ready)",
+     "kind": "gate-added",
+     "text": "gate added: event (ready)"
+    }
+   ],
+   "log_problems": [
+    [
+     "log-line",
+     "its Log line '- 2026-02-30: looked' is dated 2026-02-30, which is no day of the calendar"
+    ],
+    [
+     "log-line",
+     "its Log line '- 2026-02-31: gate added: event (ready)' is dated 2026-02-31, which is no day of the calendar"
+    ]
+   ],
+   "status_notes_to_log": {
+    "ok": "## TD-093: x\n\n**Priority:** Low\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** event (ready)\n\n**Why:** w\n\n**Log:**\n- 2026-02-30: looked\n- 2026-02-03: looked again\n- 2026-02-31: gate added: event (ready)\n"
+   }
+  },
+  "no_such_day_added": {
+   "gate_added": {
+    "event (ready)": null
+   },
+   "gate_age": {
+    "event (ready)": null
+   },
+   "log_lines": [],
+   "log_problems": [],
+   "status_notes_to_log": {
+    "ok": "## TD-093: x\n\n**Priority:** Low\n**Added:** 2026-02-30\n**Status:** Open\n**Blocked by:** event (ready)\n\n**Why:** w\n"
+   }
   }
  }
 }

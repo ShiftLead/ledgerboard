@@ -1154,6 +1154,17 @@ class TheLog(unittest.TestCase):
         self.assertEqual(L.gate_age(text, "decision (Pat)"), date(2026, 1, 9))
         self.assertEqual(L.gate_age(text, "until 2026-05-01"), date(2026, 1, 3))
 
+    def test_a_log_date_that_is_no_day_is_flagged(self):  # v4.0 (TD-267): an error where the edit changed the entry
+        old = L.edit_entry(self.ENTRY, "note", today="2026-01-03", words="looked")
+        new = old.replace("- 2026-01-03: looked", "- 2026-02-30: looked")
+        self.assertEqual(L.log_problems(old), [])
+
+        def flags(was):
+            return [(r["level"], r["standing"]) for r in L.check("# L\n\n" + new, "", old="# L\n\n" + was,
+                                                                  today="2026-01-20") if r["kind"] == "log-line"]
+        self.assertEqual(flags(old), [("error", False)])
+        self.assertEqual(flags(new), [("info", True)])
+
     def test_gate_added_of_an_unreadable_log_is_none(self):  # v2.5: no day to count from, and check() goes on
         two = ("## TD-084: Two Logs\n\n**Priority:** Low\n**Blocked by:** event (x)\n\n**Why:** w\n\n"
                "**Event (x):** the next record.\ncheck: host-log s \"x\"\n\n**Log:**\n- 2026-01-02: gate added: event (x)"
@@ -1203,6 +1214,21 @@ class Retitle(unittest.TestCase):  # v2.8 (TD-068 B1): what the fixtures do not 
                 with self.subTest(name=name):
                     self.assertEqual(body["fields"].get(key), head["fields"].get(key))
                     self.assertEqual(body["below"], [key] if key in head["fields"] else [])
+
+    def test_no_line_below_the_header_lets_go_of_a_blocker(self):
+        # TD-268: whatever a second Blocked by line below the header says, and however each is spelled, the decision holds
+        names = ("Blocked by", "blocked by", "Blocked-by", "BLOCKED_BY")
+        for first in names:
+            for second in names:
+                for other in ("", "TD-2", "decision (Pat)", "decision (Sam)", "TD-2,"):
+                    for a, b in ((other, "decision (Pat)"), ("decision (Pat)", other)):
+                        for nl in ("\n", "\r\n"):
+                            text = (f"## TD-9: t\n\n**Priority:** High\n\n**Why:** w\n\n**{first}:** {a}\n\n"
+                                    f"**{second}:** {b}\n").replace("\n", nl)
+                            with self.subTest(first=first, second=second, a=a, b=b, nl=nl):
+                                got = L.parse_gates(L.entries(text)[0]["blocked_raw"])
+                                self.assertIn("Pat", got["decisions"])
+                                self.assertEqual(got["bad"], [])
 
     def test_a_header_title_on_a_fields_ledger_is_misplaced_not_undeclared(self):
         led = "# Ledger\n\nFields: Owner = a | b\n\n" + self.ENTRY.replace("**Status:** Open\n", "**Status:** Open\n**Title:** x\n")

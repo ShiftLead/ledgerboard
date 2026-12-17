@@ -84,6 +84,8 @@ Fixtures, each an invented input and its expected JSON:
   reads on, where v2.4 raised, so the next entry's reassign note still comes.
 - ``ledger/below_spelled.md`` (TD-268, v4.0): a ``Blocked by`` below the header in each spelling the header takes
   holds its entry and is flagged, as are the other three names; one the header has too is a misplaced section.
+  Of two lines of one name, an empty one is passed over, every ``Blocked by`` holds, and the exact spelling is read
+  before another for the other three.
 - ``ledger/ask_sections.md`` (v4.0): ``ask-missing`` reads the ``Ask`` section, so an Ask glued to the line above, in
   a fence, in a comment or in an old spelling is none, and one in lower case is one.
 - ``ledger/parts.md`` (v2.1): ``Part of`` — a parent with open and with archived parts, the order,
@@ -1291,11 +1293,11 @@ def entry_answers_cases(L, cases: list[dict]) -> dict:
 
 
 def _parts_entry(tid: str, e) -> object:
-    """A ``parts_problems`` case's entry: an object is built into an entry's text (its ``status``, ``blocked``
-    and ``part_of``); anything else (a text holding no entry, a value that is no string) is given as it is."""
+    """A ``parts_problems`` case's entry: an object is built into an entry's text (its ``added``, ``status``,
+    ``blocked`` and ``part_of``); anything else (a text holding no entry, a value that is no string) is given as it is."""
     if not isinstance(e, dict):
         return e
-    head = ["**Priority:** Medium", "**Type:** debt", "**Added:** 2026-11-01", f"**Status:** {e.get('status', 'Open')}"]
+    head = ["**Priority:** Medium", "**Type:** debt", f"**Added:** {e.get('added', '2026-11-01')}", f"**Status:** {e.get('status', 'Open')}"]
     head += [f"**Blocked by:** {e['blocked']}"] if e.get("blocked") else []
     head += [f"**Part of:** {e['part_of']}"] if e.get("part_of") else []
     return f"## {tid}: {e.get('title', 'An invented entry')}\n\n" + "\n".join(head) + "\n\n**Why:** Invented.\n"
