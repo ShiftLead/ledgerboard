@@ -47,3 +47,21 @@ It was renamed once.
 **Status:** Dropped 2026-01-01
 
 **Why:** no longer needed.
+
+## TD-707:
+
+**Priority:** High
+
+**status:** Dropped 2026-01-01
+
+**Why:** a second Status stands below, in the format's own spelling.
+
+**Status:** Resolved 2025-12-01
+
+## TD-708:
+
+**Status:** Resolved 2025-12-01
+
+**Status:** Dropped 2026-01-01
+
+**Why:** two lines give a Status, and the one that holds is read.

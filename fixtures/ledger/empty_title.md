@@ -100,3 +100,58 @@ An old export
 **status:** Open
 
 **Why:** the Status is below the header block, read and flagged.
+
+## TD-734: Waits on a dropped entry with no title, shape 7
+
+**Priority:** Medium
+**Status:** Open
+**Blocked by:** TD-707
+
+**Why:** the blocker's Dropped is spelled in lower case, and a Resolved stands further down.
+
+## TD-735: Waits on a dropped entry with no title, shape 8
+
+**Priority:** Medium
+**Status:** Open
+**Blocked by:** TD-708
+
+**Why:** the blocker's first field is a Status, and the next paragraph's is Dropped.
+
+## TD-736:
+
+**Priority:** Low
+
+**Status:** Open
+**Owner:** builder
+**Id take:** 0123456789abcdef0123456789abcdef
+
+**Why:** the first field is alone, and every field of the next paragraph is read and flagged.
+
+## TD-737:
+
+**Title:** An old report
+
+**Status:** Open
+**Priority:** Low
+**Owner:** builder
+
+**Why:** the title is written as a field below the heading, and the fields after it are read.
+
+## TD-738:
+
+**Status:** Open
+
+**Evidence:** the paragraph after a header of one line names no field of the header, so it is the body's.
+
+## TD-739:
+
+**Blocked by:** TD-725
+
+**Status:** Open
+**Priority:** Low
+
+**Why:** every Blocked by line holds the entry.
+
+**Blocked by:** decision (pat)
+
+**Ask:** say go on the old report.

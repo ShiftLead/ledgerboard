@@ -135,6 +135,12 @@
   "empty_title_status_below": {
    "refused": "its Status line is below the header block, where the reader still lifts it — move it into the header block, by hand"
   },
+  "empty_title_fields_below": {
+   "refused": "its Priority, Owner line is below the header block, where the reader still lifts it — move it into the header block, by hand"
+  },
+  "empty_title_two_blockers": {
+   "refused": "its Blocked by line is below the header block, where the reader still lifts it — move it into the header block, by hand"
+  },
   "empty_title_crlf": {
    "idempotent": true,
    "ok": "## TD-077:\n\n**Status:** Open\n**Blocked by:** decision (pat)\n\n**Why:** w\n\n**Ask:** go?\n"

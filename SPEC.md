@@ -40,11 +40,20 @@ first line. Such a line is the entry's field, not a misplaced section: `check()`
 header by hand (*Canonical form*). Where the header has the field, the header's is read and the line below is a
 misplaced section (*edit*). `check()` reads on past a field below the header: it never
 raises on an entry `entries()` reads (TD-049).
-**Under a heading with no title** (v4.0) two more things are read, so that a title written below its heading, or a
-blank line after the first field, hides no hold. Where the first paragraph has no field in it, it is passed over, and
-the header block is the paragraph after it (one paragraph is passed over, no more). And a `Status` below the header
-block is read where the header lacks one, as `Priority` is, and flagged the same. The writers refuse an entry of
-either shape until its lines are put right by hand (*Canonical form*).
+**Under a heading with no title** (v4.0) more is read, so that a title written below its heading, or a blank line
+after the first field, loses no field and no hold:
+- Where the first paragraph has no field in it, it is passed over, and the header block is the paragraph after it (one
+  paragraph is passed over, no more).
+- Where the first paragraph is one field line alone, the fields of the paragraph after it are read too, each flagged
+  `below-header`, if that paragraph names a field of the header: one of the format's own (but `Location`, a body
+  section), `Owner` or `Kind`. Else that paragraph is the body's, as a `Why` is.
+- A `Status` further down is read where none is read above, and flagged the same.
+- Of several lines of one name read so, `Blocked by` is the items of every such line in the entry; `Status` is the one
+  that holds what waits on the entry, whatever its spelling (the first Dropped, else the first word the reader does
+  not know, else the first Superseded, else the first that says something); any other field is the first that says
+  something.
+
+The writers refuse an entry of any of these shapes until its lines are put right by hand (*Canonical form*).
 A `Priority` other than High, Medium or Low (v2.4) is read after Low and flagged (`priority`): an error on
 an entry the edit changed, ℹ on a standing ledger.
 
@@ -585,7 +594,8 @@ to lose or duplicate a line of, leaving that for a person to fix:
 - a line that is not a field (a wrapped `Location`);
 - a repeated field;
 - a field written below the header block that the reader still lifts (a `Priority`, `Type`,
-  `Blocked by` or `Part of`, and under a heading with no title a `Status`, in any spelling the header takes);
+  `Blocked by` or `Part of`, in any spelling the header takes, and under a heading with no title any field *the header
+  block* reads there);
 - under a heading with no title, a first paragraph with no field in it, which the reader passes over.
 
 Its rule: the result reads back the same id, title, fields and body, or nothing is written.
@@ -1875,8 +1885,9 @@ item only when it is added.
   <text>`: the group's text less the session, the host's match with its closing backtick, and its run-on,
   collapsed and trimmed of `,`, `;` and spaces, which no file holds; text before the host stays in it.
   A line of the archive's own text is named at the path `(archive)` and its line in the archive, which `board.py split` gives as the archive's path; an open twin's note is at its file's heading,
-  `open twin's detail not carried` or `open twin's line not carried` (a reply, a `Due` or a `Hide until` the
-  closed line lacks or holds otherwise).
+  `open twin's detail not carried` or `open twin's line not carried` (a reply, a `Due`, a `Hide until` or a
+  `Decided`, its answer, person or date, the closed line lacks or holds otherwise; a `Decided` with a date that is
+  no day, or before or after a `Closed:` on the open line, among them).
 
 ## Edits
 
@@ -2962,9 +2973,14 @@ entry was not read. The title is now empty and every field is read. An edit of s
 decide says `TD-n waits on decision (<p>)` (*The gate sweep*). A title written on a line below its heading, which v3.5
 read as the title, now reads as no title: the entry's title is empty and that line is prose, and the fields in the
 paragraph after it are read as before, so an archived entry of that shape with `Status` Dropped still holds what waits
-on it. So does one whose first field stands in a paragraph of its own above its `Status`. Put such a title on the
-heading's line by hand. An entry with a title on its heading's line reads as before, and no item key, canonical form
-or Log line changes.
+on it. So are those after a first field that stands in a paragraph of its own, and where two lines give a `Status` or a
+`Blocked by`, the one that holds is not lost to the other (*The header block*). Put such a title on the
+heading's line, and such fields in one paragraph, by hand. An entry with a title on its heading's line reads as
+before, and no item key, canonical form or Log line changes.
+
+**v4.0 names an answer a split leaves behind** (TD-276; *The board as a directory*, *Migration*):
+`split_board_notes()` gives `open twin's line not carried` for an open line whose `Decided` its closed twin lacks or
+holds otherwise, where v3.5 said nothing. What `split_board()` writes is unchanged.
 
 ## Appendix: grammar
 
@@ -3261,7 +3277,7 @@ line's date is read as written, and one that is no day is flagged and skipped: *
 grammar's `digit` is ASCII alone (the writers write ASCII). The reader drops the spaces and tabs before and after
 a field's value, and a `\r` that ends a line; a lone `\r` inside a header line ends that line, and an HTML
 comment left open there is refused, so neither is a field line `canonical()` takes. A header block names each field once, and a Priority, Type, Blocked by or Part of line below
-it is one `canonical()` refuses, since `entries()` would lift it (under a heading with no title, a Status line too); the order of the fields is a rendering rule, not a
+it is one `canonical()` refuses, since `entries()` would lift it (under a heading with no title, any field the reader takes from below it); the order of the fields is a rendering rule, not a
 grammar one (*the canonical form*). Their cases are in `fixtures/status/`, `fixtures/grammar/` and `ledger_edit/check/status_*`. A
 `log-line` fixture is a writer's shape only: any other words after the date are a note, which the judge accepts
 and no production does, so the refusing side is a line `log_line()` reads as `malformed` (a writer's prefix out of
