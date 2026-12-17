@@ -5,7 +5,7 @@
  "team": "lb-grind",
  "flow": null,
  "stage": "review",
- "holder": null,
+ "holder": "ao-ledgerboard-review-job-board-f6452c40",
  "branch": "job-board-f6452c40",
  "pr": 549,
  "entered_at": "2026-12-17T15:11:59Z",
@@ -13,7 +13,7 @@
   "build:work-pushed": 1
  },
  "moves": 1,
- "offers": 0,
+ "offers": 1,
  "waits": null,
  "person_line": null,
  "verdicts": {},
