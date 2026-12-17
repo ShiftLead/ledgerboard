@@ -2375,8 +2375,9 @@ place, by a stand-in (a backtick with no partner is a plain character). A piece 
 that no pattern, `ACTOR_WORDS`, `actors`, `people`, `coined` or `labels` entry reads, so *`foo`'s* is one word
 and *`a`/`b`* one word; each span or fence in it is a code token, spelled as the span is written or as `a code
 block`. Then, outside them, a markdown link's target (`](…)`, the `]` kept) and a bare
-URL are dropped; a bare URL is `https?://\S*` up to and not including a run of `. , ; : ! ? ) ] } " ' * _`
-that ends its piece, so *see https://x.io/guide?* keeps its `?`. The rest is read as whitespace-separated pieces; each is
+URL are dropped; a bare URL is `https?://` and what follows it up to whitespace or a stand-in, not including a
+run of `. , ; : ! ? ) ] } " ' * _` that ends it, so *see https://x.io/guide?* keeps its `?` and the span in
+*see https://x.io/`a_b` now* is still a code token. The rest is read as whitespace-separated pieces; each is
 stripped of leading `( [ { " ' * _` and trailing `. , ; : ! ? ) ] } " ' * _`, then of an ending `'s`, and a piece holding no letter or
 digit after the strip (`—`, `-`, `&`, `/`, `~/`) is no word; a letter and a digit are Python's (`str.isalnum()`
 of a character), and a pattern's classes are as written. A pattern below matches the whole stripped word unless
@@ -3047,6 +3048,10 @@ existing Log line reads as before.
 hold each new flag on an entry the write did not change, where v3.5 left them out, so an `archive` that ends an
 entry's last blocker says so (`blockers-archived`). `gate()` returns them too, and so does each write's `notes` with
 `--json` or `--plan`. No write is refused that was not, and no parse, item key, canonical form or Log line changes.
+
+**v4.0 ends a bare URL at a code span** (TD-260; *Text a person reads*): a bare URL runs to whitespace or a
+stand-in, where it ran to whitespace, so a code span joined to an address (*https://x.io/`a_b`*) is still a
+code token rather than dropped with it. Text with no span against an address reads as before.
 
 ## Appendix: grammar
 

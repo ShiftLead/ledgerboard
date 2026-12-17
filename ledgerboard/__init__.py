@@ -9208,7 +9208,7 @@ _pt_TRAIL_STRIP = ".,;:!?" + _pt_CLOSERS
 _pt_FENCE_CLOSE_RE = re.compile(r"^ {0,3}(?P<fence>`{3,}|~{3,})[ \t]*$")
 _pt_BACKTICKS_RE = re.compile(r"`+")
 _pt_LINK_TARGET_RE = re.compile(f"\\]\\([^)\\n{_pt_SI}]*\\)")
-_pt_URL_RE = re.compile(r"https?://\S*")
+_pt_URL_RE = re.compile(f"https?://[^\\s{_pt_SI}]*")  # ends at whitespace or a stand-in (TD-260)
 _pt_STOP_RE = re.compile(r"[.?!](?=[" + re.escape(_pt_CLOSERS) + r"]*\s)")
 _pt_FILE_RE = re.compile(r"[\w.-]*\w\.(?:" + "|".join(CODE_EXTS) + r")(?::\d+)?", re.IGNORECASE)
 _pt_CALL_RE = re.compile(r"(?P<name>[A-Za-z_][\w.]*)\((?!e?s\))")
