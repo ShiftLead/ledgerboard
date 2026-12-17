@@ -1041,15 +1041,15 @@ class TheLog(unittest.TestCase):
 
     def test_each_writer_shape_is_read(self):
         lines = {
-            '- 2026-01-02: filed by Paul, session led-tds, while other/x#TD-3: "say "it""': ("filed", {"while": "other/x#TD-3", "words": 'say "it"'}),
+            '- 2026-01-02: filed by Pat, session led-tds, while other/x#TD-3: "say "it""': ("filed", {"while": "other/x#TD-3", "words": 'say "it"'}),
             "- 2026-01-02: gate added: until 2026-03-01": ("gate-added", {"gate": "until 2026-03-01"}),
-            '- 2026-01-02: gate lifted: decision (Paul) — by Paul; answer "Go"; no board item': ("gate-lifted", {"via": "answer", "suffix": "; no board item"}),
-            "- 2026-01-02: gate lifted: decision (Paul) — by Kim; override: away a month": ("gate-lifted", {"via": "override", "by": "Kim"}),
+            '- 2026-01-02: gate lifted: decision (Pat) — by Pat; answer "Go"; no board item': ("gate-lifted", {"via": "answer", "suffix": "; no board item"}),
+            "- 2026-01-02: gate lifted: decision (Pat) — by Kim; override: away a month": ("gate-lifted", {"via": "override", "by": "Kim"}),
             "- 2026-01-02: gate lifted: event (ac-v2-4) — by host1; pr-merged passed; ac#12": ("gate-lifted", {"via": "check", "evidence": "ac#12"}),
             "- 2026-01-02: gate lifted: until 2026-01-02 — by host1; date reached": ("gate-lifted", {"via": "date"}),
-            "- 2026-01-02: gate lift skipped: TD-4 no longer carries decision (Paul)": ("gate-lift-skipped", {"id": "TD-4"}),
-            '- 2026-01-02: kept waiting: decision (Paul) — by Paul; answer "Not yet"': ("kept-waiting", {"label": "Not yet"}),
-            "- 2026-01-02: gate reassigned: decision (Paul) → decision (Kim) — by Paul; away": ("gate-reassigned", {"to": "decision (Kim)"}),
+            "- 2026-01-02: gate lift skipped: TD-4 no longer carries decision (Pat)": ("gate-lift-skipped", {"id": "TD-4"}),
+            '- 2026-01-02: kept waiting: decision (Pat) — by Pat; answer "Not yet"': ("kept-waiting", {"label": "Not yet"}),
+            "- 2026-01-02: gate reassigned: decision (Pat) → decision (Kim) — by Pat; away": ("gate-reassigned", {"to": "decision (Kim)"}),
             "- 2026-01-02: archived: Dropped — nothing needs it": ("archived", {"word": "Dropped"}),
             "- 2026-01-02: reopened — it broke": ("reopened", {"why": "it broke"}),
             "- 2026-01-02: was: Built 2026-01-01: half": ("was", {"status": "Built 2026-01-01: half"}),
@@ -1064,7 +1064,7 @@ class TheLog(unittest.TestCase):
         self.assertIsNone(L.log_line("- 2026-1-2: x"))
 
     def test_a_note_never_imitates_a_writer_line(self):
-        for words in ("gate added: decision (Paul)", "was: Open", "reopened — no"):
+        for words in ("gate added: decision (Pat)", "was: Open", "reopened — no"):
             with self.subTest(words), self.assertRaises(L.Refused):
                 L.edit_entry(self.ENTRY, "note", today="2026-01-03", words=words)
         lifted = L.status_notes_to_log(self.ENTRY.replace("Open", "Open 2026-01-02: was: a slip"))
@@ -1124,12 +1124,12 @@ class TheLog(unittest.TestCase):
         self.assertNotIn("by TD-9", out)
 
     def test_a_gates_age(self):
-        text = self.ENTRY.replace("**Status:** Open", "**Status:** Open\n**Blocked by:** decision (Paul)")
-        self.assertEqual(L.gate_age(text, "decision (Paul)"), date(2026, 1, 1))  # no Log: Added
+        text = self.ENTRY.replace("**Status:** Open", "**Status:** Open\n**Blocked by:** decision (Pat)")
+        self.assertEqual(L.gate_age(text, "decision (Pat)"), date(2026, 1, 1))  # no Log: Added
         text = L.edit_entry(text, "note", today="2026-01-03", words="looked")
-        self.assertEqual(L.gate_age(text, "decision (Paul)"), date(2026, 1, 3))  # the first Log line
-        text = text.replace("- 2026-01-03: looked", "- 2026-01-03: looked\n- 2026-01-09: kept waiting: decision (paul) — by Paul; answer \"Later\"")
-        self.assertEqual(L.gate_age(text, "decision (Paul)"), date(2026, 1, 9))
+        self.assertEqual(L.gate_age(text, "decision (Pat)"), date(2026, 1, 3))  # the first Log line
+        text = text.replace("- 2026-01-03: looked", "- 2026-01-03: looked\n- 2026-01-09: kept waiting: decision (pat) — by Pat; answer \"Later\"")
+        self.assertEqual(L.gate_age(text, "decision (Pat)"), date(2026, 1, 9))
         self.assertEqual(L.gate_age(text, "until 2026-05-01"), date(2026, 1, 3))
 
     def test_gate_added_of_an_unreadable_log_is_none(self):  # v2.5: no day to count from, and check() goes on
@@ -1653,7 +1653,7 @@ class LedgerLiftVerdict(unittest.TestCase):  # v3.3 (TD-115, TD-123): what the l
                          "shiftlead: lift decision (Ann) on TD-12 (session n/a)")
         with self.assertRaises(L.Refused):
             L.lift_subject("TD-12", "decision (Ann )", "shiftlead")
-        for line in (L.lift_subject("TD-12", "decision (paul)", "shiftlead", "w-1"),):
+        for line in (L.lift_subject("TD-12", "decision (pat)", "shiftlead", "w-1"),):
             self.assertEqual(L.subject_kind(line), "lift")
             self.assertIsNone(L.edit_action(line))
             self.assertIsNone(L.subject_id(line))
