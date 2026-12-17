@@ -2208,9 +2208,16 @@ ledger as a directory*); a write takes a v2 directory, and a v1 file is refused 
   moved file's relative links (inline, `](path)` or `](<path>)` with any title, and reference definitions,
   `[ref]: path`) are rewritten to name the same paths from its new directory (`relink()`), its links to itself
   included, and every link to the file, in the ledger's other files and in `--also <file>…` (the caller's other
-  files, which it found), is pointed at its new path. A URL, an absolute path, a plain anchor and a link in a code
-  span or a fenced block are left (an indented code block is read as prose), and paths are compared as text: a
+  files, which it found), is pointed at its new path. A title may hold its own closing character escaped by a
+  backslash, and a footnote (`[^1]: words`) is no reference definition, its first word left. A URL, an absolute
+  path, a plain anchor and a link in a code
+  span or a fenced block are left, and paths are compared as text: a
   link that named no file before names none after. `--why` is required and not empty;
+
+  The code a move leaves is read as *Text a person reads* reads it: a fenced block by the module's fence line, to
+  its closing line or the text's end, and a code span by its run of backticks, between two fenced blocks and never
+  across one. An indented code block is prose, and a fence line in it opens nothing, but for a list item's: there a
+  fence line opens and closes a block at any indent, and may open one on the item's own line (`` - ``` ``);
 - **`fmt [TD-n …]`** — each entry named, else every entry open and archived, in canonical form (`canonical()`);
   an entry it refuses is reported with why and left alone. `--check` lists what would change and writes nothing;
   `--plan` (v3.6) prints the plan as every write does, `refused` listing `{path, why}`. No `gate()` runs.
@@ -2871,6 +2878,12 @@ item key, canonical form or Log line changes; nor does any board.
 heading's id an edit only re-padded (`TD-12`, `TD-012`) as the entry it was, so a flag it had stays standing, where
 v3.5 read it as new and made the flag an error. No parse changes, and a ledger whose ids keep their spelling is
 judged as before.
+
+**v4.0 reads a moved entry's code as the spec does** (TD-239; *The ledger writer*): a move, `split` and `relink` leave
+a link in a span of two or more backticks or one running over lines, which they rewrote, and a footnote's first word;
+they rewrite one after a line that opens with a triple-backtick span, one after a fence line in an indented code block,
+and one whose title holds an escaped quote, which they left; and a reference definition after a link that changed
+length is told from code at its own place. No parse, item key, canonical form or Log line changes.
 
 ## Appendix: grammar
 
