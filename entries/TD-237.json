@@ -2,22 +2,29 @@
  "id": "TD-237",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-237",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-237",
  "pr": 566,
- "entered_at": "2026-12-17T17:05:35Z",
+ "entered_at": "2026-12-17T17:08:18Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "6a275b00238033bf0394e9f2764539c537f75dbd",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T17:05:35Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 6a275b0: SPEC and the writer agree on an undeclared field and on Tracker; suite (436) and fixtures (524) pass, and new/set/edit behave as stated against the merge-base. One minor, non-blocking finding: SPEC.md v4.0's note (line 2870) and the PR body leave out that a ledger whose Fields: line declares only Tracker now declares no field, so every other undeclared field in it stops being flagged and the writer stops refusing it (check() on `Fields: Tracker = a | b` with a changed `**Area:**` entry: error undeclared-field at ccf33722, no undeclared-field at the head), and 'drop the part' does not restore it. A sentence in the v4.0 note would cover it.",
+   "by": "ao-ledgerboard-review-td-237",
+   "to": "protected-read",
+   "head": "6a275b00238033bf0394e9f2764539c537f75dbd",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-237",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T17:06:17Z",
+    "ended": "2026-12-17T17:08:18Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 812618,
+      "cache_write": 113239,
+      "input": 18,
+      "output": 7114,
+      "turns": 9,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6867
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T17:08:18Z"
   }
  ],
  "intent": null,
