@@ -89,6 +89,9 @@ Fixtures, each an invented input and its expected JSON:
 - ``ledger/below_blank.md`` (TD-322, v4.0): each of the four names left blank in the header takes the line below that
   says something, flagged; with nothing said below, the blank line stays the field and holds nothing. TD-741 and
   TD-742 are the same under a heading with no title.
+- ``ledger/repeated_field.md`` (TD-323, v4.0): a field the header names twice, each flagged ``repeated-field``: a blank
+  line is passed over for one that says something, every ``Blocked by`` line's items hold the entry, and any other
+  field is the first line that says something. TD-759 and TD-760 are the same under a heading with no title.
 - ``ledger/empty_title.md`` (v4.0, TD-269): a heading with no title, or only a comment for one, reads as an empty
   title, and every field of its header block is read; the entry after one with no text is read too. TD-726 to TD-731
   wait on an archived entry that is Dropped, its title on a line below the heading (with and without a blank line,

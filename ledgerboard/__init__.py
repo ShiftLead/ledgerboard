@@ -137,9 +137,9 @@ def _holding_status(values: Sequence[str]) -> str:
     return min(said, key=lambda v: rank.index(_status_read(v)), default="")  # min() keeps the first of equals
 
 
-def header_block(body: str) -> dict[str, str]:
-    """Every ``**Name:** value`` line of the header block: after the heading's blank lines, up to the next blank line."""
-    fields: dict[str, str] = {}
+def _header_values(body: str) -> dict[str, list[str]]:
+    """The header block's fields, each with every value a line of it gives, in order."""
+    values: dict[str, list[str]] = {}
     started = False
     for line in body.split("\n"):
         if not line.strip():
@@ -149,8 +149,31 @@ def header_block(body: str) -> dict[str, str]:
         started = True
         m = FIELD_RE.match(line)
         if m:
-            fields.setdefault(field_key(m.group(1)), m.group(2))  # a repeated field: the first wins
+            values.setdefault(field_key(m.group(1)), []).append(m.group(2))
+    return values
+
+
+def header_block(body: str) -> dict[str, str]:
+    """Every ``**Name:** value`` line of the header block: after the heading's blank lines, up to the next blank line.
+    Of a repeated field's lines (v4.0), one left blank is passed over for one that says something: ``Blocked by`` is
+    every such line's value, each different one once, so no line's blocker is lost, and any other field the first's."""
+    fields = {}
+    for key, values in _header_values(body).items():
+        said = [v for v in values if v.strip(" \t\r")]  # a CRLF file's line ending is no value
+        if key == "blocked by" and len(said) > 1:
+            fields[key] = ", ".join(dict.fromkeys(v.strip(" \t\r") for v in said))
+        else:
+            fields[key] = (said or values)[0]
     return fields
+
+
+def _repeated(body: str, titled: bool) -> list[str]:
+    """The names an entry's header block gives on more than one line (v4.0). Under a heading with no title a first
+    paragraph with no field in it is passed over, as ``_untitled_header()`` passes it."""
+    values = _header_values(body)
+    if not values and not titled:
+        values = _header_values(_below_paragraphs(body, 1))
+    return [k for k, vs in values.items() if len(vs) > 1]
 
 
 def _below_paragraphs(body: str, n: int) -> str:
@@ -256,7 +279,8 @@ def entries(text: str) -> list[dict]:
     `## TD-001: …` that is not an entry. Priority, Type, Blocked by and Part of come from the
     header block; where it lacks one or leaves it blank, one written further down the body, its name in any spelling
     the header takes (v4.0), is still read (the safe direction) and flagged. Under a heading with no title a Status is
-    read so too, and ``_untitled_header()`` reads the header (v4.0)."""
+    read so too, and ``_untitled_header()`` reads the header (v4.0). ``repeated`` names the fields the header block
+    gives on more than one line (v4.0)."""
     text = COMMENT_RE.sub("", text)
     out = []
     for m in HEADING_RE.finditer(text):
@@ -281,7 +305,7 @@ def entries(text: str) -> list[dict]:
                     "priority": prio.capitalize() if prio else None,
                     "type_raw": (type_raw.split() or [None])[0] if type_raw else None,  # a value of only \r or NBSP is no Type
                     "blocked_raw": blocked, "part_of_raw": fields.get("part of") or None,
-                    "fields": fields, "below": below})
+                    "fields": fields, "below": below, "repeated": _repeated(body, bool(title))})
     return out
 
 
@@ -733,6 +757,11 @@ def pickable(ledger: str, archive: str, resolve: Resolve | None = None, undeclar
         for key in e["below"]:
             flags.add(f"ℹ {e['id']}: its {key.capitalize()} line is below the header block — "
                       "read anyway; move it up (cadence.md §2.12)", e["id"], key, "below-header")
+        for key in e["repeated"]:
+            how, cure = ("every line's items hold the entry", "join them on one line") if key == "blocked by" else \
+                ("one line's value is read", "keep one line")
+            flags.add(f"ℹ {e['id']}: its header block names {key.capitalize()} more than once — {how}; "
+                      f"{cure}, by hand", e["id"], key, "repeated-field")
         if etype not in TYPES:
             flags.add(f"⚠ {e['id']}: unknown Type {e['type_raw']!r} — write one of "
                       f"{' | '.join(TYPES)}; read as {TYPES[0]}", e["id"], "type", "type")

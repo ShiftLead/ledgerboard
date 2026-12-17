@@ -1284,6 +1284,24 @@ class Retitle(unittest.TestCase):  # v2.8 (TD-068 B1): what the fixtures do not 
                     with self.assertRaises(L.Refused):
                         L.canonical(text)
 
+    def test_a_repeated_header_field_loses_no_line_that_says_something(self):
+        # TD-323: a blank line of a name, above or below in the header, hides no other, and the repeat is flagged
+        values = (("Priority", "High"), ("Type", "feature"), ("Blocked by", "decision (Pat)"), ("Part of", "TD-2"),
+                  ("Status", "Open"), ("Owner", "pat"))
+        for (key, value), title, blank, nl in itertools.product(values, (" t", ""), ("", "  ", " <!-- fill in -->"),
+                                                                ("\n", "\r\n")):
+            for first, second in ((blank, " " + value), (" " + value, blank)):
+                text = (f"## TD-9:{title}\n\n**Added:** 2026-01-01\n**{key}:**{first}\n"
+                        f"**{key.upper().replace(' ', '_')}:**{second}\n\n**Why:** w\n").replace("\n", nl)
+                with self.subTest(key=key, title=title, first=first, second=second, nl=nl):
+                    got = L.entries(text)[0]
+                    self.assertEqual(got["fields"][key.lower()].strip(), value)
+                    self.assertEqual((got["repeated"], got["below"]), ([key.lower()], []))
+                    flags = [r for r in L.check(text, "", old="", today=TODAY) if r["kind"] == "repeated-field"]
+                    self.assertEqual([(r["level"], r["id"], r["field"]) for r in flags], [("info", "TD-9", key.lower())])
+                    with self.assertRaises(L.Refused):
+                        L.canonical(text)
+
     def test_a_header_title_on_a_fields_ledger_is_misplaced_not_undeclared(self):
         led = "# Ledger\n\nFields: Owner = a | b\n\n" + self.ENTRY.replace("**Status:** Open\n", "**Status:** Open\n**Title:** x\n")
         kinds = [(r["kind"], r["field"]) for r in L.check(led, "", today=TODAY)]

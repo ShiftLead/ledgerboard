@@ -25,8 +25,12 @@ first, and an entry `old` lacks beside one it has, still spelled as it was, is n
 `Blocked by`, a link) is a change to the entry that holds it.
 
 **The header block** is the entry's fields: the lines after the heading's blank lines, up to the
-next blank line. Each `**Name:** value` line there is one field, on one line; a repeated field's
-first wins. Names compare case- and separator-insensitively (`Blocked by`, `blocked-by`,
+next blank line. Each `**Name:** value` line there is one field, on one line. **A repeated field**
+(v4.0: before, its first line won, blank or not): a line with an empty value is passed over for one that says
+something; `Blocked by` is then every line's items together, a value written twice read once, so each line's blocker
+holds the entry; any other field is the first line that says something (under a heading with no title, a `Status` is
+read as below). `check()` flags each such name (ℹ `repeated-field`), and every edit refuses the entry until the
+name stands on one line, put right by hand (*Canonical form*). Names compare case- and separator-insensitively (`Blocked by`, `blocked-by`,
 `BLOCKED_BY`). **A field's value is its first word**, lower-cased; the rest of the line is a free
 comment. The format's own fields: `Priority` (High, Medium, Low), `Type` (debt — the default — or
 feature), `Added`, `Status`, `Blocked by`, `Location` (a body section from v2.7: *Retired words*), `Part of` (v2.1), `Escaped from` and `Id take` (v2.2), `Tracker` (v4.0). A
@@ -2967,6 +2971,13 @@ flagged `below-header`, so a `decision (<person>)` there holds its entry, where 
 line `misplaced-name`. `canonical()` and every edit refuse such an entry until the line's value is moved into the header
 by hand. An entry with no such blank line, or with nothing said below it, reads as before, and no item key, canonical
 form or Log line changes.
+
+**v4.0 reads every line of a repeated header field** (TD-323; *The ledger*): a header line left blank no longer hides a
+second line of its name in the header, and every `Blocked by` line there holds the entry, where v3.5 read the first
+line alone: `**Blocked by:**` above `**Blocked by:** decision (<person>)` left the entry pickable, with no flag.
+`check()` gains `repeated-field` (ℹ, never an error), and `entries()` gives each entry's such names as `repeated`.
+`canonical()` and every edit refuse such an entry, as before. An entry whose header names each field once reads as
+before, and no item key, canonical form or Log line changes.
 
 **v4.0 skips a date that is no day** (TD-267; *The Log*, *The gate sweep*): a Log line or an `Added` dated
 `2026-02-30` is skipped where a gate's age or a `kept waiting` window is read, and the next source is read; `gate_age()`
