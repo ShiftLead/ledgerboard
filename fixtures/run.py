@@ -195,6 +195,13 @@ Fixtures, each an invented input and its expected JSON:
   ``Fields:`` line flags an undeclared field beside it, never it.
 - ``ledger/fields_flagged.md`` (TD-200): a ``Fields:`` line's unreadable parts (no ``=``, no name, no values) and the
   format's own fields redeclared on it are each flagged and ignored, and the part that does read still holds.
+- ``ledger/tracker.md`` (v4.0, TD-237): ``Tracker`` is the format's own field, so beside a ``Fields:`` line it is not
+  flagged, where an undeclared field is: ℹ with no base, an error on a new entry. The writer answers the same:
+  ``ledger_writer/`` ``new_field_tracker`` and ``set_field_tracker`` write it, ``new_refused_undeclared``,
+  ``set_refused_undeclared``, ``reopen_refused_undeclared`` and ``renumber_refused_undeclared`` refuse the other, and
+  ``set_standing_undeclared`` writes an entry that carried it already. A body section so named is a misplaced one, in a
+  ledger with no ``Fields:`` line too: ``ledger_edit/``'s ``edit_refused_tracker`` and
+  ``new_refused_tracker_section``, and ``ledger_writer/``'s ``body_migrate_refused_tracker``.
 """
 
 from __future__ import annotations

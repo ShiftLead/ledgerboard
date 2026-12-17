@@ -1,6 +1,6 @@
 # Technical Debt
 
-Fields: Owner = builder | designer; Kind; = build | design-first; Area =; Priority = urgent | someday; Escaped from = design
+Fields: Owner = builder | designer; Kind; = build | design-first; Area =; Priority = urgent | someday; Escaped from = design; Tracker = abc-123
 
 ---
 
