@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-268",
+ "holder": null,
  "branch": "build-td-268",
  "pr": 570,
  "entered_at": "2026-12-17T17:52:29Z",
@@ -14,7 +14,7 @@
  },
  "moves": 4,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -23,6 +23,11 @@
   "review": {
    "head": "5f6a978045c1c6ba8cadd5000befb604c609927d",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "5f6a978045c1c6ba8cadd5000befb604c609927d",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -206,6 +211,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T17:52:29Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 5f6a978045c1c6ba8cadd5000befb604c609927d. Suite (453), fixtures (535) and ruff pass; with main's module under the new tests, both new unit tests and both changed fixtures fail, so they test the change. Done when is met: a Blocked by below the header holds its entry in any spelling the header takes, several lines are unioned, and this repo's ledger files read the same with the old and new reader. Three findings, none blocking; each fails closed or is wording. (1) SPEC.md Versions v4.0, 'no line added or respelled below the header makes a held entry pickable', is true of Blocked by only. Run at head: TD-1 held by a child whose body has '**part-of:** TD-1' becomes pickable once '**Part of:** TD-3' is added below it. Scope the sentence to Blocked by. (2) The body patterns read lines inside a code fence. A fenced '**type:** string' is now an unknown-Type flag and the entry refuses edits; a fenced '**blocked by:** nothing' holds the entry. Main read both as prose, and did this only for the exact spelling. Neither SPEC nor the fixtures name it; worth a follow-up entry. (3) New: the PR text says nothing changes where the header has the field too, but lifting or emptying the header's line does change. With header 'Blocked by: decision (Pat)' and a body '**blocked-by:** TD-3' (or an empty one), lift_gate() and set with an empty value succeed on main and are refused at head, because the stray becomes the entry's field once the header's line goes. A person's go on such an entry is refused until the stray is removed, and the refusal says to move the line into the header, where misplaced-name's cure (edit --remove, first) is the right one. The exact spelling already did this and refusing is the safe side; say it in SPEC (The ledger) and add a case, with (2).",
+   "by": "ao-ledgerboard-protected-read-td-268",
+   "to": "merge",
+   "head": "5f6a978045c1c6ba8cadd5000befb604c609927d",
+   "findings": {
+    "all": 3,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-268",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T17:53:15Z",
+    "ended": "2026-12-17T17:56:20Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 362981,
+      "cache_write": 83185,
+      "input": 12,
+      "output": 6933,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 2.1012
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T17:56:20Z"
   }
  ],
  "intent": null,
@@ -240,5 +286,10 @@
   "ao-ledgerboard-protected-read-td-268": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "5f6a978045c1c6ba8cadd5000befb604c609927d",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
