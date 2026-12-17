@@ -586,6 +586,22 @@ class Parts(unittest.TestCase):
                     f"**Parts:** {', '.join(parts)}\n**Due:** 2026-01-20\n**Answers:** Go | Not yet\n")
             self.assertEqual(L.parts_problems(hand, self.ENTRIES), [f"item: {r.exception}"])
 
+    def test_an_item_files_parts_are_read_by_parse_item(self):  # TD-252: never by parse_parts(), a v2 line's reader
+        item = self.line(parts=["TD-9"])
+        self.assertEqual((L.parse_parts(item), L.parse_item(item).parts), ([], ["TD-9"]))
+        self.assertEqual(L.parts_problems(item, {}), ["TD-4: missing", "TD-9: missing"])
+        for value in ("TD-9 TD-10", "TD-9, foo", "foo"):  # not in its form: no id, though parse_parts() finds one in a line
+            hand = item.replace("**Parts:** TD-9\n", f"**Parts:** {value}\n")
+            self.assertNotEqual(hand, item)
+            self.assertEqual(L.parse_item(hand).parts, [])
+            self.assertEqual(L.parts_problems(hand, {}), [])
+        v2 = ("- [ ] decide 2026-01-15 (session `w-1`) — Go? Context: TD-4 decision (pat). Parts: TD-9. Due: 2026-01-20. "
+              "Answers: Go | Not yet.")
+        self.assertEqual(L.parse_parts(v2), ["TD-9"])
+        (read,) = v2board(f"# Needs the user\n\n## Open\n\n{v2}\n").items
+        self.assertEqual((read.kind, read.parts), ("decide", ["TD-9"]))
+        self.assertEqual(L.parts_problems(read, {}), ["TD-4: missing", "TD-9: missing"])
+
     def test_inputs_json_cannot_carry(self):
         line = self.line()
         self.assertEqual(L.parts_problems(line.encode(), self.ENTRIES), [])

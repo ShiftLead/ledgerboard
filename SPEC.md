@@ -1990,7 +1990,8 @@ form's head and `:` alone, are refused (*<head> needs its words*), as *Edits* sa
 **A snapshot against the ledger** (`parts_problems(item, entries, archived=())`, v2.6) lists, and never raises, why
 a `decide` item's `Parts:` does not match the ledger. `item` is an item file's text or a `BoardItem` (from v3.0; a
 v2 line before it), and its form is left to `item_file_problem()`. A text `parse_item()` reads as no open item, an
-item that is no `decide` or is decided, or one whose `Parts:` holds no id `parse_parts()` reads gives `[]`. One
+item that is no `decide` or is decided, or one whose `Parts:` holds no id its reader reads (`parse_item()`
+for an item file; `parse_parts()` only for a v2 line, in its `BoardItem`) gives `[]`. One
 whose Context or parts the check `item_file()` shares faults gives `item: <that fault>` alone (v3.0; `line: <that
 fault>` before it), the fault one of `context: not one entry and one decision` (a Context naming two entries, or
 going on past its gate, among them), `<id>: another repo's entry`, `<id>: not an id`, `<id>: the Context's entry`
