@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-207",
+ "holder": null,
  "branch": "build-td-207",
  "pr": 533,
  "entered_at": "2026-12-17T15:12:25Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "75e9e74eaaf8b0859ece65d23262a5ca50573ab8",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "75e9e74eaaf8b0859ece65d23262a5ca50573ab8",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T15:12:25Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Ready at 75e9e74e. SPEC says which Ask the sweep and migrate-body read when one lies inside a comment, the code agrees, and fixtures hold both. 369 tests and 492 fixtures pass at head; merged with current main, 413 tests and 492 fixtures pass. Against main's module the sweep and body_migrate fixtures and both new unit tests fail. Old and new modules compared on about 17,700 random bodies: _entry_ask() and migrate_body() are identical wherever no Ask lead is inside a comment, and every rewrite is idempotent and leaves no body fault. One finding, not blocking, confirming the earlier review's: _ask_where() still counts a commented-out Ask, so check()'s decision-missing flags an ungated entry whose only Ask is in a template, and offers to remove it, while the sweep reads no Ask there. It predates this PR, is outside the Done when, and TD-262 does not cover it; worth adding there.",
+   "by": "ao-ledgerboard-protected-read-td-207",
+   "to": "merge",
+   "head": "75e9e74eaaf8b0859ece65d23262a5ca50573ab8",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-207",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.351 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T15:12:45Z",
+    "ended": "2026-12-17T15:17:34Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 178681,
+      "cache_write": 60128,
+      "input": 8,
+      "output": 4274,
+      "turns": 4,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.461
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T15:17:34Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-207": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "75e9e74eaaf8b0859ece65d23262a5ca50573ab8",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
