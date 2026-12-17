@@ -70,22 +70,28 @@ def local_zone(tz: str):
         time.tzset()  # the environment's own TZ is back by now
 
 
+class PinnedClock(datetime):
+    """A clock stopped at 2026-01-16 04:30 UTC; a naive ``now()`` is that instant in the process's local zone."""
+
+    @classmethod
+    def now(cls, tz=None):
+        instant = datetime(2026, 1, 16, 4, 30, tzinfo=timezone.utc)
+        return instant.astimezone(tz) if tz else instant.astimezone().replace(tzinfo=None)
+
+
 class Clock(unittest.TestCase):
-    # A local clock 24 hours ahead, and one 24 behind, is on another date than UTC's at every hour.
-    ZONES = ("<+24>-24", "<-24>+24")
+    # At the pinned 04:30 UTC, 23 hours ahead is the next date and 23 behind the one before (24 is past what a
+    # datetime's offset takes, so a conversion there raises rather than giving the wrong date).
+    ZONES = ("<+23>-23", "<-23>+23")
 
     def assert_utc_day(self, dated) -> None:
-        """``dated()`` is the UTC date it was called on, in each of ``ZONES``."""
+        """``dated()`` is the pinned clock's UTC date in each of ``ZONES``, so no midnight falls between two reads."""
         if not hasattr(time, "tzset"):
             self.skipTest("no tzset() here to set the local zone")
         for tz in self.ZONES:
-            with self.subTest(tz=tz), local_zone(tz):
-                got, day = None, ""
-                while day != datetime.now(timezone.utc).date().isoformat():  # again if UTC's midnight passed
-                    day = datetime.now(timezone.utc).date().isoformat()
-                    got = dated()
-                self.assertNotEqual(time.strftime("%Y-%m-%d"), day)  # the zone took: local and UTC differ
-                self.assertEqual(got, day)
+            with self.subTest(tz=tz), local_zone(tz), mock.patch.object(W, "datetime", PinnedClock):
+                self.assertNotEqual(PinnedClock.now().date().isoformat(), "2026-01-16")  # the zone took
+                self.assertEqual(dated(), "2026-01-16")
 
     def test_the_default_date_is_the_utc_clock(self):
         self.assert_utc_day(lambda: W._today(None))
