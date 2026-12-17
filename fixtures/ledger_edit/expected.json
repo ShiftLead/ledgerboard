@@ -688,12 +688,12 @@
     "text": "ℹ TD-611: a header field named Title is not the title, which is the heading — retitle with set TD-611 --title, and remove the field with an empty set value (--field 'Title=')"
    },
    {
-    "field": "tracker",
+    "field": "area",
     "id": "TD-612",
     "kind": "misplaced-name",
     "level": "info",
     "standing": false,
-    "text": "ℹ TD-612: a body section named Tracker belongs in the header — remove it with edit TD-612 --section Tracker --remove"
+    "text": "ℹ TD-612: a body section named Area belongs in the header — remove it with edit TD-612 --section Area --remove"
    }
   ],
   "no_old_no_rule": [
@@ -2417,7 +2417,7 @@
    "ok": "## TD-066: No Why\n\n**Priority:** Low\n\n**Fix:** steps.\n\n**Done when:** done.\n\n**Related:** TD-012.\n"
   },
   "edit_entry_field_allowed": {
-   "ok": "## TD-077: A Tracker field\n\n**Priority:** Low\n**Tracker:** ABC-1\n\n**Why:** w\n\n**Tracker:** x\n"
+   "ok": "## TD-077: An Area field\n\n**Priority:** Low\n**Area:** parser\n\n**Why:** w\n\n**Area:** x\n"
   },
   "edit_fix_after_reopen": {
    "ok": "## TD-062: An archived entry\n\n**Priority:** Low\n**Status:** Open\n\n**Why:** a reason.\n\n**Fix:** fix it again.\n\n**Resolved:** 2026-01-05 (PR #7) — `docs/thing.md`\n\n**Log:**\n- 2026-01-05: built\n- 2026-01-20: reopened — it broke\n"
@@ -2441,10 +2441,13 @@
    "refused": "edit makes event (apply)'s host-log check a new wait, which the Log dates — pass today (v2.5)"
   },
   "edit_refused_declared": {
-   "refused": "Tracker is a header field: use set"
+   "refused": "Area is a header field: use set"
   },
   "edit_refused_status": {
    "refused": "Status is a header field: use set"
+  },
+  "edit_refused_tracker": {
+   "refused": "Tracker is a header field: use set"
   },
   "edit_refused_the_log": {
    "refused": "the Log is written by its writers (note, archive, reopen), never replaced by edit"
@@ -2836,10 +2839,10 @@
    "ok": "## TD-050: A new entry\n\n**Priority:** Medium\n**Added:** 2026-01-15\n**Status:** Open\n**Id take:** 0123456789abcdef0123456789abcdef\n\nWords before the first lead.\n\n**Why:** the reason.\n\n**Fix:** the steps:\n- one\n- two\n\n**Done when:** both are done.\n"
   },
   "new_declared_section_undeclared": {
-   "ok": "## TD-090: t\n\n**Priority:** Low\n\n**Why:** w\n\n**Tracker:** x\n"
+   "ok": "## TD-090: t\n\n**Priority:** Low\n\n**Why:** w\n\n**Area:** x\n"
   },
   "new_refused_declared_section": {
-   "refused": "Tracker is a header field: use set"
+   "refused": "Area is a header field: use set"
   },
   "new_refused_log_field": {
    "refused": "the Log is a section its writers write, never a header field"
@@ -2852,6 +2855,9 @@
   },
   "new_refused_title_section": {
    "refused": "the title is the heading: use set --title"
+  },
+  "new_refused_tracker_section": {
+   "refused": "Tracker is a header field: use set"
   },
   "refused_field_lines": {
    "refused": "the Location field is one line (cadence.md §2.12)"

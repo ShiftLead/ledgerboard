@@ -396,7 +396,7 @@
    ]
   },
   {
-   "name": "new_refused_declared_section",
+   "name": "new_refused_tracker_section",
    "id": "TD-090",
    "title": "t",
    "fields": {
@@ -409,11 +409,29 @@
     ],
     [
      "Tracker",
+     "ABC-123"
+    ]
+   ]
+  },
+  {
+   "name": "new_refused_declared_section",
+   "id": "TD-090",
+   "title": "t",
+   "fields": {
+    "Priority": "Low"
+   },
+   "sections": [
+    [
+     "Why",
+     "w"
+    ],
+    [
+     "Area",
      "x"
     ]
    ],
    "declared_fields": [
-    "tracker"
+    "area"
    ]
   },
   {
@@ -429,7 +447,7 @@
      "w"
     ],
     [
-     "Tracker",
+     "Area",
      "x"
     ]
    ]
@@ -1968,23 +1986,36 @@
     {
      "action": "edit",
      "args": {
-      "section": "Tracker",
+      "section": "Area",
       "words": "x",
       "declared_fields": [
-       "tracker"
+       "area"
       ]
      }
     }
    ]
   },
   {
-   "name": "edit_entry_field_allowed",
-   "text": "## TD-077: A Tracker field\n\n**Priority:** Low\n**Tracker:** ABC-1\n\n**Why:** w\n",
+   "name": "edit_refused_tracker",
+   "file": "no_status.md",
    "steps": [
     {
      "action": "edit",
      "args": {
       "section": "Tracker",
+      "words": "ABC-123"
+     }
+    }
+   ]
+  },
+  {
+   "name": "edit_entry_field_allowed",
+   "text": "## TD-077: An Area field\n\n**Priority:** Low\n**Area:** parser\n\n**Why:** w\n",
+   "steps": [
+    {
+     "action": "edit",
+     "args": {
+      "section": "Area",
       "words": "x"
      }
     }
@@ -2187,7 +2218,7 @@
        "Priority": "Low"
       },
       "declared_fields": [
-       "tracker"
+       "area"
       ]
      }
     }

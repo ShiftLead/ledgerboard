@@ -27,7 +27,7 @@ next blank line. Each `**Name:** value` line there is one field, on one line; a 
 first wins. Names compare case- and separator-insensitively (`Blocked by`, `blocked-by`,
 `BLOCKED_BY`). **A field's value is its first word**, lower-cased; the rest of the line is a free
 comment. The format's own fields: `Priority` (High, Medium, Low), `Type` (debt — the default — or
-feature), `Added`, `Status`, `Blocked by`, `Location` (a body section from v2.7: *Retired words*), `Part of` (v2.1), `Escaped from` and `Id take` (v2.2). A
+feature), `Added`, `Status`, `Blocked by`, `Location` (a body section from v2.7: *Retired words*), `Part of` (v2.1), `Escaped from` and `Id take` (v2.2), `Tracker` (v4.0). A
 `Priority`, `Type`, `Blocked by` or `Part of` written below the header block is still read, and flagged
 (ℹ `below-header`), and `check()` reads on past it: it never raises on an entry `entries()` reads (TD-049).
 A `Priority` other than High, Medium or Low (v2.4) is read after Low and flagged (`priority`): an error on
@@ -45,8 +45,16 @@ consumer's.
 
 **`Fields:`** — a ledger may declare its own fields' vocabularies once, on one preamble line before
 the first entry: `Fields: Owner = builder | designer; Kind = build | design-first`. A declared
-field's value outside its vocabulary is an error; an undeclared field is read but not validated.
-The format's own fields are never redeclared.
+field's value outside its vocabulary is an error. The format's own fields are never redeclared: a part
+naming one is flagged and ignored. **An undeclared field**, neither the format's own nor on the line, is always
+read, and its value is never validated. In a ledger that declares no field it is not flagged. In one that
+declares any, `check()` flags it (`undeclared-field`): an error on a new entry or one whose header block the
+edit changed, ℹ on a standing one. The ledger writer refuses a write that makes the flag (*The ledger writer*, a
+gated write): a `new`, or a `set`, that brings such a field, and a `reopen` or a `renumber` of an entry that
+carries one, since under its new place or number the entry is new to the ledger. Declare the field first, or take it
+off a standing entry with `set`. No other write to a standing entry that carries one is refused for it. A field
+whose values are free cannot be declared, since the line takes only a list of values; in such a ledger, what it
+would say goes in the entry's body.
 
 **`Blocked by`** — comma-separated items: ids, each `TD-NNN` or `<repo>#TD-NNN` (another repo's
 entry; `<repo>` as below), then **gates** (v2.4), each one of
@@ -412,8 +420,9 @@ is no separate word.
   - dropped: refused while any open entry is `Blocked by` `tid`, naming every one, so each is decided
     first.
 
-**`Tracker:`** — an entry mapped from an outside tracker carries its id as `**Tracker:** ABC-123`.
-Every edit keeps it byte for byte; what it links to is the importer's.
+**`Tracker`** — an entry mapped from an outside tracker carries its id as `**Tracker:** ABC-123`.
+Every edit keeps it byte for byte; what it links to is the importer's. From v4.0 it is one of the format's own
+fields: its value is free, so no `Fields:` line declares it, and an entry carries it in any ledger.
 
 ## The ledger as a directory (v2)
 
@@ -723,7 +732,7 @@ vocabulary, a `Blocked by` item, a cycle) is `check()`'s, which the caller runs 
   Related or Log, else at the end; from v3.3 a missing `Context` is added right after the first Ask instead,
   where the body has one (the Ask's context follows it). It is refused when two sections have the name, and for the Log,
   which only its writers write. From v2.8 it refuses to add a section named `Title` (the heading's: `set` retitles),
-  a **header name** (`Priority`, `Type`, `Added`, `Status`, `Blocked by`, `Part of`, `Escaped from`, `Id take`, and
+  a **header name** (`Priority`, `Type`, `Added`, `Status`, `Blocked by`, `Part of`, `Escaped from`, `Id take`, (v4.0) `Tracker`, and
   each name the ledger's `Fields:` line declares, given as `declared_fields`). A section the body has is
   replaced whatever its name. From v3.1 it refuses to write an `Ask` section, replacing it or adding it, on an
   entry whose `Blocked by` names no decision (as `decision-missing` counts one): the writer's `set --ask` writes
@@ -2876,6 +2885,18 @@ lead on a line inside an HTML comment, a section before and prose now, hidden te
 migrated has its old-form sections joined to the one above, so an `archive`, or an `edit` of that one, replaces them
 with it: run `migrate-body` first. The ledger declares no new major (`Ledgerboard: 2` names its directory form), and no
 item key, canonical form or Log line changes; nor does any board.
+
+**v4.0 adds `Tracker` to the format's own fields** (TD-237; *The ledger*, *Ledger entries and their edits*), as v2.2 added
+`Escaped from`: in a ledger with a `Fields:` line it is no longer an `undeclared-field`, so `new` and `set` write it
+there, where v3.5 refused them. A `Fields:` line that declares it has that part ignored and flagged (`fields-decl`:
+ℹ while the line is unchanged), so its values are no longer checked: drop the part. A line that declares
+only `Tracker` now declares no field, so the ledger's other undeclared fields are neither flagged nor refused by the
+writer until it declares a field of its own. A body section named `Tracker` is a misplaced one (`misplaced-name`,
+an ℹ), in any ledger, with a `Fields:` line or none: `edit` no longer adds it and its `remove` takes it,
+`entry_text()`, and so `plan_new()`, refuses a section so named (*Tracker is a header field: use set*), and
+`migrate-body` refuses to respell the old-form lead `**Tracker.** ABC-123` into one, leaving the entry for a hand fix;
+v3.5 wrote such a section in all three. Every entry reads as before. SPEC also now says what `check()` and the writer
+have done with an undeclared field all along (*The ledger*, `Fields:`).
 
 **v4.0 matches an entry to its old self by number** (TD-236; *The ledger*): `check()` given `old` reads an entry whose
 heading's id an edit only re-padded (`TD-12`, `TD-012`) as the entry it was, so a flag it had stays standing, where

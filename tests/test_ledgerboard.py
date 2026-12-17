@@ -885,6 +885,28 @@ class PartOf(unittest.TestCase):  # v2.1: a part names its parent (ShiftLead ADR
         self.assertNotIn("undeclared-field", [k for _, k, _ in self.kinds(led, old="")])
         self.assertIn("escaped from", L.CADENCE_FIELDS)
 
+    def test_tracker_is_a_cadence_field(self):  # TD-237: its value is free, so no Fields: line could declare it
+        led = "Fields: Owner = a | b\n\n" + _entry(1) + _entry(2, "Low", "**Tracker:** ABC-123")
+        self.assertNotIn("undeclared-field", [k for _, k, _ in self.kinds(led, old="")])
+        declares = led.replace("a | b", "a | b; Tracker = abc-9")  # a part an older ledger may hold: ignored
+        for old, level in ((declares, "info"), (led, "error")):
+            with self.subTest(level=level):
+                flags = L.check(declares, "", old=old, today=TODAY)
+                self.assertEqual([r["level"] for r in flags if r["kind"] == "fields-decl"], [level])
+                self.assertNotIn("undeclared-field", [r["kind"] for r in flags])
+
+    def test_an_undeclared_field_is_an_error_only_where_the_edit_changed_the_header(self):  # TD-237
+        led = "Fields: Owner = a | b\n\n" + _entry(1, "Low", "**Area:** parser")
+        for old, level in ((None, "info"), (led, "info"), (led.replace("parser", "x"), "error"), ("", "error")):
+            with self.subTest(old=old):
+                self.assertEqual([r["level"] for r in L.check(led, "", old=old, today=TODAY)
+                                  if r["kind"] == "undeclared-field"], [level])
+        bare = _entry(1, "Low", "**Area:** parser")  # a ledger that declares no field flags none
+        only_own = "Fields: Tracker = a | b\n\n" + bare  # nor does one whose line names only the format's own
+        for text in (bare, only_own):
+            with self.subTest(text=text):
+                self.assertNotIn("undeclared-field", [r["kind"] for r in L.check(text, "", old="", today=TODAY)])
+
     def test_a_ledger_with_no_part_of_reads_as_before(self):
         r = L.pickable(RANKED, "", today=TODAY)
         self.assertTrue(all(e["part_of"] is None and e["parts_open"] == [] for e in r["entries"]))
@@ -1177,7 +1199,7 @@ class Retitle(unittest.TestCase):  # v2.8 (TD-068 B1): what the fixtures do not 
     def test_declared_fields_is_edits_alone(self):
         for action, kw in (("set", {"fields": {"Priority": "High"}}), ("note", {"words": "w", "today": "2026-01-20"})):
             with self.assertRaises(L.Refused):
-                L.edit_entry(self.ENTRY, action, declared_fields=["tracker"], **kw)
+                L.edit_entry(self.ENTRY, action, declared_fields=["area"], **kw)
 
 
 class NextId(unittest.TestCase):
