@@ -2,43 +2,22 @@
  "id": "TD-337",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "protected-read",
+ "stage": "build",
  "holder": null,
  "branch": "build-td-337",
  "pr": 616,
- "entered_at": "2026-12-17T23:19:07Z",
+ "entered_at": "2026-12-17T23:58:24Z",
  "counts": {
   "build:work-pushed": 4,
-  "review:ship": 4,
-  "protected-read:changes-wanted": 3
+  "review:ship": 4
  },
- "moves": 11,
- "offers": 1,
- "waits": "person",
- "blocked": {
-  "to": "build",
-  "count": "protected-read:changes-wanted"
- },
- "answers": {
-  "Carry on": {
-   "blocked": true
-  },
-  "Something else: <what>": null
- },
- "asked": {
-  "nonce": "dbd34e48ef4a",
-  "ask": "Protected read ended as changes wanted, what next?",
-  "context": "Read at 6e50b339ea5db2649167479a2c425678f59ab517. 2 findings, 1 blocking. Both have one cause: the verdicts judge an answer by relinking a text other than the file the close relinked. The close relinks the whole closed file, its new `Closed:` line included, and a code span runs across header lines, so the `Closed:` line or the `Answers:` line can turn a link in the `Decided:` answer into code that the close leaves alone. 1 (blocking). The tripwire still passes a gate removal that main flags, in a narrower case than last round's. `_moved_answer()` (ledgerboard/__init__.py) relinks the base file, which has no `Closed:` line yet, and compares the result with the head's answer. When the decided answer holds an unpaired backtick before its relative link and the close's why holds a backtick, the two pair up in the closed file, the writer leaves that link as written, the relinked base answer differs from it, and the close counts as a new answer. Reproduced from the new fixture \"a decided item whose answer holds a link, closed for another reason\": its base answer changed to \"One more round: as in the ` [notes](../notes/cache.md)\", the item closed with board.plan_edit(\"done\", why=\"see the `old one\"), the head TD-100 the fixture's (a lift logged with answer \"Go\", no suffix). tripwire() gives [] at this head and [tripwire-no-decided] on main (f22efce1). With a plain why, this head flags it too. A second answer, \"[a](../a.md) and the ` [notes](../notes/cache.md)\", with the same why also gives [] here and the flag on main; there the close rewrites one link and leaves the other, so comparing with the base answer both as written and relinked would not be enough. It needs an unusual answer and a why the closing session chooses, so it is unlikely by accident, but it fails open, it is a regression, and SPEC now states the opposite twice: the tripwire's no-suffix rule, and the v4.0 note (\"is no new answer however its links were rewritten\"). SPEC's rule itself describes the wrong computation, and changing a verdict rule after the release costs a format change. Wanted: compare the head's answer with the base answer as the close would have written it, which is the base file with the head's `Closed:` line added and then relinked; say that in SPEC's tripwire rule and the docstring; add a tripwire fixture with a backtick in the answer and in the why, expecting tripwire-no-decided. 2 (not blocking). A lift can still lose its carve-out through the same gap, failing safe. `_answer_as_given()` relinks each candidate answer alone, outside the file. Reproduced from the fixture \"a lift whose written answer holds a relative link, closed and its links rewritten\": the base item's `Answers:` changed to \"Go: <how> | Don`t\", then board.plan_edit(\"decide\", answer=\"Go: as [plan](../plans/cache.md) it`s fine\", by=\"pat\") and lift_pr_verdict(). The closed file keeps \"../plans/cache.md\" in its `Decided:` line (the two backticks make it code), no candidate relinked alone matches it, the fallback gives a wrong answer, and the verdict is review, lift-ledger. Main gives carve_out True. SPEC's v4.0 note says such a lift keeps its carve-out however it spells the path. Wanted: test each candidate by the full recompute (the decide edit of the base file with that candidate, relinked, against the head file) in place of relinking the candidate alone, or state the limit in SPEC (b) and the v4.0 note. Checked and sound: the Done when is met by board_writer/done_relinks, and with the writer's relink line removed that fixture fails, so it tests the change. Last round's finding is fixed for its own case: the fixture's close with a plain why is flagged as on main. The suite (506), the fixtures (545) and ruff pass in a clean clone; cadence/precheck is green on this head and it merges cleanly with main. The three reordered expected.json files (ids, ledger_edit, board_split/twins_decided) hold the same JSON as main's. No other writer path closes an item: board.plan_edit() is the only one, and both verdicts recompute the closed file whole, byte for byte.",
-  "answers": {
-   "Carry on \u2014 a session makes the move that was stopped, and its limit on repeats starts over": {
-    "blocked": true
-   },
-   "Something else: <what> \u2014 a session takes your words back to the stage that asked": null
-  },
-  "at": "2026-12-17T23:25:05Z",
-  "after_merge": false
- },
- "answer": null,
+ "moves": 0,
+ "offers": 0,
+ "waits": null,
+ "blocked": null,
+ "answers": null,
+ "asked": null,
+ "answer": "Carry on",
  "verdicts": {
   "review": {
    "head": "6e50b339ea5db2649167479a2c425678f59ab517",
@@ -639,6 +618,15 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T23:25:05Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "answer",
+   "reason": "Carry on",
+   "by": "paul",
+   "to": "build",
+   "head": null,
+   "at": "2026-12-17T23:58:24Z"
   }
  ],
  "intent": null,
@@ -685,5 +673,7 @@
   }
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": null,
+ "gate_after_merge": false
 }
