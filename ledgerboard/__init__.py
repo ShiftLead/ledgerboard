@@ -3055,10 +3055,7 @@ def lift_subject(tid: str, gate: str, tool: str, session: str | None = None) -> 
     name = "n/a" if session is None else session
     if not isinstance(name, str) or not LOG_TOKEN_RE.fullmatch(name):
         raise Refused(f"the session, {session!r}, is a token of [A-Za-z0-9_.@/-]")
-    out = f"{tool}: lift {g} on {tid} (session {name})"
-    if lift_subject_parts(out) is None:
-        raise Refused(f"the subject would not read back as a lift: {out!r}")
-    return out
+    return f"{tool}: lift {g} on {tid} (session {name})"
 
 
 def lift_subject_parts(line: str) -> dict | None:
@@ -6314,8 +6311,6 @@ def edit_entry(text: str, action: str, *, today: date | str | None = None, field
         else:
             said = "\n".join(ln.rstrip() if not ln.strip() else ln
                              for ln in str(words or "").replace("\r\n", "\n").split("\n")).strip("\n")
-            if not said.strip():
-                raise Refused(f"the section {name!r} needs its words")
             if not at and _misplaced_section(key, declared):  # v2.8: a replace is allowed, an add is not
                 raise Refused(_misplaced_refusal(name, key))
             if key == "ask" and not _names_decision(_value(header, "blocked by")):  # v3.1: never an Ask alone
