@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "build",
- "holder": null,
+ "holder": "ao-ledgerboard-build-td-261",
  "branch": "build-td-261",
  "pr": 613,
  "entered_at": "2026-12-17T21:56:23Z",
@@ -13,7 +13,7 @@
   "protected-read:changes-wanted": 1
  },
  "moves": 3,
- "offers": 0,
+ "offers": 1,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -143,7 +143,19 @@
  "intent": null,
  "closed_at": null,
  "spent_before": {
-  "ao-ledgerboard-build-td-261": {},
+  "ao-ledgerboard-build-td-261": {
+   "claude-opus-5-5": {
+    "input": 64,
+    "output": 11550,
+    "cache_read": 2154797,
+    "cache_write": 66038,
+    "turns": 31,
+    "unweighed": 0,
+    "figure": {
+     "\u2248$": 1.1905
+    }
+   }
+  },
   "ao-ledgerboard-review-td-261": {},
   "ao-ledgerboard-protected-read-td-261": {}
  },
