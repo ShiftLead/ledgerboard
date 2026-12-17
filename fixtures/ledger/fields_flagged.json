@@ -42,6 +42,14 @@
    "text": "⚠ Fields: 'escaped from' is the cadence's own field (cadence.md §2.12) — its vocabulary is not redeclared; ignored"
   },
   {
+   "field": "fields",
+   "id": null,
+   "kind": "fields-decl",
+   "level": "error",
+   "standing": false,
+   "text": "⚠ Fields: 'tracker' is the cadence's own field (cadence.md §2.12) — its vocabulary is not redeclared; ignored"
+  },
+  {
    "field": "owner",
    "id": "TD-002",
    "kind": "vocabulary",
@@ -98,6 +106,14 @@
    "level": "error",
    "standing": false,
    "text": "⚠ Fields: 'escaped from' is the cadence's own field (cadence.md §2.12) — its vocabulary is not redeclared; ignored"
+  },
+  {
+   "field": "fields",
+   "id": null,
+   "kind": "fields-decl",
+   "level": "error",
+   "standing": false,
+   "text": "⚠ Fields: 'tracker' is the cadence's own field (cadence.md §2.12) — its vocabulary is not redeclared; ignored"
   },
   {
    "field": "owner",
@@ -201,6 +217,13 @@
    "kind": "fields-decl",
    "level": "error",
    "text": "⚠ Fields: 'escaped from' is the cadence's own field (cadence.md §2.12) — its vocabulary is not redeclared; ignored"
+  },
+  {
+   "field": "fields",
+   "id": null,
+   "kind": "fields-decl",
+   "level": "error",
+   "text": "⚠ Fields: 'tracker' is the cadence's own field (cadence.md §2.12) — its vocabulary is not redeclared; ignored"
   },
   {
    "field": "owner",
