@@ -2,18 +2,18 @@
  "id": "TD-324",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-324",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-324",
  "pr": 623,
- "entered_at": "2026-12-17T23:26:48Z",
+ "entered_at": "2026-12-17T23:31:50Z",
  "counts": {
   "build:work-pushed": 2,
   "review:ship": 2,
-  "protected-read:changes-wanted": 1
+  "protected-read:changes-wanted": 2
  },
- "moves": 5,
- "offers": 1,
+ "moves": 6,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -26,7 +26,7 @@
    "outcome": "ship"
   },
   "protected-read": {
-   "head": "220806df0921825347f4e924f9ed8204d077a8aa",
+   "head": "5f9a9aacda0e39be7ed4f2c4ade5c8a84f105258",
    "stage": "protected-read",
    "outcome": "changes-wanted"
   }
@@ -252,6 +252,59 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T23:26:48Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "changes-wanted",
+   "reason": "Read at head 5f9a9aac (PR #623). Suite 501 pass, fixtures 544 pass, ruff clean; below_blank fails on the merge base's module, so the fixture does hold the change. The Done when is met: a blank Priority below the header no longer takes a word from the next paragraph (TD-743, TD-744). One thing must change before it ships. 1 (blocking) \u2014 a new edit refusal SPEC does not state, and no fixture holds. Where the header LACKS Priority and a blank '**Priority:**' sits below it followed by anything that does not open with a word \u2014 a field line ('**Fix:** \u2026'), a list item, or the end of the entry \u2014 v3.5 did not read the line at all: the entry was flagged misplaced-name and canonical() and every edit accepted it. At this head _below_header() returns '' for it, entries() puts 'priority' in below, check() flags below-header, and canonical() raises Refused ('its Priority line is below the header block\u2026'), so every edit now refuses an entry that was editable. Checked by running both modules on '## TD-001: T / **Status:** Open / **Why:** r. / **Priority:** / **Fix:** do it.' (and with '- an item', and with nothing after). SPEC's v4.0 note says such a line 'is still flagged below-header', which is true only where a word followed, and closes with 'no item key, canonical form or Log line changes' without naming the refusal. It also leaves the harm the entry's Why named: TD-743's own case (blank line, then 'See the notes.') is still refused by every edit though nothing is said. Either stop counting a blank below-header Priority as a lifted field where the header lacks it (misplaced-name, as the header-blank case TD-744 already reads, and editable), or keep the Type-like behaviour and say in SPEC's v4.0 note that these entries go from misplaced-name and editable to below-header and refused, with a fixture for a blank Priority followed by a field line or the entry's end. 2 (not blocking) \u2014 SPEC's v4.0 note claims readings no fixture holds: '**Priority:** **High**' and the backticked form read High, '\u2014 High' and '?' become the field ahead of a later Low, and 'High-ish' reads as itself. Each is true at this head (run), but only High/Medium (TD-745) and (High) (TD-746) are fixtured; one entry for the emphasised form would hold the one case that went from unread to read. Checked and fine: the High/Medium entry sorts after Low (key 4|\u2026) and is flagged priority; a header-blank Priority with a said line below still lifts it; a CRLF file's value carries its \\r as the header's own fields already do; the NBSP-only line is filed as TD-339.",
+   "by": "ao-ledgerboard-protected-read-td-324",
+   "to": "build",
+   "head": "5f9a9aacda0e39be7ed4f2c4ade5c8a84f105258",
+   "findings": {
+    "all": 2,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-324",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T23:27:26Z",
+    "ended": "2026-12-17T23:31:50Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 888591,
+      "cache_write": 61133,
+      "input": 28,
+      "output": 10528,
+      "turns": 14,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.9715
+      }
+     }
+    },
+    "spent_before": {
+     "claude-fable-5-2": {
+      "input": 14,
+      "output": 7091,
+      "cache_read": 399851,
+      "cache_write": 122343,
+      "turns": 7,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 2.9015
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T23:31:50Z"
   }
  ],
  "intent": null,
