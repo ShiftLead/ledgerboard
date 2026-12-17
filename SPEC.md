@@ -678,9 +678,13 @@ them. An entry `canonical()` refuses is not read for it. `check()` reads the Log
   - It reads the Status as `<Word>[.] [YYYY-MM-DD] [by <id>] [[:] <tail>] [ — was: <Status>]…`,
     where `<Word>` is a known one: `Open`, `Resolved`, `Superseded`, `Dropped`, or one v2.7's
     `migrate` maps (`Designed`, `Built`, `Partly`, `Live`, `In`, `Done`, `Moved`, `OBE`), in any case,
-    not in bold, and followed by its end, a `.`, a `:`, its date or `by`. A date or `by <id>` in the
-    head is followed by the end, whitespace or a `:`. So `In progress`, `Open, held`, `**Open** x`,
-    `Resolved 2026-10-03.` and `Open 2026-01-01T10:00` are prose, and nothing is lifted from them.
+    not in bold, and followed by its end, a `:`, its date or `by`, or by a `.` and then any of those or
+    whitespace. A date or `by <id>` in the head is followed by the end, whitespace or a `:`. A lowercase
+    `by` and whitespace straight after the word, its `.` or its date always begins a `by <id>`, so with
+    no id there the Status is prose. So the words of `Resolved. Shipped it` are a tail, lifted, and the
+    Status is left `Resolved.` (v4.0); `In progress`, `Open, held`, `Open.held`, `**Open** x`,
+    `Resolved 2026-10-03.`, `Open 2026-01-01T10:00`, `Resolved by hand` and `Resolved. by hand` are prose,
+    and nothing is lifted from them.
   - The tail becomes **one** Log line, verbatim (a date inside it stays prose), dated by the Status's
     date, else the `**Resolved:**` line's, else `Added`'s. Each `— was:` segment becomes its own `was:
     <Status>` line, dated by its own date or the same fallbacks.
@@ -3020,6 +3024,12 @@ ahead of it. Only the order within a card that holds a cycle changes; no parse, 
 such a file and `respace()` refuses it until one line is removed. `set_rank()` sets or removes an entry's line however
 the line pads its id, where v3.5 left it beside the new one or in place, and a `renumber` moves such a line too. A
 rank file that spells each entry's id one way reads as before, and is written as before by a caller that spells it so.
+
+**v4.0 lifts the words after a Status's bare period** (TD-242; *The Log*): `note`, `archive` and `reopen` move the
+words of `Resolved. Shipped it` into the Log as a note, and a `— was:` after the period as its own line. v3.5 read
+such a Status as prose: `note` left it, and `archive` and `reopen` copied it whole into one `was:` line, as they
+still do `Resolved. by hand`, whose `by` names no id. Only these writers change; every field, flag, item key and
+existing Log line reads as before.
 
 ## Appendix: grammar
 
