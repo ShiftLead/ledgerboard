@@ -182,6 +182,17 @@ class Rank(unittest.TestCase):
                 self.assertLess(L.key_order(m), L.key_order(top))
             top = m
 
+    def test_a_midpoint_ends_in_zero_only_as_a_prefix_of_the_upper_key(self):  # TD-246
+        self.assertEqual(L.midpoint("1", "10|"), "10")
+        keys = ["".join(p) for n in (1, 2, 3) for p in itertools.product("01z|", repeat=n) if p[0] != "|"]
+        for a, b in itertools.product([None, *keys], repeat=2):
+            try:
+                m = L.midpoint(a, b)
+            except L.Refused:
+                continue
+            if m.endswith("0"):
+                self.assertTrue(b is not None and b.startswith(m), (a, b, m))
+
     def test_components_join_both_directions(self):
         led = RANKED + "\n## TD-005: Names the first\n\n**Priority:** Low\n**Blocked by:** TD-001, x#TD-9\n"
         comps = L.components(L.entries(led))
