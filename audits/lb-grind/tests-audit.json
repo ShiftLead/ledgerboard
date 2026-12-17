@@ -7,10 +7,12 @@
   "reason": "TD-327, TD-328, TD-329, TD-330, TD-331, TD-332, TD-333, TD-334: 18 test gaps in the range, grouped by cause, filed in #591"
  },
  "filing": 591,
- "filing_head": "7f3a8236b8cfdfa5511c076aaedef16cbcbad8af",
- "filing_merge": {
-  "since": "2026-12-17T20:08:15Z"
+ "filing_gate": {
+  "at": "2026-12-17T21:09:01Z",
+  "outcome": "unread",
+  "reason": "no reading for an hour: the merge gate gave no reading"
  },
+ "filing_head": "7f3a8236b8cfdfa5511c076aaedef16cbcbad8af",
  "handed": [
   {
    "pr": 560,
