@@ -130,3 +130,24 @@ High words open this paragraph.
 High words open this paragraph, under a heading with no title and a first field alone.
 
 **Type:** feature
+
+## TD-743: A blank Priority below a header that lacks one takes no word from the text after it
+
+**Status:** Open
+
+**Why:** a reason.
+
+**Priority:**
+
+See the notes.
+
+## TD-744: A blank Priority below a header that leaves it blank takes no word from the text after it
+
+**Priority:**
+**Status:** Open
+
+**Why:** a reason.
+
+**Priority:**
+
+See the notes.

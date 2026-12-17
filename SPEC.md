@@ -38,7 +38,8 @@ comment. The format's own fields: `Priority` (High, Medium, Low), `Type` (debt �
 feature), `Added`, `Status`, `Blocked by`, `Location` (a body section from v2.7: *Retired words*), `Part of` (v2.1), `Escaped from` and `Id take` (v2.2), `Tracker` (v4.0). A
 `Priority`, `Type`, `Blocked by` or `Part of` written below the header block, its name in any spelling the header
 takes (v4.0: before, only the exact one), is still read where the header lacks that field, and flagged
-(ℹ `below-header`). A header line with an empty value (`**Blocked by:**` left blank, or holding only a comment) lacks
+(ℹ `below-header`). Such a line is one field on one line, as in the header: a blank one takes no word from the
+text after it (v4.0: before, a blank `Priority` there read the first word of the next paragraph). A header line with an empty value (`**Blocked by:**` left blank, or holding only a comment) lacks
 its field wherever a line below says something (v4.0: before, the blank line won and hid it); where none does, the
 blank line is the field and one below is a misplaced section. **Where several such lines name one field** (v4.0), one
 with an empty value is passed over for one that says something. `Blocked by` is then every line's items together, a
@@ -3015,6 +3016,14 @@ them, flagged `below-header`: a blocker added on the header's second line releas
 `check()` gains `repeated-field` (ℹ, never an error), and `entries()` gives each entry's such names as `repeated`.
 `canonical()` and every edit refuse such an entry, as before. An entry whose header names each field once reads as
 before, and no item key, canonical form or Log line changes.
+
+**v4.0 reads a `Priority` below the header on its own line** (TD-324; *The ledger*): a blank `**Priority:**` below
+the header block, as `Type`, `Blocked by` and `Part of` already were, is read on its line alone. v3.5 read on past
+the line's end, so with a paragraph `See the notes.` after it the entry read with the priority `See`, flagged
+`below-header`, and every edit refused it though nothing was said. Such an entry now has no priority (ℹ `priority`):
+where the header lacks the field, the blank line is still flagged `below-header`; where the header leaves it blank,
+the line below is a misplaced section. An entry whose Priority line below the header says something reads as before,
+and no item key, canonical form or Log line changes.
 
 **v4.0 skips a date that is no day** (TD-267; *The Log*, *The gate sweep*): a Log line or an `Added` dated
 `2026-02-30` is skipped where a gate's age or a `kept waiting` window is read, and the next source is read; `gate_age()`
