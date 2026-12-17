@@ -5811,8 +5811,10 @@ def _log_body_lines(section_text: str) -> list[str]:
 
 def log_lines(text: str) -> list[dict]:
     """The Log of one entry's text, in file order: each line as ``log_line()`` reads it, or
-    {date: None, kind: "unreadable", text} for a line that is not ``- YYYY-MM-DD: words``."""
-    sections = _entry_sections(_entry_parts(text)[2])
+    {date: None, kind: "unreadable", text} for a line that is not ``- YYYY-MM-DD: words``. HTML comments
+    are dropped first (v4.0, TD-274), as ``check()`` and ``sweep()`` drop them, so a line inside one is no
+    Log line and the entry's own text reads as theirs."""
+    sections = _entry_sections(_entry_parts(COMMENT_RE.sub("", text))[2])
     at = _log_section(sections)
     if at is None:
         return []
@@ -5823,9 +5825,10 @@ def log_lines(text: str) -> list[dict]:
 def log_problems(text: str) -> list[tuple[str, str]]:
     """Why one entry's Log is not as its writers write it: [(kind, sentence)] — ``log-not-last`` (a
     section follows the Log, or two Logs) and ``log-line`` (a line that is not ``- YYYY-MM-DD:
-    words``, a writer prefix not in its shape, or (v4.0) a date that is no day of the calendar)."""
+    words``, a writer prefix not in its shape, or (v4.0) a date that is no day of the calendar). HTML comments
+    are dropped first, as ``log_lines()`` drops them (v4.0, TD-274)."""
     try:
-        sections = _entry_sections(_entry_parts(text)[2])
+        sections = _entry_sections(_entry_parts(COMMENT_RE.sub("", text))[2])
     except Refused:
         return []
     at = _keyed(sections, "log")
@@ -5918,7 +5921,8 @@ def gate_age(text: str, gate: str) -> date | None:
     """The date ``gate`` (as written in Blocked by) has waited since, on one entry (SPEC *The Log*):
     its latest ``gate added``, ``kept waiting`` or ``gate reassigned`` (to it) Log line; else the
     Log's first line; else the Added date; else None. A date that is no day of the calendar (``2026-02-30``)
-    is skipped in each (v4.0), so the next one is read."""
+    is skipped in each (v4.0), so the next one is read. A Log line inside an HTML comment is none
+    (``log_lines()``, v4.0)."""
     key, latest, first = _gate_key(gate), None, None
     for rec in log_lines(text):
         if not _real_day(rec["date"]):
@@ -5936,7 +5940,8 @@ def gate_added(text: str, gate: str) -> date | None:
     """When ``gate`` (as written in Blocked by) was added, on one entry (v2.5, SPEC *The Log*): the date of
     the last ``gate added`` Log line for it in the Log's order (never by date), compared as ``gate_age()``
     compares; None when there is none, or when a ``gate lifted`` line for it follows that line. Unlike
-    ``gate_age()``, it never falls back, and a Log that cannot be read gives None."""
+    ``gate_age()``, it never falls back, and a Log that cannot be read gives None. A Log line inside an HTML
+    comment is none (``log_lines()``, v4.0)."""
     key, found = _gate_key(gate), None
     try:
         recs = log_lines(text)

@@ -1239,6 +1239,18 @@ class TheLog(unittest.TestCase):
         self.assertIsNone(L.gate_added(bad, "event (x)"))  # no day, never a ValueError
         self.assertIn("event-undated", [r["kind"] for r in L.check("# L\n\n" + bad, "", old="", today="2026-01-20")])
 
+    def test_a_commented_log_line_reads_as_check_reads_it(self):  # TD-274: comments dropped, as check() drops them
+        text = ("## TD-085: A hidden later line\n\n**Priority:** Low\n**Added:** 2025-12-01\n**Status:** Open\n"
+                "**Blocked by:** event (x)\n\n**Why:** w\n\n**Event (x):** the next record.\ncheck: host-log s \"x\"\n\n"
+                "**Log:**\n- 2026-01-01: gate added: event (x)\n<!--\n- 2026-06-01: gate added: event (x)\n-->\n")
+        bare = L.COMMENT_RE.sub("", text)
+        for fn in (L.gate_added, L.gate_age):
+            self.assertEqual(fn(text, "event (x)"), date(2026, 1, 1))
+            self.assertEqual(fn(text, "event (x)"), fn(bare, "event (x)"))
+        self.assertEqual(L.log_lines(text), L.log_lines(bare))
+        self.assertEqual(L.log_problems(text), [])
+        self.assertNotIn("log-line", [r["kind"] for r in L.check("# L\n\n" + text, "", old="", today="2026-01-20")])
+
     def test_a_changed_wait_is_dated_anew_only_as_the_spec_says(self):  # TD-304: event-undated's (a), (b) and (c)
         def undated(old_log, new_log):
             def ledger(words, log):

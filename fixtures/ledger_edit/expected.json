@@ -3603,6 +3603,31 @@
    "status_notes_to_log": {
     "ok": "## TD-094: x\n\n**Added:** 2026-01-02\n**Status:** Open.\n\n**Why:** w\n\n**Log:**\n- 2026-01-02: By design, held\n"
    }
+  },
+  "commented_lines": {
+   "gate_added": {
+    "event (x)": "2026-01-01"
+   },
+   "gate_age": {
+    "event (x)": "2026-01-01"
+   },
+   "log_lines": [
+    {
+     "date": "2026-01-01",
+     "gate": "event (x)",
+     "kind": "gate-added",
+     "text": "gate added: event (x)"
+    },
+    {
+     "date": "2026-02-01",
+     "kind": "note",
+     "text": "looked again"
+    }
+   ],
+   "log_problems": [],
+   "status_notes_to_log": {
+    "ok": "## TD-094: An entry whose Log holds lines inside HTML comments\n\n**Priority:** Low\n**Added:** 2025-12-20\n**Status:** Open\n**Blocked by:** event (x)\n\n**Why:** a reason.\n\n**Event (x):** the thing happens.\ncheck: pr-merged tool#7\n\n**Log:**\n- 2026-01-01: gate added: event (x)\n<!--\n- 2026-06-01: gate added: event (x)\n-->\n- 2026-02-01: looked again<!-- an aside -->\n<!-- - 2026-07-01: gate lifted: event (x) — by box-1; pr-merged passed; tool#7 -->\n"
+   }
   }
  }
 }

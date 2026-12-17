@@ -3040,6 +3040,13 @@
    ]
   },
   {
+   "name": "commented_lines",
+   "file": "log_commented.md",
+   "gates": [
+    "event (x)"
+   ]
+  },
+  {
    "name": "retitled_quotes",
    "text": "## TD-071: A plain title\n\n**Priority:** Low\n**Status:** Open\n\n**Why:** w\n\n**Log:**\n- 2026-01-20: retitled: was \"An \"old\" title\"\n",
    "gates": []
