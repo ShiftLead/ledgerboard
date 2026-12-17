@@ -680,7 +680,7 @@ def plan_archive(led: Ledger, tid: str, why: str, *, pr: int | None = None, poin
     kw = {k: v for k, v in (("pr", pr), ("pointer", pointer), ("as_is", as_is or None),
                             ("superseded_by", plan["successor"]), ("dropped", dropped or None)) if v is not None}
     dst = _join(_join(led.path, LEDGER_ARCHIVE), os.path.basename(path))
-    if dst in led.files:
+    if dst in led.files:  # Ledger.open() refuses two files for one id, so only an overlay() reaches this
         raise Unusable(f"{dst} exists already")
     out = relink(edit_entry(text, "archive", today=day, why=_why(why), **kw), os.path.dirname(path),
                  os.path.dirname(dst), {path: dst})
@@ -707,9 +707,7 @@ def plan_reopen(led: Ledger, tid: str, why: str, *, also: Mapping[str, str] | No
     tid = entries(text)[0]["id"] if entries(text) else tid
     also = _also(also, led)
     day = _today(today)
-    dst = _join(led.path, os.path.basename(path))
-    if dst in led.files:
-        raise Unusable(f"{dst} exists already")
+    dst = _join(led.path, os.path.basename(path))  # no file is there: entry_file() finds an open one first
     out = relink(edit_entry(text, "reopen", today=day, why=_why(why)), os.path.dirname(path), os.path.dirname(dst),
                  {path: dst})
     changes = _relinked(led, {path: None, dst: out}, also, {path: dst})
