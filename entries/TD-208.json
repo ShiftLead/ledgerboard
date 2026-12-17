@@ -2,18 +2,18 @@
  "id": "TD-208",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-208",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "td-208-versions",
  "pr": 534,
- "entered_at": "2026-12-17T15:27:22Z",
+ "entered_at": "2026-12-17T15:29:30Z",
  "counts": {
   "build:work-pushed": 2,
-  "review:ship": 1,
+  "review:ship": 2,
   "protected-read:changes-wanted": 1
  },
- "moves": 4,
- "offers": 1,
+ "moves": 5,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -21,7 +21,7 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "1ea769f28805d4b007ebb8716d13df2847bbbc30",
+   "head": "8a0d612939c8fd27776f226431036e1791a85172",
    "stage": "review",
    "outcome": "ship"
   },
@@ -199,6 +199,59 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T15:27:22Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 8a0d612. Ready: the five new v3.6 paragraphs match the code, and I found no other behaviour change in v3.5..main that Versions leaves out (TD-176 and TD-181 claims also run on v3.5 and the head). Two findings, neither blocking. 1) TD-228 (open) asks for exactly the TD-181, TD-188 and TD-192 paragraphs this PR adds and says it can ride with TD-208; the PR neither archives nor mentions it, so after merge it stays pickable with its work already done. Archive it here or right after. 2) The TD-181 paragraph says decided_file() refuses a form 'as offered or its head and : alone', which is narrower than the code: any single placeholder after the head is refused too (offered 'Hold: <why>', words 'Hold: <reason>' raises 'Hold needs its words'; v3.5 wrote it as the answer).",
+   "by": "ao-ledgerboard-review-td-208",
+   "to": "protected-read",
+   "head": "8a0d612939c8fd27776f226431036e1791a85172",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-208",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T15:28:07Z",
+    "ended": "2026-12-17T15:29:30Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 379767,
+      "cache_write": 74359,
+      "input": 14,
+      "output": 4183,
+      "turns": 7,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.4152
+      }
+     }
+    },
+    "spent_before": {
+     "claude-sonnet-5-5": {
+      "input": 26,
+      "output": 10284,
+      "cache_read": 1129851,
+      "cache_write": 106400,
+      "turns": 13,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.7545
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T15:29:30Z"
   }
  ],
  "intent": null,
