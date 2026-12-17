@@ -1177,6 +1177,44 @@ class TheLog(unittest.TestCase):
         self.assertIsNone(L.gate_added(bad, "event (x)"))  # no day, never a ValueError
         self.assertIn("event-undated", [r["kind"] for r in L.check("# L\n\n" + bad, "", old="", today="2026-01-20")])
 
+    def test_a_changed_wait_is_dated_anew_only_as_the_spec_says(self):  # TD-304: event-undated's (a), (b) and (c)
+        def undated(old_log, new_log):
+            def ledger(words, log):
+                lines = "".join(f"- {line}\n" for line in log)
+                return ("# L\n\n## TD-5: x\n\n**Priority:** Low\n**Added:** 2026-01-01\n**Status:** Open\n"
+                        "**Blocked by:** event (x), event (y)\n\n**Why:** w\n\n"
+                        f"**Event (x):** the next record.\ncheck: host-log s \"{words}\"\n\n"
+                        "**Event (y):** it merges.\ncheck: pr-merged acme/tools#1\n" + (f"\n**Log:**\n{lines}" if log else ""))
+            return [(r["level"], r["standing"]) for r in L.check(ledger("after", new_log), "", today="2026-01-20",
+                    old=ledger("before", old_log)) if r["kind"] == "event-undated"]
+
+        def x(day):
+            return f"{day}: gate added: event (x)"
+
+        def y(day):
+            return f"{day}: gate added: event (y)"
+        first, later = x("2026-01-05"), "2026-02-10: a note dated after today"
+        for what, old, new, dated in (
+                ("(a) a line added after the old one", [first], [first, x("2026-01-20")], True),
+                ("(a) no line added", [first], [first], False),
+                ("(a) no line added, the old one dated today", [x("2026-01-20")], [x("2026-01-20")], False),
+                ("(a) the old line rewritten, none added", [first], [x("2026-01-20")], False),
+                ("(a) the old line rewritten, one added", [first], [x("2026-01-06"), x("2026-01-20")], False),
+                ("(a) only another gate's line added", [first], [first, y("2026-01-20")], False),
+                ("(a) another gate's line removed, one of its own added", [y("2026-01-04"), first], [first, x("2026-01-20")], True),
+                ("(b) on the old Log's latest date", [first, "2026-01-10: n"], [first, "2026-01-10: n", x("2026-01-10")], True),
+                ("(b) before the old Log's latest date", [first, "2026-01-10: n"], [first, "2026-01-10: n", x("2026-01-09")], False),
+                ("(b) after today", [first], [first, x("2026-01-21")], False),
+                ("(b) today, the old Log dated after it", [first, later], [first, later, x("2026-01-20")], True),
+                ("(b) before today, the old Log dated after it", [first, later], [first, later, x("2026-01-19")], False),
+                ("(b) no old Log: on the Added date", [], [x("2026-01-01")], True),
+                ("(b) no old Log: before the Added date", [], [x("2025-12-31")], False),
+                ("(c) after the old line, before today", [first], [first, x("2026-01-06")], True),
+                ("(c) the old line's day, not today", [first], [first, first], False),
+                ("(c) added and changed today", [x("2026-01-20")], [x("2026-01-20"), x("2026-01-20")], True)):
+            with self.subTest(what):
+                self.assertEqual(undated(old, new), [] if dated else [("error", False)])
+
 
 class Retitle(unittest.TestCase):  # v2.8 (TD-068 B1): what the fixtures do not show on their own
     ENTRY = "## TD-7: Old\n\n**Priority:** Low\n**Status:** Open\n**Blocked by:** until 2026-03-01\n\n**Why:** w\n"
