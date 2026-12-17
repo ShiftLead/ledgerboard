@@ -86,6 +86,17 @@ Fixtures, each an invented input and its expected JSON:
   holds its entry and is flagged, as are the other three names; one the header has too is a misplaced section.
   Of two lines of one name, an empty one is passed over, every ``Blocked by`` holds, and the exact spelling is read
   before another for the other three.
+- ``ledger/empty_title.md`` (v4.0, TD-269): a heading with no title, or only a comment for one, reads as an empty
+  title, and every field of its header block is read; the entry after one with no text is read too. TD-726 to TD-731
+  wait on an archived entry that is Dropped, its title on a line below the heading (with and without a blank line,
+  under a comment, wrapped, or two paragraphs) or its first field alone above the Status: each stays blocked. TD-734
+  and TD-735 wait on one with two Status lines that disagree, and stay blocked. TD-732, TD-733, TD-736 and TD-737 are
+  open entries of these shapes, every field read; TD-738's second paragraph is its body, and both of TD-739's
+  ``Blocked by`` lines hold it. ``ledger_edit/``'s
+  ``empty_title``, ``comment_title`` and ``note_empty_title`` keep the header, ``set_title_from_empty`` titles it.
+  Its ``title_below_heading`` and ``empty_title_status_below``, ``_fields_below`` and ``_two_blockers`` are refused, for a person to put right.
+  ``sweep/``'s TD-286 to TD-288 are asked with no title: by entry and gate where there is no Ask, on this repo's board
+  and on another's, and the rerun files each with ``item_file()``.
 - ``ledger/ask_sections.md`` (v4.0): ``ask-missing`` reads the ``Ask`` section, so an Ask glued to the line above, in
   a fence, in a comment or in an old spelling is none, and one in lower case is one.
 - ``ledger/parts.md`` (v2.1): ``Part of`` — a parent with open and with archived parts, the order,

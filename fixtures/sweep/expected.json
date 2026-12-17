@@ -4316,6 +4316,38 @@
       "kind": "decide",
       "lifts": null,
       "text": "An Ask only inside a comment, so the title is asked (v3.6)"
+     },
+     {
+      "answers": [
+       "Go",
+       "Not yet"
+      ],
+      "context": "TD-286 decision (pat)",
+      "default": null,
+      "detail": {
+       "context": "TD-286 waits on decision (pat), and no board item asked for it",
+       "question": "TD-286 waits on decision (pat)",
+       "recommended": "Only pat can say: Go lifts the gate, and Not yet keeps it waiting, asked again in 0 days"
+      },
+      "kind": "decide",
+      "lifts": null,
+      "text": "TD-286 waits on decision (pat)"
+     },
+     {
+      "answers": [
+       "Go",
+       "Not yet"
+      ],
+      "context": "TD-288 decision (pat)",
+      "default": null,
+      "detail": {
+       "context": "TD-288 waits on decision (pat), and no board item asked for it",
+       "question": "Should the untitled entry be kept?",
+       "recommended": "Only pat can say: Go lifts the gate, and Not yet keeps it waiting, asked again in 0 days"
+      },
+      "kind": "decide",
+      "lifts": null,
+      "text": "Should the untitled entry be kept?"
      }
     ],
     "github.com/acme/beta": [
@@ -4350,6 +4382,22 @@
       "kind": "decide",
       "lifts": null,
       "text": "Its answer in another board's archive"
+     },
+     {
+      "answers": [
+       "Go",
+       "Not yet"
+      ],
+      "context": "acme/widgets#TD-287 decision (kim)",
+      "default": null,
+      "detail": {
+       "context": "TD-287 waits on decision (kim), and no board item asked for it",
+       "question": "acme/widgets#TD-287 waits on decision (kim)",
+       "recommended": "Only kim can say: Go lifts the gate, and Not yet keeps it waiting, asked again in 0 days"
+      },
+      "kind": "decide",
+      "lifts": null,
+      "text": "acme/widgets#TD-287 waits on decision (kim)"
      }
     ]
    }
@@ -4920,6 +4968,38 @@
       "kind": "decide",
       "lifts": null,
       "text": "An Ask only inside a comment, so the title is asked (v3.6)"
+     },
+     {
+      "answers": [
+       "Go",
+       "Not yet"
+      ],
+      "context": "TD-286 decision (pat)",
+      "default": null,
+      "detail": {
+       "context": "TD-286 waits on decision (pat), and no board item asked for it",
+       "question": "TD-286 waits on decision (pat)",
+       "recommended": "Only pat can say: Go lifts the gate, and Not yet keeps it waiting, asked again in 30 days"
+      },
+      "kind": "decide",
+      "lifts": null,
+      "text": "TD-286 waits on decision (pat)"
+     },
+     {
+      "answers": [
+       "Go",
+       "Not yet"
+      ],
+      "context": "TD-288 decision (pat)",
+      "default": null,
+      "detail": {
+       "context": "TD-288 waits on decision (pat), and no board item asked for it",
+       "question": "Should the untitled entry be kept?",
+       "recommended": "Only pat can say: Go lifts the gate, and Not yet keeps it waiting, asked again in 30 days"
+      },
+      "kind": "decide",
+      "lifts": null,
+      "text": "Should the untitled entry be kept?"
      }
     ],
     "github.com/acme/beta": [
@@ -4951,6 +5031,22 @@
       "kind": "decide",
       "lifts": null,
       "text": "Should the importer skip blank lines?"
+     },
+     {
+      "answers": [
+       "Go",
+       "Not yet"
+      ],
+      "context": "acme/widgets#TD-287 decision (kim)",
+      "default": null,
+      "detail": {
+       "context": "TD-287 waits on decision (kim), and no board item asked for it",
+       "question": "acme/widgets#TD-287 waits on decision (kim)",
+       "recommended": "Only kim can say: Go lifts the gate, and Not yet keeps it waiting, asked again in 30 days"
+      },
+      "kind": "decide",
+      "lifts": null,
+      "text": "acme/widgets#TD-287 waits on decision (kim)"
      }
     ],
     "gitlab.example/acme/alpha": [
@@ -5571,6 +5667,38 @@
       "kind": "decide",
       "lifts": null,
       "text": "An Ask only inside a comment, so the title is asked (v3.6)"
+     },
+     {
+      "answers": [
+       "Go",
+       "Not yet"
+      ],
+      "context": "TD-286 decision (pat)",
+      "default": null,
+      "detail": {
+       "context": "TD-286 waits on decision (pat), and no board item asked for it",
+       "question": "TD-286 waits on decision (pat)",
+       "recommended": "Only pat can say: Go lifts the gate, and Not yet keeps it waiting, asked again in 30 days"
+      },
+      "kind": "decide",
+      "lifts": null,
+      "text": "TD-286 waits on decision (pat)"
+     },
+     {
+      "answers": [
+       "Go",
+       "Not yet"
+      ],
+      "context": "TD-288 decision (pat)",
+      "default": null,
+      "detail": {
+       "context": "TD-288 waits on decision (pat), and no board item asked for it",
+       "question": "Should the untitled entry be kept?",
+       "recommended": "Only pat can say: Go lifts the gate, and Not yet keeps it waiting, asked again in 30 days"
+      },
+      "kind": "decide",
+      "lifts": null,
+      "text": "Should the untitled entry be kept?"
      }
     ],
     "github.com/acme/beta": [
@@ -5602,6 +5730,22 @@
       "kind": "decide",
       "lifts": null,
       "text": "Should the importer skip blank lines?"
+     },
+     {
+      "answers": [
+       "Go",
+       "Not yet"
+      ],
+      "context": "acme/widgets#TD-287 decision (kim)",
+      "default": null,
+      "detail": {
+       "context": "TD-287 waits on decision (kim), and no board item asked for it",
+       "question": "acme/widgets#TD-287 waits on decision (kim)",
+       "recommended": "Only kim can say: Go lifts the gate, and Not yet keeps it waiting, asked again in 30 days"
+      },
+      "kind": "decide",
+      "lifts": null,
+      "text": "acme/widgets#TD-287 waits on decision (kim)"
      }
     ],
     "gitlab.example/acme/alpha": [
