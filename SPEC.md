@@ -16,6 +16,12 @@ entry is not an entry.
 any kind. `TD-` plus a number (zero-padded to three digits by convention), assigned in order, never
 reused.
 
+**An entry an edit changed** is judged against its old self: `check()`, given the ledger before the edit (`old`),
+matches the two by their ids' number, so `## TD-12` made `## TD-012` is the same entry, and the padding of the id in
+its heading is no change to its text (v4.0). Where one ledger spells a number two ways, the same spelling matches
+first, and an entry `old` lacks beside one it has, still spelled as it was, is new. Padding an id anywhere else (a
+`Blocked by`, a link) is a change to the entry that holds it.
+
 **The header block** is the entry's fields: the lines after the heading's blank lines, up to the
 next blank line. Each `**Name:** value` line there is one field, on one line; a repeated field's
 first wins. Names compare case- and separator-insensitively (`Blocked by`, `blocked-by`,
@@ -43,9 +49,9 @@ field's value outside its vocabulary is an error. The format's own fields are ne
 naming one is flagged and ignored. **An undeclared field**, neither the format's own nor on the line, is always
 read, and its value is never validated. In a ledger that declares no field it is not flagged. In one that
 declares any, `check()` flags it (`undeclared-field`): an error on a new entry or one whose header block the
-edit changed, ℹ on a standing one. So the ledger writer refuses a `new`, or a `set`, that brings one: declare
-the field first. A field whose values are free cannot be declared, since the line takes only a list of values;
-in such a ledger, what it would say goes in the entry's body.
+edit changed, ℹ on a standing one. So the ledger writer refuses a `new`, or a `set`, that brings one, and
+a `reopen` of an archived entry that carries one: declare the field first. A field whose values are free cannot be
+declared, since the line takes only a list of values; in such a ledger, what it would say goes in the entry's body.
 
 **`Blocked by`** — comma-separated items: ids, each `TD-NNN` or `<repo>#TD-NNN` (another repo's
 entry; `<repo>` as below), then **gates** (v2.4), each one of
@@ -2870,9 +2876,15 @@ item key, canonical form or Log line changes; nor does any board.
 **v4.0 adds `Tracker` to the format's own fields** (TD-237; *The ledger*, *Ledger entries and their edits*), as v2.2 added
 `Escaped from`: in a ledger with a `Fields:` line it is no longer an `undeclared-field`, so `new` and `set` write it
 there, where v3.5 refused them. A `Fields:` line that declares it has that part ignored and flagged (`fields-decl`:
-ℹ while the line is unchanged), so its values are no longer checked: drop the part. A body section named `Tracker`
-is a misplaced one (`misplaced-name`, an ℹ), which `edit` no longer adds and its `remove` takes. Every entry reads
-as before. SPEC also now says what `check()` has done with an undeclared field all along (*The ledger*, `Fields:`).
+ℹ while the line is unchanged), so its values are no longer checked: drop the part. A line that declares
+only `Tracker` now declares no field, so the ledger's other undeclared fields are neither flagged nor refused by the
+writer until it declares a field of its own. A body section named `Tracker` is a misplaced one (`misplaced-name`,
+an ℹ), which `edit` no longer adds and its `remove` takes. Every entry reads as before. SPEC also now says what `check()` has done with an undeclared field all along (*The ledger*, `Fields:`).
+
+**v4.0 matches an entry to its old self by number** (TD-236; *The ledger*): `check()` given `old` reads an entry whose
+heading's id an edit only re-padded (`TD-12`, `TD-012`) as the entry it was, so a flag it had stays standing, where
+v3.5 read it as new and made the flag an error. No parse changes, and a ledger whose ids keep their spelling is
+judged as before.
 
 ## Appendix: grammar
 

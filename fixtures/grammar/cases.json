@@ -1109,22 +1109,22 @@
   "lift-subject": {
     "lift-subject": {
       "accept": [
-        "shiftlead: lift decision (paul) on TD-12 (session n/a)"
+        "shiftlead: lift decision (pat) on TD-12 (session n/a)"
       ],
       "refuse": [
-        "shiftlead: lift decision (paul) on TD-12 (session n/a) ",
-        "shiftlead: lift decision (paul) for TD-12 (session n/a)",
-        "shiftlead: lift until (paul) on TD-12 (session n/a)"
+        "shiftlead: lift decision (pat) on TD-12 (session n/a) ",
+        "shiftlead: lift decision (pat) for TD-12 (session n/a)",
+        "shiftlead: lift until (pat) on TD-12 (session n/a)"
       ]
     },
     "log-token": {
       "accept": [
-        "a.b@c/d_e-1: lift decision (paul) on TD-12 (session w-1)"
+        "a.b@c/d_e-1: lift decision (pat) on TD-12 (session w-1)"
       ],
       "refuse": [
-        "shift lead: lift decision (paul) on TD-12 (session n/a)",
-        "shiftlead: lift decision (paul) on TD-12 (session a b)",
-        "shiftlead: lift decision (paul) on TD-12 (session `lb-designer`)"
+        "shift lead: lift decision (pat) on TD-12 (session n/a)",
+        "shiftlead: lift decision (pat) on TD-12 (session a b)",
+        "shiftlead: lift decision (pat) on TD-12 (session `lb-designer`)"
       ]
     },
     "person": {
@@ -1147,11 +1147,11 @@
     },
     "digit": {
       "accept": [
-        "shiftlead: lift decision (paul) on TD-0012 (session n/a)"
+        "shiftlead: lift decision (pat) on TD-0012 (session n/a)"
       ],
       "refuse": [
-        "shiftlead: lift decision (paul) on TD-١٢ (session n/a)",
-        "shiftlead: lift decision (paul) on TD-x (session n/a)"
+        "shiftlead: lift decision (pat) on TD-١٢ (session n/a)",
+        "shiftlead: lift decision (pat) on TD-x (session n/a)"
       ]
     }
   },

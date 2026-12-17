@@ -2789,6 +2789,12 @@
    "name": "answers_unusable_no_old",
    "ledger": "check/answers_after.md",
    "archive": ""
+  },
+  {
+   "name": "repadded_ids_stay_standing",
+   "ledger": "check/repad_after.md",
+   "archive": "",
+   "old": "check/repad_before.md"
   }
  ],
  "log": [
