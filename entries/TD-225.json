@@ -2,17 +2,18 @@
  "id": "TD-225",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-225",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-225",
  "pr": 579,
- "entered_at": "2026-12-17T19:11:30Z",
+ "entered_at": "2026-12-17T19:13:33Z",
  "counts": {
   "build:work-pushed": 2,
-  "review:changes-wanted": 1
+  "review:changes-wanted": 1,
+  "review:ship": 1
  },
- "moves": 3,
- "offers": 1,
+ "moves": 4,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -20,9 +21,9 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "b025c9ac291b594eaae3f87f35b386e42d5c510a",
+   "head": "c686235a1fec44b0f3309c7729cb21d3246fe87a",
    "stage": "review",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -152,6 +153,59 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T19:11:30Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Ready at c686235a. In a clone at that head: 456 tests, 541 fixtures and ruff pass. Appended mutations are refused: open() and read_text() in __init__.py, and os.system, os.popen, os.spawnl, os.posix_spawn, subprocess and pty in all three files, so the Done when holds; main is already merged in. One non-blocking finding: READ_METHODS in tests/test_boundary.py holds exists, is_dir, is_file, lstat and readlink but not is_symlink, samefile or resolve, so path.is_symlink(), path.samefile('a') or path.resolve() added to __init__.py reads the file system and passes. Adding the three names would close it.",
+   "by": "ao-ledgerboard-review-td-225",
+   "to": "protected-read",
+   "head": "c686235a1fec44b0f3309c7729cb21d3246fe87a",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-225",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T19:11:39Z",
+    "ended": "2026-12-17T19:13:33Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 196186,
+      "cache_write": 81659,
+      "input": 8,
+      "output": 3602,
+      "turns": 4,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.4019
+      }
+     }
+    },
+    "spent_before": {
+     "claude-sonnet-5-5": {
+      "input": 10,
+      "output": 4908,
+      "cache_read": 231439,
+      "cache_write": 47438,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.2851
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T19:13:33Z"
   }
  ],
  "intent": null,
