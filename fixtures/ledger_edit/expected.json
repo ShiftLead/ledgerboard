@@ -95,6 +95,9 @@
   "refused_lifted": {
    "refused": "its Blocked by line is below the header block, where the reader still lifts it — move it into the header block, by hand"
   },
+  "refused_lifted_hyphen": {
+   "refused": "its Blocked by line is below the header block, where the reader still lifts it — move it into the header block, by hand"
+  },
   "refused_no_header": {
    "refused": "the paragraph after its heading is its header block, and 'some words' is not a field — an entry with a body needs its fields first; add them by hand"
   },
@@ -2475,6 +2478,12 @@
   },
   "edit_remove_stray": {
    "ok": "## TD-072: A stray body Status\n\n**Priority:** Low\n**Status:** Open\n\n**Why:** w\n"
+  },
+  "edit_remove_stray_spelled": {
+   "ok": "## TD-047: A stray blocked-by under a header that has one\n\n**Priority:** Low\n**Status:** Open\n**Blocked by:** TD-012\n\n**Why:** w\n"
+  },
+  "edit_remove_refused_lifted_spelled": {
+   "refused": "its Blocked by line is below the header block, where the reader still lifts it — move it into the header block, by hand"
   },
   "edit_remove_title": {
    "ok": "## TD-078: A body Title\n\n**Priority:** Low\n\n**Why:** w\n"

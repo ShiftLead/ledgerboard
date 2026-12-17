@@ -53,10 +53,18 @@ CADENCE_FIELDS = ("priority", "type", "added", "status", "blocked by", "location
                   "escaped from", "id take")  # the spec's own fields
 HEADER_NAMES = tuple(k for k in CADENCE_FIELDS if k != "location")  # v2.8: a body section so named is misplaced
 MISPLACED_FIELDS = ("title", "log")  # v2.8: never a header field — the heading's title, and the body's Log
-PRIORITY_RE = re.compile(r"^\*\*Priority:\*\*\s*(\w+)", re.MULTILINE)
-BLOCKED_RE = re.compile(r"^\*\*Blocked by:\*\*[ \t]*(.*?)[ \t]*$", re.MULTILINE)  # one line only
-PART_OF_RE = re.compile(r"^\*\*Part of:\*\*[ \t]*(.*?)[ \t]*$", re.MULTILINE)  # one parent, same ledger (v2.1)
-TYPE_RE = re.compile(r"^\*\*Type:\*\*[ \t]*(.*?)[ \t]*$", re.MULTILINE)
+
+
+def _named(key: str) -> str:
+    """The pattern of a line-opening ``**Name:**`` whose name ``field_key()`` reads as ``key``: any case, its words
+    parted by any run of spaces, ``-`` and ``_`` (v4.0), on one line."""
+    return r"^\*\*" + r"(?:[-_]|[^\S\n])+".join(f"(?i:{w})" for w in key.split()) + r"[^\S\n]*:\*\*"
+
+
+PRIORITY_RE = re.compile(_named("priority") + r"\s*(\w+)", re.MULTILINE)
+BLOCKED_RE = re.compile(_named("blocked by") + r"[ \t]*(.*?)[ \t]*$", re.MULTILINE)  # one line only
+PART_OF_RE = re.compile(_named("part of") + r"[ \t]*(.*?)[ \t]*$", re.MULTILINE)  # one parent, same ledger (v2.1)
+TYPE_RE = re.compile(_named("type") + r"[ \t]*(.*?)[ \t]*$", re.MULTILINE)
 TYPES = ("debt", "feature")  # pick order within a Priority; the first is the default
 COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)  # the seed template's example entry lives in one
 ID_ITEM_RE = re.compile(r"^TD-(\d+)$")
@@ -164,7 +172,8 @@ def entries(text: str) -> list[dict]:
 
     HTML comments are dropped first: the seed ledger's entry template is a commented-out
     `## TD-001: …` that is not an entry. Priority, Type, Blocked by and Part of come from the
-    header block; one written further down the body is still read (the safe direction) and flagged."""
+    header block; one written further down the body, its name in any spelling the header takes (v4.0), is still
+    read (the safe direction) and flagged."""
     text = COMMENT_RE.sub("", text)
     out = []
     for m in HEADING_RE.finditer(text):

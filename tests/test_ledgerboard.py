@@ -1168,6 +1168,20 @@ class Retitle(unittest.TestCase):  # v2.8 (TD-068 B1): what the fixtures do not 
             self.assertIn(verb, str(e.exception))
         self.assertNotIn("**Status:** a stray", L.edit_entry(stray, "edit", section="Status", remove=True))
 
+    def test_a_name_below_the_header_reads_as_the_header_reads_it(self):
+        # TD-268: whatever spelling the header takes for one of the four names, the body takes too, and no other
+        for key in ("priority", "type", "blocked by", "part of"):
+            words = key.split()
+            names = {sep.join(f(w) for w in words) + end for sep in (" ", "  ", "-", "_", " - ", "\t", "", ".")
+                     for f in (str.lower, str.upper, str.title) for end in ("", " ", "-", "s")}
+            for name in sorted(names):
+                line = f"**{name}:** High"
+                head = L.entries(f"## TD-9: t\n\n{line}\n\n**Why:** w\n")[0]
+                body = L.entries(f"## TD-9: t\n\n**Status:** Open\n\n**Why:** w\n\n{line}\n")[0]
+                with self.subTest(name=name):
+                    self.assertEqual(body["fields"].get(key), head["fields"].get(key))
+                    self.assertEqual(body["below"], [key] if key in head["fields"] else [])
+
     def test_a_header_title_on_a_fields_ledger_is_misplaced_not_undeclared(self):
         led = "# Ledger\n\nFields: Owner = a | b\n\n" + self.ENTRY.replace("**Status:** Open\n", "**Status:** Open\n**Title:** x\n")
         kinds = [(r["kind"], r["field"]) for r in L.check(led, "", today=TODAY)]

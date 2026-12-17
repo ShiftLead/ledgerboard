@@ -28,8 +28,12 @@ first wins. Names compare case- and separator-insensitively (`Blocked by`, `bloc
 `BLOCKED_BY`). **A field's value is its first word**, lower-cased; the rest of the line is a free
 comment. The format's own fields: `Priority` (High, Medium, Low), `Type` (debt — the default — or
 feature), `Added`, `Status`, `Blocked by`, `Location` (a body section from v2.7: *Retired words*), `Part of` (v2.1), `Escaped from` and `Id take` (v2.2). A
-`Priority`, `Type`, `Blocked by` or `Part of` written below the header block is still read, and flagged
-(ℹ `below-header`), and `check()` reads on past it: it never raises on an entry `entries()` reads (TD-049).
+`Priority`, `Type`, `Blocked by` or `Part of` written below the header block, its name in any spelling the header
+takes (v4.0: before, only the exact one), is still read where the header lacks that field, and flagged
+(ℹ `below-header`). Such a line is the entry's field, not a misplaced section: `check()` gives it no
+`misplaced-name`, and every edit, `edit`'s `remove` among them, refuses the entry until the line is moved into the
+header by hand (*Canonical form*). Where the header has the field, the header's is read and the line below is a
+misplaced section (*edit*). `check()` reads on past a field below the header: it never raises on an entry `entries()` reads (TD-049).
 A `Priority` other than High, Medium or Low (v2.4) is read after Low and flagged (`priority`): an error on
 an entry the edit changed, ℹ on a standing ledger.
 
@@ -561,7 +565,7 @@ to lose or duplicate a line of, leaving that for a person to fix:
 - a line that is not a field (a wrapped `Location`);
 - a repeated field;
 - a field written below the header block that the reader still lifts (a `Priority`, `Type`,
-  `Blocked by` or `Part of`).
+  `Blocked by` or `Part of`, in any spelling the header takes).
 
 Its rule: the result reads back the same id, title, fields and body, or nothing is written.
 
@@ -2893,6 +2897,14 @@ no re-ask window, whatever its answer, as SPEC already said. A work order (`Rewr
 closed so, as the ledger lift's `decided` form closes one (*The merge gate's verdicts*), kept the sweep from asking
 about the gate, added again, until the answer was `reask_days` old. No parse changes, and an item closed with any
 other why, or open, is read as before.
+
+**v4.0 reads a field below the header however its name is spelled** (TD-268; *The ledger*, *Canonical form*): a
+`Priority`, `Type`, `Blocked by` or `Part of` below the header block is read by the header's own rule for names, so
+`**blocked by:** decision (<person>)` or `**Blocked-by:** TD-n` there holds its entry and is flagged `below-header`,
+where v3.5 read only the exact spelling and left the entry pickable. Such an entry no longer gets `misplaced-name`
+for that line, and `canonical()` and every edit refuse it, as they did for the exact spelling, until the line is
+moved into the header by hand; `edit --remove`, after a `set` of the field, took it away before. A ledger with no
+such line reads as before, and no item key, canonical form or Log line changes.
 
 ## Appendix: grammar
 
