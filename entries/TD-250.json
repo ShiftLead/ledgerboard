@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-250",
+ "holder": null,
  "branch": "build-td-250",
  "pr": 602,
  "entered_at": "2026-12-17T20:57:40Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "0a6761cbb4bdff1fb498733c34c3e04baaf9da1c",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "0a6761cbb4bdff1fb498733c34c3e04baaf9da1c",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T20:57:40Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 0a6761cb. SPEC, target-design and may_file()'s docstring match what sweep() does: the audit act is the only may_file() caller that passes no entry text, so 'the one exception' holds. Suite (483) and fixtures (544) pass in a clone. Passing the entry's text to the audit fails sweep/expected.json, and so does dropping the second case's kept-waiting line, so the new cases bite. Done when is met.",
+   "by": "ao-ledgerboard-protected-read-td-250",
+   "to": "merge",
+   "head": "0a6761cbb4bdff1fb498733c34c3e04baaf9da1c",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-250",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T20:57:55Z",
+    "ended": "2026-12-17T21:00:08Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 116358,
+      "cache_write": 60658,
+      "input": 6,
+      "output": 2116,
+      "turns": 3,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.3481
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T21:00:08Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-250": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "0a6761cbb4bdff1fb498733c34c3e04baaf9da1c",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
