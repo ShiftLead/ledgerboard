@@ -44,7 +44,7 @@ logger = logging.getLogger("ledgerboard")
 # The ledger
 # ---------------------------------------------------------------------------------------------
 
-HEADING_RE = re.compile(r"^## (TD-(\d+)):\s*(.*)$", re.MULTILINE)
+HEADING_RE = re.compile(r"^## (TD-(\d+)):[^\S\n]*(.*)$", re.MULTILINE)
 SECTION_RE = re.compile(r"^## ", re.MULTILINE)
 ROW_RE = re.compile(r"^\|\s*(TD-(\d+))\s*\|\s*(.*?)\s*\|\s*(.*?)\s*\|", re.MULTILINE)
 FIELD_RE = re.compile(r"^\*\*([A-Za-z][^*:\n]*?):\*\*[ \t]*(.*?)[ \t]*$")  # one line, one field

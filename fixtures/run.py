@@ -86,6 +86,9 @@ Fixtures, each an invented input and its expected JSON:
   holds its entry and is flagged, as are the other three names; one the header has too is a misplaced section.
   Of two lines of one name, an empty one is passed over, every ``Blocked by`` holds, and the exact spelling is read
   before another for the other three.
+- ``ledger/empty_title.md`` (v4.0, TD-269): a heading with no title, or only a comment for one, reads as an empty
+  title, and every field of its header block is read; the entry after one with no text is read too. ``ledger_edit/``'s
+  ``empty_title``, ``comment_title`` and ``note_empty_title`` keep the header, ``set_title_from_empty`` titles it.
 - ``ledger/ask_sections.md`` (v4.0): ``ask-missing`` reads the ``Ask`` section, so an Ask glued to the line above, in
   a fence, in a comment or in an old spelling is none, and one in lower case is one.
 - ``ledger/parts.md`` (v2.1): ``Part of`` — a parent with open and with archived parts, the order,

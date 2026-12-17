@@ -51,6 +51,18 @@
   {
    "name": "refused_form_feed_after_status",
    "text": "## TD-058: A form feed ends the Status line\n\n**Priority:** Low\n**Status:** Open\f\n**Why:** a reason.\n"
+  },
+  {
+   "name": "empty_title",
+   "text": "## TD-077:\n\n**Blocked by:** decision (pat)\n**Status:** Open\n\n**Why:** w\n\n**Ask:** go?\n"
+  },
+  {
+   "name": "comment_title",
+   "text": "## TD-077: <!-- x -->\n\n**Blocked by:** decision (pat)\n**Status:** Open\n\n**Why:** w\n\n**Ask:** go?\n"
+  },
+  {
+   "name": "empty_title_crlf",
+   "text": "## TD-077: \r\n\r\n**Blocked by:** decision (pat)\r\n**Status:** Open\r\n\r\n**Why:** w\r\n\r\n**Ask:** go?\r\n"
   }
  ],
  "entry_text": [
@@ -1840,6 +1852,31 @@
      "action": "set",
      "args": {
       "title": "A real title"
+     }
+    }
+   ]
+  },
+  {
+   "name": "set_title_from_empty",
+   "text": "## TD-077:\n\n**Blocked by:** decision (pat)\n**Status:** Open\n\n**Why:** w\n\n**Ask:** go?\n",
+   "today": "2026-01-20",
+   "steps": [
+    {
+     "action": "set",
+     "args": {
+      "title": "A real title"
+     }
+    }
+   ]
+  },
+  {
+   "name": "note_empty_title",
+   "text": "## TD-077:\n\n**Blocked by:** decision (pat)\n**Status:** Open\n\n**Why:** w\n\n**Ask:** go?\n",
+   "steps": [
+    {
+     "action": "note",
+     "args": {
+      "words": "the gate stays"
      }
     }
    ]

@@ -14,7 +14,8 @@ entry is not an entry.
 
 **Entries.** An entry starts at a `## TD-NNN: title` heading and runs to the next `## ` heading of
 any kind. `TD-` plus a number (zero-padded to three digits by convention), assigned in order, never
-reused.
+reused. The title is the rest of the heading's own line: one that is empty, or only an HTML comment, reads as an
+empty title, and the lines below it are the entry's as under any heading (v4.0).
 
 **An entry an edit changed** is judged against its old self: `check()`, given the ledger before the edit (`old`),
 matches the two by their ids' number, so `## TD-12` made `## TD-012` is the same entry, and the padding of the id in
@@ -2942,6 +2943,12 @@ held entry pickable. A ledger with no field below its header, or one line of eac
 raised there, and one such date could stop the sweep for every entry. `check()` flags such a Log line `log-line`, an
 error on an entry the edit changed and information on a standing one, so an Ask whose Log holds one is not read as
 answered until the date is fixed (`decision-missing`). No parse, item key, canonical form or Log line changes.
+
+**v4.0 reads a title from its heading's line alone** (TD-269; *The ledger*): under a heading with no title, or with
+only an HTML comment for one, v3.5 took the next line that was not blank as the title. A header block's first field
+was lost so, and a `Blocked by` there no longer held its entry; where the next line was another entry's heading, that
+entry was not read. The title is now empty and every field is read. An edit of such an entry keeps its header, and
+`set` gives it a title. An entry with a title reads as before, and no item key, canonical form or Log line changes.
 
 ## Appendix: grammar
 
