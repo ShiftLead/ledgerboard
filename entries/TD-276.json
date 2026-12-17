@@ -2,17 +2,18 @@
  "id": "TD-276",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-276",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-276",
  "pr": 572,
- "entered_at": "2026-12-17T18:01:25Z",
+ "entered_at": "2026-12-17T18:05:07Z",
  "counts": {
   "build:work-pushed": 1,
-  "review:ship": 1
+  "review:ship": 1,
+  "protected-read:changes-wanted": 1
  },
- "moves": 2,
- "offers": 1,
+ "moves": 3,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -23,6 +24,11 @@
    "head": "36e5c82daabc17f485447caf94d1204d5256edc1",
    "stage": "review",
    "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "36e5c82daabc17f485447caf94d1204d5256edc1",
+   "stage": "protected-read",
+   "outcome": "changes-wanted"
   }
  },
  "history": [
@@ -103,6 +109,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T18:01:25Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "changes-wanted",
+   "reason": "Read at 36e5c82daabc17f485447caf94d1204d5256edc1. One finding, blocking. 1. An answer the v2 reader reads is still dropped with no note when it stands after a `Closed:` on the open line. ledgerboard/__init__.py, `_key_decided()` (line 4391): `CLOSED_RE.sub(\"\", line)` removes everything from `Closed:` to the line's end, so a `Decided:` after it is never seen, and `split_board_notes()` gives nothing. Reproduced at the head: - [ ] decide 2026-01-01 (n/a) \u2014 Q? Context: TD-1. Due: 2026-01-25. Answers: Yes | No. Closed: 2026-01-10 \u2014 answered. Decided: No (2026-01-11). - [x] decide 2026-01-01 (n/a) \u2014 Q? Context: TD-1. Due: 2026-01-25. Answers: Yes | No. Closed: 2026-01-12 \u2014 answered. The open item reads as decided (`No`, 2026-01-11). The split writes one archived file with no `Decided`, and the notes are []. The same silence holds when the closed line has a different answer or lacks the person. It is reachable without hand-writing the answer: v2.8's own `edit_line(line, \"decide\", answer=\"No\", today=...)`, on an open line that still holds a `Closed:` (an item unticked by hand), appends `Decided:` at the end and returns exactly this line. The entry's Done when (\"Splitting twins that differ in their answer either keeps the answer or lists it in the notes\") is therefore not met, and SPEC.md's new text, which says a `Decided` the closed line lacks or holds otherwise is named, is not true for this order. What must change: also compare the answer the reader reads, for example name the twin when `twin.decided` is not None and (`twin.decided`, `twin.decided_by`) differs from the closed item's, beside the `_key_decided()` test, which is still needed for a date that is no day and for a `Decided:` before a `Closed:`. Add this pair to fixtures/board_split/twins_decided, and have SPEC.md's parenthesis cover a `Decided` on either side of a `Closed:`. Checked and sound: a sweep of 1442 twin pairs (with and without Due, Answers and replies; answer, person, date, bad date) found no other missed shape and no note on twins holding the same answer. The new fixture fails on the old code. The suite (451), the fixtures (535) and ruff pass at the head, and it merges cleanly with main at 03bd05f7.",
+   "by": "ao-ledgerboard-protected-read-td-276",
+   "to": "build",
+   "head": "36e5c82daabc17f485447caf94d1204d5256edc1",
+   "findings": {
+    "all": 1,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-276",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T18:02:21Z",
+    "ended": "2026-12-17T18:05:07Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 269616,
+      "cache_write": 77208,
+      "input": 10,
+      "output": 4802,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.8518
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T18:05:07Z"
   }
  ],
  "intent": null,
