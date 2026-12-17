@@ -93,6 +93,10 @@ Fixtures, each an invented input and its expected JSON:
   line is passed over for one that says something, every ``Blocked by`` line's items hold the entry, and any other
   field is the first line that says something. TD-761 and TD-762: where one of the header's ``Blocked by`` lines is
   blank, a decision below the header holds the entry too; TD-763: where none is, the line below is misplaced. TD-759 and TD-760 are the same under a heading with no title.
+- ``ledger/cycle_order.md`` (TD-241, v4.0): the order within a card that holds a cycle. Each card's best key is on an
+  entry downstream, which still comes after what blocks it: of a ``Blocked by`` cycle (TD-801 to TD-803), of a
+  ``Part of`` one (TD-811 to TD-813), of two cycles in a row (TD-821 to TD-825), and of a cycle that itself waits on
+  an entry outside it (TD-831 to TD-834).
 - ``ledger/empty_title.md`` (v4.0, TD-269): a heading with no title, or only a comment for one, reads as an empty
   title, and every field of its header block is read; the entry after one with no text is read too. TD-726 to TD-731
   wait on an archived entry that is Dropped, its title on a line below the heading (with and without a blank line,

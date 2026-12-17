@@ -885,7 +885,9 @@ digit, so none sorts below `0`).
 else the best implicit key among them. So a card the person placed keeps its place: a Priority edit
 on a lined card moves nothing, and a member added later takes the card's key. Cards sort by key,
 ties by their lowest id; within a card an entry comes after every member it is blocked by and every
-member that is `Part of` it, then by its own key (a cycle is broken by key).
+member that is `Part of` it, then by its own key. A cycle is broken by key among its own members: where every
+member left waits on another, the next is the best key among the members of the cycles that wait on nothing left
+outside themselves, so an entry downstream of a cycle, however good its key, still comes after what blocks it.
 
 **The rank file** is named from the ledger's path: `<ledger stem>_rank.yml` beside it
 (`docs/technical_debt_rank.yml`; `rank_path()`), or `rank.yml` inside a v2 directory
@@ -3006,6 +3008,10 @@ before, and no item key, canonical form or Log line changes.
 **v4.0 names an answer a split leaves behind** (TD-276; *The board as a directory*, *Migration*):
 `split_board_notes()` gives `open twin's line not carried` for an open line whose `Decided` its closed twin lacks or
 holds otherwise, where v3.5 said nothing. What `split_board()` writes is unchanged.
+
+**v4.0 orders an entry after the cycle that blocks it** (TD-241; *The rank*): a cycle in a card is broken by key among
+its own members, where v3.5 took the best key among every member left, so an entry blocked by one of them could come
+ahead of it. Only the order within a card that holds a cycle changes; no parse, card key, pickable or flag does.
 
 ## Appendix: grammar
 
