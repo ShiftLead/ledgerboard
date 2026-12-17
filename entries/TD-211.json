@@ -2,22 +2,29 @@
  "id": "TD-211",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-211",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-211",
  "pr": 537,
- "entered_at": "2026-11-30T11:09:16Z",
+ "entered_at": "2026-12-17T15:25:47Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:changes-wanted": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "c4c002dd7542857dc7b65c618b0b13defda53d10",
+   "stage": "review",
+   "outcome": "changes-wanted"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "c4e654d9cbfc92ce598bff0331fffc5ecfbc5a0e6279ebfc8bceb43be6c47148"
    },
    "at": "2026-11-30T11:09:16Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Read at c4c002dd. The answers, dates and builds added check out against docs/user_attention/archive/ and the build entries, and no plan of an archived entry that I found still says it waits. 1. (blocking) The head conflicts with origin/main in docs/plans/TD-111-person-text.md:3 (git merge-tree). TD-206 (#532, a8b11dfa) changed that same Status line's entry link to ../ledger/archive/TD-111.md, and this branch rewrites the line with the old ../ledger/TD-111.md. Rebase on main and resolve so the line has both: this PR's 'Paul answered Go (2026-11-15, #348): build TD-118 (B1).' and main's archive link. Taking this branch's side whole would break the link again. The PR body's note that TD-206's links are left is also out of date now. 2. (minor) docs/plans/TD-098-board-migration-release.md:3: the PR adds round 8 to the end of the Status, but the same paragraph still says 'six ran, the cap, and Paul bought a seventh' and gives the record as R63-R93, F351-F484. docs/reviews/TD-098.md runs round 8 as R94-R96, F485-F502. Extend the range (R63-R96, F351-F502) and mention the eighth where the rounds are counted.",
+   "by": "ao-ledgerboard-review-td-211",
+   "to": "build",
+   "head": "c4c002dd7542857dc7b65c618b0b13defda53d10",
+   "findings": {
+    "all": 2,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-211",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T15:24:20Z",
+    "ended": "2026-12-17T15:25:47Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 282799,
+      "cache_write": 59195,
+      "input": 12,
+      "output": 1476,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.3081
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T15:25:47Z"
   }
  ],
  "intent": null,
