@@ -1289,11 +1289,11 @@ def entry_answers_cases(L, cases: list[dict]) -> dict:
 
 
 def _parts_entry(tid: str, e) -> object:
-    """A ``parts_problems`` case's entry: an object is built into an entry's text (its ``status``, ``blocked``
-    and ``part_of``); anything else (a text holding no entry, a value that is no string) is given as it is."""
+    """A ``parts_problems`` case's entry: an object is built into an entry's text (its ``added``, ``status``,
+    ``blocked`` and ``part_of``); anything else (a text holding no entry, a value that is no string) is given as it is."""
     if not isinstance(e, dict):
         return e
-    head = ["**Priority:** Medium", "**Type:** debt", "**Added:** 2026-11-01", f"**Status:** {e.get('status', 'Open')}"]
+    head = ["**Priority:** Medium", "**Type:** debt", f"**Added:** {e.get('added', '2026-11-01')}", f"**Status:** {e.get('status', 'Open')}"]
     head += [f"**Blocked by:** {e['blocked']}"] if e.get("blocked") else []
     head += [f"**Part of:** {e['part_of']}"] if e.get("part_of") else []
     return f"## {tid}: {e.get('title', 'An invented entry')}\n\n" + "\n".join(head) + "\n\n**Why:** Invented.\n"

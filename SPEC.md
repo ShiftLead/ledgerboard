@@ -591,7 +591,8 @@ refused, as is a section named Log.
 **The Log (v2.4)** is an entry's dated history, a body section led `**Log:**` whose lines follow
 the lead, one per line, each `- YYYY-MM-DD: words`, oldest first. It is always the body's **last**
 section. `check()` flags a section after it, or a second Log (`log-not-last`), and a line that is not
-`- YYYY-MM-DD: words` or that opens with a writer's prefix but not in its shape (`log-line`). Both
+`- YYYY-MM-DD: words`, that opens with a writer's prefix but not in its shape, or (v4.0) whose date is no day of
+the calendar, as `2026-02-30` is not (`log-line`). Both
 are errors on an entry this edit changed (its whole text, not only its header) and information on a
 standing one. `check()` notes (ℹ, `misplaced-name`, v2.8) each misplaced section (*edit*, below) and each **misplaced
 field**: a header field named `Title` or `Log`. It is never an error: `edit`'s `remove` and `set`'s empty value clean
@@ -631,7 +632,9 @@ them. An entry `canonical()` refuses is not read for it. `check()` reads the Log
   that would is written `note: <text>`.
 - **A gate's age** (`gate_age(text, gate)`) is the date of the latest `gate added`, `kept waiting` or
   `gate reassigned` (to it) line for that gate, a person's name compared in any case. With none, it
-  is the first Log line's date, then the `Added` date.
+  is the first Log line's date, then the `Added` date. A date that is no day of the calendar is skipped in each
+  (v4.0): the latest of the gate's lines, and the first Log line, are taken among those whose date is a day, and
+  an `Added` that is none gives no age, so the sweep asks nothing about that gate's age.
 - **When a gate was added** (`gate_added(text, gate)`, v2.5) is the date of the last `gate added` line for
   that gate in the Log's order (never by date), compared as for its age, or none: none too when a `gate
   lifted` line for the gate follows that line in the Log, or when the Log cannot be read. Unlike its age, it
@@ -1256,7 +1259,8 @@ is its Context's entry, gate and what follows the gate, its kind, and its fixed 
 broken`, `can no longer happen`, `Still waiting on`, `holds no decided item`) read in the item's words (v3.0: on a
 v2 line, words a Context or a reply holds are none of them). It is filed only when no item of that
 identity is open on any board read, none was answered within `reask_days` with a label that does not lift (dated by
-its `Decided:`, not its `Closed:`), and the entry's Log has no `kept waiting` line for the gate within it. An item
+its `Decided:`, not its `Closed:`), and the entry's Log has no `kept waiting` line for the gate within it
+(here and for the decision's own item, a line whose date is no day of the calendar opens no window, v4.0). An item
 closed with the why `lifted`, whatever its answer, or closed with no answer, opens no window, here and for the
 decision's own item: its question is settled, so a gate added again is asked at once (v4.0; until then an answer
 that does not lift opened one even so). A lifting answer whose lift never happened owes it, and is the `decision
@@ -2915,6 +2919,12 @@ closed so, as the ledger lift's `decided` form closes one (*The merge gate's ver
 about the gate, added again, until the answer was `reask_days` old. No parse changes, and an item closed with any
 other why, or open, is read as before.
 
+**v4.0 skips a date that is no day** (TD-267; *The Log*, *The gate sweep*): a Log line or an `Added` dated
+`2026-02-30` is skipped where a gate's age or a `kept waiting` window is read, and the next source is read; `gate_age()`
+raised there, and one such date could stop the sweep for every entry. `check()` flags such a Log line `log-line`, an
+error on an entry the edit changed and information on a standing one, so an Ask whose Log holds one is not read as
+answered until the date is fixed (`decision-missing`). No parse, item key, canonical form or Log line changes.
+
 ## Appendix: grammar
 
 The grammars below are informative (v2.3: the open item line, a person's name and the rank file; v2.4: `Blocked by` and an Event section; v2.7: the entry header and the Log; v3.0: the item file; v3.3: the ledger lift's commit subject; later releases add the rest).
@@ -3206,7 +3216,7 @@ nonspace          ::= [^#x9-#xD#x1C-#x20#x85#xA0#x1680#x2000-#x200A#x2028#x2029#
 ```
 
 What the productions leave to prose: a Status's and an `Added` value's `date` is a real day of the calendar (a Log
-line's date is read as written), and the module's digits are any the regular expression `\d` takes, where the
+line's date is read as written, and one that is no day is flagged and skipped: *The Log*), and the module's digits are any the regular expression `\d` takes, where the
 grammar's `digit` is ASCII alone (the writers write ASCII). The reader drops the spaces and tabs before and after
 a field's value, and a `\r` that ends a line; a lone `\r` inside a header line ends that line, and an HTML
 comment left open there is refused, so neither is a field line `canonical()` takes. A header block names each field once, and a Priority, Type, Blocked by or Part of line below
