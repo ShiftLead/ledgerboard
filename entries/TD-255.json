@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-255",
+ "holder": null,
  "branch": "build-td-255",
  "pr": 607,
  "entered_at": "2026-12-17T21:16:46Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "2ef2575ed61d00f7318c6ee6f360faabbd8e0708",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "2ef2575ed61d00f7318c6ee6f360faabbd8e0708",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T21:16:46Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 2ef2575e. gate() now returns each new flag on an entry the write left alone; check() always makes a standing flag info, so no write is newly refused. SPEC, both docstrings and the printed notes agree for an archive that frees another entry. Suite (488), fixtures (544) and ruff pass at the head; with the old ledger.py the new unit test and 4 fixtures fail. Probed two entries freed at once, reopen, supersede, a cycle, renumber, new, pre-existing faults elsewhere and --base: no repeated or spurious note.",
+   "by": "ao-ledgerboard-protected-read-td-255",
+   "to": "merge",
+   "head": "2ef2575ed61d00f7318c6ee6f360faabbd8e0708",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-255",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T21:17:16Z",
+    "ended": "2026-12-17T21:19:56Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 184932,
+      "cache_write": 64701,
+      "input": 8,
+      "output": 2613,
+      "turns": 4,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.471
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T21:19:56Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-255": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "2ef2575ed61d00f7318c6ee6f360faabbd8e0708",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
