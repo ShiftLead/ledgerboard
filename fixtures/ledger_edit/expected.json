@@ -129,6 +129,12 @@
    "idempotent": true,
    "ok": "## TD-077:\n\n**Status:** Open\n**Blocked by:** decision (pat)\n\n**Why:** w\n\n**Ask:** go?\n"
   },
+  "title_below_heading": {
+   "refused": "the paragraph after its heading is its header block, and 'An old export' is not a field — an entry with a body needs its fields first; add them by hand"
+  },
+  "empty_title_status_below": {
+   "refused": "its Status line is below the header block, where the reader still lifts it — move it into the header block, by hand"
+  },
   "empty_title_crlf": {
    "idempotent": true,
    "ok": "## TD-077:\n\n**Status:** Open\n**Blocked by:** decision (pat)\n\n**Why:** w\n\n**Ask:** go?\n"

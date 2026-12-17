@@ -61,6 +61,14 @@
    "text": "## TD-077: <!-- x -->\n\n**Blocked by:** decision (pat)\n**Status:** Open\n\n**Why:** w\n\n**Ask:** go?\n"
   },
   {
+   "name": "title_below_heading",
+   "text": "## TD-077:\nAn old export\n\n**Status:** Open\n\n**Why:** w\n"
+  },
+  {
+   "name": "empty_title_status_below",
+   "text": "## TD-077:\n\n**Priority:** High\n\n**Status:** Open\n\n**Why:** w\n"
+  },
+  {
    "name": "empty_title_crlf",
    "text": "## TD-077: \r\n\r\n**Blocked by:** decision (pat)\r\n**Status:** Open\r\n\r\n**Why:** w\r\n\r\n**Ask:** go?\r\n"
   }

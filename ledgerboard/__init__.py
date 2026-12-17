@@ -65,6 +65,7 @@ PRIORITY_RE = re.compile(_named("priority") + r"\s*(\w+)", re.MULTILINE)
 BLOCKED_RE = re.compile(_named("blocked by") + r"[ \t]*(.*?)[ \t]*$", re.MULTILINE)  # one line only
 PART_OF_RE = re.compile(_named("part of") + r"[ \t]*(.*?)[ \t]*$", re.MULTILINE)  # one parent, same ledger (v2.1)
 TYPE_RE = re.compile(_named("type") + r"[ \t]*(.*?)[ \t]*$", re.MULTILINE)
+STATUS_RE = re.compile(_named("status") + r"[ \t]*(.*?)[ \t]*$", re.MULTILINE)  # read below an untitled header alone
 TYPES = ("debt", "feature")  # pick order within a Priority; the first is the default
 COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)  # the seed template's example entry lives in one
 ID_ITEM_RE = re.compile(r"^TD-(\d+)$")
@@ -119,14 +120,18 @@ def _status_word(status: str | None) -> str:
     return m.group(0).strip("*_`").rstrip(".:") or m.group(0)
 
 
-def header_block(body: str) -> dict[str, str]:
-    """Every ``**Name:** value`` line of the header block: after the heading's blank lines, up to the next blank line."""
+def header_block(body: str, untitled: bool = False) -> dict[str, str]:
+    """Every ``**Name:** value`` line of the header block: after the heading's blank lines, up to the next blank line.
+    ``untitled`` (v4.0): the heading has no title, so a first paragraph with no field in it (a title written below its
+    heading) is passed over, and the block is the paragraph after it."""
     fields: dict[str, str] = {}
     started = False
     for line in body.split("\n"):
         if not line.strip():
-            if started:
+            if started and (fields or not untitled):
                 break
+            if started:
+                started = untitled = False  # one paragraph is passed over, no more
             continue
         started = True
         m = FIELD_RE.match(line)
@@ -187,17 +192,18 @@ def entries(text: str) -> list[dict]:
     HTML comments are dropped first: the seed ledger's entry template is a commented-out
     `## TD-001: …` that is not an entry. Priority, Type, Blocked by and Part of come from the
     header block; one written further down the body, its name in any spelling the header takes (v4.0), is still
-    read (the safe direction) and flagged."""
+    read (the safe direction) and flagged. Under a heading with no title a Status is read so too (v4.0)."""
     text = COMMENT_RE.sub("", text)
     out = []
     for m in HEADING_RE.finditer(text):
         nxt = SECTION_RE.search(text, m.end())  # a body ends at the next `## ` heading of any kind
         body = text[m.end(): nxt.start() if nxt else len(text)]
-        fields = header_block(body)
+        title = m.group(3).strip()
+        fields = header_block(body, untitled=not title)
         below = []
         for key, rx in (("priority", PRIORITY_RE), ("type", TYPE_RE), ("blocked by", BLOCKED_RE),
-                        ("part of", PART_OF_RE)):
-            if key not in fields:
+                        ("part of", PART_OF_RE), ("status", STATUS_RE)):
+            if key not in fields and (key != "status" or not title):
                 value = _below_header(body, key, rx)
                 if value is not None:
                     fields[key] = value
@@ -205,7 +211,7 @@ def entries(text: str) -> list[dict]:
         prio = first_word(fields.get("priority")) or None
         type_raw = fields.get("type") or None
         blocked = fields.get("blocked by") or None  # an empty field (the template's line left blank) blocks nothing
-        out.append({"id": m.group(1), "title": m.group(3).strip(),
+        out.append({"id": m.group(1), "title": title,
                     "priority": prio.capitalize() if prio else None,
                     "type_raw": (type_raw.split() or [None])[0] if type_raw else None,  # a value of only \r or NBSP is no Type
                     "blocked_raw": blocked, "part_of_raw": fields.get("part of") or None,
