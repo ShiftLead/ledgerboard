@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-259",
+ "holder": null,
  "branch": "TD-259-usage-shared-options",
  "pr": 611,
  "entered_at": "2026-12-17T21:37:09Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "0165cb96207d1c381272b1d347ee7f5ba779a8e0",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "0165cb96207d1c381272b1d347ee7f5ba779a8e0",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -91,6 +96,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T21:37:09Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 0165cb96207d1c381272b1d347ee7f5ba779a8e0. Done when holds: I ran each of the 11 actions with each of --session, --today, --tool, --plan and --json, and the usage block shows no action an option it refuses. The new test fails for 10 of 11 actions on the old docstring and passes on the new one; the branch merges cleanly with main at 4ffbd52e. One finding, not blocking: the PR body says the test checks 'exactly the ones the command accepts', but list also accepts --plan and silently ignores it (exit 0, normal output). The test hard-codes which actions take --plan and --json rather than reading that from the code, so it does not show this. The usage text is right to leave --plan off list; only the PR body's wording overstates, and the silent --plan on list predates this change.",
+   "by": "ao-ledgerboard-protected-read-td-259",
+   "to": "merge",
+   "head": "0165cb96207d1c381272b1d347ee7f5ba779a8e0",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-259",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T21:37:40Z",
+    "ended": "2026-12-17T21:38:47Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 174833,
+      "cache_write": 49199,
+      "input": 8,
+      "output": 2809,
+      "turns": 4,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.1682
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T21:38:47Z"
   }
  ],
  "intent": null,
@@ -101,5 +147,10 @@
   "ao-ledgerboard-protected-read-td-259": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "0165cb96207d1c381272b1d347ee7f5ba779a8e0",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
