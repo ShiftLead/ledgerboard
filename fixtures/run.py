@@ -138,6 +138,8 @@ Fixtures, each an invented input and its expected JSON:
   old two writes each refused, the writes over an ungated Ask (a standing one passes, a ``renumber`` or ``reopen``
   is refused), and ``--check`` of the ledger a decide lift left (``ask_check_after_decide``). ``split_readback_*``
   and ``body_migrate_readback_refused`` (TD-222): a rewrite refused because it reads back as something else.
+  ``archive_links_*`` (v4.0, TD-239): the links a move rewrites and leaves, around each form of code, an escaped
+  title and a footnote.
 - ``status/cases.json`` → ``status/expected.json`` (v2.7; ``migrate/``'s ``status_problem`` group until v3.0, which
   removed ``migrate_entry()``): ``status_problem()`` of each form, in its place and out of it.
 - ``person_text/cases.json`` → ``person_text/expected.json`` (v3.2): *Text a person reads* — each case a call
