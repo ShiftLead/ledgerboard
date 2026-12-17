@@ -2,19 +2,19 @@
  "id": "TD-269",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-269",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-269",
  "pr": 571,
- "entered_at": "2026-12-17T18:33:03Z",
+ "entered_at": "2026-12-17T18:37:00Z",
  "counts": {
   "build:work-pushed": 5,
   "review:changes-wanted": 3,
-  "review:ship": 1,
+  "review:ship": 2,
   "protected-read:refused": 1
  },
- "moves": 10,
- "offers": 1,
+ "moves": 11,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -22,9 +22,9 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "4ffc23c4863219a4f2dbf81b27cc01d2c7f866f7",
+   "head": "4dce859587d03e7a7cb912e648a92e8f0ea1f423",
    "stage": "review",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   },
   "protected-read": {
    "head": "9afbfc33a26407fc72da98edf78f32f762c089d2",
@@ -515,6 +515,59 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T18:33:03Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 4dce8595. Both findings of the 4ffc23c4 review are fixed. Suite (453) and fixtures (538) pass, and the head merges cleanly with main 3dc52a22. I also compared main's and this head's readers on 400,000 random untitled entries: no archived Dropped or unknown Status turned into Resolved and no Blocked by item was lost. The only fields no longer read were Why, Title and an undeclared name in the paragraph after a lone first field, as SPEC says.",
+   "by": "ao-ledgerboard-review-td-269",
+   "to": "protected-read",
+   "head": "4dce859587d03e7a7cb912e648a92e8f0ea1f423",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-269",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T18:33:59Z",
+    "ended": "2026-12-17T18:37:00Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 297012,
+      "cache_write": 61315,
+      "input": 12,
+      "output": 4718,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.3519
+      }
+     }
+    },
+    "spent_before": {
+     "claude-sonnet-5-5": {
+      "input": 96,
+      "output": 33858,
+      "cache_read": 3203895,
+      "cache_write": 286612,
+      "turns": 48,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 2.126
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T18:37:00Z"
   }
  ],
  "intent": null,
