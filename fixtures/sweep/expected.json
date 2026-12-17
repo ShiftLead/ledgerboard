@@ -156,6 +156,38 @@
       "Works"
      ],
      "text": "Did the import read the widget's name?"
+    },
+    {
+     "answers": [
+      "Go",
+      "Not yet"
+     ],
+     "context": "TD-310 decision (pat)",
+     "default": null,
+     "detail": {
+      "context": "TD-310 (The widget's finish waits on pat, its Ask running past its line) waits on decision (pat), and no board item asked for it",
+      "question": "Should the widget be matt?",
+      "recommended": "Only pat can say: Go lifts the gate, and Not yet keeps it waiting, asked again in 30 days"
+     },
+     "kind": "decide",
+     "lifts": null,
+     "text": "Should the widget be matt?"
+    },
+    {
+     "answers": [
+      "Go",
+      "Not yet"
+     ],
+     "context": "TD-311 decision (pat)",
+     "default": null,
+     "detail": {
+      "context": "TD-311 (The widget's lid waits on pat, its old-form answers refused) waits on decision (pat), and no board item asked for it; its own answers could not be offered (the ledger check names why)",
+      "question": "Should the widget have a lid?",
+      "recommended": "Only pat can say: Go lifts the gate, and Not yet keeps it waiting, asked again in 30 days"
+     },
+     "kind": "decide",
+     "lifts": null,
+     "text": "Should the widget have a lid?"
     }
    ]
   }
@@ -372,14 +404,7 @@
    "error": "Refused"
   },
   "colon after the bold": {
-   "ok": {
-    "answers": [
-     "Go",
-     "Not yet"
-    ],
-    "default": null,
-    "lifts": null
-   }
+   "error": "Refused"
   },
   "empty answers": {
    "error": "Refused"

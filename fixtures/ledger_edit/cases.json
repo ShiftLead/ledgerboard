@@ -122,7 +122,7 @@
    "sections": []
   },
   {
-   "name": "refused_bold_paragraph",
+   "name": "refused_lead_paragraph",
    "id": "TD-055",
    "title": "x",
    "fields": {
@@ -131,7 +131,21 @@
    "sections": [
     [
      "Why",
-     "a reason.\n\n**Bold** opens a paragraph"
+     "a reason.\n\n**Bold:** opens a section"
+    ]
+   ]
+  },
+  {
+   "name": "bold_paragraph_is_prose",
+   "id": "TD-055",
+   "title": "x",
+   "fields": {
+    "Priority": "Low"
+   },
+   "sections": [
+    [
+     "Why",
+     "a reason.\n\n**Bold** opens no section\n\n**Nor**: this"
     ]
    ]
   },
@@ -499,7 +513,7 @@
    ]
   },
   {
-   "name": "edit_done_when_without_colon",
+   "name": "edit_done_when",
    "file": "reordered.md",
    "steps": [
     {
@@ -539,7 +553,7 @@
   },
   {
    "name": "edit_adds_before_done_when_no_why",
-   "text": "## TD-066: No Why\n\n**Priority:** Low\n\n**Done when** done.\n\n**Related:** TD-012.\n",
+   "text": "## TD-066: No Why\n\n**Priority:** Low\n\n**Done when:** done.\n\n**Related:** TD-012.\n",
    "steps": [
     {
      "action": "edit",
@@ -564,14 +578,53 @@
    ]
   },
   {
-   "name": "edit_refused_bold_paragraph",
+   "name": "edit_refused_lead_paragraph",
    "file": "reordered.md",
    "steps": [
     {
      "action": "edit",
      "args": {
       "section": "Why",
-      "words": "a.\n\n**Bold** opens a section"
+      "words": "a.\n\n**Bold:** opens a section"
+     }
+    }
+   ]
+  },
+  {
+   "name": "edit_bold_paragraph_is_prose",
+   "file": "reordered.md",
+   "steps": [
+    {
+     "action": "edit",
+     "args": {
+      "section": "Why",
+      "words": "a.\n\n**Bold** opens no section"
+     }
+    }
+   ]
+  },
+  {
+   "name": "edit_non_strict_leads_are_the_fix_s_prose",
+   "text": "## TD-067: Written before the strict form\n\n**Priority:** Low\n**Status:** Open\n\n**Why:** a reason.\n\n**Fix:** steps.\n\n**Done when** done.\n\n**Related**: TD-012.\n",
+   "steps": [
+    {
+     "action": "edit",
+     "args": {
+      "section": "Fix",
+      "words": "other steps."
+     }
+    }
+   ]
+  },
+  {
+   "name": "edit_adds_beside_a_non_strict_lead",
+   "text": "## TD-067: Written before the strict form\n\n**Priority:** Low\n**Status:** Open\n\n**Why:** a reason.\n\n**Fix:** steps.\n\n**Done when** done.\n\n**Related**: TD-012.\n",
+   "steps": [
+    {
+     "action": "edit",
+     "args": {
+      "section": "Done when",
+      "words": "all done."
      }
     }
    ]

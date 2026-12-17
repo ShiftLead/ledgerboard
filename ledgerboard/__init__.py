@@ -32,7 +32,7 @@ import hashlib
 import logging
 import re
 from collections import Counter
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from dataclasses import replace as _dc_replace
 from datetime import date, datetime, timedelta, timezone
@@ -66,7 +66,6 @@ REPO_PART = r"(?!\.\.?(?![A-Za-z0-9_.-]))(?!-)[A-Za-z0-9_.-]+"
 REPO = rf"{REPO_PART}(?:/{REPO_PART})*"
 REPO_RE = re.compile(REPO)
 XREPO_ITEM_RE = re.compile(rf"^({REPO})#(TD-\d+)$")
-ASK_RE = re.compile(r"^\*\*Ask:\*\*", re.MULTILINE)  # the body section a decision gate pairs with (v2.4)
 WORD_RE = re.compile(r"[^\s,;]+")
 PRIORITIES = ("high", "medium", "low")
 EDIT_ERRORS = ("pickable-disagrees", "undeclared-field", "cycle", "legacy-part", "priority", "ask-missing",
@@ -696,7 +695,7 @@ def pickable(ledger: str, archive: str, resolve: Resolve | None = None, undeclar
             gates = [f"decision ({w})" for w in g["decisions"]] + [f"until {d}" for d in g["until"] if d > day] \
                 + [f"event ({x})" for x in g["events"]]
             holding[e["id"]] = gates + [f"decision ({r['holder']})" for r in g["retired"] if r["holder"] is not None]
-            if g["decisions"] and "ask" not in e["fields"] and not ASK_RE.search(texts.get(e["id"], "")):
+            if g["decisions"] and "ask" not in e["fields"] and not _has_ask(texts.get(e["id"], "")):
                 flags.add(f"ℹ {e['id']}: Blocked by names {', '.join(f'decision ({w})' for w in g['decisions'])} "
                           "and the entry has no **Ask:** — say what the person owes, a go included",
                           e["id"], "blocked by", "ask-missing")
@@ -4734,7 +4733,9 @@ def _dict_ls(files: Mapping[str, str]) -> Ls:
 # other field follows in the file's order — a retired field among them (v3.0). A place here is a
 # rendering rule, not a declaration: Owner and Kind are not CADENCE_FIELDS.
 ENTRY_ORDER = ("Priority", "Type", "Added", "Owner", "Kind", "Status", "Id take", "Blocked by", "Part of")
-LEAD_RE = re.compile(r"^\*\*(?P<lead>[^*\n]+?)\*\*")  # a section's lead: its first paragraph's bold opening
+LEAD_RE = re.compile(r"^\*\*(?P<lead>[^*\n]+?)\*\*")  # a line's bold opening: a section's lead where it is strict (_lead())
+# A strict lead, `**Name:**` (v3.3; from v4.0 the only form that opens a section, SPEC *The entry*).
+STRICT_LEAD_RE = re.compile(r"^\*\*(?P<name>[^*\s][^*\n]*?)[ \t]*:\*\*")
 FENCE_RE = re.compile(r"^ {0,3}(?P<fence>`{3,}(?=[^`]*$)|~{3,})(?P<info>.*)$")  # a code fence's line: no lead inside one
 
 
@@ -4827,16 +4828,21 @@ def canonical(text: str) -> str:
     return out
 
 
+def _lead(line: str) -> re.Match | None:
+    """``LEAD_RE``'s match of a line that opens with a lead, ``**Name:**`` (v4.0: no other bold opening is one)."""
+    return LEAD_RE.match(line) if STRICT_LEAD_RE.match(line) else None
+
+
 def _entry_sections(body: str) -> list[tuple[str | None, str]]:
-    """The body's sections, in order: (the lead as written — the bold run's text, ``Why:`` or
-    ``Done when`` — or None for the text before the first lead; the section's text). A section is
-    a paragraph opening with a bold run and every paragraph after it up to the next that does; a
-    paragraph inside a code fence never opens one. Each text runs to the next lead, its trailing
-    blank lines trimmed."""
+    """The body's sections, in order: (the lead as written — the bold run's text, ``Why:`` — or None for
+    the text before the first lead; the section's text). A section is a paragraph opening with a lead,
+    ``**Name:**`` (``_lead()``; from v4.0 a bold run with no colon inside it opens none), and every paragraph
+    after it up to the next that does; a paragraph inside a code fence never opens one. Each text runs to the
+    next lead, its trailing blank lines trimmed."""
     out: list[tuple[str | None, list[str]]] = []
     fence, prev_blank = "", True  # the open fence's run (``` or ~~~, its length), or ""
     for line in body.split("\n"):
-        m = LEAD_RE.match(line) if prev_blank and not fence else None
+        m = _lead(line) if prev_blank and not fence else None
         if m or not out:
             out.append((m.group("lead") if m else None, []))
         out[-1][1].append(line)
@@ -4856,9 +4862,8 @@ def _entry_sections(body: str) -> list[tuple[str | None, str]]:
     return found
 
 
-# The body's shape (v3.3, SPEC *The entry*, *The body's shape*): a strict lead, `**Name:**`; the prefix before an
-# `**Ask:**` that hides it (up to three spaces, or a `>` quote, nested or not); a list item's or a code span's mark.
-STRICT_LEAD_RE = re.compile(r"^\*\*(?P<name>[^*\s][^*\n]*?)[ \t]*:\*\*")
+# The body's shape (v3.3, SPEC *The entry*, *The body's shape*): the prefix before an `**Ask:**` that hides it (up to
+# three spaces, or a `>` quote, nested or not); a list item's mark.
 ASK_PREFIX_RE = re.compile(r"^(?: {1,3}|(?: {0,3}>[ \t]*)+)(?=\*\*)")
 LIST_ITEM_RE = re.compile(r"^[ \t]*(?:[-*+]|\d{1,9}[.)])(?:[ \t]|$)")
 BODY_KINDS = ("lead-form", "glued-lead", "fence-open", "field-lines")  # check()'s four flags on the body (v3.3)
@@ -4905,13 +4910,15 @@ def _fence_step(fence: str, line: str) -> str:
     return fence
 
 
-def _section_spans(lines: Sequence[str]) -> list[tuple[str | None, int, int]]:
+def _section_spans(lines: Sequence[str], loose: Collection[int] = ()) -> list[tuple[str | None, int, int]]:
     """The body's sections as ``_entry_sections()`` cuts them, by line: (the lead as written, or None; the first
-    line; one past the last, trailing blank lines trimmed). The unnamed section is left out when it is empty."""
+    line; one past the last, trailing blank lines trimmed). The unnamed section is left out when it is empty.
+    ``loose``: the lines whose bold opening is read as a lead though it is not a strict one (``migrate_body()``'s,
+    the ``lead-form`` lines it respells)."""
     starts: list[tuple[str | None, int]] = []
     fence, prev_blank = "", True
     for i, line in enumerate(lines):
-        m = LEAD_RE.match(line) if prev_blank and not fence else None
+        m = (LEAD_RE.match(line) if i in loose else _lead(line)) if prev_blank and not fence else None
         if m or not starts:
             starts.append((m.group("lead") if m else None, i))
         fence = _fence_step(fence, line)
@@ -4936,24 +4943,19 @@ def _ask_spans(rows: Sequence[dict]) -> list[tuple[int, int, bool]]:
 
 def _ask_reading(rows: Sequence[dict], a: int, b: int) -> dict:
     """The one reading of an Ask section, lines ``a`` to ``b`` of a raw body's ``_body_lines()`` (v3.3): ``value``,
-    the lead's line after its bold run, comments dropped, whitespace trimmed (one ``:`` dropped where the bold run
-    held none); ``past``, the text lines after the lead's line (comment-only and in-comment lines, and blank ones,
-    aside); ``para_end``, the line after its first paragraph (the first blank line outside a comment, else ``b``);
-    ``para``, the text lines of its first paragraph, the lead's among them; and ``words``, every text line's words
-    outside the comments, in order."""
+    the lead's line after its bold run, comments dropped, whitespace trimmed, which is all an Ask says (v4.0: a data
+    field is its line); ``past``, the text lines after the lead's line (comment-only and in-comment lines, and blank
+    ones, aside), a fault; and, for ``migrate_body()``, ``para_end``, the line after its first paragraph (the first
+    blank line outside a comment, else ``b``), and ``para``, the text lines of its first paragraph, the lead's among
+    them."""
     lead = rows[a]
-    m = LEAD_RE.match(lead["line"])
+    m = _lead(lead["line"])
     head = lead["outside"]
-    if m and head.startswith(m.group(0)):
-        head = head[m.end():]
-        if not m.group("lead").rstrip().endswith(":") and head.lstrip().startswith(":"):
-            head = head.lstrip()[1:]
-    value = head.strip()
+    value = (head[m.end():] if m and head.startswith(m.group(0)) else head).strip()
     past = [i for i in range(a + 1, b) if rows[i]["kind"] == "text"]
     end = next((i for i in range(a + 1, b) if rows[i]["blank"] and not rows[i]["hidden"]), b)
     para = [a] + [i for i in range(a + 1, end) if rows[i]["kind"] == "text"]
-    words = [value] + [rows[i]["outside"].strip() for i in past]
-    return {"value": value, "past": past, "para_end": end, "para": para, "words": [w for w in words if w]}
+    return {"value": value, "past": past, "para_end": end, "para": para}
 
 
 def _body_faults(body: str) -> list[tuple[str, str, str, int]]:
@@ -5001,9 +5003,9 @@ def body_problems(text: str) -> list[tuple[str, str, str]] | None:
         nth = _ordinal(seen[(kind, key)])
         lead = f"`**{key}:**`" if key else "nameless"
         why = {
-            "form": f"the {nth} {f'`**{key}**`' if key else 'nameless'} lead is not a strict `**Name:**` (lead-form): "
-                    f"write it `**{key or 'Name'}:**` to keep it a section, or reword the paragraph to open with words; "
-                    "it is read as a lead until v4.0 (ledger.py migrate-body respells it)",
+            "form": f"the {nth} {f'`**{key}**`' if key else 'nameless'} lead is not a strict `**Name:**` (lead-form), "
+                    f"so it opens no section: write it `**{key or 'Name'}:**` to make it one (ledger.py migrate-body "
+                    "respells it), or reword the paragraph to open with words",
             "glued": f"the {nth} {lead} lead is glued to the line above, so it opens no section (glued-lead): add a "
                      "blank line above it to make it the section its writer meant (migrate-body does), or reword the "
                      "line so it does not open with a lead",
@@ -5090,7 +5092,8 @@ def migrate_body(text: str, declared_fields=()) -> str:
     ledger's ``Fields:``); a comment inside a label's bold run; two Asks (one whose lead is inside a comment is not counted,
     v3.6); an Ask whose lead's line is empty, whose first paragraph holds a list or a fence, or that must be joined and holds a comment, a code span, a line that is
     not plain text or a hard break; a Context beside an Ask with more to move; and a rewrite that would not read
-    back to the v3.3 reading under the declared rewrites alone."""
+    back to the sections read before it under the declared rewrites alone. Before it, a ``lead-form`` line is read as
+    the lead its writer meant, as v3 read it (here alone, v4.0); a non-strict lead inside a comment is prose."""
     m, header, body = _entry_parts(text)
     faults = _body_faults(body)
     if not faults:
@@ -5104,12 +5107,12 @@ def migrate_body(text: str, declared_fields=()) -> str:
                       "or the quote by hand")
     rows = _body_lines(body)
     lines = [r["line"] for r in rows]
-    spans = _section_spans(lines)
+    formed = {i for kind, _, _, i in faults if kind == "lead-form"}
+    spans = _section_spans(lines, formed)
     keys = {i: (_section_key(lead) if lead is not None else None) for lead, i, _ in spans}
     reads = READ_SECTION_KEYS | set(HEADER_NAMES) | _declared_keys(declared_fields)
     expected: list[list] = []  # [key, text after the lead's bold run] per section, the declared rewrites applied
     glued = {i: k for kind, k, how, i in faults if kind == "glued-lead"}
-    formed = {i for kind, _, _, i in faults if kind == "lead-form"}
     for lead, a, b in spans:
         cuts = [a, *sorted(i for i in glued if a < i < b), b]
         for x, y in zip(cuts, cuts[1:]):
@@ -5179,7 +5182,7 @@ def migrate_body(text: str, declared_fields=()) -> str:
             nth = [a_ for a_, _, _ in spanned].index(a)  # of the Asks, those inside a comment counted
             at = [n for n, e in enumerate(expected) if e[0] == "ask"][nth]
             ask_words = " ".join(lines[a].split()) if joined is not None else "\n".join(head)
-            m_ = LEAD_RE.match(ask_words)
+            m_ = _lead(ask_words)
             expected[at][1] = (ask_words[m_.end():] if m_ else ask_words).strip()
             if more:
                 expected.insert(at + 1, ["context", "\n".join(rest).strip()])
@@ -5188,7 +5191,7 @@ def migrate_body(text: str, declared_fields=()) -> str:
     new_body = "\n".join(lines)
     actual = []
     for lead, a, b in _section_spans(lines):
-        first = LEAD_RE.match(lines[a]) if lead is not None else None
+        first = _lead(lines[a]) if lead is not None else None
         after = "\n".join([lines[a][first.end():] if first else lines[a], *lines[a + 1:b]])
         actual.append([_section_key(lead) if lead is not None else None, after.strip()])
     if actual != expected or _body_faults(new_body):
@@ -5280,7 +5283,7 @@ def entry_text(tid: str, title: str, fields, sections, *, filed: Mapping | None 
     mapping, each written ``**<name>:** <text>``, a whitespace-only line emptied (in a code block
     too); a first pair with no name is the unnamed lead, written as given. Raises Refused for an id that is not ``TD-n``, an empty or multi-line title, a
     field that is not one ``**Name:** value`` line, a field named twice, and sections that would not
-    read back as given (a paragraph of a section's text that opens in bold would start another).
+    read back as given (a paragraph of a section's text that opens with a lead, ``**Name:**``, would start another).
 
     A Blocked by (v2.4) is written with its ids first, then its gates in the canonical order; the old
     form ``decision (<who>) <text>`` is refused.
@@ -5354,7 +5357,7 @@ def entry_text(tid: str, title: str, fields, sections, *, filed: Mapping | None 
            for lead, t in _entry_sections(_entry_parts(out)[2])]
     if got != want or _readback(out)[2] != {field_key(n): v for n, v in header}:
         raise Refused("the entry would not read back with these fields and sections — a paragraph "
-                      "opening in bold starts a section of its own; rephrase it")
+                      "opening with **Name:** starts a section of its own; rephrase it")
     return out
 
 
@@ -5667,6 +5670,16 @@ def _ask_where(text: str) -> str | None:
     if any(lead is not None and _section_key(lead) == "ask" for lead, _ in _entry_sections(body)):
         return "section"
     return "field" if any(field_key(n) == "ask" for n, _ in header) else None
+
+
+def _has_ask(text: str) -> bool:
+    """Whether one entry's body has a section named exactly ``Ask`` (v4.0, ``ask-missing``). An entry
+    ``_entry_parts()`` refuses is read from its heading down, as ``event_sections()`` reads one."""
+    try:
+        body = _entry_parts(text)[2]
+    except Refused:
+        body = text.split("\n", 1)[1] if "\n" in text else ""
+    return any(lead is not None and _section_key(lead) == "ask" for lead, _ in _entry_sections(body.replace("\r\n", "\n")))
 
 
 def _ask_answered(text: str) -> bool:
@@ -7429,10 +7442,10 @@ def covers(entry_text: str, gate: str, boards: Sequence[Sequence], repo: str) ->
 
 def _entry_ask(text: str, title: str) -> str:
     """The entry's Ask as one line: the words of its first ``**Ask:**`` section whose lead is not inside an HTML
-    comment (v3.6, ``_ask_spans()``), else its title. From v3.3 the section is read
-    on the raw text by ``_ask_reading()``, the one helper ``check()`` uses: each text line's words outside the comment
-    spans over the raw body, clipped to the Ask's lines, joined (``Go? <!-- a``, a blank line, ``**Context:** x -->``
-    is ``Go?``)."""
+    comment (v3.6, ``_ask_spans()``), else its title. The section is read
+    on the raw text by ``_ask_reading()``, the one helper ``check()`` uses: from v4.0 its lead's line alone, the words
+    outside the comment spans over the raw body (``Go? <!-- a``, a blank line, ``**Context:** x -->`` is ``Go?``),
+    and never what runs past it (``field-lines``)."""
     try:
         body = _entry_parts(text)[2]
     except Refused:
@@ -7440,7 +7453,7 @@ def _entry_ask(text: str, title: str) -> str:
     rows = _body_lines(body)
     at = [(a, b) for a, b, hidden in _ask_spans(rows) if not hidden]
     if at:
-        words = " ".join(" ".join(_ask_reading(rows, *at[0])["words"]).split())
+        words = " ".join(_ask_reading(rows, *at[0])["value"].split())
         if words:
             return words
     return title
@@ -7586,11 +7599,8 @@ def _entry_context(text: str) -> str:
     if not at:
         return ""
     lead, words = sections[at[0]]
-    m = LEAD_RE.match(words)
-    rest = words[m.end():] if m else words
-    if m and not m.group("lead").rstrip().endswith(":") and rest.lstrip().startswith(":"):
-        rest = rest.lstrip()[1:]  # `**Context**: x`, as the Ask's one reading drops it
-    return " ".join(rest.split())
+    m = _lead(words)
+    return " ".join((words[m.end():] if m else words).split())
 
 
 # An entry's own answers (v3.3, SPEC *The ledger*, *An entry's own answers*): the one-line `**Answers:**` and
@@ -7601,14 +7611,16 @@ ANSWERS_UNUSABLE_TAIL = " (the first fault found)"
 
 
 def _answer_lead(line: str) -> str | None:
-    """``answers`` or ``lifts`` where ``line``, its leading whitespace removed, opens with a lead of that name."""
+    """``answers`` or ``lifts`` where ``line``, its leading whitespace removed, opens with a bold run of that name,
+    the colon optional: the old spellings too (``**Answers**: Go | Not yet``), which open no section from v4.0, so they
+    are refused and never read as prose."""
     m = LEAD_RE.match(line.lstrip())
     k = _section_key(m.group("lead")) if m else None
     return k if k in ANSWER_FIELDS else None
 
 
 def _stray_answer_lead(lines: Sequence[str], starts: set[int]) -> int | None:
-    """The first line, outside a fence, that opens with an `Answers` or `Lifts` lead and is not in ``starts`` (the
+    """The first line, outside a fence, that opens with an `Answers` or `Lifts` lead, in any spelling, and is not in ``starts`` (the
     lines that open a section); where the text ends inside an open fence, the lines after its opening line are
     tested too."""
     fence, opened, hits = "", None, []
@@ -7625,13 +7637,8 @@ def _stray_answer_lead(lines: Sequence[str], starts: set[int]) -> int | None:
 
 
 def _answer_value(line: str) -> str:
-    """A one-line field's value: the line after its lead's bold run, leading whitespace removed, then one `:` where
-    the bold run held none, then trimmed."""
-    m = LEAD_RE.match(line)
-    rest = line[m.end():].lstrip()
-    if not m.group("lead").rstrip().endswith(":") and rest.startswith(":"):
-        rest = rest[1:]
-    return rest.strip()
+    """A one-line field's value: the line after its lead's bold run, trimmed."""
+    return line[_lead(line).end():].strip()
 
 
 def entry_answers(entry_text: str) -> dict | None:
@@ -7657,7 +7664,8 @@ def entry_answers(entry_text: str) -> dict | None:
     lines = body.split("\n")
     spans = _section_spans(lines)
     if _stray_answer_lead(lines, {a for lead, a, _ in spans if lead is not None}) is not None:
-        raise Refused("an Answers or Lifts lead that starts no section (glued to the line above it, or indented)")
+        raise Refused("an Answers or Lifts lead that starts no section (glued to the line above it, indented, "
+                      "or not written **Answers:** or **Lifts:**)")
     found = {k: [(a, b) for lead, a, b in spans if lead is not None and _section_key(lead) == k] for k in ANSWER_FIELDS}
     if not found["answers"] and not found["lifts"]:
         return None
