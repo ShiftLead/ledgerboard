@@ -33,6 +33,36 @@
    ]
   },
   {
+   "name": "a lift whose written answer holds a relative link, closed and its links rewritten",
+   "files": [
+    "docs/ledger/TD-100.md",
+    "docs/user_attention/2026-01-06-85a7b461.md",
+    "docs/user_attention/archive/2026-01/2026-01-06-85a7b461.md"
+   ],
+   "subject": "ledgerboard: decide 2026-01-06-85a7b461 Warm the cache nightly?: Go: as [plan](../plans/cache.md) (session w-1)",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": "2026-01-15",
+   "delete": [
+    "docs/user_attention/2026-01-06-85a7b461.md"
+   ]
+  },
+  {
+   "name": "a lift whose fixed answer holds a relative link, closed and its links rewritten",
+   "files": [
+    "docs/ledger/TD-100.md",
+    "docs/user_attention/2026-01-06-85a7b461.md",
+    "docs/user_attention/archive/2026-01/2026-01-06-85a7b461.md"
+   ],
+   "subject": "ledgerboard: decide 2026-01-06-85a7b461 Warm the cache nightly?: Go as [plan](../plans/cache.md) (session w-1)",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": "2026-01-15",
+   "delete": [
+    "docs/user_attention/2026-01-06-85a7b461.md"
+   ]
+  },
+  {
    "name": "a lift, closed in the same write, its links left as written",
    "files": [
     "docs/ledger/TD-100.md",

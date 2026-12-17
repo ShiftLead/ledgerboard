@@ -1412,7 +1412,9 @@ datetime, taken as its UTC date. The carve-out needs every one of:
   answer, or a missing `Decided:`); the head file is `edit_item(base file, "decide", label, by, D, close=closes(item, label,
   entries after))` byte for byte at `item_path(id, closed)`, its links rewritten by `relink_item()` from the base
   file's path to that one (v4.0; a no-op while the item stays open) (else `lift-board-line`), so a work
-  order is never closed and a finished lift never left open; D lies from `created_at − 1` to the merge date (else
+  order is never closed and a finished lift never left open; `<label>` is the answer as given, on a close read
+  from the head file relinked back to the base file's path (v4.0), since the close rewrites the links in the
+  `Decided:` line with the rest while `decide_lift()` logs the answer as written; D lies from `created_at − 1` to the merge date (else
   `created_at`) `+ 1`, the board's local day running up to a day from UTC. A lift on a v2 board, a v2 base or head (a
   split PR included), takes review (`lift-board-v2`, v3.0): no v3 writer writes one;
 - **(c)** for this repo's entry, the ledger is v2 (a v1 ledger's lift takes review) and `decide_lift()` of the
@@ -3070,7 +3072,9 @@ from the ledger writer into the module, beside the new `relink_item()`; it reads
 and `ledger.relink()` keeps its v3.x behaviour, passing it absolute paths. `lift_pr_verdict()` and
 `ledger_lift_verdict()` expect a closed item's links rewritten, so a v3.x writer's close of an item holding a
 relative link takes review (`lift-board-line`, `ledger-lift-board`), as a v4.0 writer's does under a v3.x verdict;
-an item with none closes byte for byte as before.
+an item with none closes byte for byte as before. A decide that closes rewrites the links in its own `Decided:`
+answer too, while the entry's Log keeps the answer as given; `lift_pr_verdict()` reads the answer back from the
+closed file relinked to the open path, so a lift whose answer holds a relative link keeps its carve-out.
 
 ## Appendix: grammar
 

@@ -8861,7 +8861,8 @@ def lift_pr_verdict(base_tree: Mapping[str, str], head_tree: Mapping[str, str], 
     commit; the board's changes one item's (its open file changed in place, or moved to
     `archive/<YYYY-MM>/<id>.md`), which gains a `Decided: D by <p> — <label>` and no other answer had, its head
     file ``edit_item(base file, "decide", label, by, D, close=closes(…))`` byte for byte at ``item_path(id,
-    closed)``; (c) for this repo's entry, a v2 ledger whose changed files are exactly the item's files and those
+    closed)``, its links rewritten by ``relink_item()`` on a close, ``label`` then read from the head file relinked back
+    to the base path (v4.0: the Log holds the answer as given); (c) for this repo's entry, a v2 ledger whose changed files are exactly the item's files and those
     decide_lift() changes, each byte-equal to its result, every new Log line one date T, with T within a day of
     ``created_at`` and not after the merge; for another repo's entry, the item's files alone, the gate's person
     and the answerer on `People:`; and the `Decided:` date D within ``created_at − 1`` and the merge (else
@@ -8917,6 +8918,9 @@ def lift_pr_verdict(base_tree: Mapping[str, str], head_tree: Mapping[str, str], 
     if commits != 1:
         return review("lift-commits", f"a lift PR is one commit, squash-merged; this has {commits}")
     label, d = h_item.decided
+    if h_rel != b_rel:  # v4.0: the close relinked the whole file, so the answer as given reads back from it unmoved
+        back = parse_item(relink_item(head_tree[pre + h_rel], h_rel, b_rel), b_rel)
+        label = back.decided[0] if back is not None and back.decided is not None else label
     by = h_item.decided_by
     if by is None:
         return review("lift-no-by", "the Decided: names no answerer (by <person>)")

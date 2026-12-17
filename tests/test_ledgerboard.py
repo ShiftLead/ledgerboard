@@ -1609,6 +1609,31 @@ class MergeGateVerdicts(unittest.TestCase):  # v2.4: what the fixtures do not ca
         with self.assertRaises(L.Refused):
             L.lift_pr_verdict(base, head, files, subject, True, "2026-01-15", None, "acme/widgets")
 
+    def test_a_lift_whose_answer_holds_a_link_keeps_its_carve_out_as_the_writer_writes_it(self):  # v4.0, TD-337
+        from ledgerboard import board as B
+        name = "a lift whose written answer holds a relative link, closed and its links rewritten"
+        base, _ = self.trees(name)
+        answer = "Go: as [plan](../plans/cache.md)"
+        with tempfile.TemporaryDirectory() as tmp:
+            for p, t in base.items():
+                (Path(tmp) / p).parent.mkdir(parents=True, exist_ok=True)
+                (Path(tmp) / p).write_text(t, encoding="utf-8")
+            plan = B.plan_edit(f"{tmp}/{L.BOARD_DIR}", "decide", "2026-01-06-85a7b461", answer=answer, by="pat",
+                               today="2026-01-15", ledger=f"{tmp}/docs/ledger")
+            head = dict(base)
+            for p, t in plan.changes.items():
+                rel = str(Path(p).relative_to(tmp))
+                if t is None:
+                    del head[rel]
+                else:
+                    head[rel] = t
+        closed = f"{L.BOARD_DIR}/archive/2026-01/2026-01-06-85a7b461.md"
+        self.assertIn(f'answer "{answer}"', head["docs/ledger/TD-100.md"])  # the Log keeps the answer as given
+        self.assertIn("Go: as [plan](../../../plans/cache.md)\n", head[closed])  # the closed file's link still resolves
+        files = sorted({*base, *head} - {p for p in base if base[p] == head.get(p)})
+        got = L.lift_pr_verdict(base, head, files, plan.subject, 1, "2026-01-15", "2026-01-15", "acme/widgets")
+        self.assertEqual(got, {"carve_out": True, "flags": [], "review": []})
+
     def test_a_move_reported_as_one_path_or_two_gives_one_verdict(self):  # v3.0 (TD-095 D10, F153)
         base, head = self.trees("v3_lift_closes")
         subject = "board: decide Warm the cache nightly?: Go (session w-1)"
