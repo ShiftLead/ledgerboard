@@ -2,22 +2,29 @@
  "id": "TD-268",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-268",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-268",
  "pr": 570,
- "entered_at": "2026-12-17T17:38:27Z",
+ "entered_at": "2026-12-17T17:41:10Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:changes-wanted": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "85c096fe03715b79a3d9bb3d1e833cd891e4d3ad",
+   "stage": "review",
+   "outcome": "changes-wanted"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T17:38:27Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Read #570 at 85c096fe (suite: 451 tests OK; fixtures: 535 passed). 1 (blocking): A line in another spelling now shadows an exact-spelled field further down, so an entry that main holds becomes pickable. entries() takes the first match of each widened pattern in the body (ledgerboard/__init__.py:184-190, patterns at :64-67), and before this PR only the exact spelling could be that first match. Reproduced with pickable() against merge-base and head, on an entry with no Blocked by in its header: - \"**blocked by:**\" (empty), blank line, \"**Blocked by:** decision (Pat)\": main blocked_raw \"decision (Pat)\", not pickable; head blocked_raw None, PICKABLE. - \"**Blocked-by:** TD-2\" (TD-2 archived Resolved), blank line, \"**Blocked by:** decision (Pat)\": main held by decision (Pat); head reads TD-2 and the entry is PICKABLE. - The same for the other names: \"**priority:** Low\" above \"**Priority:** High\" reads High on main, Low at head; \"**type:** feature\" above \"**Type:** debt\" reads debt on main, feature at head; \"**part of:** none yet\" above \"**Part of:** TD-5\" reads TD-5 on main, \"none yet\" at head. This is the unsafe direction the entry exists to close, and it contradicts the v4.0 paragraph and The ledger in SPEC.md (such a line holds its entry). What must change: a line that held or was read before must still be read, e.g. search the exact spelling first and fall back to the other spellings, and for Blocked by do not let an empty-valued line win over a later non-empty one (else \"**blocked by:**\" empty above \"**Blocked-by:** decision (Pat)\" is still pickable). Add fixture cases with two below-header lines of one name (empty first; resolved id first, decision second), since none of the new fixtures or tests has two and all pass with the regression; say in SPEC.md which line is read when there are several.",
+   "by": "ao-ledgerboard-review-td-268",
+   "to": "build",
+   "head": "85c096fe03715b79a3d9bb3d1e833cd891e4d3ad",
+   "findings": {
+    "all": 1,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-268",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T17:38:56Z",
+    "ended": "2026-12-17T17:41:10Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 518580,
+      "cache_write": 126171,
+      "input": 12,
+      "output": 4922,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6576
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T17:41:10Z"
   }
  ],
  "intent": null,
