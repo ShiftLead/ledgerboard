@@ -931,10 +931,10 @@ line (*right after the Context*, *ahead of the `Due:`*, *starting a sentence*), 
 file each field is a header line, in the order *The item file* gives.
 
 **From v3.0, everything this section says about a line** (its text, where a field stands on it, its key, its
-replies' tails, its tick, and the functions that write or judge a line: `item_line()`, `decided_line()`,
-`edit_line()`, `item_problem()`, `canonical_item()`, `parse_closed_items()`) **is v2's, read only**: v3.x reads a
-v2 line so, and writes none. A paragraph that says it once for both majors names the item file's form beside the
-line's.
+replies' tails, its tick) **is v2's, read only**: v3.x reads a v2 line so, and writes none. The
+functions that wrote or judged a line, `item_line()`, `decided_line()`, `edit_line()`, `item_problem()` and
+`canonical_item()`, were removed in v3.0 (*Versions*); only the readers remain, `parse_closed_items()` among them.
+A paragraph that says it once for both majors names the item file's form beside the line's.
 
 **An item** on a v2 board is one line: `- [ ] [kind] YYYY-MM-DD (session <name> on <host>, or n/a) — text.
 Context: … Due: YYYY-MM-DD.` A closed item is ticked: `- [x] … Closed: YYYY-MM-DD — why.` Items are never
@@ -1010,9 +1010,10 @@ module compares no doers; a consumer that resolves one compares case-insensitive
 `Doer: team.`, and a doer's repo never ends in `.` (`parse_doer()`, `BoardItem.doer`, `item_record()`'s
 `doer`: `{"kind": "repo" | "team", "name", "text"}`, `text` the value as it stands on the line without its ends'
 whitespace and its final period, or None for none or a value that does not read). It is read only in that place,
-on any kind, and never inside a reply's words; `item_problem()` faults it on any kind but `act`, no kind included
-(v2; in an item file `item_file_problem()` does, v3.0). The reader reads it as it reads `Parts:`, any spacing and
-an absent period included, which `item_problem()` faults (v2). On a v2 line it is part of the item key, and no edit changes it: a step for another doer is another item.
+on any kind, and never inside a reply's words. On any kind but `act`, no kind included, `item_file_problem()`
+faults it in an item file (v3.0), as v2.x's `item_problem()` did on a line. The reader reads it as it reads
+`Parts:`, any spacing and an absent period included, which `item_problem()` faulted (v2.x). On a v2 line it is
+part of the item key, and no edit changes it: a step for another doer is another item.
 What resolving it means, and what a press on it does, are the consumer's. `item_file(doer=)` (v3.0;
 `item_line(doer=)` before it) and `board.py add --doer` write it. In an item file (v3.0) it is the header field `Doer` (*The item file*), a bare
 value read by `doer_value()`; `parse_doer()` reads a v2 line's.
