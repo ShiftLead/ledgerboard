@@ -2,17 +2,18 @@
  "id": "TD-242",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-242",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-242",
  "pr": 594,
- "entered_at": "2026-12-17T20:15:03Z",
+ "entered_at": "2026-12-17T20:18:57Z",
  "counts": {
   "build:work-pushed": 1,
-  "review:ship": 1
+  "review:ship": 1,
+  "protected-read:changes-wanted": 1
  },
- "moves": 2,
- "offers": 1,
+ "moves": 3,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -23,6 +24,11 @@
    "head": "876384608e97f167082d093bea79cffe180e799c",
    "stage": "review",
    "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "876384608e97f167082d093bea79cffe180e799c",
+   "stage": "protected-read",
+   "outcome": "changes-wanted"
   }
  },
  "history": [
@@ -103,6 +109,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T20:15:03Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "changes-wanted",
+   "reason": "Read at 876384608e97. The change itself works: `Resolved. Shipped it` is lifted by note, archive and reopen; the 481 tests, 542 fixtures and ruff pass at the head, and the new unit test and the ledger_edit fixtures fail against main's module, so they do test the change. Two things to fix, both small, in one push. 1. (blocking) The branch conflicts with main in SPEC.md, so it cannot merge (GitHub: CONFLICTING). #593 (TD-241) added its own v4.0 paragraph, \"v4.0 orders an entry after the cycle that blocks it\", at the place just before \"## Appendix: grammar\" where this branch adds \"v4.0 lifts the words after a Status's bare period\". Rebase on origin/main and keep both paragraphs. It is the only conflict; ledgerboard/__init__.py merges by itself. 2. (blocking; the previous read raised it as not blocking) SPEC *The Log* and the status_notes_to_log() docstring now say a known word, a `.` and then whitespace is a head, so the words after it are a tail. The code still refuses that when the words begin with lowercase `by` and no id that ends cleanly: the `(?![ \\t]+by[ \\t])` lookahead in STATUS_HEAD_RE. Run at the head: `Resolved. by hand` and `Open. by design, held` are left unchanged by status_notes_to_log(), and archive and reopen copy each whole into a `was:` line, while `Open. By design` is lifted. The entry's Done when is that SPEC, the docstring and a fixture agree on a Status of a word, a period and words, and for these they do not. I block on it because SPEC is the normative text and the branch has to be pushed again anyway. Either answer does: say in SPEC, the docstring and the comment above STATUS_HEAD_RE that `by` not followed by an id (then the end, whitespace or a `:`) makes the Status prose, which also covers the older `Resolved by hand`; or lift such words after a period. Add a fixture for `Resolved. by hand` either way.",
+   "by": "ao-ledgerboard-protected-read-td-242",
+   "to": "build",
+   "head": "876384608e97f167082d093bea79cffe180e799c",
+   "findings": {
+    "all": 2,
+    "blocking": 2
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-242",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T20:16:01Z",
+    "ended": "2026-12-17T20:18:57Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 120387,
+      "cache_write": 55353,
+      "input": 6,
+      "output": 2674,
+      "turns": 3,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.2709
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T20:18:57Z"
   }
  ],
  "intent": null,
