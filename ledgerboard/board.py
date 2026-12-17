@@ -668,7 +668,7 @@ def _decide_ledger(board_path: str, board: Board, item: BoardItem, label: str | 
     if ref is None or gate_ is None:
         if ledger is not None or board_only:
             raise Refused("--ledger and --board-only are for a decide item whose Context names one entry and one gate")
-        return closes(file, label or "", {}), {}, {}  # a waiting-only answer on a gate item still closes it
+        return closes(file, label or "", {}), {}, {}  # with one gate, a waiting-only answer still closes it
     if "#" in ref:
         if ledger is not None:
             raise Refused(f"{ref} is another repo's entry: its lift is a tool PR there, so no --ledger here")

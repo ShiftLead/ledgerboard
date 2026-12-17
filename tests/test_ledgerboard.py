@@ -514,6 +514,23 @@ class Lifts(unittest.TestCase):
                 self.assertNotEqual(bare, item)
                 self.assertFalse(L.closes(bare, "Not yet", {}))
 
+    def test_an_answer_closes_only_an_item_naming_exactly_one_gate(self):  # TD-247
+        for ctx, shut in (("TD-002 decision (pat)", True), ("TD-002 TD-003 decision (pat)", True), ("decision (pat)", True),
+                          ("TD-002 decision (pat), decision (pat)", True),  # one gate, written twice
+                          ("TD-002", False), ("TD-002 decision (pat), event (ships)", False),
+                          ("TD-002 TD-003 decision (pat), event (ships)", False),
+                          ("TD-002 decision (pat), decision (robin)", False)):
+            with self.subTest(ctx=ctx):
+                item = self.ITEM.replace("TD-002 decision (pat)", ctx)
+                self.assertIn(f"**Context:** {ctx}\n", item)
+                self.assertIs(L.closes(item, "Not yet", {}), shut)
+                if shut:
+                    self.assertIn("— kept waiting", L.edit_item(item, "decide", answer="Not yet", by="pat", today=TODAY, close=True))
+                    continue
+                self.assertFalse(L.closes(item, "Go", {}))
+                with self.assertRaisesRegex(L.Refused, "names exactly one gate"):
+                    L.edit_item(item, "decide", answer="Not yet", by="pat", today=TODAY, close=True)
+
     def test_a_lifted_entry_is_pickable(self):
         got = L.decide_lift(self.ITEM, {"TD-002": self.GATED}, "Go", "pat", TODAY, ["pat"], None)["TD-002"]
         self.assertEqual([e["id"] for e in L.pickable("# Ledger\n\n" + got, "", today=TODAY)["pickable"]], ["TD-002"])

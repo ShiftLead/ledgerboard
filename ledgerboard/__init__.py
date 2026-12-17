@@ -2049,8 +2049,8 @@ def _v2_fill(it: BoardItem, line: str) -> BoardItem:
     return it
 
 
-# The answers that only keep a gate waiting (v2.4): they never lift, and an item whose Context names a gate
-# is closed by one (SPEC *The board*).
+# The answers that only keep a gate waiting (v2.4): they never lift, and an item whose Context names
+# exactly one gate is closed by one (SPEC *Closing on the answer*).
 WAITING_ONLY = ("keep waiting", "not yet")
 ANSWERED_BY_RE = re.compile(r"^Answered by:(?P<value>.*)$")
 ANSWERED_BY = ("owner", "any")  # who may give a lifting answer on the board; absent means owner
@@ -2130,11 +2130,11 @@ def _lifting(label: str, lifts: list[str] | None, offered: Sequence[str]) -> boo
 
 def closes(item: BoardItem | str, label: str, entries_after: Mapping[str, str]) -> bool:
     """Whether answering ``label`` on ``item`` (a line or a BoardItem) closes it in the same write (v2.4, SPEC
-    *The board*): on an item whose Context names a gate, a waiting-only answer, and a lifting one when the
-    Context names this repo's entry (a bare ``TD-n``) and nothing listed still carries the gate after the
-    write — neither that entry nor any `Parts:` id, read from ``entries_after`` (id to text; an id it lacks
-    carries nothing). Any other answer is a work order and leaves it open. A BoardItem, or an item file's text
-    (v3.0, D7's one rule), is read from its fields; any other string, a v2 line among them, is refused."""
+    *Closing on the answer*): on an item whose Context names exactly one gate, a waiting-only answer, and a lifting
+    one when the Context also names exactly one entry, this repo's (a bare ``TD-n``), and nothing listed still
+    carries the gate after the write — neither that entry nor any `Parts:` id, read from ``entries_after`` (id to
+    text; an id it lacks carries nothing). With no gate, or two or more, no answer closes it. Any other answer is a
+    work order and leaves it open. A BoardItem, or an item file's text (v3.0, D7's one rule), is read from its fields; any other string, a v2 line among them, is refused."""
     got = _as_item(item)
     ref, gate = _item_gate(got)
     lifts, offered, parts = got.lifts, got.answers, got.parts
@@ -3533,9 +3533,9 @@ def edit_item(text: str, action: str, *, to: date | None = None, answer: str | N
               today: date | None = None, close: bool = False, delegate: str | None = None) -> str:
     """The open item file ``text`` after ``action`` (v3.0, SPEC *Edits*): snooze (`Hide until` set to
     ``to``), due (`Due` set to ``to``), done (`Closed: <today>[ — <why>]`), decide (`Decided: <today>[ by <by>] —
-    <answer>`, a form's fill written as its fill; with ``close``, on an item whose Context names a gate, also
-    `Closed: <today> — kept waiting` or `— lifted`), reply (`- <today>: <by>: <reply>` appended to the Log, which it
-    opens after the body when there is none). A field set that is there is rewritten in place; one added goes
+    <answer>`, a form's fill written as its fill; with ``close``, on an item whose Context names exactly one
+    gate, also `Closed: <today> — kept waiting` or `— lifted`), reply (`- <today>: <by>: <reply>` appended to the
+    Log, which it opens after the body when there is none). A field set that is there is rewritten in place; one added goes
     right after the last known field before it in the header order, or first in the header block. The line added
     or rewritten ends as the file's first line does; every other byte is kept. Raises Refused for a closed item
     and for any result the reader would not read back as meant. With ``delegate`` (v3.4, a decide only), the answer
@@ -3617,7 +3617,7 @@ def edit_item(text: str, action: str, *, to: date | None = None, answer: str | N
         reason = None
         if close:  # v2.4: the answer closes the item in the same write
             if _context_gate(it.context or "")[1] is None:
-                raise Refused("only an item whose Context names a gate is closed by its answer")
+                raise Refused("only an item whose Context names exactly one gate is closed by its answer")
             reason = "kept waiting" if waiting_only(answer) else "lifted" if _lifting(answer, it.lifts, it.answers) \
                 else None
             if reason is None:
