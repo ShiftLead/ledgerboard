@@ -652,6 +652,15 @@
    [
     "ℹ rank line 4: TD-004's key is 73 characters, over 64 — respace the file"
    ]
+  ],
+  [
+   {
+    "TD-007": "a",
+    "TD-8": "b"
+   },
+   [
+    "⚠ rank line 4: TD-7 is TD-007 again — its first line holds (a)"
+   ]
   ]
  ],
  "rank_writes": [
@@ -687,6 +696,24 @@
   },
   {
    "refused": "the rank file does not read back as written"
+  },
+  {
+   "ok": "# c\nTD-8: b\nTD-7: c\n"
+  },
+  {
+   "ok": "# c\nTD-8: b\n"
+  },
+  {
+   "ok": "# c\nTD-0007: a\nTD-8: b\n"
+  },
+  {
+   "ok": "# c\nTD-8: b\n"
+  },
+  {
+   "ok": "# c\nTD-7: a\n"
+  },
+  {
+   "refused": "TD-007 and TD-7 are one entry: set it once"
   }
  ],
  "respaces": [
@@ -754,6 +781,9 @@
   },
   {
    "refused": "the rank file does not read back as written"
+  },
+  {
+   "refused": "the rank file has lines the reader cannot use: ⚠ rank line 4: TD-7 is TD-007 again — its first line holds (a)"
   }
  ],
  "split_notes": [

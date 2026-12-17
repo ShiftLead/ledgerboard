@@ -744,9 +744,7 @@ def pickable(ledger: str, archive: str, resolve: Resolve | None = None, undeclar
     for text in decl_flags:
         flags.add(text, None, "fields", "fields-decl")
     lines, rank_flags = rank(rank_text or "")
-    lined = {}
-    for t, k in lines.items():
-        lined.setdefault(_num(t), k)  # by number: a line for TD-7 is TD-007's
+    lined = {_num(t): k for t, k in lines.items()}  # by number: a line for TD-7 is TD-007's
     for text in rank_flags:
         flags.add(text, None, "rank", "rank")
     keys: dict[str, str] = {}
@@ -1202,11 +1200,12 @@ def midpoint(a: str | None, b: str | None) -> str:
 
 
 def rank(text: str) -> tuple[dict[str, str], list[str]]:
-    """A rank file's ``{id: key}`` and flags: ⚠ for a line it cannot read or a repeated id (the
-    first wins), ℹ for a blank line, a comment below the first entry, lines out of key order, or (v2.3) a
-    key longer than KEY_NOTE_AT characters."""
+    """A rank file's ``{id: key}`` and flags: ⚠ for a line it cannot read or a repeated id (by
+    number, v4.0: TD-7 is TD-007; the first wins, its id as written), ℹ for a blank line, a comment below
+    the first entry, lines out of key order, or (v2.3) a key longer than KEY_NOTE_AT characters."""
     keys: dict[str, str] = {}
     flags: list[str] = []
+    first: dict[int, str] = {}  # each number's id as its first line writes it
     seen_entry, last = False, None
     for n, line in enumerate(text.splitlines(), 1):
         if not line.strip():
@@ -1222,8 +1221,10 @@ def rank(text: str) -> tuple[dict[str, str], list[str]]:
             continue
         seen_entry = True
         tid, key = m.groups()
-        if tid in keys:
-            flags.append(f"⚠ rank line {n}: {tid} again — its first line holds ({keys[tid]})")
+        held = first.setdefault(_num(tid), tid)
+        if held in keys:
+            again = f"{tid} again" if held == tid else f"{tid} is {held} again"
+            flags.append(f"⚠ rank line {n}: {again} — its first line holds ({keys[held]})")
             continue
         if last is not None and key_order(key) < key_order(last):
             flags.append(f"ℹ rank line {n}: {tid} is out of key order — the file is sorted by key")
@@ -1235,12 +1236,18 @@ def rank(text: str) -> tuple[dict[str, str], list[str]]:
 
 def set_rank(text: str, lines: Mapping[str, str | None]) -> str:
     """The rank file with the given ids' lines set (a key) or removed (None); every other line
-    byte for byte. A new line goes before the first entry line whose key sorts above it."""
+    byte for byte. An id's lines are those of its number, however padded (v4.0: TD-7 is TD-007), and a line set
+    is written with the id as given. A new line goes before the first entry line whose key sorts above it."""
     for tid, key in lines.items():
         if not ID_ITEM_RE.match(tid):
             raise Refused(f"not an entry id: {tid!r}")
         if key is not None and not KEY_RE.match(key):
             raise Refused(f"not a key: {key!r}")
+    want: dict[int, str] = {}
+    for tid, key in lines.items():
+        if key is not None and want.setdefault(_num(tid), tid) != tid:
+            raise Refused(f"{want[_num(tid)]} and {tid} are one entry: set it once")
+    nums = {_num(t) for t in lines}
     nl = "\r\n" if "\r\n" in text else "\n"  # a new line takes the file's own ending
     src = text.splitlines(keepends=True) if text else [ln + nl for ln in RANK_HEADER.splitlines()]
     if src and not src[-1].endswith("\n"):
@@ -1248,7 +1255,7 @@ def set_rank(text: str, lines: Mapping[str, str | None]) -> str:
     kept = []
     for line in src:
         m = RANK_LINE_RE.match(line.rstrip("\r\n"))
-        if not (m and m.group(1) in lines):
+        if not (m and _num(m.group(1)) in nums):
             kept.append(line)
     for tid, key in sorted(((t, k) for t, k in lines.items() if k is not None),
                            key=lambda tk: (key_order(tk[1]), _num(tk[0]))):
@@ -1261,8 +1268,7 @@ def set_rank(text: str, lines: Mapping[str, str | None]) -> str:
         kept.insert(at, f"{tid}: {key}{nl}")
     out = "".join(kept)
     got, _ = rank(out)
-    want = {t: k for t, k in lines.items() if k is not None}
-    if any(got.get(t) != k for t, k in want.items()) or any(t in got for t, k in lines.items() if k is None):
+    if {t: k for t, k in got.items() if _num(t) in nums} != {t: k for t, k in lines.items() if k is not None}:
         raise Refused("the rank file does not read back as written")  # a repeated id it cannot set alone
     return out
 

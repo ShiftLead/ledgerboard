@@ -328,7 +328,8 @@
     "# comment\nTD-1: 0h\nTD-2: 2|0|000004\n",
     "TD-1: 0h\n\n# late comment\nTD-1: 1h\nTD-2: 09\nTD-3 0h\nTD-4: |bad\nTD-5: two words\n",
     "",
-    "# The rank: one `TD-NNN: <key>` line per entry, sorted by key (ledgerboard SPEC, The rank).\n# Written by a tool; read only through ledgerboard's rank().\nTD-003: 0h\nTD-004: 0hzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzi\n"
+    "# The rank: one `TD-NNN: <key>` line per entry, sorted by key (ledgerboard SPEC, The rank).\n# Written by a tool; read only through ledgerboard's rank().\nTD-003: 0h\nTD-004: 0hzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzi\n",
+    "# c\nTD-007: a\nTD-8: b\nTD-7: c\n"
   ],
   "rank_writes": [
     {
@@ -398,6 +399,44 @@
       "text": "TD-1: 0h\f\nTD-2: 1a\n",
       "lines": {
         "TD-1": null
+      }
+    },
+    {
+      "text": "# c\nTD-007: a\nTD-8: b\n",
+      "lines": {
+        "TD-7": "c"
+      }
+    },
+    {
+      "text": "# c\nTD-007: a\nTD-8: b\n",
+      "lines": {
+        "TD-7": null
+      }
+    },
+    {
+      "text": "# c\nTD-007: a\nTD-8: b\nTD-7: c\n",
+      "lines": {
+        "TD-0007": "a"
+      }
+    },
+    {
+      "text": "# c\nTD-007: a\nTD-8: b\nTD-7: c\n",
+      "lines": {
+        "TD-007": null
+      }
+    },
+    {
+      "text": "# c\nTD-007: a\n",
+      "lines": {
+        "TD-007": null,
+        "TD-7": "a"
+      }
+    },
+    {
+      "text": "# c\nTD-007: a\n",
+      "lines": {
+        "TD-007": "b",
+        "TD-7": "c"
       }
     }
   ],
@@ -469,6 +508,10 @@
     {
       "text": "TD-001: 2|0|000000zzzzzzzzzzzz\f\n",
       "ledger": "# L\n\n## TD-001: x\n\n**Priority:** Medium\n\n**Why:** x\n"
+    },
+    {
+      "text": "# c\nTD-007: a\nTD-8: b\nTD-7: c\n",
+      "ledger": ""
     }
   ],
   "split_notes": [

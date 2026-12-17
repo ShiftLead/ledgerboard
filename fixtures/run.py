@@ -46,7 +46,8 @@ Fixtures, each an invented input and its expected JSON:
 - ``edit/cases.json`` → ``edit/expected.json``: the line predicates, the version reader (v1.0), and
   ``bold_head()`` (from v3.0 a heading too, read whole), ``is_not_right_form()`` and ``fill_not_right()`` (v1.1), and the rank —
   ``queue_subject()``, ``implicit_key()``, ``key_order()``, ``midpoint()``, ``rank()``, ``set_rank()``,
-  ``rank_path()`` and ``components()`` of a ledger fixture's entries (v1.2), and ``respace()`` (v2.3), and
+  ``rank_path()`` and ``components()`` of a ledger fixture's entries (v1.2), and ``respace()`` (v2.3), the three
+  that read a rank file also given one entry's id padded two ways (v4.0, TD-243), and
   ``split_notes()`` of a README and ``item_notes()`` of a line, or (v3.0) of an item file, at the file's ``today``
   (v2.4); ``item_key()`` of lines that carry a ``Hide until`` (v2.3); and answer forms (v2.8): ``is_form()``,
   ``form_head()`` and ``fill_form()``. v3.0 retired its groups of the v2 line writers (``edit_line()``,
@@ -167,7 +168,7 @@ Fixtures, each an invented input and its expected JSON:
   is refused), and ``--check`` of the ledger a decide lift left (``ask_check_after_decide``). ``split_readback_*``
   and ``body_migrate_readback_refused`` (TD-222): a rewrite refused because it reads back as something else.
   ``archive_links_*`` (v4.0, TD-239): the links a move rewrites and leaves, around each form of code, an escaped
-  title and a footnote.
+  title and a footnote. ``renumber_rank_padded`` (v4.0, TD-243): the rank line moves though it pads the id otherwise.
 - ``status/cases.json`` → ``status/expected.json`` (v2.7; ``migrate/``'s ``status_problem`` group until v3.0, which
   removed ``migrate_entry()``): ``status_problem()`` of each form, in its place and out of it.
 - ``person_text/cases.json`` → ``person_text/expected.json`` (v3.2): *Text a person reads* — each case a call

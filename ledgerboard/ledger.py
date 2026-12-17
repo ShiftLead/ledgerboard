@@ -812,7 +812,7 @@ def plan_renumber(led: Ledger, tid: str, new: str, *, take: str | None = None, a
             changes[p] = got
     rank_file = rank_path(led.path)
     rank_text = led.read(rank_file)
-    key = rank(rank_text)[0].get(old) if rank_text else None
+    key = next((k for t, k in rank(rank_text or "")[0].items() if int(t[3:]) == int(old[3:])), None)
     if key is not None:
         changes[rank_file] = set_rank(led.files.get(rank_file, rank_text), {old: None, new: key})
     changes = _relinked(led, changes, also, {path: dst})
