@@ -6,7 +6,7 @@
  "team": "lb-grind",
  "flow": null,
  "stage": "review",
- "holder": null,
+ "holder": "ao-ledgerboard-review-job-pr-546",
  "branch": "lift/TD-135/until-2026-12-16",
  "pr": 546,
  "entered_at": "2026-12-17T15:11:15Z",
@@ -14,7 +14,7 @@
   "build:work-pushed": 1
  },
  "moves": 1,
- "offers": 0,
+ "offers": 1,
  "waits": null,
  "person_line": null,
  "verdicts": {},
