@@ -2192,6 +2192,42 @@
    ]
   },
   {
+   "name": "audit: a kept-waiting line before the lift does not hold it back",
+   "entries": {
+    "TD-1": {
+     "log": [
+      "2026-10-19: kept waiting: decision (pat) — by pat; answer \"Not yet\"",
+      "2026-10-20: gate lifted: decision (pat) — by pat; answer \"Go\"; board acme/beta"
+     ]
+    }
+   },
+   "boards": {
+    "beta": {}
+   },
+   "days": [
+    "2026-11-03"
+   ]
+  },
+  {
+   "name": "audit: a kept-waiting line for the gate added again holds back its question, not the audit",
+   "entries": {
+    "TD-1": {
+     "blocked": "decision (pat)",
+     "log": [
+      "2026-10-20: gate lifted: decision (pat) — by pat; answer \"Go\"; board acme/beta",
+      "2026-10-25: gate added: decision (pat)",
+      "2026-11-01: kept waiting: decision (pat) — by pat; answer \"Not yet\""
+     ]
+    }
+   },
+   "boards": {
+    "beta": {}
+   },
+   "days": [
+    "2026-11-03"
+   ]
+  },
+  {
    "name": "owing: a lift logged the day before the answer is its lift",
    "entries": {
     "TD-1": {

@@ -8128,7 +8128,8 @@ def sweep(entries: Iterable[str], boards: Sequence[Sequence], results: Mapping, 
 
     def may_file(num: int, gate: str, cond: str, text: str, qual: str = "") -> bool:
         """§1.2's one filing rule: no item of this identity open or decided on any board read, none answered
-        within the re-ask window, and no `kept waiting` line for the gate within it."""
+        within the re-ask window, and no `kept waiting` line for the gate within it in ``text``, the entry's: empty
+        for the `; board <repo>` audit, which no such line holds back."""
         mine = [r for r in reads if same(r, num, gate, cond, qual)]
         if any(r["state"] in ("open", "decided") for r in mine):
             return False
