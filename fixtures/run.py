@@ -75,7 +75,9 @@ Fixtures, each an invented input and its expected JSON:
   TD-269): the ``act`` that says its lift is owed, held entries, its close, and a run's own ``reask_days``.
   From v3.5 (TD-150), ``in_flight``: each case its own ``sweep/in_flight/<case>/`` ledger, archive and v3 board,
   swept with its ``resolve`` and swept again once its filings and closes are made — a decision deferred behind
-  a blocker in flight.
+  a blocker in flight. ``rules`` (TD-219): each case its own entries and boards, written in ``cases.json`` as fields,
+  swept once per ``days`` date, so a window's last day and the day after it stand side by side: when a date lifts,
+  when a question is asked again, which answer owes a lift, and each condition of the close rule.
 - ``ledger/belowheader.md`` (TD-049): a ``decision`` gate below the header block — ``check()`` gives its ℹ and
   reads on, where v2.4 raised, so the next entry's reassign note still comes.
 - ``ledger/ask_sections.md`` (v4.0): ``ask-missing`` reads the ``Ask`` section, so an Ask glued to the line above, in
@@ -1087,6 +1089,7 @@ def sweep_cases(L, spec: dict, root: Path = HERE) -> dict:
            if "delegated" in spec and hasattr(L, "board_delegates") else {}),
         **({"in_flight": in_flight_cases(L, spec, files)} if "in_flight" in spec else {}),  # v3.5
         **({"near": near_cases(L, spec, files)} if "near" in spec else {}),  # v3.6
+        **({"rules": rules_cases(L, spec)} if "rules" in spec else {}),
         **({"entry_answers": entry_answers_cases(L, spec["entry_answers"])} if "entry_answers" in spec else {}),
         "runs": runs,
         "rerun": run(first, boards_of(rerun_boards, after)),
@@ -1203,6 +1206,53 @@ def near_cases(L, spec: dict, files: dict[str, str]) -> dict:
         again = run(after)
         keys = ("to_file", "to_close", "lifts", "near")
         out[c["name"]] = {**{k: got[k] for k in keys}, "rerun": {k: again[k] for k in keys}}
+    return out
+
+
+def _rules_item(it: dict) -> str:
+    """A ``rules`` case's board item as its file: a ``decide`` unless it says its ``kind``, ``decided`` its
+    ``Decided:`` value and ``closed`` its ``Closed:`` one."""
+    kind = it.get("kind", "decide")
+    rows = [("Kind", kind), ("Added", it["added"]), ("Session", "w-1"), ("Context", it["context"]),
+            ("Parts", it.get("parts")), ("Due", "2026-11-20"),
+            ("Answers", it.get("answers", "Go | Not yet | One more round" if kind == "decide" else None)),
+            ("Lifts", it.get("lifts")), ("Decided", it.get("decided")), ("Closed", it.get("closed"))]
+    return f"## {it['text']}\n\n" + "\n".join(f"**{k}:** {v}" for k, v in rows if v) + "\n"
+
+
+def rules_cases(L, spec: dict) -> dict:
+    """The sweep's rules, one a case (TD-219): ``sweep()`` over the case's own ``entries`` and ``archive``
+    (``_parts_entry()``'s fields, and a ``log``) and its ``boards`` (a name's items by id, each ``_rules_item()``'s
+    fields; a closed one lies in the archive month of its close), once per date of ``days`` (``today_local``; the UTC
+    day is the same unless the case gives ``utc``). ``people`` is each board's ``People:``, ``pat`` where it names
+    none, and null for no line. Kept per date: each item filed as ``[kind, context, text]``, the ids closed and the
+    gates lifted, each left out when there is none."""
+    urls = {b["basename"]: b["url"] for b in spec["boards"]}
+    out = {}
+    for c in spec["rules"]:
+        ents = []
+        for held in ("entries", "archive"):
+            ents.append("\n".join(
+                _parts_entry(k, v) + ("\n**Log:**\n" + "".join(f"- {ln}\n" for ln in v["log"]) if "log" in v else "")
+                for k, v in c.get(held, {}).items()))
+        boards = []
+        for name, items in {"widgets": {}, **c.get("boards", {})}.items():
+            people = c.get("people", {}).get(name, "pat")
+            head = ["# Needs the user", "", "Ledgerboard: 3"] + ([f"People: {people}"] if people else [])
+            head += ["Answered by: any"] if name in c.get("answered_by_any", []) else []
+            fs = {f"{name}/README.md": "\n".join(head) + "\n"}
+            for i, it in items.items():
+                at = f"archive/{it['closed'][:7]}/{i}.md" if "closed" in it else f"{i}.md"
+                fs[f"{name}/{at}"] = _rules_item(it)
+            boards.append((urls[name], name, L.load_board(name, dict_ls(fs), fs.get)))
+        results = {(t, e): got for t, e, got in c.get("results", [])}
+        runs = {}
+        for day in c["days"]:
+            got = L.sweep(ents, boards, results, c.get("utc", day), day, repo=spec["repo"])
+            kept = {"to_file": {b: [[x["kind"], x["context"], x["text"]] for x in v] for b, v in got["to_file"].items()},
+                    "to_close": got["to_close"], "lifts": [[x["id"], x["gate"]] for x in got["lifts"]]}
+            runs[day] = {k: v for k, v in kept.items() if v}
+        out[c["name"]] = runs
     return out
 
 
