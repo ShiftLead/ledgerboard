@@ -2412,6 +2412,20 @@ class SplitBoard(unittest.TestCase):  # v3.0 (TD-108, TD-098's B5): split_board(
         self.assertEqual(files, L.split_board(board.replace("\r\n", "\n")))
         self.assertFalse(any("\r" in t for t in files.values()))
 
+    def test_a_field_name_in_a_lines_words_splits_without_a_fault(self):  # TD-257: v2.x's item_problem() refused each
+        line = "- [ ] decide 2026-01-05 (n/a) — {} Context: {}. Due: 2026-01-20. Answers: {} | No.\n"
+        for text, context, label in (("Say —Parts: x.", "TD-1", "Go"), ("Say\u00a0Parts: x.", "TD-1", "Go"),
+                                     ("Say go.", "TD-1 —Doer: x", "Go"), ("Say go.", "TD-1", "Go\u00a0Parts: x"),
+                                     ("Parts: x.", "TD-1", "Go"), ("Say go.", "Doer: x", "Go"),
+                                     ("Say go.", "TD-1", "Parts: x")):
+            with self.subTest(text=text, context=context, label=label):
+                files = L.split_board("# B\n\n" + line.format(text, context, label))
+                (item,) = [t for p, t in files.items() if p != L.BOARD_README]
+                self.assertIsNone(L.item_file_problem(item))
+                for words in (f"## {text}\n".replace("\u00a0", " "),  # the split folds a title's whitespace
+                              f"**Context:** {context}\n", f"**Answers:** {label} | No\n"):
+                    self.assertIn(words, item)
+
     def test_a_host_run_on_needs_a_space(self):  # v3.3 (TD-131): words glued to a backticked host are the rest
         board = "# B\n\n- [ ] act 2026-01-05 (session s-1 on `host-a`x, y) — Ship it. Context: TD-1. Due: 2026-01-20.\n"
         whys = [n[3] for n in L.split_board_notes(L.split_board(board), board)]

@@ -3120,11 +3120,13 @@ What the productions leave to prose: a `date` is a real day of the calendar, and
 whitespace. Which labels are forms (*The board*, the `Answers:` bullet) is a reading of a `label`, as its
 consequence split is: the productions accept every form as a label (a head that is a field's name makes no label:
 v2.x's `item_line()` refused it), and a fill is a `Decided:` text, which they accept as any. A field name counts only at a word's start, after a character that is no letter, digit or `_`
-(`field-at` names the ASCII ones; the module's word boundary also counts one after any other character that is
-no letter, digit or `_`, such as an em dash or a no-break space, so the grammar accepts such a line, which the
-module refuses). A
-field name that opens the text, the Context or a label is one the grammar accepts and the module refuses: none
-opens with one, and an fyi's Context holds no `Due:` either. A `Due:` in an fyi's reply is one only with its
+(`field-at` names the ASCII ones; v2.x's word boundary also counted one after any other character that is
+no letter, digit or `_`, such as an em dash or a no-break space, so the grammar accepts such a line, which v2.x's
+`item_problem()` refused). A
+field name that opens the text, the Context or a label is one the grammar accepts and v2.x's `item_problem()`
+refused: no line the v2.x writers wrote opens one with it, and an fyi's Context held no `Due:` either. Since
+v3.0 no function refuses a line for either: what `split_board()` still refuses, and what `item_file_problem()`
+faults in a file it wrote, they judge by rules of their own (*Migration*, *The item file*). A `Due:` in an fyi's reply is one only with its
 date, not run on into a further digit or letter. A `Decided:` text is the person's: the writers write
 ` Decided: <text> (<date>).`, and the module reads any spacing around the text, or none. A reply's words are the person's: any other field there is not counted, but they hold
 nothing shaped like a reply and end where a trailing field (`Answers:`, `Lifts:`, `Decided:`) starts a sentence
