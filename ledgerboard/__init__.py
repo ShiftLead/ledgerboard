@@ -4384,6 +4384,14 @@ def _collapsed(text: str) -> str:
     return " ".join(text.split())
 
 
+def _key_decided(line: str) -> tuple[str, str] | None:
+    """(words, date as written) of the `Decided:` that ``item_key()`` leaves out of a v2 line, or None (v4.0): found
+    as the key finds it, past a trailing `Closed:` whatever the tick and whether or not its date is a day, so an
+    answer two twins do not share is seen even where ``parse_decided()`` reads none."""
+    m = DECIDED_RE.search(CLOSED_RE.sub("", line).rstrip())
+    return (_collapsed(m.group("text")), m.group("date")) if m else None
+
+
 def split_board_notes(files: Mapping[str, str], board: str, archive: str = "") -> list[tuple[str, int, str, str]]:
     """What a caller warns about after a split (v3.0, SPEC *Migration*), ``(path, line number, line, why)``, nothing
     rewritten: ``files`` is ``split_board(board, archive)``. `README.md`'s lines that may still describe the v2
@@ -4418,7 +4426,8 @@ def split_board_notes(files: Mapping[str, str], board: str, archive: str = "") -
         cr = _collapsed(ct[cs[0]:cs[1]]) if cs else ""
         if (tr and tr not in cr) or ((twin.due, twin.bad_due) != (None, None)
                                      and (twin.due, twin.bad_due) != (it.due, it.bad_due)) \
-                or (twin.hide_until is not None and twin.hide_until != it.hide_until):
+                or (twin.hide_until is not None and twin.hide_until != it.hide_until) \
+                or _key_decided(twin.raw) not in (None, _key_decided(it.raw)):
             out.append((path, 1, head, "open twin's line not carried"))
     for it, path, _, p in parsed:
         if p is None:
