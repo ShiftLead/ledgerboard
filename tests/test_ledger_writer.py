@@ -446,6 +446,26 @@ class Relink(unittest.TestCase):
                        {"docs/ledger/TD-001.md": "docs/ledger/archive/TD-001.md"})
         self.assertEqual(got, "[x](ledger/archive/TD-001.md#why) [y](ledger/TD-002.md)")
 
+    def test_the_module_reads_paths_as_text(self):  # v4.0 (TD-337): no working directory, so a path text cannot say is left
+        self.assertEqual(L.relink("[a](../x.md)", "a/./b//", "a/b/c/../d"), "[a](../../x.md)")
+        self.assertEqual(L.relink("[a](../../../x.md) [b](./)", "d", "d/e"), "[a](../../../../x.md) [b](../)")
+        self.assertEqual(L.relink("[a](x.md)", "/r/d", "/r/d/e"), "[a](../x.md)")
+        text = "[a](x.md) [b](../y.md)"
+        self.assertEqual(L.relink(text, "d", "/r/d"), text)  # one path rooted, the other not
+        self.assertEqual(L.relink(text, "../d", "../e"), "[a](../d/x.md) [b](../y.md)")
+        self.assertEqual(L.relink("[a](x.md)", "d", "../e"), "[a](x.md)")  # dst climbs past the target: left
+
+    def test_the_writer_reads_paths_from_where_it_runs(self):
+        here = os.getcwd().replace(os.sep, "/")
+        self.assertEqual(W.relink("[a](x.md)", "d", here + "/d/e"), "[a](../x.md)")
+        self.assertEqual(W.relink("[a](x.md)", "d", "../e"), f"[a](../{os.path.basename(here)}/d/x.md)")
+
+    def test_a_closed_item_keeps_its_targets(self):
+        got = L.relink_item("[p](../p.md) [i](2026-01-02-a1000002.md) [me](2026-01-01-a1000001.md#x)\n[r]: ../r.md\n",
+                            "2026-01-01-a1000001.md", "archive/2026-01/2026-01-01-a1000001.md")
+        self.assertEqual(got, "[p](../../../p.md) [i](../../2026-01-02-a1000002.md) [me](2026-01-01-a1000001.md#x)\n"
+                              "[r]: ../../../r.md\n")
+
 
 class Moves(unittest.TestCase):
     def test_a_successor_in_another_repo_is_resolved_in_process(self):

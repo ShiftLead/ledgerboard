@@ -772,6 +772,21 @@
    "flags": [],
    "review": []
   },
+  "lift-decided, its links left as written": {
+   "carve_out": false,
+   "flags": [],
+   "review": [
+    [
+     "ledger-lift-board",
+     "docs/user_attention/archive/2026-01/2026-01-06-85a7b461.md is not what the close writes at docs/user_attention/archive/2026-01/2026-01-06-85a7b461.md"
+    ]
+   ]
+  },
+  "lift-decided, its links rewritten for the archive": {
+   "carve_out": true,
+   "flags": [],
+   "review": []
+  },
   "lift-decided, the item left open": {
    "carve_out": false,
    "flags": [
@@ -1876,6 +1891,21 @@
    ]
   },
   "a lift, closed in the same write": {
+   "carve_out": true,
+   "flags": [],
+   "review": []
+  },
+  "a lift, closed in the same write, its links left as written": {
+   "carve_out": false,
+   "flags": [],
+   "review": [
+    [
+     "lift-board-line",
+     "docs/user_attention/archive/2026-01/2026-01-06-85a7b461.md at the head is not what the decide edit writes at archive/2026-01/2026-01-06-85a7b461.md"
+    ]
+   ]
+  },
+  "a lift, closed in the same write, its links rewritten for the archive": {
    "carve_out": true,
    "flags": [],
    "review": []

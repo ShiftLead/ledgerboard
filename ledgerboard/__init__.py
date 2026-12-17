@@ -4640,6 +4640,193 @@ def is_stamp(line: str, names: tuple[str, ...] | None = None) -> bool:
 
 
 # ---------------------------------------------------------------------------------------------
+# Links a move rewrites (v4.0): the ledger writer's moves and the board writer's close
+# ---------------------------------------------------------------------------------------------
+
+# An inline link's destination (bare, or <in brackets>) and its title ("…", '…' or (…), a character in it escaped by
+# a backslash), kept as written; and a reference definition's destination, a footnote's (`[^1]: words`) being none.
+LINK_RE = re.compile(r"(\]\()(<[^<>\n]*>|[^)\s<]+)"
+                     r"((?:[ \t]+(?:\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'|\((?:\\.|[^()\\\n])*\)))?[ \t]*\))")
+REF_DEF_RE = re.compile(r"^( {0,3}\[(?!\^)[^\]\n]+\]:[ \t]*)(<[^<>\n]*>|\S+)()", re.MULTILINE)
+BACKTICKS_RE = re.compile(r"`+")
+BLANK_LINE_RE = re.compile(r"\n[ \t\r]*\n")
+MARKER_RE = re.compile(r"(?:[-*+]|\d{1,9}[.)])(?= |$)")  # a list item's marker, its line's tabs expanded
+BREAK_RE = re.compile(r"(?:(?:\* *){3,}|(?:- *){3,}|(?:_ *){3,})$")  # a thematic break, which `* * *` is, not an item
+BLOCK_RE = re.compile(r"#{1,6}(?: |$)|>")  # a heading or a quote: never the running-on line of an item's paragraph
+URL_RE = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*:")
+
+
+def _fenced_blocks(text: str) -> list[tuple[int, int]]:
+    """Each fenced block's place in ``text``, to the end when unclosed: the module's fence line (``FENCE_RE``)
+    opens and closes one; in a list item it may be indented any depth, and may open on the item's own line."""
+    blocks: list[tuple[int, int]] = []
+    at, start, fence, deep = 0, 0, "", False  # deep: the open fence is a list item's
+    item: int | None = None  # the column the outermost open list item's text starts at
+    runs_on = False  # the line before is one a paragraph could run on from
+    for raw in text.split("\n"):
+        end = min(at + len(raw) + 1, len(text))
+        line = raw.rstrip("\r")
+        if fence:
+            m = FENCE_RE.match(line.lstrip(" \t") if deep else line)
+            if m and m["fence"][0] == fence[0] and len(m["fence"]) >= len(fence) and not m["info"].strip():
+                blocks.append((start, end))
+                fence = ""
+        elif not line.strip():
+            runs_on = False
+        else:
+            flat = line.expandtabs(4)
+            words = flat.lstrip(" ")
+            indent = len(flat) - len(words)
+            if item is not None and indent < item and not (runs_on and not BLOCK_RE.match(words)
+                                                           and not BREAK_RE.match(words)):
+                item = None
+            marked = False
+            while (item is not None or indent <= 3) and not BREAK_RE.match(words) and (k := MARKER_RE.match(words)):
+                rest = words[k.end():].lstrip(" ")
+                gap = len(words) - k.end() - len(rest)
+                if item is None or indent < item:
+                    item = indent + k.end() + (gap if rest and gap <= 4 else 1)
+                marked = True
+                indent, words = indent + k.end() + gap, rest
+            own = item is not None and (marked or indent >= item)  # the line is the item's, not one its text runs on to
+            m = FENCE_RE.match(words if own else line)
+            if m:
+                start, fence, deep = at, m["fence"], own
+                item = item if own else None
+            runs_on = not m and not BLOCK_RE.match(words)
+        at = end
+    if fence:
+        blocks.append((start, len(text)))
+    return blocks
+
+
+def _code_spans(text: str) -> list[tuple[int, int]]:
+    """Where ``text`` is code, not prose: each fenced block, and each code span between them, as SPEC *Text a
+    person reads* reads one — a run of n backticks, text with no run of exactly n and no blank line, and n
+    backticks; one with no partner is a plain character. An indented code block is prose."""
+    blocks = _fenced_blocks(text)
+    spans = list(blocks)
+    for a, b in zip([0, *(e for _, e in blocks)], [*(s for s, _ in blocks), len(text)]):
+        runs = [m.span() for m in BACKTICKS_RE.finditer(text, a, b)]
+        k = 0
+        while k < len(runs):
+            s, e = runs[k]
+            close = next((j for j in range(k + 1, len(runs)) if runs[j][1] - runs[j][0] == e - s), None)
+            if close is None or BLANK_LINE_RE.search(text, e, runs[close][0]):
+                k += 1
+                continue
+            spans.append((s, runs[close][1]))
+            k = close + 1
+    return spans
+
+
+def _norm_path(path: str) -> str:
+    """``path`` normalised as text, ``/`` its one separator: ``.`` and empty segments dropped, each ``..`` taking
+    the segment before it where there is one (a relative path keeps a leading ``..``; a rooted one drops it)."""
+    root, out = path.startswith("/"), []
+    for seg in path.split("/"):
+        if seg in ("", "."):
+            continue
+        if seg == "..":
+            if out and out[-1] != "..":
+                out.pop()
+                continue
+            if root:
+                continue
+        out.append(seg)
+    return ("/" if root else "") + "/".join(out) or "."
+
+
+def _rel_path(to: str, frm: str) -> str | None:
+    """Normalised path ``to`` written relative to directory ``frm``; None when text alone cannot say it: one
+    path rooted and the other not, or ``frm`` climbing (``..``) further than ``to`` does."""
+    if to.startswith("/") != frm.startswith("/"):
+        return None
+    t, f = ([s for s in p.split("/") if s not in ("", ".")] for p in (to, frm))
+    i = 0
+    while i < min(len(t), len(f)) and t[i] == f[i]:
+        i += 1
+    if ".." in f[i:]:
+        return None
+    return "/".join([".."] * (len(f) - i) + t[i:]) or "."
+
+
+ANCHOR_RE = re.compile(r"td-0*(\d+)(?:-|$)", re.IGNORECASE)  # an entry heading's slug: `## TD-21: x` is #td-21-x
+
+
+def relink(text: str, src: str, dst: str, moved: Mapping[str, str] | None = None, *,
+           gone: Mapping[str, str] | None = None, targets: Mapping[int, str] | None = None,
+           here: str | None = None, warns: list[str] | None = None) -> str:
+    """``text``'s relative links (inline, ``](path)`` or ``](<path>)`` with any title, and reference
+    definitions, ``[ref]: path``, never a footnote's, ``[^1]: words``), written from directory ``src``, rewritten
+    to resolve from directory ``dst``, and a link to a file in ``moved`` (old path → new path) pointed at its new
+    path; its anchor and title kept. A URL, an absolute path, a plain anchor and a link inside a code span or a
+    fenced block (``_code_spans()``) are left (an indented code block is prose), and so is every link when ``src``
+    is ``dst`` and nothing it names moved.
+
+    A split's links: ``gone`` maps each v1 file the split removes to the directory replacing it, and
+    ``targets`` each entry's number to its new file. A link into a gone file whose anchor is an entry
+    heading's slug (``#td-21-…``) points at that entry's file, as does a bare ``#td-…`` anchor in a text that
+    came from the gone file ``here``; one with no anchor points at the directory; any other anchor into a gone
+    file is left, and said in ``warns``. Pure: paths are ``/``-separated text, normalised and compared as text,
+    so a link that named no file before names none after; a link the text alone cannot write from ``dst`` (one
+    path rooted and the other not, or ``dst`` climbing further than its target) is left. The writers pass
+    absolute paths."""
+    moved = {_norm_path(k): _norm_path(v) for k, v in (moved or {}).items()}
+    gone = {_norm_path(k): _norm_path(v) for k, v in (gone or {}).items()}
+    targets = {n: _norm_path(v) for n, v in (targets or {}).items()}
+    here = _norm_path(here) if here else None
+    src_a, dst_a = _norm_path(src or "."), _norm_path(dst or ".")
+
+    def rel(to: str, slash: bool) -> str | None:
+        r = _rel_path(to, dst_a)
+        return None if r is None else r + ("/" if slash else "")
+
+    def fix(m: re.Match, spans: Sequence[tuple[int, int]]) -> str:
+        target = m.group(2)
+        bracketed = target.startswith("<")
+        path, hash_, frag = (target[1:-1] if bracketed else target).partition("#")
+        wrap = (lambda d: f"{m.group(1)}{f'<{d}>' if bracketed else d}{m.group(3)}")  # noqa: E731
+        if URL_RE.match(path) or path.startswith("/") or any(a <= m.start() < b for a, b in spans):
+            return m.group(0)
+        old = _norm_path(f"{src_a}/{path}") if path else here
+        if old is None:
+            return m.group(0)
+        if old in gone:
+            a = ANCHOR_RE.match(frag)
+            if hash_ and a and int(a.group(1)) in targets:
+                r = rel(targets[int(a.group(1))], False)
+                return m.group(0) if r is None else wrap(r)
+            if not hash_:
+                r = rel(gone[old], True)
+                return m.group(0) if r is None else wrap(r)
+            if warns is not None:
+                name = old.rsplit("/", 1)[-1]
+                warns.append(f"{target}: an anchor into {name}, which the split removes — point it "
+                             "at the entry's file by hand" + ("" if path else f" (in a text from {name})"))
+            return m.group(0)
+        if not path:
+            return m.group(0)
+        new = moved.get(old, old)
+        if new == old and src_a == dst_a:
+            return m.group(0)
+        r = rel(new, path.endswith("/"))
+        return m.group(0) if r is None else wrap(f"{r}{hash_}{frag}")
+
+    for link in (LINK_RE, REF_DEF_RE):  # the code found again for each: the first pass moves what follows a link
+        spans = _code_spans(text)
+        text = link.sub(lambda m: fix(m, spans), text)  # noqa: B023
+    return text
+
+
+def relink_item(text: str, frm: str, to: str) -> str:
+    """An item file's ``text`` moved from ``frm`` to ``to``, two paths in the board's directory written from it
+    (``item_path()``'s): its relative links rewritten for ``to``'s directory as ``relink()`` rewrites them, a link to
+    itself following it (v4.0, SPEC *The board as a directory*). Closing an item moves it so."""
+    return relink(text, frm.rpartition("/")[0], to.rpartition("/")[0], {frm: to})
+
+
+# ---------------------------------------------------------------------------------------------
 # The ledger as a directory (v2): one file per entry, read back as one text
 # ---------------------------------------------------------------------------------------------
 
@@ -8806,8 +8993,8 @@ def lift_pr_verdict(base_tree: Mapping[str, str], head_tree: Mapping[str, str], 
     try:
         close = closes(b_item, label, {**entries_given, **result})
         want_path = item_path(b_item.id, d.isoformat() if close else None)
-        text = edit_item(base_tree[pre + b_rel], "decide", answer=label, by=by, today=d, close=close,
-                         delegate=delegate)
+        text = relink_item(edit_item(base_tree[pre + b_rel], "decide", answer=label, by=by, today=d, close=close,
+                                     delegate=delegate), b_rel, want_path)
     except (Refused, ValueError) as e:
         return review("lift-board-line", f"the decide writer refuses the answer: {e}")
     if h_rel != want_path or head_tree.get(pre + h_rel) != text:
@@ -8983,7 +9170,8 @@ def ledger_lift_verdict(base_tree: Mapping[str, str], head_tree: Mapping[str, st
             return review("ledger-lift-board", f"{heads[0]} has no readable Closed:")
         try:
             want_path = pre + item_path(it.id, c.isoformat())
-            text = edit_item(base_tree[pre + it.path], "done", why="lifted", today=c)
+            text = relink_item(edit_item(base_tree[pre + it.path], "done", why="lifted", today=c), it.path,
+                               want_path[len(pre):])
         except (Refused, ValueError) as e:
             return review("ledger-lift-board", f"the done writer refuses the close of {it.id}: {e}")
         if heads[0] != want_path or head_tree[heads[0]] != text:
