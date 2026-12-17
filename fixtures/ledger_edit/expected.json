@@ -2916,7 +2916,7 @@
   "refused_no_fields": {
    "refused": "an entry with sections needs at least one field: the paragraph after the heading is the header block"
   },
-  "refused_old_form": {
+  "old_form_written_as_given": {
    "ok": "## TD-122: t\n\n**Priority:** Low\n**Blocked by:** TD-3, decision (pat) — once the layout is agreed\n\n**Why:** w\n"
   },
   "refused_title": {

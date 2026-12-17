@@ -332,7 +332,7 @@
    }
   },
   {
-   "name": "refused_old_form",
+   "name": "old_form_written_as_given",
    "id": "TD-122",
    "title": "t",
    "fields": {
