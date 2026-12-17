@@ -2,17 +2,18 @@
  "id": "TD-260",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-260",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-260",
  "pr": 612,
- "entered_at": "2026-12-17T21:46:12Z",
+ "entered_at": "2026-12-17T21:49:23Z",
  "counts": {
   "build:work-pushed": 1,
-  "review:ship": 1
+  "review:ship": 1,
+  "protected-read:changes-wanted": 1
  },
- "moves": 2,
- "offers": 1,
+ "moves": 3,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -23,6 +24,11 @@
    "head": "8f7859af23cba27145301665cf13482b8b138878",
    "stage": "review",
    "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "8f7859af23cba27145301665cf13482b8b138878",
+   "stage": "protected-read",
+   "outcome": "changes-wanted"
   }
  },
  "history": [
@@ -103,6 +109,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T21:46:12Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "changes-wanted",
+   "reason": "Read at 8f7859af23cba27145301665cf13482b8b138878. One finding, blocking. 1. SPEC.md, Versions, the new paragraph \"v3.6 ends a bare URL at a code span\" (about line 2938) names the wrong release. This change lands after TD-135 (b13efef4, #552), the v4.0 strict reader, which is already on main and breaks the old reading. release.sh stamps and tags from origin/main, so no release that holds this change can be v3.6. Every Versions paragraph added since TD-135 says v4.0, small fixes included (TD-243 #595, TD-242 #594, TD-255 #607), and docs/plans/TD-148-closing-rule.md lines 51-54 says the same: the release SPEC's newest Versions paragraph names while it is untagged, \"v4.0 today\". As written, the spec tells a consumer that v3.6 has a behaviour it would not have, and the v4.0 notes leave the change out. Fix: say v4.0, and move the paragraph to the end of the v4.0 ones, after TD-255's \"v4.0 prints a write's notes on the entries it left alone\". The PR body's \"a v3.6 Versions note\" should change with it. Checked and sound: _pt_URL_RE ends at whitespace or a stand-in, and the text-read paragraph of SPEC.md says the same. With main's module the new fixture fails (person_text/expected.json, 543 passed, 1 failed); at the head all 544 fixtures and 491 tests pass. I also tried a span after \"(\", after \"?\", inside a link's target, before an address, and with a path after it: each span is reported. The Done when is met. TD-336's claim is true: --write rewrites the three files it names.",
+   "by": "ao-ledgerboard-protected-read-td-260",
+   "to": "build",
+   "head": "8f7859af23cba27145301665cf13482b8b138878",
+   "findings": {
+    "all": 1,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-260",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T21:46:51Z",
+    "ended": "2026-12-17T21:49:23Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 182488,
+      "cache_write": 62930,
+      "input": 8,
+      "output": 3439,
+      "turns": 4,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.4763
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T21:49:23Z"
   }
  ],
  "intent": null,
