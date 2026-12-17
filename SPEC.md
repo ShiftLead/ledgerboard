@@ -16,6 +16,12 @@ entry is not an entry.
 any kind. `TD-` plus a number (zero-padded to three digits by convention), assigned in order, never
 reused.
 
+**An entry an edit changed** is judged against its old self: `check()`, given the ledger before the edit (`old`),
+matches the two by their ids' number, so `## TD-12` made `## TD-012` is the same entry, and the padding of the id in
+its heading is no change to its text (v4.0). Where one ledger spells a number two ways, the same spelling matches
+first, and an entry `old` lacks beside one it has, still spelled as it was, is new. Padding an id anywhere else (a
+`Blocked by`, a link) is a change to the entry that holds it.
+
 **The header block** is the entry's fields: the lines after the heading's blank lines, up to the
 next blank line. Each `**Name:** value` line there is one field, on one line; a repeated field's
 first wins. Names compare case- and separator-insensitively (`Blocked by`, `blocked-by`,
@@ -2858,6 +2864,11 @@ lead on a line inside an HTML comment, a section before and prose now, hidden te
 migrated has its old-form sections joined to the one above, so an `archive`, or an `edit` of that one, replaces them
 with it: run `migrate-body` first. The ledger declares no new major (`Ledgerboard: 2` names its directory form), and no
 item key, canonical form or Log line changes; nor does any board.
+
+**v4.0 matches an entry to its old self by number** (TD-236; *The ledger*): `check()` given `old` reads an entry whose
+heading's id an edit only re-padded (`TD-12`, `TD-012`) as the entry it was, so a flag it had stays standing, where
+v3.5 read it as new and made the flag an error. No parse changes, and a ledger whose ids keep their spelling is
+judged as before.
 
 ## Appendix: grammar
 

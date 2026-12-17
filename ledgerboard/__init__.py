@@ -814,7 +814,8 @@ def check(ledger: str, archive: str, old: str | None = None, resolve: Resolve | 
     """The ledger's flags: {level, id, field, kind, text, standing}. ``old`` is the ledger before
     an edit (None: every ⚠ is an error and nothing is standing). With it, a flag on an entry whose
     header block is unchanged — or a Fields: flag under an unchanged declaration — is standing:
-    information, whatever it was. On a changed or new entry, EDIT_ERRORS are errors too. ``rank_text``
+    information, whatever it was. An entry is matched to its old self by its id's number (``_old_ids()``), so a
+    re-padded id (TD-12, TD-012) changes nothing. On a changed or new entry, EDIT_ERRORS are errors too. ``rank_text``
     adds the rank file's flags (never standing: the file is a tool's). Also with ``old`` (v2.2): an
     entry that left the ledger while an open entry is still Part of it is an error,
     ``archive-open-parts``, naming the parts — never standing, since only this edit made it. Each
@@ -841,6 +842,7 @@ def check(ledger: str, archive: str, old: str | None = None, resolve: Resolve | 
                               today=today)["flag_recs"]]
     texts = _entry_texts(ledger)
     old_texts = _entry_texts(old) if old is not None else {}
+    was = _old_ids(texts, old_texts)
     day = utc_day(today, "check()'s today")
     declared_fields = declared(ledger)[0]
     for tid, text in texts.items():
@@ -850,7 +852,7 @@ def check(ledger: str, archive: str, old: str | None = None, resolve: Resolve | 
         for key, why in misplaced_names(text, declared_fields):  # v2.8: never an error
             recs.append({"level": "info", "id": tid, "field": key, "kind": "misplaced-name", "text": f"ℹ {tid}: {why}",
                          "standing": False})
-        for level, kind, why in event_problems(text, old_texts.get(tid, "") if old is not None else None, day):
+        for level, kind, why in event_problems(text, old_texts.get(was.get(tid), "") if old is not None else None, day):
             recs.append({"level": level, "id": tid, "field": "event", "kind": kind,
                          "text": f"{'⚠' if level == 'error' else 'ℹ'} {tid}: {why}", "standing": False})
         e = entries(text)
@@ -880,8 +882,9 @@ def check(ledger: str, archive: str, old: str | None = None, resolve: Resolve | 
     if old is None:
         return recs + body + statuses
     before = {e["id"]: e["fields"] for e in entries(old)}
-    changed = {e["id"] for e in entries(ledger) if before.get(e["id"]) != e["fields"]}
-    rewritten = {t for t, x in texts.items() if old_texts.get(t) != x}  # a Log flag's scope: the whole entry
+    changed = {e["id"] for e in entries(ledger) if before.get(was.get(e["id"])) != e["fields"]}
+    rewritten = {t for t, x in texts.items()  # a Log flag's scope: the whole entry, its id's padding aside
+                 if t not in was or _after_id(old_texts[was[t]], was[t]) != _after_id(x, t)}
     decl_changed = declarations(old) != declarations(ledger)
     for r in recs:
         counts = True if r["kind"] == "rank" else decl_changed if r["id"] is None else \
@@ -949,6 +952,23 @@ def _entry_texts(text: str) -> dict[str, str]:
         nxt = SECTION_RE.search(text, m.end())
         out.setdefault(m.group(1), text[m.start(): nxt.start() if nxt else len(text)])
     return out
+
+
+def _old_ids(now: Iterable[str], old: Iterable[str]) -> dict[str, str]:
+    """Each id of ``now`` that ``old`` holds, to ``old``'s spelling of it: the same one, else (its padding changed)
+    the first of its number that ``now`` no longer spells so, since one it still does is another entry."""
+    now, old = set(now), list(old)
+    respelled: dict[int, str] = {}
+    for t in old:
+        if t not in now:
+            respelled.setdefault(_num(t), t)
+    same = now & set(old)
+    return {t: t if t in same else respelled[_num(t)] for t in now if t in same or _num(t) in respelled}
+
+
+def _after_id(text: str, tid: str) -> str:
+    """An entry's text after the id its heading opens with, so a re-padded id alone is no change."""
+    return text[len(f"## {tid}"):]
 
 
 def _left_with_open_parts(old: str, ledger: str) -> list[dict]:
@@ -5044,15 +5064,17 @@ def _body_records(ledger: str, old: str | None) -> list[dict]:
     standing where ``old``'s entry had j, the rest errors — an entry absent from ``old`` counting from 0, one
     ``old`` cannot read all ℹ, and where ``old``'s entry has ``fence-open``, its other three kinds ℹ."""
     olds = _raw_entry_texts(old) if old is not None else {}
+    news = _raw_entry_texts(ledger)
+    spelled = _old_ids(news, olds)
     out = []
-    for tid, text in _raw_entry_texts(ledger).items():
+    for tid, text in news.items():
         found = body_problems(text)
         if not found:
             continue
         had: Counter | None = Counter()
         fenced = False
-        if old is not None and tid in olds:
-            was = body_problems(olds[tid])
+        if tid in spelled:
+            was = body_problems(olds[spelled[tid]])
             if was is None:
                 had = None
             else:

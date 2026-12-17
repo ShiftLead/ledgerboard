@@ -100,7 +100,8 @@ Fixtures, each an invented input and its expected JSON:
   field or the old decision form, whatever the edit, never ℹ. From v3.1, ``decision-missing`` given a base
   (``check/asks_*.md``: standing, a note, a lift, a direct drop, a new Ask, and an answered entry noted, respaced,
   relinked, renumbered and reopened), and ``edit_entry()``'s Ask refusals, its wider ``remove`` and ``set``'s
-  header ``Ask``.
+  header ``Ask``. From v4.0 (TD-236), ids re-padded by an edit (``check/repad_*.md``): each kind of flag stays
+  standing, but on an entry edited too, and on a new entry beside the one whose number it repeats.
 - ``ledger/supersede.md`` (v2.4): an archived blocker's Status read — Resolved, Superseded (by an open entry, a
   Resolved one, another repo's, a chain ending in Dropped, a loop, no successor) and Dropped, here and through the
   resolver's ``status`` and ``successor``.
@@ -917,7 +918,8 @@ def ledger_edit_cases(L, spec: dict, root: Path = HERE) -> dict:
                                                    "misplaced-name",  # v2.8
                                                    "decision-missing",  # v3.1
                                                    "lead-form", "glued-lead", "fence-open", "field-lines",  # v3.3
-                                                   "answers-unusable")  # v3.3
+                                                   "answers-unusable",  # v3.3
+                                                   "ask-missing", "priority")  # v4.0: an id re-padded
                                   or r["kind"] == "retired"]  # v3.0: every retired kind
                       for c in spec["check"]},
             "entry_text": {c["name"]: _refused(lambda c=c: L.entry_text(
