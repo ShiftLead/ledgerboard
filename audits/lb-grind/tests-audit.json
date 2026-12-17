@@ -7,10 +7,12 @@
   "reason": "TD-316, TD-317, TD-318: six conditions in the gate sweep, the merge check and the Ask reader that can be changed with every test and fixture passing"
  },
  "filing": 560,
- "filing_head": "a2298146947c332814189c9e10d2054ebaa90490",
- "filing_merge": {
-  "since": "2026-12-17T16:45:37Z"
+ "filing_gate": {
+  "at": "2026-12-17T17:45:57Z",
+  "outcome": "unread",
+  "reason": "no reading for an hour: the merge gate gave no reading"
  },
+ "filing_head": "a2298146947c332814189c9e10d2054ebaa90490",
  "handed": [
   {
    "pr": 560,
