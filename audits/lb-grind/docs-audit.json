@@ -1,6 +1,11 @@
 {
  "base": "32ff399b87a1fdaed22165498d67ecf60638d807",
- "ended": null,
+ "ended": {
+  "at": "2026-12-17T22:03:45Z",
+  "by": "ao-ledgerboard-audit-lb-grind-docs-audit",
+  "outcome": "nothing-found",
+  "reason": "Read SPEC.md, README.md, AGENTS.md, docs/releasing.md, docs/cadence.toml and ci.yml/oldest_python.sh claims from the 20 PRs (#584-#612) against ledgerboard/ code: removed functions, rank id matching, Status lift, URL code tokens, board writer usage vs TAKES, fixture groups, release steps and pinned-tree scripts, referenced paths. All matched; none stale."
+ },
  "handed": [
   {
    "pr": 565,
@@ -11,8 +16,8 @@
    "read_from": "ccf33722e0cec5118f1b603efd704ee4b6ce16c8"
   }
  ],
- "holder": "ao-ledgerboard-audit-lb-grind-docs-audit",
+ "holder": null,
  "offers": 1,
- "read_from": "4a90d98f495a377a6dbd4c4c8184217ac32512e9",
+ "read_from": "32ff399b87a1fdaed22165498d67ecf60638d807",
  "started_at": "2026-12-17T22:01:59Z"
 }
