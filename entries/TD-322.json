@@ -2,22 +2,29 @@
  "id": "TD-322",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-322",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-322",
  "pr": 577,
- "entered_at": "2026-12-17T18:51:55Z",
+ "entered_at": "2026-12-17T18:54:14Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "40b084b57801c2f2ff6b736e6788e3a14d0569fa",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T18:51:55Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read 40b084b5. The entry's Done when holds: a blank header Blocked by with a blocker below is held and flagged below-header. 454 tests and 539 fixtures pass, all 304 ledger and archive files in the repo read identically to the merge base, and it merges cleanly with current main. 1 finding, non-blocking: PRIORITY_RE matches with \\s*(\\w+), so a below-header `**Priority:**` left blank counts as saying something when prose follows it. With a blank Priority in the header, `**Priority:**` blank after the Why and then a paragraph `See the notes.`, the head reads priority See, flags below-header and canonical() refuses the entry; the merge base read None and canonical() passed. That is the exception to 'with nothing said below, reads as before' in the PR body, SPEC (The header block) and the v4.0 note; TD-739 covers only a blank header line with no Priority line below it. The same misread already exists on main where the header has no Priority line, so this widens an old bug. Cure: match Priority on one line ([ \\t]*), with a fixture for a blank below line followed by prose; fits a follow-up entry.",
+   "by": "ao-ledgerboard-review-td-322",
+   "to": "protected-read",
+   "head": "40b084b57801c2f2ff6b736e6788e3a14d0569fa",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-322",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T18:52:17Z",
+    "ended": "2026-12-17T18:54:14Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 178640,
+      "cache_write": 51996,
+      "input": 8,
+      "output": 3877,
+      "turns": 4,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.2825
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T18:54:14Z"
   }
  ],
  "intent": null,
