@@ -2512,6 +2512,12 @@
   "edit_remove_refused_lifted_spelled": {
    "refused": "its Blocked by line is below the header block, where the reader still lifts it — move it into the header block, by hand"
   },
+  "edit_remove_blank_header_blank_below": {
+   "ok": "## TD-048: A blank blocked-by in the header\n\n**Priority:** Low\n**Status:** Open\n**Blocked by:**\n\n**Why:** w\n"
+  },
+  "set_refused_blank_header_lifted": {
+   "refused": "its Blocked by line is below the header block, where the reader still lifts it — move it into the header block, by hand"
+  },
   "edit_remove_title": {
    "ok": "## TD-078: A body Title\n\n**Priority:** Low\n\n**Why:** w\n"
   },

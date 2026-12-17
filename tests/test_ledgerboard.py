@@ -5,6 +5,7 @@ import hashlib
 import importlib
 import importlib.util
 import inspect
+import itertools
 import json
 import re
 import shutil
@@ -1259,6 +1260,21 @@ class Retitle(unittest.TestCase):  # v2.8 (TD-068 B1): what the fixtures do not 
                                 got = L.parse_gates(L.entries(text)[0]["blocked_raw"])
                                 self.assertIn("Pat", got["decisions"])
                                 self.assertEqual(got["bad"], [])
+
+    def test_a_blank_header_line_hides_nothing_below_it(self):
+        # TD-322: an entry whose header leaves one of the four names blank reads as one whose header lacks it
+        four = (("Priority", "High"), ("Type", "feature"), ("Blocked by", "decision (Pat)"), ("Part of", "TD-2"))
+        for (key, value), title, blank, nl in itertools.product(four, (" t", ""), ("", "  ", " <!-- fill in -->"), ("\n", "\r\n")):
+            for name in (key, key.lower(), key.upper().replace(" ", "_")):
+                text = (f"## TD-9:{title}\n\n**Status:** Open\n**Added:** 2026-01-01\n**{name}:**{blank}\n\n**Why:** w\n\n"
+                        f"**{key}:** {value}\n").replace("\n", nl)
+                lacks = text.replace(f"**{name}:**{blank}{nl}", "", 1)
+                with self.subTest(name=name, title=title, blank=blank, nl=nl):
+                    got = L.entries(text)[0]
+                    self.assertEqual(got, L.entries(lacks)[0])
+                    self.assertEqual(got["below"], [key.lower()])
+                    with self.assertRaises(L.Refused):
+                        L.canonical(text)
 
     def test_a_header_title_on_a_fields_ledger_is_misplaced_not_undeclared(self):
         led = "# Ledger\n\nFields: Owner = a | b\n\n" + self.ENTRY.replace("**Status:** Open\n", "**Status:** Open\n**Title:** x\n")
