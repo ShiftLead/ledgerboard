@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-243",
+ "holder": null,
  "branch": "build-td-243",
  "pr": 595,
  "entered_at": "2026-12-17T20:20:55Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "570e3df3213e103d0e35ad7c42f6a2a55d868346",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "570e3df3213e103d0e35ad7c42f6a2a55d868346",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -91,6 +96,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T20:20:55Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 570e3df3213e103d0e35ad7c42f6a2a55d868346. Ready: rank(), set_rank() and renumber match an id by its number as SPEC.md (The rank) says, and the Done when is met. Checked: the fixtures (544) and suite (480) pass; the new edit fixtures fail with main's __init__.py and renumber_rank_padded fails with main's ledger.py; in 60,000 random files and writes, one spelling per id gives main's results and mixed spellings set or remove only the given entries; check() gives an error for a file naming one entry two ways. One finding, not blocking: rank() now converts each id to a number, so a rank line whose id has over 4,300 digits raises ValueError from rank() itself, where main's rank() returned it (main's pickable() and set_rank() already raised on it). No real file reaches this; no change asked.",
+   "by": "ao-ledgerboard-protected-read-td-243",
+   "to": "merge",
+   "head": "570e3df3213e103d0e35ad7c42f6a2a55d868346",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-243",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T20:21:09Z",
+    "ended": "2026-12-17T20:24:21Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 262051,
+      "cache_write": 73424,
+      "input": 10,
+      "output": 5485,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.8083
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T20:24:21Z"
   }
  ],
  "intent": null,
@@ -101,5 +147,10 @@
   "ao-ledgerboard-protected-read-td-243": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "570e3df3213e103d0e35ad7c42f6a2a55d868346",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
