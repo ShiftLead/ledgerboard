@@ -508,6 +508,9 @@
   "event_suffix_refused": {
    "refused": "lifting event (vendor-ships) takes no suffix"
   },
+  "header_comment_refused": {
+   "refused": "after the lift the entry would not read back as meant — edit by hand"
+  },
   "not_a_gate_refused": {
    "refused": "a gate is decision (<person>), until YYYY-MM-DD or event (<name>), one of them, not 'hold'"
   },
@@ -516,6 +519,9 @@
   },
   "old_form_refused": {
    "refused": "TD-560 does not carry decision (pat)"
+  },
+  "open_fence_refused": {
+   "refused": "after the lift the entry would not read back as meant — edit by hand"
   },
   "override": {
    "ok": "## TD-500: A parent waiting on its go\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-02\n**Status:** Open\n\n**Why:** the design is still being shaped.\n\n**Ask:** say go once the parts read right.\n\n**Log:**\n- 2026-01-02: filed by pat, session w-1: \"file the parent\"\n- 2026-01-02: gate added: decision (Pat)\n- 2026-01-15: gate lifted: decision (Pat) — by sam; override: pat is away for a month\n"

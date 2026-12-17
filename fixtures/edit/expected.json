@@ -681,6 +681,12 @@
   },
   {
    "refused": "not a key: 'é'"
+  },
+  {
+   "refused": "the rank file does not read back as written"
+  },
+  {
+   "refused": "the rank file does not read back as written"
   }
  ],
  "respaces": [
@@ -745,6 +751,9 @@
      "TD-006"
     ]
    ]
+  },
+  {
+   "refused": "the rank file does not read back as written"
   }
  ],
  "split_notes": [
