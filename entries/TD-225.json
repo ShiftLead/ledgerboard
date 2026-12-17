@@ -2,17 +2,17 @@
  "id": "TD-225",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "build",
- "holder": "ao-ledgerboard-build-td-225",
+ "stage": "review",
+ "holder": null,
  "branch": "build-td-225",
  "pr": 579,
- "entered_at": "2026-12-17T19:02:26Z",
+ "entered_at": "2026-12-17T19:11:30Z",
  "counts": {
-  "build:work-pushed": 1,
+  "build:work-pushed": 2,
   "review:changes-wanted": 1
  },
- "moves": 2,
- "offers": 1,
+ "moves": 3,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -103,6 +103,55 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T19:02:26Z"
+  },
+  {
+   "from": "build",
+   "outcome": "work-pushed",
+   "reason": "Both findings of the b025c9ac review dealt with at c686235a: the boundary test refuses read_text, read_bytes, open and the other file-read methods in __init__.py, with cases for each kind; AGENTS.md now claims only what the test holds. Main merged in; precheck green.",
+   "by": "ao-ledgerboard-build-td-225",
+   "to": "review",
+   "head": "c686235a1fec44b0f3309c7729cb21d3246fe87a",
+   "run": {
+    "session": "ao-ledgerboard-build-td-225",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T19:08:32Z",
+    "ended": "2026-12-17T19:11:30Z",
+    "models": {
+     "claude-opus-5-5": {
+      "cache_read": 178770,
+      "cache_write": 51069,
+      "input": 469,
+      "output": 4157,
+      "turns": 4,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.5294
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-5": {
+      "input": 1405,
+      "output": 12924,
+      "cache_read": 837722,
+      "cache_write": 99136,
+      "turns": 10,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.2247
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T19:11:30Z"
   }
  ],
  "intent": null,
