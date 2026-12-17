@@ -1287,7 +1287,8 @@ flags: each `decision (<p>)` that an entry open at the base and at the head lose
 it. It reads this repo's own board alone, at the base and at the head, never another repo's, so its verdict is
 the same on every machine. The diff accounts for a removal by a new `gate reassigned` or `override:` Log line for
 the gate, or by a new `gate lifted … answer` line whose suffix fits the board (`covers()`, states `open` and
-`decided`, being what covers):
+`decided`, being what covers). Where the diff adds several such lines for one gate, the last is the one read, its
+suffix and its `by` alike:
 - **no suffix:** an item covering the gate at the base carries a new or changed `Decided:` at the head (open and
   decided, or closed), or, decided already, is newly closed with the why `lifted` (`Closed: D — lifted`; on a v2
   line `— lifted.`) (the last part of a shared item an older

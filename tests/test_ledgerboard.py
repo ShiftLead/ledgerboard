@@ -1362,6 +1362,26 @@ class MergeGateVerdicts(unittest.TestCase):  # v2.4: what the fixtures do not ca
         self.assertIsNotNone(item_id)
         self.assertTrue(v2[0][1].endswith(f"answer that item ({item_id})"), v2[0][1])
 
+    def test_the_tripwire_reads_the_repo_it_is_given_in_any_case(self):  # TD-217
+        base, head = self.trees("an answer said to be on this repo's own board")
+        got = L.tripwire(base, head, "ledger: set TD-150 (session w-1)", "Acme/Widgets")
+        self.assertEqual([k for k, _ in got], ["tripwire-board"])
+
+    def test_the_tripwire_names_no_item_when_the_one_covering_has_no_id(self):  # v3.6, TD-217
+        base, head = self.trees("the item closed with no Decided")
+        board = "# Needs the user\n\nKinds: decide | act | look | watch | fyi\nPeople: pat, sam\n\n"
+        # a v2 line's id is derived from its date, and this one's is no day
+        line = ("- [ ] decide 2026-02-30 (session `w-1`) — Make the search fuzzy? Context: TD-150 decision (pat). "
+                "Due: 2026-01-20. Answers: Go | Not yet.\n")
+
+        def v2(tree, text):
+            return {**{k: v for k, v in tree.items() if not k.startswith(L.BOARD_DIR + "/")}, L.BOARD_V2_PATH: text}
+        self.assertEqual([i.id for i in L._tree_load(v2(base, board + line)).items], [None])
+        for b, h in ((line, ""), ("", line), (line, line)):  # covering at the base, at the head, at both
+            got = L.tripwire(v2(base, board + b), v2(head, board + h), "ledger: set TD-150 (session w-1)", "acme/widgets")
+            self.assertEqual([k for k, _ in got], ["tripwire-no-decided"])
+            self.assertTrue(got[0][1].endswith("gains a Decided: in the same diff"), got[0][1])
+
     def test_a_shared_lift_whose_item_gains_a_decided_is_flagged(self):  # v2.7 (TD-067 D3)
         subj = "ledger: set TD-111 (session w-1)"
         base, head = self.trees("set by= on one part of a shared item, decided")

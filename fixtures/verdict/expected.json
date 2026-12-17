@@ -1054,6 +1054,7 @@
     "TD-150 drops decision (pat) with no answer logged — a gate is lifted by its person's answer, reassigned (gate reassigned) or overridden (override:)"
    ]
   ],
+  "a lift beside an entry filed in the same diff": [],
   "a lift by someone other than the gate's person, owner board": [
    [
     "tripwire-by",
@@ -1067,6 +1068,7 @@
     "TD-150 lifts decision (pat) by kim, not pat — only the gate's person answers, or anyone listed on a board whose Answered by is any"
    ]
   ],
+  "a lift on an any board, the line written in capitals": [],
   "a lift whose decided item is closed for another reason": [
    [
     "tripwire-no-decided",
@@ -1097,6 +1099,12 @@
     "TD-192 lifts decision (pat), and no item covering it on this repo's board gains a Decided: in the same diff (no item on this repo's board covers it: log the lift with the suffix \"; no board item\", or \"; board <repo>\" for an answer on another repo's board)"
    ]
   ],
+  "a lift with no suffix, its answered item filed in the same diff": [
+   [
+    "tripwire-no-decided",
+    "TD-150 lifts decision (pat), and no item covering it on this repo's board gains a Decided: in the same diff (asked by 2026-01-15-91aa0003)"
+   ]
+  ],
   "a reassign": [],
   "a reassign of another gate": [
    [
@@ -1107,8 +1115,20 @@
   "a shared item left open, beside a decided one filed in the same diff": [],
   "a shared item left open, decided already at the base": [],
   "a shared item left open, its Context entry alone still waiting": [],
+  "a shared item left open, its Decided given to someone else": [
+   [
+    "tripwire-shared-decided",
+    "TD-111 lifts decision (pat) leaving a shared board item open, but the item gains a Decided: that speaks for the entries left — leave it unanswered"
+   ]
+  ],
   "a shared item left open, its Decided removed": [],
   "a shared item left open, its other part another repo's": [
+   [
+    "tripwire-shared",
+    "TD-111 lifts decision (pat) leaving a shared board item open, but no item it covers still asks another listed entry"
+   ]
+  ],
+  "a shared item left open, its other part taken off it in the same diff": [
    [
     "tripwire-shared",
     "TD-111 lifts decision (pat) leaving a shared board item open, but no item it covers still asks another listed entry"
@@ -1118,6 +1138,12 @@
    [
     "tripwire-shared",
     "TD-111 lifts decision (pat) leaving a shared board item open, but no item it covers still asks another listed entry"
+   ]
+  ],
+  "a shared item left open, the delegate who answered it changed": [
+   [
+    "tripwire-shared-decided",
+    "TD-111 lifts decision (pat) leaving a shared board item open, but the item gains a Decided: that speaks for the entries left — leave it unanswered"
    ]
   ],
   "a shared item said to be left open, filed in the same diff": [
@@ -1156,7 +1182,19 @@
    ]
   ],
   "a teammate's lift on an any board, the name in another case": [],
+  "a teammate's lift on an any board, the teammate added to People in the same diff": [
+   [
+    "tripwire-by",
+    "TD-150 lifts decision (pat) by sam, not pat — only the gate's person answers, or anyone listed on a board whose Answered by is any"
+   ]
+  ],
   "a teammate's lift on an any board, with a suffix": [
+   [
+    "tripwire-by",
+    "TD-150 lifts decision (pat) by sam, not pat — only the gate's person answers, or anyone listed on a board whose Answered by is any"
+   ]
+  ],
+  "a teammate's lift, the board made an any board in the same diff": [
    [
     "tripwire-by",
     "TD-150 lifts decision (pat) by sam, not pat — only the gate's person answers, or anyone listed on a board whose Answered by is any"
@@ -1189,6 +1227,16 @@
     "TD-150 drops decision (pat) with no answer logged — a gate is lifted by its person's answer, reassigned (gate reassigned) or overridden (override:)"
    ]
   ],
+  "both parts of a shared item lifted in one diff, the item left open": [
+   [
+    "tripwire-shared",
+    "TD-111 lifts decision (pat) leaving a shared board item open, but no item it covers still asks another listed entry"
+   ],
+   [
+    "tripwire-shared",
+    "TD-112 lifts decision (pat) leaving a shared board item open, but no item it covers still asks another listed entry"
+   ]
+  ],
   "delegated: a change of the delegate alone, seen by the tripwire": [],
   "no board item, and none at base or head": [],
   "no board item, but the base had one (read the head alone and it passes)": [
@@ -1204,6 +1252,19 @@
    ]
   ],
   "no board item, on a board with no People": [],
+  "no board item, the entry's Part of added in the same diff": [
+   [
+    "tripwire-no-board-item",
+    "TD-111 lifts decision (pat) with no board item, but an open item on this repo's board asks it — answer that item (2026-01-06-d6f09cf2)"
+   ]
+  ],
+  "no board item, the entry's Part of removed in the same diff": [
+   [
+    "tripwire-no-board-item",
+    "TD-111 lifts decision (pat) with no board item, but an open item on this repo's board asks it — answer that item (2026-01-06-d6f09cf2)"
+   ]
+  ],
+  "no board item, the only one that asked closed before the diff": [],
   "no board item, with one covering item at the base and a second added at the head": [
    [
     "tripwire-no-board-item",
@@ -1227,6 +1288,13 @@
   ],
   "the last part of a shared item lifted, the item newly closed": [],
   "the last part of a shared item lifted, undecided at the base": [],
+  "two lifts logged for one gate, the first on this repo's own board": [],
+  "two lifts logged for one gate, the last on this repo's own board": [
+   [
+    "tripwire-board",
+    "TD-150 lifts decision (pat) on board Acme/Widgets, which is this repo's own — its answer is on this board, written as Decided:"
+   ]
+  ],
   "v3_tripwire_lifted": []
  },
  "uncovered": {
