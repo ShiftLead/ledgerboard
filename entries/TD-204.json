@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-204",
+ "holder": null,
  "branch": "td-204-utf8-tests",
  "pr": 530,
  "entered_at": "2026-12-17T15:21:08Z",
@@ -14,7 +14,7 @@
  },
  "moves": 6,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -23,6 +23,11 @@
   "review": {
    "head": "1004ff710e5c69e44782aeabcab68a0adaf3b6aa",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "1004ff710e5c69e44782aeabcab68a0adaf3b6aa",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -308,6 +313,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T15:21:08Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Ready at 1004ff71; 1 finding, none blocking. Run here (Python 3.13.3): 414 tests OK under LC_ALL=C PYTHONUTF8=0 PYTHONCOERCECLOCALE=0 (2 skips) and in the usual locale; merged with current main b7f6cf8b (clean merge) 417 OK in both (2 skips under C), fixtures 505/505 under C, ruff clean. So Done when holds on the merged tree, not only at the head. No text read, write or subprocess call in the merged suite is left without an encoding (EncodingWarning run; the one hit is a stub writing ASCII). The new tests fail with the reconfigure removed, with errors= removed, and with either stream left out; the test_docs one fails with resolve() back. TD-261's and TD-266's C-locale crashes reproduce, and both ids are on the counter with their takes. Not rerun here: the ISO-8859-1 locale. Finding 1, non-blocking: fixtures/run.py now crashes when started with stdout closed (python3 fixtures/run.py >&-): sys.stdout is then None, and None.reconfigure raises AttributeError, exit 1 before any fixture runs; on main the same command exits 0. Nothing in the repo runs it that way (release.sh and the precheck do not). A cheap fix, if the file is touched again, is to skip a stream that is None.",
+   "by": "ao-ledgerboard-protected-read-td-204",
+   "to": "merge",
+   "head": "1004ff710e5c69e44782aeabcab68a0adaf3b6aa",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-204",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T15:29:20Z",
+    "ended": "2026-12-17T15:33:32Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 269165,
+      "cache_write": 78781,
+      "input": 10,
+      "output": 4598,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.8729
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T15:33:32Z"
   }
  ],
  "intent": null,
@@ -342,5 +388,10 @@
   "ao-ledgerboard-protected-read-td-204": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "1004ff710e5c69e44782aeabcab68a0adaf3b6aa",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
