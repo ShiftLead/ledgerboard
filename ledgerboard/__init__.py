@@ -7490,8 +7490,11 @@ def _entry_ask(text: str, title: str) -> str:
 
 def _answered_within(r: dict, today: date, days: int) -> bool:
     """A read item answered without a lift within ``days`` of ``today``: its ``Decided:`` label does not lift
-    and its date is newer than the window."""
+    and its date is newer than the window. One closed ``lifted`` is none, whatever its label (v4.0): its question
+    was settled, so a gate added again is asked at once."""
     it = r["item"]
+    if it.closed is not None and _why_bare(it.closed[1]) == "lifted":
+        return False
     return bool(it.decided) and not _lifting(it.decided[0], it.lifts, it.answers) and (today - it.decided[1]).days < days
 
 

@@ -1152,7 +1152,8 @@ and the archive's texts; an entry is open unless its Status is an archived one, 
 a negative or non-whole window, and a `repo` outside the `<repo>` grammar. `resolve` is `pickable()`'s resolver for `<repo>#TD-n` items (v3.5), called only to tell whether a blocker of a
 decision the sweep would otherwise ask is in flight (below); one that raises propagates. Per gate of an open entry:
 - **`decision (<p>)`**, not covered and with no `kept waiting` Log line for it newer than `reask_days`, and no item
-  `covers()` finds answered without a lift within `reask_days`, not held by an answer owing a lift (below), and not deferred (v3.5, below): a `decide` whose text is the entry's Ask (the first outside a comment, *The body's shape*; else its
+  `covers()` finds answered without a lift within `reask_days` (one closed `lifted` is not counted, v4.0: *One filing
+  rule*), not held by an answer owing a lift (below), and not deferred (v3.5, below): a `decide` whose text is the entry's Ask (the first outside a comment, *The body's shape*; else its
   title), its answers the entry's own (*An entry's own answers*: `entry_answers()`'s `answers`, `default` and `lifts`),
   else `Answers: Go | Not yet.` (v3.3: also when the entry's answers are refused, its detail context then saying
   so), on **the person's board**: this repo's own if its `People:` lists `<p>`, else the
@@ -1247,7 +1248,10 @@ broken`, `can no longer happen`, `Still waiting on`, `holds no decided item`) re
 v2 line, words a Context or a reply holds are none of them). It is filed only when no item of that
 identity is open on any board read, none was answered within `reask_days` with a label that does not lift (dated by
 its `Decided:`, not its `Closed:`), and the entry's Log has no `kept waiting` line for the gate within it. An item
-closed with the why `lifted`, or closed with no answer, opens no window. One whose lift never happened owes it, and is the `decision (<p>)` bullet's (above).
+closed with the why `lifted`, whatever its answer, or closed with no answer, opens no window, here and for the
+decision's own item: its question is settled, so a gate added again is asked at once (v4.0; until then an answer
+that does not lift opened one even so). A lifting answer whose lift never happened owes it, and is the `decision
+(<p>)` bullet's (above).
 An item the sweep filed is never rewritten: an entry that gains answers keeps the item already open.
 
 **The close rule.** Of the open items about this repo's entries on any board read, the sweep closes (by id):
@@ -2883,6 +2887,12 @@ a link in a span of two or more backticks or one running over lines, which they 
 they rewrite one after a line that opens with a triple-backtick span, one after a fence line in an indented code block,
 and one whose title holds an escaped quote, which they left; and a reference definition after a link that changed
 length is told from code at its own place. No parse, item key, canonical form or Log line changes.
+
+**v4.0 asks again after a close as `lifted`** (TD-240; *The gate sweep*): an item closed with the why `lifted` opens
+no re-ask window, whatever its answer, as SPEC already said. A work order (`Rewrite the check`, `One more round`)
+closed so, as the ledger lift's `decided` form closes one (*The merge gate's verdicts*), kept the sweep from asking
+about the gate, added again, until the answer was `reask_days` old. No parse changes, and an item closed with any
+other why, or open, is read as before.
 
 ## Appendix: grammar
 
