@@ -78,6 +78,8 @@ Fixtures, each an invented input and its expected JSON:
   a blocker in flight.
 - ``ledger/belowheader.md`` (TD-049): a ``decision`` gate below the header block — ``check()`` gives its ℹ and
   reads on, where v2.4 raised, so the next entry's reassign note still comes.
+- ``ledger/ask_sections.md`` (v4.0): ``ask-missing`` reads the ``Ask`` section, so an Ask glued to the line above, in
+  a fence, in a comment or in an old spelling is none, and one in lower case is one.
 - ``ledger/parts.md`` (v2.1): ``Part of`` — a parent with open and with archived parts, the order,
   and each check; ``components()`` of it joins through the field.
 - ``ledger/cards_after_gate.md`` (TD-177): ``components()`` joins a ``Blocked by`` id written after a gate

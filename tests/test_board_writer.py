@@ -484,6 +484,16 @@ class Usage(unittest.TestCase):
             self.assertEqual(code, 2, action)
             self.assertIn(f"{action} does not take --delegate", err)  # as SPEC quotes it, not plan_edit()'s words
 
+    def test_the_usage_block_names_every_option(self):
+        usage = B.__doc__.split("\n\n")[1]
+        self.assertTrue(usage.lstrip().startswith("python3 -m ledgerboard.board list"))
+        named = set(re.findall(r"--[a-z][a-z-]*", usage))
+        for act in B.parser()._actions:
+            for option in act.option_strings:
+                if option not in ("-h", "--help"):
+                    with self.subTest(option=option):
+                        self.assertIn(option, named)
+
     def test_a_missing_option(self):
         code, _, err = run("reply", "--board", "b", "--id", ID, "--text", "hi")
         self.assertEqual(code, 2)
