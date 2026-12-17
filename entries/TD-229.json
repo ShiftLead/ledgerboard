@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-229",
+ "holder": null,
  "branch": "build-td-229",
  "pr": 563,
  "entered_at": "2026-12-17T16:53:25Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "86894e2a67c949fe7291151241fd9d6945115fa7",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "86894e2a67c949fe7291151241fd9d6945115fa7",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T16:53:25Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 86894e2a. Each of the six changed fixture and test files equals its old version with only the name replaced (JSON compared as parsed data with no duplicate keys, the test file as text). Outside docs/ the name remains only in LICENSE's copyright line. PR #536 did reword the .shiftlead.yml comment. In a clean clone: 433 tests OK, 508 fixtures passed, ruff clean, ledger check 0 errors. The branch merges cleanly with main.",
+   "by": "ao-ledgerboard-protected-read-td-229",
+   "to": "merge",
+   "head": "86894e2a67c949fe7291151241fd9d6945115fa7",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-229",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T17:02:25Z",
+    "ended": "2026-12-17T17:03:46Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 62249,
+      "cache_write": 41672,
+      "input": 4,
+      "output": 1853,
+      "turns": 2,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.9417
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T17:03:46Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-229": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "86894e2a67c949fe7291151241fd9d6945115fa7",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
