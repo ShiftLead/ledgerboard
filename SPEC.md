@@ -710,7 +710,10 @@ flagged, by any of the four (v3.6: an `Ask` in a commented-out template, which `
 An `Ask` whose lead's line starts inside a comment is not the entry's Ask to the gate sweep or to `migrate-body`
 (v3.6): the sweep reads the first `Ask` whose lead is outside every comment, or the title where there is none (where that is
 empty too, *The gate sweep* gives the words), and
-`migrate-body` counts and rewrites only such Asks. It stays a section to the writers.
+`migrate-body` counts and rewrites only such Asks. It stays a section to the writers. So with a `Context` (v4.0,
+TD-262): the sweep reads an entry's `Context` with HTML comments dropped, so one whose lead lies inside a comment is
+none and the first outside every comment is the entry's, and `migrate-body` counts only a `Context` whose lead's line
+starts outside every comment when it refuses one beside an Ask with more to move.
 A bold run anywhere else is prose. Faults are counted per key (entry, kind, and the lead's `field_key`;
 entry and kind for `fence-open`), each flag's text carrying its ordinal (*the 1st*) and no line: with no `old`
 all are ℹ; with `old`, the count `old` has of a key is ℹ and the rest errors, an entry absent from `old` counting
@@ -1219,7 +1222,8 @@ decision the sweep would otherwise ask is in flight (below); one that raises pro
   so), on **the person's board**: this repo's own if its `People:` lists `<p>`, else the
   listing board with the lowest pick key (`origin_key`, bytewise; boards with no readable origin after, by lowercased
   basename). Its Context is `TD-n decision (<p>)`, written `<repo>#TD-n …` on another repo's board. From v3.3 its
-  detail block's context is the entry's `**Context:**` section (*The entry*, *Data fields*), its whitespace collapsed
+  detail block's context is the entry's `**Context:**` section (*The entry*, *Data fields*; read with HTML comments
+  dropped, so the first outside every comment, *The body's shape*), its whitespace collapsed
   to one line, where the entry has one; else it is the sentence earlier releases wrote, `TD-n (<title>) waits on
   decision (<p>), and no board item asked for it`, with no ` (<title>)` where the title is empty (v4.0). When no board
   lists `<p>`: an `act`, `decision (<p>) on TD-n has no board: …`, on this repo's own board.
@@ -2306,7 +2310,8 @@ bytes of the file it names.
   with no colon gains one inside the bold (`**Done when** x` → `**Done when:** x`; a label's trailing `.` or `:` inside the
   bold, and one `:` after it, give way to the colon), a glued lead gains a blank line above it, and an `Ask` of more than
   one line keeps its first paragraph joined to one line and moves the rest, as written, under a
-  `**Context:**` lead after it (an entry that already has a `Context` section is refused). A glued lead's and
+  `**Context:**` lead after it (an entry that already has a `Context` section is refused; v4.0: one whose lead lies
+  inside a comment is not counted, *The body's shape*). A glued lead's and
   an Ask's rewrite each add one section boundary, on purpose; every other section reads back the same, or the
   entry is refused and kept, as is one with `fence-open` and an Ask whose first paragraph holds a list or a
   fence, an Ask whose lead's line is empty, or one `_entry_parts()` or `canonical()` refuses; the rest are
@@ -3066,6 +3071,13 @@ entry's last blocker says so (`blockers-archived`). `gate()` returns them too, a
 **v4.0 ends a bare URL at a code span** (TD-260; *Text a person reads*): a bare URL runs to whitespace or a
 stand-in, where it ran to whitespace, so a code span joined to an address (*https://x.io/`a_b`*) is still a
 code token rather than dropped with it. Text with no span against an address reads as before.
+
+**v4.0 moves an Ask's rest beside a commented-out Context** (TD-262; *The body's shape*, *The ledger writer*):
+`migrate-body` no longer counts a `Context` whose lead lies inside an HTML comment (a commented-out template) when it
+refuses an entry with a `Context` beside an Ask of several paragraphs, so such an entry is migrated, its rest moved
+under a new `**Context:**` after the Ask, where v3.5 refused it. SPEC now also says what the sweep has always done:
+it reads the `Context` with comments dropped, so one inside a comment was never the detail's context. No parse
+changes, and an entry with no `Context` lead inside a comment is migrated as before.
 
 ## Appendix: grammar
 

@@ -5115,6 +5115,14 @@ def _ask_spans(rows: Sequence[dict]) -> list[tuple[int, int, bool]]:
             if lead is not None and _section_key(lead) == "ask"]
 
 
+def _context_spans(rows: Sequence[dict]) -> list[tuple[int, int, bool]]:
+    """The sections named exactly ``Context`` of a raw body's ``_body_lines()``, as ``_ask_spans()`` gives the Asks:
+    one whose lead's line starts inside an HTML comment (``hidden``) is not counted by ``migrate_body()``'s refusal of
+    a Context beside an Ask with more to move (v4.0, SPEC *The body's shape*)."""
+    return [(a, b, rows[a]["hidden"]) for lead, a, b in _section_spans([r["line"] for r in rows])
+            if lead is not None and _section_key(lead) == "context"]
+
+
 def _ask_reading(rows: Sequence[dict], a: int, b: int) -> dict:
     """The one reading of an Ask section, lines ``a`` to ``b`` of a raw body's ``_body_lines()`` (v3.3): ``value``,
     the lead's line after its bold run, comments dropped, whitespace trimmed, which is all an Ask says (v4.0: a data
@@ -5267,7 +5275,8 @@ def migrate_body(text: str, declared_fields=()) -> str:
     changes its key to another section's, a name this format reads or a header name (``declared_fields``: the
     ledger's ``Fields:``); a comment inside a label's bold run; two Asks (one whose lead is inside a comment is not counted,
     v3.6); an Ask whose lead's line is empty, whose first paragraph holds a list or a fence, or that must be joined and holds a comment, a code span, a line that is
-    not plain text or a hard break; a Context beside an Ask with more to move; and a rewrite that would not read
+    not plain text or a hard break; a Context beside an Ask with more to move (one whose lead is inside a comment is
+    not counted, v4.0); and a rewrite that would not read
     back to the sections read before it under the declared rewrites alone. Before it, a ``lead-form`` line is read as
     the lead its writer meant, as v3 read it (here alone, v4.0); a non-strict lead inside a comment is prose."""
     m, header, body = _entry_parts(text)
@@ -5349,8 +5358,7 @@ def migrate_body(text: str, declared_fields=()) -> str:
             while rest and not rest[0].strip():
                 rest = rest[1:]
             more = any(r["kind"] == "text" for r in rows[end:b])
-            if more and any(lead is not None and _section_key(lead) == "context"
-                            for lead, _, _ in _section_spans(lines)):
+            if more and any(not hidden for _, _, hidden in _context_spans(rows)):  # v4.0: not one in a comment
                 raise Refused(f"{tid}: it has a Context section beside an Ask of several paragraphs — merge them by hand")
             head = [joined] if joined is not None else lines[a:end]
             block = [*head, *(["", "**Context:**", "", *rest] if more else ["", *rest] if rest else [])]
@@ -7786,7 +7794,9 @@ def _sweep_text(cond: str, tid: str, gate: str, extra: str = "") -> str:
 
 def _entry_context(text: str) -> str:
     """The entry's ``**Context:**`` section as one line (v3.3, the Ask's context): its words after the lead, its
-    whitespace collapsed; ``""`` when it has none or its body cannot be read."""
+    whitespace collapsed; ``""`` when it has none or its body cannot be read. ``text`` is the entry as
+    ``_entry_texts()`` gives it, HTML comments dropped, so a Context whose lead lies inside a comment is none (SPEC
+    *The body's shape*, TD-262)."""
     try:
         sections = _entry_sections(_entry_parts(text)[2])
     except Refused:
