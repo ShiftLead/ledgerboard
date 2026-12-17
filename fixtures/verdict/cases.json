@@ -1385,6 +1385,209 @@
    "name": "a lift with no suffix, and no item covering the gate at the base or the head",
    "subject": "ledger: set TD-192 (session w-1)",
    "delete": []
+  },
+  {
+   "name": "a lift on an any board by someone its People does not list",
+   "subject": "ledger: set TD-150 (session w-1)",
+   "delete": [
+    "docs/user_attention/2026-01-06-54236abb.md"
+   ]
+  },
+  {
+   "name": "a teammate's lift on an any board, its Decided naming the gate's person",
+   "subject": "ledger: set TD-150 (session w-1)",
+   "delete": [
+    "docs/user_attention/2026-01-06-54236abb.md"
+   ]
+  },
+  {
+   "name": "a teammate's lift on an any board, its Decided naming no one",
+   "subject": "ledger: set TD-150 (session w-1)",
+   "delete": [
+    "docs/user_attention/2026-01-06-54236abb.md"
+   ]
+  },
+  {
+   "name": "a teammate's lift on an any board, with a suffix",
+   "subject": "ledger: set TD-150 (session w-1)",
+   "delete": [
+    "docs/user_attention/2026-01-06-54236abb.md"
+   ]
+  },
+  {
+   "name": "a teammate's lift on an any board, the name in another case",
+   "subject": "ledger: set TD-150 (session w-1)",
+   "delete": [
+    "docs/user_attention/2026-01-06-54236abb.md"
+   ]
+  },
+  {
+   "name": "a teammate's lift on an any board with no People",
+   "subject": "ledger: set TD-150 (session w-1)",
+   "delete": [
+    "docs/user_attention/2026-01-06-54236abb.md"
+   ]
+  },
+  {
+   "name": "a lift by the gate's person, the name in another case",
+   "subject": "ledger: set TD-150 (session w-1)",
+   "delete": [
+    "docs/user_attention/2026-01-06-54236abb.md"
+   ]
+  },
+  {
+   "name": "a reassign of another gate",
+   "subject": "ledger: set TD-150 (session w-1)"
+  },
+  {
+   "name": "an override of another gate",
+   "subject": "ledger: set TD-150 (session w-1)"
+  },
+  {
+   "name": "an answer to another gate",
+   "subject": "ledger: set TD-150 (session w-1)"
+  },
+  {
+   "name": "a gate removed by hand, its Log holding an older reassign",
+   "subject": "ledger: set TD-150 (session w-1)"
+  },
+  {
+   "name": "an answer said to be on this repo's own board, in other capitals",
+   "subject": "ledger: set TD-150 (session w-1)"
+  },
+  {
+   "name": "no board item, but the head files one",
+   "subject": "ledger: set TD-150 (session w-1)",
+   "delete_base": [
+    "docs/user_attention/2026-01-06-54236abb.md"
+   ]
+  },
+  {
+   "name": "a lift whose item was decided already and is left as it was",
+   "subject": "ledger: set TD-150 (session w-1)"
+  },
+  {
+   "name": "a lift whose item loses its Decided",
+   "subject": "ledger: set TD-150 (session w-1)"
+  },
+  {
+   "name": "a lift whose decided item is closed for another reason",
+   "subject": "ledger: set TD-150 (session w-1)",
+   "delete": [
+    "docs/user_attention/2026-01-06-54236abb.md"
+   ]
+  },
+  {
+   "name": "a lift whose item is closed as lifted, its Decided gone",
+   "subject": "ledger: set TD-150 (session w-1)",
+   "delete": [
+    "docs/user_attention/2026-01-06-54236abb.md"
+   ]
+  },
+  {
+   "name": "a shared item left open, its Context entry alone still waiting",
+   "subject": "ledger: set TD-111 (session w-1)"
+  },
+  {
+   "name": "a shared item left open, its other part waiting on someone else",
+   "subject": "ledger: set TD-111 (session w-1)"
+  },
+  {
+   "name": "a shared item left open, its other part another repo's",
+   "subject": "ledger: set TD-111 (session w-1)"
+  },
+  {
+   "name": "a shared item said to be left open, filed in the same diff",
+   "subject": "ledger: set TD-111 (session w-1)",
+   "delete_base": [
+    "docs/user_attention/2026-01-06-d6f09cf2.md"
+   ]
+  },
+  {
+   "name": "a shared item left open, decided already at the base",
+   "subject": "ledger: set TD-111 (session w-1)"
+  },
+  {
+   "name": "a shared item left open, its Decided removed",
+   "subject": "ledger: set TD-111 (session w-1)"
+  },
+  {
+   "name": "a shared item left open, beside a decided one filed in the same diff",
+   "subject": "ledger: set TD-111 (session w-1)"
+  },
+  {
+   "name": "a teammate's lift on an any board, the teammate added to People in the same diff",
+   "subject": "ledger: set TD-150 (session w-1)",
+   "delete": [
+    "docs/user_attention/2026-01-06-54236abb.md"
+   ]
+  },
+  {
+   "name": "a teammate's lift, the board made an any board in the same diff",
+   "subject": "ledger: set TD-150 (session w-1)",
+   "delete": [
+    "docs/user_attention/2026-01-06-54236abb.md"
+   ]
+  },
+  {
+   "name": "both parts of a shared item lifted in one diff, the item left open",
+   "subject": "ledger: set TD-111 (session w-1)"
+  },
+  {
+   "name": "a shared item left open, its Decided given to someone else",
+   "subject": "ledger: set TD-111 (session w-1)"
+  },
+  {
+   "name": "a shared item left open, the delegate who answered it changed",
+   "subject": "ledger: set TD-111 (session w-1)"
+  },
+  {
+   "name": "two lifts logged for one gate, the last on this repo's own board",
+   "subject": "ledger: set TD-150 (session w-1)"
+  },
+  {
+   "name": "two lifts logged for one gate, the first on this repo's own board",
+   "subject": "ledger: set TD-150 (session w-1)"
+  },
+  {
+   "name": "a lift on an any board, the line written in capitals",
+   "subject": "ledger: set TD-150 (session w-1)",
+   "delete": [
+    "docs/user_attention/2026-01-06-54236abb.md"
+   ]
+  },
+  {
+   "name": "no board item, the only one that asked closed before the diff",
+   "subject": "ledger: set TD-150 (session w-1)",
+   "delete_base": [
+    "docs/user_attention/2026-01-06-54236abb.md"
+   ]
+  },
+  {
+   "name": "no board item, the entry's Part of removed in the same diff",
+   "subject": "ledger: set TD-111 (session w-1)"
+  },
+  {
+   "name": "no board item, the entry's Part of added in the same diff",
+   "subject": "ledger: set TD-111 (session w-1)"
+  },
+  {
+   "name": "a shared item left open, its other part taken off it in the same diff",
+   "subject": "ledger: set TD-111 (session w-1)"
+  },
+  {
+   "name": "a lift with no suffix, its answered item filed in the same diff",
+   "subject": "ledger: set TD-150 (session w-1)",
+   "delete_base": [
+    "docs/user_attention/2026-01-06-54236abb.md"
+   ]
+  },
+  {
+   "name": "a lift beside an entry filed in the same diff",
+   "subject": "ledger: set TD-150 (session w-1)",
+   "delete": [
+    "docs/user_attention/2026-01-06-54236abb.md"
+   ]
   }
  ],
  "uncovered": [
