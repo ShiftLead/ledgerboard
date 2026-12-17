@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-324",
+ "holder": null,
  "branch": "build-td-324",
  "pr": 623,
  "entered_at": "2026-12-17T23:40:49Z",
@@ -14,7 +14,7 @@
  },
  "moves": 8,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -26,9 +26,9 @@
    "outcome": "ship"
   },
   "protected-read": {
-   "head": "5f9a9aacda0e39be7ed4f2c4ade5c8a84f105258",
+   "head": "b27f3fb92de0582c66a1ef451910d1c9b64b88f7",
    "stage": "protected-read",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -407,6 +407,59 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T23:40:49Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at head b27f3fb92de0582c66a1ef451910d1c9b64b88f7. Ready. Done-when is met: a blank Priority below the header reads with no priority whether the header lacks the field or leaves it blank (also over CRLF, trailing spaces, a comment-only value, another spelling, a word on the very next line), the line is misplaced-name and canonical() accepts the entry; where a field line, a list item or the entry's end follows, old and new modules agree. ruff clean, suite 501 pass, fixtures 544 pass, and head's below_blank fixture fails on the merge base's module (543 passed, 1 failed). SPEC's two passages match what the code does (checked High/Medium, (High) before a later Low, a blank Type still lifted and refused), and both earlier blocking findings are answered. TD-339 and TD-340 state true things and collide with no id on main; the merge with main is clean. 1 finding, not blocking: the PR body is stale. It says TD-743's blank line is flagged below-header, where the code and fixture now give misplaced-name; it names only TD-743 and TD-744 where the fixture holds TD-743 to TD-752; and it does not mention that a below-header Priority that says something is now read as a header line is (High/Medium, (High), **High**), nor TD-339 and TD-340. If the squash commit takes the body, rewrite it first.",
+   "by": "ao-ledgerboard-protected-read-td-324",
+   "to": "merge",
+   "head": "b27f3fb92de0582c66a1ef451910d1c9b64b88f7",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-324",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T23:43:07Z",
+    "ended": "2026-12-17T23:46:47Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 547853,
+      "cache_write": 59058,
+      "input": 18,
+      "output": 7747,
+      "turns": 9,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.7056
+      }
+     }
+    },
+    "spent_before": {
+     "claude-fable-5-2": {
+      "input": 46,
+      "output": 19910,
+      "cache_read": 1451264,
+      "cache_write": 187484,
+      "turns": 23,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 5.1085
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T23:46:47Z"
   }
  ],
  "intent": null,
@@ -453,5 +506,10 @@
   }
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "b27f3fb92de0582c66a1ef451910d1c9b64b88f7",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
