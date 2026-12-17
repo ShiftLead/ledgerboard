@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "fact-check",
- "holder": "ao-ledgerboard-fact-check-td-312",
+ "holder": null,
  "branch": "design-td-312",
  "pr": 556,
  "entered_at": "2026-12-17T16:24:28Z",
@@ -14,7 +14,7 @@
  },
  "moves": 3,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -28,6 +28,11 @@
   "second-read": {
    "head": "d898c3d45005ff9dfab5015f23c2069546a1eb98",
    "stage": "second-read",
+   "outcome": "ship"
+  },
+  "fact-check": {
+   "head": "d898c3d45005ff9dfab5015f23c2069546a1eb98",
+   "stage": "fact-check",
    "outcome": "ship"
   }
  },
@@ -161,6 +166,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T16:24:28Z"
+  },
+  {
+   "from": "fact-check",
+   "outcome": "ship",
+   "reason": "Ready, fact-checked at d898c3d4. Docs only. On the current code I reproduced The problem's Ask, Context, Answers, Log and migrate-body symptoms and confirmed that the five kinds of write The tail check names are accepted today; the _render callers, the two raw-text fallbacks, the SPEC anchors, the archive move and the record's build-changing counts check out. I did not build D1. Four findings, none blocking, for the next round or for B1's Fix on Go. 1. Consumers ('sees one thing from a vN writer: a Log') and the SPEC Versions text are false by more than a Log. Run on current code with the section above a rule: entry_answers() refuses an Answers ('runs past its line'), body_problems() gives field-lines for an Ask (read clean when the same Ask is below the rule), and event_sections() gives a problem for an Event ('a line follows its check: line'). By reading __init__.py:8871, an earlier ask_pr_verdict() also sends a vN-asked question to review (ask-sections), since the file ends in ---. The second read had the first two; the Event and the verdict are new. The checker-first order still covers them. 2. An Event section that is the last section before a closing rule is unreadable today and D1 makes its check runnable, so the gate sweep can start lifting on it. D1 lists event_sections() among the readers, but The problem and the SPEC Versions paragraph do not name this and no planned fixture holds it. Add a check and a sweep case. 3. The board item tells Paul only the tail check is unread by a design review. The record's Round 7 paragraph also lists F60, F61 and the whole reconciliation with v4.0 as unread, and cadence.md 4.8 has the end-of-rounds item carry the findings no review has read. 4. docs/synopses/TD-148.md says comments-first 'makes every tool agree' and that 57,000 entries were tested 'without finding a disagreement'. The record claims for those runs only no difference in canonical bytes, no comment split and no tail lost, and F61 and the plan's fence-open exception are cases where the two reading paths do disagree. Reword it to what was run.",
+   "by": "ao-ledgerboard-fact-check-td-312",
+   "to": "merge",
+   "head": "d898c3d45005ff9dfab5015f23c2069546a1eb98",
+   "findings": {
+    "all": 4,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-fact-check-td-312",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T16:25:16Z",
+    "ended": "2026-12-17T16:27:14Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 1288893,
+      "cache_write": 179749,
+      "input": 22,
+      "output": 12824,
+      "turns": 11,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.1051
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T16:27:14Z"
   }
  ],
  "intent": null,
@@ -172,5 +218,10 @@
   "ao-ledgerboard-fact-check-td-312": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "d898c3d45005ff9dfab5015f23c2069546a1eb98",
+  "stage": "fact-check",
+  "outcome": "ship"
+ }
 }
