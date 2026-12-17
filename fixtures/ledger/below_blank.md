@@ -1,0 +1,132 @@
+# Ledger
+
+Ledgerboard: 2
+
+## TD-731: A blank blocker in the header, a decision below it
+
+**Priority:** High
+**Status:** Open
+**Blocked by:**
+
+**Why:** a reason.
+
+**Blocked by:** decision (Pat)
+
+**Ask:** say go on the export format.
+
+## TD-732: A header blocker that holds only a comment, a decision below it in another spelling
+
+**Priority:** High
+**Status:** Open
+**Blocked by:** <!-- ids, then gates -->
+
+**Why:** a reason.
+
+**blocked-by:** decision (Pat)
+
+**Ask:** say go on the export format.
+
+## TD-733: A blank blocker in the header, two below it
+
+**Priority:** High
+**Status:** Open
+**Blocked by:**
+
+**Why:** a reason.
+
+**Blocked by:** TD-731
+
+**blocked by:** decision (Pat)
+
+**Ask:** say go on the export format.
+
+## TD-734: A blank blocker in the header and a blank one below it hold nothing
+
+**Priority:** High
+**Status:** Open
+**Blocked by:**
+
+**Why:** a reason.
+
+**Blocked by:**
+
+## TD-735: A blank blocker in the header and none below it
+
+**Priority:** High
+**Status:** Open
+**Blocked by:**
+
+**Why:** a reason.
+
+## TD-736: A blank Priority in the header, one below it
+
+**Priority:**
+**Status:** Open
+
+**Why:** a reason.
+
+**Priority:** High
+
+## TD-737: A blank Type in the header, one below it
+
+**Priority:** Low
+**Type:**
+**Status:** Open
+
+**Why:** a reason.
+
+**Type:** feature
+
+## TD-738: A blank Part of in the header, one below it
+
+**Priority:** Low
+**Status:** Open
+**Part of:**
+
+**Why:** a reason.
+
+**Part of:** TD-731
+
+## TD-739: A blank Priority that ends the header takes no word from the text below
+
+**Status:** Open
+**Priority:**
+
+High words open this paragraph.
+
+## TD-740: A header blocker that says something is read, and the one below it is not
+
+**Priority:** Low
+**Status:** Open
+**Blocked by:** TD-731
+
+**Why:** a reason.
+
+**Blocked by:** TD-732
+
+## TD-741:
+
+**Priority:**
+**Status:**
+**Blocked by:**
+
+**Why:** a heading with no title, each of its fields blank in the header and one below.
+
+**Priority:** High
+
+**Status:** Open
+
+**Blocked by:** decision (Pat)
+
+**Ask:** say go on the export format.
+
+## TD-742:
+
+**Status:** Open
+
+**Type:**
+**Priority:**
+
+High words open this paragraph, under a heading with no title and a first field alone.
+
+**Type:** feature

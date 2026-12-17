@@ -2152,6 +2152,33 @@
    ]
   },
   {
+   "name": "set_refused_blank_header_lifted",
+   "text": "## TD-048: A blank blocked-by in the header\n\n**Priority:** Low\n**Status:** Open\n**Blocked by:**\n\n**Why:** w\n\n**Blocked by:** TD-012\n",
+   "steps": [
+    {
+     "action": "set",
+     "args": {
+      "fields": {
+       "Priority": "High"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "edit_remove_blank_header_blank_below",
+   "text": "## TD-048: A blank blocked-by in the header\n\n**Priority:** Low\n**Status:** Open\n**Blocked by:**\n\n**Why:** w\n\n**Blocked by:**\n",
+   "steps": [
+    {
+     "action": "edit",
+     "args": {
+      "section": "Blocked by",
+      "remove": true
+     }
+    }
+   ]
+  },
+  {
    "name": "edit_remove_title",
    "text": "## TD-078: A body Title\n\n**Priority:** Low\n\n**Why:** w\n\n**Title:** a stray\n",
    "steps": [

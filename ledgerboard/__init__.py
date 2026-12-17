@@ -153,10 +153,21 @@ def header_block(body: str) -> dict[str, str]:
     return fields
 
 
-def _untitled_header(body: str) -> tuple[dict[str, str], list[str]]:
-    """``(fields, below)`` of an entry whose heading has no title (v4.0, SPEC *The header block*): ``fields`` its header
-    block's, ``below`` the names read from under that block, which are flagged. A first paragraph with no field in it
-    (a title written below its heading) is passed over. A first paragraph of one field line alone is read with the
+def _below_paragraphs(body: str, n: int) -> str:
+    """The text below an entry body's first ``n`` paragraphs."""
+    lines, i = body.split("\n"), 0
+    for _ in range(n):
+        while i < len(lines) and not lines[i].strip():
+            i += 1
+        while i < len(lines) and lines[i].strip():
+            i += 1
+    return "\n".join(lines[i:])
+
+
+def _untitled_header(body: str) -> tuple[dict[str, str], list[str], int]:
+    """``(fields, below, n)`` of an entry whose heading has no title (v4.0, SPEC *The header block*): ``fields`` its
+    header block's, ``below`` the names read from under that block, which are flagged, ``n`` how many paragraphs were
+    read or passed over. A first paragraph with no field in it (a title written below its heading) is passed over. A first paragraph of one field line alone is read with the
     paragraph after it, where that one names a field of ``ENTRY_ORDER`` or ``HEADER_NAMES``. Of several lines of one
     name, no hold is lost to another line: ``Blocked by`` is the items of every such line of the body, ``Status`` is
     ``_holding_status()``'s, and any other is the first that says something."""
@@ -170,10 +181,13 @@ def _untitled_header(body: str) -> tuple[dict[str, str], list[str]]:
                 break
     read = [[(field_key(m.group(1)), m.group(2).strip(" \t\r")) for m in map(FIELD_RE.match, p) if m] for p in paras]
     first, second = read[0], read[1] if len(read) > 1 else []
+    n = 1
     if not first:
-        first, second = second, []
+        first, second, n = second, [], 2
     elif len(paras[0]) > 1 or not any(k in HEADER_NAMES or k in map(field_key, ENTRY_ORDER) for k, _ in second):
         second = []
+    else:
+        n = 2
     values: dict[str, list[str]] = {}
     for key, value in first + second:
         values.setdefault(key, []).append(value)
@@ -183,7 +197,7 @@ def _untitled_header(body: str) -> tuple[dict[str, str], list[str]]:
         fields["blocked by"] = _below_header(body, "blocked by", BLOCKED_RE) or ""
         if "blocked by" not in below and len(BLOCKED_RE.findall(body)) > sum(k == "blocked by" for k, _ in first):
             below.append("blocked by")
-    return fields, below
+    return fields, below, n
 
 
 def declared(text: str) -> tuple[dict[str, tuple[str, ...]], list[str]]:
@@ -218,13 +232,13 @@ def declarations(text: str) -> list[str]:
     return FIELDS_DECL_RE.findall(text[: first.start() if first else len(text)])
 
 
-def _below_header(body: str, key: str, rx: re.Pattern) -> str | None:
-    """The value of a field written below the header block, or None for no such line (v4.0, SPEC *The ledger*). A
-    line with an empty value is read only where every one is empty. Of several that say something, ``Blocked by``
+def _below_header(text: str, key: str, rx: re.Pattern) -> str | None:
+    """The value of a field in ``text``, what is below the header block, or None for no such line (v4.0, SPEC *The
+    ledger*). A line with an empty value is read only where every one is empty. Of several that say something, ``Blocked by``
     is all their values, each different one once, so no line's blocker is lost to another's; ``Status``, read so under
     a heading with no title alone, is ``_holding_status()``'s; any other field is the first line in the format's own
     spelling, else the first."""
-    found = list(rx.finditer(body))
+    found = list(rx.finditer(text))
     said = [m for m in found if m.group(1).strip(" \t\r")]  # a CRLF file's line ending is no value
     if not said:
         return found[0].group(1) if found else None
@@ -240,23 +254,26 @@ def entries(text: str) -> list[dict]:
 
     HTML comments are dropped first: the seed ledger's entry template is a commented-out
     `## TD-001: …` that is not an entry. Priority, Type, Blocked by and Part of come from the
-    header block; one written further down the body, its name in any spelling the header takes (v4.0), is still
-    read (the safe direction) and flagged. Under a heading with no title a Status is read so too, and
-    ``_untitled_header()`` reads the header (v4.0)."""
+    header block; where it lacks one or leaves it blank, one written further down the body, its name in any spelling
+    the header takes (v4.0), is still read (the safe direction) and flagged. Under a heading with no title a Status is
+    read so too, and ``_untitled_header()`` reads the header (v4.0)."""
     text = COMMENT_RE.sub("", text)
     out = []
     for m in HEADING_RE.finditer(text):
         nxt = SECTION_RE.search(text, m.end())  # a body ends at the next `## ` heading of any kind
         body = text[m.end(): nxt.start() if nxt else len(text)]
         title = m.group(3).strip()
-        fields, below = (header_block(body), []) if title else _untitled_header(body)
+        fields, below, n = (header_block(body), [], 1) if title else _untitled_header(body)
+        rest = _below_paragraphs(body, n)
         for key, rx in (("priority", PRIORITY_RE), ("type", TYPE_RE), ("blocked by", BLOCKED_RE),
                         ("part of", PART_OF_RE), ("status", STATUS_RE)):
-            if key not in fields and (key != "status" or not title):
-                value = _below_header(body, key, rx)
-                if value is not None:
+            blank = key in fields  # v4.0: a header line left blank hides no line below it that says something
+            if not (fields.get(key) or "").strip(" \t\r") and (key != "status" or not title):
+                value = _below_header(rest, key, rx)
+                if value is not None and (value.strip(" \t\r") or not blank):
                     fields[key] = value
-                    below.append(key)
+                    if key not in below:
+                        below.append(key)
         prio = first_word(fields.get("priority")) or None
         type_raw = fields.get("type") or None
         blocked = fields.get("blocked by") or None  # an empty field (the template's line left blank) blocks nothing
