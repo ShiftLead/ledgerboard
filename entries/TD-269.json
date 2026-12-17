@@ -2,19 +2,19 @@
  "id": "TD-269",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-269",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-269",
  "pr": 571,
- "entered_at": "2026-12-17T18:06:40Z",
+ "entered_at": "2026-12-17T18:09:49Z",
  "counts": {
   "build:work-pushed": 3,
-  "review:changes-wanted": 1,
+  "review:changes-wanted": 2,
   "review:ship": 1,
   "protected-read:refused": 1
  },
- "moves": 6,
- "offers": 1,
+ "moves": 7,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -22,9 +22,9 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "9afbfc33a26407fc72da98edf78f32f762c089d2",
+   "head": "19ce1a761f45f927a55ca879ff1b0111b4e1f5db",
    "stage": "review",
-   "outcome": "ship"
+   "outcome": "changes-wanted"
   },
   "protected-read": {
    "head": "9afbfc33a26407fc72da98edf78f32f762c089d2",
@@ -311,6 +311,59 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T18:06:40Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Read at 19ce1a76. The entry's own cases are fixed; suite (453) and fixtures (536) pass. 1 (blocking). The change releases a hold that main keeps, where the title was written on the line below the heading of an archived entry. Reproduced with pickable(), today 2026-12-17. Ledger: TD-002, Status Open, Blocked by: TD-001. Archive: '## TD-001:', newline, 'Old thing', blank, '**Status:** Dropped 2026-01-01'. On main (03bd05f7) TD-002 is blocked by TD-001, because TD-001 is read as titled 'Old thing' and its Dropped is read. At this head TD-002 is pickable with no blockers: 'Old thing' is now the header block, and Status, unlike Priority, Type, Blocked by and Part of, is not read from below it, so TD-001 reads as archived with no Status and releases its dependants. The same happens with a blank line between the heading and 'Old thing', and with '## TD-001: <!-- was renamed -->' above it. On an open entry of that shape every field outside those four (Status, Waits, declared fields) is no longer read. No fixture has this shape, and the v4.0 note does not mention it (it names a lost first field and says an entry with a title reads as before). Wanted: keep this shape from releasing what waits on it, e.g. read the header block past a leading non-field paragraph under an untitled heading, or have _archived_status read a Status below such a paragraph; add a fixture with the Dropped archived entry and its dependant; and say in the v4.0 note what a title written on the next line now reads as.",
+   "by": "ao-ledgerboard-review-td-269",
+   "to": "build",
+   "head": "19ce1a761f45f927a55ca879ff1b0111b4e1f5db",
+   "findings": {
+    "all": 1,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-269",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T18:07:29Z",
+    "ended": "2026-12-17T18:09:49Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 379226,
+      "cache_write": 63306,
+      "input": 14,
+      "output": 4665,
+      "turns": 7,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.3757
+      }
+     }
+    },
+    "spent_before": {
+     "claude-sonnet-5-5": {
+      "input": 48,
+      "output": 14171,
+      "cache_read": 1542284,
+      "cache_write": 130704,
+      "turns": 24,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.9731
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T18:09:49Z"
   }
  ],
  "intent": null,
