@@ -151,3 +151,21 @@ See the notes.
 **Priority:**
 
 See the notes.
+
+## TD-745: A Priority below the header whose value opens with no word is read as a header line is
+
+**Status:** Open
+
+**Why:** a reason.
+
+**Priority:** High/Medium
+
+## TD-746: A Priority below the header that says something before a word is the field, and a later one is not
+
+**Status:** Open
+
+**Why:** a reason.
+
+**Priority:** (High)
+
+**Priority:** Low
