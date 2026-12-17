@@ -2935,10 +2935,6 @@ sweep's `decide` takes the first `Ask` whose lead lies outside every HTML commen
 a commented-out template no longer hides an entry's question; and `migrate-body` counts only such Asks, so a template
 beside a real Ask is no longer refused as two. An entry with no Ask lead inside a comment reads as before.
 
-**v3.6 ends a bare URL at a code span** (TD-260; *Text a person reads*): a bare URL runs to whitespace or a
-stand-in, where it ran to whitespace, so a code span joined to an address (*https://x.io/`a_b`*) is still a
-code token rather than dropped with it. Text with no span against an address reads as before.
-
 **v4.0 reads the body's strict form alone** (TD-135; *The ledger*, *The entry*, *The body's shape*, *Text a person
 reads*, *The ledger writer*), the second of v3.3's two steps. A lead is `**Name:**`: a paragraph opening with a bold
 run with no colon, or with the colon after it, opens no section and is prose of the section above it, still flagged
@@ -3052,6 +3048,10 @@ existing Log line reads as before.
 hold each new flag on an entry the write did not change, where v3.5 left them out, so an `archive` that ends an
 entry's last blocker says so (`blockers-archived`). `gate()` returns them too, and so does each write's `notes` with
 `--json` or `--plan`. No write is refused that was not, and no parse, item key, canonical form or Log line changes.
+
+**v4.0 ends a bare URL at a code span** (TD-260; *Text a person reads*): a bare URL runs to whitespace or a
+stand-in, where it ran to whitespace, so a code span joined to an address (*https://x.io/`a_b`*) is still a
+code token rather than dropped with it. Text with no span against an address reads as before.
 
 ## Appendix: grammar
 
