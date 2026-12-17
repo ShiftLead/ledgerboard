@@ -1,8 +1,12 @@
 # TD-148: an entry's closing rule is no section's text
 
-**Status:** Draft 9, 2026-12-17 (round 7, TD-312). Class: **wide** (a change to the published, vendored format:
+**Status:** Draft 10, 2026-12-17. Class: **wide** (a change to the published, vendored format:
 what `check()` flags, what three readers read and where the writers put what they add; cap 6 rounds, cadence.md
-§4.8). Round 7, past the cap, is the one Paul's answer **One more round** bought (2026-12-16). The record:
+§4.8). The rounds ended at the cap (round 6); Paul's answer was **One more round** (2026-12-16), and the rounds ended
+again after that bought round, round 7 (TD-312). Build-changing findings per design review, rounds 1 to 7: 3, 2, 3, 4,
+3, 2, 3; the fact-checks' apart: round 6's closing 1, round 7's opening 1 and closing 2. The recurring topic, comments
+around the rule, is settled since round 3. The author recommends One more round: *The tail check* (F62, F63, F66, F68)
+is new since the design review, and no design review has read it. The record:
 [docs/reviews/TD-148.md](../reviews/TD-148.md). In plain words: [docs/synopses/TD-148.md](../synopses/TD-148.md).
 
 **Entry:** [TD-148](../ledger/TD-148.md), `Part of` TD-124 (the body grammar, [its plan](TD-124-body-grammar.md)),
@@ -81,10 +85,11 @@ write may put one blank line before it (*Writers*, below).
 
 - **Readers** read the body without the tail: every section's text (`_entry_sections()`, `_section_spans()`), the
   four body kinds (`check()`, through `body_problems()`), the Log (`log_lines()`, `log_problems()`), the Ask a
-  person reads and its context (`_entry_ask()`, `_entry_context()`, the gate sweep's detail block),
+  person reads and its context (`_entry_context()`, the gate sweep's detail block; `_entry_ask()` and `_has_ask()`
+  get the cut too and answer as before, an Ask being its line from v4.0),
   `entry_answers()`, and the Event sections (`event_sections()`), open and archived entries, v1 and v2 alike. An entry
-`_entry_parts()` refuses is read as today: `event_sections()`'s fallback reads its raw text, rule and all. Its
-  `---` is then read by nothing (bar that fallback, where it is the last section's text, as today), as in v1 it
+`_entry_parts()` refuses is read as today: the fallbacks of `event_sections()` and `_has_ask()` read its raw text, rule and all. Its
+  `---` is then read by nothing (bar those fallbacks, where it is the last section's text, as today), as in v1 it
   separated entries and meant nothing. A reader given an entry's text
   with comments already dropped finds the same rule as the raw readers, since the rule is decided on that text
   for both; the suite checks the two paths on the new `check` cases (*The fixtures*).
@@ -197,7 +202,7 @@ changes, so it asks for no major release of its own.
   version or layout and keeps every byte.
 - **A thematic break ends a data field's section anywhere** (the asker's first suggestion). A break mid-body would
   become a section boundary for the data fields only, and what follows it would belong to no section — a new piece
-  of grammar inside the body, in the release line that is making the body strict (TD-124). A break in a Fix's
+  of grammar inside the body, after the release line that made the body strict (TD-124). A break in a Fix's
   prose stays prose under D1, and a break between an Ask and a later paragraph is still that paragraph's
   `field-lines`, which is the fault it names.
 - **Only in a v1 ledger.** The split carries the rule into v2 files, where the same flags and the same Ask text
@@ -376,4 +381,6 @@ before a tool that writes its entries does; the vendor order above already has a
   that is not a field, so `_entry_parts()` refuses it (*Ledger entries and their edits*) and the writers leave it to
   a person, as today.
 - TD-135 (v4.0, the strict reader, merged) is unchanged: v4.0 reads a data field as its
-  line with the rule already outside the body.
+  line, and D1 puts the rule outside the body it reads.
+- An entry an earlier `migrate-body` already rewrote, its `---` alone under a `**Context:**` lead: the Context reads
+  empty under D1 (`---` before), is flagged by nothing, and stays as written.
