@@ -4925,6 +4925,14 @@ def _section_spans(lines: Sequence[str]) -> list[tuple[str | None, int, int]]:
     return out
 
 
+def _ask_spans(rows: Sequence[dict]) -> list[tuple[int, int, bool]]:
+    """The sections named exactly ``Ask`` of a raw body's ``_body_lines()``, in order: (first line, one past the last,
+    ``hidden``: the lead's line starts inside an HTML comment, so it is not the entry's Ask to ``_body_faults()``, the
+    gate sweep or ``migrate_body()`` (v3.6, SPEC *The body's shape*))."""
+    return [(a, b, rows[a]["hidden"]) for lead, a, b in _section_spans([r["line"] for r in rows])
+            if lead is not None and _section_key(lead) == "ask"]
+
+
 def _ask_reading(rows: Sequence[dict], a: int, b: int) -> dict:
     """The one reading of an Ask section, lines ``a`` to ``b`` of a raw body's ``_body_lines()`` (v3.3): ``value``,
     the lead's line after its bold run, comments dropped, whitespace trimmed (one ``:`` dropped where the bold run
@@ -4970,8 +4978,8 @@ def _body_faults(body: str) -> list[tuple[str, str, str, int]]:
         prev_blank = r["blank"]
     if fence:
         out.append(("fence-open", "", "open", len(rows)))
-    for lead, a, b in _section_spans([r["line"] for r in rows]):
-        if lead is not None and _section_key(lead) == "ask" and not rows[a]["hidden"]:  # never in a comment
+    for a, b, hidden in _ask_spans(rows):
+        if not hidden:
             got = _ask_reading(rows, a, b)
             if not got["value"] or got["past"]:
                 out.append(("field-lines", "ask", "empty" if not got["value"] else "lines", a))
@@ -5078,8 +5086,8 @@ def migrate_body(text: str, declared_fields=()) -> str:
     byte, under a ``**Context:**`` lead after it. Raises Refused for an entry ``_entry_parts()`` refuses, and on an
     entry with a fault for: ``fence-open``; an indented or quoted Ask; a label with no name, or one whose respelling
     changes its key to another section's, a name this format reads or a header name (``declared_fields``: the
-    ledger's ``Fields:``); a comment inside a label's bold run; two Asks; an Ask whose lead's line is empty, whose
-    first paragraph holds a list or a fence, or that must be joined and holds a comment, a code span, a line that is
+    ledger's ``Fields:``); a comment inside a label's bold run; two Asks (one whose lead is inside a comment is not counted,
+    v3.6); an Ask whose lead's line is empty, whose first paragraph holds a list or a fence, or that must be joined and holds a comment, a code span, a line that is
     not plain text or a hard break; a Context beside an Ask with more to move; and a rewrite that would not read
     back to the v3.3 reading under the declared rewrites alone."""
     m, header, body = _entry_parts(text)
@@ -5131,7 +5139,8 @@ def migrate_body(text: str, declared_fields=()) -> str:
     for i in sorted(glued, reverse=True):
         lines.insert(i, "")
     rows = _body_lines("\n".join(lines))
-    asks = [(a, b) for lead, a, b in _section_spans(lines) if lead is not None and _section_key(lead) == "ask"]
+    spanned = _ask_spans(rows)
+    asks = [(a, b) for a, b, hidden in spanned if not hidden]  # v3.6: a commented-out Ask is none of them
     if len(asks) > 1:
         raise Refused(f"{tid}: the body has {len(asks)} Ask sections — keep one, by hand")
     if asks:
@@ -5166,7 +5175,8 @@ def migrate_body(text: str, declared_fields=()) -> str:
             head = [joined] if joined is not None else lines[a:end]
             block = [*head, *(["", "**Context:**", "", *rest] if more else ["", *rest] if rest else [])]
             lines[a:b] = block
-            at = next(n for n, e in enumerate(expected) if e[0] == "ask")
+            nth = [a_ for a_, _, _ in spanned].index(a)  # of the Asks, those inside a comment counted
+            at = [n for n, e in enumerate(expected) if e[0] == "ask"][nth]
             ask_words = " ".join(lines[a].split()) if joined is not None else "\n".join(head)
             m_ = LEAD_RE.match(ask_words)
             expected[at][1] = (ask_words[m_.end():] if m_ else ask_words).strip()
@@ -7417,7 +7427,8 @@ def covers(entry_text: str, gate: str, boards: Sequence[Sequence], repo: str) ->
 
 
 def _entry_ask(text: str, title: str) -> str:
-    """The entry's Ask as one line: its ``**Ask:**`` section's words, else its title. From v3.3 the section is read
+    """The entry's Ask as one line: the words of its first ``**Ask:**`` section whose lead is not inside an HTML
+    comment (v3.6, ``_ask_spans()``), else its title. From v3.3 the section is read
     on the raw text by ``_ask_reading()``, the one helper ``check()`` uses: each text line's words outside the comment
     spans over the raw body, clipped to the Ask's lines, joined (``Go? <!-- a``, a blank line, ``**Context:** x -->``
     is ``Go?``)."""
@@ -7426,8 +7437,7 @@ def _entry_ask(text: str, title: str) -> str:
     except Refused:
         return title
     rows = _body_lines(body)
-    at = [(a, b) for lead, a, b in _section_spans([r["line"] for r in rows])
-          if lead is not None and _section_key(lead) == "ask"]
+    at = [(a, b) for a, b, hidden in _ask_spans(rows) if not hidden]
     if at:
         words = " ".join(" ".join(_ask_reading(rows, *at[0])["words"]).split())
         if words:

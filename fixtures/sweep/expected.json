@@ -3472,6 +3472,38 @@
       "kind": "decide",
       "lifts": null,
       "text": "Should the banner show the release date?"
+     },
+     {
+      "answers": [
+       "Go",
+       "Not yet"
+      ],
+      "context": "TD-284 decision (pat)",
+      "default": null,
+      "detail": {
+       "context": "TD-284 (A commented-out template's Ask before the real one (v3.6)) waits on decision (pat), and no board item asked for it",
+       "question": "Should the footer name its author?",
+       "recommended": "Only pat can say: Go lifts the gate, and Not yet keeps it waiting, asked again in 0 days"
+      },
+      "kind": "decide",
+      "lifts": null,
+      "text": "Should the footer name its author?"
+     },
+     {
+      "answers": [
+       "Go",
+       "Not yet"
+      ],
+      "context": "TD-285 decision (pat)",
+      "default": null,
+      "detail": {
+       "context": "TD-285 (An Ask only inside a comment, so the title is asked (v3.6)) waits on decision (pat), and no board item asked for it",
+       "question": "An Ask only inside a comment, so the title is asked (v3.6)",
+       "recommended": "Only pat can say: Go lifts the gate, and Not yet keeps it waiting, asked again in 0 days"
+      },
+      "kind": "decide",
+      "lifts": null,
+      "text": "An Ask only inside a comment, so the title is asked (v3.6)"
      }
     ],
     "github.com/acme/beta": [
@@ -4044,6 +4076,38 @@
       "kind": "decide",
       "lifts": null,
       "text": "Should the banner show the release date?"
+     },
+     {
+      "answers": [
+       "Go",
+       "Not yet"
+      ],
+      "context": "TD-284 decision (pat)",
+      "default": null,
+      "detail": {
+       "context": "TD-284 (A commented-out template's Ask before the real one (v3.6)) waits on decision (pat), and no board item asked for it",
+       "question": "Should the footer name its author?",
+       "recommended": "Only pat can say: Go lifts the gate, and Not yet keeps it waiting, asked again in 30 days"
+      },
+      "kind": "decide",
+      "lifts": null,
+      "text": "Should the footer name its author?"
+     },
+     {
+      "answers": [
+       "Go",
+       "Not yet"
+      ],
+      "context": "TD-285 decision (pat)",
+      "default": null,
+      "detail": {
+       "context": "TD-285 (An Ask only inside a comment, so the title is asked (v3.6)) waits on decision (pat), and no board item asked for it",
+       "question": "An Ask only inside a comment, so the title is asked (v3.6)",
+       "recommended": "Only pat can say: Go lifts the gate, and Not yet keeps it waiting, asked again in 30 days"
+      },
+      "kind": "decide",
+      "lifts": null,
+      "text": "An Ask only inside a comment, so the title is asked (v3.6)"
      }
     ],
     "github.com/acme/beta": [
@@ -4663,6 +4727,38 @@
       "kind": "decide",
       "lifts": null,
       "text": "Should the banner show the release date?"
+     },
+     {
+      "answers": [
+       "Go",
+       "Not yet"
+      ],
+      "context": "TD-284 decision (pat)",
+      "default": null,
+      "detail": {
+       "context": "TD-284 (A commented-out template's Ask before the real one (v3.6)) waits on decision (pat), and no board item asked for it",
+       "question": "Should the footer name its author?",
+       "recommended": "Only pat can say: Go lifts the gate, and Not yet keeps it waiting, asked again in 30 days"
+      },
+      "kind": "decide",
+      "lifts": null,
+      "text": "Should the footer name its author?"
+     },
+     {
+      "answers": [
+       "Go",
+       "Not yet"
+      ],
+      "context": "TD-285 decision (pat)",
+      "default": null,
+      "detail": {
+       "context": "TD-285 (An Ask only inside a comment, so the title is asked (v3.6)) waits on decision (pat), and no board item asked for it",
+       "question": "An Ask only inside a comment, so the title is asked (v3.6)",
+       "recommended": "Only pat can say: Go lifts the gate, and Not yet keeps it waiting, asked again in 30 days"
+      },
+      "kind": "decide",
+      "lifts": null,
+      "text": "An Ask only inside a comment, so the title is asked (v3.6)"
      }
     ],
     "github.com/acme/beta": [

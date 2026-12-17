@@ -4,7 +4,7 @@
 `board.py decide --board-only` writes and what `tripwire()` flags, which both consumers vendor; cap 6 rounds,
 cadence.md §4.8). Rounds: **ended by the stop rule** after round 2, 2026-11-11 (the record: [docs/reviews/TD-067.md](../reviews/TD-067.md)).
 
-**Entry:** [TD-067](../ledger/TD-067.md). Reported by ShiftLead (its TD-1551, PR #3447, 2026-11-11).
+**Entry:** [TD-067](../ledger/archive/TD-067.md). Reported by ShiftLead (its TD-1551, PR #3447, 2026-11-11).
 
 ## The problem
 

@@ -2,7 +2,7 @@
  "exit": 1,
  "out": {
   "action": "migrate-body",
-  "entries": 28,
+  "entries": 30,
   "migrated": [
    "ledger/TD-001.md",
    "ledger/TD-002.md",
@@ -15,6 +15,7 @@
    "ledger/TD-022.md",
    "ledger/TD-023.md",
    "ledger/TD-025.md",
+   "ledger/TD-027.md",
    "ledger/archive/TD-030.md",
    "ledger/archive/TD-031.md"
   ],
@@ -30,6 +31,7 @@
    "ledger/TD-022.md",
    "ledger/TD-023.md",
    "ledger/TD-025.md",
+   "ledger/TD-027.md",
    "ledger/archive/TD-030.md",
    "ledger/archive/TD-031.md"
   ],
@@ -81,6 +83,10 @@
    {
     "path": "ledger/TD-026.md",
     "why": "TD-026: respelling '**Notes.**' as **Notes:** would make it another section of the entry — reword it by hand"
+   },
+   {
+    "path": "ledger/TD-028.md",
+    "why": "TD-028: the body has 2 Ask sections — keep one, by hand"
    }
   ],
   "subject": null

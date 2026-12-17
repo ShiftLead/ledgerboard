@@ -6,10 +6,9 @@ from a merged change to a pushed tag.
 
 ## Who cuts one
 
-The person, or a watch session running on the person's standing go. A watch session watches this repo's
-PRs, board and inbox and merges within the person's own merge line (their cadence layer's §4.11). A build
-session that has been handed one entry (a grinder) does not cut a release. A board item that says a
-release can only be cut by the person is wrong when a watch session holds that standing go.
+A release (the stamp and the tag) is the person's. The person cuts it, or a session the person has told to
+cut that release. Each go covers one release: a session that cut the last one needs a new go for the next,
+and no session, a watch session among them, cuts one on a standing go.
 
 ## The steps
 

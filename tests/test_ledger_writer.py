@@ -11,6 +11,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -58,9 +59,42 @@ class Boundary(unittest.TestCase):
         self.assertIn("SYNCED FILE — canonical copy: ShiftLead/ledgerboard ledgerboard/ledger.py", first[1])
 
 
+@contextlib.contextmanager
+def local_zone(tz: str):
+    """The process's local zone is ``tz`` (a POSIX string, which needs no zone files)."""
+    try:
+        with mock.patch.dict(os.environ, {"TZ": tz}):
+            time.tzset()
+            yield
+    finally:
+        time.tzset()  # the environment's own TZ is back by now
+
+
+class PinnedClock(datetime):
+    """A clock stopped at 2026-01-16 04:30 UTC; a naive ``now()`` is that instant in the process's local zone."""
+
+    @classmethod
+    def now(cls, tz=None):
+        instant = datetime(2026, 1, 16, 4, 30, tzinfo=timezone.utc)
+        return instant.astimezone(tz) if tz else instant.astimezone().replace(tzinfo=None)
+
+
 class Clock(unittest.TestCase):
+    # At the pinned 04:30 UTC, 23 hours ahead is the next date and 23 behind the one before (24 is past what a
+    # datetime's offset takes, so a conversion there raises rather than giving the wrong date).
+    ZONES = ("<+23>-23", "<-23>+23")
+
+    def assert_utc_day(self, dated) -> None:
+        """``dated()`` is the pinned clock's UTC date in each of ``ZONES``, so no midnight falls between two reads."""
+        if not hasattr(time, "tzset"):
+            self.skipTest("no tzset() here to set the local zone")
+        for tz in self.ZONES:
+            with self.subTest(tz=tz), local_zone(tz), mock.patch.object(W, "datetime", PinnedClock):
+                self.assertNotEqual(PinnedClock.now().date().isoformat(), "2026-01-16")  # the zone took
+                self.assertEqual(dated(), "2026-01-16")
+
     def test_the_default_date_is_the_utc_clock(self):
-        self.assertEqual(W._today(None), datetime.now(timezone.utc).date().isoformat())
+        self.assert_utc_day(lambda: W._today(None))
 
     def test_an_aware_datetime_is_its_utc_date(self):
         late = datetime(2026, 1, 15, 23, 30, tzinfo=timezone(timedelta(hours=-5)))
@@ -73,9 +107,11 @@ class Clock(unittest.TestCase):
     def test_a_note_is_dated_by_the_utc_clock(self):
         with tempfile.TemporaryDirectory() as tmp:
             d = ledger(tmp)
-            plan = W.plan_edit(W.Ledger.open(d), "note", "TD-001", words="looked again")
-            day = datetime.now(timezone.utc).date().isoformat()
-            self.assertIn(f"- {day}: looked again\n", plan.changes[os.path.join(d, "TD-001.md")])
+
+            def noted() -> str:
+                plan = W.plan_edit(W.Ledger.open(d), "note", "TD-001", words="looked again")
+                return plan.changes[os.path.join(d, "TD-001.md")].split("**Log:**\n- ")[1].split(": looked again\n")[0]
+            self.assert_utc_day(noted)
 
 
 ARCHIVED = ("## TD-005: The old exporter wrote the wrong header\n\n**Priority:** Low\n**Added:** 2025-12-01\n"
