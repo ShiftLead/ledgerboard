@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-236",
+ "holder": null,
  "branch": "build-td-236",
  "pr": 564,
  "entered_at": "2026-12-17T17:01:31Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "81e1da417e0ada98bd2d273d3e6c0955e53f903a",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "81e1da417e0ada98bd2d273d3e6c0955e53f903a",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T17:01:31Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Ready at 81e1da41. On a clean clone the suite (434), the fixtures (519) and ruff pass. Reverting each old-entry lookup, the heading-id skip and each tie-break in turn (7 mutations) changes the new fixture's result, so it holds the change. Re-padding every heading id in the 2801 fixture ledgers with unique numbers gives the same flags as no edit at all, and ledgers whose ids keep their spelling are judged exactly as main judges them. It merges cleanly with main. One finding, not blocking, the one the earlier review raised, reproduced: _old_ids() can match two new spellings to one old entry. With old holding TD-12 and the edit writing TD-012 plus a brand-new TD-0012, the new entry's priority flag (when its header fields are the same) and its lead-form flag come out standing information, where main makes them errors. It needs one number spelled two ways in one ledger, which SPEC rules out (ids are never reused) and the ledger writer refuses for a new entry and a renumber, so only a hand edit reaches it. Matching each old id to at most one new id would close it.",
+   "by": "ao-ledgerboard-protected-read-td-236",
+   "to": "merge",
+   "head": "81e1da417e0ada98bd2d273d3e6c0955e53f903a",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-236",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T17:04:27Z",
+    "ended": "2026-12-17T17:06:46Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 325877,
+      "cache_write": 73494,
+      "input": 12,
+      "output": 5512,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.8271
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T17:06:46Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-236": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "81e1da417e0ada98bd2d273d3e6c0955e53f903a",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
