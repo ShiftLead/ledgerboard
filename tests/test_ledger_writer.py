@@ -416,6 +416,69 @@ class MoveInputs(unittest.TestCase):
             self.assertEqual(sorted(os.listdir(d)), ["README.md", "TD-001.md"])
 
 
+def tree(d: str) -> dict[str, bytes]:
+    """Every file under ``d``, its path there and its bytes."""
+    return {str(p.relative_to(d)): p.read_bytes() for p in sorted(Path(d).rglob("*")) if p.is_file()}
+
+
+class KeepsTheFiles(unittest.TestCase):  # TD-221: each refusal that stops a write damaging a file, the files compared
+    def refused(self, d: str, want: str, *argv: str, code: int) -> None:
+        """The command exits ``code`` saying ``want``, and every file under ``d`` is as it was."""
+        before = tree(d)
+        got, out, err = run(*argv, "--ledger", d)
+        self.assertEqual(got, code, (argv, out, err))
+        self.assertIn(want, out + err, argv)
+        self.assertEqual(tree(d), before, argv)
+
+    def test_a_ledger_whose_files_do_not_read_as_themselves(self):
+        named = E1.replace("TD-001", "TD-007")
+        for want, extra in (("TD-002.md: must open with its one `## TD-2:` heading (found TD-007)", {"TD-002.md": named}),
+                            ("TD-002.md: an HTML comment is not closed in the file",
+                             {"TD-002.md": E1.replace("TD-001", "TD-002") + "\n<!-- a draft\n"}),
+                            ("TD-1 has a file already", {"TD-1.md": E1})):
+            with self.subTest(want=want), tempfile.TemporaryDirectory() as tmp:
+                d = ledger(tmp, **extra)
+                for argv in (["--list"], ["fmt"], ["migrate-body"], ["note", "TD-1", "x"],
+                             ["archive", "TD-1", "--why", "fixed"], ["renumber", "TD-1", "--id", "TD-9"]):
+                    self.refused(d, want, *argv, code=2)
+
+    def test_an_id_open_and_archived_at_once_is_never_moved_over_the_other(self):
+        # Ledger.open() refuses the two files, so only a ledger changed in memory (overlay()) holds both.
+        with tempfile.TemporaryDirectory() as tmp:
+            d = ledger(tmp)
+            led = W.Ledger.open(d).overlay({os.path.join(d, "archive", "TD-001.md"): ARCHIVED.replace(
+                "TD-005", "TD-001").format(status="Resolved 2025-12-20")})
+            with self.assertRaisesRegex(W.Unusable, "archive/TD-001.md exists already"):
+                W.plan_archive(led, "TD-1", "fixed", today="2026-01-15")
+            with self.assertRaisesRegex(W.Unusable, "only an archived entry is reopened"):
+                W.plan_reopen(led, "TD-1", "it came back", today="2026-01-15")
+
+    def test_a_file_that_is_not_utf_8(self):
+        # Each entry is one the command would rewrite, were it UTF-8: the first out of order, the second glued.
+        for action, e2 in (("fmt", E1.replace("**Priority:** Medium\n**Added:** 2026-01-02\n",
+                                              "**Added:** 2026-01-02\n**Priority:** Medium\n")),
+                           ("migrate-body", E1 + "**Fix:** keep it.\n")):
+            e2 = e2.replace("TD-001", "TD-002")
+            with self.subTest(action=action), tempfile.TemporaryDirectory() as tmp:
+                d = ledger(tmp, **{"TD-002.md": e2})
+                path = Path(d, "TD-002.md")
+                self.assertEqual(run(action, "--check", "--ledger", d)[0], 1)  # it would change
+                path.write_bytes(e2.encode().replace(b"is lost", b"is lost\xff"))
+                self.refused(d, "not UTF-8: fix it by hand", action, code=1)
+
+    def test_an_entry_naming_the_old_id_that_renumber_cannot_rewrite(self):
+        bad = E1.replace("TD-001", "TD-002").replace("**Status:** Open\n", "**Status:** Open\n{}not a field\n")
+        for field in ("**Blocked by:** TD-001\n", "**Part of:** TD-001\n"):
+            with self.subTest(field=field), tempfile.TemporaryDirectory() as tmp:
+                d = ledger(tmp, **{"TD-002.md": bad.format(field)})
+                self.refused(d, "TD-002.md names TD-001, and", "renumber", "TD-1", "--id", "TD-9", code=1)
+        with tempfile.TemporaryDirectory() as tmp:  # one naming it in prose alone is listed, and left as it is
+            d = ledger(tmp, **{"TD-002.md": bad.format("") + "\nSee TD-001.\n"})
+            plan = W.plan_renumber(W.Ledger.open(d), "TD-1", "TD-9", today="2026-01-15")
+            self.assertNotIn(os.path.join(d, "TD-002.md"), plan.changes)
+            self.assertEqual([m.rsplit(": ", 1)[1] for m in plan.info["mentions"]], ["See TD-001."])
+
+
 class Split(unittest.TestCase):
     def test_a_split_ledger_reads_as_the_file_did(self):
         from ledgerboard import pickable

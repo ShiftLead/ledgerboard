@@ -186,6 +186,16 @@ class Migrate(unittest.TestCase):
         with self.assertRaises(Refused):
             L.migrate_body(entry("**Why:** a.\n\n**Done <!-- c --> when** b."))
 
+    def test_two_asks_are_refused(self):  # TD-221
+        with self.assertRaisesRegex(Refused, "2 Ask sections"):
+            L.migrate_body(entry("**Ask:** One\nmore?\n\n**Ask:** Two?"))
+
+    def test_a_comment_in_a_wrapped_ask_is_refused(self):  # TD-221: joined, the comment would be gone
+        for ask in ("Go <!-- c -->\nahead?", "Go\nahead? <!-- c -->", "Go\n<!-- c -->\nahead?", "Go <!-- a\nb --> ahead?",
+                    "Go <!-- a\nb\nc --> ahead?"):
+            with self.subTest(ask=ask), self.assertRaisesRegex(Refused, "holds a comment or a code span"):
+                L.migrate_body(entry(f"**Why:** a.\n\n**Ask:** {ask}"))
+
     def test_a_hard_break_in_a_wrapped_ask_is_refused(self):
         with self.assertRaises(Refused):
             L.migrate_body(entry("**Why:** a.\n\n**Ask:** Go  \nahead?"))

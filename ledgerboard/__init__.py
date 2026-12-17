@@ -5159,7 +5159,7 @@ def migrate_body(text: str, declared_fields=()) -> str:
             joined = None
             if len(got["para"]) > 1:
                 para = range(a, end)
-                if any(rows[i]["spans"] or rows[i]["hidden"] for i in para) or \
+                if any(rows[i]["spans"] for i in para) or \
                         any("`" in lines[i] for i in para):
                     raise Refused(f"{tid}: its Ask's first paragraph runs over lines and holds a comment or a code "
                                   "span — join it by hand")
