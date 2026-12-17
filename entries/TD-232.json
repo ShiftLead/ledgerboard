@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-232",
+ "holder": null,
  "branch": "build-td-232",
  "pr": 588,
  "entered_at": "2026-12-17T19:54:55Z",
@@ -14,7 +14,7 @@
  },
  "moves": 4,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -23,6 +23,11 @@
   "review": {
    "head": "4be7f099c5c2607a0ddff598f4c7db2ef05b72fc",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "4be7f099c5c2607a0ddff598f4c7db2ef05b72fc",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -194,6 +199,35 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T19:54:55Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read 4be7f099 against TD-232's Fix: all three stale statements are corrected, and each new one is borne out (ledger.py and board.py are in ledgerboard/ and import the module relatively; README's Status says the v<x.y> tags are the releases; TD-001 is archived). TD-231's fixtures wording is kept, the branch merges cleanly with origin/main f9c4f996, the archive record is well formed, and cadence/precheck passed on this head.",
+   "by": "ao-ledgerboard-protected-read-td-232",
+   "to": "merge",
+   "head": "4be7f099c5c2607a0ddff598f4c7db2ef05b72fc",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-232",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T19:55:35Z",
+    "ended": "2026-12-17T19:56:17Z",
+    "models": {},
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T19:56:17Z"
   }
  ],
  "intent": null,
@@ -228,5 +262,10 @@
   "ao-ledgerboard-protected-read-td-232": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "4be7f099c5c2607a0ddff598f4c7db2ef05b72fc",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
