@@ -136,9 +136,12 @@ then reads the body without the tail, as meant.
 
 **The question's verdict.** `ask_pr_verdict()` asks that the head entry file's last line be the note `ask_gate()`
 ends on, and it reads that line from the raw file. With the tail kept below the Log, the file ends in the tail, and
-every question a tool asks on an entry with a closing rule would fall to review (`ask-sections`). So it takes the
-file's text less its one final newline, drops the tail `_closing_rule()` cuts from that text, and tests the last
-line of what is left. The test that follows it, the head being `ask_gate()`'s bytes, covers the tail. No other reader in
+every question a tool asks on an entry with a closing rule would fall to review (`ask-sections`). So the
+line it tests is found this way: the file's text less its one final newline; then, where that text ends in the
+non-empty tail `_entry_tail()` gives for the file, less that tail and less the one newline now at its end; then the
+last line of what is left. A file `_entry_tail()` refuses is read as having no tail here, so every head without one,
+a refused one among them, gets the same reason as today (and no `Refused` escapes). The test that follows, the head
+being `ask_gate()`'s bytes, covers the tail. No other reader in
 the package tests the end of an entry's raw text: the lift verdicts compare Log lines read through `log_lines()`
 and whole files with the writers' bytes.
 
@@ -189,7 +192,11 @@ changes: a minor release.
 
 The build adds or changes these, word for word.
 
-**The entry** (SPEC *The entry*), a new bullet after *The body* bullet and its sub-bullets, before *Data fields*:
+**The entry** (SPEC *The entry*), *The body* bullet's first sentence, from *is everything after the header block.* to:
+
+> is everything after the header block, its closing tail (below, v3.N) aside.
+
+and a new bullet after *The body* bullet and its sub-bullets, before *Data fields*:
 
 > - **The closing rule** (v3.N). Read on the body with HTML comments dropped (each comment and its newlines
 >   removed), the body's last line with words is the entry's **closing rule** when it is a thematic break — up to
@@ -236,7 +243,8 @@ them)*, becomes:
 **The merge gate's verdicts**, `ask_pr_verdict()`'s `ask-sections` condition, its opening *the head file's text, less
 its one final newline, ends in the line* becomes:
 
-> the head file's text, less its one final newline and then its closing tail (v3.N, *The entry*), ends in the line
+> the head file's text, less its one final newline, and less its closing tail (v3.N, *The entry*) and the newline
+> before that where it has one, ends in the line
 
 **Versions**, a new paragraph after the last one there:
 
@@ -252,7 +260,9 @@ its one final newline, ends in the line* becomes:
 
 **Elsewhere in SPEC.** *An entry's own answers* (a field that runs past its line), *Text a person reads* (an Ask's
 later paragraphs) and the Log's line rule are not amended: each reads a section, and the new *The entry* bullet
-takes the closing tail out of every section for every reader.
+takes the closing tail out of every section for every reader. Where the writers' bullets say *the end of the body*
+(`set`, `note`, `edit`, `archive`), the new bullet's *Every writer keeps the closing tail … after what it adds* is the
+rule for the tail.
 
 ## The fixtures
 
@@ -287,11 +297,12 @@ All invented, no real ledger's text. Each `check()` case calls `check()` (so `bo
   whose body is its Ask, a blank line and `---` (the body left is `---` alone); `archive` and `reopen` (the Resolved line
   and Log above it); `set --blocked-by` adding a gate, whose `gate added` Log line is made above it; and `note` and `edit --section` on an entry whose body is
   only `---`, and on one whose body is `<!-- a`, `-->---` (the new text, one blank line, then the tail); and
-  `note` on one whose body is `<!-- c --> / ---` (the Log, then the tail, no blank inserted).
+  `note` on one whose body is `<!-- c --> / ---`, and on one whose body is `Fix / <!-- c --> / ---` (the Log, then the
+  tail, no blank inserted: both tails open blank only once dropped).
 - `fixtures/ledger_writer/`: `migrate-body` on a ledger holding an entry whose Ask has a second paragraph and a
   closing rule (the Context made, the tail last, as written) and one whose only extra line is the rule (already
-  migrated: not written, not refused); `fmt --check` on a split file ending in its rule (no change), and `--check
-  --base` over an edit of it (no `not-canonical`).
+  migrated: not written, not refused); `fmt --check` on a split file ending in its rule (no change), and the
+  report's `--check --base` over an edit of it (no `not-canonical`).
 - `fixtures/sweep/`: the `decide` the sweep files for a gated entry ending `**Ask:** Should it? Yes or no. / (blank) /
   ---` (its text without `---`); and a gated entry ending `**Answers:** Go | Not yet / (blank) / **Lifts:** Go / (blank) / ---`
   (its answers offered, no `answers-unusable`).
