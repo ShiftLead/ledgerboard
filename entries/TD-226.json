@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-226",
+ "holder": null,
  "branch": "build-td-226",
  "pr": 581,
  "entered_at": "2026-12-17T19:27:46Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "f4aaceef3f36b88abf094813403692262c414ad9",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "f4aaceef3f36b88abf094813403692262c414ad9",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T19:27:46Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at f4aaceef. Ran tests/oldest_python.sh on the head: suite and 541 fixtures pass on 3.10.22 in 50s. With a 3.11-only import added to the package the script fails on 3.10. From an empty cache it fetches uv and the interpreter. Six mutations (suite or fixtures failure ignored, version check dropped, install failure ignored, wrong oldest version, precheck unwired) each fail tests/test_oldest_python.py. Merges cleanly with origin/main. Done when is met: every PR, the release PR included, runs on 3.10 before a tag. Not checked: the offline claim, since this machine refuses a network namespace.",
+   "by": "ao-ledgerboard-protected-read-td-226",
+   "to": "merge",
+   "head": "f4aaceef3f36b88abf094813403692262c414ad9",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-226",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T19:28:02Z",
+    "ended": "2026-12-17T19:30:43Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 182297,
+      "cache_write": 56998,
+      "input": 8,
+      "output": 4532,
+      "turns": 4,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.4122
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T19:30:43Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-226": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "f4aaceef3f36b88abf094813403692262c414ad9",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
