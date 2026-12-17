@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-260",
+ "holder": null,
  "branch": "build-td-260",
  "pr": 612,
  "entered_at": "2026-12-17T21:58:25Z",
@@ -14,7 +14,7 @@
  },
  "moves": 5,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -26,9 +26,9 @@
    "outcome": "ship"
   },
   "protected-read": {
-   "head": "8f7859af23cba27145301665cf13482b8b138878",
+   "head": "8f5a3fa65a217767ca92c79a4863675814d1aa57",
    "stage": "protected-read",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -252,6 +252,59 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T21:58:25Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 8f5a3fa65a217767ca92c79a4863675814d1aa57. The one blocking finding of the last read is fixed: the Versions note says v4.0 and stands after TD-255's. The Done when is met: the fixture's text gives both spans at the head and none with main's module. At the head 492 tests, 544 fixtures, ruff and the ledger check pass. Over 100,000 random texts, main's module and the head's differ only where the text holds a code span, as the note says.",
+   "by": "ao-ledgerboard-protected-read-td-260",
+   "to": "merge",
+   "head": "8f5a3fa65a217767ca92c79a4863675814d1aa57",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-260",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T21:59:02Z",
+    "ended": "2026-12-17T22:00:53Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 67267,
+      "cache_write": 31303,
+      "input": 4,
+      "output": 1823,
+      "turns": 2,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.7341
+      }
+     }
+    },
+    "spent_before": {
+     "claude-fable-5-2": {
+      "input": 14,
+      "output": 5603,
+      "cache_read": 466981,
+      "cache_write": 84078,
+      "turns": 7,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 2.0786
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T22:00:53Z"
   }
  ],
  "intent": null,
@@ -298,5 +351,10 @@
   }
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "8f5a3fa65a217767ca92c79a4863675814d1aa57",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
