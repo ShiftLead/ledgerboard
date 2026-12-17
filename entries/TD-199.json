@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-199",
+ "holder": null,
  "branch": "td-199-plain-reports",
  "pr": 550,
  "entered_at": "2026-12-17T15:18:23Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "2c86281c185864c57ff92cf17e81d17e748fa7fd",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "2c86281c185864c57ff92cf17e81d17e748fa7fd",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -168,6 +173,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T15:18:23Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 2c86281c185864c57ff92cf17e81d17e748fa7fd. Ready: the Done when is met. Each of the six reports has a fixture in plain text and in JSON, and making plain --check exit 0 on an error fails report_check_plain and report_check_base_plain. I ran the suite (412 tests) and the fixtures (505) at the head, both pass; merged with current origin/main, the fixtures and tests/test_ledger_writer.py pass too. I made 15 one-at-a-time changes to ledger.py: 13 fail a fixture or a test, including both usage checks and field_summary() raising. One minor finding, not blocking: the empty-result lines of the plain reports are held by no test. Changing '(none)' in plain --list or in plain --pickable leaves every fixture and tests/test_ledger_writer.py passing; the '0' line of an empty plain --counts has no case either (read, not run). The entry does not ask for these.",
+   "by": "ao-ledgerboard-protected-read-td-199",
+   "to": "merge",
+   "head": "2c86281c185864c57ff92cf17e81d17e748fa7fd",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-199",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T15:23:57Z",
+    "ended": "2026-12-17T15:28:03Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 288866,
+      "cache_write": 74914,
+      "input": 10,
+      "output": 3828,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.762
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T15:28:03Z"
   }
  ],
  "intent": null,
@@ -179,6 +225,10 @@
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
  "gate_after_merge": false,
- "merging": null,
+ "merging": {
+  "head": "2c86281c185864c57ff92cf17e81d17e748fa7fd",
+  "stage": "protected-read",
+  "outcome": "ship"
+ },
  "check_waits": null
 }
