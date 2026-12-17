@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-252",
+ "holder": null,
  "branch": "build-td-252",
  "pr": 604,
  "entered_at": "2026-12-17T21:02:28Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "b426ea2f274af8f85b08d9f9eae4b1b46694ba8b",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "b426ea2f274af8f85b08d9f9eae4b1b46694ba8b",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -91,6 +96,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T21:02:28Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at b426ea2f274af8f85b08d9f9eae4b1b46694ba8b. The SPEC sentence matches the code: parts_problems() goes through _as_item(), so an item file is read by parse_item(), and a v2 line only as the BoardItem the v2 board reader fills from parse_parts(). Done when is met. Suite (485), fixtures (544) and ruff pass in a clone at the head; the 3.10 run is the precheck's, which passed. One nit, not blocking: in test_an_item_files_parts_are_read_by_parse_item the comment 'no id, though parse_parts() finds one in a line' is true of 'TD-9 TD-10' and 'TD-9, foo' but not of the third value, 'foo', where parse_parts() finds none either; the assertions are right.",
+   "by": "ao-ledgerboard-protected-read-td-252",
+   "to": "merge",
+   "head": "b426ea2f274af8f85b08d9f9eae4b1b46694ba8b",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-252",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T21:03:05Z",
+    "ended": "2026-12-17T21:05:19Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 62426,
+      "cache_write": 33529,
+      "input": 4,
+      "output": 1060,
+      "turns": 2,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.7392
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T21:05:19Z"
   }
  ],
  "intent": null,
@@ -101,5 +147,10 @@
   "ao-ledgerboard-protected-read-td-252": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "b426ea2f274af8f85b08d9f9eae4b1b46694ba8b",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
