@@ -23,7 +23,10 @@
     python3 -m ledgerboard.board split   --board PATH.md [--archive PATH]   (a v2 board into its directory)
     python3 -m ledgerboard.board rank    --rank PATH --action rank|join|prune [--set TD-n=KEY]... [--drop TD-n]...
     python3 -m ledgerboard.board rank    --rank PATH --action respace --ledger PATH [--fixed KEY]... [--repo NAME]
-        [--tool NAME] [--session NAME] [--today D] [--plan] [--json]
+        add, snooze, due, done, decide, reply: [--session NAME] [--today D]
+        add, snooze, due, done, decide, reply, rank: [--tool NAME]
+        every write (every action but list and show): [--plan]
+        every action but show: [--json]
 
 The board is a v3 directory of item files (``--board`` the directory, or the stub beside it); ``list`` and ``show``
 also read a v2 board file, and every write refuses one. Every write reads the board (``load_board()``), applies the
