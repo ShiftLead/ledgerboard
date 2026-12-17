@@ -2,18 +2,18 @@
  "id": "TD-242",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-242",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-242",
  "pr": 594,
- "entered_at": "2026-12-17T20:27:14Z",
+ "entered_at": "2026-12-17T20:31:57Z",
  "counts": {
   "build:work-pushed": 2,
   "review:ship": 2,
-  "protected-read:changes-wanted": 1
+  "protected-read:changes-wanted": 2
  },
- "moves": 5,
- "offers": 1,
+ "moves": 6,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -26,7 +26,7 @@
    "outcome": "ship"
   },
   "protected-read": {
-   "head": "876384608e97f167082d093bea79cffe180e799c",
+   "head": "e4662271400b7030bf2e6006e73d7a4908fb205c",
    "stage": "protected-read",
    "outcome": "changes-wanted"
   }
@@ -252,6 +252,59 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T20:27:14Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "changes-wanted",
+   "reason": "Read at e4662271400b. The work itself is ready and needs no code change; the branch only needs a rebase, because it cannot merge as it stands. 1. (blocking) The branch conflicts with main in SPEC.md (GitHub: CONFLICTING; the same against origin/main at 604a6228). #595 (TD-243) added its paragraph \"v4.0 matches the rank file's ids by number\" just before \"## Appendix: grammar\", where this branch adds \"v4.0 lifts the words after a Status's bare period\". Rebase on origin/main and keep both paragraphs, TD-243's first, with a blank line between. It is the only conflict; ledgerboard/__init__.py merges by itself. The last review raised this as not blocking; I block on it because a merge at this head would be refused. Checked: both findings of my read at 876384608e97 are fixed. SPEC The Log, the status_notes_to_log() docstring, the comment above STATUS_HEAD_RE and the fixtures now agree on a Status of a word, a period and words, and on a lowercase `by` with no id being prose. I ran 25 Statuses through the old and new modules (lift, archive, note), and only those with a period then whitespace changed, as SPEC says. At the head the 481 tests, 543 fixtures and ruff pass. With main at 911a3755 merged in and both paragraphs kept, the 481 tests and 544 fixtures pass too.",
+   "by": "ao-ledgerboard-protected-read-td-242",
+   "to": "build",
+   "head": "e4662271400b7030bf2e6006e73d7a4908fb205c",
+   "findings": {
+    "all": 1,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-242",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T20:28:15Z",
+    "ended": "2026-12-17T20:31:57Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 286717,
+      "cache_write": 77630,
+      "input": 10,
+      "output": 3852,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.817
+      }
+     }
+    },
+    "spent_before": {
+     "claude-fable-5-2": {
+      "input": 16,
+      "output": 5634,
+      "cache_read": 516038,
+      "cache_write": 65652,
+      "turns": 8,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.7239
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T20:31:57Z"
   }
  ],
  "intent": null,
