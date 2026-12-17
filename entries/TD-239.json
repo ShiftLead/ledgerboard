@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-239",
+ "holder": null,
  "branch": "build-td-239",
  "pr": 567,
  "entered_at": "2026-12-17T17:15:46Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "e4a586e7621555d76dd6efd872fcf3109ffedb4c",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "e4a586e7621555d76dd6efd872fcf3109ffedb4c",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T17:15:46Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Ready at e4a586e7. Run in a clone: 448 tests, 525 fixtures and ruff pass, and with main's ledger.py put back exactly the six archive_links_* fixtures fail, one per case in Done when. SPEC.md, the code and the fixtures agree on those cases, the ledger check is clean, and the four faults TD-320 describes reproduce in _up_links(). I compared old and new relink() with markdown-it on about 140,000 random texts: many more links are now right. The new writer differs where a list item's fence is never closed (SPEC.md now states this) and in the findings below. Three findings, none blocking, all in ledgerboard/ledger.py: (1) _fenced_blocks(): a wrapped line that starts with a number is taken as a list item even where it cannot interrupt a paragraph. \"seen in\", newline, \"2. The output was:\", a blank line, a fence line indented four spaces and never closed, a blank line, then a link: the link is left. With \"2026.\" it takes a fence indented six spaces or more; at four the link is rewritten correctly. Main left these too. A smaller form is new: \"word\", newline, \"2026. ```\" now opens a block, which main did not. (2) _fenced_blocks(): an empty item (\"-\") followed by a blank line stays open, so an unclosed fence line indented four spaces after it leaves every later link. Main did too. (3) _code_spans(): a stray backtick in one list item or quote pairs with one in the next when no blank line lies between, so a link between them is left; main rewrote it. Example: \"- press ` here\", newline, \"- see [x](../p.md) and ` there\". This is SPEC.md's span rule as written (only a blank line ends the search), so the code does what the spec says; a cure would be a spec change. All three need stray or unclosed marks and leave a link unrewritten rather than change other text. They suit one follow-up entry.",
+   "by": "ao-ledgerboard-protected-read-td-239",
+   "to": "merge",
+   "head": "e4a586e7621555d76dd6efd872fcf3109ffedb4c",
+   "findings": {
+    "all": 3,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-239",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T17:16:29Z",
+    "ended": "2026-12-17T17:19:47Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 350228,
+      "cache_write": 67620,
+      "input": 12,
+      "output": 5514,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.7158
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T17:19:47Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-239": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "e4a586e7621555d76dd6efd872fcf3109ffedb4c",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
