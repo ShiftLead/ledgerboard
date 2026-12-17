@@ -2,17 +2,18 @@
  "id": "TD-261",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-261",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-261",
  "pr": 613,
- "entered_at": "2026-12-17T21:53:24Z",
+ "entered_at": "2026-12-17T21:56:23Z",
  "counts": {
   "build:work-pushed": 1,
-  "review:ship": 1
+  "review:ship": 1,
+  "protected-read:changes-wanted": 1
  },
- "moves": 2,
- "offers": 1,
+ "moves": 3,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -23,6 +24,11 @@
    "head": "e04d1a9096590ce6c44b8e53212ff757f57de362",
    "stage": "review",
    "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "e04d1a9096590ce6c44b8e53212ff757f57de362",
+   "stage": "protected-read",
+   "outcome": "changes-wanted"
   }
  },
  "history": [
@@ -91,6 +97,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T21:53:24Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "changes-wanted",
+   "reason": "Read at e04d1a90. The entry's Done when is met: both commands run under LC_ALL=C PYTHONUTF8=0 PYTHONCOERCECLOCALE=0 and their dashes read back as UTF-8. The three command tests fail on the base code. The suite (497) and the fixtures (544) pass here on Python 3.13. One regression should be fixed before merge. 1. BLOCKING: a write now prints a path that does not exist, where the base printed the right one (ledgerboard/ledger.py:1518, ledgerboard/board.py:1071). Under the entry's own settings, with a ledger in a directory named `\u00e9`, `python3 -m ledgerboard.ledger note TD-1 x --ledger <tmp>/\u00e9/led` exits 0 and prints `<tmp>/\\udcc3\\udca9/led/TD-001.md`. At e95503c2 the same command prints `<tmp>/\u00e9/led/TD-001.md`, which opens. Cause: in that locale Python holds the path's bytes as surrogates. Stdout's default handler there (surrogateescape) wrote them back as they were; errors=\"backslashreplace\" writes them as text. A caller that stages the printed paths gets a wrong one after the files have changed. I ran this with ledger.py; board.py has the same line and also prints its paths, read from the code. The SPEC text is wrong on the same point. It calls the escaped character one \"UTF-8 cannot hold\", but this path is valid UTF-8 on disk. The Versions note says v3.5 stopped \"at the first character it could not hold\", but v3.5 printed this path correctly. Fix: use errors=\"surrogateescape\" on stdout and keep \"backslashreplace\" on stderr (its default already). I tried this in ledgerboard/: the path opens and the Utf8Output tests pass. Then correct the three SPEC passages (a byte that is not UTF-8 goes out on stdout as it is) and add a test with a non-ASCII ledger path. 2. Not blocking: with stdout or stderr closed (`>&-`, `2>&-`), both commands now exit 1 before doing anything (AttributeError: 'NoneType' object has no attribute 'reconfigure'), because Python sets a closed stream to None. At the base, `--help` on both commands exits 0 with either stream closed, and a `ledger note` with stdout closed does its write. Skip a stream that is None. 3. Not blocking: the new tests sit below `if __name__ == \"__main__\": unittest.main()` in tests/test_ledger_writer.py, so `python3 tests/test_ledger_writer.py` never defines or runs Utf8Output. Discovery does run them. Move the block back to the end of the file.",
+   "by": "ao-ledgerboard-protected-read-td-261",
+   "to": "build",
+   "head": "e04d1a9096590ce6c44b8e53212ff757f57de362",
+   "findings": {
+    "all": 3,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-261",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T21:54:01Z",
+    "ended": "2026-12-17T21:56:23Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 118049,
+      "cache_write": 43075,
+      "input": 6,
+      "output": 2770,
+      "turns": 3,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.0296
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T21:56:23Z"
   }
  ],
  "intent": null,
