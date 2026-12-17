@@ -2,17 +2,18 @@
  "id": "TD-324",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-324",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-324",
  "pr": 623,
- "entered_at": "2026-12-17T23:08:33Z",
+ "entered_at": "2026-12-17T23:12:06Z",
  "counts": {
   "build:work-pushed": 1,
-  "review:ship": 1
+  "review:ship": 1,
+  "protected-read:changes-wanted": 1
  },
- "moves": 2,
- "offers": 1,
+ "moves": 3,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -23,6 +24,11 @@
    "head": "220806df0921825347f4e924f9ed8204d077a8aa",
    "stage": "review",
    "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "220806df0921825347f4e924f9ed8204d077a8aa",
+   "stage": "protected-read",
+   "outcome": "changes-wanted"
   }
  },
  "history": [
@@ -103,6 +109,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T23:08:33Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "changes-wanted",
+   "reason": "Read at 220806df0921825347f4e924f9ed8204d077a8aa. Done-when is met: a blank Priority below the header now reads with no priority, the suite (501) and fixtures (544) pass, and fixtures/ledger/below_blank fails on the old module (checked: 543 passed, 1 failed). Two findings. 1 (blocking) SPEC.md's v4.0 note says 'An entry whose Priority line below the header says something reads as before'. It does not. The old pattern took only a leading run of word characters; the new one takes the whole line and first_word() reads it, so (run old against new, header lacking Priority): '**Priority:** High/Medium' read High, now reads 'High/medium', flagged priority and sorted after Low (same for 'High-ish'); '**Priority:** (High)', '\u2014 High' and '?' were not Priority lines at all (a later '**Priority:** Low' was the field, or none and no below-header flag), now they are the field, read '(high)' / '\u2014' / '?', and the later Low is hidden; '**High**' and backtick-High were unread, now read High. fields['priority'] in pickable()'s records is also now the whole line ('high (x)', 'High, Low') where it was the first word. The new reading matches how a header line is read and is probably the right one, but it is a behaviour change the notes deny and no fixture holds. Wanted: say in the v4.0 note (and The ledger) that a line below is now read as a header line is, value's first word by first_word(), naming what changes; add a fixture entry or two for a below-header Priority that says something with a non-word first run (High/Medium; (High) before a later Low). 2 (not blocking) A below-header '**Priority:**' holding only a no-break space, with '**Priority:** Low' after it, read Low before and reads no priority now: _below_header() counts the NBSP as said (strip(' \\t\\r')), first_word() finds no word. Type's NBSP line already hides a later Type line the same way, so this is the existing wart reaching Priority; fix here or file it.",
+   "by": "ao-ledgerboard-protected-read-td-324",
+   "to": "build",
+   "head": "220806df0921825347f4e924f9ed8204d077a8aa",
+   "findings": {
+    "all": 2,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-324",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T23:08:58Z",
+    "ended": "2026-12-17T23:12:06Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 219739,
+      "cache_write": 119992,
+      "input": 10,
+      "output": 5073,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 2.7085
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T23:12:06Z"
   }
  ],
  "intent": null,
