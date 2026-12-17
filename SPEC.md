@@ -646,6 +646,9 @@ it, nested or not; a tab-indented Ask is not flagged); `fence-open`, a fence the
 comment count, as the writers read them); and `field-lines`, an `Ask` with text past its line (comment-only and
 in-comment lines aside) or with no value once comments are dropped. A lead on a line inside a comment is never
 flagged, by any of the four (v3.6: an `Ask` in a commented-out template, which `field-lines` flagged before).
+An `Ask` whose lead's line starts inside a comment is not the entry's Ask to the gate sweep or to `migrate-body`
+(v3.6): the sweep reads the first `Ask` whose lead is outside every comment, or the title where there is none, and
+`migrate-body` counts and rewrites only such Asks. It stays a section to the writers.
 A bold run anywhere else is prose. Faults are counted per key (entry, kind, and the lead's `field_key`;
 entry and kind for `fence-open`), each flag's text carrying its ordinal (*the 1st*) and no line: with no `old`
 all are ℹ; with `old`, the count `old` has of a key is ℹ and the rest errors, an entry absent from `old` counting
@@ -1137,7 +1140,7 @@ and the archive's texts; an entry is open unless its Status is an archived one, 
 a negative or non-whole window, and a `repo` outside the `<repo>` grammar. `resolve` is `pickable()`'s resolver for `<repo>#TD-n` items (v3.5), called only to tell whether a blocker of a
 decision the sweep would otherwise ask is in flight (below); one that raises propagates. Per gate of an open entry:
 - **`decision (<p>)`**, not covered and with no `kept waiting` Log line for it newer than `reask_days`, and no item
-  `covers()` finds answered without a lift within `reask_days`, not held by an answer owing a lift (below), and not deferred (v3.5, below): a `decide` whose text is the entry's Ask (else its
+  `covers()` finds answered without a lift within `reask_days`, not held by an answer owing a lift (below), and not deferred (v3.5, below): a `decide` whose text is the entry's Ask (the first outside a comment, *The body's shape*; else its
   title), its answers the entry's own (*An entry's own answers*: `entry_answers()`'s `answers`, `default` and `lifts`),
   else `Answers: Go | Not yet.` (v3.3: also when the entry's answers are refused, its detail context then saying
   so), on **the person's board**: this repo's own if its `People:` lists `<p>`, else the
@@ -2213,7 +2216,7 @@ ledger as a directory*); a write takes a v2 directory, and a v1 file is refused 
   entry with a fault or a declared transform, a clean entry being already migrated, except an entry
   `_entry_parts()` refuses, which is always refused), as is a comment inside a
   label's bold run, an Ask that must be joined and holds a comment, a code span
-  or a line that is not plain text, and an entry with two Asks;
+  or a line that is not plain text, and an entry with two Asks (v3.6: one whose lead lies inside a comment is not counted, nor rewritten);
   the Context lead is written alone on its line, a blank line, then the rest byte for byte; only an entry with a
   declared rewrite is written or counted, in `canonical()` form. A label's respelling
   trims leading and trailing whitespace and one trailing `.` or `:` from the bold text, adds `:` inside it, and
@@ -2804,6 +2807,11 @@ canonical form changes, and `subject_kind()` reads every subject as before.
 **v3.6 no longer says a sweep rewires another repo's superseded blocker** (TD-175; *Superseded and dropped*): no
 sweep does, so `cross-superseded` now ends `name <id> instead`, as `blocker-superseded` does, where it said the
 gate sweep rewires it. Its kind, level and standing are unchanged; only the text a person reads changes.
+
+**v3.6 reads no Ask inside a comment** (TD-207; *The body's shape*, *The gate sweep*, *The ledger writer*): the
+sweep's `decide` takes the first `Ask` whose lead lies outside every HTML comment, where it took the first of any, so
+a commented-out template no longer hides an entry's question; and `migrate-body` counts only such Asks, so a template
+beside a real Ask is no longer refused as two. An entry with no Ask lead inside a comment reads as before.
 
 ## Appendix: grammar
 
