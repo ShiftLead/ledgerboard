@@ -3051,6 +3051,8 @@ entry's last blocker says so (`blockers-archived`). `gate()` returns them too, a
 The grammars below are informative (v2.3: the open item line, a person's name and the rank file; v2.4: `Blocked by` and an Event section; v2.7: the entry header and the Log; v3.0: the item file; v3.3: the ledger lift's commit subject; later releases add the rest).
 **The fixtures are the authority** (`fixtures/grammar/`): each production has at least one fixture the module
 accepts and one it refuses, and a test checks every fixture against these productions, so the two cannot drift.
+Where the prose under a block names a string the productions and the module judge differently, a fixture may hold it
+as one that differs (`differ`), and the test checks that they still do: the module's verdict is the rule.
 One grammar is the exception: the open item line's (`item-line`, a v2 board's) has no fixtures, because since
 v3.0 no module function judges that line, so no fixture can hold the module's verdict on it. The productions only
 `item-line` uses are a description no fixture checks, and can drift; one it shares with another grammar (`date`,
@@ -3080,7 +3082,7 @@ decided-item   ::= ( "decide " date " " any-head " — " text context parts? due
                    | "fyi " date " " any-head " — " text context hide? fyi-reply* answers? ) decided
 head           ::= "(session `" head-name "`" ( " on " head-name )? ")" | "(n/a)"
 any-head       ::= head | "(person)"
-head-name      ::= [^#x20#x9`,;()]+
+head-name      ::= [^#x20#x9#xA`,;()]+
 date           ::= digit digit digit digit "-" digit digit "-" digit digit
 digit          ::= [0-9]
 text           ::= ( [^#x20#x9] words )? [.?!]
@@ -3105,7 +3107,7 @@ label          ::= label-start label-chars
 label-start    ::= "\|" | [^|#x20#x9#xA]
 label-chars    ::= label-char* - ( label-char* field-at label-char* )
 label-char     ::= "\|" | [^|#xA]
-answer-sep     ::= " "* "|" " "*
+answer-sep     ::= [#x20#x9]* "|" [#x20#x9]*
 lifts          ::= " Lifts: " label ( answer-sep label )* "."
 decided        ::= " Decided:" char* "(" date ")" "."?
 words          ::= char* - ( char* field-at char* )
@@ -3165,8 +3167,8 @@ answers-field  ::= "**Answers:** " item-answer ( answer-sep item-answer )*
 lifts-field    ::= "**Lifts:** " item-label ( answer-sep item-label )*
 decided-field  ::= "**Decided:** " date ( " by " person ( " for " person " (" person ")" )? )? " — " item-text
 closed-field   ::= "**Closed:** " date ( " — " item-text )?
-item-answer    ::= item-label " (default)"? ( " — " char* )?
-item-label     ::= label-start label-char*
+item-answer    ::= item-label " (default)"? ( " — " label-char* label-start )?
+item-label     ::= label-start ( label-char* label-start )?
 item-body      ::= body-line ( #xA body-line )*
 body-line      ::= " "* "- " char*
 item-log       ::= "**Log:**" ( #xA reply-line )+
@@ -3183,7 +3185,10 @@ gate; a
 a `decide`, each label one of its answers once and never `Go` alone; a decided file has no `session-field` and may
 carry any answers or none. Which labels are forms (*The board*, the `Answers:` bullet) is a reading of an
 `item-label`, as its consequence split is: the productions accept every form as a label, and a fill is a
-`Decided` text, which they accept as any (v2.8). An `item-label` holds no ` — ` and does not end in ` (default)`; a `reply-by` is at most
+`Decided` text, which they accept as any (v2.8). An `item-label` holds no ` — ` and does not end in ` (default)`,
+and it holds a character that is not whitespace (`nonspace`): the productions accept a no-break space alone between
+two bars, which the module faults as an empty answer. No line of the file ends in a `\r`: the productions accept
+one, at the end of a `session-field` say, and the module faults it. A `reply-by` is at most
 40 characters and ends in no whitespace; a `date` is a day of the calendar. A `doer-field` names a team only after
 the word `team` and one space, so `**Doer:** team` names the repo `team` (`doer_value()` also reads a run of
 spaces or tabs there, a spelling `item_file_problem()` faults). A `doer-repo` is a `repo` whose last
@@ -3197,7 +3202,7 @@ A `Blocked by` value the reader reads with no item left unread (*The ledger*): `
 `retired` item for it.
 
 ```ebnf
-blocked-by     ::= blocked-item ( [#x20#x9]* "," [#x20#x9]* blocked-item )*
+blocked-by     ::= ( blocked-item ( [#x20#x9]* "," [#x20#x9]* blocked-item )* )?
 blocked-item   ::= entry-id | gate
 gate           ::= "decision (" person ")" | "until " date | "event (" event-name ")"
 event-name     ::= [a-z0-9-]+
@@ -3206,7 +3211,9 @@ event-name     ::= [a-z0-9-]+
 What the productions leave to prose: an `until`'s date is a real day of the calendar. `designer` is a person's
 name by the grammar and a retired role in a decision, which the reader reads as retired. The reader also reads
 the words `decision`, `until` and `event` in any case, with any spaces or tabs before a `(` and one or more after
-`until`; it drops the value's leading and trailing spaces and tabs and skips an empty item between commas. The
+`until`; it drops the value's leading and trailing spaces and tabs and skips an empty item between commas. An id's
+digits are any the regular expression `\d` takes, where the grammar's `digit` is ASCII alone (an `until`'s date is
+ASCII to both): `TD-١٢` is an id to the reader and none to the grammar. An empty value blocks nothing. The
 writers write what the grammar says, with `, ` between items, the ids first and then the gates in the order of
 `gate`'s choices; an entry names at most one decision per person, one `until` and differently named events.
 
@@ -3216,8 +3223,8 @@ An Event section the reader reads with no problem (*Events*): `parse_event_secti
 Its line ending is `\n`; a writer ends the section there.
 
 ```ebnf
-event-section  ::= "**Event (" event-name "):** " event-words #xA check-line
-event-words    ::= [^#x20#x9#xA] char*
+event-section  ::= "**Event (" event-name "):**" event-words #xA check-line
+event-words    ::= char* nonspace char*
 check-line     ::= "check: " check
 check          ::= pr-merged | file-contains | ref-includes | host-log
 host-log       ::= "host-log " source ( " kind " token )? ( " times " count )? " " quoted
@@ -3242,8 +3249,9 @@ it does not start with `-`, hold `..` or `@{`, or equal `@`; it does not end wit
 component that starts with `.` or ends with `.lock`. A `path` is not absolute, has no empty, `.`, `..` or `.git`
 segment and does not start with `-`. A `commit` is at most 40 digits, and a PR's number at most 18. A `token`
 (v2.5) is at most 40 characters; arguments are separated by spaces and tabs, as for every check. The quoted text runs from its first `"` to the line's last, and
-is not spaces alone. The reader also reads any spaces or tabs between the arguments and after `check:`, and drops
-those that end a line; no other whitespace separates arguments.
+is not spaces alone. The `event-words` take in what stands between the lead and the first word: the module
+accepts any whitespace there, or none, and a writer puts one space. The reader also reads any spaces or tabs
+between the arguments and after `check:`, and drops those that end a line; no other whitespace separates arguments.
 
 ### A person's name (v2.3)
 
@@ -3285,8 +3293,9 @@ line-char      ::= [^#xA-#xD#x1C-#x1E#x85#x2028#x2029]
 ```
 
 What the productions leave to prose: the lines are sorted by key (`key_order()`), no id stands twice, however it
-is padded, and no key is longer than 64 characters (`KEY_NOTE_AT`). The last line may end without its `eol`, as `comment` and
-`rank-entry` show.
+is padded, and no key is longer than 64 characters (`KEY_NOTE_AT`). An id's digits are any the regular expression
+`\d` takes, where `rank-entry` names the ASCII ones: `rank()` reads `TD-١٢: 0h`, which the grammar refuses. The last
+line may end without its `eol`, as `comment` and `rank-entry` show.
 
 ### The entry header and the Log (v2.7)
 

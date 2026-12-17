@@ -66,6 +66,9 @@
       ],
       "refuse": [
         "TD-3: 0h\nTD-4 0i"
+      ],
+      "differ": [
+        "TD-١٢: 0h\n"
       ]
     }
   },
@@ -73,7 +76,8 @@
     "blocked-by": {
       "accept": [
         "TD-1, decision (pat), until 2026-02-01, event (ships)",
-        "TD-1,TD-2"
+        "TD-1,TD-2",
+        ""
       ],
       "refuse": [
         "TD-1; TD-2"
@@ -137,7 +141,12 @@
         "TD-7"
       ],
       "refuse": [
-        "TD-x"
+        "TD-x",
+        "until 2026-01-٢٠"
+      ],
+      "differ": [
+        "TD-١٢",
+        "other#TD-١٢"
       ]
     },
     "date": {
@@ -173,7 +182,11 @@
   "event-section": {
     "event-section": {
       "accept": [
-        "**Event (ships):** the vendor ships.\ncheck: pr-merged acme/tools#3"
+        "**Event (ships):** the vendor ships.\ncheck: pr-merged acme/tools#3",
+        "**Event (ships):**the vendor ships.\ncheck: pr-merged a#1",
+        "**Event (ships):**  the vendor ships.\ncheck: pr-merged a#1",
+        "**Event (ships):**\tthe vendor ships.\ncheck: pr-merged a#1",
+        "**Event (ships):** the vendor ships.\ncheck: pr-merged a#1"
       ],
       "refuse": [
         "**Event (ships):** the vendor ships."
@@ -192,7 +205,8 @@
         "**Event (ships):** w\ncheck: pr-merged a#1"
       ],
       "refuse": [
-        "**Event (ships):**\ncheck: pr-merged a#1"
+        "**Event (ships):**\ncheck: pr-merged a#1",
+        "**Event (ships):**  \ncheck: pr-merged a#1"
       ]
     },
     "char": {
@@ -374,6 +388,14 @@
       "refuse": [
         "**Event (applied):** the next Apply.\ncheck: host-log s times 0 \"x\"",
         "**Event (applied):** the next Apply.\ncheck: host-log s times 1000 \"x\""
+      ]
+    },
+    "nonspace": {
+      "accept": [
+        "**Event (ships):** — \ncheck: pr-merged a#1"
+      ],
+      "refuse": [
+        "**Event (ships):** \t \ncheck: pr-merged a#1"
       ]
     }
   },
@@ -844,7 +866,11 @@
         "## Ping sam.\n\n**Kind:** act\n**Added:** 2026-11-11\n**Session:** w-9\n**Context:** TD-1\n**Due:** 2026-11-20\n"
       ],
       "refuse": [
-        "## Ping sam.\n\n**Kind:** act\n**Added:** 2026-11-11\n**Session:** w 9\n**Context:** TD-1\n**Due:** 2026-11-20\n"
+        "## Ping sam.\n\n**Kind:** act\n**Added:** 2026-11-11\n**Session:** w 9\n**Context:** TD-1\n**Due:** 2026-11-20\n",
+        "## Ping sam.\n\n**Kind:** act\n**Added:** 2026-11-11\n**Session:** w-9\n\n**Context:** TD-1\n**Due:** 2026-11-20\n"
+      ],
+      "differ": [
+        "## Ping sam.\n\n**Kind:** act\n**Added:** 2026-11-11\n**Session:** w-9\r\n**Context:** TD-1\n**Due:** 2026-11-20\n"
       ]
     },
     "context-field": {
@@ -908,7 +934,14 @@
         "## Say Go to the split.\n\n**Kind:** decide\n**Added:** 2026-11-11\n**Session:** w-9 on host-a\n**Context:** TD-5 decision (pat)\n**Due:** 2026-11-18\n**Answers:** Go (default) — the split stands | Split | Hold: <note>\n\n- **Context:** TD-5 asks.\n- **Question:** Go?\n- **Recommended:** Go — it is ready.\n"
       ],
       "refuse": [
-        "## Say Go to the split.\n\n**Kind:** decide\n**Added:** 2026-11-11\n**Session:** w-9 on host-a\n**Context:** TD-5 decision (pat)\n**Due:** 2026-11-18\n**Answers:**Go | No\n\n- **Context:** TD-5 asks.\n- **Question:** Go?\n- **Recommended:** Go — it is ready.\n"
+        "## Say Go to the split.\n\n**Kind:** decide\n**Added:** 2026-11-11\n**Session:** w-9 on host-a\n**Context:** TD-5 decision (pat)\n**Due:** 2026-11-18\n**Answers:**Go | No\n\n- **Context:** TD-5 asks.\n- **Question:** Go?\n- **Recommended:** Go — it is ready.\n",
+        "## Say Go to the split.\n\n**Kind:** decide\n**Added:** 2026-11-11\n**Session:** w-9 on host-a\n**Context:** TD-5 decision (pat)\n**Due:** 2026-11-18\n**Answers:** Go — x | | Not yet\n\n- **Context:** TD-5 asks.\n- **Question:** Go?\n- **Recommended:** Go — it is ready.\n",
+        "## Say Go to the split.\n\n**Kind:** decide\n**Added:** 2026-11-11\n**Session:** w-9 on host-a\n**Context:** TD-5 decision (pat)\n**Due:** 2026-11-18\n**Answers:** Go — x |\n\n- **Context:** TD-5 asks.\n- **Question:** Go?\n- **Recommended:** Go — it is ready.\n",
+        "## Say Go to the split.\n\n**Kind:** decide\n**Added:** 2026-11-11\n**Session:** w-9 on host-a\n**Context:** TD-5 decision (pat)\n**Due:** 2026-11-18\n**Answers:** Go | Split \n\n- **Context:** TD-5 asks.\n- **Question:** Go?\n- **Recommended:** Go — it is ready.\n",
+        "## Say Go to the split.\n\n**Kind:** decide\n**Added:** 2026-11-11\n**Session:** w-9 on host-a\n**Context:** TD-5 decision (pat)\n**Due:** 2026-11-18\n**Answers:** Go | Split\t\n\n- **Context:** TD-5 asks.\n- **Question:** Go?\n- **Recommended:** Go — it is ready.\n"
+      ],
+      "differ": [
+        "## Say Go to the split.\n\n**Kind:** decide\n**Added:** 2026-11-11\n**Session:** w-9 on host-a\n**Context:** TD-5 decision (pat)\n**Due:** 2026-11-18\n**Answers:** Go | | Split\n\n- **Context:** TD-5 asks.\n- **Question:** Go?\n- **Recommended:** Go — it is ready.\n"
       ]
     },
     "lifts-field": {
@@ -942,7 +975,8 @@
         "## Say Go to the split.\n\n**Kind:** decide\n**Added:** 2026-11-11\n**Session:** w-9 on host-a\n**Context:** TD-5 decision (pat)\n**Due:** 2026-11-18\n**Answers:** Go (default) — the scope stands | Change — reply with what changes\n\n- **Context:** TD-5 asks.\n- **Question:** Go?\n- **Recommended:** Go — it is ready.\n"
       ],
       "refuse": [
-        "## Say Go to the split.\n\n**Kind:** decide\n**Added:** 2026-11-11\n**Session:** w-9 on host-a\n**Context:** TD-5 decision (pat)\n**Due:** 2026-11-18\n**Answers:**  Go | No\n\n- **Context:** TD-5 asks.\n- **Question:** Go?\n- **Recommended:** Go — it is ready.\n"
+        "## Say Go to the split.\n\n**Kind:** decide\n**Added:** 2026-11-11\n**Session:** w-9 on host-a\n**Context:** TD-5 decision (pat)\n**Due:** 2026-11-18\n**Answers:**  Go | No\n\n- **Context:** TD-5 asks.\n- **Question:** Go?\n- **Recommended:** Go — it is ready.\n",
+        "## Say Go to the split.\n\n**Kind:** decide\n**Added:** 2026-11-11\n**Session:** w-9 on host-a\n**Context:** TD-5 decision (pat)\n**Due:** 2026-11-18\n**Answers:** Go | Split — it waits \n\n- **Context:** TD-5 asks.\n- **Question:** Go?\n- **Recommended:** Go — it is ready.\n"
       ]
     },
     "item-label": {
@@ -1030,7 +1064,8 @@
         "## Ping sam.\n\n**Kind:** act\n**Added:** 2026-11-11\n**Session:** w-9 on host-a\n**Context:** TD-1\n**Due:** 2026-11-20\n"
       ],
       "refuse": [
-        "## Ping sam.\n\n**Kind:** act\n**Added:** 2026-11-11\n**Session:** w-9 on host;a\n**Context:** TD-1\n**Due:** 2026-11-20\n"
+        "## Ping sam.\n\n**Kind:** act\n**Added:** 2026-11-11\n**Session:** w-9 on host;a\n**Context:** TD-1\n**Due:** 2026-11-20\n",
+        "## Ping sam.\n\n**Kind:** act\n**Added:** 2026-11-11\n**Session:** w\n9\n**Context:** TD-1\n**Due:** 2026-11-20\n"
       ]
     },
     "entry-id": {
@@ -1075,7 +1110,9 @@
     },
     "answer-sep": {
       "accept": [
-        "## Say Go to the split.\n\n**Kind:** decide\n**Added:** 2026-11-11\n**Session:** w-9 on host-a\n**Context:** TD-5 decision (pat)\n**Due:** 2026-11-18\n**Answers:** Go|Split\n\n- **Context:** TD-5 asks.\n- **Question:** Go?\n- **Recommended:** Go — it is ready.\n"
+        "## Say Go to the split.\n\n**Kind:** decide\n**Added:** 2026-11-11\n**Session:** w-9 on host-a\n**Context:** TD-5 decision (pat)\n**Due:** 2026-11-18\n**Answers:** Go|Split\n\n- **Context:** TD-5 asks.\n- **Question:** Go?\n- **Recommended:** Go — it is ready.\n",
+        "## Say Go to the split.\n\n**Kind:** decide\n**Added:** 2026-11-11\n**Session:** w-9 on host-a\n**Context:** TD-5 decision (pat)\n**Due:** 2026-11-18\n**Answers:** Go|\tSplit\n\n- **Context:** TD-5 asks.\n- **Question:** Go?\n- **Recommended:** Go — it is ready.\n",
+        "## Say Go to the split.\n\n**Kind:** decide\n**Added:** 2026-11-11\n**Session:** w-9 on host-a\n**Context:** TD-5 decision (pat)\n**Due:** 2026-11-18\n**Answers:** Go\t| \tSplit\n\n- **Context:** TD-5 asks.\n- **Question:** Go?\n- **Recommended:** Go — it is ready.\n"
       ],
       "refuse": [
         "## Say Go to the split.\n\n**Kind:** decide\n**Added:** 2026-11-11\n**Session:** w-9 on host-a\n**Context:** TD-5 decision (pat)\n**Due:** 2026-11-18\n**Answers:** Go || Split\n\n- **Context:** TD-5 asks.\n- **Question:** Go?\n- **Recommended:** Go — it is ready.\n"

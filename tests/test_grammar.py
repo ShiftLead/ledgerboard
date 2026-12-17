@@ -1,7 +1,8 @@
 """SPEC's grammar appendix against the grammar fixtures (target design §7.4, *Grammar*): every fixture in
 ``fixtures/grammar/cases.json`` is matched against the appendix's EBNF, and the EBNF's verdict must be the
 module's, as ``fixtures/grammar/expected.json`` records it (the fixtures are the authority, the EBNF is
-informative). Each production has at least one fixture the module accepts and one it refuses.
+informative). Each production has at least one fixture the module accepts and one it refuses. A production's
+optional ``differ`` strings are the differences SPEC's prose names: there the EBNF's verdict is not the module's.
 
 The EBNF is read from SPEC.md's ```ebnf blocks and translated to a regular expression: the W3C notation
 (``::=``, ``|``, ``?``, ``*``, ``+``, ``"…"``, ``[…]`` with ``^`` and ``#xN``, ``(…)``), with no recursion; its one
@@ -119,18 +120,19 @@ class Grammar(unittest.TestCase):
         for start, groups in self.cases.items():
             r = re.compile(regex(self.prods, start), re.S)
             for prod, g in groups.items():
-                strings = g["accept"] + g["refuse"]
+                agree = g["accept"] + g["refuse"]
+                strings = agree + g.get("differ", [])
                 self.assertEqual(len(strings), len(self.expected[start][prod]), f"{start} / {prod}: run fixtures/run.py")
-                for s, got in zip(strings, self.expected[start][prod]):
-                    with self.subTest(start=start, production=prod, fixture=s):
-                        self.assertEqual(bool(r.fullmatch(s)), got["accepted"], got)
+                for i, (s, got) in enumerate(zip(strings, self.expected[start][prod])):
+                    with self.subTest(start=start, production=prod, fixture=s, differ=i >= len(agree)):
+                        self.assertEqual(bool(r.fullmatch(s)) == got["accepted"], i < len(agree), got)
 
     def test_every_production_has_a_fixture_each_way(self):
         for start, groups in self.cases.items():
             self.assertEqual(set(groups), names_used(self.prods, start), f"{start}: the fixtures' productions")
             for prod in groups:
                 n = len(groups[prod]["accept"])
-                verdicts = [v["accepted"] for v in self.expected[start][prod]]
+                verdicts = [v["accepted"] for v in self.expected[start][prod]][:n + len(groups[prod]["refuse"])]
                 self.assertTrue(n and len(verdicts) > n, f"{start} / {prod}: one fixture each way")
                 self.assertEqual(verdicts, [True] * n + [False] * (len(verdicts) - n),
                                  f"{start} / {prod}: the module's verdict is what the fixture says")
