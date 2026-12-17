@@ -2226,52 +2226,52 @@
   ],
   "answers_unusable_against_old": [
    {
-    "level": "info",
+    "field": "answers",
     "id": "TD-801",
-    "field": "answers",
     "kind": "answers-unusable",
-    "text": "ℹ TD-801: the gate sweep cannot offer its own answers (answers-unusable): as a decide's answers they are refused: a decide offers two or more answers (the first fault found)",
-    "standing": true
+    "level": "info",
+    "standing": true,
+    "text": "ℹ TD-801: the gate sweep cannot offer its own answers (answers-unusable): as a decide's answers they are refused: a decide offers two or more answers (the first fault found)"
    },
    {
-    "level": "error",
-    "id": "TD-802",
     "field": "answers",
+    "id": "TD-802",
     "kind": "answers-unusable",
-    "text": "⚠ TD-802: the gate sweep cannot offer its own answers (answers-unusable): an Answers or Lifts lead that starts no section (glued to the line above it, indented, or not written **Answers:** or **Lifts:**) (the first fault found)",
-    "standing": false
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-802: the gate sweep cannot offer its own answers (answers-unusable): an Answers or Lifts lead that starts no section (glued to the line above it, indented, or not written **Answers:** or **Lifts:**) (the first fault found)"
    },
    {
-    "level": "error",
-    "id": "TD-802",
     "field": "lifts",
+    "id": "TD-802",
     "kind": "glued-lead",
+    "level": "error",
     "standing": false,
     "text": "⚠ TD-802: the 1st `**lifts:**` lead is glued to the line above, so it opens no section (glued-lead): add a blank line above it to make it the section its writer meant (migrate-body does), or reword the line so it does not open with a lead"
    }
   ],
   "answers_unusable_no_old": [
    {
-    "level": "info",
+    "field": "answers",
     "id": "TD-801",
-    "field": "answers",
     "kind": "answers-unusable",
-    "text": "ℹ TD-801: the gate sweep cannot offer its own answers (answers-unusable): as a decide's answers they are refused: a decide offers two or more answers (the first fault found)",
-    "standing": false
+    "level": "info",
+    "standing": false,
+    "text": "ℹ TD-801: the gate sweep cannot offer its own answers (answers-unusable): as a decide's answers they are refused: a decide offers two or more answers (the first fault found)"
    },
    {
-    "level": "info",
-    "id": "TD-802",
     "field": "answers",
+    "id": "TD-802",
     "kind": "answers-unusable",
-    "text": "ℹ TD-802: the gate sweep cannot offer its own answers (answers-unusable): an Answers or Lifts lead that starts no section (glued to the line above it, indented, or not written **Answers:** or **Lifts:**) (the first fault found)",
-    "standing": false
+    "level": "info",
+    "standing": false,
+    "text": "ℹ TD-802: the gate sweep cannot offer its own answers (answers-unusable): an Answers or Lifts lead that starts no section (glued to the line above it, indented, or not written **Answers:** or **Lifts:**) (the first fault found)"
    },
    {
-    "level": "info",
-    "id": "TD-802",
     "field": "lifts",
+    "id": "TD-802",
     "kind": "glued-lead",
+    "level": "info",
     "standing": false,
     "text": "ℹ TD-802: the 1st `**lifts:**` lead is glued to the line above, so it opens no section (glued-lead): add a blank line above it to make it the section its writer meant (migrate-body does), or reword the line so it does not open with a lead"
    }
@@ -2364,6 +2364,58 @@
     "level": "info",
     "standing": true,
     "text": "ℹ TD-015: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
+   }
+  ],
+  "cycle_body_edit_stays_standing": [
+   {
+    "field": "blocked by",
+    "id": "TD-23",
+    "kind": "legacy-part",
+    "level": "info",
+    "standing": true,
+    "text": "ℹ TD-23: its Blocked by names TD-24, Part of it — a parent's parts keep it unpicked by their Part of line; drop them from Blocked by"
+   },
+   {
+    "field": "blocked by",
+    "id": "TD-21",
+    "kind": "cycle",
+    "level": "info",
+    "standing": true,
+    "text": "ℹ TD-21: on a waits-on cycle with TD-22 — none of it can be picked; break it (a part is never blocked by its parent or an ancestor)"
+   },
+   {
+    "field": "blocked by",
+    "id": "TD-22",
+    "kind": "cycle",
+    "level": "info",
+    "standing": true,
+    "text": "ℹ TD-22: on a waits-on cycle with TD-21 — none of it can be picked; break it (a part is never blocked by its parent or an ancestor)"
+   }
+  ],
+  "cycle_header_edit_is_an_error": [
+   {
+    "field": "blocked by",
+    "id": "TD-23",
+    "kind": "legacy-part",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-23: its Blocked by names TD-24, Part of it — a parent's parts keep it unpicked by their Part of line; drop them from Blocked by"
+   },
+   {
+    "field": "blocked by",
+    "id": "TD-21",
+    "kind": "cycle",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-21: on a waits-on cycle with TD-22 — none of it can be picked; break it (a part is never blocked by its parent or an ancestor)"
+   },
+   {
+    "field": "blocked by",
+    "id": "TD-22",
+    "kind": "cycle",
+    "level": "info",
+    "standing": true,
+    "text": "ℹ TD-22: on a waits-on cycle with TD-21 — none of it can be picked; break it (a part is never blocked by its parent or an ancestor)"
    }
   ]
  },

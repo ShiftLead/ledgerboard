@@ -139,7 +139,9 @@ Fixtures, each an invented input and its expected JSON:
   (``check/asks_*.md``: standing, a note, a lift, a direct drop, a new Ask, and an answered entry noted, respaced,
   relinked, renumbered and reopened), and ``edit_entry()``'s Ask refusals, its wider ``remove`` and ``set``'s
   header ``Ask``. From v4.0 (TD-236), ids re-padded by an edit (``check/repad_*.md``): each kind of flag stays
-  standing, but on an entry edited too, and on a new entry beside the one whose number it repeats.
+  standing, but on an entry edited too, and on a new entry beside the one whose number it repeats. From v4.0
+  (TD-271), a ``Blocked by`` loop and a legacy edge (``check/cycle_*.md``): an edit to the body alone leaves each
+  ``cycle`` and ``legacy-part`` flag standing; one to an entry's header block makes that entry's an error.
 - ``ledger/supersede.md`` (v2.4): an archived blocker's Status read — Resolved, Superseded (by an open entry, a
   Resolved one, another repo's, a chain ending in Dropped, a loop, no successor) and Dropped, here and through the
   resolver's ``status`` and ``successor``.
@@ -970,7 +972,8 @@ def ledger_edit_cases(L, spec: dict, root: Path = HERE) -> dict:
                                                    "decision-missing",  # v3.1
                                                    "lead-form", "glued-lead", "fence-open", "field-lines",  # v3.3
                                                    "answers-unusable",  # v3.3
-                                                   "ask-missing", "priority")  # v4.0: an id re-padded
+                                                   "ask-missing", "priority",  # v4.0: an id re-padded
+                                                   "cycle", "legacy-part")  # v4.0: a body edit on a cycle (TD-271)
                                   or r["kind"] == "retired"]  # v3.0: every retired kind
                       for c in spec["check"]},
             "entry_text": {c["name"]: _refused(lambda c=c: L.entry_text(

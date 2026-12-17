@@ -388,8 +388,10 @@ part's carries `part_of` (the id as written; ids match by number, `TD-7` is `TD-
     `Blocked by` loop, an entry part of itself) carries its own flag (`cycle`); **(b) no legacy
     edge**: a parent's `Blocked by` naming its own part or a part's part, the old way of keeping it
     unpicked, is flagged on the parent (`legacy-part`). Both are information on a standing ledger
-    and errors on a changed or new entry (`check()`'s `EDIT_ERRORS`), so an edit to any entry on a
-    cycle fails whichever end it touched.
+    and errors on a new entry or one whose header block the edit changed (`check()`'s `EDIT_ERRORS`):
+    the graph is written in header fields alone, so an edit to the header block of any entry on a
+    cycle fails whichever end it touched, and one to an entry's body alone (its `Why`, its Log) leaves
+    both flags standing.
   - (v2.2) Given the ledger before the edit, an entry that has **left the ledger while an open entry
     is still `Part of` it** is an error on the parent, naming its parts (`archive-open-parts`). This
     covers a parent archived, or renumbered, ahead of its parts. The parts' own `part-of-archived`
@@ -3106,6 +3108,11 @@ changes, and an entry with no `Context` lead inside a comment is migrated as bef
 number written two ways (`TD-07`, `TD-007`) come in the order the file holds them, where v3.5 took whichever came
 first in a set, so the two could swap places from run to run. Such a ledger is still malformed; no other order,
 card key, pickable or flag changes.
+
+**v4.0 says which edit fails on a cycle** (TD-271; *The ledger*): a `cycle` or `legacy-part` flag is an error only on a new
+entry or one whose header block the edit changed, as `check()` has always graded it, where v3.5's text said any edit
+to an entry on a cycle. An edit to an entry's body alone leaves its flag standing. No parse, flag or level
+changes.
 
 ## Appendix: grammar
 
