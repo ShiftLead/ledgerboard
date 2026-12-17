@@ -2,22 +2,29 @@
  "id": "TD-269",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-269",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-269",
  "pr": 571,
- "entered_at": "2026-12-17T17:44:17Z",
+ "entered_at": "2026-12-17T17:47:06Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:changes-wanted": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "8eab7f6ba44857af0cd0d88bf61961e699a276ff",
+   "stage": "review",
+   "outcome": "changes-wanted"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T17:44:17Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Read at 8eab7f6b. The parser fix is right: empty and comment-only titles read their header block, the next entry is no longer swallowed, suite (451) and fixtures (535) pass. 1. (blocking) With this change sweep() emits an item that cannot be filed. An entry with an empty title, a decision hold and no **Ask:** now reaches the \"uncovered\" branch, where _entry_ask() falls back to the title, which is \"\". Repro: sweep() over `## TD-077:\\n\\n**Blocked by:** decision (pat)\\n**Status:** Open\\n\\n**Why:** w\\n` with an own v3 board `People: pat` returns a decide with text \"\", detail.question \"\" and detail.context \"TD-077 () waits on decision (pat), and no board item asked for it\". Passing it to item_file() raises Refused(\"an item's text is empty\"). On main (3ff60ae0) the same sweep files nothing, so the case is new with this PR. The hold now stands, the person is never asked, and a host that files the sweep's output hits a Refused on every run (the class TD-267 closed for dates). The new fixtures miss it: TD-721 has an Ask and TD-722 is held by an id. Wanted: a non-empty fallback for the words when both the Ask and the title are empty (for example `TD-077 waits on decision (pat)`), no empty `()` in the context, the SPEC gate-sweep and v4.0 text saying so, and a sweep fixture for an untitled held entry with no Ask whose filing goes through item_file().",
+   "by": "ao-ledgerboard-review-td-269",
+   "to": "build",
+   "head": "8eab7f6ba44857af0cd0d88bf61961e699a276ff",
+   "findings": {
+    "all": 1,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-269",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T17:45:04Z",
+    "ended": "2026-12-17T17:47:06Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 659771,
+      "cache_write": 73782,
+      "input": 20,
+      "output": 5124,
+      "turns": 10,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.4784
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T17:47:06Z"
   }
  ],
  "intent": null,
