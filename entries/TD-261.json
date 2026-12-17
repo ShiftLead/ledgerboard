@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-261",
+ "holder": null,
  "branch": "build-td-261",
  "pr": 613,
  "entered_at": "2026-12-17T22:04:38Z",
@@ -14,7 +14,7 @@
  },
  "moves": 5,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -26,9 +26,9 @@
    "outcome": "ship"
   },
   "protected-read": {
-   "head": "e04d1a9096590ce6c44b8e53212ff757f57de362",
+   "head": "d94c8bdfaf257ad379d249dcaae477cd81214081",
    "stage": "protected-read",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -240,6 +240,59 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T22:04:38Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at d94c8bdf. Done when is met: both commands run under LC_ALL=C PYTHONUTF8=0 PYTHONCOERCECLOCALE=0 and their dashes read back as UTF-8. The three findings on e04d1a90 are fixed: under those settings a ledger in a directory named \u00e9 (as UTF-8 or as the single byte E9) prints a path that opens, a closed stream is skipped, and the test file runs its new class directly. On Python 3.13 the suite (499), the fixtures (544) and ruff pass here; I did not rerun Python 3.10 (cadence/precheck is green on this head). Four of the seven new tests fail on the base code, the Done when ones among them. Neither finding blocks. 1. SPEC.md overstates the path guarantee. The ledger writer passage says a printed path is \"the bytes of the file it names\", the board writer passage that it \"names the file written\", and the Versions note that it is \"the one written\", as in v3.5. That holds where the locale cannot decode the byte (ASCII), but not in a locale such as ISO-8859-1, which decodes every byte, so no surrogate is left to restore. I ran `ledger note` under en_US.ISO-8859-1: a directory holding byte E9 is printed as C3 A9, and one holding C3 A9 as C3 83 C2 A9; neither printed path exists, and the base code printed both correctly. board.py has the same block, read and not run for this case. I do not block on it: the entry asks for UTF-8 whatever the locale, and the case needs both a legacy 8-bit locale and a non-ASCII directory. Before v4.0 is released, either limit the three passages to bytes the locale does not decode and say that a path in an 8-bit locale is printed re-encoded, or print paths from os.fsencode(). 2. Nit, the PR description only: it says the command tests fail without the fix, the path one among them, but test_a_write_prints_a_non_ascii_path_as_its_bytes passes on the base code. It guards against the first version of this PR, not against the original bug.",
+   "by": "ao-ledgerboard-protected-read-td-261",
+   "to": "merge",
+   "head": "d94c8bdfaf257ad379d249dcaae477cd81214081",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-261",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T22:05:10Z",
+    "ended": "2026-12-17T22:07:18Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 122377,
+      "cache_write": 48200,
+      "input": 6,
+      "output": 3011,
+      "turns": 3,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.1452
+      }
+     }
+    },
+    "spent_before": {
+     "claude-fable-5-2": {
+      "input": 12,
+      "output": 7220,
+      "cache_read": 326394,
+      "cache_write": 57081,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.5843
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T22:07:18Z"
   }
  ],
  "intent": null,
@@ -286,5 +339,10 @@
   }
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "d94c8bdfaf257ad379d249dcaae477cd81214081",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
