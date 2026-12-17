@@ -7502,7 +7502,9 @@ def _answers_owing(reads: list[dict], open_texts: Mapping[int, str], known: set[
     named, or under ``Answered by: any`` by a name on ``People:``. It owes the lift to each entry it covers (its
     Context entry and each ``Parts:`` id whose open entry is ``Part of`` it) that is open, carries the gate,
     and has no ``gate lifted`` Log line for it dated on or after ``D - 1`` and no ``gate added`` line dated on
-    or after ``D + 2``."""
+    or after ``D + 2``.
+
+    A sweep fixture holds each condition but the ones marked *implied*, which something else here always backs."""
     groups: dict[tuple[int, str], list[dict]] = {}
     for r in reads:
         it, ctx = r["item"], r["ctx"]
@@ -7524,6 +7526,8 @@ def _answers_owing(reads: list[dict], open_texts: Mapping[int, str], known: set[
         covered = [num]
         for p in it.parts:
             n = _ours(p, r["own"], repo)
+            # "n is None" is implied by "n not in open_texts"; "n == num" by "n not in covered" below, itself implied:
+            # an id owed twice is named once, since every reader of ``owed`` takes it as a set
             if n is None or n == num or n not in open_texts:
                 continue
             par, _ = parse_part_of(_entries(open_texts[n])[0]["part_of_raw"])
@@ -8097,7 +8101,9 @@ def _sweep_closes(r: dict, reads: list[dict], boards: Sequence[Sequence], result
                   open_texts: Mapping[int, str], texts: Mapping[int, str], known: set[int], repo: str,
                   owing: set[tuple[int, str]] = frozenset()) -> bool:
     """The close rule (SPEC *The gate sweep*): whether the sweep closes one open item about this repo's entry.
-    ``owing`` holds each (entry, gate key) an answer still owes a lift (v2.7)."""
+    ``owing`` holds each (entry, gate key) an answer still owes a lift (v2.7).
+
+    A sweep fixture holds each condition but the ones marked *implied*, which something else here always backs."""
     it, (num, gate_key, qual) = r["item"], r["ctx"]
     _, gate = _item_gate(it)
     if it.decided and not waiting_only(it.decided[0]) and not _lifting(it.decided[0], it.lifts, it.answers):
@@ -8108,7 +8114,7 @@ def _sweep_closes(r: dict, reads: list[dict], boards: Sequence[Sequence], result
         if r["head"] != "audit" or it.kind != "act" or not r["own"]:
             return False
         there = qual[len("board "):]
-        tid = _entries(texts[num])[0]["id"] if num in texts else _tid(num)
+        tid = _entries(texts[num])[0]["id"] if num in texts else _tid(num)  # implied: ``known`` is ``texts``' numbers
         lines = [x for x in _log(texts.get(num, "")) if x["kind"] == "gate-lifted"
                  and _gate_key(x["gate"]) == gate_key and x.get("suffix", "").lower() == f"; board {there}"]
         return not lines or _audit_satisfied(reads, boards, there, repo, tid)
@@ -8123,12 +8129,13 @@ def _sweep_closes(r: dict, reads: list[dict], boards: Sequence[Sequence], result
     if qual == "lift":
         return gone
     if head == "no-board" and it.kind == "act":
-        text = texts.get(num, "")
+        text = texts.get(num, "")  # never empty ("if text" is implied): ``_gone()`` found the entry known
         parent, _ = parse_part_of(_entries(text)[0]["part_of_raw"]) if text else (None, None)
         covered = any(x["state"] in ("open", "decided") for x in _covers(
             reads, num, gate, _num(parent) if parent else None, repo))
         return gone or covered
     tid = _entries(texts[num])[0]["id"]
+    # the "event (" test is implied: no check's name is what the slice leaves of a decision gate
     got = _outcome(results, tid, gate[len("event ("): -1])[0] if gate.startswith("event (") else None
     if head == "broken" and it.kind == "act":
         return gone or (got is not None and got != "error")

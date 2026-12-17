@@ -2776,6 +2776,578 @@
   "to_close": {},
   "to_file": {}
  },
+ "rules": {
+  "an event not yet: asked once its gate is over 30 days old": {
+   "2026-11-03": {},
+   "2026-11-04": {
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "decide",
+       "TD-1 event (ready)",
+       "Still waiting on event (ready) for TD-1?"
+      ]
+     ]
+    }
+   }
+  },
+  "answered, no lift: a decision is not asked for 30 days, then asked": {
+   "2026-11-03": {},
+   "2026-11-04": {
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "decide",
+       "TD-1 decision (pat)",
+       "An invented entry"
+      ]
+     ]
+    }
+   }
+  },
+  "answered, no lift: an event's question is not filed for 30 days, then filed": {
+   "2026-11-03": {},
+   "2026-11-04": {
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "decide",
+       "TD-1 event (ready)",
+       "Still waiting on event (ready) for TD-1?"
+      ]
+     ]
+    }
+   }
+  },
+  "audit: an answer about another entry does not satisfy it": {
+   "2026-11-03": {
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "act",
+       "TD-1 decision (pat) board acme/beta",
+       "TD-1's decision (pat) was lifted by an answer on acme/beta's board, which holds no decided item for TD-1."
+      ]
+     ]
+    }
+   }
+  },
+  "audit: an answer on another board does not satisfy it": {
+   "2026-11-03": {
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "act",
+       "TD-1 decision (pat) board acme/beta",
+       "TD-1's decision (pat) was lifted by an answer on acme/beta's board, which holds no decided item for TD-1."
+      ]
+     ]
+    }
+   }
+  },
+  "audit: an answered item satisfies it": {
+   "2026-11-03": {}
+  },
+  "audit: an unanswered item does not satisfy it": {
+   "2026-11-03": {
+    "to_close": {
+     "github.com/acme/beta": [
+      "2026-10-01-00000001"
+     ]
+    },
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "act",
+       "TD-1 decision (pat) board acme/beta",
+       "TD-1's decision (pat) was lifted by an answer on acme/beta's board, which holds no decided item for TD-1."
+      ]
+     ]
+    }
+   }
+  },
+  "close: a look in that act's words, or the act without lift in its Context, stays while the gate stands": {
+   "2026-11-03": {
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "decide",
+       "TD-1 decision (pat)",
+       "An invented entry"
+      ]
+     ]
+    }
+   }
+  },
+  "close: a part's no-board act closes once its parent's question lists it": {
+   "2026-11-03": {
+    "to_close": {
+     "example.com/acme/widgets": [
+      "2026-10-01-00000001"
+     ]
+    }
+   }
+  },
+  "close: a question holding the words has no board stays while its gate stands": {
+   "2026-11-03": {}
+  },
+  "close: a question in the broken check's words, or an act in its own, stays while the gate stands": {
+   "2026-11-03": {}
+  },
+  "close: a question whose Context goes on past the gate stays": {
+   "2026-11-03": {}
+  },
+  "close: a work order stays once its gate is gone, any other answer closes": {
+   "2026-11-03": {
+    "to_close": {
+     "example.com/acme/widgets": [
+      "2026-10-01-00000004",
+      "2026-10-01-00000003",
+      "2026-10-01-00000002"
+     ]
+    }
+   }
+  },
+  "close: an act in its own words stays once the gate is gone": {
+   "2026-11-03": {}
+  },
+  "close: an act in the still-waiting question's words stays once the gate is gone": {
+   "2026-11-03": {}
+  },
+  "close: an audit's words on a look, on another board, or other words, stay": {
+   "2026-11-03": {}
+  },
+  "close: the act for an owed lift closes once nothing is owed": {
+   "2026-11-03": {
+    "to_close": {
+     "example.com/acme/widgets": [
+      "2026-10-01-00000001"
+     ]
+    },
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "decide",
+       "TD-1 decision (pat)",
+       "An invented entry"
+      ]
+     ]
+    }
+   }
+  },
+  "close: the audit's act closes once no Log line names that gate and board": {
+   "2026-11-03": {
+    "to_close": {
+     "example.com/acme/widgets": [
+      "2026-10-01-00000001"
+     ]
+    },
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "act",
+       "TD-1 decision (pat) board acme/alpha",
+       "TD-1's decision (pat) was lifted by an answer on acme/alpha's board, which holds no decided item for TD-1."
+      ],
+      [
+       "act",
+       "TD-1 decision (kim) board acme/beta",
+       "TD-1's decision (kim) was lifted by an answer on acme/beta's board, which holds no decided item for TD-1."
+      ]
+     ]
+    }
+   }
+  },
+  "close: the audit's act closes once that board holds the answer": {
+   "2026-11-03": {
+    "to_close": {
+     "example.com/acme/widgets": [
+      "2026-10-01-00000001"
+     ]
+    }
+   }
+  },
+  "close: the audit's act stays while its Log line is unanswered": {
+   "2026-11-03": {}
+  },
+  "close: the broken-check act, its check errors": {
+   "2026-11-03": {}
+  },
+  "close: the broken-check act, its check errors and the gate is gone": {
+   "2026-11-03": {
+    "to_close": {
+     "example.com/acme/widgets": [
+      "2026-10-01-00000001"
+     ]
+    }
+   }
+  },
+  "close: the broken-check act, its check gives no outcome": {
+   "2026-11-03": {}
+  },
+  "close: the broken-check act, its check says not yet": {
+   "2026-11-03": {
+    "to_close": {
+     "example.com/acme/widgets": [
+      "2026-10-01-00000001"
+     ]
+    }
+   }
+  },
+  "close: the no-board act closes once the gate is gone": {
+   "2026-11-03": {
+    "to_close": {
+     "example.com/acme/widgets": [
+      "2026-10-01-00000001"
+     ]
+    }
+   }
+  },
+  "close: the no-board act closes once the question is open": {
+   "2026-11-03": {
+    "to_close": {
+     "example.com/acme/widgets": [
+      "2026-10-01-00000001"
+     ]
+    }
+   }
+  },
+  "close: the no-board act stays while its gate stands uncovered": {
+   "2026-11-03": {}
+  },
+  "close: the still-waiting question, its check impossible": {
+   "2026-11-03": {
+    "to_close": {
+     "example.com/acme/widgets": [
+      "2026-10-01-00000001"
+     ]
+    },
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "decide",
+       "TD-1 event (ready)",
+       "event (ready) on TD-1 can no longer happen."
+      ]
+     ]
+    }
+   }
+  },
+  "close: the still-waiting question, its check not yet": {
+   "2026-11-03": {}
+  },
+  "close: the still-waiting question, its check not yet and the gate is gone": {
+   "2026-11-03": {
+    "to_close": {
+     "example.com/acme/widgets": [
+      "2026-10-01-00000001"
+     ]
+    }
+   }
+  },
+  "kept waiting: an event's line holds its broken check's act for 30 days": {
+   "2026-11-03": {},
+   "2026-11-04": {
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "act",
+       "TD-1 event (ready)",
+       "Event check broken on TD-1: the check for event (ready) errors."
+      ]
+     ]
+    }
+   }
+  },
+  "kept waiting: another gate's line holds nothing": {
+   "2026-11-03": {
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "decide",
+       "TD-1 decision (pat)",
+       "An invented entry"
+      ]
+     ]
+    }
+   }
+  },
+  "kept waiting: not asked for 30 days, then asked": {
+   "2026-11-03": {},
+   "2026-11-04": {
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "decide",
+       "TD-1 decision (pat)",
+       "An invented entry"
+      ]
+     ]
+    }
+   }
+  },
+  "owing: a lift logged the day before the answer is its lift": {
+   "2026-11-03": {
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "decide",
+       "TD-1 decision (pat)",
+       "An invented entry"
+      ]
+     ]
+    }
+   }
+  },
+  "owing: a lift logged two days before the answer is not": {
+   "2026-11-03": {
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "act",
+       "TD-1 decision (pat) lift",
+       "decision (pat) on TD-1 was answered with a lift on 2026-10-20 but still stands on TD-1: lift it."
+      ]
+     ]
+    }
+   }
+  },
+  "owing: an act closed unlifted, dated the day before the answer": {
+   "2026-11-03": {}
+  },
+  "owing: an act closed unlifted, dated two days before it": {
+   "2026-11-03": {
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "act",
+       "TD-1 decision (pat) lift",
+       "decision (pat) on TD-1 was answered with a lift on 2026-10-20 but still stands on TD-1: lift it."
+      ]
+     ]
+    }
+   }
+  },
+  "owing: an answer by no one named": {
+   "2026-11-03": {
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "act",
+       "TD-1 decision (pat) lift",
+       "decision (pat) on TD-1 was answered with a lift on 2026-10-20 but still stands on TD-1: lift it."
+      ]
+     ]
+    }
+   }
+  },
+  "owing: an answer on a board that does not list the person, or lists nobody": {
+   "2026-11-03": {
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "decide",
+       "TD-1 decision (pat)",
+       "An invented entry"
+      ]
+     ]
+    }
+   }
+  },
+  "owing: an answer whose Context entry is in no ledger owes its parts nothing": {
+   "2026-11-03": {
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "decide",
+       "TD-1 decision (pat)",
+       "An invented entry"
+      ]
+     ]
+    }
+   }
+  },
+  "owing: an answer whose Context names no gate, or goes on past it, is none": {
+   "2026-11-03": {
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "decide",
+       "TD-1 decision (pat)",
+       "An invented entry"
+      ]
+     ]
+    }
+   }
+  },
+  "owing: an answered act is no answer": {
+   "2026-11-03": {
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "decide",
+       "TD-1 decision (pat)",
+       "An invented entry"
+      ]
+     ]
+    }
+   }
+  },
+  "owing: an open act, however old, is not filed twice and stays": {
+   "2026-11-03": {},
+   "2026-11-19": {}
+  },
+  "owing: an open look in the act's words, or the host's own act, is not the act": {
+   "2026-11-03": {
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "act",
+       "TD-1 decision (pat) lift",
+       "decision (pat) on TD-1 was answered with a lift on 2026-10-20 but still stands on TD-1: lift it."
+      ]
+     ]
+    }
+   }
+  },
+  "owing: another person's answer, the board letting any of its people answer": {
+   "2026-11-03": {
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "act",
+       "TD-1 decision (pat) lift",
+       "decision (pat) on TD-1 was answered with a lift on 2026-10-20 but still stands on TD-1: lift it."
+      ]
+     ]
+    }
+   }
+  },
+  "owing: another person's answer, the board letting only the person answer": {
+   "2026-11-03": {
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "decide",
+       "TD-1 decision (pat)",
+       "An invented entry"
+      ]
+     ]
+    }
+   }
+  },
+  "owing: from the day of the answer, not the day before": {
+   "2026-10-19": {
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "decide",
+       "TD-1 decision (pat)",
+       "An invented entry"
+      ]
+     ]
+    }
+   },
+   "2026-10-20": {
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "act",
+       "TD-1 decision (pat) lift",
+       "decision (pat) on TD-1 was answered with a lift on 2026-10-20 but still stands on TD-1: lift it."
+      ]
+     ]
+    }
+   }
+  },
+  "owing: only the open parts of the entry": {
+   "2026-11-03": {
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "act",
+       "TD-1 decision (pat) lift",
+       "decision (pat) on TD-1 was answered with a lift on 2026-10-20 but still stands on TD-1, TD-2: lift it."
+      ],
+      [
+       "decide",
+       "TD-3 decision (pat)",
+       "An invented entry"
+      ],
+      [
+       "decide",
+       "TD-4 decision (pat)",
+       "An invented entry"
+      ]
+     ]
+    }
+   }
+  },
+  "owing: the act is filed for 30 days, then the question is asked again": {
+   "2026-11-18": {
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "act",
+       "TD-1 decision (pat) lift",
+       "decision (pat) on TD-1 was answered with a lift on 2026-10-20 but still stands on TD-1: lift it."
+      ]
+     ]
+    }
+   },
+   "2026-11-19": {
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "decide",
+       "TD-1 decision (pat)",
+       "An invented entry"
+      ]
+     ]
+    }
+   }
+  },
+  "owing: the gate added again the day after the answer still owes": {
+   "2026-11-03": {
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "act",
+       "TD-1 decision (pat) lift",
+       "decision (pat) on TD-1 was answered with a lift on 2026-10-20 but still stands on TD-1: lift it."
+      ]
+     ]
+    }
+   }
+  },
+  "owing: the gate added again two days after the answer is a new question": {
+   "2026-11-03": {
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "decide",
+       "TD-1 decision (pat)",
+       "An invented entry"
+      ]
+     ]
+    }
+   }
+  },
+  "until: lifts on its day, not the day before": {
+   "2026-11-03": {},
+   "2026-11-04": {
+    "lifts": [
+     [
+      "TD-1",
+      "until 2026-11-04"
+     ]
+    ]
+   }
+  },
+  "until: read against the UTC day": {
+   "2026-11-04": {}
+  }
+ },
  "runs": {
   "reask_days 0": {
    "lifts": [
