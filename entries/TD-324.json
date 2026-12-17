@@ -2,18 +2,18 @@
  "id": "TD-324",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "build",
- "holder": "ao-ledgerboard-build-td-324",
+ "stage": "review",
+ "holder": null,
  "branch": "build-td-324",
  "pr": 623,
- "entered_at": "2026-12-17T23:31:50Z",
+ "entered_at": "2026-12-17T23:38:51Z",
  "counts": {
-  "build:work-pushed": 2,
+  "build:work-pushed": 3,
   "review:ship": 2,
   "protected-read:changes-wanted": 2
  },
- "moves": 6,
- "offers": 1,
+ "moves": 7,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -305,6 +305,55 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T23:31:50Z"
+  },
+  {
+   "from": "build",
+   "outcome": "work-pushed",
+   "reason": "Review fixes at b27f3fb9: a blank Priority below a header that lacks it is now a misplaced section (misplaced-name, editable), never the field; SPEC v4.0 note says so; fixtures TD-747..749 (field line, list item, entry end) and TD-750..752 (emphasis, backticks, dash). TD-340 filed for Type/Blocked by/Part of. Precheck green.",
+   "by": "ao-ledgerboard-build-td-324",
+   "to": "review",
+   "head": "b27f3fb92de0582c66a1ef451910d1c9b64b88f7",
+   "run": {
+    "session": "ao-ledgerboard-build-td-324",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T23:32:33Z",
+    "ended": "2026-12-17T23:38:51Z",
+    "models": {
+     "claude-opus-5-5": {
+      "cache_read": 1012786,
+      "cache_write": 60049,
+      "input": 32,
+      "output": 8804,
+      "turns": 16,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.8591
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-5": {
+      "input": 108,
+      "output": 19073,
+      "cache_read": 3340464,
+      "cache_write": 118474,
+      "turns": 52,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.9978
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T23:38:51Z"
   }
  ],
  "intent": null,
