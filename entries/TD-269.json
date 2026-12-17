@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-269",
+ "holder": null,
  "branch": "build-td-269",
  "pr": 571,
  "entered_at": "2026-12-17T17:55:46Z",
@@ -14,7 +14,7 @@
  },
  "moves": 4,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -23,6 +23,11 @@
   "review": {
    "head": "9afbfc33a26407fc72da98edf78f32f762c089d2",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "9afbfc33a26407fc72da98edf78f32f762c089d2",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -206,6 +211,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T17:55:46Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 9afbfc33. The work meets the Done when: an entry with an empty or comment-only title reads every field of its header block, with or without a blank line after the heading, with CRLF, and with a multi-line comment for a title; the next entry is no longer swallowed. The earlier review's blocking finding is fixed: an untitled held entry with no Ask gives a decide that item_file() files, on this repo's board and on another's. The three changed fixture sets fail on the old code and pass on the new; 451 tests and 535 fixtures pass at the head. 1 finding, not blocking: the branch conflicts with main at 03bd05f7 (#570, TD-268), in fixtures/run.py's docstring alone, where both add a bullet at the same place. Rebase and keep both bullets before merging. Resolved that way in a scratch copy, 453 tests (1 skipped) and 536 fixtures pass.",
+   "by": "ao-ledgerboard-protected-read-td-269",
+   "to": "merge",
+   "head": "9afbfc33a26407fc72da98edf78f32f762c089d2",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-269",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T17:57:37Z",
+    "ended": "2026-12-17T18:01:18Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 637164,
+      "cache_write": 96630,
+      "input": 16,
+      "output": 7773,
+      "turns": 8,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 2.4807
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T18:01:18Z"
   }
  ],
  "intent": null,
@@ -240,5 +286,10 @@
   "ao-ledgerboard-protected-read-td-269": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "9afbfc33a26407fc72da98edf78f32f762c089d2",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
