@@ -87,6 +87,45 @@ Ledgerboard: 2
 
 **Ask:** say go on the export format.
 
+## TD-761: A blank blocker and an archived one in the header, a decision below it
+
+**Priority:** High
+**Status:** Open
+**Blocked by:**
+**Blocked by:** TD-750
+
+**Why:** a reason.
+
+**Blocked by:** decision (Pat)
+
+**Ask:** say go on the export format.
+
+## TD-762: An archived blocker, then a blank one, two blockers below the header
+
+**Priority:** High
+**Status:** Open
+**Blocked by:** TD-750
+**Blocked by:**
+
+**Why:** a reason.
+
+**blocked-by:** decision (Pat)
+
+**Blocked by:** TD-750
+
+**Ask:** say go on the export format.
+
+## TD-763: Two archived blockers in the header and none blank, a misplaced line below it
+
+**Priority:** High
+**Status:** Open
+**Blocked by:** TD-750
+**Blocked by:** TD-749
+
+**Why:** a reason.
+
+**Blocked by:** TD-751
+
 ## TD-759:
 
 **Priority:** High

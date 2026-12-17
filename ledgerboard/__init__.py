@@ -278,7 +278,8 @@ def entries(text: str) -> list[dict]:
     HTML comments are dropped first: the seed ledger's entry template is a commented-out
     `## TD-001: …` that is not an entry. Priority, Type, Blocked by and Part of come from the
     header block; where it lacks one or leaves it blank, one written further down the body, its name in any spelling
-    the header takes (v4.0), is still read (the safe direction) and flagged. Under a heading with no title a Status is
+    the header takes (v4.0), is still read (the safe direction) and flagged. Where one of several header Blocked by lines
+    is blank, the lines below are read with the header's (v4.0). Under a heading with no title a Status is
     read so too, and ``_untitled_header()`` reads the header (v4.0). ``repeated`` names the fields the header block
     gives on more than one line (v4.0)."""
     text = COMMENT_RE.sub("", text)
@@ -298,6 +299,11 @@ def entries(text: str) -> list[dict]:
                     fields[key] = value
                     if key not in below:
                         below.append(key)
+            elif key == "blocked by" and title and not all(v.strip(" \t\r") for v in _header_values(body)[key]):
+                # v4.0: a header with a blank Blocked by line has not said all: the lines below hold the entry too
+                if (_below_header(rest, key, rx) or "").strip(" \t\r"):
+                    fields[key] = _below_header(body, key, rx) or ""
+                    below.append(key)
         prio = first_word(fields.get("priority")) or None
         type_raw = fields.get("type") or None
         blocked = fields.get("blocked by") or None  # an empty field (the template's line left blank) blocks nothing
