@@ -139,8 +139,8 @@ then reads the body without the tail, as meant.
 **The tail check.** Before its other read-back, `edit_entry()`, `_logged()`, `status_notes_to_log()`,
 `migrate_body()` and `entry_text()` each compare `_entry_tail()` of what they are about to return with the tail they
 were given (`""` for `entry_text()`), leading blank lines dropped from both, and refuse any difference. So a writer
-that forgets the tail is refused, not silent, and no write moves text into the tail or out of it. Four kinds of write
-that were accepted before are refused by it:
+that forgets the tail is refused, not silent, and no write moves text into the tail or out of it. That comparison is
+the rule; the writes accepted before that it refuses are these, as far as round 7's runs found:
 
 - on an entry with no closing rule, words that end the body in a thematic break below a blank line (`edit --section
   Fix` with `Steps.`, a blank line, `---` where the Fix is last; a new entry whose last section ends so), and an
@@ -148,10 +148,12 @@ that were accepted before are refused by it:
   rule, which nobody asked for. The refusal says: *the entry would end in a thematic break, which is its closing rule
   and no section's text — leave the break out, or delete it by hand first*;
 - on an entry with a closing rule, words put right above it that end in a comment-only line (the comment would join
-  the tail), and words that open a code fence and never close it (the rule would be inside the fence, so no rule).
-  The refusal, for any difference where the tail given was not empty, says: *the entry's closing rule would not stay
-  its end as written — end the words with text, not a comment or an open code fence*.
+  the tail), words there that open a code fence and never close it (the rule would be inside the fence, so no rule),
+  and an `edit --remove` that leaves a comment-only line right above it. The refusal, for any difference where the tail
+  given was not empty, says: *the entry's closing rule would not stay its end as written — leave no comment-only line
+  and no open code fence right above it*.
 
+The check runs first, so where a write would fail both it and the older read-back, its sentence is the one given.
 Where the entry has a closing rule already, words ending in a break are accepted: the typed break is then text above
 the rule, as *The one line* says.
 
@@ -233,8 +235,8 @@ and a new bullet after *The body* bullet and its sub-bullets, before *Data field
 >   adds or replaces, with one blank line put between them where the closing tail, with comments dropped, does not
 >   open with a blank line and the body above it is not empty. A write after which the closing
 >   tail, its leading blank lines aside, would not be the one the entry had is refused: on an entry with none, a
->   section's words ending the body in such a line, or a section removed from below one; on an entry with one, words
->   above it that end in a comment-only line or leave a code fence open. A fence line inside a comment in the closing tail pairs with none above it (`fence-open`).
+>   section's words ending the body in such a line, or a section removed from below one; on an entry with one, a
+>   write that leaves a comment-only line it did not have there, or an open code fence, right above it. A fence line inside a comment in the closing tail pairs with none above it (`fence-open`).
 >   Only the last such line is one; a break with words after it, or with words on the line above it (a setext
 >   underline), is text.
 
@@ -333,7 +335,8 @@ All invented, no real ledger's text. Each `check()` case calls `check()` (so `bo
   no rule (refused, in the check's words), and on one with a closing rule (accepted, the typed break above the rule);
   `edit --section Ask --remove` on an ungated `Fix / (blank) / --- / (blank) / Ask` (refused, the same words); on
   an entry ending in its Fix and a closing rule, `edit --section Fix` with `x / (blank) / <!-- c -->` and with
-  ``x / (blank) / ``` `` (each refused, in the second message's words); and an `entry_text` case whose last section ends `(blank) / ---` (refused, in the first message's words). In `fixtures/lift/`, a
+  ``x / (blank) / ``` `` (each refused, in the second message's words), and `edit --section Ask --remove` on an ungated `Fix / (blank) /
+  <!-- k --> / (blank) / Ask / (blank) / ---` (refused, the same); and an `entry_text` case whose last section ends `(blank) / ---` (refused, in the first message's words). In `fixtures/lift/`, a
   `lift_gate()` and a `reassign_gate()` on an entry with a closing rule (the Log line above it, the tail kept).
 - `fixtures/ledger_writer/`: `migrate-body` on a ledger holding an entry whose Ask has a second paragraph and a
   closing rule (the Context made, the tail last, as written) and one whose only extra line is the rule (already
