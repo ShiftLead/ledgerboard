@@ -33,7 +33,8 @@ takes (v4.0: before, only the exact one), is still read where the header lacks t
 (ℹ `below-header`). Such a line is the entry's field, not a misplaced section: `check()` gives it no
 `misplaced-name`, and every edit, `edit`'s `remove` among them, refuses the entry until the line is moved into the
 header by hand (*Canonical form*). Where the header has the field, the header's is read and the line below is a
-misplaced section (*edit*). `check()` reads on past a field below the header: it never raises on an entry `entries()` reads (TD-049).
+misplaced section (*edit*). `check()` reads on past a field below the header: it never
+raises on an entry `entries()` reads (TD-049).
 A `Priority` other than High, Medium or Low (v2.4) is read after Low and flagged (`priority`): an error on
 an entry the edit changed, ℹ on a standing ledger.
 
