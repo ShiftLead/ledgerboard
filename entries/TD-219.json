@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-219",
+ "holder": null,
  "branch": "build-td-219",
  "pr": 555,
  "entered_at": "2026-12-17T16:12:44Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "882afecfb490cf57401dff77282c6512f8193faa",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "882afecfb490cf57401dff77282c6512f8193faa",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T16:12:44Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 882afecfb490cf57401dff77282c6512f8193faa. Ready to merge; one finding, not blocking. The Done when is met: I made each of the seven changes alone, and each fails a named case of the new `rules` group. The suite (425) and the fixtures (506) pass at the head. The module's diff is comments and docstrings only. I also mutated the conditions of _answers_owing() and _sweep_closes() (211 mutants, 17 alive). The survivors the new comments mark as implied fit what they say. TD-315's claim holds: with its two changes made at once, the suite and every fixture still pass. 1. (not blocking) The claim that a sweep fixture \"holds each condition but the ones marked implied\" (both docstrings, ledgerboard/__init__.py; also TD-219's Log line, and the PR body's \"change nothing a sweep can show\") is too wide: three case-folds are neither held nor marked, and each changes a sweep's result. - _answers_owing(), `people = {p.lower() ...}`: with `People: Pat` and a gate `decision (pat)`, removing the fold files the question again in place of the owed-lift act. - _answers_owing(), `by = (it.decided_by or \"\").strip().lower()`: the same result for an answer `by Pat`. - _sweep_closes(), `x.get(\"suffix\", \"\").lower()`: with a Log line `; board Acme/Beta`, removing the fold closes the audit's act while the lift is still unanswered. With all three removed at once, the suite and every fixture still pass. The code is right today. Fix: three more `rules` cases with a capital in the name, or narrow the sentence to say that case-folding is not held.",
+   "by": "ao-ledgerboard-protected-read-td-219",
+   "to": "merge",
+   "head": "882afecfb490cf57401dff77282c6512f8193faa",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-219",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T16:13:01Z",
+    "ended": "2026-12-17T16:18:36Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 709025,
+      "cache_write": 102079,
+      "input": 18,
+      "output": 9587,
+      "turns": 9,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 2.6984
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T16:18:36Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-219": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "882afecfb490cf57401dff77282c6512f8193faa",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
