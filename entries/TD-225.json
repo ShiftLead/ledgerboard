@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-225",
+ "holder": null,
  "branch": "build-td-225",
  "pr": 579,
  "entered_at": "2026-12-17T19:13:33Z",
@@ -14,7 +14,7 @@
  },
  "moves": 4,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -23,6 +23,11 @@
   "review": {
    "head": "c686235a1fec44b0f3309c7729cb21d3246fe87a",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "c686235a1fec44b0f3309c7729cb21d3246fe87a",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -206,6 +211,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T19:13:33Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Ready at c686235a, main merged in. In a clone at that head: 456 tests, 541 fixtures, ruff and the ledger check pass. I appended 19 process or network forms (os.system, popen, posix_spawn, execvp, fork, kill, star and renamed imports, subprocess, pty, asyncio, ctypes and others) to each of the three files, and all are refused; a with open() and the file-reading imports I tried are refused in __init__.py. So the Done when holds for a file read and a process call written plainly, and the AGENTS.md text says what is held. Two non-blocking findings, both in READ_METHODS of tests/test_boundary.py. 1. Still open from the last review: path.is_symlink(), path.samefile(), path.resolve(), and also path.is_mount(), path.owner() and readall(), added to __init__.py, pass; adding the names closes it. 2. Writes through a passed-in path are not looked at: path.write_text() or path.unlink() added to __init__.py passes, though the module is meant to be pure functions over text. This is outside the Done when, which names reads; adding write_text, write_bytes, unlink, mkdir, rename, touch and rmdir to the refused methods would cover the common ones (leave out replace, which str has too).",
+   "by": "ao-ledgerboard-protected-read-td-225",
+   "to": "merge",
+   "head": "c686235a1fec44b0f3309c7729cb21d3246fe87a",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-225",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T19:13:45Z",
+    "ended": "2026-12-17T19:16:07Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 62526,
+      "cache_write": 39573,
+      "input": 4,
+      "output": 2155,
+      "turns": 2,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.9149
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T19:16:07Z"
   }
  ],
  "intent": null,
@@ -240,5 +286,10 @@
   "ao-ledgerboard-protected-read-td-225": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "c686235a1fec44b0f3309c7729cb21d3246fe87a",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
