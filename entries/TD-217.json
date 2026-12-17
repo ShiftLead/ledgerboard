@@ -2,18 +2,18 @@
  "id": "TD-217",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-217",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-217",
  "pr": 553,
- "entered_at": "2026-12-17T16:16:46Z",
+ "entered_at": "2026-12-17T16:22:29Z",
  "counts": {
   "build:work-pushed": 2,
-  "review:ship": 1,
+  "review:ship": 2,
   "protected-read:changes-wanted": 1
  },
- "moves": 4,
- "offers": 1,
+ "moves": 5,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -21,7 +21,7 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "f2521a0c7c190659d8842e27790f4bcfbaeceae4",
+   "head": "1ea30ea8db345ea306a7ea9078c3d99a41328bea",
    "stage": "review",
    "outcome": "ship"
   },
@@ -199,6 +199,59 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T16:16:46Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Ready at 1ea30ea8. Suite (427 tests), ruff and all 506 fixtures pass. I ran 20 single mutations of tripwire(), including each change TD-217 probed, against the fixtures alone: 18 fail, and the 2 that survive (it.decided is not None in newly_lifted; the head half of still) are equivalent, as the PR says. Both blocking findings from the read of f2521a0c are closed: reading People and Answered by from the head board fails a fixture, and so does reading the other entry's gate from the base ledger. The new SPEC sentence matches lifts[-1]. One non-blocking finding: the Log line in docs/ledger/archive/TD-217.md says 'every change the entry names fails a fixture', but the entry's Why also names the 'decided is not None' and 'closed is None' operands of newly_lifted, and some of those (it.decided is not None, it.closed is None) are equivalent and can fail none. The PR body says so; the archive line overstates it.",
+   "by": "ao-ledgerboard-review-td-217",
+   "to": "protected-read",
+   "head": "1ea30ea8db345ea306a7ea9078c3d99a41328bea",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-217",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T16:17:02Z",
+    "ended": "2026-12-17T16:22:29Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 1024646,
+      "cache_write": 87535,
+      "input": 24,
+      "output": 5213,
+      "turns": 12,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6072
+      }
+     }
+    },
+    "spent_before": {
+     "claude-sonnet-5-5": {
+      "input": 20,
+      "output": 5847,
+      "cache_read": 826255,
+      "cache_write": 100110,
+      "turns": 10,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6242
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T16:22:29Z"
   }
  ],
  "intent": null,
