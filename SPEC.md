@@ -2879,8 +2879,8 @@ judged as before.
 **v4.0 asks again after a close as `lifted`** (TD-240; *The gate sweep*): an item closed with the why `lifted` opens
 no re-ask window, whatever its answer, as SPEC already said. A work order (`Rewrite the check`, `One more round`)
 closed so, as the ledger lift's `decided` form closes one (*The merge gate's verdicts*), kept the sweep from asking
-about the gate, added again, until the answer was `reask_days` old. No parse changes, and an item closed with any other why, or open, is read
-as before.
+about the gate, added again, until the answer was `reask_days` old. No parse changes, and an item closed with any
+other why, or open, is read as before.
 
 ## Appendix: grammar
 
