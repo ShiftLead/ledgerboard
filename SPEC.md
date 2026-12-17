@@ -1864,8 +1864,9 @@ item only when it is added.
   <text>`: the group's text less the session, the host's match with its closing backtick, and its run-on,
   collapsed and trimmed of `,`, `;` and spaces, which no file holds; text before the host stays in it.
   A line of the archive's own text is named at the path `(archive)` and its line in the archive, which `board.py split` gives as the archive's path; an open twin's note is at its file's heading,
-  `open twin's detail not carried` or `open twin's line not carried` (a reply, a `Due` or a `Hide until` the
-  closed line lacks or holds otherwise).
+  `open twin's detail not carried` or `open twin's line not carried` (a reply, a `Due`, a `Hide until` or a
+  `Decided`, its answer, person or date, the closed line lacks or holds otherwise; a `Decided` with a date that is
+  no day, or before or after a `Closed:` on the open line, among them).
 
 ## Edits
 
@@ -2942,6 +2943,10 @@ held entry pickable. A ledger with no field below its header, or one line of eac
 raised there, and one such date could stop the sweep for every entry. `check()` flags such a Log line `log-line`, an
 error on an entry the edit changed and information on a standing one, so an Ask whose Log holds one is not read as
 answered until the date is fixed (`decision-missing`). No parse, item key, canonical form or Log line changes.
+
+**v4.0 names an answer a split leaves behind** (TD-276; *The board as a directory*, *Migration*):
+`split_board_notes()` gives `open twin's line not carried` for an open line whose `Decided` its closed twin lacks or
+holds otherwise, where v3.5 said nothing. What `split_board()` writes is unchanged.
 
 ## Appendix: grammar
 

@@ -1329,6 +1329,7 @@ ANSWERS_RE = re.compile(r"(?:^|(?<=[.?!]\s))Answers:\s*(?P<answers>(?:(?!\bAnswe
 # `Lifts: a | b.` (v2.3): which of a decide's answers lift the gate its Context names, after its Answers: and
 # ahead of its Decided:; written only when it is not `Go` alone, so none means `Go`. What a lift does is v2.4's.
 LIFTS_RE = re.compile(r"(?<=[.?!]\s)Lifts:\s*(?P<lifts>(?:(?!\b(?:Lifts|Answers):).)*?)\.?\s*(?:\bDecided:.*)?$")
+END_FIELD_RE = re.compile(r"(?<=[.?!]\s)(?:Closed|Decided):")  # where a trailing field starts (v4.0)
 # A reply — what the person said back on the item's own line: ` — <name>, YYYY-MM-DD: <words>`,
 # after the item's Due: and ahead of its trailing Answers:/Decided:/Closed: fields, any number of
 # them in a row. <name> is any short run with no comma or dash.
@@ -4407,6 +4408,18 @@ def _collapsed(text: str) -> str:
     return " ".join(text.split())
 
 
+def _line_decided(line: str) -> list[tuple[str, str] | None]:
+    """(words, date as written) of the `Decided:` that ends a v2 line at each of its ends, or None where none does
+    (v4.0): the ends are the start of its first `Closed:`, of each `Closed:` and `Decided:` after that, then its own.
+    The first is the one ``item_key()`` leaves out and a closed line's file holds; an open line's own end is where
+    its reader reads one. A date that is no day counts, so an answer is seen even where ``parse_decided()`` reads
+    none."""
+    c = CLOSED_RE.search(line)
+    ends = [c.start(), *(m.start() for m in END_FIELD_RE.finditer(line, c.end("date")))] if c else []
+    found = [DECIDED_RE.search(line[:e]) for e in (*ends, len(line))]
+    return [(_collapsed(m.group("text")), m.group("date")) if m else None for m in found]
+
+
 def split_board_notes(files: Mapping[str, str], board: str, archive: str = "") -> list[tuple[str, int, str, str]]:
     """What a caller warns about after a split (v3.0, SPEC *Migration*), ``(path, line number, line, why)``, nothing
     rewritten: ``files`` is ``split_board(board, archive)``. `README.md`'s lines that may still describe the v2
@@ -4441,7 +4454,8 @@ def split_board_notes(files: Mapping[str, str], board: str, archive: str = "") -
         cr = _collapsed(ct[cs[0]:cs[1]]) if cs else ""
         if (tr and tr not in cr) or ((twin.due, twin.bad_due) != (None, None)
                                      and (twin.due, twin.bad_due) != (it.due, it.bad_due)) \
-                or (twin.hide_until is not None and twin.hide_until != it.hide_until):
+                or (twin.hide_until is not None and twin.hide_until != it.hide_until) \
+                or set(_line_decided(twin.raw)) - {None, _line_decided(it.raw)[0]}:
             out.append((path, 1, head, "open twin's line not carried"))
     for it, path, _, p in parsed:
         if p is None:
