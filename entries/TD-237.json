@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "build",
- "holder": null,
+ "holder": "ao-ledgerboard-build-td-237",
  "branch": "build-td-237",
  "pr": 566,
  "entered_at": "2026-12-17T17:19:34Z",
@@ -14,7 +14,7 @@
   "review:changes-wanted": 1
  },
  "moves": 5,
- "offers": 0,
+ "offers": 1,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -269,14 +269,14 @@
  "spent_before": {
   "ao-ledgerboard-build-td-237": {
    "claude-opus-5-5": {
-    "input": 2495,
-    "output": 17787,
-    "cache_read": 2169805,
-    "cache_write": 162985,
-    "turns": 17,
+    "input": 4523,
+    "output": 28228,
+    "cache_read": 3102889,
+    "cache_write": 230247,
+    "turns": 31,
     "unweighed": 0,
     "figure": {
-     "\u2248$": 2.1036
+     "\u2248$": 3.0452
     }
    }
   },
