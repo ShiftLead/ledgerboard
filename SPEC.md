@@ -1866,7 +1866,7 @@ item only when it is added.
   A line of the archive's own text is named at the path `(archive)` and its line in the archive, which `board.py split` gives as the archive's path; an open twin's note is at its file's heading,
   `open twin's detail not carried` or `open twin's line not carried` (a reply, a `Due`, a `Hide until` or a
   `Decided`, its answer, person or date, the closed line lacks or holds otherwise; a `Decided` with a date that is
-  no day, or before a `Closed:` on the open line, among them).
+  no day, or before or after a `Closed:` on the open line, among them).
 
 ## Edits
 
