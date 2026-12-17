@@ -2,18 +2,19 @@
  "id": "TD-237",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-237",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-237",
  "pr": 566,
- "entered_at": "2026-12-17T17:17:14Z",
+ "entered_at": "2026-12-17T17:19:34Z",
  "counts": {
   "build:work-pushed": 2,
   "review:ship": 1,
-  "protected-read:refused": 1
+  "protected-read:refused": 1,
+  "review:changes-wanted": 1
  },
- "moves": 4,
- "offers": 1,
+ "moves": 5,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -21,9 +22,9 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "6a275b00238033bf0394e9f2764539c537f75dbd",
+   "head": "ab48a915c755eba55a9392402d9cf2da5a359973",
    "stage": "review",
-   "outcome": "ship"
+   "outcome": "changes-wanted"
   },
   "protected-read": {
    "head": "6a275b00238033bf0394e9f2764539c537f75dbd",
@@ -208,6 +209,59 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T17:17:14Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Read at ab48a915; suite (445) and fixtures (525) pass. 1. Blocking: SPEC.md, the new `Fields:` paragraph, still does not give the writer's answer for an undeclared field, which is the Done when. It says the flag is info on a standing entry and lists the refusals as a `new`, a `set` that brings one, and a `reopen`. `renumber` also refuses one, on an untouched standing entry: its gate compares flags by (kind, id, text) and checks the entry under the new number as new. Reproduced at the head: a ledger with `Fields: Owner = a | b` and a standing TD-001 carrying `**Area:** parser`; `renumber TD-001 --id TD-009` exits 1, \"refused, nothing written \u2014 TD-009: field area has no vocabulary on the preamble Fields: line\". Main does the same, while `set TD-001 --priority High` and `note` on that entry write. So a reader following the new text expects the renumber to go through. Either name `renumber` in the paragraph, with a ledger_writer fixture, or change renumber to treat the fault as standing and say that. 2. Non-blocking: the v4.0 note (and the PR body) says the only change to a body section named Tracker is that `edit` no longer adds it and `--remove` takes it. Adding it to HEADER_NAMES changes two more writers, in any ledger, with or without a `Fields:` line: `entry_text()` (so `new`) now refuses a `Tracker` body section (\"Tracker is a header field: use set\"), and `migrate-body` now refuses to respell `**Tracker.** ABC-1` (\"would make it a section this format reads\"). Main writes both; reproduced on both commits. Both belong in the v4.0 note for consumers taking the release.",
+   "by": "ao-ledgerboard-review-td-237",
+   "to": "build",
+   "head": "ab48a915c755eba55a9392402d9cf2da5a359973",
+   "findings": {
+    "all": 2,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-237",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T17:17:28Z",
+    "ended": "2026-12-17T17:19:34Z",
+    "models": {
+     "claude-sonnet-5-5": {
+      "cache_read": 585360,
+      "cache_write": 91820,
+      "input": 16,
+      "output": 6032,
+      "turns": 8,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.5447
+      }
+     }
+    },
+    "spent_before": {
+     "claude-sonnet-5-5": {
+      "input": 20,
+      "output": 7464,
+      "cache_read": 944992,
+      "cache_write": 114270,
+      "turns": 10,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.7208
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-17T17:19:34Z"
   }
  ],
  "intent": null,
