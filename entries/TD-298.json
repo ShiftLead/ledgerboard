@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-298",
+ "holder": null,
  "branch": "build-td-298",
  "pr": 664,
  "entered_at": "2026-12-18T18:28:49Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "68cf802a46308ee0442bbf20cd5262217e4b0f52",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "68cf802a46308ee0442bbf20cd5262217e4b0f52",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-18T18:28:49Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 68cf802a46308ee0442bbf20cd5262217e4b0f52. Ready: Done when is met. Each new BoardItem comment was checked against parse_item(), _parse_open(), _v2_fill()/_v2_read(), _detail_source(), edit_item() and _split_file() and holds: line is 0 only for an item file; an item file's detail is its body up to the Log with blank ends dropped; _v2_fill() fills every v3.0 field but path; fields is what the split file's header gets; raw is the line as written. Suite (541), fixtures (554), ruff and ledger --check pass in a clone at the head; the wording test fails without the change, the two behaviour tests pin what the comments say. Two minor findings, neither blocking: (1) the id comment says a v2 item's id is made from 'its item_key()', but _v2_read() keys '- [ ] ' plus the line's text after its tick, so an indented line's id is not key_id(item_key(line)) (probe: id 52295b96 against ebc14de8; SPEC *Reading a board* says it exactly); the test uses an unindented line, where the two agree. (2) decided_by's comment says 'its by <person>', but in a delegated value (by <delegate> for <person> (<scope>)) the word after 'by' is the delegate and decided_by is the person; the decided_delegate comment beside it covers the case.",
+   "by": "ao-ledgerboard-protected-read-td-298",
+   "to": "merge",
+   "head": "68cf802a46308ee0442bbf20cd5262217e4b0f52",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-298",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-18T18:29:49Z",
+    "ended": "2026-12-18T18:33:11Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 844326,
+      "cache_write": 101964,
+      "input": 20,
+      "output": 6522,
+      "turns": 10,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 2.5767
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-18T18:33:11Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-298": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "68cf802a46308ee0442bbf20cd5262217e4b0f52",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
