@@ -1,6 +1,11 @@
 {
  "base": "b3347ab0b5a76df0e41d8d1eb3b7d6fff3f19123",
- "ended": null,
+ "ended": {
+  "at": "2026-12-18T19:02:10Z",
+  "by": "ao-ledgerboard-audit-lb-grind-tests-audit",
+  "outcome": "nothing-found",
+  "reason": "Read the 20 merged PRs #647-#667 and their test diffs. Reverted each of the 7 behavioural code changes in ledgerboard/ (code-span fence stand-in, _ledger_beside, no-op edit plan, header-Ask context, Ask hint, renumber Log-while, plan_relink path); each made the suite or fixtures fail. The other changes are docstring or comment wording. Found no timing- or machine-dependent test: the zone tests pin TZ and retry across midnight, and the oldest-python test stubs uv."
+ },
  "handed": [
   {
    "pr": 591,
@@ -11,8 +16,8 @@
    "read_from": "a293e8732ded3aa2700eb20b6eaa2c8791616249"
   }
  ],
- "holder": "ao-ledgerboard-audit-lb-grind-tests-audit",
+ "holder": null,
  "offers": 1,
- "read_from": "a63b0c27e6af4d11566e3e5d4d7f327e98746e8a",
+ "read_from": "b3347ab0b5a76df0e41d8d1eb3b7d6fff3f19123",
  "started_at": "2026-12-18T18:50:21Z"
 }
