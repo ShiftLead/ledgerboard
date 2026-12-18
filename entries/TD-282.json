@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-282",
+ "holder": null,
  "branch": "build-td-282",
  "pr": 647,
  "entered_at": "2026-12-18T02:55:37Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "ea6058ff5fe7c89e1c1785ea1c62d7ac0b77b9c7",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "ea6058ff5fe7c89e1c1785ea1c62d7ac0b77b9c7",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-18T02:55:37Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at ea6058ff5fe7c89e1c1785ea1c62d7ac0b77b9c7. Ready: the Done-when is met. The new fixture renumber_refused_log_while is refused with nothing written at head and fails on main's ledger.py (the renumber went through), so it holds the change; suite 515, fixtures 548 and ruff pass at head; a padded while (TD-1), another repo's while (other#TD-001, left alone), a prose-only mention (skipped, listed), two Log sections and a paragraph-spanning comment all behave as SPEC now says. Two findings, neither blocking. (1) The refusal reads every line of the unrewritable entry, not its Log: a filed-shaped line quoted in the Why or in a code fence (- 2026-01-10: filed by b-1, session s-7, while TD-001: \"x\") refuses the renumber, where SPEC and the v4.0 note say an entry naming the id only in other prose is skipped and listed, and where the same line in an entry the writer can rewrite is skipped and listed. It errs to a refusal on an entry that needs a hand fix anyway. (2) SPEC's new 'so none of those is left naming the old id' is wider than the code: a filed line written on the Log's lead line (**Log:** - 2026-01-10: filed by \u2026, while TD-001: \"x\") is read by log_lines() as a filed line with that while and log_problems() faults nothing, but rename_ref starts after the lead line and the new check reads whole lines, so the renumber is written with that while left on the old id, in a rewritable entry and in an unrewritable one alike. The rewritable case is older than this PR (main does the same) and is a hand-written form no writer makes; it wants a ledger entry of its own rather than a change here.",
+   "by": "ao-ledgerboard-protected-read-td-282",
+   "to": "merge",
+   "head": "ea6058ff5fe7c89e1c1785ea1c62d7ac0b77b9c7",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-282",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-18T03:00:01Z",
+    "ended": "2026-12-18T03:04:19Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 609515,
+      "cache_write": 78019,
+      "input": 18,
+      "output": 7387,
+      "turns": 9,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 2.0823
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-18T03:04:19Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-282": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "ea6058ff5fe7c89e1c1785ea1c62d7ac0b77b9c7",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
