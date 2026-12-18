@@ -2456,6 +2456,9 @@
   "archive_dropped": {
    "ok": "## TD-400: The entry to archive\n\n**Priority:** Medium\n**Status:** Dropped 2026-01-20\n\n**Why:** w\n\n**Fix:** f\n\n**Log:**\n- 2026-01-20: archived: Dropped — no longer needed\n"
   },
+  "archive_dropped_after_reopen": {
+   "ok": "## TD-062: An archived entry\n\n**Priority:** Low\n**Status:** Dropped 2026-01-20\n\n**Why:** a reason.\n\n**Log:**\n- 2026-01-05: built\n- 2026-01-20: reopened — it broke\n- 2026-01-20: archived: Dropped — no longer needed\n"
+  },
   "archive_dropped_refused_with_pr": {
    "refused": "a dropped entry keeps its Why and Fix, and nothing replaces it: no pr, pointer, as_is or superseded_by"
   },
@@ -2485,6 +2488,9 @@
   },
   "archive_superseded": {
    "ok": "## TD-040: An entry written by hand, its fields out of order\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Superseded 2026-01-20 by TD-070\n**Blocked by:** TD-012\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Pickable:** no\n\nSome words before the first lead, kept as they are.\n\n**Why:** the reason, in two paragraphs.\n\nThe second paragraph of the Why.\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Fix:** the steps:\n- one\n- two\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when:** the steps are done.\n\n**Related:** TD-012.\n\n**Log:**\n- 2026-01-12: half built\n- 2026-01-20: archived: Superseded — TD-070 does it all\n"
+  },
+  "archive_superseded_after_reopen": {
+   "ok": "## TD-062: An archived entry\n\n**Priority:** Low\n**Status:** Superseded 2026-01-20 by TD-070\n\n**Why:** a reason.\n\n**Log:**\n- 2026-01-05: built\n- 2026-01-20: reopened — it broke\n- 2026-01-20: archived: Superseded — TD-070 does it\n"
   },
   "archive_superseded_by_another_repo": {
    "ok": "## TD-400: The entry to archive\n\n**Priority:** Medium\n**Status:** Superseded 2026-01-20 by acme/tools#TD-3\n\n**Why:** w\n\n**Fix:** f\n\n**Log:**\n- 2026-01-20: archived: Superseded — moved\n"

@@ -746,7 +746,8 @@ its Fix replaced by one line, `**Resolved:** YYYY-MM-DD (PR #n) — <pointer>`, 
 only `**Resolved:**` section. The pointer names the doc, test or code that now carries what lasts,
 and is optional, as is the PR (with no PR, the parenthesis is left out). An entry archived with
 nothing lasting to move keeps its Fix and has the line after it. An entry overtaken by another has
-the Status `Superseded YYYY-MM-DD by TD-n` (`… by TD-n: why` before v2.4), and its Why and Fix stay as written. A `Resolved`
+the Status `Superseded YYYY-MM-DD by TD-n` (`… by TD-n: why` before v2.4), and its Why and Fix stay as written; it
+has no `**Resolved:**` section, nor has a Dropped entry (v4.0). A `Resolved`
 header field, the older form of the line, is a retired error (v3.0).
 
 **The closed Status set** (v2.7). An entry's Status is `Open` in the ledger, and in the archive `Resolved
@@ -819,14 +820,18 @@ vocabulary, a `Blocked by` item, a cycle) is `check()`'s, which the caller runs 
   `**Resolved:**` line, since nothing replaces it). A superseded or dropped entry keeps its Why and Fix.
   The caller asks `archive_plan()` first, and rewires the dependents it names in the same change. `pr` is the forge's number or None; with None, a pointer holding `#<digits>` is refused,
   since a reader would take that for the PR.
-  - An earlier `**Resolved:**` section is replaced, never doubled, and an entry holding a `Resolved` header field
-    is refused (*move it with `edit --section Resolved`, then remove it with `set`*).
+  - An earlier `**Resolved:**` section, one a reopened entry kept from its first archive, is removed on every path
+    (v4.0): a Resolved entry's line replaces it, never doubled, and a superseded or dropped entry is left with none,
+    so no archived entry says it was resolved unless its Status does. The Log's `archived: Resolved` and `reopened`
+    lines keep that history. An entry holding a `Resolved` header field is refused (*move it with `edit --section
+    Resolved`, then remove it with `set`*).
   - With no section named exactly Fix, the line goes at the end of the body, before the Log, and a
     qualified Fix lead is left alone.
   - A missing Status is added.
   - It is refused if two sections are named Fix.
 - **reopen** (`why`): lifts the Status's notes, then sets Status to `Open` and logs `reopened —
-  <why>`. The `**Resolved:**` section stays as history, and the caller writes a new Fix with `edit`.
+  <why>`. The `**Resolved:**` section stays as history while the entry is open, and the caller writes a new Fix
+  with `edit`; the next archive removes it, whatever the path.
   (Before v2.4 the Status became `Open YYYY-MM-DD:
   why — was: <old Status>`.)
 - **renumber** (`new`) rewrites the heading's id to another number; Log lines are history, and keep
@@ -3214,6 +3219,11 @@ base `Decided:` whose label the base board declares as never answered, so the pe
 carve-out (in v3.5 it was `lift-reanswer`), and a second such mark over the first is `lift-reanswer`, with its own
 text; `tripwire()` reads such a `Decided:` as no answer on both sides. `split_board()` also compares the line on its
 read-back, its refusal naming `Not answers:`. A board with no line reads every verdict as v3.5 did.
+
+**v4.0 archives a reopened entry with no stale Resolved line** (TD-270; *Ledger entries and their edits*): `archive`
+with `superseded_by` or `dropped` removes an earlier `**Resolved:**` section, one a reopened entry kept from its first
+archive, as the Resolved path always did; v3.5 kept it, so a Dropped or Superseded entry read as resolved. The Log is
+unchanged. No other edit, parse or flag changes.
 
 ## Appendix: grammar
 
