@@ -1,19 +1,14 @@
 {
- "base": "b3b55c63bc1cab0914c709c83b5961af1f343543",
- "ended": {
-  "at": "2026-12-18T03:46:32Z",
-  "by": "ao-ledgerboard-audit-lb-grind-docs-audit",
-  "outcome": "nothing-found",
-  "reason": "Read README, AGENTS.md, docs/releasing.md, docs/cadence.toml, SPEC.md (the changes of the 20 merged PRs, #613-#651) and the TD-040 plan against ledgerboard/*.py, fixtures/run.py, release.sh, tests/oldest_python.sh and ci.yml: function and flag names, fixture groups, release steps, tag and PR numbers, the v3.5 header, and the SPEC rules for respace, delegated answers, renumber, closed-item links and the no-change edit, run where cheap. No mismatch found."
- },
+ "base": "be39f1a41bfe5380fce0de51f24ce0475fb81fd4",
+ "ended": null,
  "handed": [
   {
    "pr": 587,
    "read_from": "ccf33722e0cec5118f1b603efd704ee4b6ce16c8"
   }
  ],
- "holder": null,
+ "holder": "ao-ledgerboard-audit-lb-grind-docs-audit",
  "offers": 1,
  "read_from": "b3b55c63bc1cab0914c709c83b5961af1f343543",
- "started_at": "2026-12-18T03:43:43Z"
+ "started_at": "2026-12-18T19:10:48Z"
 }
