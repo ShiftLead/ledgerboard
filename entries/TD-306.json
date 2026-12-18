@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-306",
+ "holder": null,
  "branch": "build-td-306",
  "pr": 668,
  "entered_at": "2026-12-18T18:53:08Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "7e41aa5203dd649fa18e2e2e9573a7b6aff4734a",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "7e41aa5203dd649fa18e2e2e9573a7b6aff4734a",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-18T18:53:08Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 7e41aa52. Done-when is met: in a clone at the head, removing 'not public_only or' from count_host_log() (only public records ever count) fails host-log-pure (553 passed, 1 failed); the real module passes all 554 fixtures and the unit suite. Loosening 'is True' to 'is not False' also fails, as the PR body says, and so does dropping public_only altogether. The three cases match SPEC (a private ledger counts every record; any other counts only records whose public is true), the PR body's claims hold, and the ledger check is clean on the archived entry. One non-blocking note, outside this entry: loosening 'is True' to plain truthiness still passes every fixture, since no case has a public value that is truthy but not true; worth its own entry only if a reader can yield such a value.",
+   "by": "ao-ledgerboard-protected-read-td-306",
+   "to": "merge",
+   "head": "7e41aa5203dd649fa18e2e2e9573a7b6aff4734a",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-306",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-18T18:53:32Z",
+    "ended": "2026-12-18T18:57:05Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 554485,
+      "cache_write": 48658,
+      "input": 20,
+      "output": 3926,
+      "turns": 10,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.3083
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-18T18:57:05Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-306": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "7e41aa5203dd649fa18e2e2e9573a7b6aff4734a",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
