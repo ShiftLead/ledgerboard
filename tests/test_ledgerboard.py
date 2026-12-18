@@ -86,6 +86,18 @@ class PickableDocNamesEveryHold(unittest.TestCase):  # TD-290: the docstring nam
                       "the block.", doc)
 
 
+class FormatMajorDocMakesNoCallerClaim(unittest.TestCase):  # TD-292: the module does call format_major()
+    def test_the_module_calls_it(self):
+        import inspect
+        src = inspect.getsource(L)
+        self.assertGreater(src.count("format_major("), src.count("def format_major("))
+
+    def test_the_docstring_says_nothing_calls_it_no_more(self):
+        doc = " ".join(L.format_major.__doc__.split())
+        self.assertNotIn("Nothing here calls it", doc)
+        self.assertIn("A reader calls ``version_problem`` before it trusts what it parsed.", doc)
+
+
 class OddResolvers(unittest.TestCase):
     def test_odd_output_is_unresolved_never_an_error(self):
         for got in (None, ("open",), ("a", "b", "c"), {"state": "open"}, {"why": None}, {"state": "archived", "why": None}):
