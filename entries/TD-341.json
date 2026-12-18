@@ -2,17 +2,18 @@
  "id": "TD-341",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-341",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-341",
  "pr": 638,
- "entered_at": "2026-12-18T00:51:38Z",
+ "entered_at": "2026-12-18T00:58:44Z",
  "counts": {
   "build:work-pushed": 1,
-  "review:ship": 1
+  "review:ship": 1,
+  "protected-read:changes-wanted": 1
  },
- "moves": 2,
- "offers": 1,
+ "moves": 3,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -23,6 +24,11 @@
    "head": "5281af35a5f0e4ab300255f166e14b1f18f2e199",
    "stage": "review",
    "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "5281af35a5f0e4ab300255f166e14b1f18f2e199",
+   "stage": "protected-read",
+   "outcome": "changes-wanted"
   }
  },
  "history": [
@@ -103,6 +109,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-18T00:51:38Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "changes-wanted",
+   "reason": "Read PR #638 at head 5281af35. At that commit the work does what TD-341 asks: the suite (508), the fixtures (544) and ruff pass; an answer over a declared Not clear gets the carve-out, a second Not clear gets lift-reanswer, a board with no `Not answers:` line reads as v3.5, and SPEC says so. I also checked by hand, with the package's own writers: Not clear then Not yet / One more round (carve-out), the second declared text and a re-spelled one (lift-reanswer), a README that gains or drops the line in the same PR (lift-board-diff), and a Not clear item closed `lifted` with no new answer (tripwire-no-decided). 1. BLOCKING \u2014 the branch conflicts with main, in the lines this change is about. Main gained TD-337 (#616) and TD-275 (#635) after the branch was cut. `tripwire()`'s `gained` line on main is now `_answer_of(hit) != _moved_answer(it, hit, base_tree)`; this branch rewrites the same line as `_answer_of(hit, nots) != _answer_of(it, nots)`. SPEC's merge-gate (b) paragraph, the Versions notes and fixtures/verdict/cases.json conflict too. The resolution is new logic, not a mechanical merge: `_moved_answer()` calls `_answer_of()` with no not-answers list, so it must take and pass `nots`, or a closing answer over a Not clear item is compared wrongly. Rebase on main, combine the two, regenerate the verdict fixtures, and rerun the precheck; that head needs a read, since nobody has seen it. 2. Not blocking \u2014 three changed spots are held by no fixture or test. Reverting each leaves all 544 fixtures and tests/test_not_answers.py green: `newly_lifted` reading the base and head answer through `nots`; the `tripwire-shared-decided` comparison through `nots`; and `_split_check()` comparing `board_not_answers()`. The first behaves correctly by hand. Add a tripwire case for a Not clear item closed `lifted` with no new answer, one for a shared item that gains only a Not clear, and a `readback_` split case; the rebase rewrites the first of these lines, so the case is worth having then. 3. Not blocking \u2014 two things SPEC leaves unsaid. A real answer, then a Not clear (which takes review), then another answer gets the carve-out: the code follows the new (b) wording, but it means a Not clear resets \"answered already\"; say so in (b) if it is meant. And `not_answers_problems()` accepts a declared text that is one of an item's offered answers (I declared `One more round`; a re-answer over it then got the carve-out) and accepts duplicates; the README change itself takes review, so this is a note for SPEC or TD-345, not a hole. fixtures/run.py's `readback_*` description still lists only People, Answered by and Delegates. TD-345 (lift_form and the sweep still read a Not clear as an answer) is a fair follow-up and correctly filed. The release named in Done when is still owed after merge.",
+   "by": "ao-ledgerboard-protected-read-td-341",
+   "to": "build",
+   "head": "5281af35a5f0e4ab300255f166e14b1f18f2e199",
+   "findings": {
+    "all": 3,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-341",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-18T00:51:46Z",
+    "ended": "2026-12-18T00:58:44Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 1272971,
+      "cache_write": 109882,
+      "input": 30,
+      "output": 15777,
+      "turns": 15,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 3.305
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-18T00:58:44Z"
   }
  ],
  "intent": null,
