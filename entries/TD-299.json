@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-299",
+ "holder": null,
  "branch": "build-td-299",
  "pr": 665,
  "entered_at": "2026-12-18T18:35:35Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "7ccefa42a7415909d0308d4517cf783c7eef5e65",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "7ccefa42a7415909d0308d4517cf783c7eef5e65",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -91,6 +96,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-18T18:35:35Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 7ccefa42a7415909d0308d4517cf783c7eef5e65. Ready. Done when is met: the only bare ids left in AGENTS.md and docs/cadence.toml are TD-003 and TD-226, and both are this repo's entries on the subjects cited (the local precheck gate; the Python 3.10 run). The eight rewritten citations cover every id the entry named (TD-092, TD-096, TD-100, TD-117, TD-124, TD-129), and each matches the subject it is cited for. The new test fails on main's copies of both files (it finds TD-092 and TD-129 in AGENTS.md, and TD-096, TD-100, TD-117, TD-124 and TD-129 in the settings file) and passes at the head; cadence/precheck is green on this head. Only comments and prose changed: no setting's value moved. The Fix's second half is done too: agent-cadence has open PR #342 filing its TD-343 for the bare ids in its seed files. One finding, not blocking: the six entries have no file in agent-cadence's ledger. They were resolved in its private predecessor repo, and agent-cadence's docs/ledger/archive/README.md says ids up to TD-192 with no file there were resolved in that repo. So a reader following agent-cadence#TD-092 reaches that note, not the entry. The form is still the right one (the id space is agent-cadence's, the entry's Fix asks for it, and naming the private repo in this public one would be worse); no change wanted.",
+   "by": "ao-ledgerboard-protected-read-td-299",
+   "to": "merge",
+   "head": "7ccefa42a7415909d0308d4517cf783c7eef5e65",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-299",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-18T18:36:07Z",
+    "ended": "2026-12-18T18:38:13Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 491504,
+      "cache_write": 84910,
+      "input": 16,
+      "output": 4378,
+      "turns": 8,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 2.0401
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-18T18:38:13Z"
   }
  ],
  "intent": null,
@@ -101,5 +147,10 @@
   "ao-ledgerboard-protected-read-td-299": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "7ccefa42a7415909d0308d4517cf783c7eef5e65",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
