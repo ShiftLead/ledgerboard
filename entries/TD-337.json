@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-337",
+ "holder": null,
  "branch": "build-td-337",
  "pr": 616,
  "entered_at": "2026-12-18T00:28:48Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -25,9 +25,9 @@
    "outcome": "ship"
   },
   "protected-read": {
-   "head": "6e50b339ea5db2649167479a2c425678f59ab517",
+   "head": "73e3bff2e1d96a6473ecfbd077403bd0496dbbb2",
    "stage": "protected-read",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -729,6 +729,59 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-18T00:28:48Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 73e3bff2e1d96a6473ecfbd077403bd0496dbbb2. 0 findings. Both of last round's findings are fixed, and I found nothing new. 1. The tripwire now compares a closed item's answer with the base answer as the close wrote it: the base file with the head's Closed: line added, then relinked whole (_moved_answer(), ledgerboard/__init__.py). 500 random cases run through the real writers (a decided item whose answer mixes relative links, lone and doubled backticks, code spans and titles; a why and an Answers: line with backticks; a reply before the close in a third of them; then board.plan_edit done, the head TD-100 a lift logged with no suffix) all give tripwire-no-decided, the same as the merge base (95124ef7) case for case. 2. The lift verdict now picks the answer as given by the full recompute of each candidate against the closed file (_answer_as_given()). 472 random answers, written and fixed, run through board.plan_edit decide and then lift_pr_verdict(), all keep the carve-out, the same as the merge base. The fallback (no candidate matches) cannot change an outcome I could reach: a lifting answer closes only this repo's entry, which logs the answer, and a waiting-only answer holds no link; an answer on another repo's entry leaves the item open, so nothing is relinked. ledger_lift_verdict() recomputes the closed file whole and its tripwire pass rests on the lifted close, not on the answer comparison. Checked and sound: the Done when is met by fixtures/board_writer/done_relinks (inline link with a title, image in angle brackets, reference definition, link in a code span left as written, a link to itself and to an open item, a URL). The three fixtures this round added (one verdict, two tripwire) all fail on the previous head's module (6e50b339), so they test the change. SPEC's tripwire rule, (b) and the v4.0 note now describe the computation the code makes. The suite (509), the fixtures (545) and ruff pass in a clean clone; cadence/precheck is green on this head and it merges cleanly with main.",
+   "by": "ao-ledgerboard-protected-read-td-337",
+   "to": "merge",
+   "head": "73e3bff2e1d96a6473ecfbd077403bd0496dbbb2",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-337",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-18T00:29:14Z",
+    "ended": "2026-12-18T00:36:51Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 2481939,
+      "cache_write": 135407,
+      "input": 44,
+      "output": 18516,
+      "turns": 22,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 4.2548
+      }
+     }
+    },
+    "spent_before": {
+     "claude-fable-5-2": {
+      "input": 92,
+      "output": 47211,
+      "cache_read": 4784949,
+      "cache_write": 447344,
+      "turns": 46,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 12.5046
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-18T00:36:51Z"
   }
  ],
  "intent": null,
@@ -776,6 +829,10 @@
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
  "check_waits": null,
- "merging": null,
+ "merging": {
+  "head": "73e3bff2e1d96a6473ecfbd077403bd0496dbbb2",
+  "stage": "protected-read",
+  "outcome": "ship"
+ },
  "gate_after_merge": false
 }
