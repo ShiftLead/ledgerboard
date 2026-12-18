@@ -935,8 +935,8 @@ YAML-shaped but read only through `rank()`, which takes every key as a string (`
 number). Its ids match by number, as everywhere in the rank, so a line for `TD-7` and one for `TD-007` are one
 entry's (v4.0). The reader flags a line it cannot read and a repeated id (⚠, the first line holds), and a
 blank line, a comment below the first entry, a line out of key order, or (v2.3) a key longer than 64
-characters (`KEY_NOTE_AT`), which a respace shortens unless the key equals one of its fixed points (ℹ; *A
-respace* below). The writer
+characters (`KEY_NOTE_AT`), which a respace shortens unless the key equals one of its fixed points or its gap
+between two fixed points has no room for a shorter key (ℹ; *A respace* below). The writer
 (`set_rank()`) sets or removes the given ids' lines, however a line pads its id, writes a line it sets with the id
 as given (v4.0), places a new line at its key's place, and keeps
 every other line byte for byte (a new line takes the file's own line ending); it refuses one entry set under two
@@ -963,8 +963,12 @@ filed later (up to TD-999999) sorts. The other lines' keys between two consecuti
 short keys inside that same gap, in the same order, equal keys staying equal, each by halving the gap with
 `midpoint()`, and (v4.0) only where that shortens the gap's longest key: a gap whose keys are already as short is
 left as it is, and a short key that shares a gap with a longer one may grow (`2` beside a long key may become
-`1i`). So every key a respace leaves longer than 64 characters equals a fixed point: an open entry's implicit key,
-a later entry's (long only for a long repo name) or a key in `fixed`. It returns the file and the ids whose keys changed, and keeps every other line byte for byte; it
+`1i`). So a key a respace leaves longer than 64 characters either equals a fixed point (an open entry's implicit key,
+a later entry's, long only for a long repo name, or a key in `fixed`) or lies in a gap between two fixed points
+that share a long prefix, where no shorter key fits: a key moved again and again between the same two neighbours
+grows that way, and where both neighbours are fixed (another repo's keys passed in `fixed`, say) a respace leaves
+it, and the reader still notes it.
+It returns the file and the ids whose keys changed, and keeps every other line byte for byte; it
 refuses a file the reader flags ⚠, and any result that would not keep every order it read. A second respace
 of its output changes nothing.
 
@@ -3228,7 +3232,8 @@ key lies inside a band's range of implicit keys for ids past every id read, betw
 consecutive ids it lies between, where v3.5 kept every such key as it was, so `1|0|000005|` and seventy `i`s,
 noted as over 64, stayed long until TD-005 was filed. It rewrites a gap only where that shortens its longest key,
 where v3.5 rewrote every gap and could lengthen a short key (`2` became `1i`). The reader's note on a long key
-says a respace keeps one equal to a fixed point. A second respace still changes nothing; no read, order or flag
+says a respace keeps one equal to a fixed point or in a gap between two fixed points with no room for a shorter
+key. A second respace still changes nothing; no read, order or flag
 level changes.
 
 **v4.0 reads a person's "could not follow it" as no answer** (TD-341; *The board*, *The merge gate's verdicts*): a
@@ -3506,7 +3511,7 @@ line-char      ::= [^#xA-#xD#x1C-#x1E#x85#x2028#x2029]
 
 What the productions leave to prose: the lines are sorted by key (`key_order()`), no id stands twice, however it
 is padded, and no key is longer than 64 characters (`KEY_NOTE_AT`; a respace keeps such a key only where it equals a
-fixed point, *A respace*). An id's digits are any the regular expression
+fixed point or no shorter key fits between the two fixed points beside it, *A respace*). An id's digits are any the regular expression
 `\d` takes, where `rank-entry` names the ASCII ones: `rank()` reads `TD-١٢: 0h`, which the grammar refuses. The last
 line may end without its `eol`, as `comment` and `rank-entry` show.
 

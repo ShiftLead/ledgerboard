@@ -329,7 +329,8 @@
     "TD-1: 0h\n\n# late comment\nTD-1: 1h\nTD-2: 09\nTD-3 0h\nTD-4: |bad\nTD-5: two words\n",
     "",
     "# The rank: one `TD-NNN: <key>` line per entry, sorted by key (ledgerboard SPEC, The rank).\n# Written by a tool; read only through ledgerboard's rank().\nTD-003: 0h\nTD-004: 0hzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzi\n",
-    "# c\nTD-007: a\nTD-8: b\nTD-7: c\n"
+    "# c\nTD-007: a\nTD-8: b\nTD-7: c\n",
+    "# The rank: one `TD-NNN: <key>` line per entry, sorted by key (ledgerboard SPEC, The rank).\n# Written by a tool; read only through ledgerboard's rank().\nTD-001: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaai\n"
   ],
   "rank_writes": [
     {
@@ -531,6 +532,14 @@
     {
       "text": "# The rank: one `TD-NNN: <key>` line per entry, sorted by key (ledgerboard SPEC, The rank).\n# Written by a tool; read only through ledgerboard's rank().\nTD-001: 2\nTD-002: 3130a\n",
       "ledger": "# L\n\n## TD-001: x\n\n**Priority:** High\n\n**Why:** x\n\n## TD-002: x\n\n**Priority:** High\n\n**Why:** x\n\n## TD-003: x\n\n**Priority:** High\n\n**Why:** x\n\n## TD-004: x\n\n**Priority:** High\n\n**Why:** x\n\n"
+    },
+    {
+      "text": "# The rank: one `TD-NNN: <key>` line per entry, sorted by key (ledgerboard SPEC, The rank).\n# Written by a tool; read only through ledgerboard's rank().\nTD-001: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaai\n",
+      "ledger": "",
+      "fixed": [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab"
+      ]
     }
   ],
   "split_notes": [

@@ -650,7 +650,7 @@
     "TD-004": "0hzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzi"
    },
    [
-    "ℹ rank line 4: TD-004's key is 73 characters, over 64 — respace the file, which shortens it unless it equals a key the respace holds fixed"
+    "ℹ rank line 4: TD-004's key is 73 characters, over 64 — respace the file, which shortens it unless it equals a key the respace holds fixed or no shorter key fits between the fixed keys beside it"
    ]
   ],
   [
@@ -660,6 +660,14 @@
    },
    [
     "⚠ rank line 4: TD-7 is TD-007 again — its first line holds (a)"
+   ]
+  ],
+  [
+   {
+    "TD-001": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaai"
+   },
+   [
+    "ℹ rank line 3: TD-001's key is 71 characters, over 64 — respace the file, which shortens it unless it equals a key the respace holds fixed or no shorter key fits between the fixed keys beside it"
    ]
   ]
  ],
@@ -812,6 +820,12 @@
     [
      "TD-002"
     ]
+   ]
+  },
+  {
+   "ok": [
+    "# The rank: one `TD-NNN: <key>` line per entry, sorted by key (ledgerboard SPEC, The rank).\n# Written by a tool; read only through ledgerboard's rank().\nTD-001: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaai\n",
+    []
    ]
   }
  ],
