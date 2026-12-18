@@ -1,6 +1,6 @@
 # AGENTS.md
 
-<!-- Seeded by `agent-cadence adopt` (TD-092): created once if missing, never overwritten — this
+<!-- Seeded by `agent-cadence adopt` (agent-cadence#TD-092): created once if missing, never overwritten — this
      file is the repo's own. Codex and most agent tools read AGENTS.md; Claude Code reads CLAUDE.md,
      so a repo keeps its map here and makes CLAUDE.md the one line `@AGENTS.md` (cadence.md §7.6).
      Keep the first section first: it is how a session in any tool gets the cadence's wake-up. -->
@@ -21,7 +21,7 @@ session-start hook runs it itself. It always exits 0.
 
 ## How this repo works
 
-This repo pins agent-cadence (`docs/cadence.toml`'s `[agent-cadence]`, TD-129): `docs/cadence.md` and
+This repo pins agent-cadence (`docs/cadence.toml`'s `[agent-cadence]`, agent-cadence#TD-129): `docs/cadence.md` and
 `docs/procedures/*.md` below are the pinned tree's files, which `agent-cadence path cadence.md` (or
 `procedures/<name>.md`) prints; its scripts run as `agent-cadence run <script>`.
 
@@ -82,7 +82,7 @@ code then runs in GitHub's sandbox, not on a machine), on a release tag and by h
 |---|---|
 | The formats | `SPEC.md` |
 | Why three repos, and what is whose | the ADR above |
-| How work is done here | `cadence.md` in the pinned agent-cadence (`agent-cadence path cadence.md`; the pin is `docs/cadence.toml`'s `[agent-cadence]`, TD-129) |
+| How work is done here | `cadence.md` in the pinned agent-cadence (`agent-cadence path cadence.md`; the pin is `docs/cadence.toml`'s `[agent-cadence]`, agent-cadence#TD-129) |
 | Open work | `docs/ledger/` (one `TD-NNN.md` per entry; `agent-cadence run ledger.py --summary`) |
 | What waits on a person | `docs/user_attention/` |
 | How to cut a release | `docs/releasing.md` |
