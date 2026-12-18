@@ -450,6 +450,58 @@
    "person": "sam"
   },
   {
+   "name": "rule 6: an act with a Scope",
+   "fn": "delegate_problem",
+   "board": {
+    "readme": "# Attention board\n\nLedgerboard: 3\nPeople: pat, sam\nDelegates: director for pat (merge-line, design-go); director for sam (merge-line)\n",
+    "items": {
+     "2026-01-12-a0000001.md": "## Publish the review\n\n**Kind:** act\n**Added:** 2026-01-12\n**Context:** the export review\n**Scope:** merge-line\n\n- **Context:** It is written.\n"
+    }
+   },
+   "item": "2026-01-12-a0000001.md",
+   "delegate": "director",
+   "person": "pat"
+  },
+  {
+   "name": "rule 6: an unmarked item with a Scope",
+   "fn": "delegate_problem",
+   "board": {
+    "readme": "# Attention board\n\nLedgerboard: 3\nPeople: pat, sam\nDelegates: director for pat (merge-line, design-go); director for sam (merge-line)\n",
+    "items": {
+     "2026-01-12-a0000001.md": "## Publish the review\n\n**Added:** 2026-01-12\n**Context:** the export review\n**Scope:** merge-line\n\n- **Context:** It is written.\n"
+    }
+   },
+   "item": "2026-01-12-a0000001.md",
+   "delegate": "director",
+   "person": "pat"
+  },
+  {
+   "name": "rule 6: a look with a Scope",
+   "fn": "delegate_problem",
+   "board": {
+    "readme": "# Attention board\n\nLedgerboard: 3\nPeople: pat, sam\nDelegates: director for pat (merge-line, design-go); director for sam (merge-line)\n",
+    "items": {
+     "2026-01-12-a0000001.md": "## Look at the review\n\n**Kind:** look\n**Added:** 2026-01-12\n**Context:** the export review\n**Scope:** merge-line\n\n- **Context:** It is written.\n"
+    }
+   },
+   "item": "2026-01-12-a0000001.md",
+   "delegate": "director",
+   "person": "pat"
+  },
+  {
+   "name": "rule 4 before rule 6: an act on another repo's gate",
+   "fn": "delegate_problem",
+   "board": {
+    "readme": "# Attention board\n\nLedgerboard: 3\nPeople: pat, sam\nDelegates: director for pat (merge-line, design-go); director for sam (merge-line)\n",
+    "items": {
+     "2026-01-12-a0000001.md": "## Publish the review\n\n**Kind:** act\n**Added:** 2026-01-12\n**Context:** acme#TD-5 decision (pat)\n**Scope:** merge-line\n\n- **Context:** It is written.\n"
+    }
+   },
+   "item": "2026-01-12-a0000001.md",
+   "delegate": "director",
+   "person": "pat"
+  },
+  {
    "name": "gate: a delegated answer covered (standing)",
    "fn": "board_problems",
    "board": {
