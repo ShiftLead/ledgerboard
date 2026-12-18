@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-289",
+ "holder": null,
  "branch": "build-td-289",
  "pr": 655,
  "entered_at": "2026-12-18T17:27:04Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "4245c895d4069424616996efc7fa5cadbda07dc1",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "4245c895d4069424616996efc7fa5cadbda07dc1",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,35 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-18T17:27:04Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 4245c895. SPEC's board-writer list now names all six plan functions board.py defines (plan_add, plan_edit, plan_fmt, plan_split, plan_rank, plan_respace), and plan_respace does return a Plan, so 'each returning a Plan' holds: Done when is met. The new test SpecNamesTheLibrary passes at the head and fails against main's SPEC (it reports plan_respace missing), so it would not pass without the change. Archive of TD-289 is in the writer's form; ledger check 0 errors. One non-blocking finding: the test's regex is anchored on SPEC's line wrap ('an\\nimportable library'), so a reflow of that paragraph makes re.search return None and the test dies with AttributeError rather than a message saying the list was not found; matching \\s+ there and asserting the match would make it fail clearly. No change required to ship.",
+   "by": "ao-ledgerboard-protected-read-td-289",
+   "to": "merge",
+   "head": "4245c895d4069424616996efc7fa5cadbda07dc1",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-289",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-18T17:27:31Z",
+    "ended": "2026-12-18T17:28:26Z",
+    "models": {},
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-18T17:28:26Z"
   }
  ],
  "intent": null,
@@ -113,5 +147,10 @@
   "ao-ledgerboard-protected-read-td-289": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "4245c895d4069424616996efc7fa5cadbda07dc1",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
