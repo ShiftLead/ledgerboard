@@ -98,6 +98,22 @@ class FormatMajorDocMakesNoCallerClaim(unittest.TestCase):  # TD-292: the module
         self.assertIn("A reader calls ``version_problem`` before it trusts what it parsed.", doc)
 
 
+class ClosesDocNamesWhatItTakes(unittest.TestCase):  # TD-293: closes() takes a BoardItem or an item file, no v2 line
+    ITEM = ("## Go?\n\n**Kind:** decide\n**Added:** 2026-01-10\n**Context:** decision (pat)\n"
+            "**Answers:** Go | Not yet\n")
+
+    def test_it_takes_a_boarditem_or_an_item_file_and_refuses_a_v2_line(self):
+        self.assertTrue(L.closes(self.ITEM, "Not yet", {}))
+        self.assertTrue(L.closes(L.parse_item(self.ITEM), "Not yet", {}))
+        with self.assertRaisesRegex(L.Refused, "not an item file"):
+            L.closes("- [ ] Go? — **Context:** decision (pat)", "Not yet", {})
+
+    def test_the_docstring_names_only_those(self):
+        doc = " ".join(L.closes.__doc__.split())
+        self.assertNotIn("a line or a BoardItem", doc)
+        self.assertIn("(a BoardItem or an item file's text)", doc)
+
+
 class OddResolvers(unittest.TestCase):
     def test_odd_output_is_unresolved_never_an_error(self):
         for got in (None, ("open",), ("a", "b", "c"), {"state": "open"}, {"why": None}, {"state": "archived", "why": None}):
