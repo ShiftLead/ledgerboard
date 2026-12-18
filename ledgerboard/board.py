@@ -32,7 +32,8 @@ The board is a v3 directory of item files (``--board`` the directory, or the stu
 also read a v2 board file, and every write refuses one. Every write reads the board (``load_board()``), applies the
 module's edit (``item_file``, ``decided_file``, ``edit_item``, ``canonical_item_file``, ``set_rank``), and writes the
 files back, all or none: ``done``, and a ``decide`` that closes, write the item's archived file
-(``archive/<YYYY-MM>/<id>.md``) and remove its open one. A write prints the commit subject the module gives and the
+(``archive/<YYYY-MM>/<id>.md``), its relative links rewritten for there (``relink_item``, v4.0), and remove its
+open one. A write prints the commit subject the module gives and the
 paths it changed (``--json``: one object, naming the item's ``id``); ``--plan`` prints the changes as JSON (each path
 with its new text, or null for a removal) and writes nothing. It never runs git, the network or anything of a
 consumer's: the caller passes who replies or answers (``--by``), the date (``--today``, default the local clock), the
@@ -103,6 +104,7 @@ from . import (
     parts_problems,
     people_problems,
     queue_subject,
+    relink_item,
     respace,
     set_rank,
     show_board,
@@ -567,7 +569,8 @@ def plan_edit(board: str, action: str, id: str, *, to: str | None = None,
     ``who_answered()`` resolves it. A decide on an item naming one entry and one gate is the two-file decide lift
     (``_decide_ledger()``): the item file, closed per ``closes()``, and the entries ``decide_lift()`` changes in
     ``ledger``, both or neither; ``board_only`` writes the board half alone. ``done``, and a decide that closes,
-    write the archived file (``item_path(id, closed)``) and remove the open one in one write. With ``delegate``
+    write the archived file (``item_path(id, closed)``, its links rewritten by ``relink_item()``, v4.0) and remove
+    the open one in one write. With ``delegate``
     (v3.4), a delegated answer for ``by``: refused with ``board_only`` and on any action but a decide, then, once
     ``by`` is resolved, with ``delegate_problem()``'s message; written in the delegated form, the delegate as the
     grant spells it, its ledger half by the decide lift in the delegated Log form."""
@@ -624,9 +627,11 @@ def plan_edit(board: str, action: str, id: str, *, to: str | None = None,
     here = os.path.join(d, it.path)
     shut = parse_item(new).closed
     if shut is not None:
-        there = os.path.join(d, item_path(id, shut[0].isoformat()))
+        moved = item_path(id, shut[0].isoformat())
+        there = os.path.join(d, moved)
         if os.path.exists(there):
-            raise Refused(f"{_norm(board)}: {item_path(id, shut[0].isoformat())} exists")
+            raise Refused(f"{_norm(board)}: {moved} exists")
+        new = relink_item(new, it.path, moved)  # v4.0: its relative links name the same paths from archive/
         files: dict[str, str | None] = {there: new, here: None}  # the archived file first, then the removal
     else:
         files = {here: new}

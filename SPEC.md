@@ -1391,7 +1391,12 @@ the gate, or by a new `gate lifted … answer` line whose suffix fits the board 
 `decided`, being what covers). Where the diff adds several such lines for one gate, the last is the one read, its
 suffix and its `by` alike:
 - **no suffix:** an item covering the gate at the base carries a new or changed `Decided:` at the head (open and
-  decided, or closed), or, decided already, is newly closed with the why `lifted` (`Closed: D — lifted`; on a v2
+  decided, or closed; v4.0: where the head moved the item, a close, the base answer is the one the close would have
+  written: read from the base file with the head's `Closed:` added (`edit_item(base file, "done", why, today)`, the
+  head's `Closed:` date and why) and then its links rewritten by `relink_item()` for the head file's path, since the
+  close relinks the whole file and a code span runs across header lines, so a backtick in that line or in
+  `Answers:` can keep a link in the `Decided:` as written; a `Decided:` whose links the close alone rewrote is so no
+  new or changed answer), or, decided already, is newly closed with the why `lifted` (`Closed: D — lifted`; on a v2
   line `— lifted.`) (the last part of a shared item an older
   writer decided; from v2.7 the last part's item is undecided at the base and gains its `Decided:` with its
   `Closed:`);
@@ -1436,8 +1441,16 @@ datetime, taken as its UTC date. The carve-out needs every one of:
   are not one item's, the base file is no open item or the head file is no item file, open or closed, of that
   id; `lift-no-gate`, `lift-reanswer` or `lift-not-answered` for the base item's kind and gate, its earlier
   answer, or a missing `Decided:`); the head file is `edit_item(base file, "decide", label, by, D, close=closes(item, label,
-  entries after))` byte for byte at `item_path(id, closed)` (else `lift-board-line`), so a work
-  order is never closed and a finished lift never left open; D lies from `created_at − 1` to the merge date (else
+  entries after))` byte for byte at `item_path(id, closed)`, its links rewritten by `relink_item()` from the base
+  file's path to that one (v4.0; a no-op while the item stays open) (else `lift-board-line`), so a work
+  order is never closed and a finished lift never left open; `<label>` is the answer as given (v4.0): the close
+  rewrites the links in the `Decided:` line with the rest, each path normalised (`./x.md` written from the archive
+  as `../../x.md`), while `decide_lift()` logs the answer as written, so on a close `<label>` is the first of the
+  answers the PR's new Log lines quote, then the base item's `Answers:` labels and `Lifts:`, each as written, whose
+  full recompute gives the head file byte for byte (the decide edit of the base file with it, closing, by and for
+  whom the head's `Decided:` names, then `relink_item()` over the whole file, since a code span runs across header
+  lines and can keep a link in the answer as written), else the head's `Decided:` answer with its links written
+  back for the base file's path; every check below still runs on it, byte for byte; D lies from `created_at − 1` to the merge date (else
   `created_at`) `+ 1`, the board's local day running up to a day from UTC. A lift on a v2 board, a v2 base or head (a
   split PR included), takes review (`lift-board-v2`, v3.0): no v3 writer writes one;
 - **(c)** for this repo's entry, the ledger is v2 (a v1 ledger's lift takes review) and `decide_lift()` of the
@@ -1520,7 +1533,8 @@ person, the shape the person's press writes; otherwise `review` names the first 
 - the head entry is `lift_gate(base text, gate, by, answer=label, suffix=S, today=T)` byte for byte, `S` the
   form's suffix, any refusal from `lift_gate()` failing too (`ledger-lift-bytes`); the board is unchanged for
   `shared` and `none`, and for `decided` changes exactly each item the form names, its open file removed and
-  `item_path(id, C)` added as `edit_item(base file, "done", why="lifted", today=C)`, `C` the head file's
+  `item_path(id, C)` added as `edit_item(base file, "done", why="lifted", today=C)` with its links rewritten by
+  `relink_item()` (v4.0), `C` the head file's
   readable `Closed:` date and one head file for each id, the board's changes being every changed tree path
   under `BOARD_DIR/`, each such item's base `Decided:` naming the gate's person in any case
   (`ledger-lift-board`); the entry's bytes are judged before the board's;
@@ -1611,6 +1625,12 @@ docs/user_attention/
 - **An open item** is a file `<id>.md` directly in the directory; **a closed one** is `archive/<YYYY-MM>/<id>.md`,
   `<YYYY-MM>` its `Closed:` date's month (`item_path(id, closed=None)`, `closed` that date). Any other file is not
   an item. Closing an item moves its file in the same write; nothing else moves one, and none is deleted.
+- **A closed item's links** (v4.0) name the same paths from `archive/<YYYY-MM>/` as they did from the board's
+  directory: the move rewrites the item's relative links as the ledger writer's move rewrites an entry's
+  (`relink()`, *The ledger writer*: inline links and images, `](path)` or `](<path>)` with any title, and reference
+  definitions; a URL, an absolute path, a plain anchor and a link in a code span or a fenced block left), a link to
+  the item's own file following it (`relink_item(text, frm, to)`, `frm` and `to` the item's paths in the
+  directory, `item_path()`'s). A link to the item from another file is left.
 - **No sections and no stored view.** What needs the person, and in what order, is `needs_you()`'s; a person reads
   the board through `board.py show`.
 
@@ -2128,8 +2148,9 @@ they are. Its actions:
   the ledger's; then `board_problems()`;
 - **`snooze`, `due`, `done`, `decide`, `reply`** — the five edits (`edit_item()`) of the open item `--id` names,
   refused when no open item has it; `done --why` strips the why's trailing `.`, `?` and `!` before the edit
-  (`edit_item()` collapses it); `done`, and a `decide` that closes the item, write its archived file and
-  remove its open one as one write; `reply` takes its `--by` from the caller;
+  (`edit_item()` collapses it); `done`, and a `decide` that closes the item, write its archived file, its
+  relative links rewritten for there (`relink_item()`, v4.0, *The board as a directory*), and remove its open one
+  as one write; `reply` takes its `--by` from the caller;
 - **who answered** (v2.3) — `decide`, and `add --decided`, write who gave the answer (`who_answered(board, by)`):
   on a board whose `People:` lists one name, `--by` defaults to it; on one that lists several, `--by` is
   required. A `--by` the list does not hold is refused, and one it holds is written as the list spells it. On a
@@ -2312,7 +2333,8 @@ bytes of the file it names.
 
   A move (`archive`, `reopen`, `renumber`) writes the entry's new file and removes its old one, as one write. The
   moved file's relative links (inline, `](path)` or `](<path>)` with any title, and reference definitions,
-  `[ref]: path`) are rewritten to name the same paths from its new directory (`relink()`), its links to itself
+  `[ref]: path`) are rewritten to name the same paths from its new directory (`relink()`, the module's from
+  v4.0, which the board writer's close uses too, *The board as a directory*), its links to itself
   included, and every link to the file, in the ledger's other files and in `--also <file>…` (the caller's other
   files, which it found), is pointed at its new path. A title may hold its own closing character escaped by a
   backslash, and a footnote (`[^1]: words`) is no reference definition, its first word left. A URL, an absolute
@@ -3110,6 +3132,23 @@ entry's last blocker says so (`blockers-archived`). `gate()` returns them too, a
 **v4.0 ends a bare URL at a code span** (TD-260; *Text a person reads*): a bare URL runs to whitespace or a
 stand-in, where it ran to whitespace, so a code span joined to an address (*https://x.io/`a_b`*) is still a
 code token rather than dropped with it. Text with no span against an address reads as before.
+
+**v4.0 keeps a closed item's links** (TD-337; *The board as a directory*, *The board writer*, *The merge gate's
+verdicts*): closing an item (`done`, a `decide` that closes it, a lift's close as `lifted`) rewrites its relative
+links for `archive/<YYYY-MM>/`, where v3.x left them as written, each `../` then two levels short. `relink()` moves
+from the ledger writer into the module, beside the new `relink_item()`; it reads its paths as `/`-separated text,
+and `ledger.relink()` keeps its v3.x behaviour, passing it absolute paths. `lift_pr_verdict()` and
+`ledger_lift_verdict()` expect a closed item's links rewritten, so a v3.x writer's close of an item holding a
+relative link takes review (`lift-board-line`, `ledger-lift-board`), as a v4.0 writer's does under a v3.x verdict;
+an item with none closes byte for byte as before. A decide that closes rewrites the links in its own `Decided:`
+answer too, while the entry's Log keeps the answer as given; `lift_pr_verdict()` takes the answer as given from
+the new Log lines or the item's fixed answers, the one whose decide edit of the base file, relinked whole, gives
+the closed file, so a lift whose answer holds a relative link, however it spells the path (`./x.md`, `a//b.md`), and
+even where a backtick elsewhere in the header keeps it as code, keeps its carve-out. `tripwire()` compares a moved
+item's head answer with its base answer as the close would have written it, the base file with the head's
+`Closed:` added and relinked whole, so closing an item
+already decided, with a why other than `lifted`, is no new answer however its links were rewritten: a lift with no
+suffix that only closes it is still flagged (`tripwire-no-decided`).
 
 **v4.0 moves an Ask's rest beside a commented-out Context** (TD-262; *The body's shape*, *The ledger writer*):
 `migrate-body` no longer counts a `Context` whose lead lies inside an HTML comment (a commented-out template) when it
