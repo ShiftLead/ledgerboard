@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": "merging",
+ "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -140,7 +140,7 @@
   }
  ],
  "intent": null,
- "closed_at": null,
+ "closed_at": "2026-12-18T03:43:46Z",
  "spent_before": {
   "ao-ledgerboard-build-td-285": {},
   "ao-ledgerboard-review-td-285": {},
