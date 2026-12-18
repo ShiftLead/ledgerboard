@@ -72,6 +72,7 @@ from datetime import date, datetime, timezone
 
 from . import (
     CADENCE_FIELDS,
+    COMMENT_RE,
     ENTRY_FILE_RE,
     ID_ITEM_RE,
     LEDGER_ARCHIVE,
@@ -96,6 +97,7 @@ from . import (
     heading_nums,
     lift_gate,
     load,
+    log_line,
     migrate_body,
     parse_gates,
     pickable,
@@ -655,7 +657,8 @@ def plan_renumber(led: Ledger, tid: str, new: str, *, take: str | None = None, a
                   base: Ledger | None = None, resolve: Resolve | None = None, today: str | None = None) -> Plan:
     """Open entry ``tid`` given the id ``new`` (the caller's, from its counter; ``take`` its nonce, written as
     ``Id take``): its heading and file, every entry's Blocked by, Part of and Log ``while`` naming it, its rank
-    line, and every link to its file, in the ledger and in ``also``. The lines that still name the old id in
+    line, and every link to its file, in the ledger and in ``also``. An entry that names it so but cannot be
+    rewritten (``edit_entry()`` refuses it) refuses the renumber. The lines that still name the old id in
     prose are listed (``mentions``), for the caller to judge; prose is never rewritten."""
     path, text = _open_entry(led, tid, "an archived entry is not renumbered")
     old = entries(text)[0]["id"] if entries(text) else tid
@@ -681,7 +684,11 @@ def plan_renumber(led: Ledger, tid: str, new: str, *, take: str | None = None, a
             same = got == canonical(t)
         except Refused as e:
             fields = entries(t)[0]["fields"] if entries(t) else {}
-            if not any(rx.search(fields.get(k) or "") for k in ("blocked by", "part of")):
+            # its Log read line by line, as log_lines() refuses an entry it cannot split
+            recs = (log_line(ln) for ln in COMMENT_RE.sub("", t).splitlines())
+            whiles = (r.get("while") or "" for r in recs if r and r["kind"] == "filed")
+            if not (any(rx.search(fields.get(k) or "") for k in ("blocked by", "part of"))
+                    or any(rx.fullmatch(w) for w in whiles)):
                 continue  # names it in prose only, which is listed below
             raise Refused(f"{p} names {old}, and {e}") from None
         if not same:
