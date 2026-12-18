@@ -3016,6 +3016,15 @@
   "close: an audit's words on a look, on another board, or other words, stay": {
    "2026-11-03": {}
   },
+  "close: the act for an owed lift closes beside an answer still open, which owes none": {
+   "2026-11-03": {
+    "to_close": {
+     "example.com/acme/widgets": [
+      "2026-10-01-00000001"
+     ]
+    }
+   }
+  },
   "close: the act for an owed lift closes once nothing is owed": {
    "2026-11-03": {
     "to_close": {
@@ -3069,6 +3078,9 @@
   "close: the audit's act stays while its Log line is unanswered": {
    "2026-11-03": {}
   },
+  "close: the audit's act stays while its Log line, written acme/Beta, is unanswered": {
+   "2026-11-03": {}
+  },
   "close: the broken-check act, its check errors": {
    "2026-11-03": {}
   },
@@ -3107,6 +3119,19 @@
     "to_close": {
      "example.com/acme/widgets": [
       "2026-10-01-00000001"
+     ]
+    }
+   }
+  },
+  "close: the no-board act stays beside a question closed with no answer": {
+   "2026-11-03": {
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "decide",
+       "TD-1 decision (pat)",
+       "An invented entry"
+      ]
      ]
     }
    }
@@ -3526,6 +3551,19 @@
        "decide",
        "TD-1 decision (pat)",
        "An invented entry"
+      ]
+     ]
+    }
+   }
+  },
+  "owing: another person's answer, the board's Answered by written Any": {
+   "2026-11-03": {
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "act",
+       "TD-1 decision (pat) lift",
+       "decision (pat) on TD-1 was answered with a lift on 2026-10-20 but still stands on TD-1: lift it."
       ]
      ]
     }
