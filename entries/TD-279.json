@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-279",
+ "holder": null,
  "branch": "build-td-279",
  "pr": 645,
  "entered_at": "2026-12-18T02:16:38Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "39d4cbeb380002960cc156437120497139a6f80e",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "39d4cbeb380002960cc156437120497139a6f80e",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-18T02:16:38Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 39d4cbeb. Done when is met: fixtures/delegates (rule 6 on an act, a look and an unmarked item; rule 4 before rule 6) and fixtures/board_writer/decide_delegated_not_a_decide show a delegated answer on a non-decide refused. Both fixture groups and the new test_refusals case fail against main's module and pass at head; suite, fixtures and ruff pass. SPEC's claims hold in the code: lift_pr_verdict gives lift-no-gate on a non-decide before delegate_problem, and item_file_problem faults a Scope on a non-decide.",
+   "by": "ao-ledgerboard-protected-read-td-279",
+   "to": "merge",
+   "head": "39d4cbeb380002960cc156437120497139a6f80e",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-279",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-18T02:16:50Z",
+    "ended": "2026-12-18T02:20:20Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 447293,
+      "cache_write": 57468,
+      "input": 16,
+      "output": 4144,
+      "turns": 8,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.4685
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-18T02:20:20Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-279": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "39d4cbeb380002960cc156437120497139a6f80e",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
