@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-274",
+ "holder": null,
  "branch": "build-td-274",
  "pr": 630,
  "entered_at": "2026-12-18T00:17:19Z",
@@ -14,7 +14,7 @@
  },
  "moves": 5,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -26,9 +26,9 @@
    "outcome": "ship"
   },
   "protected-read": {
-   "head": "e218ddbda21f15c0fade03770f5ab580a634c545",
+   "head": "1dba665363d7ad34ed7bef13ae710a55ca4566d7",
    "stage": "protected-read",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -252,6 +252,59 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-18T00:17:19Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 1dba665363d7ad34ed7bef13ae710a55ca4566d7. Ready. The entry's Done when is met: fixture ledger_edit/log_commented.md holds commented Log lines and SPEC The Log says they are not read. Both findings of the first protected read are settled: a lift or reassign whose words hold a whole comment is refused with its own message, held by two lift fixtures and a unit test, and SPEC The Log, the reassign paragraph, the v4.0 note and the _logged() comment now say so; the note difference is stated in SPEC and filed as TD-344. Checked at this head: suite 504 OK, fixtures 544 pass, ruff clean; against main's module the two changed fixture groups fail (ledger_edit, lift), so the tests do not pass without the change. Probed main's module against the head's: an open half-comment in the entry plus a closing half in the words is refused on both, the same way; a lift's answer holding a comment is refused as SPEC says; a clean lift after a commented note still writes; check() goes through comment-stripped text and is unchanged. 1 finding, not blocking \u2014 SPEC names log_lines(), log_problems(), a gate's age and when a gate was added as the reads that change, but every caller of log_lines() on an entry's own text changes with them: reassigns(text, gate) gives 0 at this head and 1 on main for a gate reassigned line inside a comment, and event_problems() and lift_pr_verdict()'s new-Log-line dates read raw text the same way (the verdict still ends in review, by lift-ledger rather than lift-log-date). The direction is the intended one; a clause in The Log or the v4.0 note naming reassigns() would make the list whole, and can ride with TD-344.",
+   "by": "ao-ledgerboard-protected-read-td-274",
+   "to": "merge",
+   "head": "1dba665363d7ad34ed7bef13ae710a55ca4566d7",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-274",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-18T00:17:58Z",
+    "ended": "2026-12-18T00:21:47Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 614355,
+      "cache_write": 59774,
+      "input": 20,
+      "output": 8093,
+      "turns": 10,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.7539
+      }
+     }
+    },
+    "spent_before": {
+     "claude-fable-5-2": {
+      "input": 26,
+      "output": 11097,
+      "cache_read": 874353,
+      "cache_write": 70765,
+      "turns": 13,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 2.189
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-18T00:21:47Z"
   }
  ],
  "intent": null,
@@ -298,5 +351,10 @@
   }
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "1dba665363d7ad34ed7bef13ae710a55ca4566d7",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
