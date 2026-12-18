@@ -6,23 +6,28 @@
  "team": "lb-grind",
  "flow": null,
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-job-pr-565",
+ "holder": null,
  "branch": "audit-lb-grind-docs-audit-filing",
  "pr": 565,
- "entered_at": "2026-12-18T17:56:02Z",
+ "entered_at": "2026-12-18T17:58:47Z",
  "counts": {
   "build:work-pushed": 2,
   "review:changes-wanted": 1,
   "review:ship": 1
  },
  "moves": 4,
- "offers": 1,
- "waits": null,
+ "offers": 0,
+ "waits": "merging",
  "person_line": null,
  "verdicts": {
   "review": {
    "head": "a89822f8757597cbfdebf4f75f19977b4a289424",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "a89822f8757597cbfdebf4f75f19977b4a289424",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -62,7 +67,21 @@
    "to": "protected-read",
    "head": "a89822f8757597cbfdebf4f75f19977b4a289424",
    "at": "2026-12-18T17:56:02Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at a89822f8. TD-319's claims hold: run at the head and at v3.5, a decision-gated entry with its Ask only in a closed fence draws ask-missing at the head and nothing at v3.5, a lone lower-case ask section does the reverse, and both pass migrate-body --check (exit 0); SPEC.md:3071, the TD-124 plan's line 270 and SPEC.md:1 say what the entry quotes; #552 and #619 are merged and the board holds the 4.0 item; ledger check has 0 errors. One finding, not blocking: the entry has no Done when section, which the ledger's template asks for and every other open entry carries; its Fix is specific enough to build from.",
+   "by": "ao-ledgerboard-protected-read-job-pr-565",
+   "to": "merge",
+   "head": "a89822f8757597cbfdebf4f75f19977b4a289424",
+   "at": "2026-12-18T17:58:47Z"
   }
  ],
- "closed_at": null
+ "closed_at": null,
+ "merging": {
+  "head": "a89822f8757597cbfdebf4f75f19977b4a289424",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
