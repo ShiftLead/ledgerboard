@@ -1838,19 +1838,21 @@ def parse_replies(text: str) -> list[tuple[str, str, str]]:
 @dataclass
 class BoardItem:
     due: date | None
-    line: int = 0  # 1-based line in the board; 0 when parsed from a string with no file
+    line: int = 0  # a v2 item's 1-based line in its board file; 0 for an item file
     answers: list[str] = field(default_factory=list)  # the labels
     default: str | None = None  # the label marked ` (default)`
     consequences: list[str] = field(default_factory=list)  # parallel to answers; "" for none
     # A decided item is NOT done: it stays on the board, and stays due, until whoever acts on
     # it closes it — but it is no longer the person's to-do.
     decided: tuple[str, date] | None = None
-    decided_by: str | None = None  # who gave the Decided: answer, its `(by <person>)` (v2.3)
+    decided_by: str | None = None  # who gave the `Decided` answer, its `by <person>` (v2.3)
     bad_due: str | None = None  # the text after "Due:" when it is not a date
     kind: str | None = None  # decide | act | look | watch | fyi, or None when unmarked
     fyi_due: bool = False  # an fyi item that carries a Due: anyway — ignored, and flagged
-    # The item's detail block — the lines under it indented deeper than its `-`, common indent
-    # removed. No edit touches it: Due:/Answers:/Decided:/replies stay on the head line.
+    # The item's detail block. An item file's is its body: the lines between its header block and its `**Log:**`
+    # (or its end), the blank ones at either end dropped. A v2 item's is the lines under it indented deeper than
+    # its `-`, common indent removed. An edit leaves it as it is: an item file's fields are in its header and its
+    # replies in its Log, a v2 item's both on its one line.
     detail: list[str] = field(default_factory=list)
     hide_until: date | None = None  # `Hide until:` (v2.3): left out of what needs the person until then
     lifts: list[str] | None = None  # `Lifts:` (v2.3): the answers that lift; None means `Go`
@@ -1859,18 +1861,21 @@ class BoardItem:
     scope: str | None = None  # `Scope` (v3.4): the kind of decision a decide is; None when absent or no name
     decided_delegate: str | None = None  # (v3.4) the delegate who wrote a delegated `Decided`; None otherwise
     decided_scope: str | None = None  # (v3.4) the scope a delegated `Decided` names; None otherwise
-    # v3.0's item file (parse_item()); a v2 item keeps these defaults until the reader fills them (B2).
-    id: str | None = None  # `YYYY-MM-DD-<8 hex>`, from the file's name; None when it is no id
+    # v3.0's fields, filled for either form: parse_item() reads an item file's, and the v2 reader (_v2_fill()) a v2
+    # item's from its one line, all but `path`, which stays "".
+    id: str | None = None  # `YYYY-MM-DD-<8 hex>`: from the file's name, None when it is no id; a v2 item's is made
+    # from its date and its item_key(), None with no readable date
     path: str = ""  # the file's path relative to the board's directory; "" for a v2 item
-    words: str = ""  # the item's words: an item file's heading
+    words: str = ""  # the item's words: an item file's heading, a v2 line less its prefix, fields and replies
     added: date | None = None  # `Added`, a day; None when absent or no day
     session: str | None = None  # `Session`'s name, None for none
     host: str | None = None  # `Session`'s host, after its ` on `
     context: str | None = None  # `Context`'s value; None when it has none
     closed: tuple[date | None, str | None] | None = None  # (date, why) of `Closed`; None while open
-    replies: list[tuple[str, str, str]] = field(default_factory=list)  # (by, YYYY-MM-DD, words), the Log's
-    fields: list[tuple[str, str]] = field(default_factory=list)  # every header field as written, in order
-    raw: str = ""  # an item file's text as read, every byte
+    replies: list[tuple[str, str, str]] = field(default_factory=list)  # (by, YYYY-MM-DD, words): the Log's, or a v2 line's
+    # An item file's header fields, every one as written, in order; a v2 line's as its split file's header has them.
+    fields: list[tuple[str, str]] = field(default_factory=list)
+    raw: str = ""  # an item file's text as read, every byte; a v2 item's line as written, without its detail
     # A v2 item's detail block as its file indents it (each line right-trimmed, no indent cut), for show_board()
     # (v3.0, B3); [] for an item file, whose detail is at column 0.
     detail_source: list[str] = field(default_factory=list)

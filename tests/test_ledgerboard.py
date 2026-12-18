@@ -106,6 +106,42 @@ class BoardProblemsDocListsEveryKind(unittest.TestCase):  # TD-294: the docstrin
         self.assertEqual(at, sorted(at))
 
 
+class BoardItemCommentsDescribeBothForms(unittest.TestCase):  # TD-298: the field comments against both readers
+    FILE = ("## Pick a colour\n\n**Kind:** decide\n**Added:** 2026-01-02\n**Session:** s1 on h1\n"
+            "**Context:** TD-001\n**Answers:** Red | Blue\n\nFirst line.\n\n  - nested\n\n**Log:**\n"
+            "- 2026-01-03: ann: why not green?\n")
+
+    def test_an_item_file(self):
+        it = L.parse_item(self.FILE, "2026-01-02-0123abcd.md")
+        self.assertEqual(it.detail, ["First line.", "", "  - nested"])  # the body, blank ends dropped
+        self.assertEqual((it.line, it.id, it.path, it.detail_source),
+                         (0, "2026-01-02-0123abcd", "2026-01-02-0123abcd.md", []))
+        self.assertEqual((it.words, it.replies, it.raw),
+                         ("Pick a colour", [("ann", "2026-01-03", "why not green?")], self.FILE))
+
+    def test_a_v2_item_has_the_item_file_fields_filled(self):
+        line = "- [ ] 2026-01-02 (session s1 on h1) — Decide: pick a colour. Context: TD-001. Answers: Red | Blue"
+        it, = L.parse_board(f"# Board\n\n{line}\n    First line.\n      - nested\n")
+        self.assertEqual((it.line, it.detail), (3, ["First line.", "  - nested"]))
+        self.assertEqual(it.detail_source, ["    First line.", "      - nested"])
+        self.assertEqual((it.path, it.raw, it.added, it.session, it.host, it.context),
+                         ("", line, date(2026, 1, 2), "s1", "h1", "TD-001"))
+        self.assertEqual(it.id, f"2026-01-02-{L.key_id(L.item_key(line))}")
+        self.assertIn(("Answers", "Red | Blue"), it.fields)
+        self.assertTrue(it.words)
+        undated, = L.parse_board("- [ ] Look: no date here\n")
+        self.assertIsNone(undated.id)
+
+    def test_the_comments_name_both_forms(self):
+        import inspect
+        src = " ".join(inspect.getsource(L.BoardItem).replace("#", " ").split())
+        self.assertIn("An item file's is its body", src)
+        self.assertIn("A v2 item's is the lines under it", src)
+        self.assertIn("filled for either form", src)
+        self.assertNotIn("head line", src)
+        self.assertNotIn("until the reader fills them", src)
+
+
 class FormatMajorDocMakesNoCallerClaim(unittest.TestCase):  # TD-292: the module does call format_major()
     def test_the_module_calls_it(self):
         import inspect
