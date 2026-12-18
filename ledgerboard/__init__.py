@@ -5876,7 +5876,7 @@ _ENTRY_ARGS = {"set": {"fields", "title"}, "note": {"words"}, "edit": {"section"
                "archive": {"why", "pr", "pointer", "as_is", "superseded_by", "dropped"}, "reopen": {"why"},
                "renumber": {"new"}, "rename_ref": {"old", "new"}}  # each action's keyword arguments
 _DATED_ACTIONS = ("note", "archive", "reopen")  # the actions that write today's date
-_TODAY_ACTIONS = _DATED_ACTIONS + ("set", "edit")  # also take today (v2.5): set and edit only to date a gate
+_TODAY_ACTIONS = _DATED_ACTIONS + ("set", "edit")  # also take today (v2.5): set and edit only to date a gate or a retitle
 PR_IN_TEXT_RE = re.compile(r"#\d+")  # a consumer reads the first `#<digits>` of a Resolved line as its PR
 ISO_DAY_RE = re.compile(r"\d{4}-\d{2}-\d{2}")  # the one form a date is written in
 
@@ -6553,9 +6553,9 @@ def edit_entry(text: str, action: str, *, today: date | str | None = None, field
       keeps its first copy (v2.4).
 
     ``today`` is the caller's date, required by note, archive and reopen, and taken by set and edit (v2.5),
-    which require it only to date a gate: set's Blocked by adding one, or edit making a carried gate's
-    Event section a new or changed ``host-log`` check, which appends ``gate added: event (<name>)`` (none is
-    read here): a date,
+    which require it only to date a gate or a retitle: set's Blocked by adding a gate, set changing the title
+    (v2.8, the Log line ``retitled: was "<old title>"``), or edit making a carried gate's Event section a new or
+    changed ``host-log`` check, which appends ``gate added: event (<name>)`` (none is read here): a date,
     ``YYYY-MM-DD``, or an aware datetime, written as its UTC date; a naive datetime is refused. A writer
     that appends to the Log refuses one that is not the body's last section. Every edit is refused for an entry
     ``canonical()`` refuses, and unless the result reads back exactly the change meant — the id,
