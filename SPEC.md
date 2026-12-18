@@ -2921,7 +2921,11 @@ no new major. One that did not is not misread: each old form is an error that na
 v1 ledger, *Retired words*; the old decision form an error there on an open entry, as an unreadable item, and ℹ on an
 archived one).
 
-**v3.1 adds `decision-missing`** (*The ledger*, `Blocked by`): `check()` flags an open entry with an Ask and no
+**v3.1 was never tagged:** its change, `decision-missing` below, merged first but ships only in v3.2, which also
+carries v3.2's own check; no consumer can take v3.1, and where this document marks a rule *v3.1* it is v3.2's.
+A consumer moving from v3.0 takes both changes at once.
+
+**v3.2 adds `decision-missing`** (*The ledger*, `Blocked by`): `check()` flags an open entry with an Ask and no
 decision whose Log does not show it answered — an error on an entry the edit changed, ℹ on a standing ledger — so
 the ledger writer refuses a write that makes one. With it, `edit` and `set` refuse to write an Ask on an entry with
 no decision (*Edits*), `edit`'s `remove` takes such an entry's `Ask` section, and the ledger writer's `set` and
@@ -2932,12 +2936,13 @@ with `set --ask`; and `edit_entry()` raises `Refused` for such an Ask. A ledger 
 `decision-missing` ℹ on entries it already held. A write over one is not refused, except a `renumber` or a
 `reopen` of that entry, whose flag is then new; `check()` given a base names it an error once any write changes
 the entry's text (a `note`, `fmt`, a relink). So a consumer gates each such entry or removes its Ask when it takes
-v3.1.
+v3.2.
 
 **v3.2 adds the check of text a person reads** (*Text a person reads*): `person_text_problems()`,
 `title_problems()`, `sentence_problems()`, `code_tokens()`, `PersonTextProblem`, `SENTENCE_WORDS`,
-`CODE_EXTS` and `ACTOR_WORDS`. It reads every file v3.0 wrote as v3.0 did, and no existing function's output
-changes; no writer of this package calls the check.
+`CODE_EXTS` and `ACTOR_WORDS`. This check reads every file v3.0 wrote as v3.0 did and changes no existing
+function's output; no writer of this package calls it. What v3.2 changes over v3.0 is `decision-missing`, above:
+`check()` flags it, and `edit_entry()` and the ledger writer refuse an Ask written to an entry with no decision.
 
 **v3.3 adds the ledger lift's verdict** (*The merge gate's verdicts*, *Edits*): `ledger_lift_verdict()`, the
 carve-out for a PR that lifts one entry's decision on the ledger with no board answer, `lift_form()`, which

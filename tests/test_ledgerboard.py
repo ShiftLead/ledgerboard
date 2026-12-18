@@ -1499,6 +1499,29 @@ class CoversClosedOnADirBoard(unittest.TestCase):  # TD-281: SPEC *Reading a boa
         self.assertIn("`archive/` or carrying a ``Closed:`` outside it", L.covers.__doc__)
 
 
+class VersionsNameOnlyTakeableReleases(unittest.TestCase):  # TD-285: v3.1 was never tagged; v3.2 carries it
+    NEVER_TAGGED = {"3.1"}
+
+    def versions(self):
+        spec = (ROOT / "SPEC.md").read_text(encoding="utf-8")
+        return spec[spec.index("\n## Versions\n"):spec.index("\n## Appendix: grammar\n")]
+
+    def test_a_release_never_tagged_leads_no_paragraph_but_the_one_saying_so(self):
+        leads = re.findall(r"^\*\*v(\d+\.\d+)('s)? ([^*]*)\*\*", self.versions(), re.M)
+        for v, _, words in leads:
+            if v in self.NEVER_TAGGED:
+                with self.subTest(v=v):
+                    self.assertEqual(words, "was never tagged:")
+        self.assertIn("3.1", [v for v, _, _ in leads])
+        self.assertNotIn("when it takes\nv3.1", self.versions())
+
+    def test_v3_2_says_what_it_changes_over_v3_0(self):
+        text = self.versions()
+        self.assertIn("**v3.2 adds `decision-missing`**", text)
+        self.assertIn("What v3.2 changes over v3.0 is `decision-missing`", text)
+        self.assertNotIn("and no existing function's output\nchanges", text)
+
+
 class UnliftedAnswer(unittest.TestCase):  # v2.7 (TD-056): a lifting answer closed with no lift; odd inputs
     BOARD = "People: pat\n\n"
     ANSWER = ("- [x] decide 2026-10-02 (n/a) — Go? Context: TD-{n} {gate}. Due: 2026-11-10. Answers: Go | Not yet. "
