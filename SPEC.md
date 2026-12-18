@@ -2270,7 +2270,8 @@ close whose archived file exists is refused (v3.0). `--id` is required by the fi
 `show` prints text only, so `--json` and `--plan` with it are usage errors (v3.0). Every action resolves a stub
 as `load_board()` does: given the stub's path as `--board`, `add` and the five edits write into the directory
 beside it (v3.0). `--board` is read as a normalised path, so a trailing `/` names the same board, and `ledger/`
-beside it is the same directory (v3.0).
+beside it is the same directory (v3.0); the board's parent is read through `..`, so `--board .` from inside the
+board's directory finds the same `ledger/` its full path does (v4.0).
 
 Each write prints the commit subject the module gives (`subject()` with `append` for an add, the edit's,
 `queue_subject()`; a board write's names the item's `id`) and the paths it changed, or one JSON object with
@@ -2371,7 +2372,8 @@ bytes of the file it names.
   any other anchor into them is left and listed (`warnings`). The module's refusals stand (an archive's
   `## Summary`, say: move it first);
 - **`relink FILE…`** — the same rewrite of the given files' links into the v1 files, for a v2 ledger already split
-  (`--was`, the v1 file, default `technical_debt.md` beside the directory), for files the split did not see;
+  (`--was`, the v1 file, default `technical_debt.md` beside the directory, its parent read through `..` as the
+  board writer reads a board's, v4.0), for files the split did not see;
 - **`archive TD-n --why "<words>"`** — an open entry archived (`edit_entry()`'s archived form, `archive_plan()`
   first) and its file moved to `archive/`: Resolved (`--pr N`, `--pointer P`, `--as-is`), `--superseded-by ID`
   (`TD-n` or `<repo>#TD-n`, followed to the end of its chain; each entry Blocked by it rewired to the successor
@@ -3295,6 +3297,15 @@ half: a `decide` repeated with the same answer on the same day, on an item it le
 is not refused for a board README the gate faults (a `People:` line the writers do not read, say), as a rank line
 already so is not: v3.5 refused it, exit 1. An edit that changes the file, even only its form, writes as before,
 and is refused for the README as before.
+
+**v4.0 finds what is beside a directory named `.`** (TD-284; *The board writer*, *The ledger writer*): the
+`ledger/` beside a board and `relink`'s default `--was` beside a ledger are found through the directory's parent read
+as `..`, so `--board .` and `--ledger .`, given from inside the directory, name what its full path does. v3.5 took
+the parent of the path as written, which for `.` is the working directory itself: a lifting `decide --board .`
+asked for `--ledger`, and `relink <file> --ledger .` looked for `technical_debt.md` inside the ledger and changed
+nothing. `relink --json`'s `was` is now the normalised path (`--ledger ./docs/ledger` reports
+`docs/technical_debt.md`, not `./docs/technical_debt.md`); the file it names is the same. No other path, flag or output
+changes.
 
 ## Appendix: grammar
 

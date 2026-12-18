@@ -467,6 +467,34 @@ class Relink(unittest.TestCase):
                               "[r]: ../../../r.md\n")
 
 
+class RelinkFromInside(unittest.TestCase):  # TD-284: --ledger . finds technical_debt.md beside the directory
+    BEFORE = Path(__file__).resolve().parent.parent / "fixtures" / "ledger_writer" / "relink" / "before"
+
+    def relinked(self, given) -> tuple[str, str]:
+        """notes.md after ``relink`` run from inside the ledger's directory, ``given(full path)`` as --ledger, and
+        the ``was`` it reports."""
+        with tempfile.TemporaryDirectory() as tmp:
+            shutil.copytree(self.BEFORE, tmp, dirs_exist_ok=True)
+            d = os.path.join(tmp, "docs", "ledger")
+            here = os.getcwd()
+            os.chdir(d)
+            try:
+                code, out, err = run("relink", "../../notes.md", "--ledger", given(d), "--json")
+            finally:
+                os.chdir(here)
+            self.assertEqual(code, 0, err)
+            was = json.loads(out)["was"]
+            return Path(tmp, "notes.md").read_text(encoding="utf-8"), os.path.relpath(os.path.join(d, was), tmp)
+
+    def test_dot_and_the_full_path_rewrite_alike(self):
+        before = (self.BEFORE / "notes.md").read_text(encoding="utf-8")
+        full, dot, slash = (self.relinked(f) for f in (lambda d: d, lambda d: ".", lambda d: "./"))
+        self.assertNotEqual(full[0], before)
+        self.assertEqual(dot, full)
+        self.assertEqual(slash, full)
+        self.assertEqual(full[1], os.path.join("docs", "technical_debt.md"))
+
+
 class Moves(unittest.TestCase):
     def test_a_successor_in_another_repo_is_resolved_in_process(self):
         e2 = E1.replace("TD-001: The parser", "TD-002: After the parser").replace(

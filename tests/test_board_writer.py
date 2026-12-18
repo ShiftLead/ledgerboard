@@ -278,6 +278,26 @@ class DecideLift(unittest.TestCase):
         self.assertIn("**Closed:** 2026-01-15 — lifted", Path(self.board, DECIDE_ARCHIVED).read_text(encoding="utf-8"))
         self.assertIn('gate lifted: decision (robin) — by robin; answer "Go"', Path(self.led, "TD-001.md").read_text(encoding="utf-8"))
 
+    def test_the_ledger_beside_a_board_named_from_inside_it(self):  # TD-284: decide's lift finds it from `.`
+        here = os.getcwd()
+        got = {}
+        for given in (self.board, ".", "./", os.path.join("..", os.path.basename(self.board))):
+            Path(self.led, "TD-001.md").write_text(DECIDE_ENTRY, encoding="utf-8")
+            for p in Path(self.board).rglob("*.md"):
+                if p.name != "README.md":
+                    p.unlink()
+            Path(self.board, f"{DECIDE_ID}.md").write_text(DECIDE_ITEM, encoding="utf-8")
+            os.chdir(self.board)
+            try:
+                code, _, err = run("decide", "--board", given, "--id", DECIDE_ID, "--answer", "Go",
+                                   "--today", "2026-01-15")
+            finally:
+                os.chdir(here)
+            self.assertEqual(code, 0, f"{given}: {err}")
+            got[given] = (snapshot(self.board), Path(self.led, "TD-001.md").read_text(encoding="utf-8"))
+        self.assertIn('gate lifted: decision (robin)', got["."][1])
+        self.assertEqual(len({repr(v) for v in got.values()}), 1, got)
+
     def test_a_ledger_it_cannot_use_exits_2_as_the_ledger_writer_does(self):
         v1 = os.path.join(self.tmp.name, "technical_debt.md")
         Path(v1).write_text("# Ledger\n\n" + DECIDE_ENTRY, encoding="utf-8")
@@ -770,6 +790,30 @@ class AddParts(unittest.TestCase):  # v2.6: add --parts, a decide's Parts: snaps
         self.assertEqual(code, 0, err)
         text = Path(self.board, f"{self.NEW}.md").read_text(encoding="utf-8")
         self.assertIn("**Context:** TD-4 decision (pat)\n**Parts:** TD-9, TD-10\n**Due:**", text)
+
+    def test_the_ledger_beside_a_board_named_from_inside_it(self):  # TD-284: `.` has a parent too
+        Path(self.led, "TD-010.md").write_text(self.PART.format("TD-010", "TD-004"), encoding="utf-8")
+        item = Path(self.board, f"{self.NEW}.md")
+        here = os.getcwd()
+        got = {}
+        for given in (self.board, ".", "./", os.path.join("..", os.path.basename(self.board))):
+            os.chdir(self.board)
+            try:
+                code, _, err = run("add", "--board", given, "--id", self.NEW, "--kind", "decide", "--text",
+                                   "Go on both?", "--context", "TD-4 decision (pat)", "--due", "2026-01-20",
+                                   "--answer", "Go", "--answer", "Not yet", "--detail",
+                                   json.dumps({"context": "c", "question": "q", "recommended": "r"}),
+                                   "--today", "2026-01-15", "--parts", "TD-9,TD-10")
+            finally:
+                os.chdir(here)
+            self.assertEqual(code, 0, f"{given}: {err}")
+            got[given] = item.read_text(encoding="utf-8")
+            item.unlink()
+        self.assertEqual(len(set(got.values())), 1, got)
+        with mock.patch("os.path.isdir", return_value=True):
+            self.assertEqual(B._ledger_beside("."), os.path.join("..", "ledger"))
+            self.assertEqual(B._ledger_beside(".."), os.path.join("..", "..", "ledger"))
+            self.assertEqual(B._ledger_beside("docs/user_attention/"), os.path.join("docs", "ledger"))
 
 
 class HideNotes(unittest.TestCase):
