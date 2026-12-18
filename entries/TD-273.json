@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-273",
+ "holder": null,
  "branch": "build-td-273",
  "pr": 643,
  "entered_at": "2026-12-18T02:40:08Z",
@@ -14,7 +14,7 @@
  },
  "moves": 8,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -26,9 +26,9 @@
    "outcome": "ship"
   },
   "protected-read": {
-   "head": "d4897fcc3c813b721b94089438225e86f5b40c9c",
+   "head": "6db1bde1abb0f59fe6026b65793db96192d74a66",
    "stage": "protected-read",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -407,6 +407,59 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-18T02:40:08Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 6db1bde1. Ready. Round 3's two findings are met: the respace now writes the shortest keys of its stated form, and SPEC (The rank, A respace, the grammar note, the v4.0 entry), the reader's note and the fixtures agree with the code; fixtures/ledger_edit/expected.json is main's bytes again. Checked: ruff, the suite (515 tests) and the fixtures (547) pass; _spread() against an independent enumeration of SPEC's form over 44,775 random gaps (minimal length, in order, inside the gap, midpoint() still finds room beside every key written) with no miss; 4,774 random rank files through respace(): line order kept, no line crosses a fixed key or a later entry's implicit key, no key longer than the file's longest, a second respace changes nothing; SPEC's worked examples (a0, 1|0|000005i, 2 stays 2) reproduce. One finding, not blocking: a respace is slow exactly where it leaves a long key. _spread() tries every length below the gap's longest and counts afresh at each, so the time grows with the cube of the key's length: a 71-character key between two fixed keys sharing a 69-character prefix (the PR's own fixture) takes 1.4 s, 101 characters 3.7 s, 151 characters 12 s, each time the file is respaced, where main answered at once. Such a key keeps growing by SPEC's own account, so this is worth a follow-up entry (count once across lengths, or a closed form for the off-path sum); it changes no result.",
+   "by": "ao-ledgerboard-protected-read-td-273",
+   "to": "merge",
+   "head": "6db1bde1abb0f59fe6026b65793db96192d74a66",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-273",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-18T02:40:21Z",
+    "ended": "2026-12-18T02:56:40Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 560243,
+      "cache_write": 55823,
+      "input": 18,
+      "output": 11260,
+      "turns": 9,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.8197
+      }
+     }
+    },
+    "spent_before": {
+     "claude-fable-5-2": {
+      "input": 34,
+      "output": 35317,
+      "cache_read": 1349774,
+      "cache_write": 182200,
+      "turns": 17,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 5.7476
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-18T02:56:40Z"
   }
  ],
  "intent": null,
@@ -453,5 +506,10 @@
   }
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "6db1bde1abb0f59fe6026b65793db96192d74a66",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
