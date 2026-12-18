@@ -1707,6 +1707,14 @@
    "subject": "ledger: set TD-150 (session w-1)"
   },
   {
+   "name": "two lifts logged for one gate, the last by someone else",
+   "subject": "ledger: set TD-150 (session w-1)"
+  },
+  {
+   "name": "two lifts logged for one gate, the first by someone else",
+   "subject": "ledger: set TD-150 (session w-1)"
+  },
+  {
    "name": "a lift on an any board, the line written in capitals",
    "subject": "ledger: set TD-150 (session w-1)",
    "delete": [
