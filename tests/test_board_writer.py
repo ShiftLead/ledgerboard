@@ -891,6 +891,17 @@ class Module(unittest.TestCase):
         self.assertIsNotNone(spec)
 
 
+class SpecNamesTheLibrary(unittest.TestCase):  # TD-289: SPEC *The board writer*'s list of the library
+    def test_the_spec_names_every_plan_function(self):
+        spec = (ROOT / "SPEC.md").read_text(encoding="utf-8")
+        listed = re.search(r"an\nimportable library \((.*?)\) and a command line", spec, re.S).group(1)
+        named = set(re.findall(r"`(plan_\w+)`", listed))
+        defined = {n for n, f in vars(B).items()
+                   if n.startswith("plan_") and callable(f) and getattr(f, "__module__", None) == B.__name__}
+        self.assertEqual(named, defined)
+        self.assertIn("plan_respace", defined)
+
+
 if __name__ == "__main__":
     unittest.main()
 

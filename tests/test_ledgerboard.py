@@ -71,6 +71,21 @@ class Resolver(unittest.TestCase):
         self.assertFalse(r["entries"][0]["pickable"])
 
 
+class PickableDocNamesEveryHold(unittest.TestCase):  # TD-290: the docstring names every reason an entry is held
+    def test_each_item_the_docstring_names_keeps_the_block(self):
+        for item in ("hold", "soon", "decision (pat) pick one", "TD-099", "far#TD-009"):
+            with self.subTest(item=item):
+                ledger = f"# Ledger\n\n## TD-001: One\n\n**Priority:** High\n**Blocked by:** {item}\n"
+                r = L.pickable(ledger, "", today=TODAY)
+                self.assertEqual([e["id"] for e in r["blocked"]], ["TD-001"])
+
+    def test_the_docstring_names_them(self):
+        doc = " ".join(L.pickable.__doc__.split())
+        self.assertIn("An item that cannot be read, a retired item (``hold``, a role in ``decision (…)``), an entry "
+                      "in neither the ledger nor the archive, or another repo's entry the reader cannot resolve keeps "
+                      "the block.", doc)
+
+
 class OddResolvers(unittest.TestCase):
     def test_odd_output_is_unresolved_never_an_error(self):
         for got in (None, ("open",), ("a", "b", "c"), {"state": "open"}, {"why": None}, {"state": "archived", "why": None}):
