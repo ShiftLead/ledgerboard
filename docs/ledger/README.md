@@ -59,10 +59,16 @@ check: file-contains acme/vendor files/lib.py "v2.4"
 - 2026-01-02: gate added: event (vendor-ships)
 
 Notes:
-- Header fields are one line each, with no blank line among them. Four words are retired (SPEC.md *Retired
-  words*) and each is an error: `Waits` is replaced by an `until YYYY-MM-DD` or `event (<name>)` gate in
-  `Blocked by` (a body `Waits` gates nothing, and the entry stays pickable); `Taken by` by the `Id take` field;
-  `Location` and `Resolved` are body sections, never header fields.
+- Header fields are one line each, with no blank line among them.
+- Retired words are never written; SPEC.md *Retired words* has the rules and what replaces each:
+  - Four header fields, each an error: `Waits` is replaced by an `until YYYY-MM-DD` or `event (<name>)` gate in
+    `Blocked by` (a body `Waits` gates nothing, and the entry stays pickable); `Taken by` by the `Id take` field;
+    `Location` and `Resolved` are body sections, never header fields.
+  - In `Blocked by`, the gate `hold` and a role in `decision (…)`, today `designer`: each is a note, not an error,
+    and still holds the entry. Write `decision (<person>)` with an Ask. The old form, `decision (<who>)` with text
+    after it on the line, is an error: the text goes in the Ask.
+  - In `Status`, `Designed`, `Built`, `Partly`, `Live`, `In`, `Done`, `Moved` and `OBE`, each an error: an open
+    entry's Status is `Open`, and `archive` writes a closed one's.
 - `Type` is debt (the default; omit it) or feature; within a Priority, debt is picked first (cadence.md §2).
 - `Blocked by` holds only its items, comma-separated: ids (`TD-NNN` or `<repo>#TD-NNN`), then the gates
   `decision (<person>)`, `until YYYY-MM-DD` and `event (<name>)`; omit it when nothing blocks the entry, and pickable
