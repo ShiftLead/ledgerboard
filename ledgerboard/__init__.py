@@ -8653,9 +8653,17 @@ def _answer_of(it: BoardItem) -> tuple:
 
 def _moved_answer(it: BoardItem, hit: BoardItem, base_tree: Mapping[str, str]) -> tuple:
     """The base item ``it``'s answer as the tripwire compares it with its head counterpart ``hit`` (v4.0): where the
-    head moved the item (a close), the base file's links rewritten by ``relink_item()`` for the head's path first,
-    as the close rewrote them, so a `Decided:` whose links the close alone rewrote is no new or changed answer."""
+    head moved the item (a close), the base answer as the close would have written it, read from the base file with
+    the head's `Closed:` added (``edit_item()``'s done, with its date and why) and then relinked by ``relink_item()``
+    for the head's path, as the close relinks the whole file, its `Closed:` included: a code span runs across header
+    lines, so that line can leave a link in the `Decided:` as written. A `Decided:` whose links the close alone
+    rewrote is so no new or changed answer."""
     text = base_tree.get(f"{BOARD_DIR}/{it.path}") if it.path and hit.path and it.path != hit.path else None
+    if text is not None and hit.closed is not None and hit.closed[0] is not None:
+        try:
+            text = edit_item(text, "done", why=hit.closed[1], today=hit.closed[0])
+        except (Refused, ValueError):
+            pass
     moved = parse_item(relink_item(text, it.path, hit.path), it.path) if text is not None else None
     return _answer_of(moved if moved is not None else it)
 
@@ -8677,8 +8685,8 @@ def tripwire(base_tree: Mapping[str, str], head_tree: Mapping[str, str], subject
     ``override:`` line for it, or by a new ``gate lifted … answer`` line whose suffix fits the board:
 
     - none: an item covering the gate at the base (covers(), state ``open`` or ``decided``) carries a new or
-      changed `Decided:` at the head, decided or closed (v4.0: compared with the base answer's links rewritten as
-      the close rewrites them, ``_moved_answer()``), or, already decided, is newly closed with the why
+      changed `Decided:` at the head, decided or closed (v4.0: compared with the base answer as the close would have
+      written it, the base file with the head's `Closed:` added and relinked whole, ``_moved_answer()``), or, already decided, is newly closed with the why
       ``lifted`` (``Closed: D — lifted``; on a v2 line ``— lifted.``) (the
       last part of a shared item an older writer decided; from v2.7 the last part's item is undecided at the base
       and gains its `Decided:` with its `Closed:`);
@@ -8863,18 +8871,26 @@ def _verdict_day(value: object, what: str) -> date:
     return date.fromisoformat(utc_day(value, what))
 
 
-def _answer_as_given(said: str, item: BoardItem, frm: str, to: str, logged: Sequence[str]) -> str:
-    """The answer as given of a decide that closed ``item``, moving it from ``frm`` to ``to`` (v4.0): the close
-    rewrote the links in its `Decided:` answer ``said`` with the rest of the file, and ``relink()`` writes a path
-    normalised (``./x.md`` comes back as ``x.md``), so the answer is not read back from the closed file. It is the
-    first of the answers the new Log lines quote (``logged``), the item's own answers and `Lifts:`, each as written,
-    whose links rewritten for ``to`` read ``said``; else ``said`` with its links written back for ``frm``. Whichever
-    it is, the verdict still recomputes the closed file and the Log from it, byte for byte."""
-    a, b = frm.rpartition("/")[0], to.rpartition("/")[0]
+def _answer_as_given(said: str, base: str, item: BoardItem, head: BoardItem, frm: str, to: str, want: str | None,
+                     logged: Sequence[str]) -> str:
+    """The answer as given of a decide that closed ``item`` (open file ``base``), moving it from ``frm`` to ``to``
+    (v4.0): the close rewrote the links in its `Decided:` answer ``said`` with the rest of the file, and ``relink()``
+    writes a path normalised (``./x.md`` comes back as ``x.md``), so the answer is not read back from the closed
+    file. It is the first of the answers the new Log lines quote (``logged``), the item's own answers and `Lifts:`,
+    each as written, whose full recompute gives the closed file ``want``: the decide edit of ``base`` with it,
+    closing, by and for whom ``head``'s `Decided:` names, relinked whole by ``relink_item()``, since a code span
+    runs across header lines and can keep a link in the answer as written; else ``said`` with its links written
+    back for ``frm``. Whichever it is, the verdict still recomputes the closed file and the Log from it, byte for
+    byte."""
     for c in [*logged, *_labels(item.answers), *(item.lifts or [])]:
-        if relink(c, a, b, {frm: to}) == said:
+        try:
+            text = relink_item(edit_item(base, "decide", answer=c, by=head.decided_by, today=head.decided[1],
+                                         close=True, delegate=head.decided_delegate), frm, to)
+        except (Refused, ValueError):
+            continue
+        if text == want:
             return c
-    return relink(said, b, a, {to: frm})
+    return relink(said, to.rpartition("/")[0], frm.rpartition("/")[0], {to: frm})
 
 
 def lift_pr_verdict(base_tree: Mapping[str, str], head_tree: Mapping[str, str], files: Sequence[str], subject: str,
@@ -8953,9 +8969,10 @@ def lift_pr_verdict(base_tree: Mapping[str, str], head_tree: Mapping[str, str], 
         return review("lift-commits", f"a lift PR is one commit, squash-merged; this has {commits}")
     label, d = h_item.decided
     if h_rel != b_rel:  # v4.0: the close relinked the answer with the rest of the file
-        label = _answer_as_given(label, b_item, b_rel, h_rel, [
-            r["label"] for f in sorted(changed) if f.startswith(LEDGER_DIR + "/") and f in head_tree
-            for r in _new_log(base_tree.get(f), head_tree[f]) if r.get("label") is not None])
+        logged = [r["label"] for f in sorted(changed) if f.startswith(LEDGER_DIR + "/") and f in head_tree
+                  for r in _new_log(base_tree.get(f), head_tree[f]) if r.get("label") is not None]
+        label = _answer_as_given(label, base_tree[pre + b_rel], b_item, h_item, b_rel, h_rel,
+                                 head_tree.get(pre + h_rel), logged)
     by = h_item.decided_by
     if by is None:
         return review("lift-no-by", "the Decided: names no answerer (by <person>)")
