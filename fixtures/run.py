@@ -67,9 +67,10 @@ Fixtures, each an invented input and its expected JSON:
   ``delegates_problems()`` and ``board_problems()`` (each with an ``old`` board, where the case gives one),
   ``delegation_covers()``, ``delegates_changed()`` and ``delegate_problem()``; or ``parse_decided_delegation()`` of a
   ``Decided`` value. A ``Refused`` is recorded as ``{"refused": why}``.
-- ``sweep/cases.json`` → ``sweep/expected.json`` (v2.4): ``sweep()`` and ``covers()`` over ``sweep/``'s ledger and
-  boards, each read whole through ``load_board()`` (v3.0: a board names its file, its archive beside it as
-  ``<stem>_archive.md``, or a ``dir``; ``to_close`` lists ids, ``covers()`` names each item by id); the ``sets``,
+- ``sweep/cases.json`` → ``sweep/expected.json`` (v2.4): ``sweep()`` (``runs``, each on its own dates) and
+  ``covers()`` over ``sweep/``'s ledger and boards, each read whole through ``load_board()`` (v3.0: a board
+  names its file, its archive beside it as ``<stem>_archive.md``, or a ``dir``; ``to_close`` lists ids, ``covers()``
+  names each item by id); the ``sets``,
   each its own boards over the same ledger; ``rerun``, over each v2 board's split (v3.0), the first run's closes and
   filings made there; and ``split``, a run with a v2 board replaced by its split, made in memory, compared as two
   reads of one board are; and ``parts_problems()`` (v2.6) of each ``parts_problems`` case's item file against its own entries and
@@ -81,6 +82,18 @@ Fixtures, each an invented input and its expected JSON:
   a blocker in flight. ``rules`` (TD-219): each case its own entries and boards, written in ``cases.json`` as fields,
   swept once per ``days`` date, so a window's last day and the day after it stand side by side: when a date lifts,
   when a question is asked again, which answer owes a lift, and each condition of the close rule.
+  ``refused``: ``sweep()`` of the same ledger and boards given a bad ``repo``, a ``repo`` none of the boards is, or a
+  negative ``reask_days``, and why it refuses each. ``answers`` (v3.3): ``sweep()`` over a ledger and a v3 board of
+  its own, ``sweep/answers/``, whose entries carry their own ``Answers`` and ``Lifts``: the decide filed for each
+  offers them, or ``Go | Not yet`` where the entry has none or they cannot be offered. ``entry_answers`` (v3.3):
+  ``entry_answers()`` of each case's one entry, its whole ``text`` or a ``body`` put after ``ENTRY_ANSWERS_HEAD``:
+  ``{"ok": …}``, the answers, the default's index and the labels that lift, or null where it offers none, or
+  ``{"error": "Refused"}``. ``delegated`` (v3.4): ``sweep()`` over each case's own ledger and v3 board, as
+  ``answers`` is run, where a delegate answered for the person: an open work order covers its gate, and a closed
+  lifting answer owes its lift while the gate stands. ``near`` (v3.6, TD-152): ``sweep()`` over each case's own
+  ``sweep/near/<case>/`` ledger and v3 board, and a second board, ``other/``, where it names one, then swept again
+  once its closes and filings are made: the open items that name an entry but do not cover its gate, listed under
+  the result's ``near`` and named in the decide it files, and the items that are not near.
 - ``ledger/belowheader.md`` (TD-049): a ``decision`` gate below the header block — ``check()`` gives its ℹ and
   reads on, where v2.4 raised, so the next entry's reassign note still comes.
 - ``ledger/below_spelled.md`` (TD-268, v4.0): a ``Blocked by`` below the header in each spelling the header takes

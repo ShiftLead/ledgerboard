@@ -461,6 +461,13 @@ class Fixtures(unittest.TestCase):
         line = next(b for b in self.bullets if b.startswith("``grammar/"))
         self.assertEqual({j for j in judges if f"``{j}()``" not in line}, set())
 
+    def test_the_sweep_line_names_every_set_of_cases(self):  # TD-301
+        spec = json.loads((ROOT / "fixtures" / "sweep" / "cases.json").read_text(encoding="utf-8"))
+        sets = set(spec) - {"repo", "boards", "results"}  # what the sets are run over
+        self.assertLessEqual({"answers", "entry_answers", "delegated", "near", "refused"}, sets)
+        line = next(b for b in self.bullets if b.startswith("``sweep/"))
+        self.assertEqual({s for s in sets if f"``{s}``" not in line and f"``{s}()``" not in line}, set())
+
     def test_fixtures_pass(self):
         r = subprocess.run([sys.executable, str(ROOT / "fixtures" / "run.py")], capture_output=True, text=True, encoding="utf-8", check=False)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
