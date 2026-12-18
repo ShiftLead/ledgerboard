@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-283",
+ "holder": null,
  "branch": "build-td-283",
  "pr": 648,
  "entered_at": "2026-12-18T03:24:23Z",
@@ -14,7 +14,7 @@
  },
  "moves": 5,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -26,7 +26,7 @@
    "outcome": "ship"
   },
   "protected-read": {
-   "head": "6fd9ace57b3a6e0de60175fbe081578660a9e5e4",
+   "head": "e9fdf90f4631e512e13cbf4a182054d983e848f3",
    "stage": "protected-read",
    "outcome": "ship"
   }
@@ -261,6 +261,59 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-18T03:24:23Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at e9fdf90f. Ready: Done when is met. plan_edit() returns no subject and no changes when the item file's text is unchanged and the ledger half wrote nothing; SPEC's board writer and its v4.0 note say the same, and three fixtures hold it. Checked at the head: suite 518 OK, fixtures 551 pass, ruff clean; all three new fixtures fail on main's board.py. Probed by hand: a no-op due on the gate-fault README exits 0 with nothing written while a real change there is still refused (exit 1); a form-only change (extra space on the Due line) still writes with its subject; a file with no final newline is still a no-op; a bad --today and an unknown id are still refused; plain output prints only the note, --plan prints empty changes; decide and decide_cross_repo run twice give a null subject the second time, as the SPEC note says. Both findings of the earlier protected read are answered in SPEC, the docstring and the gate_fault fixture. One finding, not blocking: the archived entry's Resolved line and Log name only the due and snooze fixtures and case, not due_unchanged_gate_fault or the wider rule SPEC now states.",
+   "by": "ao-ledgerboard-protected-read-td-283",
+   "to": "merge",
+   "head": "e9fdf90f4631e512e13cbf4a182054d983e848f3",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-283",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-18T03:25:21Z",
+    "ended": "2026-12-18T03:28:52Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 420890,
+      "cache_write": 41699,
+      "input": 16,
+      "output": 5806,
+      "turns": 8,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.2297
+      }
+     }
+    },
+    "spent_before": {
+     "claude-fable-5-2": {
+      "input": 32,
+      "output": 10421,
+      "cache_read": 1014033,
+      "cache_write": 64488,
+      "turns": 16,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 2.0646
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-18T03:28:52Z"
   }
  ],
  "intent": null,
@@ -308,5 +361,9 @@
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
  "check_waits": null,
- "merging": null
+ "merging": {
+  "head": "e9fdf90f4631e512e13cbf4a182054d983e848f3",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
