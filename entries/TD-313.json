@@ -2,17 +2,18 @@
  "id": "TD-313",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-313",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-313",
  "pr": 675,
- "entered_at": "2026-12-18T19:33:33Z",
+ "entered_at": "2026-12-18T19:45:51Z",
  "counts": {
   "build:work-pushed": 1,
-  "review:ship": 1
+  "review:ship": 1,
+  "protected-read:changes-wanted": 1
  },
- "moves": 2,
- "offers": 1,
+ "moves": 3,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -23,6 +24,11 @@
    "head": "5b1516a0706a948d076b3b2290c08f9fb04a8d38",
    "stage": "review",
    "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "5b1516a0706a948d076b3b2290c08f9fb04a8d38",
+   "stage": "protected-read",
+   "outcome": "changes-wanted"
   }
  },
  "history": [
@@ -103,6 +109,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-18T19:33:33Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "changes-wanted",
+   "reason": "Read at head 5b1516a0 (branch point be39f1a4; main is now 523fce98). What holds at the head: on a clean tree 'python3 fixtures/run.py --write' leaves git status clean; ledger_edit/expected.json parses equal to main's copy; the new test passes, and fails when main's copy of that file is put back; expected_text() is used by both writes and by the test; the test covers every JSON file --write writes except the three after/resolved.json copies of inputs, which are not expected files. 1 (blocking). Merged into today's main, the Done-when is not met and the new test fails. TD-311 (#674, 523fce98) landed on main after this branch's base and added two cases to fixtures/ids/expected.json ('a_take_with_an_empty_branch_does_not_warn', 'a_take_with_no_branch_does_not_warn') at the end of their object, not in sorted key order. This PR does not touch that file, so git merges cleanly, but on the merged tree Fixtures.test_every_expected_file_is_as_write_leaves_it lists fixtures/ids/expected.json and '--write' rewrites it (16 lines moved). I checked every expected file on origin/main against expected_text(): ids/expected.json is the only one that differs besides ledger_edit. The green cadence/precheck was on the head alone, which predates #674. The PR body's line that ids is 'already in that form on main' is no longer true. To fix: take main into the branch (merge or rebase), run 'python3 fixtures/run.py --write', commit fixtures/ids/expected.json as it leaves it, confirm git status is clean after a second --write, and correct the body's sentence.",
+   "by": "ao-ledgerboard-protected-read-td-313",
+   "to": "build",
+   "head": "5b1516a0706a948d076b3b2290c08f9fb04a8d38",
+   "findings": {
+    "all": 1,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-313",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-18T19:44:01Z",
+    "ended": "2026-12-18T19:45:51Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 115920,
+      "cache_write": 40311,
+      "input": 6,
+      "output": 2118,
+      "turns": 3,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.9412
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-18T19:45:51Z"
   }
  ],
  "intent": null,
