@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-272",
+ "holder": null,
  "branch": "build-td-272",
  "pr": 642,
  "entered_at": "2026-12-18T01:37:20Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "d03dd17dceba99bac62a448d2aa21b51b4a049e3",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "d03dd17dceba99bac62a448d2aa21b51b4a049e3",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -91,6 +96,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-18T01:37:20Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at d03dd17d. The new SPEC sentence matches archive_plan(): I ran the function at that commit on seven cases (direct wait, wait through an open entry, through an archived entry, through another repo's id, a Resolved successor, a chain's end, another repo's successor) and each came out as the sentence says; with it SPEC names every successor refusal the function makes. Two minor findings, neither blocking: (1) the archived entry's Resolved line has no PR number or pointer \u2014 '(PR #642) \u2014 SPEC.md, Superseded and dropped' is the usual form (cadence \u00a72.8; compare archive/TD-265.md); (2) archive_plan()'s own docstring (ledgerboard/__init__.py, lines 5893-5898) still lists the refusals without this one \u2014 outside the entry's Done when, worth a follow-up.",
+   "by": "ao-ledgerboard-protected-read-td-272",
+   "to": "merge",
+   "head": "d03dd17dceba99bac62a448d2aa21b51b4a049e3",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-272",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-18T01:40:18Z",
+    "ended": "2026-12-18T01:41:58Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 269877,
+      "cache_write": 81049,
+      "input": 10,
+      "output": 1534,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.7652
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-18T01:41:58Z"
   }
  ],
  "intent": null,
@@ -101,5 +147,10 @@
   "ao-ledgerboard-protected-read-td-272": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "d03dd17dceba99bac62a448d2aa21b51b4a049e3",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
