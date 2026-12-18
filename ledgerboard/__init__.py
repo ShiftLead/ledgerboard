@@ -7,7 +7,7 @@ A **ledger** (``docs/technical_debt.md``) is a file of ``## TD-NNN: title`` entr
 header block of ``**Name:** value`` fields, a summary table, and an archive beside it — or, from
 v2, a directory of one ``TD-NNN.md`` per entry (``docs/ledger/``) that ``load()`` reads as the same text. A **board** is a
 set of items for a person: from v3.0 a directory (``docs/user_attention/``) of one file per item, named by its id
-(``## <words>``, a header block, a detail block and a Log), a closed item's under ``archive/<YYYY-MM>/``. A v2
+(``## <words>``, a header block, a detail block and a Log), a closed item filed under ``archive/<YYYY-MM>/``. A v2
 board, one file (``docs/user_attention.md``) of ``- [ ] [kind] YYYY-MM-DD (session …) — text`` lines with its
 archive file beside it, is read and never written; ``split_board()`` converts one.
 
@@ -7964,7 +7964,8 @@ def covers(entry_text: str, gate: str, boards: Sequence[Sequence], repo: str) ->
     origin path, else its basename, is ``repo``) a bare ``TD-n`` is this repo's. Returns ``[(board name, item,
     state)]``, the board named by its ``origin_key``, else its basename, and the state ``open``, ``decided``
     (open, with ``Decided:``), ``closed`` or ``closed-decided`` (closed: on a v3 board, its file under
-    `archive/`; on a v2 board, closed on the board or in its archive). Only
+    `archive/` or carrying a ``Closed:`` outside it, SPEC *Reading a board*; on a v2 board, closed on the board or
+    in its archive). Only
     ``open`` and ``decided`` cover."""
     ents = entries(entry_text)
     if not ents:

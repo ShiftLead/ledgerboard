@@ -1189,7 +1189,8 @@ review. With no line, every `Decided:` is an answer, as before v4.0.
 
 **A closed item** is read as an open one is, once its trailing `Closed:` field is cut (`parse_closed_items(content)`,
 v2.4, of a board or its archive: each a `BoardItem` with its line and detail block). On a v3 board a closed item
-is a file under `archive/` with its `Closed:` (*Reading a board*). Its `raw`, `closed`, `fields`, `words` and
+is a file under `archive/`, or a file outside it that carries a `Closed:` in its form (*Reading a board* states the
+rule). Its `raw`, `closed`, `fields`, `words` and
 `context` (v3.0) are read from the `- [x]` line as written.
 
 **The decide lift** (v2.4) is what a lifting answer on a `decide` item whose Context names one entry and one gate
@@ -1255,8 +1256,9 @@ On it a bare `TD-n` names this repo's entry; on any board, `<repo>#TD-n` with `r
 the entry and the gate, or the entry's parent (its `Part of`) with the gate and the entry among its `Parts:`, with
 nothing after the gate (a Context that goes on past it, `TD-4 decision (pat) — design ready`, names no entry here), on a
 board whose `People:` lists the gate's person (any board, for an event). Its state is `open`, `decided` (open, with
-`Decided:`), `closed` or `closed-decided` (closed: on a v3 board, its file under `archive/`; on a v2 board, closed on
-the board or in its archive). Only `open` and `decided` cover.
+`Decided:`), `closed` or `closed-decided` (closed: on a v3 board, its file under `archive/` or carrying a `Closed:`
+outside it, as *Reading a board* states; on a v2 board, closed on the board or in its archive). Only `open` and
+`decided` cover.
 Only an item `covers()` finds counts toward a lift by answer on this repo's board (a `gate lifted … answer`
 line with no suffix, or with `; shared board item left open`; v3.6 says so, and no release did otherwise): an
 `act`'s `done` records no answer, and an answer on a `decide` naming several entries, or the entry with no gate,
@@ -1670,7 +1672,8 @@ docs/user_attention/
   line. Every line of it is preamble.
 - **An open item** is a file `<id>.md` directly in the directory; **a closed one** is `archive/<YYYY-MM>/<id>.md`,
   `<YYYY-MM>` its `Closed:` date's month (`item_path(id, closed=None)`, `closed` that date). Any other file is not
-  an item. Closing an item moves its file in the same write; nothing else moves one, and none is deleted.
+  an item. That is where a writer files each; a reader also reads a file left outside `archive/` with a `Closed:`
+  in its form as closed (*Reading a board* states when an item is closed; rule 15 names it). Closing an item moves its file in the same write; nothing else moves one, and none is deleted.
 - **A closed item's links** (v4.0) name the same paths from `archive/<YYYY-MM>/` as they did from the board's
   directory: the move rewrites the item's relative links as the ledger writer's move rewrites an entry's
   (`relink()`, *The ledger writer*: inline links and images, `](path)` or `](<path>)` with any title, and reference
@@ -1774,8 +1777,9 @@ turns on its `form`, never its `major`. `path` is the path `load_board()` was gi
 the directory; on an empty `Board`, the path that was missing).
 - **A directory** is read as `README.md`, then each `<id>.md` directly in it, then each month under `archive/` and
   its files (*The board's order*, below, orders what it reads). A month is a directory directly under `archive/`
-  named `YYYY-MM`, a real month; nothing else in the directory is read (rule 11). An item is closed when its file
-  lies under `archive/`, or lies outside it and carries a `Closed:` in its form; every other item is open. An
+  named `YYYY-MM`, a real month; nothing else in the directory is read (rule 11). **An item is closed** when its file
+  lies under `archive/`, or lies outside it and carries a `Closed:` in its form (rule 15); every other item is open.
+  This is the one rule for a v3 board; every other statement of it points here. An
   archived file with no `Closed:` in its form is damaged (rule 9 below) and read as closed, with no date. An id
   held by two files is read once (rule 8): an archived copy wins over an open one, and of two archived copies the
   later month's.

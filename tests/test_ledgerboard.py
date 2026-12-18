@@ -1462,6 +1462,43 @@ class GateSweep(unittest.TestCase):  # v2.4: odd inputs the fixtures do not carr
                          ["acme/own#TD-301 decision (pat)"])
 
 
+class CoversClosedOnADirBoard(unittest.TestCase):  # TD-281: SPEC *Reading a board*'s one rule for a closed v3 item
+    ENTRY = ("## TD-301: An entry\n\n**Priority:** Low\n**Added:** 2026-08-01\n**Status:** Open\n"
+             "**Blocked by:** decision (pat)\n\n**Ask:** Go ahead?\n")
+    README = "# Needs the user\n\nLedgerboard: 3\nPeople: pat\n"
+
+    def states(self, path_of):
+        item = L.item_file("Go ahead?", "2026-11-10", "2026-11-01", None, None, "TD-301 decision (pat)",
+                           kind="decide", answers=["Go", "Not yet"],
+                           detail={"context": "c.", "question": "q?", "recommended": "Go"})
+        iid = L.item_id("2026-11-01", "abcd1234")
+        out = {}
+        for closed in (False, True):
+            text = L.edit_item(item, "done", why="moot", today=date(2026, 11, 2)) if closed else item
+            files = {"b/README.md": self.README, f"b/{path_of(iid, closed)}": text}
+            board = L.load_board("b", L._tree_ls(files), files.get)
+            out[closed] = [s for _, _, s in L.covers(self.ENTRY, "decision (pat)",
+                                                     [("git@example.com:acme/own.git", "own", board)], "acme/own")]
+        return out
+
+    def test_a_closed_file_under_archive_is_closed(self):
+        self.assertEqual(self.states(lambda i, c: L.item_path(i, "2026-11-02" if c else None)),
+                         {False: ["open"], True: ["closed"]})
+
+    def test_a_closed_file_outside_archive_is_closed(self):
+        self.assertEqual(self.states(lambda i, c: L.item_path(i)), {False: ["open"], True: ["closed"]})
+
+    def test_every_statement_of_the_rule_names_both(self):
+        spec = (ROOT / "SPEC.md").read_text(encoding="utf-8")
+        for words in ("On a v3 board a closed item\nis a file under `archive/`, or a file outside it that carries a "
+                      "`Closed:`",
+                      "on a v3 board, its file under `archive/` or carrying a `Closed:`\noutside it",
+                      "lies under `archive/`, or lies outside it and carries a `Closed:` in its form"):
+            with self.subTest(words=words):
+                self.assertIn(words, spec)
+        self.assertIn("`archive/` or carrying a ``Closed:`` outside it", L.covers.__doc__)
+
+
 class UnliftedAnswer(unittest.TestCase):  # v2.7 (TD-056): a lifting answer closed with no lift; odd inputs
     BOARD = "People: pat\n\n"
     ANSWER = ("- [x] decide 2026-10-02 (n/a) — Go? Context: TD-{n} {gate}. Due: 2026-11-10. Answers: Go | Not yet. "
