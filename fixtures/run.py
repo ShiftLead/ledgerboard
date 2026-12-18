@@ -315,12 +315,18 @@ NOT_A_FILE = "MANIFEST is not a file"
 NOT_LF_TEXT = "MANIFEST is not UTF-8 text with LF line endings and a final LF"
 
 
+def _name(raw: bytes) -> str:
+    """A name's bytes as the text a path is held in: their UTF-8, a byte that is not UTF-8 as a lone surrogate,
+    whatever the locale's file system encoding (TD-266, the plan's rule 1)."""
+    return raw.decode("utf-8", "surrogateescape")
+
+
 def _odd(path: str) -> str | None:
     """Why a relative path cannot be a manifest line's path (its name not UTF-8, or a newline, CR or
     backslash in it), or None."""
     try:
-        os.fsencode(path).decode("utf-8")
-    except UnicodeDecodeError:
+        path.encode("utf-8")
+    except UnicodeEncodeError:
         return "a name that is not UTF-8"
     if any(c in path for c in "\n\r\\"):
         return "a path holding a newline, a carriage return or a backslash"
@@ -333,13 +339,13 @@ def _shown(path: str) -> str:
 
 
 def _bkey(path: str) -> bytes:
-    return os.fsencode(path)
+    return path.encode("utf-8", "surrogateescape")
 
 
 def _walk(root: Path) -> tuple[dict[str, Path], dict[str, str]]:
     """The set on disk: ``({path: file}, {path: problem})`` — every regular file under ``root`` but the
     top-level ``MANIFEST`` and anything under a ``__pycache__`` directory, by its ``/``-joined relative
-    path, and each entry refused (not a regular file, a name not UTF-8, an odd path), one problem each.
+    path held as UTF-8 text (``_name``), and each entry refused (not a regular file, a name not UTF-8, an odd path), one problem each.
     No symbolic link is followed; a link named ``__pycache__`` is a link, refused, not pruned."""
     files: dict[str, Path] = {}
     refused: dict[str, str] = {}
@@ -348,21 +354,21 @@ def _walk(root: Path) -> tuple[dict[str, Path], dict[str, str]]:
         raise err
     for d, dirnames, filenames in os.walk(top, onerror=unreadable, followlinks=False):
         rel_dir = os.path.relpath(d, top)
-        parts = [] if rel_dir == "." else rel_dir.split(os.sep)
+        parts = [] if rel_dir == "." else [_name(os.fsencode(s)) for s in rel_dir.split(os.sep)]
         if not parts:
             dirnames[:] = [n for n in dirnames if n != MANIFEST]
             filenames[:] = [n for n in filenames if n != MANIFEST]
         keep = []
         for n in dirnames:
-            rel = "/".join([*parts, n])
+            rel = "/".join([*parts, _name(os.fsencode(n))])
             if os.path.islink(os.path.join(d, n)):
                 refused[rel] = "not a regular file"
             elif n != "__pycache__":
                 keep.append(n)
         dirnames[:] = keep
         for n in filenames:
-            rel = "/".join([*parts, n])
-            full = os.path.join(d, n)
+            rel = "/".join([*parts, _name(os.fsencode(n))])
+            full = os.path.join(d, n)  # opened by the name the walk gave
             if not stat.S_ISREG(os.lstat(full).st_mode):
                 refused[rel] = "not a regular file"
             elif _odd(rel):
@@ -501,7 +507,7 @@ def _check_tracked() -> int:
     raw = sys.stdin.buffer.read().split(b"\0")
     if raw and raw[-1] == b"":
         raw.pop()
-    tracked = {os.fsdecode(b) for b in raw}
+    tracked = {_name(b) for b in raw}
     tracked = {p for p in tracked if p != MANIFEST and "__pycache__" not in p.split("/")[:-1]}
     listed = {p for _, p in manifest_entries(HERE)}
     diff = sorted(tracked ^ listed, key=_bkey)
