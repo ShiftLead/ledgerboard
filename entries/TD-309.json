@@ -2,17 +2,18 @@
  "id": "TD-309",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-309",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-309",
  "pr": 671,
- "entered_at": "2026-12-18T19:12:17Z",
+ "entered_at": "2026-12-18T19:35:14Z",
  "counts": {
   "build:work-pushed": 1,
-  "review:ship": 1
+  "review:ship": 1,
+  "protected-read:changes-wanted": 1
  },
- "moves": 2,
- "offers": 1,
+ "moves": 3,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -23,6 +24,11 @@
    "head": "2080e3da9d4fc531d9c025c0e1df8c41ca14f6a9",
    "stage": "review",
    "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "2080e3da9d4fc531d9c025c0e1df8c41ca14f6a9",
+   "stage": "protected-read",
+   "outcome": "changes-wanted"
   }
  },
  "history": [
@@ -103,6 +109,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-18T19:12:17Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "changes-wanted",
+   "reason": "Read PR #671 at head 2080e3da9d4f. The suite (546), fixtures (556) and ruff pass there, and the entry's Done when is met: I put a call to each of the four check functions into every function outside the check, in memory (452 in the module, 45 in board.py, 68 in ledger.py), and the new reader found every one. BLOCKING (1). The check's private _pt_ helpers are not found in board.py or ledger.py. uses_of_the_check() builds the names it looks for from the file it is reading: CHECKS plus that file's own top-level _pt_ functions. The helpers are defined only in ledgerboard/__init__.py, so for the two writers the set is the four public names alone. I put _pt_read('x') into each function of board.py (45) and ledger.py (68): none was reported; 'from . import _pt_read, _pt_tokens' is not reported either, by the same lookup. So a writer that runs the check through its helpers (_pt_tokens(_pt_read(title)) is title_problems' own body) passes the test. The docstring ('The check is its four functions and its private _pt_ helpers. Any mention counts'), the PR body ('fails on any mention of the check's four functions, or its private _pt_ helpers' across the three files) and the archived entry's log line say otherwise, and test_a_use_is_found's _pt_read case only shows the same-file form. Wanted: take the helper names from __init__.py once and look for them in all three files (matching on the _pt_ prefix alone would misfire on the module's own top-level _pt_ constants), and add a case to test_a_use_is_found for a source that uses a helper it does not define. Not blocking (2). (a) Only top-level 'def' counts as part of the check: a top-level class or async def named _pt_\u2026 is skipped as the check's own but its name is not looked for, so 'class _pt_Gate' whose method calls title_problems, used by a writer, passes. Nothing in the package has that shape today (the one skipped class is _pt_Read, a record). (b) A lookup by string, getattr(L, 'title_problems') or globals()['title_problems'], is not seen; the PR text's list of covered forms is right as far as it goes, and this limit could be one sentence in the docstring. No finding on the ledger move (TD-309 archived, Resolved 2026-12-18) or on SPEC, which states the rule the test holds ('no writer of this package calls it').",
+   "by": "ao-ledgerboard-protected-read-td-309",
+   "to": "build",
+   "head": "2080e3da9d4fc531d9c025c0e1df8c41ca14f6a9",
+   "findings": {
+    "all": 3,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-309",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-18T19:12:58Z",
+    "ended": "2026-12-18T19:35:14Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 545499,
+      "cache_write": 61703,
+      "input": 18,
+      "output": 6563,
+      "turns": 9,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.6988
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-18T19:35:14Z"
   }
  ],
  "intent": null,
