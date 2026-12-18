@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-341",
+ "holder": null,
  "branch": "build-td-341",
  "pr": 638,
  "entered_at": "2026-12-18T01:19:08Z",
@@ -14,7 +14,7 @@
  },
  "moves": 5,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -26,9 +26,9 @@
    "outcome": "ship"
   },
   "protected-read": {
-   "head": "5281af35a5f0e4ab300255f166e14b1f18f2e199",
+   "head": "4823fdfc7799f0fdc349236320eec8dd970667cb",
    "stage": "protected-read",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -252,6 +252,59 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-18T01:19:08Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read PR #638 at head 4823fdfc. All three findings from my read at 5281af35 are answered. (1) The branch is rebased on main (base 82ec4732, mergeable); tripwire()'s gained line combines TD-337's _moved_answer() with the not-answers reading, and _moved_answer() takes and passes the list. (2) Each changed line is now held: I reverted eight spots one at a time in a throwaway copy (the base check and the second-mark check in lift_pr_verdict(), gained, newly_lifted, the shared-decided comparison, _split_check()'s comparison, the gate's not_answers_problems()) and each fails a fixture; only passing the list into _moved_answer() is unobservable, as the PR text says and as I confirmed by reasoning (gained needs a real head answer, which differs from the base mark either way). (3) SPEC (b) now says only the base Decided: is read and that a mark resets the question; Not answers: says a duplicate is read once and a declared text that an item offers is read as no answer; fixtures/run.py names Not answers:. At this head the suite (513), the fixtures (546) and ruff pass, and cadence/precheck is green. By hand: an answer over Not clear that closes an item holding a relative link gets the carve-out with no flag; a real answer then a Not clear is lift-reanswer. Against Done when: carve-out over a declared not-an-answer, a second Not clear to review, SPEC says so, a fixture holds each. Not findings: the release Done when names is still owed after merge (the consumer's board must then declare the line), and TD-345 (lift_form and the sweep) is correctly filed as follow-up.",
+   "by": "ao-ledgerboard-protected-read-td-341",
+   "to": "merge",
+   "head": "4823fdfc7799f0fdc349236320eec8dd970667cb",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-341",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-18T01:19:34Z",
+    "ended": "2026-12-18T01:24:20Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 461683,
+      "cache_write": 59022,
+      "input": 16,
+      "output": 5181,
+      "turns": 8,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.5551
+      }
+     }
+    },
+    "spent_before": {
+     "claude-fable-5-2": {
+      "input": 44,
+      "output": 21364,
+      "cache_read": 2203161,
+      "cache_write": 120300,
+      "turns": 22,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 4.0254
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-18T01:24:20Z"
   }
  ],
  "intent": null,
@@ -298,5 +351,10 @@
   }
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "4823fdfc7799f0fdc349236320eec8dd970667cb",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
