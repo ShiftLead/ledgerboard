@@ -480,7 +480,8 @@ def plan_edit(led: Ledger, action: str, tid: str, *, fields: Mapping[str, str] |
     written (replacing it or adding it) after the fields in the same write, so a decision and its Ask arrive
     together: refused when empty, on an entry holding a header ``Ask``, in a ledger whose ``Fields:`` declares
     ``Ask`` (there the Ask is that field, set beside the gate), and — by ``edit_entry()`` — when the Blocked by the
-    write leaves names no decision."""
+    write leaves names no decision. ``context`` (v3.3), the entry's ``Context``, is refused when empty or when the
+    entry the write leaves holds no Ask, a section or (v4.0) a header field."""
     if action not in ("set", "note", "edit"):
         raise Unusable(f"an entry edit is set, note or edit, not {action!r}")
     path, text = _noted_entry(led, tid) if action == "note" else _open_entry(led, tid)
@@ -514,8 +515,11 @@ def plan_edit(led: Ledger, action: str, tid: str, *, fields: Mapping[str, str] |
         if context is not None:  # v3.3: the Ask's context, right after it
             if not str(context).strip():
                 raise Refused("--context is empty: a section is never emptied by set")
-            if not _keyed(_entry_sections(_entry_parts(out)[2]), "ask"):  # the Ask section edit_entry places it after
-                raise Refused(f"{entries(text)[0]['id']} has no Ask: a Context is its Ask's context (v3.3) — give --ask too")
+            if not _keyed(_entry_sections(_entry_parts(out)[2]), "ask") and not str(
+                    entries(out)[0]["fields"].get("ask") or "").strip():  # v4.0: a header Ask is an Ask too
+                raise Refused(f"{entries(text)[0]['id']} has no Ask: a Context is its Ask's context (v3.3) — give "
+                              + ("--field Ask=… too" if "ask" in {field_key(str(k)) for k in declared(led.texts()[0])[0]}
+                                 else "--ask too"))
             out = edit_entry(out, "edit", section="Context", words=context, today=day,
                              declared_fields=tuple(declared(led.texts()[0])[0]))
     else:
@@ -1050,7 +1054,8 @@ def _write_parser(cmd: str) -> argparse.ArgumentParser:
             ap.add_argument("--ask", metavar="FILE", help="the Ask section's words from a file, or - for stdin, written "
                             "after the fields in the same write: a decision (<person>) and its Ask together (v3.1)")
             ap.add_argument("--context", metavar="FILE", help="the Context section's words from a file, or - for stdin, "
-                            "written right after the entry's Ask in the same write (v3.3)")
+                            "written right after the entry's Ask in the same write (v3.3), or where edit --section adds a section "
+                            "when the Ask is a header field (v4.0)")
         elif cmd == "lift":
             ap.add_argument("--gate", required=True, help='the gate: "decision (<person>)", "event (<name>)" or "until D"')
             ap.add_argument("--by", required=True, help="who lifts it: a person, or a host's token with --evidence or until")

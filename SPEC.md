@@ -2342,7 +2342,11 @@ bytes of the file it names.
   `Fields:` declares `Ask` (there the Ask is that field, set beside the gate). From v3.3 `set` also takes
   `--context FILE|-` (`plan_edit(…, context=)`), the entry's `**Context:**` section, written after the Ask in
   the same write, and refused when empty or when the entry has no Ask; `edit --section Context` adds a missing
-  one right after the Ask, where the entry has one. `note TD-n "<words>"` appends a dated Log line, and `edit TD-n --section NAME
+  one right after the Ask, where the entry has one. An Ask is the body section or (v4.0, TD-286) a header `Ask`,
+  as in a ledger whose `Fields:` declares it, the one the entry holds or one `--field 'Ask=…'` sets in the same
+  write; a Context beside a header Ask goes where `edit` adds a section (*Edits*). The refusal names the Ask the
+  ledger takes: `--field Ask=…` where `Fields:` declares `Ask`, else `--ask` (before v4.0 a header Ask was no Ask
+  to it, and its advice of `--ask` was refused in turn). `note TD-n "<words>"` appends a dated Log line, and `edit TD-n --section NAME
   --from FILE|-` replaces one section (or, v2.8, with `--remove` in place of `--from`, removes a misplaced
   one, or (v3.1) the `Ask`, or (v3.6) the `Answers`, `Lifts` or `Context`, of an entry with no decision; the ledger's `Fields:` names are passed as `declared_fields`). `note` (v2.8) also takes an archived entry whose
   Status is in the closed set, writing its file where it is in `archive/`, and refuses one whose Status is not (*The
@@ -3312,6 +3316,15 @@ asked for `--ledger`, and `relink <file> --ledger .` looked for `technical_debt.
 nothing. `relink --json`'s `was` is now the normalised path (`--ledger ./docs/ledger` reports
 `docs/technical_debt.md`, not `./docs/technical_debt.md`); the file it names is the same. No other path, flag or output
 changes.
+
+**v4.0 writes a Context beside a header Ask** (TD-286; *The ledger writer*): `set TD-n --context FILE` now counts
+a header `Ask` as the entry's Ask, whether the entry holds one or `--field 'Ask=…'` sets it in the same write, and
+writes the `**Context:**` section where `edit --section Context` adds a section, with the same bytes. v3.5 looked
+only for an `Ask` section, so in a ledger whose `Fields:` declares `Ask` it refused the write, `give --ask too`,
+and `--ask` was refused there in turn. Clearing the header Ask in the same write (`--field Ask=`) leaves no Ask and
+is still refused. The refusal now names the Ask the ledger takes: `… — give --field Ask=… too` where `Fields:`
+declares `Ask`, else `… — give --ask too` as before. An entry with an `Ask` section, and a ledger that does not
+declare `Ask`, write and refuse as before; nothing that is read changes.
 
 ## Appendix: grammar
 
