@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-290",
+ "holder": null,
  "branch": "build-td-290",
  "pr": 656,
  "entered_at": "2026-12-18T17:34:52Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "d6de54d859016a5d6be17f631cef5a19fc2e6ca7",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "d6de54d859016a5d6be17f631cef5a19fc2e6ca7",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-18T17:34:52Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at d6de54d8. The pickable() docstring now names every reason the code holds an entry: I walked the function and each path that sets pickable False (open part, live or unreleasing blocker, decision/event/future until, unreadable item, retired item, unknown id, unresolved or resolver-less cross-repo item) is in the text, in SPEC's words. Ran PickableDocNamesEveryHold at the head: green; its docstring test fails without the change. One non-blocking finding: the behaviour test's name says each item the docstring names, but it runs no retired role in decision (\u2026) (e.g. decision (designer)); I ran that by hand and it is held as the docstring says, so only the test's cover is short.",
+   "by": "ao-ledgerboard-protected-read-td-290",
+   "to": "merge",
+   "head": "d6de54d859016a5d6be17f631cef5a19fc2e6ca7",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-290",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-18T17:35:43Z",
+    "ended": "2026-12-18T17:36:39Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 288848,
+      "cache_write": 47483,
+      "input": 12,
+      "output": 3131,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.1785
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-18T17:36:39Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-290": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "d6de54d859016a5d6be17f631cef5a19fc2e6ca7",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
