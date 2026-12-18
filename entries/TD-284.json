@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-284",
+ "holder": null,
  "branch": "build-td-284",
  "pr": 649,
  "entered_at": "2026-12-18T03:32:38Z",
@@ -14,7 +14,7 @@
  },
  "moves": 5,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -26,7 +26,7 @@
    "outcome": "ship"
   },
   "protected-read": {
-   "head": "23b62602cbe7e07139c27c9b06d661c970eb4b4d",
+   "head": "9306df619f1f72a1d12dd6dcaca2903cfe4e98f0",
    "stage": "protected-read",
    "outcome": "ship"
   }
@@ -261,6 +261,59 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-18T03:32:38Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "SHIP at 9306df61 (rebased head; my earlier read was 23b62602). Read against TD-284's Done when. Run at the head: suite 521, fixtures 548, ruff clean. The three new tests (DecideLift and AddParts from inside the board, RelinkFromInside) all fail with main's board.py and ledger.py. By hand, relink from inside the ledger with the full path, '.', './', './.', '../ledger' and '../../docs/ledger' makes the same rewrite; from the repo root 'docs/ledger', './docs/ledger', 'docs/ledger/' and 'docs/./ledger' rewrite as main does, 'was' differing only by the normalisation the SPEC note now states. Both earlier findings are dealt with: the v4.0 note names the 'was' change, and decide's lift has its own test. No other parent-of-a-directory default in either writer has the same fault (split's default is beside a v1 file, never a directory). No findings.",
+   "by": "ao-ledgerboard-protected-read-td-284",
+   "to": "merge",
+   "head": "9306df619f1f72a1d12dd6dcaca2903cfe4e98f0",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-284",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-18T03:33:34Z",
+    "ended": "2026-12-18T03:36:41Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 418061,
+      "cache_write": 42142,
+      "input": 16,
+      "output": 4564,
+      "turns": 8,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.1757
+      }
+     }
+    },
+    "spent_before": {
+     "claude-fable-5-2": {
+      "input": 26,
+      "output": 8613,
+      "cache_read": 840165,
+      "cache_write": 64461,
+      "turns": 13,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.9302
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-18T03:36:41Z"
   }
  ],
  "intent": null,
@@ -308,5 +361,9 @@
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
  "check_waits": null,
- "merging": null
+ "merging": {
+  "head": "9306df619f1f72a1d12dd6dcaca2903cfe4e98f0",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
