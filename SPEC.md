@@ -2056,7 +2056,8 @@ words on the same bullet as ``**Otherwise:** <words>``. A `decide` needs Context
 writer touches the block afterwards.
 
 The writer refuses a text, a context, an answer, a detail value or a reply's words that is more than one line; a
-date that is not `YYYY-MM-DD`; a host with no session; and any result the reader would not read back as exactly the
+date that is not `YYYY-MM-DD`; a host with no session; a session or host name that is empty or holds whitespace
+or any of `` ` , ; ( ) ``, which no `head-name` holds (*Appendix: grammar*); and any result the reader would not read back as exactly the
 item meant, its body included. From v3.0 it refuses no field's name in any of them, nor an answer ending in
 `(by …)`: each value is a line of its own.
 
@@ -3227,6 +3228,10 @@ read-back, its refusal naming `Not answers:`. A board with no line reads every v
 with `superseded_by` or `dropped` removes an earlier `**Resolved:**` section, one a reopened entry kept from its first
 archive, as the Resolved path always did; v3.5 kept it, so a Dropped or Superseded entry read as resolved. The Log is
 unchanged. No other edit, parse or flag changes.
+
+**v4.0 refuses a `(` in an item's session or host name** (TD-277; *A new item*): `item_file()` refuses a session or
+host name holding `(`, as it refused `)`. v3.5 wrote such a name, and `item_file_problem()` faulted the file it
+wrote, since no `head-name` holds `(`. Every name it now writes passes the check; nothing that is read changes.
 
 ## Appendix: grammar
 

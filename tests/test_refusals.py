@@ -51,6 +51,8 @@ class ItemFile(Case):
         self.refused("an act needs its Due date", item, due=None)
         self.refused("a session name holds no whitespace", item, session="w 9")
         self.refused("a host name holds no whitespace", item, session="w-9", host="host a")
+        self.refused("none of ` , ; ( )", item, session="w(9")  # TD-277: the check's head-name excludes it
+        self.refused("a host name holds no whitespace and none of ` , ; ( )", item, session="w-9", host="(a")
 
     def test_its_answers_and_default(self):
         self.refused("answers is a list of strings", item, "decide", answers="Go | Not yet", detail=DETAIL)
