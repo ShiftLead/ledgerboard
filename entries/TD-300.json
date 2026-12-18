@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-300",
+ "holder": null,
  "branch": "build-td-300",
  "pr": 666,
  "entered_at": "2026-12-18T18:41:46Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "97f0f66c631996fd655d1911413245eef121fe67",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "97f0f66c631996fd655d1911413245eef121fe67",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,35 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-18T18:41:46Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read PR #666 at 97f0f66c. The README notes now list the four retired header fields (error), hold and the role designer in Blocked by (note, still holds), the old decision form (error) and the eight retired Status words (error), and point at SPEC.md Retired words; each matches SPEC and what check() returns on an open and an archived entry of a v2 ledger, which I ran. The new test fails without the README change (its anchor line is absent), ties each word to the module's lists and each grading phrase to check()'s level. Precheck passes at this head. No findings.",
+   "by": "ao-ledgerboard-protected-read-td-300",
+   "to": "merge",
+   "head": "97f0f66c631996fd655d1911413245eef121fe67",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-300",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-18T18:42:17Z",
+    "ended": "2026-12-18T18:43:20Z",
+    "models": {},
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-18T18:43:20Z"
   }
  ],
  "intent": null,
@@ -113,5 +147,10 @@
   "ao-ledgerboard-protected-read-td-300": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "97f0f66c631996fd655d1911413245eef121fe67",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
