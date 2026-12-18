@@ -2745,6 +2745,66 @@ def _answered_by_problems(board: str, every: bool = False) -> list[tuple[int, st
     return out
 
 
+# `Not answers: a | b` (v4.0, TD-341): the texts a consumer writes as an item's `Decided:` that answer nothing (a
+# person's "could not follow this"), declared on the board so that no consumer's wording lives in the package.
+NOT_ANSWERS_RE = re.compile(r"^Not answers:(?P<value>.*)$")
+
+
+def _not_answers_line(content: str, every: bool = False) -> tuple[int, str] | None:
+    """(1-based line, value) of the board's first `Not answers:` line above its first item (``every``: on any
+    line), or None (v4.0)."""
+    for n, ln in enumerate(content.splitlines(), start=1):
+        if ANY_ITEM_RE.match(ln) and not every:
+            return None
+        m = NOT_ANSWERS_RE.match(ln.rstrip())
+        if m:
+            return n, m.group("value")
+    return None
+
+
+def board_not_answers(content: Board) -> list[str] | None:
+    """The texts the board's `Not answers:` preamble line declares (v4.0, TD-341): split as an `Answers` value is
+    (``parse_answers_value()``), as written, in order — ``[]`` for a line that holds none, or None with no line.
+    Read as board_people() reads `People:`."""
+    got = _not_answers_line(*_preamble(_a_board(content, "board_not_answers()")))
+    return None if got is None else parse_answers_value(got[1])
+
+
+def _answer_text(label: str) -> str:
+    return " ".join(label.split()).rstrip(".").lower()
+
+
+def not_an_answer(label: object, not_answers: Sequence[str] | None) -> bool:
+    """Whether ``label``, a `Decided:` label, is one of ``not_answers`` (board_not_answers()'s; None declares
+    none), compared as waiting_only() compares: whitespace folded, a final period dropped, any case (v4.0)."""
+    return isinstance(label, str) and _answer_text(label) in {_answer_text(x) for x in not_answers or []}
+
+
+def not_answers_problems(board: Board) -> list[tuple[str, str]]:
+    """``(path, problem)`` for the board's `Not answers:` preamble line (v4.0, TD-341): a line that declares no
+    text, and a second such line. None declares none, and is no problem. Each is named as people_problems()
+    names them."""
+    board = _a_board(board, "not_answers_problems()")
+    return [(_preamble_path(board), p) for _, p in _not_answers_problems(*_preamble(board))]
+
+
+def _not_answers_problems(board: str, every: bool = False) -> list[tuple[int, str]]:
+    got = _not_answers_line(board, every)
+    if got is None:
+        return []
+    n, value = got
+    out = []
+    if not parse_answers_value(value):
+        out.append((n, "not answers: `Not answers:` declares no text"))
+    lines = board.splitlines()
+    for m in range(n, len(lines)):
+        if ANY_ITEM_RE.match(lines[m]) and not every:
+            break
+        if NOT_ANSWERS_RE.match(lines[m].rstrip()):
+            out.append((m + 1, "not answers: a second `Not answers:` line — the first is read"))
+    return out
+
+
 DELEGATES_RE = re.compile(r"^Delegates:(?P<value>.*)$")
 DELEGATE_GRANT_RE = re.compile(r"(?P<delegate>\S+) for (?P<person>\S+) \((?P<scopes>[^()]*)\)")
 
@@ -2943,8 +3003,8 @@ def board_problems(board: Board, old: Board | None = None) -> list[tuple[str, st
     """The board's gate (v3.0, *The gate*), on a ``Board`` read from a directory: a consumer calls it on the
     board as the edit leaves it, with the board as the edit found it. First `README.md`'s `People:` problems
     (people_problems(), v2.3), whose note on a board with none opens `ℹ` and is no fault, and its
-    `Answered by:` problems (answered_by_problems(), v2.4), as their pairs come; then ``(path, problem)`` for
-    each open item whose id no item of ``old`` (a ``Board`` of either form, read whole; open or closed) has:
+    `Answered by:` problems (answered_by_problems(), v2.4), as their pairs come, its `Delegates:` problems (v3.4)
+    and its `Not answers:` problems (not_answers_problems(), v4.0); then ``(path, problem)`` for each open item whose id no item of ``old`` (a ``Board`` of either form, read whole; open or closed) has:
     ``item_file_problem()``'s fault and, on a new `decide` whose Context names a gate, a `People:` that does not
     list its person. ``old`` None judges every open item. A ``Board`` read from a file is refused (``Refused``):
     the gate judges item files."""
@@ -2960,7 +3020,7 @@ def _board_gate(board: Board, old: Board | None) -> list[tuple[str, str]]:
     people = board_people(board)
     on = {x.lower() for x in people or []}
     out: list[tuple[str, str]] = [*people_problems(board), *answered_by_problems(board),
-                                  *delegates_problems(board, old)]
+                                  *delegates_problems(board, old), *not_answers_problems(board)]
     if old is None:  # v3.4: on a standing board, a delegated answer the current line no longer covers is a note
         for it in board.items:
             if it.decided_delegate is not None and it.decided_by is not None \
@@ -4487,9 +4547,9 @@ def _split_check(board: str, archive: str, files: dict[str, str]) -> None:
     # no input is known to reach the ties: they are read off the records just compared. The other three differ where
     # README.md's links move one directory up, inside the line itself
     if ties(old) != ties(new) or board_people(old) != board_people(new) or answered_by(old) != answered_by(new) \
-            or board_delegates(old) != board_delegates(new):
+            or board_delegates(old) != board_delegates(new) or board_not_answers(old) != board_not_answers(new):
         raise Refused("the split would not read back the same board: what needs the person, People:, Answered "
-                      "by: or Delegates: reads differently — nothing was split")
+                      "by:, Delegates: or Not answers: reads differently — nothing was split")
     carried = set()
     for path, text in files.items():
         it = parse_item(text, path) if path != BOARD_README else None
@@ -8659,19 +8719,24 @@ def _new_log(base: str | None, head: str) -> list[dict]:
     return out
 
 
-def _answer_of(it: BoardItem) -> tuple:
+def _answer_of(it: BoardItem, not_answers: Sequence[str] | None = None) -> tuple | None:
     """An item's answer as the tripwire compares it (v3.4): the answer, who it counts as, and its delegate and
-    scope, so a change of the delegate alone is a change of the answer."""
+    scope, so a change of the delegate alone is a change of the answer; None when it has none, or (v4.0, TD-341)
+    when its `Decided:` label is one of ``not_answers`` (board_not_answers()'s)."""
+    if it.decided is None or not_an_answer(it.decided[0], not_answers):
+        return None
     return it.decided, it.decided_by, it.decided_delegate, it.decided_scope
 
 
-def _moved_answer(it: BoardItem, hit: BoardItem, base_tree: Mapping[str, str]) -> tuple:
+def _moved_answer(it: BoardItem, hit: BoardItem, base_tree: Mapping[str, str],
+                  not_answers: Sequence[str] | None = None) -> tuple | None:
     """The base item ``it``'s answer as the tripwire compares it with its head counterpart ``hit`` (v4.0): where the
     head moved the item (a close), the base answer as the close would have written it, read from the base file with
     the head's `Closed:` added (``edit_item()``'s done, with its date and why) and then relinked by ``relink_item()``
     for the head's path, as the close relinks the whole file, its `Closed:` included: a code span runs across header
     lines, so that line can leave a link in the `Decided:` as written. A `Decided:` whose links the close alone
-    rewrote is so no new or changed answer."""
+    rewrote is so no new or changed answer. ``not_answers`` is passed to ``_answer_of()`` (v4.0, TD-341), so a base
+    `Decided:` the board declares no answer is None here too."""
     text = base_tree.get(f"{BOARD_DIR}/{it.path}") if it.path and hit.path and it.path != hit.path else None
     if text is not None and hit.closed is not None and hit.closed[0] is not None:
         try:
@@ -8679,7 +8744,7 @@ def _moved_answer(it: BoardItem, hit: BoardItem, base_tree: Mapping[str, str]) -
         except (Refused, ValueError):
             pass
     moved = parse_item(relink_item(text, it.path, hit.path), it.path) if text is not None else None
-    return _answer_of(moved if moved is not None else it)
+    return _answer_of(moved if moved is not None else it, not_answers)
 
 
 def _covering_ids(*covering: Sequence[tuple[BoardItem, str]]) -> str:
@@ -8715,6 +8780,7 @@ def tripwire(base_tree: Mapping[str, str], head_tree: Mapping[str, str], subject
     `Answered by: any` and lists ``by`` on `People:`, and the covering item's head `Decided:` names ``by``.
     ``tripwire-no-board-item`` and ``tripwire-no-decided`` end naming the covering items' ids (v3.6, _covering_ids()),
     and the second says so when none covers the gate at the base nor at the head.
+    A `Decided:` whose label the base board's `Not answers:` declares is no answer (v4.0, TD-341, _answer_of()).
     Exempt: an entry the diff archives, and the migrate commit (its subject, ``ledger: migrate v<release> (<n>
     entries)``). The tripwire is forgeable, and says so: a well-formed hand edit passes it, and review is the
     backstop."""
@@ -8729,6 +8795,7 @@ def tripwire(base_tree: Mapping[str, str], head_tree: Mapping[str, str], subject
         h_by.setdefault(_ident(hit), []).append(hit)
     people = board_people(b_board[2])
     anyone = (answered_by(b_board[2]) or "").lower() == "any"
+    nots = board_not_answers(b_board[2])  # v4.0 (TD-341): a `Decided:` the base board declares no answer is none
     flags: list[tuple[str, str]] = []
     for num in sorted(b_open):
         btext, htext = b_open[num], h_open.get(num)
@@ -8758,9 +8825,10 @@ def tripwire(base_tree: Mapping[str, str], head_tree: Mapping[str, str], subject
             answered_here = []  # the covering items the head answers: (base item, head item)
             for it, s in cov_b:
                 for hit in h_by.get(_ident(it), []):
-                    gained = hit.decided is not None and _answer_of(hit) != _moved_answer(it, hit, base_tree)
-                    newly_lifted = (it.decided is not None and it.closed is None and hit.closed is not None
-                                    and hit.closed[1] == "lifted" and hit.decided is not None)
+                    gained = (_answer_of(hit, nots) is not None
+                              and _answer_of(hit, nots) != _moved_answer(it, hit, base_tree, nots))
+                    newly_lifted = (_answer_of(it, nots) is not None and it.closed is None and hit.closed is not None
+                                    and hit.closed[1] == "lifted" and _answer_of(hit, nots) is not None)
                     if gained or newly_lifted:
                         answered_here.append((it, hit))
             if suffix.startswith("; board "):
@@ -8787,9 +8855,9 @@ def tripwire(base_tree: Mapping[str, str], head_tree: Mapping[str, str], subject
                 if not shared:
                     flags.append(("tripwire-shared", f"{tid} lifts {gate} leaving a shared board item open, but no "
                                   "item it covers still asks another listed entry"))
-                base_dec = {_ident(it): _answer_of(it) for it, _ in cov_b}
-                if any(_ident(it) in still and it.decided is not None
-                       and _answer_of(it) != base_dec[_ident(it)]
+                base_dec = {_ident(it): _answer_of(it, nots) for it, _ in cov_b}
+                if any(_ident(it) in still and _answer_of(it, nots) is not None
+                       and _answer_of(it, nots) != base_dec[_ident(it)]
                        for it, _ in cov_h):  # v2.7: an answer for one part must not speak for the rest
                     flags.append(("tripwire-shared-decided", f"{tid} lifts {gate} leaving a shared board item open, "
                                   "but the item gains a Decided: that speaks for the entries left — leave it "
@@ -8930,7 +8998,9 @@ def lift_pr_verdict(base_tree: Mapping[str, str], head_tree: Mapping[str, str], 
     decide_lift() changes, each byte-equal to its result, every new Log line one date T, with T within a day of
     ``created_at`` and not after the merge; for another repo's entry, the item's files alone, the gate's person
     and the answerer on `People:`; and the `Decided:` date D within ``created_at − 1`` and the merge (else
-    ``created_at``) ``+ 1``. (d), a PR only, is the consumer's: this judges a PR."""
+    ``created_at``) ``+ 1``. (d), a PR only, is the consumer's: this judges a PR. From v4.0 (TD-341) a base
+    `Decided:` whose label the base board's `Not answers:` declares (board_not_answers()) was never answered,
+    unless the head's label is one of them too (``lift-reanswer``)."""
     flags = tripwire(base_tree, head_tree, subject, repo)
     created = _verdict_day(created_at, "created_at")
     merged = None if merged_at is None else _verdict_day(merged_at, "merged_at")
@@ -8972,8 +9042,12 @@ def lift_pr_verdict(base_tree: Mapping[str, str], head_tree: Mapping[str, str], 
         return review("lift-not-answered", "the changed item gains no Decided:")
     if ref is None or gate is None or b_item.kind != "decide":
         return review("lift-no-gate", "the answered item is not a decide whose Context names one entry and one gate")
-    if b_item.decided is not None:
+    nots = board_not_answers(b_board)  # v4.0 (TD-341): a base `Decided:` the board declares no answer is none
+    if b_item.decided is not None and not not_an_answer(b_item.decided[0], nots):
         return review("lift-reanswer", "the item was answered already — a re-answer takes ordinary review")
+    if b_item.decided is not None and not_an_answer(h_item.decided[0], nots):
+        return review("lift-reanswer", "the item holds a text the board's Not answers: declares, and gains another "
+                      "— no answer over no answer takes ordinary review")
     people = board_people(b_board)
     if people is None:
         return review("lift-a0", "the base board declares no People: line, so who may answer is unchecked")

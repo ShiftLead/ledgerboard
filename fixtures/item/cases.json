@@ -1459,6 +1459,26 @@
     }
    },
    "old": null
+  },
+  {
+   "name": "a Not answers line with no text, and a second",
+   "board": {
+    "path": "user_attention",
+    "files": {
+     "user_attention/README.md": "# Needs the user\n\nLedgerboard: 3\nPeople: pat\nNot answers: \nNot answers: Not clear: rewrite it\n"
+    }
+   },
+   "old": null
+  },
+  {
+   "name": "a Not answers line declaring two texts",
+   "board": {
+    "path": "user_attention",
+    "files": {
+     "user_attention/README.md": "# Needs the user\n\nLedgerboard: 3\nPeople: pat\nNot answers: Not clear: rewrite it. | Can't \\| won't say\n"
+    }
+   },
+   "old": null
   }
  ],
  "strings": [

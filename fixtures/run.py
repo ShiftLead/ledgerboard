@@ -37,8 +37,8 @@ Fixtures, each an invented input and its expected JSON:
 - ``board_split/<case>/`` (v3.0): ``board.md`` and an optional ``archive.md`` through ``split_board()`` — the
   files or the refusal, ``split_board_notes()`` of them, and whether each line's persisted key (the hash a
   consumer's ``board:<8 hex>`` holds) ends an id — against ``expected.json``. ``readback_*`` (TD-222): a split
-  refused because its files read back as other items, another ``People:``, ``Answered by:`` or ``Delegates:``, or
-  with a problem of their own.
+  refused because its files read back as other items, another ``People:``, ``Answered by:``, ``Delegates:`` or
+  ``Not answers:`` (v4.0), or with a problem of their own.
 - ``board_dir/<case>/`` (v3.0): ``board/`` (or ``case.json``'s ``path``, relative to the case, which need not
   exist; its ``unreadable`` paths read as None) through ``load_board()`` — its form, major, path and problems, its
   reads as ``board/``'s, ``board_dir_problems()`` and ``version_problem()``, and with ``since`` the ids such a read

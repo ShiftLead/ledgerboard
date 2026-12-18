@@ -1149,6 +1149,20 @@ person's answer would. A delegate may not answer an item whose Context names a g
 `delegate_problem(board, item, delegate, person)` gives the first of the five rules a delegated answer fails, as
 its fixed message (*Edits*), or None.
 
+**`Not answers:`** (v4.0, TD-341) — `Not answers: <text> | <text> …`, a preamble line read as `People:` is,
+declaring the texts a consumer writes as an item's `Decided:` label that answer nothing: a person's mark that they
+could not follow the question, written so its writer rewrites it. The value splits as an `Answers` value does
+(`\|` a bar, each piece trimmed, an empty one dropped). `board_not_answers(content)` returns the texts as written, in
+order, `[]` for a line that holds none, or None with no line; `not_an_answer(label, not_answers)` says whether a
+label is one of them, compared as a waiting-only answer is (whitespace folded, a final period dropped, any case).
+The board declares them so that no consumer's wording lives here. Such a `Decided:` is written as any work order is
+(the item stays open, and a decision's age is reset), and the board reads it as written; only the merge gate's
+verdicts read it as no answer (*The merge gate's verdicts*). `not_answers_problems(board)` names a line that
+declares no text and a second line. A text declared twice is read once, and no problem. A declared text is
+compared with every item's label, its `Answers:` offered ones included: an item that offers one as an answer has
+that answer read as none, so a board declares texts no item offers; the line is a README change, which takes
+review. With no line, every `Decided:` is an answer, as before v4.0.
+
 **A closed item** is read as an open one is, once its trailing `Closed:` field is cut (`parse_closed_items(content)`,
 v2.4, of a board or its archive: each a `BoardItem` with its line and detail block). On a v3 board a closed item
 is a file under `archive/` with its `Closed:` (*Reading a board*). Its `raw`, `closed`, `fields`, `words` and
@@ -1415,7 +1429,9 @@ says `Answered by: any` and lists `by`, and the covering item's head `Decided:` 
 `tripwire-unanswered` (no line accounts for it), `tripwire-no-decided`, `tripwire-no-board-item`, `tripwire-shared`,
 `tripwire-shared-decided` (v2.7) and `tripwire-board`. Where the tripwire compares an item's answer (v3.4) it
 compares `(decided, decided_by, decided_delegate, decided_scope)`, so a change of the delegate alone is a change of
-the answer.
+the answer. From v4.0 (TD-341) a `Decided:` whose label the base board's `Not answers:` declares is no answer
+there: an item that gains one, or whose answer becomes one, gains no `Decided:` for any rule above, and an item that
+holds one at the base and gains a real answer gains a `Decided:`, as an unanswered item does.
 Exempt are an entry the diff archives and the one-time migrate commit, known by its subject alone, `ledger:
 migrate v<release> (<n> entries)` (written by v2.x's `migrate`; `subject_kind()` still names it `migrate`). The tripwire is
 forgeable, and says so: a well-formed hand edit passes it, and review is the backstop.
@@ -1441,7 +1457,12 @@ datetime, taken as its UTC date. The carve-out needs every one of:
   gate, never answered, that gains `Decided: D by <p> — <label>` (else review: `lift-board-diff` when the changes
   are not one item's, the base file is no open item or the head file is no item file, open or closed, of that
   id; `lift-no-gate`, `lift-reanswer` or `lift-not-answered` for the base item's kind and gate, its earlier
-  answer, or a missing `Decided:`); the head file is `edit_item(base file, "decide", label, by, D, close=closes(item, label,
+  answer, or a missing `Decided:`). From v4.0 (TD-341) an item whose base `Decided:` label the base board's
+  `Not answers:` declares was never answered, unless its head label is one of them too: a second such mark over
+  the first is `lift-reanswer`, its text saying so, and the first on an unanswered item is judged as any work
+  order is. Only the base `Decided:` is read, never an earlier one: an item answered, then marked with such a
+  text (a re-answer, which took review), then answered again gains the carve-out, the mark having set the
+  question back to unanswered. The head file is `edit_item(base file, "decide", label, by, D, close=closes(item, label,
   entries after))` byte for byte at `item_path(id, closed)`, its links rewritten by `relink_item()` from the base
   file's path to that one (v4.0; a no-op while the item stays open) (else `lift-board-line`), so a work
   order is never closed and a finished lift never left open; `<label>` is the answer as given (v4.0): the close
@@ -1930,7 +1951,7 @@ item only when it is added.
   the `Due` v2 reads lying inside another field's words or a reply's (fix it first; a date-shaped `Due` there that
   v2 does not read stays in those words); and a result that `load_board()`
   does not read back as the same items (open and closed, at one date, compared as *Reading a board* compares two
-  reads) with the same `People:`, `Answered by:` and `Delegates:` (a relative link in one of those lines, moved one
+  reads) with the same `People:`, `Answered by:`, `Delegates:` and (v4.0) `Not answers:` (a relative link in one of those lines, moved one
   directory up, reads differently), or that `board_dir_problems()` flags under any rule but the one that names a field not in its form or
   on the wrong kind. A field on a kind that does not take it, a `Doer` spelled as the writer would not and a
   `Due` on an `fyi` are carried and named; an unreadable `Due` on any other kind is carried and reported as
@@ -2073,7 +2094,8 @@ file's spelling, so it rewrites any field.
 **The gate** is `board_problems(board, old)` (v3.0, both `Board`s, `old` read whole): first `README.md`'s
 `People:` and `Answered by:` problems (`people_problems()`, `answered_by_problems()` of the board, the `(path,
 problem)` pairs as they come, each `("README.md", problem)`), then (v3.4) `delegates_problems(board, old)`'s
-pairs, each `("README.md", problem)`, right after `answered_by_problems()`'s, and on a standing board (no `old`)
+pairs, each `("README.md", problem)`, right after `answered_by_problems()`'s, then (v4.0) `not_answers_problems()`'s,
+and on a standing board (no `old`)
 the ℹ of each open item whose delegated answer the line no longer covers, then `item_file_problem()`'s fault of each open item
 whose id no item of `old` (open or closed) has, as `(path, problem)`, and, on a new `decide` whose Context names a
 gate, `decision (<person>)`, a `People:` line that does not list that person. `old` may be a v2 board (a split's
@@ -3184,6 +3206,14 @@ level changes.
 holding U+0080 to U+009F (`NEL`, `CSI` and the rest of C1), as it refused C0 and `DEL`, so a `file-contains` or
 `host-log` check whose text holds one is an `event-check` flag, where v3.5 read it. The `text-char` production says
 so. No other argument, check or flag changes.
+
+**v4.0 reads a person's "could not follow it" as no answer** (TD-341; *The board*, *The merge gate's verdicts*): a
+board may declare a `Not answers:` preamble line, read by `board_not_answers()` and judged by `not_answers_problems()`
+(in the gate, after `delegates_problems()`), with `not_an_answer()` comparing a label. `lift_pr_verdict()` reads a
+base `Decided:` whose label the base board declares as never answered, so the person's later answer gains the
+carve-out (in v3.5 it was `lift-reanswer`), and a second such mark over the first is `lift-reanswer`, with its own
+text; `tripwire()` reads such a `Decided:` as no answer on both sides. `split_board()` also compares the line on its
+read-back, its refusal naming `Not answers:`. A board with no line reads every verdict as v3.5 did.
 
 ## Appendix: grammar
 
