@@ -141,7 +141,8 @@ Fixtures, each an invented input and its expected JSON:
   header ``Ask``. From v4.0 (TD-236), ids re-padded by an edit (``check/repad_*.md``): each kind of flag stays
   standing, but on an entry edited too, and on a new entry beside the one whose number it repeats. From v4.0
   (TD-271), a ``Blocked by`` loop and a legacy edge (``check/cycle_*.md``): an edit to the body alone leaves each
-  ``cycle`` and ``legacy-part`` flag standing; one to an entry's header block makes that entry's an error.
+  ``cycle`` and ``legacy-part`` flag standing; one that changes an entry's fields makes that entry's an error, a
+  ``Blocked by`` added below the header that closes a loop among them (``check/cycle_below_*.md``).
 - ``ledger/supersede.md`` (v2.4): an archived blocker's Status read — Resolved, Superseded (by an open entry, a
   Resolved one, another repo's, a chain ending in Dropped, a loop, no successor) and Dropped, here and through the
   resolver's ``status`` and ``successor``.

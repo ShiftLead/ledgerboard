@@ -22,7 +22,12 @@ heading is never read as the title, and *the header block* says what is read pas
 matches the two by their ids' number, so `## TD-12` made `## TD-012` is the same entry, and the padding of the id in
 its heading is no change to its text (v4.0). Where one ledger spells a number two ways, the same spelling matches
 first, and an entry `old` lacks beside one it has, still spelled as it was, is new. Padding an id anywhere else (a
-`Blocked by`, a link) is a change to the entry that holds it.
+`Blocked by`, a link) is a change to the entry that holds it. **Its fields changed** where the fields `check()` reads
+for it differ from its old self's: each field's name and its value as written, a `Priority`, `Type`, `Blocked by` or
+`Part of` read from below the header block among them (*The header block*). They are compared as read, not as text:
+reordering the header's lines, respelling a name (`blocked-by`), adding a line that is no field, or moving a field
+below the header where it is still read changes no field, and a line below the header that is not read (the header
+already says that field) changes none either.
 
 **The header block** is the entry's fields: the lines after the heading's blank lines, up to the
 next blank line. Each `**Name:** value` line there is one field, on one line. **A repeated field**
@@ -84,8 +89,8 @@ the first entry: `Fields: Owner = builder | designer; Kind = build | design-firs
 field's value outside its vocabulary is an error. The format's own fields are never redeclared: a part
 naming one is flagged and ignored. **An undeclared field**, neither the format's own nor on the line, is always
 read, and its value is never validated. In a ledger that declares no field it is not flagged. In one that
-declares any, `check()` flags it (`undeclared-field`): an error on a new entry or one whose header block the
-edit changed, ℹ on a standing one. The ledger writer refuses a write that makes the flag (*The ledger writer*, a
+declares any, `check()` flags it (`undeclared-field`): an error on a new entry or one whose fields the edit
+changed (*An entry an edit changed*), ℹ on a standing one. The ledger writer refuses a write that makes the flag (*The ledger writer*, a
 gated write): a `new`, or a `set`, that brings such a field, and a `reopen` or a `renumber` of an entry that
 carries one, since under its new place or number the entry is new to the ledger. Declare the field first, or take it
 off a standing entry with `set`. No other write to a standing entry that carries one is refused for it. A field
@@ -388,10 +393,12 @@ part's carries `part_of` (the id as written; ids match by number, `TD-7` is `TD-
     `Blocked by` loop, an entry part of itself) carries its own flag (`cycle`); **(b) no legacy
     edge**: a parent's `Blocked by` naming its own part or a part's part, the old way of keeping it
     unpicked, is flagged on the parent (`legacy-part`). Both are information on a standing ledger
-    and errors on a new entry or one whose header block the edit changed (`check()`'s `EDIT_ERRORS`):
-    the graph is written in header fields alone, so an edit to the header block of any entry on a
-    cycle fails whichever end it touched, and one to an entry's body alone (its `Why`, its Log) leaves
-    both flags standing.
+    and errors on a new entry or one whose fields the edit changed (*An entry an edit changed*;
+    `check()`'s `EDIT_ERRORS`). So an edit that changes a field of any entry on a cycle fails whichever
+    end it touched, wherever the field is written: a `Blocked by` or `Part of` added below the header
+    block of an entry that lacks one is read, an edge of the graph, so a body edit can close a loop and
+    fail. An edit that changes no field `check()` reads (an entry's `Why`, its Log, the order of its
+    header's lines) leaves both flags standing, even on the entry it touched.
   - (v2.2) Given the ledger before the edit, an entry that has **left the ledger while an open entry
     is still `Part of` it** is an error on the parent, naming its parts (`archive-open-parts`). This
     covers a parent archived, or renumbered, ahead of its parts. The parts' own `part-of-archived`
@@ -3110,9 +3117,12 @@ first in a set, so the two could swap places from run to run. Such a ledger is s
 card key, pickable or flag changes.
 
 **v4.0 says which edit fails on a cycle** (TD-271; *The ledger*): a `cycle` or `legacy-part` flag is an error only on a new
-entry or one whose header block the edit changed, as `check()` has always graded it, where v3.5's text said any edit
-to an entry on a cycle. An edit to an entry's body alone leaves its flag standing. No parse, flag or level
-changes.
+entry or one whose fields the edit changed, the fields `check()` reads compared by name and value, those read from
+below the header block among them, as `check()` has always graded it, where v3.5's text said any edit to an entry on
+a cycle. An edit that changes no field read (a `Why`, a Log, the header's lines reordered) leaves its flag standing; a
+`Blocked by` added below an entry's header, where the header has none, is a field read and an error on a cycle. *An
+entry an edit changed* now says what a changed field is, and `undeclared-field` is worded by it. No parse, flag or
+level changes.
 
 ## Appendix: grammar
 

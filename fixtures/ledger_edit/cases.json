@@ -2971,6 +2971,12 @@
    "ledger": "check/cycle_header_after.md",
    "archive": "",
    "old": "check/cycle_before.md"
+  },
+  {
+   "name": "cycle_closed_below_the_header_is_an_error",
+   "ledger": "check/cycle_below_after.md",
+   "archive": "",
+   "old": "check/cycle_below_before.md"
   }
  ],
  "log": [
