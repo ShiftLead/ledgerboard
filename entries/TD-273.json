@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": null,
+ "holder": "ao-ledgerboard-protected-read-td-273",
  "branch": "build-td-273",
  "pr": 643,
  "entered_at": "2026-12-18T02:40:08Z",
@@ -13,7 +13,7 @@
   "protected-read:changes-wanted": 2
  },
  "moves": 8,
- "offers": 0,
+ "offers": 1,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -440,14 +440,14 @@
   },
   "ao-ledgerboard-protected-read-td-273": {
    "claude-fable-5-2": {
-    "input": 16,
-    "output": 13481,
-    "cache_read": 473150,
-    "cache_write": 67459,
-    "turns": 8,
+    "input": 34,
+    "output": 35317,
+    "cache_read": 1349774,
+    "cache_write": 182200,
+    "turns": 17,
     "unweighed": 0,
     "figure": {
-     "\u2248$": 2.1417
+     "\u2248$": 5.7476
     }
    }
   }
