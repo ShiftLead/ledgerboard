@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-286",
+ "holder": null,
  "branch": "build-td-286",
  "pr": 652,
  "entered_at": "2026-12-18T04:08:55Z",
@@ -14,7 +14,7 @@
  },
  "moves": 5,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -26,9 +26,9 @@
    "outcome": "ship"
   },
   "protected-read": {
-   "head": "0cb52c5963c8db1d9f4ff6e857a977f3977a65ce",
+   "head": "0faaeb3df97c15987609f30aa28c56a54fde38bb",
    "stage": "protected-read",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -252,6 +252,59 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-18T04:08:55Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at head 0faaeb3d. Ready: in a ledger declaring Ask, set --context on an entry with a header Ask now writes the Context (bytes equal to edit --section Context, checked by running both), also when --field Ask=\u2026 sets the Ask in the same write; with no Ask the refusal names --field Ask=\u2026, and following it beside a gate works. The two success fixtures fail on main's code, so they test the change. Suite (523), fixtures (554) and ruff pass at the head; the ledger checks clean; TD-353's claim about new --context holds (ledger.py:1145). One finding, not blocking: in a ledger that does NOT declare Ask, on an entry holding a header Ask, set --field 'Ask=' --context c is refused with 'give --ask too', and adding --ask is refused in turn ('holds its Ask in the header'), so SPEC's 'the refusal names the Ask the ledger takes \u2026 else --ask' is not true in that corner. The request contradicts itself (clear the Ask and give its context), so it is a wording nit, not a case anyone needs.",
+   "by": "ao-ledgerboard-protected-read-td-286",
+   "to": "merge",
+   "head": "0faaeb3df97c15987609f30aa28c56a54fde38bb",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-286",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-18T04:09:18Z",
+    "ended": "2026-12-18T04:12:06Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 314190,
+      "cache_write": 78286,
+      "input": 10,
+      "output": 3095,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.7992
+      }
+     }
+    },
+    "spent_before": {
+     "claude-fable-5-2": {
+      "input": 22,
+      "output": 7990,
+      "cache_read": 664279,
+      "cache_write": 59193,
+      "turns": 11,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.7496
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-18T04:12:06Z"
   }
  ],
  "intent": null,
@@ -298,5 +351,10 @@
   }
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "0faaeb3df97c15987609f30aa28c56a54fde38bb",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
