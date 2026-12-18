@@ -3073,8 +3073,11 @@ def board_problems(board: Board, old: Board | None = None) -> list[tuple[str, st
     """The board's gate (v3.0, *The gate*), on a ``Board`` read from a directory: a consumer calls it on the
     board as the edit leaves it, with the board as the edit found it. First `README.md`'s `People:` problems
     (people_problems(), v2.3), whose note on a board with none opens `ℹ` and is no fault, and its
-    `Answered by:` problems (answered_by_problems(), v2.4), as their pairs come, its `Delegates:` problems (v3.4)
-    and its `Not answers:` problems (not_answers_problems(), v4.0); then ``(path, problem)`` for each open item whose id no item of ``old`` (a ``Board`` of either form, read whole; open or closed) has:
+    `Answered by:` problems (answered_by_problems(), v2.4), as their pairs come, its `Delegates:` problems
+    (delegates_problems(board, old), v3.4) and its `Not answers:` problems (not_answers_problems(), v4.0); then,
+    with ``old`` None alone, ``(path, note)`` for each open item whose delegated answer the board's current
+    `Delegates:` no longer covers (delegation_covers(), v3.4), a note that opens `ℹ` and is no fault; then
+    ``(path, problem)`` for each open item whose id no item of ``old`` (a ``Board`` of either form, read whole; open or closed) has:
     ``item_file_problem()``'s fault and, on a new `decide` whose Context names a gate, a `People:` that does not
     list its person. ``old`` None judges every open item. A ``Board`` read from a file is refused (``Refused``):
     the gate judges item files."""
