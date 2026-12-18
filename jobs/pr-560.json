@@ -6,7 +6,7 @@
  "team": "lb-grind",
  "flow": null,
  "stage": "protected-read",
- "holder": null,
+ "holder": "ao-ledgerboard-protected-read-job-pr-560",
  "branch": "audit-lb-grind-tests-audit",
  "pr": 560,
  "entered_at": "2026-12-18T17:45:29Z",
@@ -15,7 +15,7 @@
   "review:ship": 1
  },
  "moves": 2,
- "offers": 0,
+ "offers": 1,
  "waits": null,
  "person_line": null,
  "verdicts": {
