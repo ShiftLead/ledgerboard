@@ -219,6 +219,21 @@
   }
  },
  "gate": {
+  "a Not answers line declaring two texts": {
+   "ok": []
+  },
+  "a Not answers line with no text, and a second": {
+   "ok": [
+    [
+     "README.md",
+     "not answers: `Not answers:` declares no text"
+    ],
+    [
+     "README.md",
+     "not answers: a second `Not answers:` line — the first is read"
+    ]
+   ]
+  },
   "a README holding a - [ ] line above People": {
    "ok": []
   },
