@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-296",
+ "holder": null,
  "branch": "build-td-296",
  "pr": 663,
  "entered_at": "2026-12-18T18:22:55Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "27273fbd3052b38d0c5a334aa66bb50385aa68c5",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "27273fbd3052b38d0c5a334aa66bb50385aa68c5",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,35 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-18T18:22:55Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 27273fbd3052b38d0c5a334aa66bb50385aa68c5. Ready: queue_subject()'s docstring now names rank, join, prune and respace, which meets Done when; what it says of a respace matches respace() (returns the ids whose keys changed) and SPEC's Rank writes paragraph; QUEUE_ACTIONS and board.py's plan_respace() agree. The new doc test fails on main's docstring (no 'rank|join|prune|respace', no 'a respace '). The archive move matches the sibling entries; cadence/precheck is green on this head. One finding, not blocking: in test_each_action_is_named the per-action check 'a rank ' is met by the opening words 'a rank file write', not by the sentence that describes a rank (which reads 'A rank sets', capital A), so that sentence could lose rank and the test would still pass; the other three actions are checked by their descriptions.",
+   "by": "ao-ledgerboard-protected-read-td-296",
+   "to": "merge",
+   "head": "27273fbd3052b38d0c5a334aa66bb50385aa68c5",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-296",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-18T18:23:42Z",
+    "ended": "2026-12-18T18:24:23Z",
+    "models": {},
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-18T18:24:23Z"
   }
  ],
  "intent": null,
@@ -113,5 +147,10 @@
   "ao-ledgerboard-protected-read-td-296": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "27273fbd3052b38d0c5a334aa66bb50385aa68c5",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
