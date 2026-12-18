@@ -7931,14 +7931,17 @@ def _board_of(board: Sequence) -> Board:
 
 def _read_boards(boards: Sequence[Sequence], repo: str) -> list[dict]:
     """Every item of every board read, open and closed (the board's and its archive's), each with what the
-    sweep compares: {board, own, item, state, ctx, head}. The head phrase is read in the item's words (v3.0)."""
+    sweep compares: {board, own, item, state, ctx, head}. The head phrase is read in the item's words (v3.0). A
+    `Decided:` whose label the item's own board declares in its `Not answers:` is no answer (v4.0, TD-345): the
+    state is ``open``, or ``closed``, as with none, and whoever asks whether an item was answered reads the state."""
     out = []
     mine = _own_board(boards, repo)
     for b in boards:
         name, own = _board_name(b), b is mine
         board = _board_of(b)
-        reads = [(it, "decided" if it.decided else "open") for it in board.items]
-        reads += [(it, "closed-decided" if it.decided else "closed") for it in board.closed]
+        nots = board_not_answers(board)
+        reads = [(it, "open" if _answer_of(it, nots) is None else "decided") for it in board.items]
+        reads += [(it, "closed" if _answer_of(it, nots) is None else "closed-decided") for it in board.closed]
         for it, state in reads:
             out.append({"board": name, "own": own, "item": it, "state": state,
                         "ctx": _sweep_context(it, own, repo), "head": _sweep_head(it.words),
@@ -7976,8 +7979,8 @@ def covers(entry_text: str, gate: str, boards: Sequence[Sequence], repo: str) ->
     state)]``, the board named by its ``origin_key``, else its basename, and the state ``open``, ``decided``
     (open, with ``Decided:``), ``closed`` or ``closed-decided`` (closed: on a v3 board, its file under
     `archive/` or carrying a ``Closed:`` outside it, SPEC *Reading a board*; on a v2 board, closed on the board or
-    in its archive). Only
-    ``open`` and ``decided`` cover."""
+    in its archive). A `Decided:` whose label the item's board declares in its `Not answers:` is no answer (v4.0,
+    TD-345): its item is ``open``, or ``closed``. Only ``open`` and ``decided`` cover."""
     ents = entries(entry_text)
     if not ents:
         raise Refused("covers() reads one entry's text, and this has no `## TD-n:` heading")
@@ -8010,11 +8013,14 @@ def _entry_ask(text: str, title: str) -> str:
 def _answered_within(r: dict, today: date, days: int) -> bool:
     """A read item answered without a lift within ``days`` of ``today``: its ``Decided:`` label does not lift
     and its date is newer than the window. One closed ``lifted`` is none, whatever its label (v4.0): its question
-    was settled, so a gate added again is asked at once."""
+    was settled, so a gate added again is asked at once; nor is one whose `Decided:` its board declares no answer
+    (v4.0, TD-345, read from the state)."""
     it = r["item"]
+    if r["state"] not in ("decided", "closed-decided"):
+        return False
     if it.closed is not None and _why_bare(it.closed[1]) == "lifted":
         return False
-    return bool(it.decided) and not _lifting(it.decided[0], it.lifts, it.answers) and (today - it.decided[1]).days < days
+    return not _lifting(it.decided[0], it.lifts, it.answers) and (today - it.decided[1]).days < days
 
 
 def _log(text: str) -> list[dict]:
@@ -8641,14 +8647,15 @@ def sweep(entries: Iterable[str], boards: Sequence[Sequence], results: Mapping, 
 
 def _audit_satisfied(reads: list[dict], boards: Sequence[Sequence], there: str, repo: str, tid: str) -> bool:
     """Whether the board a `; board <repo>` Log line names holds, open, closed or archived, an item with a
-    ``Decided:`` whose Context names ``<this repo>#TD-n``. A board not read holds nothing."""
+    ``Decided:`` whose Context names ``<this repo>#TD-n``, one that board declares no answer aside (v4.0, TD-345). A
+    board not read holds nothing."""
     named = _own_board(boards, there)
     if named is None:
         return False
     name = _board_name(named)
     want = f"{repo.lower()}#{tid}"
     for r in reads:
-        if r["board"] != name or not r["item"].decided:
+        if r["board"] != name or r["state"] not in ("decided", "closed-decided"):
             continue
         ref, _ = _item_gate(r["item"])
         if ref is not None and ref_key(ref) == want:
@@ -8665,7 +8672,7 @@ def _sweep_closes(r: dict, reads: list[dict], boards: Sequence[Sequence], result
     A sweep fixture holds each condition but the ones marked *implied*, which something else here always backs."""
     it, (num, gate_key, qual) = r["item"], r["ctx"]
     _, gate = _item_gate(it)
-    if it.decided and not waiting_only(it.decided[0]) and not _lifting(it.decided[0], it.lifts, it.answers):
+    if r["state"] == "decided" and not waiting_only(it.decided[0]) and not _lifting(it.decided[0], it.lifts, it.answers):
         return False  # a work order waits for whoever acts on it
     if qual.startswith("board "):
         if num not in known:
@@ -9244,7 +9251,8 @@ LIFT_FORM_SUFFIX = {"decided": None, "shared": "shared board item left open", "n
 def lift_form(tree: Mapping[str, str], tid: str, gate: str, repo: str) -> tuple[str, list[BoardItem]]:
     """The form a lift of open entry ``tid``'s ``gate`` takes (v3.3, SPEC *The merge gate's verdicts*): ``(case,
     items)``, read against the tree's own board. Of the items covers() names covering the gate, the first case
-    that holds: ``asked``, an undecided item that lists no other gated entry; ``decided``, a decided one that lists
+    that holds: ``asked``, an undecided item (v4.0, TD-345: one whose `Decided:` the tree's board declares in its
+    `Not answers:` among them) that lists no other gated entry; ``decided``, a decided one that lists
     none (every such item, to close ``— lifted``); ``shared``, an item that lists another gated entry (a bare
     ``TD-n`` among its Context entry and `Parts:`, open in the ledger, not ``tid``'s number, carrying the gate);
     ``none``, no item. ``items`` in the board's item order. Refused: an entry the ledger does not hold open (its file
@@ -9381,7 +9389,7 @@ def ledger_lift_verdict(base_tree: Mapping[str, str], head_tree: Mapping[str, st
         return review("ledger-lift-asked", f"an open item on this repo's board asks {gate} for {tid} — its answer "
                       "is the decide lift")
     for _, it, state in covers(btext, gate, [_tree_board(base_tree, repo)], repo):  # v3.4, whatever the form
-        if state in COVERING and it.decided_delegate is not None:
+        if state == "decided" and it.decided_delegate is not None:
             return review("ledger-lift-delegated", f"the item {it.id} covering {gate} for {tid} was answered by "
                           f"{it.decided_delegate} for {it.decided_by} ({it.decided_scope}): its lift takes review")
     # 8. The bytes: the entry's, then the board's.

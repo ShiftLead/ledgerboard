@@ -802,6 +802,21 @@
     ]
    ]
   },
+  "lift-decided, the item marked not clear": {
+   "carve_out": false,
+   "flags": [
+    [
+     "tripwire-no-decided",
+     "TD-100 lifts decision (Pat), and no item covering it on this repo's board gains a Decided: in the same diff (asked by 2026-01-06-85a7b461)"
+    ]
+   ],
+   "review": [
+    [
+     "ledger-lift-asked",
+     "an open item on this repo's board asks decision (Pat) for TD-100 — its answer is the decide lift"
+    ]
+   ]
+  },
   "lift-decided, the subject spelling the person otherwise": {
    "carve_out": true,
    "flags": [],
@@ -917,6 +932,21 @@
     ]
    ]
   },
+  "lift-shared, the item answered by a delegate": {
+   "carve_out": false,
+   "flags": [],
+   "review": [
+    [
+     "ledger-lift-delegated",
+     "the item 2026-01-06-d6f09cf2 covering decision (pat) for TD-111 was answered by director for pat (merge-line): its lift takes review"
+    ]
+   ]
+  },
+  "lift-shared, the item marked not clear by a delegate": {
+   "carve_out": true,
+   "flags": [],
+   "review": []
+  },
   "lift-the entry does not carry the subject's gate": {
    "carve_out": false,
    "flags": [],
@@ -1026,6 +1056,18 @@
    "decided",
    [
     "2026-01-07-0c1d2e01",
+    "2026-01-06-85a7b461"
+   ]
+  ],
+  "lift-form of an item marked not clear": [
+   "asked",
+   [
+    "2026-01-06-85a7b461"
+   ]
+  ],
+  "lift-form of an item marked not clear, on a board declaring no not answers": [
+   "decided",
+   [
     "2026-01-06-85a7b461"
    ]
   ],

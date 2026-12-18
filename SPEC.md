@@ -1180,8 +1180,9 @@ could not follow the question, written so its writer rewrites it. The value spli
 order, `[]` for a line that holds none, or None with no line; `not_an_answer(label, not_answers)` says whether a
 label is one of them, compared as a waiting-only answer is (whitespace folded, a final period dropped, any case).
 The board declares them so that no consumer's wording lives here. Such a `Decided:` is written as any work order is
-(the item stays open, and a decision's age is reset), and the board reads it as written; only the merge gate's
-verdicts read it as no answer (*The merge gate's verdicts*). `not_answers_problems(board)` names a line that
+(the item stays open, and a decision's age is reset), and the board reads it as written; the merge gate's
+verdicts, `lift_form()` among them (*The merge gate's verdicts*), and `covers()` and `sweep()` (*The gate sweep*)
+read it as no answer. `not_answers_problems(board)` names a line that
 declares no text and a second line. A text declared twice is read once, and no problem. A declared text is
 compared with every item's label, its `Answers:` offered ones included: an item that offers one as an answer has
 that answer read as none, so a board declares texts no item offers; the line is a README change, which takes
@@ -1259,6 +1260,10 @@ board whose `People:` lists the gate's person (any board, for an event). Its sta
 `Decided:`), `closed` or `closed-decided` (closed: on a v3 board, its file under `archive/` or carrying a `Closed:`
 outside it, as *Reading a board* states; on a v2 board, closed on the board or in its archive). Only `open` and
 `decided` cover.
+From v4.0 (TD-345) a `Decided:` whose label the item's own board declares in its `Not answers:` (*The board*) is no
+answer here: the item's state is `open`, or `closed`, as with no `Decided:`, and every rule of the sweep below reads
+it so. Open, it covers its gate still, and closes once the gate is gone as an unanswered question does, being no work
+order; closed, it opens no `reask_days` window and owes no lift; and it does not satisfy the `; board <repo>` audit.
 Only an item `covers()` finds counts toward a lift by answer on this repo's board (a `gate lifted … answer`
 line with no suffix, or with `; shared board item left open`; v3.6 says so, and no release did otherwise): an
 `act`'s `done` records no answer, and an answer on a `decide` naming several entries, or the entry with no gate,
@@ -1548,7 +1553,8 @@ open as the tripwire reads the ledger: its file directly in `LEDGER_DIR`, its St
 entry* when its Context entry or one of its `Parts:` ids is a bare `TD-n`, open in the tree's ledger (as the
 tripwire reads its open entries), not `tid`'s number, and carrying the same gate. Of the items `covers()` names covering the gate (states `open` and
 `decided`), the first case that holds is the form: `asked`, an undecided item that lists no other gated entry
-(the lift is the item's answer, the decide lift); `decided`, a decided item that lists no other gated entry
+(the lift is the item's answer, the decide lift; from v4.0, TD-345, an item whose `Decided:` label the tree's board
+declares in its `Not answers:` is undecided here, its state being `open`); `decided`, a decided item that lists no other gated entry
 (the lift has no suffix, and closes every such item `— lifted`); `shared`, an item that lists another gated
 entry (`; shared board item left open`); `none`, no item (`; no board item`). `items` are the items that
 decided the case, every one to close for `decided`, in the board's item order. It refuses an entry the ledger does not hold open or that
@@ -1575,8 +1581,8 @@ person, the shape the person's press writes; otherwise `review` names the first 
   board lists on `People:`; `Answered by: any` admits no other (`ledger-lift-by`);
 - `lift_form()` of the base is not `asked` (`ledger-lift-asked`);
 - (v3.4) the Log line is not delegated (judged once the one new `gate lifted … answer` line is found, before its
-  date is read and `ledger-lift-by` is judged), and no item `covers()` names over the base entry and board in an
-  open or decided state carries a delegated `Decided` (judged right after `ledger-lift-asked`, whichever form
+  date is read and `ledger-lift-by` is judged), and no item `covers()` names over the base entry and board in the
+  `decided` state carries a delegated `Decided` (so, from v4.0, not one the board declares no answer; judged right after `ledger-lift-asked`, whichever form
   `lift_form()` chose) (`ledger-lift-delegated`): a delegated ledger lift goes to review;
 - the head entry is `lift_gate(base text, gate, by, answer=label, suffix=S, today=T)` byte for byte, `S` the
   form's suffix, any refusal from `lift_gate()` failing too (`ledger-lift-bytes`); the board is unchanged for
@@ -3277,6 +3283,15 @@ base `Decided:` whose label the base board declares as never answered, so the pe
 carve-out (in v3.5 it was `lift-reanswer`), and a second such mark over the first is `lift-reanswer`, with its own
 text; `tripwire()` reads such a `Decided:` as no answer on both sides. `split_board()` also compares the line on its
 read-back, its refusal naming `Not answers:`. A board with no line reads every verdict as v3.5 did.
+
+**v4.0's lift form and gate sweep read it so too** (TD-345; *The gate sweep*, *The merge gate's verdicts*): `covers()`
+gives an item whose `Decided:` its own board declares no answer the state `open`, or `closed`, where it gave
+`decided`, or `closed-decided`. So `lift_form()` reads it as `asked`, where it named the `decided` form, a lift that
+closes the item with no real answer on it, and `ledger_lift_verdict()` sends such a lift to review as
+`ledger-lift-asked` and no longer as `ledger-lift-delegated` for a delegate's such mark on a shared item. In `sweep()`
+such an item still covers its gate while open, and closes once the gate is gone, where it stayed as a work order;
+closed, it no longer holds the question back for `reask_days`, owes no lift, and does not satisfy the
+`; board <repo>` audit. A board with no line reads as before.
 
 **v4.0 archives a reopened entry with no stale Resolved line** (TD-270; *Ledger entries and their edits*): `archive`
 with `superseded_by` or `dropped` removes an earlier `**Resolved:**` section, one a reopened entry kept from its first

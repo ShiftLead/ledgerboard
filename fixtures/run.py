@@ -1309,7 +1309,7 @@ def rules_cases(L, spec: dict) -> dict:
     (``_parts_entry()``'s fields, and a ``log``) and its ``boards`` (a name's items by id, each ``_rules_item()``'s
     fields; a closed one lies in the archive month of its close), once per date of ``days`` (``today_local``; the UTC
     day is the same unless the case gives ``utc``). ``people`` is each board's ``People:``, ``pat`` where it names
-    none, and null for no line. Kept per date: each item filed as ``[kind, context, text]``, the ids closed and the
+    none, and null for no line; ``not_answers`` a board's ``Not answers:`` value (v4.0). Kept per date: each item filed as ``[kind, context, text]``, the ids closed and the
     gates lifted, each left out when there is none."""
     urls = {b["basename"]: b["url"] for b in spec["boards"]}
     out = {}
@@ -1324,6 +1324,7 @@ def rules_cases(L, spec: dict) -> dict:
             people = c.get("people", {}).get(name, "pat")
             head = ["# Needs the user", "", "Ledgerboard: 3"] + ([f"People: {people}"] if people else [])
             head += ["Answered by: any"] if name in c.get("answered_by_any", []) else []
+            head += [f"Not answers: {c['not_answers'][name]}"] if name in c.get("not_answers", {}) else []
             fs = {f"{name}/README.md": "\n".join(head) + "\n"}
             for i, it in items.items():
                 at = f"archive/{it['closed'][:7]}/{i}.md" if "closed" in it else f"{i}.md"

@@ -3387,6 +3387,199 @@
    "days": [
     "2026-11-03"
    ]
+  },
+  {
+   "name": "marked not clear, open: it covers its gate, so nothing is filed",
+   "entries": {
+    "TD-1": {
+     "blocked": "decision (pat)"
+    }
+   },
+   "boards": {
+    "widgets": {
+     "2026-10-01-00000001": {
+      "text": "Ship the widget?",
+      "added": "2026-10-01",
+      "context": "TD-1 decision (pat)",
+      "decided": "2026-10-20 by pat — Not clear: rewrite this line — the person could not follow it."
+     }
+    }
+   },
+   "not_answers": {
+    "widgets": "Not clear: rewrite this line — the person could not follow it."
+   },
+   "days": [
+    "2026-11-03"
+   ]
+  },
+  {
+   "name": "marked not clear, closed: its decision is asked at once",
+   "entries": {
+    "TD-1": {
+     "blocked": "decision (pat)"
+    }
+   },
+   "boards": {
+    "widgets": {
+     "2026-10-01-00000001": {
+      "text": "Ship the widget?",
+      "added": "2026-10-01",
+      "context": "TD-1 decision (pat)",
+      "decided": "2026-10-20 by pat — Not clear: rewrite this line — the person could not follow it.",
+      "closed": "2026-10-20 — done"
+     }
+    }
+   },
+   "not_answers": {
+    "widgets": "Not clear: rewrite this line — the person could not follow it."
+   },
+   "days": [
+    "2026-11-03"
+   ]
+  },
+  {
+   "name": "marked not clear, closed, on a board declaring no not answers: it waits out the window",
+   "entries": {
+    "TD-1": {
+     "blocked": "decision (pat)"
+    }
+   },
+   "boards": {
+    "widgets": {
+     "2026-10-01-00000001": {
+      "text": "Ship the widget?",
+      "added": "2026-10-01",
+      "context": "TD-1 decision (pat)",
+      "decided": "2026-10-20 by pat — Not clear: rewrite this line — the person could not follow it.",
+      "closed": "2026-10-20 — done"
+     }
+    }
+   },
+   "days": [
+    "2026-11-03"
+   ]
+  },
+  {
+   "name": "marked not clear, closed lifted, its Lifts naming that text: it owes no lift",
+   "entries": {
+    "TD-1": {
+     "blocked": "decision (pat)"
+    }
+   },
+   "boards": {
+    "widgets": {
+     "2026-10-01-00000001": {
+      "text": "Ship the widget?",
+      "added": "2026-10-01",
+      "context": "TD-1 decision (pat)",
+      "decided": "2026-10-20 by pat — Not clear: rewrite this line — the person could not follow it.",
+      "closed": "2026-10-20 — lifted",
+      "answers": "Go | Not clear: rewrite this line — the person could not follow it.",
+      "lifts": "Go | Not clear: rewrite this line — the person could not follow it."
+     }
+    }
+   },
+   "not_answers": {
+    "widgets": "Not clear: rewrite this line — the person could not follow it."
+   },
+   "days": [
+    "2026-11-03"
+   ]
+  },
+  {
+   "name": "marked not clear: an open question closes once its gate is gone, as an unanswered one does",
+   "entries": {
+    "TD-1": {}
+   },
+   "boards": {
+    "widgets": {
+     "2026-10-01-00000001": {
+      "text": "Ship the widget?",
+      "added": "2026-10-01",
+      "context": "TD-1 decision (pat)",
+      "decided": "2026-10-20 by pat — Not clear: rewrite this line — the person could not follow it."
+     }
+    }
+   },
+   "not_answers": {
+    "widgets": "Not clear: rewrite this line — the person could not follow it."
+   },
+   "days": [
+    "2026-11-03"
+   ]
+  },
+  {
+   "name": "marked not clear, on a board declaring no not answers: a work order stays once its gate is gone",
+   "entries": {
+    "TD-1": {}
+   },
+   "boards": {
+    "widgets": {
+     "2026-10-01-00000001": {
+      "text": "Ship the widget?",
+      "added": "2026-10-01",
+      "context": "TD-1 decision (pat)",
+      "decided": "2026-10-20 by pat — Not clear: rewrite this line — the person could not follow it."
+     }
+    }
+   },
+   "days": [
+    "2026-11-03"
+   ]
+  },
+  {
+   "name": "marked not clear: an item so marked does not satisfy the audit",
+   "entries": {
+    "TD-1": {
+     "log": [
+      "2026-10-20: gate lifted: decision (pat) — by pat; answer \"Go\"; board acme/beta"
+     ]
+    }
+   },
+   "boards": {
+    "beta": {
+     "2026-10-01-00000001": {
+      "text": "Ship the widget?",
+      "added": "2026-10-01",
+      "context": "acme/widgets#TD-1 decision (pat)",
+      "decided": "2026-10-20 by pat — Not clear: rewrite this line — the person could not follow it.",
+      "closed": "2026-10-20 — done"
+     }
+    }
+   },
+   "not_answers": {
+    "beta": "Not clear: rewrite this line — the person could not follow it."
+   },
+   "days": [
+    "2026-11-03"
+   ]
+  },
+  {
+   "name": "marked not clear: another board's Not answers is not read for it",
+   "entries": {
+    "TD-1": {
+     "log": [
+      "2026-10-20: gate lifted: decision (pat) — by pat; answer \"Go\"; board acme/beta"
+     ]
+    }
+   },
+   "boards": {
+    "beta": {
+     "2026-10-01-00000001": {
+      "text": "Ship the widget?",
+      "added": "2026-10-01",
+      "context": "acme/widgets#TD-1 decision (pat)",
+      "decided": "2026-10-20 by pat — Not clear: rewrite this line — the person could not follow it.",
+      "closed": "2026-10-20 — done"
+     }
+    }
+   },
+   "not_answers": {
+    "widgets": "Not clear: rewrite this line — the person could not follow it."
+   },
+   "days": [
+    "2026-11-03"
+   ]
   }
  ]
 }

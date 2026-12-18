@@ -2667,6 +2667,41 @@
    "delete": [
     "docs/user_attention/2026-01-07-0c1d2e0a.md"
    ]
+  },
+  {
+   "name": "lift-decided, the item marked not clear",
+   "files": [
+    "docs/ledger/TD-100.md",
+    "docs/user_attention/2026-01-06-85a7b461.md",
+    "docs/user_attention/archive/2026-01/2026-01-06-85a7b461.md"
+   ],
+   "subject": "shiftlead: lift decision (Pat) on TD-100 (session n/a)",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": "2026-01-15",
+   "delete": [
+    "docs/user_attention/2026-01-06-85a7b461.md"
+   ]
+  },
+  {
+   "name": "lift-shared, the item marked not clear by a delegate",
+   "files": [
+    "docs/ledger/TD-111.md"
+   ],
+   "subject": "shiftlead: lift decision (pat) on TD-111 (session n/a)",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": "2026-01-15"
+  },
+  {
+   "name": "lift-shared, the item answered by a delegate",
+   "files": [
+    "docs/ledger/TD-111.md"
+   ],
+   "subject": "shiftlead: lift decision (pat) on TD-111 (session n/a)",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": "2026-01-15"
   }
  ],
  "lift_form": [
@@ -2736,6 +2771,16 @@
   {
    "name": "lift-form with an archived part",
    "tid": "TD-171",
+   "gate": "decision (pat)"
+  },
+  {
+   "name": "lift-form of an item marked not clear",
+   "tid": "TD-100",
+   "gate": "decision (pat)"
+  },
+  {
+   "name": "lift-form of an item marked not clear, on a board declaring no not answers",
+   "tid": "TD-100",
    "gate": "decision (pat)"
   }
  ],
