@@ -2361,7 +2361,9 @@ bytes of the file it names.
   back into the ledger;
 - **`renumber TD-n --id TD-m`** — an open entry given the id the caller took (`--take`, its nonce, written as `Id
   take`): its file and heading, every entry's Blocked by, Part of and Log `while` naming it, and its rank line.
-  Refused for an archived entry, for `TD-0`, and for an id the ledger or its archive holds. The lines that still name the old
+  Refused for an archived entry, for `TD-0`, for an id the ledger or its archive holds, and when an entry names
+  the old id in its `Blocked by`, its `Part of` or a `filed by` Log line's `while` but `edit_entry()` refuses it
+  (a header field given twice, say), so none of those is left naming the old id (v4.0). The lines that still name the old
   id in prose, in the ledger and in `--also`'s files, are listed (`mentions`) for the caller to judge; prose is
   never rewritten.
 
@@ -3242,6 +3244,12 @@ v3.5 checked only the item's `Scope`, so the board writer wrote a delegated answ
 a hand-written `Scope` (which `item_file_problem()` faults). `lift_pr_verdict()` is unchanged: it already gives
 `lift-no-gate` on such an item before it asks `delegate_problem()`. Rules 1 to 5 and their messages are unchanged;
 an undelegated answer is judged as before.
+
+**v4.0 refuses a renumber that would leave a Log `while` on the old id** (TD-282; *The ledger writer*): an entry
+that `edit_entry()` refuses, and whose `filed by` Log line names the renumbered id in its `while`, now refuses the
+`renumber`, as one naming it in `Blocked by` or `Part of` always did. v3.5 skipped such an entry as naming the id
+in prose only and wrote the renumber, its `while` left on the old id and listed under `mentions`. An entry that
+names the id only in other prose is still skipped and listed; nothing that is read changes.
 
 ## Appendix: grammar
 
