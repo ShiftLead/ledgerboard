@@ -14,16 +14,63 @@ entry is not an entry.
 
 **Entries.** An entry starts at a `## TD-NNN: title` heading and runs to the next `## ` heading of
 any kind. `TD-` plus a number (zero-padded to three digits by convention), assigned in order, never
-reused.
+reused. The title is the rest of the heading's own line: one that is empty, or only an HTML comment, reads as an
+empty title, and the lines below it are the entry's as under any heading (v4.0). A title written on a line below its
+heading is never read as the title, and *the header block* says what is read past it.
+
+**An entry an edit changed** is judged against its old self: `check()`, given the ledger before the edit (`old`),
+matches the two by their ids' number, so `## TD-12` made `## TD-012` is the same entry, and the padding of the id in
+its heading is no change to its text (v4.0). Where one ledger spells a number two ways, the same spelling matches
+first, and an entry `old` lacks beside one it has, still spelled as it was, is new. Padding an id anywhere else (a
+`Blocked by`, a link) is a change to the entry that holds it. **Its fields changed** where the fields `check()` reads
+for it differ from its old self's: each field's name and its value as written, a `Priority`, `Type`, `Blocked by` or
+`Part of` read from below the header block among them (*The header block*). They are compared as read, not as text:
+reordering the header's lines, respelling a name (`blocked-by`), adding a line that is no field, or moving a field
+below the header where it is still read changes no field, and a line below the header that is not read (the header
+already says that field) changes none either.
 
 **The header block** is the entry's fields: the lines after the heading's blank lines, up to the
-next blank line. Each `**Name:** value` line there is one field, on one line; a repeated field's
-first wins. Names compare case- and separator-insensitively (`Blocked by`, `blocked-by`,
+next blank line. Each `**Name:** value` line there is one field, on one line. **A repeated field**
+(v4.0: before, its first line won, blank or not): a line with an empty value is passed over for one that says
+something; `Blocked by` is then every line's items together, a value written twice read once, so each line's blocker
+holds the entry, and where one of those header lines is blank, the `Blocked by` lines below the header that say
+something hold it too, flagged `below-header`: a blank line says the header may not be the whole of it. Any other
+field is the first header line that says something, and a line below the header is then not read (an entry has one
+`Priority`, one `Type` and one parent; under a heading with no title, a `Status` is read as below). `check()` flags each such name (ℹ `repeated-field`), and every edit refuses the entry until the
+name stands on one line, put right by hand (*Canonical form*). Names compare case- and separator-insensitively (`Blocked by`, `blocked-by`,
 `BLOCKED_BY`). **A field's value is its first word**, lower-cased; the rest of the line is a free
 comment. The format's own fields: `Priority` (High, Medium, Low), `Type` (debt — the default — or
-feature), `Added`, `Status`, `Blocked by`, `Location` (a body section from v2.7: *Retired words*), `Part of` (v2.1), `Escaped from` and `Id take` (v2.2). A
-`Priority`, `Type`, `Blocked by` or `Part of` written below the header block is still read, and flagged
-(ℹ `below-header`), and `check()` reads on past it: it never raises on an entry `entries()` reads (TD-049).
+feature), `Added`, `Status`, `Blocked by`, `Location` (a body section from v2.7: *Retired words*), `Part of` (v2.1), `Escaped from` and `Id take` (v2.2), `Tracker` (v4.0). A
+`Priority`, `Type`, `Blocked by` or `Part of` written below the header block, its name in any spelling the header
+takes (v4.0: before, only the exact one), is still read where the header lacks that field, and flagged
+(ℹ `below-header`). Such a line is one field on one line, read as a header line is: its whole value, a `Priority`
+by its first word as `first_word()` takes it. A blank `Priority` there takes no word from the text after it and is
+never the field: the entry has no priority, and the line is a misplaced section (ℹ `misplaced-name`), which no edit
+refuses (v4.0: before, a `Priority` there was only a leading run of word characters, which a blank line took from the
+next paragraph). A header line with an empty value (`**Blocked by:**` left blank, or holding only a comment) lacks
+its field wherever a line below says something (v4.0: before, the blank line won and hid it); where none does, the
+blank line is the field and one below is a misplaced section. **Where several such lines name one field** (v4.0), one
+with an empty value is passed over for one that says something. `Blocked by` is then every line's items together, a
+value written twice read once, so each line's blocker holds the entry; `Priority`, `Type` and `Part of` are the first
+line in the spelling above, else the first line. Such a line is the entry's field, not a misplaced section: `check()`
+gives it no `misplaced-name`, and every edit, `edit`'s `remove` among them, refuses the entry until the line is moved
+into the header by hand (*Canonical form*). Where the header's field says something, the header's is read and the line
+below is a misplaced section (*edit*), but for a `Blocked by` the header also leaves blank (*A repeated field*, above). `check()` reads on past a field below the header: it never raises on an entry
+`entries()` reads (TD-049).
+**Under a heading with no title** (v4.0) more is read, so that a title written below its heading, or a blank line
+after the first field, loses no field and no hold:
+- Where the first paragraph has no field in it, it is passed over, and the header block is the paragraph after it (one
+  paragraph is passed over, no more).
+- Where the first paragraph is one field line alone, the fields of the paragraph after it are read too, each flagged
+  `below-header`, if that paragraph names a field of the header: one of the format's own (but `Location`, a body
+  section), `Owner` or `Kind`. Else that paragraph is the body's, as a `Why` is.
+- A `Status` further down is read where none is read above, or only a blank one, and flagged the same.
+- Of several lines of one name read so, `Blocked by` is the items of every such line in the entry; `Status` is the one
+  that holds what waits on the entry, whatever its spelling (the first Dropped, else the first word the reader does
+  not know, else the first Superseded, else the first that says something); any other field is the first that says
+  something.
+
+The writers refuse an entry of any of these shapes until its lines are put right by hand (*Canonical form*).
 A `Priority` other than High, Medium or Low (v2.4) is read after Low and flagged (`priority`): an error on
 an entry the edit changed, ℹ on a standing ledger.
 
@@ -39,8 +86,16 @@ consumer's.
 
 **`Fields:`** — a ledger may declare its own fields' vocabularies once, on one preamble line before
 the first entry: `Fields: Owner = builder | designer; Kind = build | design-first`. A declared
-field's value outside its vocabulary is an error; an undeclared field is read but not validated.
-The format's own fields are never redeclared.
+field's value outside its vocabulary is an error. The format's own fields are never redeclared: a part
+naming one is flagged and ignored. **An undeclared field**, neither the format's own nor on the line, is always
+read, and its value is never validated. In a ledger that declares no field it is not flagged. In one that
+declares any, `check()` flags it (`undeclared-field`): an error on a new entry or one whose fields the edit
+changed (*An entry an edit changed*), ℹ on a standing one. The ledger writer refuses a write that makes the flag (*The ledger writer*, a
+gated write): a `new`, or a `set`, that brings such a field, and a `reopen` or a `renumber` of an entry that
+carries one, since under its new place or number the entry is new to the ledger. Declare the field first, or take it
+off a standing entry with `set`. No other write to a standing entry that carries one is refused for it. A field
+whose values are free cannot be declared, since the line takes only a list of values; in such a ledger, what it
+would say goes in the entry's body.
 
 **`Blocked by`** — comma-separated items: ids, each `TD-NNN` or `<repo>#TD-NNN` (another repo's
 entry; `<repo>` as below), then **gates** (v2.4), each one of
@@ -205,7 +260,8 @@ check: file-contains acme/vendor files/lib.py "v2.4"
     glob character (`*?[]`), URL syntax in a forge's API path (`#`, `%`), a quote, a backslash,
     whitespace, a control character or anything outside printable ASCII (`&`, `=` and `+` are literal in a
     URL's path, so `c++/x.h` is a path);
-  - quoted text that is empty or spaces alone, holds a control character, or has anything after it.
+  - quoted text that is empty or spaces alone, holds a control character (U+0000 to U+001F, or U+007F to U+009F:
+    C1's too, v4.0), or has anything after it.
 
   Arguments are separated by spaces and tabs only, so no other whitespace hides a second argument, and a
   ref or path read is the one shown: ASCII alone, as `<repo>` is.
@@ -338,8 +394,12 @@ part's carries `part_of` (the id as written; ids match by number, `TD-7` is `TD-
     `Blocked by` loop, an entry part of itself) carries its own flag (`cycle`); **(b) no legacy
     edge**: a parent's `Blocked by` naming its own part or a part's part, the old way of keeping it
     unpicked, is flagged on the parent (`legacy-part`). Both are information on a standing ledger
-    and errors on a changed or new entry (`check()`'s `EDIT_ERRORS`), so an edit to any entry on a
-    cycle fails whichever end it touched.
+    and errors on a new entry or one whose fields the edit changed (*An entry an edit changed*;
+    `check()`'s `EDIT_ERRORS`). So an edit that changes a field of any entry on a cycle fails whichever
+    end it touched, wherever the field is written: a `Blocked by` or `Part of` added below the header
+    block of an entry that lacks one is read, an edge of the graph, so a body edit can close a loop and
+    fail. An edit that changes no field `check()` reads (an entry's `Why`, its Log, the order of its
+    header's lines) leaves both flags standing, even on the entry it touched.
   - (v2.2) Given the ledger before the edit, an entry that has **left the ledger while an open entry
     is still `Part of` it** is an error on the parent, naming its parts (`archive-open-parts`). This
     covers a parent archived, or renumbered, ahead of its parts. The parts' own `part-of-archived`
@@ -398,7 +458,10 @@ is no separate word.
     entry to the end of its chain, which the plan's `successor` names and the archive writes. The successor
     exists (in the ledger, the archive or through the resolver) and is open or Resolved: the plan is refused
     when it names no entry, cannot be resolved, ends in Dropped or in a Status word this reader does not know,
-    loops (back to `tid` among others), or is one of `tid`'s dependents, which would block on itself. Every
+    loops (back to `tid` among others), or is one of `tid`'s dependents, which would block on itself. It is
+    refused too when a successor in this repo waits on one of those dependents, directly or through the open
+    entries of this ledger that its `Blocked by` names in turn (not through `tid`, and not through another repo's
+    id): rewired, the two would block on each other. Every
     dependent in `rewire` gets `rename_ref` from `tid` to the successor in the same change, so every dependent
     always names a live or Resolved entry, and a chain's later supersede rewires them again. A dependent that
     already names the successor keeps one copy. Their cards change with them, so a rewired dependent may need
@@ -406,8 +469,9 @@ is no separate word.
   - dropped: refused while any open entry is `Blocked by` `tid`, naming every one, so each is decided
     first.
 
-**`Tracker:`** — an entry mapped from an outside tracker carries its id as `**Tracker:** ABC-123`.
-Every edit keeps it byte for byte; what it links to is the importer's.
+**`Tracker`** — an entry mapped from an outside tracker carries its id as `**Tracker:** ABC-123`.
+Every edit keeps it byte for byte; what it links to is the importer's. From v4.0 it is one of the format's own
+fields: its value is free, so no `Fields:` line declares it, and an entry carries it in any ledger.
 
 ## The ledger as a directory (v2)
 
@@ -555,7 +619,9 @@ to lose or duplicate a line of, leaving that for a person to fix:
 - a line that is not a field (a wrapped `Location`);
 - a repeated field;
 - a field written below the header block that the reader still lifts (a `Priority`, `Type`,
-  `Blocked by` or `Part of`).
+  `Blocked by` or `Part of`, in any spelling the header takes, and under a heading with no title any field *the header
+  block* reads there);
+- under a heading with no title, a first paragraph with no field in it, which the reader passes over.
 
 Its rule: the result reads back the same id, title, fields and body, or nothing is written.
 
@@ -575,8 +641,15 @@ refused, as is a section named Log.
 
 **The Log (v2.4)** is an entry's dated history, a body section led `**Log:**` whose lines follow
 the lead, one per line, each `- YYYY-MM-DD: words`, oldest first. It is always the body's **last**
-section. `check()` flags a section after it, or a second Log (`log-not-last`), and a line that is not
-`- YYYY-MM-DD: words` or that opens with a writer's prefix but not in its shape (`log-line`). Both
+section. Its lines are read with HTML comments dropped, as the rest of the ledger is (v4.0, TD-274): a line inside a
+comment, or a comment's own `<!--` and `-->` lines, is no Log line to `log_lines()`, `log_problems()`, a gate's age or
+when a gate was added (below), so an entry's own text reads as `check()` and the sweep read it. A writer still keeps
+the comments it is given. A writer that reads its Log line back — a lift, a reassign, a board answer's `kept waiting`
+and `gate lift skipped` lines — refuses words that hold a whole comment (`<!--` … `-->`), since the line would not
+read back as written. `note` reads nothing back: a whole comment in its words is written, and the Log reads the line
+without it. `check()` flags a section after it, or a second Log (`log-not-last`), and a line that is not
+`- YYYY-MM-DD: words`, that opens with a writer's prefix but not in its shape, or (v4.0) whose date is no day of
+the calendar, as `2026-02-30` is not (`log-line`). Both
 are errors on an entry this edit changed (its whole text, not only its header) and information on a
 standing one. `check()` notes (ℹ, `misplaced-name`, v2.8) each misplaced section (*edit*, below) and each **misplaced
 field**: a header field named `Title` or `Log`. It is never an error: `edit`'s `remove` and `set`'s empty value clean
@@ -616,7 +689,9 @@ them. An entry `canonical()` refuses is not read for it. `check()` reads the Log
   that would is written `note: <text>`.
 - **A gate's age** (`gate_age(text, gate)`) is the date of the latest `gate added`, `kept waiting` or
   `gate reassigned` (to it) line for that gate, a person's name compared in any case. With none, it
-  is the first Log line's date, then the `Added` date.
+  is the first Log line's date, then the `Added` date. A date that is no day of the calendar is skipped in each
+  (v4.0): the latest of the gate's lines, and the first Log line, are taken among those whose date is a day, and
+  an `Added` that is none gives no age, so the sweep asks nothing about that gate's age.
 - **When a gate was added** (`gate_added(text, gate)`, v2.5) is the date of the last `gate added` line for
   that gate in the Log's order (never by date), compared as for its age, or none: none too when a `gate
   lifted` line for the gate follows that line in the Log, or when the Log cannot be read. Unlike its age, it
@@ -626,9 +701,13 @@ them. An entry `canonical()` refuses is not read for it. `check()` reads the Log
   - It reads the Status as `<Word>[.] [YYYY-MM-DD] [by <id>] [[:] <tail>] [ — was: <Status>]…`,
     where `<Word>` is a known one: `Open`, `Resolved`, `Superseded`, `Dropped`, or one v2.7's
     `migrate` maps (`Designed`, `Built`, `Partly`, `Live`, `In`, `Done`, `Moved`, `OBE`), in any case,
-    not in bold, and followed by its end, a `.`, a `:`, its date or `by`. A date or `by <id>` in the
-    head is followed by the end, whitespace or a `:`. So `In progress`, `Open, held`, `**Open** x`,
-    `Resolved 2026-10-03.` and `Open 2026-01-01T10:00` are prose, and nothing is lifted from them.
+    not in bold, and followed by its end, a `:`, its date or `by`, or by a `.` and then any of those or
+    whitespace. A date or `by <id>` in the head is followed by the end, whitespace or a `:`. A lowercase
+    `by` and whitespace straight after the word, its `.` or its date always begins a `by <id>`, so with
+    no id there the Status is prose. So the words of `Resolved. Shipped it` are a tail, lifted, and the
+    Status is left `Resolved.` (v4.0); `In progress`, `Open, held`, `Open.held`, `**Open** x`,
+    `Resolved 2026-10-03.`, `Open 2026-01-01T10:00`, `Resolved by hand` and `Resolved. by hand` are prose,
+    and nothing is lifted from them.
   - The tail becomes **one** Log line, verbatim (a date inside it stays prose), dated by the Status's
     date, else the `**Resolved:**` line's, else `Added`'s. Each `— was:` segment becomes its own `was:
     <Status>` line, dated by its own date or the same fallbacks.
@@ -652,8 +731,12 @@ comment count, as the writers read them); and `field-lines`, an `Ask` with text 
 in-comment lines aside) or with no value once comments are dropped. A lead on a line inside a comment is never
 flagged, by any of the four (v3.6: an `Ask` in a commented-out template, which `field-lines` flagged before).
 An `Ask` whose lead's line starts inside a comment is not the entry's Ask to the gate sweep or to `migrate-body`
-(v3.6): the sweep reads the first `Ask` whose lead is outside every comment, or the title where there is none, and
-`migrate-body` counts and rewrites only such Asks. It stays a section to the writers.
+(v3.6): the sweep reads the first `Ask` whose lead is outside every comment, or the title where there is none (where that is
+empty too, *The gate sweep* gives the words), and
+`migrate-body` counts and rewrites only such Asks. It stays a section to the writers. So with a `Context` (v4.0,
+TD-262): the sweep reads an entry's `Context` with HTML comments dropped, so one whose lead lies inside a comment is
+none and the first outside every comment is the entry's, and `migrate-body` counts only a `Context` whose lead's line
+starts outside every comment when it refuses one beside an Ask with more to move.
 A bold run anywhere else is prose. Faults are counted per key (entry, kind, and the lead's `field_key`;
 entry and kind for `fence-open`), each flag's text carrying its ordinal (*the 1st*) and no line: with no `old`
 all are ℹ; with `old`, the count `old` has of a key is ℹ and the rest errors, an entry absent from `old` counting
@@ -666,7 +749,8 @@ its Fix replaced by one line, `**Resolved:** YYYY-MM-DD (PR #n) — <pointer>`, 
 only `**Resolved:**` section. The pointer names the doc, test or code that now carries what lasts,
 and is optional, as is the PR (with no PR, the parenthesis is left out). An entry archived with
 nothing lasting to move keeps its Fix and has the line after it. An entry overtaken by another has
-the Status `Superseded YYYY-MM-DD by TD-n` (`… by TD-n: why` before v2.4), and its Why and Fix stay as written. A `Resolved`
+the Status `Superseded YYYY-MM-DD by TD-n` (`… by TD-n: why` before v2.4), and its Why and Fix stay as written; it
+has no `**Resolved:**` section, nor has a Dropped entry (v4.0). A `Resolved`
 header field, the older form of the line, is a retired error (v3.0).
 
 **The closed Status set** (v2.7). An entry's Status is `Open` in the ledger, and in the archive `Resolved
@@ -717,7 +801,7 @@ vocabulary, a `Blocked by` item, a cycle) is `check()`'s, which the caller runs 
   Related or Log, else at the end; from v3.3 a missing `Context` is added right after the first Ask instead,
   where the body has one (the Ask's context follows it). It is refused when two sections have the name, and for the Log,
   which only its writers write. From v2.8 it refuses to add a section named `Title` (the heading's: `set` retitles),
-  a **header name** (`Priority`, `Type`, `Added`, `Status`, `Blocked by`, `Part of`, `Escaped from`, `Id take`, and
+  a **header name** (`Priority`, `Type`, `Added`, `Status`, `Blocked by`, `Part of`, `Escaped from`, `Id take`, (v4.0) `Tracker`, and
   each name the ledger's `Fields:` line declares, given as `declared_fields`). A section the body has is
   replaced whatever its name. From v3.1 it refuses to write an `Ask` section, replacing it or adding it, on an
   entry whose `Blocked by` names no decision (as `decision-missing` counts one): the writer's `set --ask` writes
@@ -739,14 +823,18 @@ vocabulary, a `Blocked by` item, a cycle) is `check()`'s, which the caller runs 
   `**Resolved:**` line, since nothing replaces it). A superseded or dropped entry keeps its Why and Fix.
   The caller asks `archive_plan()` first, and rewires the dependents it names in the same change. `pr` is the forge's number or None; with None, a pointer holding `#<digits>` is refused,
   since a reader would take that for the PR.
-  - An earlier `**Resolved:**` section is replaced, never doubled, and an entry holding a `Resolved` header field
-    is refused (*move it with `edit --section Resolved`, then remove it with `set`*).
+  - An earlier `**Resolved:**` section, one a reopened entry kept from its first archive, is removed on every path
+    (v4.0): a Resolved entry's line replaces it, never doubled, and a superseded or dropped entry is left with none,
+    so no archived entry says it was resolved unless its Status does. The Log's `archived: Resolved` and `reopened`
+    lines keep that history. An entry holding a `Resolved` header field is refused (*move it with `edit --section
+    Resolved`, then remove it with `set`*).
   - With no section named exactly Fix, the line goes at the end of the body, before the Log, and a
     qualified Fix lead is left alone.
   - A missing Status is added.
   - It is refused if two sections are named Fix.
 - **reopen** (`why`): lifts the Status's notes, then sets Status to `Open` and logs `reopened —
-  <why>`. The `**Resolved:**` section stays as history, and the caller writes a new Fix with `edit`.
+  <why>`. The `**Resolved:**` section stays as history while the entry is open, and the caller writes a new Fix
+  with `edit`; the next archive removes it, whatever the path.
   (Before v2.4 the Status became `Open YYYY-MM-DD:
   why — was: <old Status>`.)
 - **renumber** (`new`) rewrites the heading's id to another number; Log lines are history, and keep
@@ -786,7 +874,8 @@ A waiting-only answer (*The board*) is refused, as is a gate the entry does not 
 **The reassign** (`reassign_gate(text, frm, to, *, by,
 why, today)`) replaces `decision (<frm>)` by `decision (<to>)` and logs `gate reassigned: decision (<frm>) →
 decision (<to>) — by <by>; <why>`, which resets the gate's age. It is refused for the same person in another
-case, an entry that does not carry `frm`'s decision or already carries `to`'s, and an empty why. Who may run a
+case, an entry that does not carry `frm`'s decision or already carries `to`'s, and an empty why. A lift's or a
+reassign's words (`answer`, `override`, `why`) that hold a whole HTML comment are refused (v4.0, *The Log*). Who may run a
 lift, a reassign or an override (a session a person started), and whether `to` has a board, are the
 consumer's to check.
 
@@ -832,26 +921,33 @@ digit, so none sorts below `0`).
 else the best implicit key among them. So a card the person placed keeps its place: a Priority edit
 on a lined card moves nothing, and a member added later takes the card's key. Cards sort by key,
 ties by their lowest id; within a card an entry comes after every member it is blocked by and every
-member that is `Part of` it, then by its own key (a cycle is broken by key).
+member that is `Part of` it, then by its own key, then its id's number, then its place in the file — so two
+entries of one card whose ids are one number written two ways (`TD-07`, `TD-007`), and whose keys are equal, come
+in the order the file holds them, on every read. A cycle is broken by key among its own members: where every
+member left waits on another, the next is the best key among the members of the cycles that wait on nothing left
+outside themselves, so an entry downstream of a cycle, however good its key, still comes after what blocks it.
 
 **The rank file** is named from the ledger's path: `<ledger stem>_rank.yml` beside it
 (`docs/technical_debt_rank.yml`; `rank_path()`), or `rank.yml` inside a v2 directory
 (`docs/ledger/rank.yml`), with no setting of its own. Its grammar: `#`
 comment lines first, then one line per entry, `TD-NNN: <key>`, sorted by key; nothing else. It is
 YAML-shaped but read only through `rank()`, which takes every key as a string (`09` is a key, not a
-number). The reader flags a line it cannot read and a repeated id (⚠, the first line holds), and a
+number). Its ids match by number, as everywhere in the rank, so a line for `TD-7` and one for `TD-007` are one
+entry's (v4.0). The reader flags a line it cannot read and a repeated id (⚠, the first line holds), and a
 blank line, a comment below the first entry, a line out of key order, or (v2.3) a key longer than 64
-characters (`KEY_NOTE_AT`), which a respace shortens (ℹ). The writer
-(`set_rank()`) sets or removes the given ids' lines, places a new line at its key's place, and keeps
-every other line byte for byte (a new line takes the file's own line ending); it refuses a result that does not
-read back with those ids so set or removed. A line for an archived entry is ignored — only open members carry a
+characters (`KEY_NOTE_AT`), which a respace shortens unless the key equals one of its fixed points or its gap
+between two fixed points has no room for shorter keys of the form a respace writes (ℹ; *A respace* below). The writer
+(`set_rank()`) sets or removes the given ids' lines, however a line pads its id, writes a line it sets with the id
+as given (v4.0), places a new line at its key's place, and keeps
+every other line byte for byte (a new line takes the file's own line ending); it refuses one entry set under two
+spellings of its id (v4.0), and a result that does not read back with those ids so set or removed. A line for an archived entry is ignored — only open members carry a
 card's key — and harmless until its card is wholly archived.
 
 **Rank writes** are made by a tool, each in a commit (and PR) that changes the rank file alone,
 under a subject `queue: <action> TD-a, TD-b (<tool>)` (`queue_subject()`, ids in id order):
 `rank` sets a moved card's members' lines, `join` gives a card's newcomer the card's key, `prune`
 removes the lines of a card whose members are all archived, and (v2.3) `respace` rewrites the keys it
-shortens. `subject_kind()` reads every one as `queue`.
+shortens (and a short key beside them, below). `subject_kind()` reads every one as `queue`.
 
 **A respace** (`respace(text, ledger, *, fixed, repo)`, v2.3) shortens the file's keys without moving any
 line relative to a key it does not own. `ledger` is the ledger's text (its open entries: an archived entry
@@ -859,12 +955,26 @@ has no implicit key, and the archive is not read). Its **fixed points** are the 
 entries that have no line (their implicit keys, `repo` their last component), each key in `fixed` (another
 repo's, which a caller sorts beside this file's), the two ends of each band's range of implicit keys for ids
 past every id read (`<band>|<type>|<next id>` and `<band>|<type>|999999`, `<next id>` one past the highest id
-in the ledger or the rank file), and any line's key equal to one of them or inside such a range. An entry filed
-later has an id past every id ever filed, the archive's too, so its implicit key lies inside its band's range;
-no rewritten key lies inside one, so a respace never moves a line across where an entry filed later (up to
-TD-999999) sorts. The other lines' keys between two consecutive fixed points are rewritten to short
-keys inside that same gap, in the same order, equal keys staying equal, each by halving the gap with
-`midpoint()`. It returns the file and the ids whose keys changed, and keeps every other line byte for byte; it
+in the ledger or the rank file), any line's key equal to one of them or to the implicit key of an id in such a
+range, and (v4.0) for a line's key inside such a range, the implicit keys of the two consecutive ids it lies
+between. An entry filed later has an id past every id ever filed, the archive's too, so its implicit key lies
+inside its band's range, and no rewritten key crosses one, so a respace never moves a line across where an entry
+filed later (up to TD-999999) sorts. The other lines' keys between two consecutive fixed points are rewritten to
+short keys inside that same gap, in the same order, equal keys staying equal. (v4.0) A key a respace writes is a
+prefix of one of the gap's two fixed points (perhaps empty), then characters from `|`, `0`–`9` and `a`–`z`; it never
+ends in `|`, nor in `0` past that prefix, and is never `0` itself, so there is always room below it for a later
+move. In a gap holding `n` different keys it takes the shortest length at which `n` keys of that form fit, and `n`
+keys evenly spaced among those of that length or shorter (`_spread()`); it rewrites the gap only where that length
+is below the gap's longest key, so a gap whose keys are already as short is left as it is, and a short key that
+shares a gap with a longer one may change, though never to a key longer than the gap's longest. So a key a respace
+leaves longer than 64 characters either equals a fixed point (an open entry's implicit key, a later entry's, long
+only for a long repo name, or a key in `fixed`) or lies in a gap where fewer than `n` shorter keys of that form fit:
+two fixed points that share a long prefix, where every key between them extends the lower one. A key moved again
+and again between the same two neighbours grows that way, and where both neighbours are fixed (another repo's keys
+passed in `fixed`, say) a respace leaves it, and the reader still notes it. A run of a fixed point's own characters
+counts as a prefix: between `a` and `a` with seventy `0`s and a `1` it writes `a0`. A shorter key with a character
+outside that form (an upper-case letter, `.`) may fit where none of that form does, and a respace does not write it.
+It returns the file and the ids whose keys changed, and keeps every other line byte for byte; it
 refuses a file the reader flags ⚠, and any result that would not keep every order it read. A second respace
 of its output changes nothing.
 
@@ -878,10 +988,10 @@ line (*right after the Context*, *ahead of the `Due:`*, *starting a sentence*), 
 file each field is a header line, in the order *The item file* gives.
 
 **From v3.0, everything this section says about a line** (its text, where a field stands on it, its key, its
-replies' tails, its tick, and the functions that write or judge a line: `item_line()`, `decided_line()`,
-`edit_line()`, `item_problem()`, `canonical_item()`, `parse_closed_items()`) **is v2's, read only**: v3.x reads a
-v2 line so, and writes none. A paragraph that says it once for both majors names the item file's form beside the
-line's.
+replies' tails, its tick) **is v2's, read only**: v3.x reads a v2 line so, and writes none. The
+functions that wrote or judged a line, `item_line()`, `decided_line()`, `edit_line()`, `item_problem()` and
+`canonical_item()`, were removed in v3.0 (*Versions*); only the readers remain, `parse_closed_items()` among them.
+A paragraph that says it once for both majors names the item file's form beside the line's.
 
 **An item** on a v2 board is one line: `- [ ] [kind] YYYY-MM-DD (session <name> on <host>, or n/a) — text.
 Context: … Due: YYYY-MM-DD.` A closed item is ticked: `- [x] … Closed: YYYY-MM-DD — why.` Items are never
@@ -957,9 +1067,10 @@ module compares no doers; a consumer that resolves one compares case-insensitive
 `Doer: team.`, and a doer's repo never ends in `.` (`parse_doer()`, `BoardItem.doer`, `item_record()`'s
 `doer`: `{"kind": "repo" | "team", "name", "text"}`, `text` the value as it stands on the line without its ends'
 whitespace and its final period, or None for none or a value that does not read). It is read only in that place,
-on any kind, and never inside a reply's words; `item_problem()` faults it on any kind but `act`, no kind included
-(v2; in an item file `item_file_problem()` does, v3.0). The reader reads it as it reads `Parts:`, any spacing and
-an absent period included, which `item_problem()` faults (v2). On a v2 line it is part of the item key, and no edit changes it: a step for another doer is another item.
+on any kind, and never inside a reply's words. On any kind but `act`, no kind included, `item_file_problem()`
+faults it in an item file (v3.0), as v2.x's `item_problem()` did on a line. The reader reads it as it reads
+`Parts:`, any spacing and an absent period included, which `item_problem()` faulted (v2.x). On a v2 line it is
+part of the item key, and no edit changes it: a step for another doer is another item.
 What resolving it means, and what a press on it does, are the consumer's. `item_file(doer=)` (v3.0;
 `item_line(doer=)` before it) and `board.py add --doer` write it. In an item file (v3.0) it is the header field `Doer` (*The item file*), a bare
 value read by `doer_value()`; `parse_doer()` reads a v2 line's.
@@ -1047,22 +1158,39 @@ grammar, compared case-insensitively. `board_delegates(content)` returns the gra
 `(delegate, person, scopes)` each, a piece outside the form as `(piece, None, None)`, `[]` for a line that holds
 no grant, or None with no line.
 `delegates_problems(board, old=None)` names a grant outside the form, a person not on `People:`, a delegate on
-`People:`, a delegate granted for itself (that fault alone for the grant), two grants of one delegate for one
-person, a scope named twice in a grant, a line that lists no grant, and a second line. A fault is an error when
-the edit introduces it (its `Delegates:` lines, a second one among them, differ from `old`'s, or `old` is None) and ℹ otherwise, so a standing bad
+`People:`, a delegate granted for itself (neither `People:` fault is added for that grant; the others are), two
+grants of one delegate for one person, a scope named twice in a grant, a line that lists no grant, and a second
+line. A fault is an error when the edit introduces it (its `Delegates:` lines, a second one among them, differ from
+`old`'s, or `old` is None) and ℹ otherwise, so a standing bad
 grant never blocks the board's other writes. On a standing board (`board_problems()` with no `old`) an open item
 whose delegated answer the current line no longer covers is ℹ. A line with any such fault grants nothing:
 `delegation_covers(board, delegate, person, scope)` is true only on a faultless line holding that grant. No
 wildcard: a board with no line accepts no delegated answer.
 `delegates_changed(base, head)` says whether two boards' grants differ. A delegated answer counts as its
 person's for every purpose: it lifts the gate or keeps it waiting, closes the item and covers the gate as the
-person's answer would. A delegate may not answer an item whose Context names a gate on another repo's entry.
-`delegate_problem(board, item, delegate, person)` gives the first of the five rules a delegated answer fails, as
+person's answer would. A delegate may not answer an item whose Context names a gate on another repo's entry, nor
+an item that is not a `decide`, whatever `Scope` it carries (v4.0).
+`delegate_problem(board, item, delegate, person)` gives the first of the six rules a delegated answer fails, as
 its fixed message (*Edits*), or None.
+
+**`Not answers:`** (v4.0, TD-341) — `Not answers: <text> | <text> …`, a preamble line read as `People:` is,
+declaring the texts a consumer writes as an item's `Decided:` label that answer nothing: a person's mark that they
+could not follow the question, written so its writer rewrites it. The value splits as an `Answers` value does
+(`\|` a bar, each piece trimmed, an empty one dropped). `board_not_answers(content)` returns the texts as written, in
+order, `[]` for a line that holds none, or None with no line; `not_an_answer(label, not_answers)` says whether a
+label is one of them, compared as a waiting-only answer is (whitespace folded, a final period dropped, any case).
+The board declares them so that no consumer's wording lives here. Such a `Decided:` is written as any work order is
+(the item stays open, and a decision's age is reset), and the board reads it as written; only the merge gate's
+verdicts read it as no answer (*The merge gate's verdicts*). `not_answers_problems(board)` names a line that
+declares no text and a second line. A text declared twice is read once, and no problem. A declared text is
+compared with every item's label, its `Answers:` offered ones included: an item that offers one as an answer has
+that answer read as none, so a board declares texts no item offers; the line is a README change, which takes
+review. With no line, every `Decided:` is an answer, as before v4.0.
 
 **A closed item** is read as an open one is, once its trailing `Closed:` field is cut (`parse_closed_items(content)`,
 v2.4, of a board or its archive: each a `BoardItem` with its line and detail block). On a v3 board a closed item
-is a file under `archive/` with its `Closed:` (*Reading a board*). Its `raw`, `closed`, `fields`, `words` and
+is a file under `archive/`, or a file outside it that carries a `Closed:` in its form (*Reading a board* states the
+rule). Its `raw`, `closed`, `fields`, `words` and
 `context` (v3.0) are read from the `- [x]` line as written.
 
 **The decide lift** (v2.4) is what a lifting answer on a `decide` item whose Context names one entry and one gate
@@ -1105,10 +1233,12 @@ text is. Each refusal names its cure. An answer with nothing left to lift, a wai
 such an item write as above, and an `event (<name>)` gate is not affected.
 
 **Closing on the answer** (v2.4): `closes(item, label, entries_after)` says whether answering closes the item in
-the same write. On an item whose Context names a gate, a waiting-only answer closes it, and a lifting one does
-when the Context names this repo's entry (a bare `TD-n`) and nothing listed still carries the gate after the write
+the same write. On an item whose Context names exactly one gate (a `decision` or an `event`, one written twice alike
+counting once), a waiting-only answer closes it, and a lifting one does when the Context also names exactly one
+entry, this repo's (a bare `TD-n`), and nothing listed still carries the gate after the write
 — neither that entry nor any `Parts:` id (an id `entries_after` lacks carries nothing). Its callers give it the
-open entries' texts alone, so an archived part, left out, carries nothing (v2.6). Every other answer is a
+open entries' texts alone, so an archived part, left out, carries nothing (v2.6). On an item whose Context names no
+gate, or two or more, no answer closes it, a waiting-only one included. Every other answer is a
 work order, and the item stays open until whoever acts on it closes it; a lifting answer on another repo's entry
 stays open until that repo's lift merges. A lifting answer that does not close the item is never written on it by
 the `set by=` route's board half (*The board writer*, v2.7): the item stays unanswered until the person answers it
@@ -1126,8 +1256,9 @@ On it a bare `TD-n` names this repo's entry; on any board, `<repo>#TD-n` with `r
 the entry and the gate, or the entry's parent (its `Part of`) with the gate and the entry among its `Parts:`, with
 nothing after the gate (a Context that goes on past it, `TD-4 decision (pat) — design ready`, names no entry here), on a
 board whose `People:` lists the gate's person (any board, for an event). Its state is `open`, `decided` (open, with
-`Decided:`), `closed` or `closed-decided` (closed: on a v3 board, its file under `archive/`; on a v2 board, closed on
-the board or in its archive). Only `open` and `decided` cover.
+`Decided:`), `closed` or `closed-decided` (closed: on a v3 board, its file under `archive/` or carrying a `Closed:`
+outside it, as *Reading a board* states; on a v2 board, closed on the board or in its archive). Only `open` and
+`decided` cover.
 Only an item `covers()` finds counts toward a lift by answer on this repo's board (a `gate lifted … answer`
 line with no suffix, or with `; shared board item left open`; v3.6 says so, and no release did otherwise): an
 `act`'s `done` records no answer, and an answer on a `decide` naming several entries, or the entry with no gate,
@@ -1146,14 +1277,18 @@ and the archive's texts; an entry is open unless its Status is an archived one, 
 a negative or non-whole window, and a `repo` outside the `<repo>` grammar. `resolve` is `pickable()`'s resolver for `<repo>#TD-n` items (v3.5), called only to tell whether a blocker of a
 decision the sweep would otherwise ask is in flight (below); one that raises propagates. Per gate of an open entry:
 - **`decision (<p>)`**, not covered and with no `kept waiting` Log line for it newer than `reask_days`, and no item
-  `covers()` finds answered without a lift within `reask_days`, not held by an answer owing a lift (below), and not deferred (v3.5, below): a `decide` whose text is the entry's Ask (the first outside a comment, *The body's shape*; else its
-  title), its answers the entry's own (*An entry's own answers*: `entry_answers()`'s `answers`, `default` and `lifts`),
+  `covers()` finds answered without a lift within `reask_days` (one closed `lifted` is not counted, v4.0: *One filing
+  rule*), not held by an answer owing a lift (below), and not deferred (v3.5, below): a `decide` whose text is the entry's Ask (the first outside a comment, *The body's shape*; else its
+  title; else, v4.0, where the title is empty too, `<ref> waits on decision (<p>)`, `<ref>` the entry as the item's
+  Context spells it), its answers the entry's own (*An entry's own answers*: `entry_answers()`'s `answers`, `default` and `lifts`),
   else `Answers: Go | Not yet.` (v3.3: also when the entry's answers are refused, its detail context then saying
   so), on **the person's board**: this repo's own if its `People:` lists `<p>`, else the
   listing board with the lowest pick key (`origin_key`, bytewise; boards with no readable origin after, by lowercased
   basename). Its Context is `TD-n decision (<p>)`, written `<repo>#TD-n …` on another repo's board. From v3.3 its
-  detail block's context is the entry's `**Context:**` section (*The entry*, *Data fields*), its whitespace collapsed
-  to one line, where the entry has one; else it is the sentence earlier releases wrote. When no board
+  detail block's context is the entry's `**Context:**` section (*The entry*, *Data fields*; read with HTML comments
+  dropped, so the first outside every comment, *The body's shape*), its whitespace collapsed
+  to one line, where the entry has one; else it is the sentence earlier releases wrote, `TD-n (<title>) waits on
+  decision (<p>), and no board item asked for it`, with no ` (<title>)` where the title is empty (v4.0). When no board
   lists `<p>`: an `act`, `decision (<p>) on TD-n has no board: …`, on this repo's own board.
   An **answer owing a lift** (v2.7) is an item `covers()` would find for an entry's `decision (<p>)`, closed, whose
   `Decided:` label lifts, dated `D` no later than `today_local`, given by `<p>` (or by no one named, or, under `Answered by: any`, by a name on
@@ -1240,8 +1375,14 @@ is its Context's entry, gate and what follows the gate, its kind, and its fixed 
 broken`, `can no longer happen`, `Still waiting on`, `holds no decided item`) read in the item's words (v3.0: on a
 v2 line, words a Context or a reply holds are none of them). It is filed only when no item of that
 identity is open on any board read, none was answered within `reask_days` with a label that does not lift (dated by
-its `Decided:`, not its `Closed:`), and the entry's Log has no `kept waiting` line for the gate within it. An item
-closed with the why `lifted`, or closed with no answer, opens no window. One whose lift never happened owes it, and is the `decision (<p>)` bullet's (above).
+its `Decided:`, not its `Closed:`), and the entry's Log has no `kept waiting` line for the gate within it
+(here and for the decision's own item, a line whose date is no day of the calendar opens no window, v4.0). The
+`; board <repo>` audit's `act` is the one exception to that last condition: it is filed whatever `kept waiting` lines
+the Log holds, since such a line says the gate still waits, never that an answer stands behind a lift. An item
+closed with the why `lifted`, whatever its answer, or closed with no answer, opens no window, here and for the
+decision's own item: its question is settled, so a gate added again is asked at once (v4.0; until then an answer
+that does not lift opened one even so). A lifting answer whose lift never happened owes it, and is the `decision
+(<p>)` bullet's (above).
 An item the sweep filed is never rewritten: an entry that gains answers keeps the item already open.
 
 **The close rule.** Of the open items about this repo's entries on any board read, the sweep closes (by id):
@@ -1291,7 +1432,12 @@ the gate, or by a new `gate lifted … answer` line whose suffix fits the board 
 `decided`, being what covers). Where the diff adds several such lines for one gate, the last is the one read, its
 suffix and its `by` alike:
 - **no suffix:** an item covering the gate at the base carries a new or changed `Decided:` at the head (open and
-  decided, or closed), or, decided already, is newly closed with the why `lifted` (`Closed: D — lifted`; on a v2
+  decided, or closed; v4.0: where the head moved the item, a close, the base answer is the one the close would have
+  written: read from the base file with the head's `Closed:` added (`edit_item(base file, "done", why, today)`, the
+  head's `Closed:` date and why) and then its links rewritten by `relink_item()` for the head file's path, since the
+  close relinks the whole file and a code span runs across header lines, so a backtick in that line or in
+  `Answers:` can keep a link in the `Decided:` as written; a `Decided:` whose links the close alone rewrote is so no
+  new or changed answer), or, decided already, is newly closed with the why `lifted` (`Closed: D — lifted`; on a v2
   line `— lifted.`) (the last part of a shared item an older
   writer decided; from v2.7 the last part's item is undecided at the base and gains its `Decided:` with its
   `Closed:`);
@@ -1309,7 +1455,9 @@ says `Answered by: any` and lists `by`, and the covering item's head `Decided:` 
 `tripwire-unanswered` (no line accounts for it), `tripwire-no-decided`, `tripwire-no-board-item`, `tripwire-shared`,
 `tripwire-shared-decided` (v2.7) and `tripwire-board`. Where the tripwire compares an item's answer (v3.4) it
 compares `(decided, decided_by, decided_delegate, decided_scope)`, so a change of the delegate alone is a change of
-the answer.
+the answer. From v4.0 (TD-341) a `Decided:` whose label the base board's `Not answers:` declares is no answer
+there: an item that gains one, or whose answer becomes one, gains no `Decided:` for any rule above, and an item that
+holds one at the base and gains a real answer gains a `Decided:`, as an unanswered item does.
 Exempt are an entry the diff archives and the one-time migrate commit, known by its subject alone, `ledger:
 migrate v<release> (<n> entries)` (written by v2.x's `migrate`; `subject_kind()` still names it `migrate`). The tripwire is
 forgeable, and says so: a well-formed hand edit passes it, and review is the backstop.
@@ -1335,9 +1483,22 @@ datetime, taken as its UTC date. The carve-out needs every one of:
   gate, never answered, that gains `Decided: D by <p> — <label>` (else review: `lift-board-diff` when the changes
   are not one item's, the base file is no open item or the head file is no item file, open or closed, of that
   id; `lift-no-gate`, `lift-reanswer` or `lift-not-answered` for the base item's kind and gate, its earlier
-  answer, or a missing `Decided:`); the head file is `edit_item(base file, "decide", label, by, D, close=closes(item, label,
-  entries after))` byte for byte at `item_path(id, closed)` (else `lift-board-line`), so a work
-  order is never closed and a finished lift never left open; D lies from `created_at − 1` to the merge date (else
+  answer, or a missing `Decided:`). From v4.0 (TD-341) an item whose base `Decided:` label the base board's
+  `Not answers:` declares was never answered, unless its head label is one of them too: a second such mark over
+  the first is `lift-reanswer`, its text saying so, and the first on an unanswered item is judged as any work
+  order is. Only the base `Decided:` is read, never an earlier one: an item answered, then marked with such a
+  text (a re-answer, which took review), then answered again gains the carve-out, the mark having set the
+  question back to unanswered. The head file is `edit_item(base file, "decide", label, by, D, close=closes(item, label,
+  entries after))` byte for byte at `item_path(id, closed)`, its links rewritten by `relink_item()` from the base
+  file's path to that one (v4.0; a no-op while the item stays open) (else `lift-board-line`), so a work
+  order is never closed and a finished lift never left open; `<label>` is the answer as given (v4.0): the close
+  rewrites the links in the `Decided:` line with the rest, each path normalised (`./x.md` written from the archive
+  as `../../x.md`), while `decide_lift()` logs the answer as written, so on a close `<label>` is the first of the
+  answers the PR's new Log lines quote, then the base item's `Answers:` labels and `Lifts:`, each as written, whose
+  full recompute gives the head file byte for byte (the decide edit of the base file with it, closing, by and for
+  whom the head's `Decided:` names, then `relink_item()` over the whole file, since a code span runs across header
+  lines and can keep a link in the answer as written), else the head's `Decided:` answer with its links written
+  back for the base file's path; every check below still runs on it, byte for byte; D lies from `created_at − 1` to the merge date (else
   `created_at`) `+ 1`, the board's local day running up to a day from UTC. A lift on a v2 board, a v2 base or head (a
   split PR included), takes review (`lift-board-v2`, v3.0): no v3 writer writes one;
 - **(c)** for this repo's entry, the ledger is v2 (a v1 ledger's lift takes review) and `decide_lift()` of the
@@ -1420,7 +1581,8 @@ person, the shape the person's press writes; otherwise `review` names the first 
 - the head entry is `lift_gate(base text, gate, by, answer=label, suffix=S, today=T)` byte for byte, `S` the
   form's suffix, any refusal from `lift_gate()` failing too (`ledger-lift-bytes`); the board is unchanged for
   `shared` and `none`, and for `decided` changes exactly each item the form names, its open file removed and
-  `item_path(id, C)` added as `edit_item(base file, "done", why="lifted", today=C)`, `C` the head file's
+  `item_path(id, C)` added as `edit_item(base file, "done", why="lifted", today=C)` with its links rewritten by
+  `relink_item()` (v4.0), `C` the head file's
   readable `Closed:` date and one head file for each id, the board's changes being every changed tree path
   under `BOARD_DIR/`, each such item's base `Decided:` naming the gate's person in any case
   (`ledger-lift-board`); the entry's bytes are judged before the board's;
@@ -1510,7 +1672,14 @@ docs/user_attention/
   line. Every line of it is preamble.
 - **An open item** is a file `<id>.md` directly in the directory; **a closed one** is `archive/<YYYY-MM>/<id>.md`,
   `<YYYY-MM>` its `Closed:` date's month (`item_path(id, closed=None)`, `closed` that date). Any other file is not
-  an item. Closing an item moves its file in the same write; nothing else moves one, and none is deleted.
+  an item. That is where a writer files each; a reader also reads a file left outside `archive/` with a `Closed:`
+  in its form as closed (*Reading a board* states when an item is closed; rule 15 names it). Closing an item moves its file in the same write; nothing else moves one, and none is deleted.
+- **A closed item's links** (v4.0) name the same paths from `archive/<YYYY-MM>/` as they did from the board's
+  directory: the move rewrites the item's relative links as the ledger writer's move rewrites an entry's
+  (`relink()`, *The ledger writer*: inline links and images, `](path)` or `](<path>)` with any title, and reference
+  definitions; a URL, an absolute path, a plain anchor and a link in a code span or a fenced block left), a link to
+  the item's own file following it (`relink_item(text, frm, to)`, `frm` and `to` the item's paths in the
+  directory, `item_path()`'s). A link to the item from another file is left.
 - **No sections and no stored view.** What needs the person, and in what order, is `needs_you()`'s; a person reads
   the board through `board.py show`.
 
@@ -1608,8 +1777,9 @@ turns on its `form`, never its `major`. `path` is the path `load_board()` was gi
 the directory; on an empty `Board`, the path that was missing).
 - **A directory** is read as `README.md`, then each `<id>.md` directly in it, then each month under `archive/` and
   its files (*The board's order*, below, orders what it reads). A month is a directory directly under `archive/`
-  named `YYYY-MM`, a real month; nothing else in the directory is read (rule 11). An item is closed when its file
-  lies under `archive/`, or lies outside it and carries a `Closed:` in its form; every other item is open. An
+  named `YYYY-MM`, a real month; nothing else in the directory is read (rule 11). **An item is closed** when its file
+  lies under `archive/`, or lies outside it and carries a `Closed:` in its form (rule 15); every other item is open.
+  This is the one rule for a v3 board; every other statement of it points here. An
   archived file with no `Closed:` in its form is damaged (rule 9 below) and read as closed, with no date. An id
   held by two files is read once (rule 8): an archived copy wins over an open one, and of two archived copies the
   later month's.
@@ -1730,8 +1900,8 @@ the directory; on an empty `Board`, the path that was missing).
   `who_answered(board, by)` does through `board_people()`; and a consumer calls
   `version_problem(board)` before it trusts the rest. `people_problems(board)` and
   `answered_by_problems(board)` of a `Board` give `(path, problem)` pairs, the path `README.md` for a board read
-  from a directory and the basename of `Board.path` for one read from a file; a missing `People:` or `Answered
-  by:` line is named under that path too. `board_problems()` raises `Refused` for a `board` read from a file (*The
+  from a directory and the basename of `Board.path` for one read from a file; a missing `People:` line is named
+  under that path too. `board_problems()` raises `Refused` for a `board` read from a file (*The
   gate*). `item_record()` gives an item's record, of either major, with `text` the item's words and no `line`, and
   these keys (v3.0), every other key as before: `id`, a string
   `"YYYY-MM-DD-<8 hex>"`, or `null` for a v2 line with no readable date; `path`, a string, the file's path in the
@@ -1809,7 +1979,7 @@ item only when it is added.
   the `Due` v2 reads lying inside another field's words or a reply's (fix it first; a date-shaped `Due` there that
   v2 does not read stays in those words); and a result that `load_board()`
   does not read back as the same items (open and closed, at one date, compared as *Reading a board* compares two
-  reads) with the same `People:`, `Answered by:` and `Delegates:` (a relative link in one of those lines, moved one
+  reads) with the same `People:`, `Answered by:`, `Delegates:` and (v4.0) `Not answers:` (a relative link in one of those lines, moved one
   directory up, reads differently), or that `board_dir_problems()` flags under any rule but the one that names a field not in its form or
   on the wrong kind. A field on a kind that does not take it, a `Doer` spelled as the writer would not and a
   `Due` on an `fyi` are carried and named; an unreadable `Due` on any other kind is carried and reported as
@@ -1833,8 +2003,9 @@ item only when it is added.
   <text>`: the group's text less the session, the host's match with its closing backtick, and its run-on,
   collapsed and trimmed of `,`, `;` and spaces, which no file holds; text before the host stays in it.
   A line of the archive's own text is named at the path `(archive)` and its line in the archive, which `board.py split` gives as the archive's path; an open twin's note is at its file's heading,
-  `open twin's detail not carried` or `open twin's line not carried` (a reply, a `Due` or a `Hide until` the
-  closed line lacks or holds otherwise).
+  `open twin's detail not carried` or `open twin's line not carried` (a reply, a `Due`, a `Hide until` or a
+  `Decided`, its answer, person or date, the closed line lacks or holds otherwise; a `Decided` with a date that is
+  no day, or before or after a `Closed:` on the open line, among them).
 
 ## Edits
 
@@ -1850,22 +2021,24 @@ sets that is there is rewritten in place. A line it adds or rewrites ends as the
 - **due** sets the item's `Due:`, the real deadline;
 - **done** sets `Closed: <today>`, or `Closed: <today> — <why>`;
 - **decide** sets `Decided: <today> — <answer>`, or with `by` `Decided: <today> by <by> — <answer>`, replacing an
-  earlier one. It refuses a `by` that is not a person's name. With `close`, on an item whose Context names a
-  gate, it also sets `Closed: <today> — kept waiting` for a waiting-only answer or `Closed: <today> — lifted` for a
-  lifting one, and refuses any other answer (`closes()` says when to pass it). An answer that fills one of the
+  earlier one. It refuses a `by` that is not a person's name. With `close`, on an item whose Context names exactly
+  one gate, it also sets `Closed: <today> — kept waiting` for a waiting-only answer or `Closed: <today> — lifted` for a
+  lifting one; it refuses any other answer, and an item whose Context names no gate or two or more (`closes()` says
+  when to pass it). An answer that fills one of the
   item's forms is written as its fill, the head as offered (v2.8); one that is a form as offered, unfilled, is
   refused (*<head> needs its words*). With `delegate` (v3.4), it writes the delegated form, the delegate as the
   grant spells it, the person as `People:` does, the scope as the item's `Scope` does, and refuses an answer
   `delegation_covers()` does not allow, on an item with no `Scope`, by a person who may not answer the item, on a
-  gate on another repo's entry, or on an item whose Context names a gate but not exactly one entry and one gate; a
-  Context that names no gate is not refused for the entries it names. The refusal is `delegate_problem()`'s
-  message, one fixed text per rule: `rule 1: the item has no Scope`; `rule 2: no faultless Delegates: grant covers
+  gate on another repo's entry, on an item whose Context names a gate but not exactly one entry and one gate, or on
+  an item that is not a `decide` (v4.0); a Context that names no gate is not refused for the entries it names.
+  The refusal is `delegate_problem()`'s message, one fixed text per rule: `rule 1: the item has no Scope`; `rule 2: no faultless Delegates: grant covers
   <delegate> for <person> (<scope>)`; `rule 3: <person> may not answer this item`; `rule 4: the Context names a gate
-  on another repo's entry`; `rule 5: the gated Context is not one entry and one gate`, each `<…>` as the answer
-  writes it, `<scope>` the item's `Scope`. `edit_item()` itself needs only the item's text, the scope read from its
-  `Scope`, and refuses a delegate with no `Scope`, with no `by`, outside the person grammar or equal to `by`; the
-  grant and rules 2 to 5 are the caller's (`delegate_problem()`). Without `delegate` the decide edit is today's, on
-  an item with a `Scope` as on any other;
+  on another repo's entry`; `rule 5: the gated Context is not one entry and one gate`; `rule 6: the item is not a
+  decide` (v4.0), each `<…>` as the answer writes it, `<scope>` the item's `Scope`; the rules are judged in that
+  order. `edit_item()` itself needs only the item's text, the scope read from its `Scope`, and refuses a delegate
+  with no `Scope` (rule 1's message), on an item that is not a `decide` (rule 6's), with no `by`, outside the person
+  grammar or equal to `by`; the grant and rules 2 to 5 are the caller's (`delegate_problem()`). Without `delegate`
+  the decide edit is today's, on an item with a `Scope` as on any other;
 - **reply** appends `- <today>: <by>: <words>` to the Log, opening a `**Log:**` section after the body when there is
   none. It refuses a `by` holding `:` or of more than 40 characters, and empty or blank words.
 
@@ -1904,7 +2077,8 @@ words on the same bullet as ``**Otherwise:** <words>``. A `decide` needs Context
 writer touches the block afterwards.
 
 The writer refuses a text, a context, an answer, a detail value or a reply's words that is more than one line; a
-date that is not `YYYY-MM-DD`; a host with no session; and any result the reader would not read back as exactly the
+date that is not `YYYY-MM-DD`; a host with no session; a session or host name that is empty or holds whitespace
+or any of `` ` , ; ( ) ``, which no `head-name` holds (*Appendix: grammar*); and any result the reader would not read back as exactly the
 item meant, its body included. From v3.0 it refuses no field's name in any of them, nor an answer ending in
 `(by …)`: each value is a line of its own.
 
@@ -1917,7 +2091,8 @@ form's head and `:` alone, are refused (*<head> needs its words*), as *Edits* sa
 **A snapshot against the ledger** (`parts_problems(item, entries, archived=())`, v2.6) lists, and never raises, why
 a `decide` item's `Parts:` does not match the ledger. `item` is an item file's text or a `BoardItem` (from v3.0; a
 v2 line before it), and its form is left to `item_file_problem()`. A text `parse_item()` reads as no open item, an
-item that is no `decide` or is decided, or one whose `Parts:` holds no id `parse_parts()` reads gives `[]`. One
+item that is no `decide` or is decided, or one whose `Parts:` holds no id its reader reads (`parse_item()`
+for an item file; `parse_parts()` only for a v2 line, in its `BoardItem`) gives `[]`. One
 whose Context or parts the check `item_file()` shares faults gives `item: <that fault>` alone (v3.0; `line: <that
 fault>` before it), the fault one of `context: not one entry and one decision` (a Context naming two entries, or
 going on past its gate, among them), `<id>: another repo's entry`, `<id>: not an id`, `<id>: the Context's entry`
@@ -1949,7 +2124,8 @@ file's spelling, so it rewrites any field.
 **The gate** is `board_problems(board, old)` (v3.0, both `Board`s, `old` read whole): first `README.md`'s
 `People:` and `Answered by:` problems (`people_problems()`, `answered_by_problems()` of the board, the `(path,
 problem)` pairs as they come, each `("README.md", problem)`), then (v3.4) `delegates_problems(board, old)`'s
-pairs, each `("README.md", problem)`, right after `answered_by_problems()`'s, and on a standing board (no `old`)
+pairs, each `("README.md", problem)`, right after `answered_by_problems()`'s, then (v4.0) `not_answers_problems()`'s,
+and on a standing board (no `old`)
 the ℹ of each open item whose delegated answer the line no longer covers, then `item_file_problem()`'s fault of each open item
 whose id no item of `old` (open or closed) has, as `(path, problem)`, and, on a new `decide` whose Context names a
 gate, `decision (<person>)`, a `People:` line that does not list that person. `old` may be a v2 board (a split's
@@ -1984,10 +2160,14 @@ written (`n/a` too), or None.
 ## The board writer (v2.3)
 
 `board.py`, beside the module in the `ledgerboard/` package, is the board and rank writer over files: an
-importable library (`plan_add`, `plan_edit`, `plan_fmt`, `plan_split`, `plan_rank`, each returning a `Plan`, `show`, and
-`apply(plan)`) and a command line (`python3 -m ledgerboard.board <action>`, a consumer's wrapper
+importable library (`plan_add`, `plan_edit`, `plan_fmt`, `plan_split`, `plan_rank`, `plan_respace`, each returning a
+`Plan`, `show`, and `apply(plan)`) and a command line (`python3 -m ledgerboard.board <action>`, a consumer's wrapper
 being the command people run). It reads the files it is given, applies the module's edit, and writes the files
-back; it never runs git, the network or anything of a consumer's. Its actions:
+back; it never runs git, the network or anything of a consumer's. Run as a command, it writes its stdout and stderr
+as UTF-8 whatever the locale (v4.0): a byte of an argument or a path that is not UTF-8 in the locale (Python holds it
+as a surrogate) goes out on stdout as the byte it was, so a printed path names the file written, and on stderr as its
+backslash escape; a closed stream is left closed. `main()` called in a process writes to that process's streams as
+they are. Its actions:
 - **`list`** — every open item's record (`item_record()`), read-only; its plain line `<id>`, a tab, the due tag
   (`due_tag()`'s words, `no due date` for an item with none), a tab and the item's words, `-` for `<id>` on a v2 item with no id; the board a directory, the
   stub, or a v2 file;
@@ -2021,8 +2201,9 @@ back; it never runs git, the network or anything of a consumer's. Its actions:
   the ledger's; then `board_problems()`;
 - **`snooze`, `due`, `done`, `decide`, `reply`** — the five edits (`edit_item()`) of the open item `--id` names,
   refused when no open item has it; `done --why` strips the why's trailing `.`, `?` and `!` before the edit
-  (`edit_item()` collapses it); `done`, and a `decide` that closes the item, write its archived file and
-  remove its open one as one write; `reply` takes its `--by` from the caller;
+  (`edit_item()` collapses it); `done`, and a `decide` that closes the item, write its archived file, its
+  relative links rewritten for there (`relink_item()`, v4.0, *The board as a directory*), and remove its open one
+  as one write; `reply` takes its `--by` from the caller;
 - **who answered** (v2.3) — `decide`, and `add --decided`, write who gave the answer (`who_answered(board, by)`):
   on a board whose `People:` lists one name, `--by` defaults to it; on one that lists several, `--by` is
   required. A `--by` the list does not hold is refused, and one it holds is written as the list spells it. On a
@@ -2055,9 +2236,12 @@ back; it never runs git, the network or anything of a consumer's. Its actions:
   `People:` and `Answered by:` checks, and closed per `closes()`. Where the Context names that entry and one gate, a
   lifting answer or a work order leaves it decided but open, the lift being a tool PR in that repo, and a
   waiting-only one closes it (`kept waiting`); with no one gate, it stays decided but open on any answer.
-  `--ledger` and `--board-only` are refused there, before those checks, since it has no ledger half here (TD-188).
-  An item whose Context names a gate but not one entry is answered on the board alone,
-  closed per `closes()` (a waiting-only answer closes it). `--ledger` and `--board-only` on any item but a lift's
+  `--ledger` and `--board-only` are refused there, since it has no ledger half here (TD-188): after `who_answered()`,
+  which every `decide` runs before its ledger half, so a `--by` it refuses is refused as that, and before the checks
+  of the gate's person against `People:` and of who answers under `Answered by:`.
+  Any other item whose Context names a gate, but not exactly one entry and one gate, is answered on the board alone,
+  closed per `closes()`: with exactly one gate, a waiting-only answer closes it and any other leaves it decided but
+  open; with two or more, it stays decided but open on any answer. `--ledger` and `--board-only` on any item but a lift's
   are a refusal;
 - **`fmt`** — `canonical_item_file()` of every open item file (each `*.md` file directly in the board's directory
   but `README.md`; archived files, other names and subdirectories untouched, and an `*.md` file whose name is no
@@ -2086,13 +2270,15 @@ close whose archived file exists is refused (v3.0). `--id` is required by the fi
 `show` prints text only, so `--json` and `--plan` with it are usage errors (v3.0). Every action resolves a stub
 as `load_board()` does: given the stub's path as `--board`, `add` and the five edits write into the directory
 beside it (v3.0). `--board` is read as a normalised path, so a trailing `/` names the same board, and `ledger/`
-beside it is the same directory (v3.0).
+beside it is the same directory (v3.0); the board's parent is read through `..`, so `--board .` from inside the
+board's directory finds the same `ledger/` its full path does (v4.0).
 
 Each write prints the commit subject the module gives (`subject()` with `append` for an add, the edit's,
 `queue_subject()`; a board write's names the item's `id`) and the paths it changed, or one JSON object with
-`--json`. `fmt` has no subject of its own, and a write that changes nothing (a rank line already so, or a
-`--board-only` answer left open) prints none, writing nothing; with `--json` its `subject` is null and its `paths`
-empty. `--plan` prints the changes as JSON (each path and its new text, null for a file removed) and writes
+`--json`. `fmt` has no subject of its own, and a write that changes nothing (a rank line already so, a
+`--board-only` answer left open, or (v4.0) any edit that leaves its item file unchanged byte for byte and has no
+ledger half, such as a `due` or `snooze` to the date the item already carries) prints none, writing nothing; with `--json` its `subject` is null and its `paths`
+empty, and an edit's `id` and `item_notes` are reported as for a write. `--plan` prints the changes as JSON (each path and its new text, null for a file removed) and writes
 nothing. Every write that names an item reports its `id`. A decide lift also reports `entries` (the ids whose
 files it changed) and `notes`. A write of several files, and of the files it removes, is both or neither (v3.0:
 `done` and a closing `decide` remove the item's open file as they write its archived one, and `split` removes the v2 archive): each is written to a
@@ -2121,7 +2307,9 @@ an importable library (`Ledger.open(path)`, then `plan_new`, `plan_edit`, `plan_
 `apply(plan)`) and a command line (`python3 -m ledgerboard.ledger …`, a consumer's wrapper being the
 command people run). It reads the files it is given, applies the module's edit, and writes the files back; it
 never runs git, the network or anything of a consumer's. A report reads a v1 file or a v2 directory (*The
-ledger as a directory*); a write takes a v2 directory, and a v1 file is refused (*split first*).
+ledger as a directory*); a write takes a v2 directory, and a v1 file is refused (*split first*). Run as a command, it
+writes its stdout and stderr as UTF-8 whatever the locale, as the board writer does (v4.0), a printed path the
+bytes of the file it names.
 - **the reports**, read-only: `--pickable` (the pick order, the blocked entries and the flags), `--list` (every
   entry the filters keep: `--where FIELD=VALUE`, its aliases `--type`, `--owner`, `--kind`, and `--pickable
   yes|no`), `--counts FIELD[,FIELD]`, `--fields`, `--summary` (the table a v2 ledger does not store) and
@@ -2154,7 +2342,11 @@ ledger as a directory*); a write takes a v2 directory, and a v1 file is refused 
   `Fields:` declares `Ask` (there the Ask is that field, set beside the gate). From v3.3 `set` also takes
   `--context FILE|-` (`plan_edit(…, context=)`), the entry's `**Context:**` section, written after the Ask in
   the same write, and refused when empty or when the entry has no Ask; `edit --section Context` adds a missing
-  one right after the Ask, where the entry has one. `note TD-n "<words>"` appends a dated Log line, and `edit TD-n --section NAME
+  one right after the Ask, where the entry has one. An Ask is the body section or (v4.0, TD-286) a header `Ask`,
+  as in a ledger whose `Fields:` declares it, the one the entry holds or one `--field 'Ask=…'` sets in the same
+  write; a Context beside a header Ask goes where `edit` adds a section (*Edits*). The refusal names the Ask the
+  ledger takes: `--field Ask=…` where `Fields:` declares `Ask`, else `--ask` (before v4.0 a header Ask was no Ask
+  to it, and its advice of `--ask` was refused in turn). `note TD-n "<words>"` appends a dated Log line, and `edit TD-n --section NAME
   --from FILE|-` replaces one section (or, v2.8, with `--remove` in place of `--from`, removes a misplaced
   one, or (v3.1) the `Ask`, or (v3.6) the `Answers`, `Lifts` or `Context`, of an entry with no decision; the ledger's `Fields:` names are passed as `declared_fields`). `note` (v2.8) also takes an archived entry whose
   Status is in the closed set, writing its file where it is in `archive/`, and refuses one whose Status is not (*The
@@ -2184,7 +2376,8 @@ ledger as a directory*); a write takes a v2 directory, and a v1 file is refused 
   any other anchor into them is left and listed (`warnings`). The module's refusals stand (an archive's
   `## Summary`, say: move it first);
 - **`relink FILE…`** — the same rewrite of the given files' links into the v1 files, for a v2 ledger already split
-  (`--was`, the v1 file, default `technical_debt.md` beside the directory), for files the split did not see;
+  (`--was`, the v1 file, default `technical_debt.md` beside the directory, its parent read through `..` as the
+  board writer reads a board's, v4.0), for files the split did not see;
 - **`archive TD-n --why "<words>"`** — an open entry archived (`edit_entry()`'s archived form, `archive_plan()`
   first) and its file moved to `archive/`: Resolved (`--pr N`, `--pointer P`, `--as-is`), `--superseded-by ID`
   (`TD-n` or `<repo>#TD-n`, followed to the end of its chain; each entry Blocked by it rewired to the successor
@@ -2194,17 +2387,27 @@ ledger as a directory*); a write takes a v2 directory, and a v1 file is refused 
   back into the ledger;
 - **`renumber TD-n --id TD-m`** — an open entry given the id the caller took (`--take`, its nonce, written as `Id
   take`): its file and heading, every entry's Blocked by, Part of and Log `while` naming it, and its rank line.
-  Refused for an archived entry, for `TD-0`, and for an id the ledger or its archive holds. The lines that still name the old
+  Refused for an archived entry, for `TD-0`, for an id the ledger or its archive holds, and when an entry names
+  the old id in its `Blocked by`, its `Part of` or a `filed by` Log line's `while` but `edit_entry()` refuses it
+  (a header field given twice, say), so none of those is left naming the old id (v4.0). The lines that still name the old
   id in prose, in the ledger and in `--also`'s files, are listed (`mentions`) for the caller to judge; prose is
   never rewritten.
 
   A move (`archive`, `reopen`, `renumber`) writes the entry's new file and removes its old one, as one write. The
   moved file's relative links (inline, `](path)` or `](<path>)` with any title, and reference definitions,
-  `[ref]: path`) are rewritten to name the same paths from its new directory (`relink()`), its links to itself
+  `[ref]: path`) are rewritten to name the same paths from its new directory (`relink()`, the module's from
+  v4.0, which the board writer's close uses too, *The board as a directory*), its links to itself
   included, and every link to the file, in the ledger's other files and in `--also <file>…` (the caller's other
-  files, which it found), is pointed at its new path. A URL, an absolute path, a plain anchor and a link in a code
-  span or a fenced block are left (an indented code block is read as prose), and paths are compared as text: a
-  link that named no file before names none after. `--why` is required and not empty;
+  files, which it found), is pointed at its new path. A title may hold its own closing character escaped by a
+  backslash, and a footnote (`[^1]: words`) is no reference definition, its first word left. A URL, an absolute
+  path, a plain anchor and a link in a code span or a fenced block are left, and paths are compared as text: a
+  link that named no file before names none after. `archive`'s and `reopen`'s `--why` is required and not empty;
+  `renumber` takes none.
+
+  The code a move leaves is read as *Text a person reads* reads it: a fenced block by the module's fence line, to
+  its closing line or the text's end, and a code span by its run of backticks, between two fenced blocks and never
+  across one. An indented code block is prose, and a fence line in it opens nothing, but for a list item's: there a
+  fence line opens and closes a block at any indent, and may open one on the item's own line (`` - ``` ``);
 - **`fmt [TD-n …]`** — each entry named, else every entry open and archived, in canonical form (`canonical()`);
   an entry it refuses is reported with why and left alone. `--check` lists what would change and writes nothing;
   `--plan` (v3.6) prints the plan as every write does, `refused` listing `{path, why}`. No `gate()` runs.
@@ -2214,7 +2417,8 @@ ledger as a directory*); a write takes a v2 directory, and a v1 file is refused 
   with no colon gains one inside the bold (`**Done when** x` → `**Done when:** x`; a label's trailing `.` or `:` inside the
   bold, and one `:` after it, give way to the colon), a glued lead gains a blank line above it, and an `Ask` of more than
   one line keeps its first paragraph joined to one line and moves the rest, as written, under a
-  `**Context:**` lead after it (an entry that already has a `Context` section is refused). A glued lead's and
+  `**Context:**` lead after it (an entry that already has a `Context` section is refused; v4.0: one whose lead lies
+  inside a comment is not counted, *The body's shape*). A glued lead's and
   an Ask's rewrite each add one section boundary, on purpose; every other section reads back the same, or the
   entry is refused and kept, as is one with `fence-open` and an Ask whose first paragraph holds a list or a
   fence, an Ask whose lead's line is empty, or one `_entry_parts()` or `canonical()` refuses; the rest are
@@ -2238,9 +2442,11 @@ ledger as a directory*); a write takes a v2 directory, and a v1 file is refused 
 
 **A gated write is refused** when the ledger after it has a `check()` error the ledger before it does not, both checked
 against one `old`: the ledger text of `--base`, else of the ledger as it stands. So a fault already there never
-blocks an unrelated write. Every ℹ the write brings, and `cross-repo`, is a note it prints, never a refusal. What
-the consumer judges beside it (the id against its counter, a wait written in prose, a blocker in a repo it read)
-it judges on the `--plan`. Every write but `fmt`, `migrate-body`, `split` and `relink` is gated; those four run no
+blocks an unrelated write. Every ℹ the write brings, and `cross-repo`, is a note it prints, never a refusal, whether
+it is on an entry the write changed or on another (v4.0): an `archive` that ends an entry's last blocker prints that
+entry's `blockers-archived`. A flag the ledger before the write had is not printed again.
+What the consumer judges beside it (the id against its counter, a wait written in prose, a blocker in a repo it
+read) it judges on the `--plan`. Every write but `fmt`, `migrate-body`, `split` and `relink` is gated; those four run no
 `gate()`, so they take no `--base` (a usage error, exit 2).
 
 A ledger write prints the paths it changed, or one JSON object with `--json` (`subject` is null: a ledger edit has
@@ -2282,13 +2488,15 @@ reads one: an opening line of three or more backticks or tildes, indented at mos
 text, spaces included (after backticks, holding no backtick), as the module's fence line reads it; to a closing line of the same character at
 least as long, indented at most three spaces and holding nothing else; or, with no closing line, to the text's
 end — and each code span outside them — a run of n backticks,
-then text holding no run of exactly n backticks and no blank line, then n backticks — is found and replaced, in
-place, by a stand-in (a backtick with no partner is a plain character). A piece holding a stand-in is one word
+then text holding no run of exactly n backticks, no blank line and no fenced block, then n backticks — is found and replaced, in
+place, by a stand-in (a backtick with no partner is a plain character, so a backtick before a fenced block never pairs
+with one after it, and the block is still `a code block`; v4.0). A piece holding a stand-in is one word
 that no pattern, `ACTOR_WORDS`, `actors`, `people`, `coined` or `labels` entry reads, so *`foo`'s* is one word
 and *`a`/`b`* one word; each span or fence in it is a code token, spelled as the span is written or as `a code
 block`. Then, outside them, a markdown link's target (`](…)`, the `]` kept) and a bare
-URL are dropped; a bare URL is `https?://\S*` up to and not including a run of `. , ; : ! ? ) ] } " ' * _`
-that ends its piece, so *see https://x.io/guide?* keeps its `?`. The rest is read as whitespace-separated pieces; each is
+URL are dropped; a bare URL is `https?://` and what follows it up to whitespace or a stand-in, not including a
+run of `. , ; : ! ? ) ] } " ' * _` that ends it, so *see https://x.io/guide?* keeps its `?` and the span in
+*see https://x.io/`a_b` now* is still a code token. The rest is read as whitespace-separated pieces; each is
 stripped of leading `( [ { " ' * _` and trailing `. , ; : ! ? ) ] } " ' * _`, then of an ending `'s`, and a piece holding no letter or
 digit after the strip (`—`, `-`, `&`, `/`, `~/`) is no word; a letter and a digit are Python's (`str.isalnum()`
 of a character), and a pattern's classes are as written. A pattern below matches the whole stripped word unless
@@ -2721,7 +2929,11 @@ no new major. One that did not is not misread: each old form is an error that na
 v1 ledger, *Retired words*; the old decision form an error there on an open entry, as an unreadable item, and ℹ on an
 archived one).
 
-**v3.1 adds `decision-missing`** (*The ledger*, `Blocked by`): `check()` flags an open entry with an Ask and no
+**v3.1 was never tagged:** its change, `decision-missing` below, merged first but ships only in v3.2, which also
+carries v3.2's own check; no consumer can take v3.1, and where this document marks a rule *v3.1* it is v3.2's.
+A consumer moving from v3.0 takes both changes at once.
+
+**v3.2 adds `decision-missing`** (*The ledger*, `Blocked by`): `check()` flags an open entry with an Ask and no
 decision whose Log does not show it answered — an error on an entry the edit changed, ℹ on a standing ledger — so
 the ledger writer refuses a write that makes one. With it, `edit` and `set` refuse to write an Ask on an entry with
 no decision (*Edits*), `edit`'s `remove` takes such an entry's `Ask` section, and the ledger writer's `set` and
@@ -2732,12 +2944,13 @@ with `set --ask`; and `edit_entry()` raises `Refused` for such an Ask. A ledger 
 `decision-missing` ℹ on entries it already held. A write over one is not refused, except a `renumber` or a
 `reopen` of that entry, whose flag is then new; `check()` given a base names it an error once any write changes
 the entry's text (a `note`, `fmt`, a relink). So a consumer gates each such entry or removes its Ask when it takes
-v3.1.
+v3.2.
 
 **v3.2 adds the check of text a person reads** (*Text a person reads*): `person_text_problems()`,
 `title_problems()`, `sentence_problems()`, `code_tokens()`, `PersonTextProblem`, `SENTENCE_WORDS`,
-`CODE_EXTS` and `ACTOR_WORDS`. It reads every file v3.0 wrote as v3.0 did, and no existing function's output
-changes; no writer of this package calls the check.
+`CODE_EXTS` and `ACTOR_WORDS`. This check reads every file v3.0 wrote as v3.0 did and changes no existing
+function's output; no writer of this package calls it. What v3.2 changes over v3.0 is `decision-missing`, above:
+`check()` flags it, and `edit_entry()` and the ledger writer refuse an Ask written to an entry with no decision.
 
 **v3.3 adds the ledger lift's verdict** (*The merge gate's verdicts*, *Edits*): `ledger_lift_verdict()`, the
 carve-out for a PR that lifts one entry's decision on the ledger with no board answer, `lift_form()`, which
@@ -2861,11 +3074,266 @@ migrated has its old-form sections joined to the one above, so an `archive`, or 
 with it: run `migrate-body` first. The ledger declares no new major (`Ledgerboard: 2` names its directory form), and no
 item key, canonical form or Log line changes; nor does any board.
 
+**v4.0 adds `Tracker` to the format's own fields** (TD-237; *The ledger*, *Ledger entries and their edits*), as v2.2 added
+`Escaped from`: in a ledger with a `Fields:` line it is no longer an `undeclared-field`, so `new` and `set` write it
+there, where v3.5 refused them. A `Fields:` line that declares it has that part ignored and flagged (`fields-decl`:
+ℹ while the line is unchanged), so its values are no longer checked: drop the part. A line that declares
+only `Tracker` now declares no field, so the ledger's other undeclared fields are neither flagged nor refused by the
+writer until it declares a field of its own. A body section named `Tracker` is a misplaced one (`misplaced-name`,
+an ℹ), in any ledger, with a `Fields:` line or none: `edit` no longer adds it and its `remove` takes it,
+`entry_text()`, and so `plan_new()`, refuses a section so named (*Tracker is a header field: use set*), and
+`migrate-body` refuses to respell the old-form lead `**Tracker.** ABC-123` into one, leaving the entry for a hand fix;
+v3.5 wrote such a section in all three. Every entry reads as before. SPEC also now says what `check()` and the writer
+have done with an undeclared field all along (*The ledger*, `Fields:`).
+
+**v4.0 matches an entry to its old self by number** (TD-236; *The ledger*): `check()` given `old` reads an entry whose
+heading's id an edit only re-padded (`TD-12`, `TD-012`) as the entry it was, so a flag it had stays standing, where
+v3.5 read it as new and made the flag an error. No parse changes, and a ledger whose ids keep their spelling is
+judged as before.
+
+**v4.0 reads a moved entry's code as the spec does** (TD-239; *The ledger writer*): a move, `split` and `relink` leave
+a link in a span of two or more backticks or one running over lines, which they rewrote, and a footnote's first word;
+they rewrite one after a line that opens with a triple-backtick span, one after a fence line in an indented code block,
+and one whose title holds an escaped quote, which they left; and a reference definition after a link that changed
+length is told from code at its own place. No parse, item key, canonical form or Log line changes.
+
+**v4.0 asks again after a close as `lifted`** (TD-240; *The gate sweep*): an item closed with the why `lifted` opens
+no re-ask window, whatever its answer, as SPEC already said. A work order (`Rewrite the check`, `One more round`)
+closed so, as the ledger lift's `decided` form closes one (*The merge gate's verdicts*), kept the sweep from asking
+about the gate, added again, until the answer was `reask_days` old. No parse changes, and an item closed with any
+other why, or open, is read as before.
+
+**v4.0 reads a field below the header however its name is spelled** (TD-268; *The ledger*, *Canonical form*): a
+`Priority`, `Type`, `Blocked by` or `Part of` below the header block is read by the header's own rule for names, so
+`**blocked by:** decision (<person>)` or `**Blocked-by:** TD-n` there holds its entry and is flagged `below-header`,
+where v3.5 read only the exact spelling and left the entry pickable. Such an entry no longer gets `misplaced-name`
+for that line, and `canonical()` and every edit refuse it, as they did for the exact spelling, until the line is
+moved into the header by hand; `edit --remove`, after a `set` of the field, took it away before. Several such lines
+of one field, where v3.5 read the first in the exact spelling alone: an empty one no longer hides one that says
+something, and every `Blocked by` line's items hold the entry, so no line added or respelled below the header makes a
+held entry pickable. A ledger with no field below its header, or one line of each in the exact spelling, reads as before, and no item key, canonical form or Log line changes.
+
+**v4.0 reads past a blank header line** (TD-322; *The ledger*, *Canonical form*): a `Priority`, `Type`, `Blocked by` or
+`Part of` left blank in the header no longer hides one below the header that says something. That line is read and
+flagged `below-header`, so a `decision (<person>)` there holds its entry, where v3.5 left the entry pickable and gave the
+line `misplaced-name`. `canonical()` and every edit refuse such an entry until the line's value is moved into the header
+by hand. An entry with no such blank line, or with nothing said below it, reads as before, and no item key, canonical
+form or Log line changes.
+
+**v4.0 reads every line of a repeated header field** (TD-323; *The ledger*): a header line left blank no longer hides a
+second line of its name in the header, and every `Blocked by` line there holds the entry, where v3.5 read the first
+line alone: `**Blocked by:**` above `**Blocked by:** decision (<person>)` left the entry pickable, with no flag.
+Where one of the header's `Blocked by` lines is blank, those below the header that say something hold the entry with
+them, flagged `below-header`: a blocker added on the header's second line releases none that stands below.
+`check()` gains `repeated-field` (ℹ, never an error), and `entries()` gives each entry's such names as `repeated`.
+`canonical()` and every edit refuse such an entry, as before. An entry whose header names each field once reads as
+before, and no item key, canonical form or Log line changes.
+
+**v4.0 reads a `Priority` below the header on its own line** (TD-324; *The ledger*): a blank `**Priority:**` below
+the header block, as `Type`, `Blocked by` and `Part of` already were, is read on its line alone. v3.5 read on past
+the line's end, so with a paragraph `See the notes.` after it the entry read with the priority `See`, flagged
+`below-header`, and every edit refused it though nothing was said. Such an entry now has no priority (ℹ `priority`),
+whether the header lacks the field or leaves it blank, and the blank line below is never the field: it is a misplaced
+section (ℹ `misplaced-name`), and `canonical()` and every edit accept the entry. Where a field line, a list item or the
+entry's end followed it, v3.5 read the line so already, and nothing changes; where a word followed, the entry goes from
+`below-header` and refused to `misplaced-name` and editable. A blank `Type`, `Blocked by` or `Part of` below a header
+that lacks it reads as before: lifted, flagged `below-header`, and refused by every edit. A `Priority` below the header that says something is now read as a header line
+is: its whole value is the field (`pickable()`'s `fields`), and its priority is that value's first word by
+`first_word()`. v3.5 read only a leading run of word characters, and a line whose value opened with none was no
+`Priority` line at all. So `**Priority:** High/Medium` (or `High-ish`), which read High, reads `High/medium`, flagged
+`priority` and sorted after Low; `**Priority:** (High)`, `— High` or `?`, which v3.5 passed over for a later
+`**Priority:** Low`, is now the field (`(high)`, `—`, `?`) and the later line is not read; `**Priority:** **High**`
+or `` `High` ``, which v3.5 could not read, reads High. A line whose value opens with a plain word, as the format writes
+it, reads with the same priority as before, and no item key, canonical form or Log line changes.
+
+**v4.0 skips a date that is no day** (TD-267; *The Log*, *The gate sweep*): a Log line or an `Added` dated
+`2026-02-30` is skipped where a gate's age or a `kept waiting` window is read, and the next source is read; `gate_age()`
+raised there, and one such date could stop the sweep for every entry. `check()` flags such a Log line `log-line`, an
+error on an entry the edit changed and information on a standing one, so an Ask whose Log holds one is not read as
+answered until the date is fixed (`decision-missing`). No parse, item key, canonical form or Log line changes.
+
+**v4.0 reads a title from its heading's line alone** (TD-269; *The ledger*): under a heading with no title, or with
+only an HTML comment for one, v3.5 took the next line that was not blank as the title. A header block's first field
+was lost so, and a `Blocked by` there no longer held its entry; where the next line was another entry's heading, that
+entry was not read. The title is now empty and every field is read. An edit of such an entry keeps its header, and
+`set` gives it a title. The gate sweep now asks about such an entry: with no `Ask` to take its words from either, its
+decide says `TD-n waits on decision (<p>)` (*The gate sweep*). A title written on a line below its heading, which v3.5
+read as the title, now reads as no title: the entry's title is empty and that line is prose, and the fields in the
+paragraph after it are read as before, so an archived entry of that shape with `Status` Dropped still holds what waits
+on it. So are those after a first field that stands in a paragraph of its own, and where two lines give a `Status` or a
+`Blocked by`, the one that holds is not lost to the other (*The header block*). Put such a title on the
+heading's line, and such fields in one paragraph, by hand. An entry with a title on its heading's line reads as
+before, and no item key, canonical form or Log line changes.
+
+**v4.0 names an answer a split leaves behind** (TD-276; *The board as a directory*, *Migration*):
+`split_board_notes()` gives `open twin's line not carried` for an open line whose `Decided` its closed twin lacks or
+holds otherwise, where v3.5 said nothing. What `split_board()` writes is unchanged.
+
+**v4.0 orders an entry after the cycle that blocks it** (TD-241; *The rank*): a cycle in a card is broken by key among
+its own members, where v3.5 took the best key among every member left, so an entry blocked by one of them could come
+ahead of it. Only the order within a card that holds a cycle changes; no parse, card key, pickable or flag does.
+
+**v4.0 matches the rank file's ids by number** (TD-243; *The rank*): `rank()` flags a line for `TD-7` after one for
+`TD-007` as a repeated id and gives the first alone, where v3.5 gave both with no flag, so `check()` gives an error for
+such a file and `respace()` refuses it until one line is removed. `set_rank()` sets or removes an entry's line however
+the line pads its id, where v3.5 left it beside the new one or in place, and a `renumber` moves such a line too. A
+rank file that spells each entry's id one way reads as before, and is written as before by a caller that spells it so.
+
+**v4.0 lifts the words after a Status's bare period** (TD-242; *The Log*): `note`, `archive` and `reopen` move the
+words of `Resolved. Shipped it` into the Log as a note, and a `— was:` after the period as its own line. v3.5 read
+such a Status as prose: `note` left it, and `archive` and `reopen` copied it whole into one `was:` line, as they
+still do `Resolved. by hand`, whose `by` names no id. Only these writers change; every field, flag, item key and
+existing Log line reads as before.
+
+**v4.0 writes the command lines' output as UTF-8 in any locale** (TD-261; *The board writer*, *The ledger
+writer*): `python3 -m ledgerboard.board` and `python3 -m ledgerboard.ledger` write stdout and stderr as UTF-8, where v3.5
+took the locale's encoding and, in one that is not UTF-8, stopped part-way with `UnicodeEncodeError` at the first
+character of the commands' own text the locale could not hold (a dash, in `--help` and `--pickable`), a write's
+files by then already changed. A byte the locale does not decode (Python's surrogate) still goes out on stdout as
+the byte it was, as in v3.5, so a printed path is the one written, and on stderr as its backslash escape. `main()` called in a process, and every library function, are
+unchanged.
+
+**v4.0 prints a write's notes on the entries it left alone** (TD-255; *The ledger writer*): a gated write's `notes`
+hold each new flag on an entry the write did not change, where v3.5 left them out, so an `archive` that ends an
+entry's last blocker says so (`blockers-archived`). `gate()` returns them too, and so does each write's `notes` with
+`--json` or `--plan`. No write is refused that was not, and no parse, item key, canonical form or Log line changes.
+
+**v4.0 ends a bare URL at a code span** (TD-260; *Text a person reads*): a bare URL runs to whitespace or a
+stand-in, where it ran to whitespace, so a code span joined to an address (*https://x.io/`a_b`*) is still a
+code token rather than dropped with it. Text with no span against an address reads as before.
+
+**v4.0 ends a code span's search at a fenced block** (TD-287; *Text a person reads*): a span's text holds no fenced
+block, where a lone backtick before a block and one after it were one span holding the block, so the block is
+`a code block` again and no stand-in's characters reach a token or a warning. Text with no such pair reads as
+before.
+
+**v4.0 keeps a closed item's links** (TD-337; *The board as a directory*, *The board writer*, *The merge gate's
+verdicts*): closing an item (`done`, a `decide` that closes it, a lift's close as `lifted`) rewrites its relative
+links for `archive/<YYYY-MM>/`, where v3.x left them as written, each `../` then two levels short. `relink()` moves
+from the ledger writer into the module, beside the new `relink_item()`; it reads its paths as `/`-separated text,
+and `ledger.relink()` keeps its v3.x behaviour, passing it absolute paths. `lift_pr_verdict()` and
+`ledger_lift_verdict()` expect a closed item's links rewritten, so a v3.x writer's close of an item holding a
+relative link takes review (`lift-board-line`, `ledger-lift-board`), as a v4.0 writer's does under a v3.x verdict;
+an item with none closes byte for byte as before. A decide that closes rewrites the links in its own `Decided:`
+answer too, while the entry's Log keeps the answer as given; `lift_pr_verdict()` takes the answer as given from
+the new Log lines or the item's fixed answers, the one whose decide edit of the base file, relinked whole, gives
+the closed file, so a lift whose answer holds a relative link, however it spells the path (`./x.md`, `a//b.md`), and
+even where a backtick elsewhere in the header keeps it as code, keeps its carve-out. `tripwire()` compares a moved
+item's head answer with its base answer as the close would have written it, the base file with the head's
+`Closed:` added and relinked whole, so closing an item
+already decided, with a why other than `lifted`, is no new answer however its links were rewritten: a lift with no
+suffix that only closes it is still flagged (`tripwire-no-decided`).
+
+**v4.0 moves an Ask's rest beside a commented-out Context** (TD-262; *The body's shape*, *The ledger writer*):
+`migrate-body` no longer counts a `Context` whose lead lies inside an HTML comment (a commented-out template) when it
+refuses an entry with a `Context` beside an Ask of several paragraphs, so such an entry is migrated, its rest moved
+under a new `**Context:**` after the Ask, where v3.5 refused it. SPEC now also says what the sweep has always done:
+it reads the `Context` with comments dropped, so one inside a comment was never the detail's context. No parse
+changes, and an entry with no `Context` lead inside a comment is migrated as before.
+
+**v4.0 drops HTML comments from the Log** (TD-274; *The Log*): `log_lines()` and `log_problems()` read an entry's
+text with HTML comments dropped, as `check()` and `sweep()` already read it, so `gate_age()` and `gate_added()` on an
+entry's own text no longer take a date from a Log line inside a comment, and no longer give the sweep's answer only
+when the caller strips comments first. A comment's `<!--` and `-->` lines are no longer read as Log lines that are not
+`- YYYY-MM-DD: words`. `check()`, the sweep and every item key are unchanged, and so is each writer's output but
+one: a writer that reads its Log line back (`lift_gate()`, `reassign_gate()`, and `decide_lift()`'s `kept waiting`
+and `gate lift skipped` lines) now refuses words that hold a whole comment, which v3.5 wrote and read back whole. `note`, which
+reads nothing back, still writes them, and the Log now reads its line without the comment.
+
+**v4.0 orders a full tie by the file** (TD-335; *The rank*): two entries of one card with equal keys and one id
+number written two ways (`TD-07`, `TD-007`) come in the order the file holds them, where v3.5 took whichever came
+first in a set, so the two could swap places from run to run. Such a ledger is still malformed; no other order,
+card key, pickable or flag changes.
+
+**v4.0 says which edit fails on a cycle** (TD-271; *The ledger*): a `cycle` or `legacy-part` flag is an error only on a new
+entry or one whose fields the edit changed, the fields `check()` reads compared by name and value, those read from
+below the header block among them, as `check()` has always graded it, where v3.5's text said any edit to an entry on
+a cycle. An edit that changes no field read (a `Why`, a Log, the header's lines reordered) leaves its flag standing; a
+`Blocked by` added below an entry's header, where the header has none, is a field read and an error on a cycle. *An
+entry an edit changed* now says what a changed field is, and `undeclared-field` is worded by it. No parse, flag or
+level changes.
+
+**v4.0 refuses a C1 control in a check's quoted text** (TD-275; *Events*): `parse_check()` refuses quoted text
+holding U+0080 to U+009F (`NEL`, `CSI` and the rest of C1), as it refused C0 and `DEL`, so a `file-contains` or
+`host-log` check whose text holds one is an `event-check` flag, where v3.5 read it. The `text-char` production says
+so. No other argument, check or flag changes.
+
+**v4.0 shortens a long key among later entries' keys** (TD-273; *The rank*): `respace()` rewrites a line whose
+key lies inside a band's range of implicit keys for ids past every id read, between the implicit keys of the two
+consecutive ids it lies between, where v3.5 kept every such key as it was, so `1|0|000005|` and seventy `i`s,
+noted as over 64, stayed long until TD-005 was filed. It rewrites a gap only where that shortens its longest key,
+where v3.5 rewrote every gap and could lengthen a short key (`2` became `1i`), and it writes the shortest keys of
+its form that fit, evenly spaced, where v3.5 halved each gap with `midpoint()`, which could write a key of 73
+characters where `a0` fits. The reader's note on a long key says a respace keeps one equal to a fixed point or in a
+gap between two fixed points with no room for shorter keys of that form. A second respace still changes nothing; no read, order or flag
+level changes.
+
+**v4.0 reads a person's "could not follow it" as no answer** (TD-341; *The board*, *The merge gate's verdicts*): a
+board may declare a `Not answers:` preamble line, read by `board_not_answers()` and judged by `not_answers_problems()`
+(in the gate, after `delegates_problems()`), with `not_an_answer()` comparing a label. `lift_pr_verdict()` reads a
+base `Decided:` whose label the base board declares as never answered, so the person's later answer gains the
+carve-out (in v3.5 it was `lift-reanswer`), and a second such mark over the first is `lift-reanswer`, with its own
+text; `tripwire()` reads such a `Decided:` as no answer on both sides. `split_board()` also compares the line on its
+read-back, its refusal naming `Not answers:`. A board with no line reads every verdict as v3.5 did.
+
+**v4.0 archives a reopened entry with no stale Resolved line** (TD-270; *Ledger entries and their edits*): `archive`
+with `superseded_by` or `dropped` removes an earlier `**Resolved:**` section, one a reopened entry kept from its first
+archive, as the Resolved path always did; v3.5 kept it, so a Dropped or Superseded entry read as resolved. The Log is
+unchanged. No other edit, parse or flag changes.
+
+**v4.0 refuses a `(` in an item's session or host name** (TD-277; *A new item*): `item_file()` refuses a session or
+host name holding `(`, as it refused `)`. v3.5 wrote such a name, and `item_file_problem()` faulted the file it
+wrote, since no `head-name` holds `(`. Every name it now writes passes the check; nothing that is read changes.
+
+**v4.0 refuses a delegated answer on an item that is not a `decide`** (TD-279; *The board*, *Edits*): a
+`Delegates:` grant covers questions only, so `delegate_problem()` gains rule 6, `rule 6: the item is not a decide`,
+judged after rules 1 to 5, and `edit_item()` refuses a delegate on such an item with that message.
+v3.5 checked only the item's `Scope`, so the board writer wrote a delegated answer on an `act` or other item carrying
+a hand-written `Scope` (which `item_file_problem()` faults). `lift_pr_verdict()` is unchanged: it already gives
+`lift-no-gate` on such an item before it asks `delegate_problem()`. Rules 1 to 5 and their messages are unchanged;
+an undelegated answer is judged as before.
+
+**v4.0 refuses a renumber that would leave a Log `while` on the old id** (TD-282; *The ledger writer*): an entry
+that `edit_entry()` refuses, and whose `filed by` Log line names the renumbered id in its `while`, now refuses the
+`renumber`, as one naming it in `Blocked by` or `Part of` always did. v3.5 skipped such an entry as naming the id
+in prose only and wrote the renumber, its `while` left on the old id and listed under `mentions`. An entry that
+names the id only in other prose is still skipped and listed; nothing that is read changes.
+
+**v4.0 writes nothing for an edit that changes nothing** (TD-283; *The board writer*): `plan_edit()` compares the
+item's new text with its file, so a `due` or `snooze` to the date the item already carries returns a plan with no
+subject and no changes, as a rank line already so does, and `board.py` prints no subject and writes nothing. v3.5
+printed the edit's subject and listed the item's path for text equal to the file, so a caller that commits what
+the writer reports tried an empty commit. The rule is any edit whose item text is unchanged and that has no ledger
+half: a `decide` repeated with the same answer on the same day, on an item it leaves open, is one too. Such an edit
+is not refused for a board README the gate faults (a `People:` line the writers do not read, say), as a rank line
+already so is not: v3.5 refused it, exit 1. An edit that changes the file, even only its form, writes as before,
+and is refused for the README as before.
+
+**v4.0 finds what is beside a directory named `.`** (TD-284; *The board writer*, *The ledger writer*): the
+`ledger/` beside a board and `relink`'s default `--was` beside a ledger are found through the directory's parent read
+as `..`, so `--board .` and `--ledger .`, given from inside the directory, name what its full path does. v3.5 took
+the parent of the path as written, which for `.` is the working directory itself: a lifting `decide --board .`
+asked for `--ledger`, and `relink <file> --ledger .` looked for `technical_debt.md` inside the ledger and changed
+nothing. `relink --json`'s `was` is now the normalised path (`--ledger ./docs/ledger` reports
+`docs/technical_debt.md`, not `./docs/technical_debt.md`); the file it names is the same. No other path, flag or output
+changes.
+
+**v4.0 writes a Context beside a header Ask** (TD-286; *The ledger writer*): `set TD-n --context FILE` now counts
+a header `Ask` as the entry's Ask, whether the entry holds one or `--field 'Ask=…'` sets it in the same write, and
+writes the `**Context:**` section where `edit --section Context` adds a section, with the same bytes. v3.5 looked
+only for an `Ask` section, so in a ledger whose `Fields:` declares `Ask` it refused the write, `give --ask too`,
+and `--ask` was refused there in turn. Clearing the header Ask in the same write (`--field Ask=`) leaves no Ask and
+is still refused. The refusal now names the Ask the ledger takes: `… — give --field Ask=… too` where `Fields:`
+declares `Ask`, else `… — give --ask too` as before. An entry with an `Ask` section, and a ledger that does not
+declare `Ask`, write and refuse as before; nothing that is read changes.
+
 ## Appendix: grammar
 
 The grammars below are informative (v2.3: the open item line, a person's name and the rank file; v2.4: `Blocked by` and an Event section; v2.7: the entry header and the Log; v3.0: the item file; v3.3: the ledger lift's commit subject; later releases add the rest).
 **The fixtures are the authority** (`fixtures/grammar/`): each production has at least one fixture the module
 accepts and one it refuses, and a test checks every fixture against these productions, so the two cannot drift.
+Where the prose under a block names a string the productions and the module judge differently, a fixture may hold it
+as one that differs (`differ`), and the test checks that they still do: the module's verdict is the rule.
 One grammar is the exception: the open item line's (`item-line`, a v2 board's) has no fixtures, because since
 v3.0 no module function judges that line, so no fixture can hold the module's verdict on it. The productions only
 `item-line` uses are a description no fixture checks, and can drift; one it shares with another grammar (`date`,
@@ -2895,7 +3363,7 @@ decided-item   ::= ( "decide " date " " any-head " — " text context parts? due
                    | "fyi " date " " any-head " — " text context hide? fyi-reply* answers? ) decided
 head           ::= "(session `" head-name "`" ( " on " head-name )? ")" | "(n/a)"
 any-head       ::= head | "(person)"
-head-name      ::= [^#x20#x9`,;()]+
+head-name      ::= [^#x20#x9#xA`,;()]+
 date           ::= digit digit digit digit "-" digit digit "-" digit digit
 digit          ::= [0-9]
 text           ::= ( [^#x20#x9] words )? [.?!]
@@ -2920,7 +3388,7 @@ label          ::= label-start label-chars
 label-start    ::= "\|" | [^|#x20#x9#xA]
 label-chars    ::= label-char* - ( label-char* field-at label-char* )
 label-char     ::= "\|" | [^|#xA]
-answer-sep     ::= " "* "|" " "*
+answer-sep     ::= [#x20#x9]* "|" [#x20#x9]*
 lifts          ::= " Lifts: " label ( answer-sep label )* "."
 decided        ::= " Decided:" char* "(" date ")" "."?
 words          ::= char* - ( char* field-at char* )
@@ -2935,11 +3403,13 @@ What the productions leave to prose: a `date` is a real day of the calendar, and
 whitespace. Which labels are forms (*The board*, the `Answers:` bullet) is a reading of a `label`, as its
 consequence split is: the productions accept every form as a label (a head that is a field's name makes no label:
 v2.x's `item_line()` refused it), and a fill is a `Decided:` text, which they accept as any. A field name counts only at a word's start, after a character that is no letter, digit or `_`
-(`field-at` names the ASCII ones; the module's word boundary also counts one after any other character that is
-no letter, digit or `_`, such as an em dash or a no-break space, so the grammar accepts such a line, which the
-module refuses). A
-field name that opens the text, the Context or a label is one the grammar accepts and the module refuses: none
-opens with one, and an fyi's Context holds no `Due:` either. A `Due:` in an fyi's reply is one only with its
+(`field-at` names the ASCII ones; v2.x's word boundary also counted one after any other character that is
+no letter, digit or `_`, such as an em dash or a no-break space, so the grammar accepts such a line, which v2.x's
+`item_problem()` refused). A
+field name that opens the text, the Context or a label is one the grammar accepts and v2.x's `item_problem()`
+refused: no line the v2.x writers wrote opens one with it, and an fyi's Context held no `Due:` either. Since
+v3.0 no function refuses a line for either: what `split_board()` still refuses, and what `item_file_problem()`
+faults in a file it wrote, they judge by rules of their own (*Migration*, *The item file*). A `Due:` in an fyi's reply is one only with its
 date, not run on into a further digit or letter. A `Decided:` text is the person's: the writers write
 ` Decided: <text> (<date>).`, and the module reads any spacing around the text, or none. A reply's words are the person's: any other field there is not counted, but they hold
 nothing shaped like a reply and end where a trailing field (`Answers:`, `Lifts:`, `Decided:`) starts a sentence
@@ -2980,8 +3450,8 @@ answers-field  ::= "**Answers:** " item-answer ( answer-sep item-answer )*
 lifts-field    ::= "**Lifts:** " item-label ( answer-sep item-label )*
 decided-field  ::= "**Decided:** " date ( " by " person ( " for " person " (" person ")" )? )? " — " item-text
 closed-field   ::= "**Closed:** " date ( " — " item-text )?
-item-answer    ::= item-label " (default)"? ( " — " char* )?
-item-label     ::= label-start label-char*
+item-answer    ::= item-label " (default)"? ( " — " label-char* label-start )?
+item-label     ::= label-start ( label-char* label-start )?
 item-body      ::= body-line ( #xA body-line )*
 body-line      ::= " "* "- " char*
 item-log       ::= "**Log:**" ( #xA reply-line )+
@@ -2998,7 +3468,10 @@ gate; a
 a `decide`, each label one of its answers once and never `Go` alone; a decided file has no `session-field` and may
 carry any answers or none. Which labels are forms (*The board*, the `Answers:` bullet) is a reading of an
 `item-label`, as its consequence split is: the productions accept every form as a label, and a fill is a
-`Decided` text, which they accept as any (v2.8). An `item-label` holds no ` — ` and does not end in ` (default)`; a `reply-by` is at most
+`Decided` text, which they accept as any (v2.8). An `item-label` holds no ` — ` and does not end in ` (default)`,
+and it holds a character that is not whitespace (`nonspace`): the productions accept a no-break space alone between
+two bars, which the module faults as an empty answer. No line of the file ends in a `\r`: the productions accept
+one, at the end of a `session-field` say, and the module faults it. A `reply-by` is at most
 40 characters and ends in no whitespace; a `date` is a day of the calendar. A `doer-field` names a team only after
 the word `team` and one space, so `**Doer:** team` names the repo `team` (`doer_value()` also reads a run of
 spaces or tabs there, a spelling `item_file_problem()` faults). A `doer-repo` is a `repo` whose last
@@ -3012,7 +3485,7 @@ A `Blocked by` value the reader reads with no item left unread (*The ledger*): `
 `retired` item for it.
 
 ```ebnf
-blocked-by     ::= blocked-item ( [#x20#x9]* "," [#x20#x9]* blocked-item )*
+blocked-by     ::= ( blocked-item ( [#x20#x9]* "," [#x20#x9]* blocked-item )* )?
 blocked-item   ::= entry-id | gate
 gate           ::= "decision (" person ")" | "until " date | "event (" event-name ")"
 event-name     ::= [a-z0-9-]+
@@ -3021,7 +3494,9 @@ event-name     ::= [a-z0-9-]+
 What the productions leave to prose: an `until`'s date is a real day of the calendar. `designer` is a person's
 name by the grammar and a retired role in a decision, which the reader reads as retired. The reader also reads
 the words `decision`, `until` and `event` in any case, with any spaces or tabs before a `(` and one or more after
-`until`; it drops the value's leading and trailing spaces and tabs and skips an empty item between commas. The
+`until`; it drops the value's leading and trailing spaces and tabs and skips an empty item between commas. An id's
+digits are any the regular expression `\d` takes, where the grammar's `digit` is ASCII alone (an `until`'s date is
+ASCII to both): `TD-١٢` is an id to the reader and none to the grammar. An empty value blocks nothing. The
 writers write what the grammar says, with `, ` between items, the ids first and then the gates in the order of
 `gate`'s choices; an entry names at most one decision per person, one `until` and differently named events.
 
@@ -3031,8 +3506,8 @@ An Event section the reader reads with no problem (*Events*): `parse_event_secti
 Its line ending is `\n`; a writer ends the section there.
 
 ```ebnf
-event-section  ::= "**Event (" event-name "):** " event-words #xA check-line
-event-words    ::= [^#x20#x9#xA] char*
+event-section  ::= "**Event (" event-name "):**" event-words #xA check-line
+event-words    ::= char* nonspace char*
 check-line     ::= "check: " check
 check          ::= pr-merged | file-contains | ref-includes | host-log
 host-log       ::= "host-log " source ( " kind " token )? ( " times " count )? " " quoted
@@ -3047,7 +3522,7 @@ ref-char       ::= [^#x0-#x20#x7F-#x10FFFF~^:?*[#x5C#%&=+]
 path           ::= path-char+
 path-char      ::= [^#x0-#x20#x7F-#x10FFFF*?[#x5D#%"#x5C]
 quoted         ::= '"' text-char+ '"'
-text-char      ::= [^#x0-#x1F#x7F]
+text-char      ::= [^#x0-#x1F#x7F-#x9F]
 commit         ::= hex hex hex hex hex hex hex hex*
 hex            ::= [0-9a-f]
 ```
@@ -3057,8 +3532,9 @@ it does not start with `-`, hold `..` or `@{`, or equal `@`; it does not end wit
 component that starts with `.` or ends with `.lock`. A `path` is not absolute, has no empty, `.`, `..` or `.git`
 segment and does not start with `-`. A `commit` is at most 40 digits, and a PR's number at most 18. A `token`
 (v2.5) is at most 40 characters; arguments are separated by spaces and tabs, as for every check. The quoted text runs from its first `"` to the line's last, and
-is not spaces alone. The reader also reads any spaces or tabs between the arguments and after `check:`, and drops
-those that end a line; no other whitespace separates arguments.
+is not spaces alone. The `event-words` take in what stands between the lead and the first word: the module
+accepts any whitespace there, or none, and a writer puts one space. The reader also reads any spaces or tabs
+between the arguments and after `check:`, and drops those that end a line; no other whitespace separates arguments.
 
 ### A person's name (v2.3)
 
@@ -3099,9 +3575,11 @@ eol            ::= #xD #xA | [#xA-#xD#x1C-#x1E#x85#x2028#x2029]
 line-char      ::= [^#xA-#xD#x1C-#x1E#x85#x2028#x2029]
 ```
 
-What the productions leave to prose: the lines are sorted by key (`key_order()`), no id stands twice, and no key
-is longer than 64 characters (`KEY_NOTE_AT`). The last line may end without its `eol`, as `comment` and
-`rank-entry` show.
+What the productions leave to prose: the lines are sorted by key (`key_order()`), no id stands twice, however it
+is padded, and no key is longer than 64 characters (`KEY_NOTE_AT`; a respace keeps such a key only where it equals a
+fixed point or no shorter keys of the form it writes fit between the two fixed points beside it, *A respace*). An id's digits are any the regular expression
+`\d` takes, where `rank-entry` names the ASCII ones: `rank()` reads `TD-١٢: 0h`, which the grammar refuses. The last
+line may end without its `eol`, as `comment` and `rank-entry` show.
 
 ### The entry header and the Log (v2.7)
 
@@ -3152,11 +3630,11 @@ nonspace          ::= [^#x9-#xD#x1C-#x20#x85#xA0#x1680#x2000-#x200A#x2028#x2029#
 ```
 
 What the productions leave to prose: a Status's and an `Added` value's `date` is a real day of the calendar (a Log
-line's date is read as written), and the module's digits are any the regular expression `\d` takes, where the
+line's date is read as written, and one that is no day is flagged and skipped: *The Log*), and the module's digits are any the regular expression `\d` takes, where the
 grammar's `digit` is ASCII alone (the writers write ASCII). The reader drops the spaces and tabs before and after
 a field's value, and a `\r` that ends a line; a lone `\r` inside a header line ends that line, and an HTML
 comment left open there is refused, so neither is a field line `canonical()` takes. A header block names each field once, and a Priority, Type, Blocked by or Part of line below
-it is one `canonical()` refuses, since `entries()` would lift it; the order of the fields is a rendering rule, not a
+it is one `canonical()` refuses, since `entries()` would lift it (under a heading with no title, any field the reader takes from below it); the order of the fields is a rendering rule, not a
 grammar one (*the canonical form*). Their cases are in `fixtures/status/`, `fixtures/grammar/` and `ledger_edit/check/status_*`. A
 `log-line` fixture is a writer's shape only: any other words after the date are a note, which the judge accepts
 and no production does, so the refusing side is a line `log_line()` reads as `malformed` (a writer's prefix out of

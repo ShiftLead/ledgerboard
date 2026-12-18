@@ -11,8 +11,11 @@ A **ledger** (`docs/ledger/`, one file per entry) holds a repo's deferred work a
   Beside it, the file-level writers: `board.py` (v2.3, the board and rank writer) and `ledger.py` (v2.4, the ledger writer); they read and write the
   files they are given and nothing else — never git, the network, the roster, forges, trackers, delivery,
   sweeps, sessions, or logic that knows either consumer.
-- `fixtures/` — language-neutral conformance cases (a Markdown input and its expected JSON), so a reader in
-  any language can prove it reads the formats the same way. Each release stamps the set with its release in
+- `fixtures/` — language-neutral conformance cases, so a reader in any language can prove it reads the formats
+  the same way. Each group is a directory, its input Markdown files, a JSON file of cases (`cases.json`), or
+  both, beside the expected JSON; a writer's case holds a command, the files before and after it, and the
+  expected result. The list at the top of `fixtures/run.py` describes every group: work from it, since a walk
+  of the Markdown files alone misses the groups that have none. Each release stamps the set with its release in
   `fixtures/MANIFEST` (v2.5), so a copy of the set, like a copy of the package, proves which release it is.
 
 It is consumed by [agent-cadence](https://github.com/ShiftLead/agent-cadence) (how a repo works, for any agent

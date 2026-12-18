@@ -772,6 +772,21 @@
    "flags": [],
    "review": []
   },
+  "lift-decided, its links left as written": {
+   "carve_out": false,
+   "flags": [],
+   "review": [
+    [
+     "ledger-lift-board",
+     "docs/user_attention/archive/2026-01/2026-01-06-85a7b461.md is not what the close writes at docs/user_attention/archive/2026-01/2026-01-06-85a7b461.md"
+    ]
+   ]
+  },
+  "lift-decided, its links rewritten for the archive": {
+   "carve_out": true,
+   "flags": [],
+   "review": []
+  },
   "lift-decided, the item left open": {
    "carve_out": false,
    "flags": [
@@ -1041,6 +1056,24 @@
  },
  "tripwire": {
   "a decide lift": [],
+  "a decided item whose answer holds a code-breaking backtick and a link, closed with a backtick in its why": [
+   [
+    "tripwire-no-decided",
+    "TD-100 lifts decision (Pat), and no item covering it on this repo's board gains a Decided: in the same diff (asked by 2026-01-06-85a7b461)"
+   ]
+  ],
+  "a decided item whose answer holds a link, closed for another reason": [
+   [
+    "tripwire-no-decided",
+    "TD-100 lifts decision (Pat), and no item covering it on this repo's board gains a Decided: in the same diff (asked by 2026-01-06-85a7b461)"
+   ]
+  ],
+  "a decided item whose answer holds two links and a code-breaking backtick, closed with a backtick in its why": [
+   [
+    "tripwire-no-decided",
+    "TD-100 lifts decision (Pat), and no item covering it on this repo's board gains a Decided: in the same diff (asked by 2026-01-06-85a7b461)"
+   ]
+  ],
   "a gate removed by hand": [
    [
     "tripwire-unanswered",
@@ -1075,6 +1108,12 @@
     "TD-150 lifts decision (pat), and no item covering it on this repo's board gains a Decided: in the same diff (asked by 2026-01-06-54236abb)"
    ]
   ],
+  "a lift whose item gains only a not-an-answer": [
+   [
+    "tripwire-no-decided",
+    "TD-100 lifts decision (Pat), and no item covering it on this repo's board gains a Decided: in the same diff (asked by 2026-01-06-85a7b461)"
+   ]
+  ],
   "a lift whose item is closed as lifted, its Decided gone": [
    [
     "tripwire-no-decided",
@@ -1105,6 +1144,12 @@
     "TD-150 lifts decision (pat), and no item covering it on this repo's board gains a Decided: in the same diff (asked by 2026-01-15-91aa0003)"
    ]
   ],
+  "a not-clear item newly closed lifted, with no new answer": [
+   [
+    "tripwire-no-decided",
+    "TD-112 lifts decision (pat), and no item covering it on this repo's board gains a Decided: in the same diff (asked by 2026-01-06-d6f09cf2)"
+   ]
+  ],
   "a reassign": [],
   "a reassign of another gate": [
    [
@@ -1114,6 +1159,7 @@
   ],
   "a shared item left open, beside a decided one filed in the same diff": [],
   "a shared item left open, decided already at the base": [],
+  "a shared item left open, gaining only a not-an-answer": [],
   "a shared item left open, its Context entry alone still waiting": [],
   "a shared item left open, its Decided given to someone else": [
    [
@@ -1201,6 +1247,8 @@
    ]
   ],
   "an answer on another repo's board": [],
+  "an answer over an item marked not clear": [],
+  "an answer over not clear on a board declaring no not answers": [],
   "an answer said to be on this repo's own board": [
    [
     "tripwire-board",
@@ -1220,6 +1268,8 @@
    ]
   ],
   "an entry the diff archives": [],
+  "an item marked not clear": [],
+  "an item marked not clear again": [],
   "an override": [],
   "an override of another gate": [
    [
@@ -1845,6 +1895,16 @@
     ]
    ]
   },
+  "a lift whose fixed answer holds a dot-slash link, closed and its links rewritten": {
+   "carve_out": true,
+   "flags": [],
+   "review": []
+  },
+  "a lift whose fixed answer holds a relative link, closed and its links rewritten": {
+   "carve_out": true,
+   "flags": [],
+   "review": []
+  },
   "a lift whose new Log lines carry two dates": {
    "carve_out": false,
    "flags": [],
@@ -1854,6 +1914,21 @@
      "the new Log lines carry more than one date: ['2026-01-14', '2026-01-15']"
     ]
    ]
+  },
+  "a lift whose written answer holds a dot-slash link, closed and its links rewritten": {
+   "carve_out": true,
+   "flags": [],
+   "review": []
+  },
+  "a lift whose written answer holds a link that backticks keep as code once closed": {
+   "carve_out": true,
+   "flags": [],
+   "review": []
+  },
+  "a lift whose written answer holds a relative link, closed and its links rewritten": {
+   "carve_out": true,
+   "flags": [],
+   "review": []
   },
   "a lift with another file changed": {
    "carve_out": false,
@@ -1876,6 +1951,21 @@
    ]
   },
   "a lift, closed in the same write": {
+   "carve_out": true,
+   "flags": [],
+   "review": []
+  },
+  "a lift, closed in the same write, its links left as written": {
+   "carve_out": false,
+   "flags": [],
+   "review": [
+    [
+     "lift-board-line",
+     "docs/user_attention/archive/2026-01/2026-01-06-85a7b461.md at the head is not what the decide edit writes at archive/2026-01/2026-01-06-85a7b461.md"
+    ]
+   ]
+  },
+  "a lift, closed in the same write, its links rewritten for the archive": {
    "carve_out": true,
    "flags": [],
    "review": []
@@ -1945,10 +2035,40 @@
    "flags": [],
    "review": []
   },
+  "an answer over an item marked not clear": {
+   "carve_out": true,
+   "flags": [],
+   "review": []
+  },
+  "an answer over not clear on a board declaring no not answers": {
+   "carve_out": false,
+   "flags": [],
+   "review": [
+    [
+     "lift-reanswer",
+     "the item was answered already — a re-answer takes ordinary review"
+    ]
+   ]
+  },
   "an event item answered by anyone listed": {
    "carve_out": true,
    "flags": [],
    "review": []
+  },
+  "an item marked not clear": {
+   "carve_out": true,
+   "flags": [],
+   "review": []
+  },
+  "an item marked not clear again": {
+   "carve_out": false,
+   "flags": [],
+   "review": [
+    [
+     "lift-reanswer",
+     "the item holds a text the board's Not answers: declares, and gains another — no answer over no answer takes ordinary review"
+    ]
+   ]
   },
   "an item whose Context names two entries and one gate": {
    "carve_out": false,

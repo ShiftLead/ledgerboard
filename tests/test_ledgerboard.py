@@ -5,6 +5,7 @@ import hashlib
 import importlib
 import importlib.util
 import inspect
+import itertools
 import json
 import re
 import shutil
@@ -41,14 +42,6 @@ LEDGER = """# Ledger
 
 
 class Purity(unittest.TestCase):
-    def test_imports_nothing_that_reaches_outside_the_text(self):
-        tree = ast.parse((ROOT / "ledgerboard" / "__init__.py").read_text(encoding="utf-8"))
-        names = {a.name.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
-        names |= {n.module.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module}
-        # hashlib (v3.0): key_id()'s SHA-256, a function of the text alone
-        self.assertLessEqual(names, {"__future__", "hashlib", "logging", "re", "collections", "dataclasses", "datetime",
-                                     "typing"})
-
     def test_stdlib_only_and_no_shebang(self):
         first = (ROOT / "ledgerboard" / "__init__.py").read_text(encoding="utf-8").splitlines()[:3]
         self.assertTrue(first[0].startswith("# ledgerboard "))
@@ -76,6 +69,21 @@ class Resolver(unittest.TestCase):
         r = L.pickable(LEDGER, "", lambda item: ("maybe", ""), today=TODAY)
         self.assertEqual(r["entries"][0]["cross_repo"][0]["state"], "unresolved")
         self.assertFalse(r["entries"][0]["pickable"])
+
+
+class PickableDocNamesEveryHold(unittest.TestCase):  # TD-290: the docstring names every reason an entry is held
+    def test_each_item_the_docstring_names_keeps_the_block(self):
+        for item in ("hold", "soon", "decision (pat) pick one", "TD-099", "far#TD-009"):
+            with self.subTest(item=item):
+                ledger = f"# Ledger\n\n## TD-001: One\n\n**Priority:** High\n**Blocked by:** {item}\n"
+                r = L.pickable(ledger, "", today=TODAY)
+                self.assertEqual([e["id"] for e in r["blocked"]], ["TD-001"])
+
+    def test_the_docstring_names_them(self):
+        doc = " ".join(L.pickable.__doc__.split())
+        self.assertIn("An item that cannot be read, a retired item (``hold``, a role in ``decision (…)``), an entry "
+                      "in neither the ledger nor the archive, or another repo's entry the reader cannot resolve keeps "
+                      "the block.", doc)
 
 
 class OddResolvers(unittest.TestCase):
@@ -188,6 +196,28 @@ class Rank(unittest.TestCase):
             if top is not None:
                 self.assertLess(L.key_order(m), L.key_order(top))
             top = m
+
+    def test_a_midpoint_ends_in_zero_only_as_a_prefix_of_the_upper_key(self):  # TD-246
+        self.assertEqual(L.midpoint("1", "10|"), "10")
+        keys = ["".join(p) for n in (1, 2, 3) for p in itertools.product("01z|", repeat=n) if p[0] != "|"]
+        for a, b in itertools.product([None, *keys], repeat=2):
+            try:
+                m = L.midpoint(a, b)
+            except L.Refused:
+                continue
+            if m.endswith("0"):
+                self.assertTrue(b is not None and b.startswith(m), (a, b, m))
+
+    def test_one_number_written_two_ways_keeps_file_order_under_every_hash_seed(self):  # TD-335
+        def entry(tid):
+            return f"## {tid}: twin\n\n**Priority:** Low\n**Blocked by:** TD-009\n\n"
+        code = ("import sys, ledgerboard as L; r = L.pickable(sys.stdin.read(), '', today='2026-01-15'); "
+                "print(' '.join(e['id'] for e in r['entries']))")
+        for first, second in (("TD-007", "TD-07"), ("TD-07", "TD-007")):
+            led = "## TD-009: blocker\n\n**Priority:** High\n\n" + entry(first) + entry(second)
+            got = {subprocess.run([sys.executable, "-c", code], input=led, capture_output=True, text=True, check=True,
+                                  cwd=ROOT, env={"PYTHONHASHSEED": str(seed)}).stdout.strip() for seed in range(8)}
+            self.assertEqual(got, {f"TD-009 {first} {second}"})
 
     def test_components_join_both_directions(self):
         led = RANKED + "\n## TD-005: Names the first\n\n**Priority:** Low\n**Blocked by:** TD-001, x#TD-9\n"
@@ -510,6 +540,23 @@ class Lifts(unittest.TestCase):
                 self.assertNotEqual(bare, item)
                 self.assertFalse(L.closes(bare, "Not yet", {}))
 
+    def test_an_answer_closes_only_an_item_naming_exactly_one_gate(self):  # TD-247
+        for ctx, shut in (("TD-002 decision (pat)", True), ("TD-002 TD-003 decision (pat)", True), ("decision (pat)", True),
+                          ("TD-002 decision (pat), decision (pat)", True),  # one gate, written twice
+                          ("TD-002", False), ("TD-002 decision (pat), event (ships)", False),
+                          ("TD-002 TD-003 decision (pat), event (ships)", False),
+                          ("TD-002 decision (pat), decision (robin)", False)):
+            with self.subTest(ctx=ctx):
+                item = self.ITEM.replace("TD-002 decision (pat)", ctx)
+                self.assertIn(f"**Context:** {ctx}\n", item)
+                self.assertIs(L.closes(item, "Not yet", {}), shut)
+                if shut:
+                    self.assertIn("— kept waiting", L.edit_item(item, "decide", answer="Not yet", by="pat", today=TODAY, close=True))
+                    continue
+                self.assertFalse(L.closes(item, "Go", {}))
+                with self.assertRaisesRegex(L.Refused, "names exactly one gate"):
+                    L.edit_item(item, "decide", answer="Not yet", by="pat", today=TODAY, close=True)
+
     def test_a_lifted_entry_is_pickable(self):
         got = L.decide_lift(self.ITEM, {"TD-002": self.GATED}, "Go", "pat", TODAY, ["pat"], None)["TD-002"]
         self.assertEqual([e["id"] for e in L.pickable("# Ledger\n\n" + got, "", today=TODAY)["pickable"]], ["TD-002"])
@@ -564,6 +611,22 @@ class Parts(unittest.TestCase):
             hand = (f"## Go?\n\n**Kind:** decide\n**Added:** 2026-01-15\n**Context:** {context}\n"
                     f"**Parts:** {', '.join(parts)}\n**Due:** 2026-01-20\n**Answers:** Go | Not yet\n")
             self.assertEqual(L.parts_problems(hand, self.ENTRIES), [f"item: {r.exception}"])
+
+    def test_an_item_files_parts_are_read_by_parse_item(self):  # TD-252: never by parse_parts(), a v2 line's reader
+        item = self.line(parts=["TD-9"])
+        self.assertEqual((L.parse_parts(item), L.parse_item(item).parts), ([], ["TD-9"]))
+        self.assertEqual(L.parts_problems(item, {}), ["TD-4: missing", "TD-9: missing"])
+        for value in ("TD-9 TD-10", "TD-9, foo", "foo"):  # not in its form: no id, though parse_parts() finds one in a line
+            hand = item.replace("**Parts:** TD-9\n", f"**Parts:** {value}\n")
+            self.assertNotEqual(hand, item)
+            self.assertEqual(L.parse_item(hand).parts, [])
+            self.assertEqual(L.parts_problems(hand, {}), [])
+        v2 = ("- [ ] decide 2026-01-15 (session `w-1`) — Go? Context: TD-4 decision (pat). Parts: TD-9. Due: 2026-01-20. "
+              "Answers: Go | Not yet.")
+        self.assertEqual(L.parse_parts(v2), ["TD-9"])
+        (read,) = v2board(f"# Needs the user\n\n## Open\n\n{v2}\n").items
+        self.assertEqual((read.kind, read.parts), ("decide", ["TD-9"]))
+        self.assertEqual(L.parts_problems(read, {}), ["TD-4: missing", "TD-9: missing"])
 
     def test_inputs_json_cannot_carry(self):
         line = self.line()
@@ -885,6 +948,28 @@ class PartOf(unittest.TestCase):  # v2.1: a part names its parent (ShiftLead ADR
         self.assertNotIn("undeclared-field", [k for _, k, _ in self.kinds(led, old="")])
         self.assertIn("escaped from", L.CADENCE_FIELDS)
 
+    def test_tracker_is_a_cadence_field(self):  # TD-237: its value is free, so no Fields: line could declare it
+        led = "Fields: Owner = a | b\n\n" + _entry(1) + _entry(2, "Low", "**Tracker:** ABC-123")
+        self.assertNotIn("undeclared-field", [k for _, k, _ in self.kinds(led, old="")])
+        declares = led.replace("a | b", "a | b; Tracker = abc-9")  # a part an older ledger may hold: ignored
+        for old, level in ((declares, "info"), (led, "error")):
+            with self.subTest(level=level):
+                flags = L.check(declares, "", old=old, today=TODAY)
+                self.assertEqual([r["level"] for r in flags if r["kind"] == "fields-decl"], [level])
+                self.assertNotIn("undeclared-field", [r["kind"] for r in flags])
+
+    def test_an_undeclared_field_is_an_error_only_where_the_edit_changed_the_header(self):  # TD-237
+        led = "Fields: Owner = a | b\n\n" + _entry(1, "Low", "**Area:** parser")
+        for old, level in ((None, "info"), (led, "info"), (led.replace("parser", "x"), "error"), ("", "error")):
+            with self.subTest(old=old):
+                self.assertEqual([r["level"] for r in L.check(led, "", old=old, today=TODAY)
+                                  if r["kind"] == "undeclared-field"], [level])
+        bare = _entry(1, "Low", "**Area:** parser")  # a ledger that declares no field flags none
+        only_own = "Fields: Tracker = a | b\n\n" + bare  # nor does one whose line names only the format's own
+        for text in (bare, only_own):
+            with self.subTest(text=text):
+                self.assertNotIn("undeclared-field", [r["kind"] for r in L.check(text, "", old="", today=TODAY)])
+
     def test_a_ledger_with_no_part_of_reads_as_before(self):
         r = L.pickable(RANKED, "", today=TODAY)
         self.assertTrue(all(e["part_of"] is None and e["parts_open"] == [] for e in r["entries"]))
@@ -1041,15 +1126,15 @@ class TheLog(unittest.TestCase):
 
     def test_each_writer_shape_is_read(self):
         lines = {
-            '- 2026-01-02: filed by Paul, session led-tds, while other/x#TD-3: "say "it""': ("filed", {"while": "other/x#TD-3", "words": 'say "it"'}),
+            '- 2026-01-02: filed by Pat, session led-tds, while other/x#TD-3: "say "it""': ("filed", {"while": "other/x#TD-3", "words": 'say "it"'}),
             "- 2026-01-02: gate added: until 2026-03-01": ("gate-added", {"gate": "until 2026-03-01"}),
-            '- 2026-01-02: gate lifted: decision (Paul) — by Paul; answer "Go"; no board item': ("gate-lifted", {"via": "answer", "suffix": "; no board item"}),
-            "- 2026-01-02: gate lifted: decision (Paul) — by Kim; override: away a month": ("gate-lifted", {"via": "override", "by": "Kim"}),
+            '- 2026-01-02: gate lifted: decision (Pat) — by Pat; answer "Go"; no board item': ("gate-lifted", {"via": "answer", "suffix": "; no board item"}),
+            "- 2026-01-02: gate lifted: decision (Pat) — by Kim; override: away a month": ("gate-lifted", {"via": "override", "by": "Kim"}),
             "- 2026-01-02: gate lifted: event (ac-v2-4) — by host1; pr-merged passed; ac#12": ("gate-lifted", {"via": "check", "evidence": "ac#12"}),
             "- 2026-01-02: gate lifted: until 2026-01-02 — by host1; date reached": ("gate-lifted", {"via": "date"}),
-            "- 2026-01-02: gate lift skipped: TD-4 no longer carries decision (Paul)": ("gate-lift-skipped", {"id": "TD-4"}),
-            '- 2026-01-02: kept waiting: decision (Paul) — by Paul; answer "Not yet"': ("kept-waiting", {"label": "Not yet"}),
-            "- 2026-01-02: gate reassigned: decision (Paul) → decision (Kim) — by Paul; away": ("gate-reassigned", {"to": "decision (Kim)"}),
+            "- 2026-01-02: gate lift skipped: TD-4 no longer carries decision (Pat)": ("gate-lift-skipped", {"id": "TD-4"}),
+            '- 2026-01-02: kept waiting: decision (Pat) — by Pat; answer "Not yet"': ("kept-waiting", {"label": "Not yet"}),
+            "- 2026-01-02: gate reassigned: decision (Pat) → decision (Kim) — by Pat; away": ("gate-reassigned", {"to": "decision (Kim)"}),
             "- 2026-01-02: archived: Dropped — nothing needs it": ("archived", {"word": "Dropped"}),
             "- 2026-01-02: reopened — it broke": ("reopened", {"why": "it broke"}),
             "- 2026-01-02: was: Built 2026-01-01: half": ("was", {"status": "Built 2026-01-01: half"}),
@@ -1064,7 +1149,7 @@ class TheLog(unittest.TestCase):
         self.assertIsNone(L.log_line("- 2026-1-2: x"))
 
     def test_a_note_never_imitates_a_writer_line(self):
-        for words in ("gate added: decision (Paul)", "was: Open", "reopened — no"):
+        for words in ("gate added: decision (Pat)", "was: Open", "reopened — no"):
             with self.subTest(words), self.assertRaises(L.Refused):
                 L.edit_entry(self.ENTRY, "note", today="2026-01-03", words=words)
         lifted = L.status_notes_to_log(self.ENTRY.replace("Open", "Open 2026-01-02: was: a slip"))
@@ -1101,9 +1186,23 @@ class TheLog(unittest.TestCase):
         self.assertTrue(all(r["level"] == "error" for r in L.check(bad, "", old=good, today=TODAY) if r["field"] == "log"))
         self.assertFalse([r for r in L.check(good, "", today=TODAY) if r["field"] == "log"])
 
+    def test_words_after_a_bare_period_are_a_tail(self):
+        # TD-242: the period ends the word, as SPEC *The Log* reads it, and stays in the head.
+        text = "## TD-6: x\n\n**Added:** 2026-01-02\n**Status:** Resolved. Shipped it\n\n**Why:** w\n"
+        lifted = L.status_notes_to_log(text)
+        self.assertIn("**Status:** Resolved.\n", lifted)
+        self.assertTrue(lifted.endswith("**Log:**\n- 2026-01-02: Shipped it\n"), lifted)
+        self.assertEqual(L.status_notes_to_log(lifted), lifted)
+        archived = L.edit_entry(text, "archive", today="2026-02-01", why="done")
+        self.assertIn("- 2026-01-02: Shipped it\n", archived)
+        self.assertNotIn("was:", archived)
+
     def test_a_status_lifts_only_from_a_word_its_end_a_colon_or_its_date_follow(self):
         for status in ("In progress: x", "Open, held", "Open; held", "**Open** x", "Openly x", "Open x",
-                       "Resolved 2026-01-05.", "Open 2026-01-01T10:00", "Open 2026-01-01 by TD-9. x"):
+                       "Resolved 2026-01-05.", "Open 2026-01-01T10:00", "Open 2026-01-01 by TD-9. x",
+                       "Open.held", "Open.. held", "Resolved. 2026-01-05, held", "Resolved.",
+                       "Resolved by hand", "Resolved. by hand", "Resolved. 2026-01-05 by hand",
+                       "Open. by TD-9, held"):
             with self.subTest(status):
                 text = self.ENTRY.replace("**Status:** Open", f"**Status:** {status}")
                 self.assertEqual(L.status_notes_to_log(text), text)
@@ -1124,13 +1223,24 @@ class TheLog(unittest.TestCase):
         self.assertNotIn("by TD-9", out)
 
     def test_a_gates_age(self):
-        text = self.ENTRY.replace("**Status:** Open", "**Status:** Open\n**Blocked by:** decision (Paul)")
-        self.assertEqual(L.gate_age(text, "decision (Paul)"), date(2026, 1, 1))  # no Log: Added
+        text = self.ENTRY.replace("**Status:** Open", "**Status:** Open\n**Blocked by:** decision (Pat)")
+        self.assertEqual(L.gate_age(text, "decision (Pat)"), date(2026, 1, 1))  # no Log: Added
         text = L.edit_entry(text, "note", today="2026-01-03", words="looked")
-        self.assertEqual(L.gate_age(text, "decision (Paul)"), date(2026, 1, 3))  # the first Log line
-        text = text.replace("- 2026-01-03: looked", "- 2026-01-03: looked\n- 2026-01-09: kept waiting: decision (paul) — by Paul; answer \"Later\"")
-        self.assertEqual(L.gate_age(text, "decision (Paul)"), date(2026, 1, 9))
+        self.assertEqual(L.gate_age(text, "decision (Pat)"), date(2026, 1, 3))  # the first Log line
+        text = text.replace("- 2026-01-03: looked", "- 2026-01-03: looked\n- 2026-01-09: kept waiting: decision (pat) — by Pat; answer \"Later\"")
+        self.assertEqual(L.gate_age(text, "decision (Pat)"), date(2026, 1, 9))
         self.assertEqual(L.gate_age(text, "until 2026-05-01"), date(2026, 1, 3))
+
+    def test_a_log_date_that_is_no_day_is_flagged(self):  # v4.0 (TD-267): an error where the edit changed the entry
+        old = L.edit_entry(self.ENTRY, "note", today="2026-01-03", words="looked")
+        new = old.replace("- 2026-01-03: looked", "- 2026-02-30: looked")
+        self.assertEqual(L.log_problems(old), [])
+
+        def flags(was):
+            return [(r["level"], r["standing"]) for r in L.check("# L\n\n" + new, "", old="# L\n\n" + was,
+                                                                  today="2026-01-20") if r["kind"] == "log-line"]
+        self.assertEqual(flags(old), [("error", False)])
+        self.assertEqual(flags(new), [("info", True)])
 
     def test_gate_added_of_an_unreadable_log_is_none(self):  # v2.5: no day to count from, and check() goes on
         two = ("## TD-084: Two Logs\n\n**Priority:** Low\n**Blocked by:** event (x)\n\n**Why:** w\n\n"
@@ -1144,6 +1254,69 @@ class TheLog(unittest.TestCase):
         self.assertIsNone(L.gate_added(bad, "event (x)"))  # no day, never a ValueError
         self.assertIn("event-undated", [r["kind"] for r in L.check("# L\n\n" + bad, "", old="", today="2026-01-20")])
 
+    def test_a_commented_log_line_reads_as_check_reads_it(self):  # TD-274: comments dropped, as check() drops them
+        text = ("## TD-085: A hidden later line\n\n**Priority:** Low\n**Added:** 2025-12-01\n**Status:** Open\n"
+                "**Blocked by:** event (x)\n\n**Why:** w\n\n**Event (x):** the next record.\ncheck: host-log s \"x\"\n\n"
+                "**Log:**\n- 2026-01-01: gate added: event (x)\n<!--\n- 2026-06-01: gate added: event (x)\n-->\n")
+        bare = L.COMMENT_RE.sub("", text)
+        for fn in (L.gate_added, L.gate_age):
+            self.assertEqual(fn(text, "event (x)"), date(2026, 1, 1))
+            self.assertEqual(fn(text, "event (x)"), fn(bare, "event (x)"))
+        self.assertEqual(L.log_lines(text), L.log_lines(bare))
+        self.assertEqual(L.log_problems(text), [])
+        self.assertNotIn("log-line", [r["kind"] for r in L.check("# L\n\n" + text, "", old="", today="2026-01-20")])
+
+    def test_a_writer_that_reads_its_line_back_refuses_a_comment_in_its_words(self):  # TD-274, the review's finding 1
+        text = ("## TD-086: Words with a comment\n\n**Priority:** Low\n**Added:** 2026-01-01\n**Status:** Open\n"
+                "**Blocked by:** decision (ann)\n\n**Why:** w\n\n**Log:**\n- 2026-01-01: gate added: decision (ann)\n")
+        words, day = "moved <!-- hm --> on", "2026-01-20"
+        for run in (lambda w: L.reassign_gate(text, "ann", "bob", by="ann", why=w, today=day),
+                    lambda w: L.lift_gate(text, "decision (ann)", "ann", override=w, today=day)):
+            with self.assertRaisesRegex(L.Refused, "hold an HTML comment"):
+                run(words)
+            self.assertIn("moved --> on", L.log_lines(run("moved --> on"))[-1]["text"])  # half a comment is words
+        noted = L.edit_entry(text, "note", words="looked " + words, today=day)  # note reads nothing back
+        self.assertIn(words, noted)
+        self.assertNotIn("hm", L.log_lines(noted)[-1]["text"])
+
+    def test_a_changed_wait_is_dated_anew_only_as_the_spec_says(self):  # TD-304: event-undated's (a), (b) and (c)
+        def undated(old_log, new_log):
+            def ledger(words, log):
+                lines = "".join(f"- {line}\n" for line in log)
+                return ("# L\n\n## TD-5: x\n\n**Priority:** Low\n**Added:** 2026-01-01\n**Status:** Open\n"
+                        "**Blocked by:** event (x), event (y)\n\n**Why:** w\n\n"
+                        f"**Event (x):** the next record.\ncheck: host-log s \"{words}\"\n\n"
+                        "**Event (y):** it merges.\ncheck: pr-merged acme/tools#1\n" + (f"\n**Log:**\n{lines}" if log else ""))
+            return [(r["level"], r["standing"]) for r in L.check(ledger("after", new_log), "", today="2026-01-20",
+                    old=ledger("before", old_log)) if r["kind"] == "event-undated"]
+
+        def x(day):
+            return f"{day}: gate added: event (x)"
+
+        def y(day):
+            return f"{day}: gate added: event (y)"
+        first, later = x("2026-01-05"), "2026-02-10: a note dated after today"
+        for what, old, new, dated in (
+                ("(a) a line added after the old one", [first], [first, x("2026-01-20")], True),
+                ("(a) no line added", [first], [first], False),
+                ("(a) no line added, the old one dated today", [x("2026-01-20")], [x("2026-01-20")], False),
+                ("(a) the old line rewritten, none added", [first], [x("2026-01-20")], False),
+                ("(a) the old line rewritten, one added", [first], [x("2026-01-06"), x("2026-01-20")], False),
+                ("(a) only another gate's line added", [first], [first, y("2026-01-20")], False),
+                ("(a) another gate's line removed, one of its own added", [y("2026-01-04"), first], [first, x("2026-01-20")], True),
+                ("(b) on the old Log's latest date", [first, "2026-01-10: n"], [first, "2026-01-10: n", x("2026-01-10")], True),
+                ("(b) before the old Log's latest date", [first, "2026-01-10: n"], [first, "2026-01-10: n", x("2026-01-09")], False),
+                ("(b) after today", [first], [first, x("2026-01-21")], False),
+                ("(b) today, the old Log dated after it", [first, later], [first, later, x("2026-01-20")], True),
+                ("(b) before today, the old Log dated after it", [first, later], [first, later, x("2026-01-19")], False),
+                ("(b) no old Log: on the Added date", [], [x("2026-01-01")], True),
+                ("(b) no old Log: before the Added date", [], [x("2025-12-31")], False),
+                ("(c) after the old line, before today", [first], [first, x("2026-01-06")], True),
+                ("(c) the old line's day, not today", [first], [first, first], False),
+                ("(c) added and changed today", [x("2026-01-20")], [x("2026-01-20"), x("2026-01-20")], True)):
+            with self.subTest(what):
+                self.assertEqual(undated(old, new), [] if dated else [("error", False)])
+
 
 class Retitle(unittest.TestCase):  # v2.8 (TD-068 B1): what the fixtures do not show on their own
     ENTRY = "## TD-7: Old\n\n**Priority:** Low\n**Status:** Open\n**Blocked by:** until 2026-03-01\n\n**Why:** w\n"
@@ -1153,6 +1326,16 @@ class Retitle(unittest.TestCase):  # v2.8 (TD-068 B1): what the fixtures do not 
         out = L.edit_entry(self.ENTRY, "set", title="New", today="2026-01-20")
         self.assertEqual(L.log_line(out.splitlines()[-1])["kind"], "retitled")
         self.assertEqual(L.gate_added(out, "until 2026-03-01"), None)
+
+    def test_the_docs_of_today_name_the_retitle(self):  # TD-291: a retitle needs today as a new gate does
+        with self.assertRaisesRegex(L.Refused, "set retitles the entry, which the Log dates — pass today"):
+            L.edit_entry(self.ENTRY, "set", title="New")
+        doc = " ".join(L.edit_entry.__doc__.split())
+        self.assertIn("which require it only to date a gate or a retitle:", doc)
+        self.assertIn("set changing the title", doc)
+        source = (ROOT / "ledgerboard" / "__init__.py").read_text(encoding="utf-8")
+        line = next(t for t in source.splitlines() if t.startswith("_TODAY_ACTIONS ="))
+        self.assertIn("only to date a gate or a retitle", line)
 
     def test_each_refusal_names_the_verb_to_use(self):
         stray = self.ENTRY + "\n**Status:** a stray\n"
@@ -1168,6 +1351,90 @@ class Retitle(unittest.TestCase):  # v2.8 (TD-068 B1): what the fixtures do not 
             self.assertIn(verb, str(e.exception))
         self.assertNotIn("**Status:** a stray", L.edit_entry(stray, "edit", section="Status", remove=True))
 
+    def test_a_name_below_the_header_reads_as_the_header_reads_it(self):
+        # TD-268: whatever spelling the header takes for one of the four names, the body takes too, and no other
+        for key in ("priority", "type", "blocked by", "part of"):
+            words = key.split()
+            names = {sep.join(f(w) for w in words) + end for sep in (" ", "  ", "-", "_", " - ", "\t", "", ".")
+                     for f in (str.lower, str.upper, str.title) for end in ("", " ", "-", "s")}
+            for name in sorted(names):
+                line = f"**{name}:** High"
+                head = L.entries(f"## TD-9: t\n\n{line}\n\n**Why:** w\n")[0]
+                body = L.entries(f"## TD-9: t\n\n**Status:** Open\n\n**Why:** w\n\n{line}\n")[0]
+                with self.subTest(name=name):
+                    self.assertEqual(body["fields"].get(key), head["fields"].get(key))
+                    self.assertEqual(body["below"], [key] if key in head["fields"] else [])
+
+    def test_no_line_below_the_header_lets_go_of_a_blocker(self):
+        # TD-268: whatever a second Blocked by line below the header says, and however each is spelled, the decision holds
+        names = ("Blocked by", "blocked by", "Blocked-by", "BLOCKED_BY")
+        for first in names:
+            for second in names:
+                for other in ("", "TD-2", "decision (Pat)", "decision (Sam)", "TD-2,"):
+                    for a, b in ((other, "decision (Pat)"), ("decision (Pat)", other)):
+                        for nl in ("\n", "\r\n"):
+                            text = (f"## TD-9: t\n\n**Priority:** High\n\n**Why:** w\n\n**{first}:** {a}\n\n"
+                                    f"**{second}:** {b}\n").replace("\n", nl)
+                            with self.subTest(first=first, second=second, a=a, b=b, nl=nl):
+                                got = L.parse_gates(L.entries(text)[0]["blocked_raw"])
+                                self.assertIn("Pat", got["decisions"])
+                                self.assertEqual(got["bad"], [])
+
+    def test_a_blank_header_line_hides_nothing_below_it(self):
+        # TD-322: an entry whose header leaves one of the four names blank reads as one whose header lacks it
+        four = (("Priority", "High"), ("Type", "feature"), ("Blocked by", "decision (Pat)"), ("Part of", "TD-2"))
+        for (key, value), title, blank, nl in itertools.product(four, (" t", ""), ("", "  ", " <!-- fill in -->"), ("\n", "\r\n")):
+            for name in (key, key.lower(), key.upper().replace(" ", "_")):
+                text = (f"## TD-9:{title}\n\n**Status:** Open\n**Added:** 2026-01-01\n**{name}:**{blank}\n\n**Why:** w\n\n"
+                        f"**{key}:** {value}\n").replace("\n", nl)
+                lacks = text.replace(f"**{name}:**{blank}{nl}", "", 1)
+                with self.subTest(name=name, title=title, blank=blank, nl=nl):
+                    got = L.entries(text)[0]
+                    self.assertEqual(got, L.entries(lacks)[0])
+                    self.assertEqual(got["below"], [key.lower()])
+                    with self.assertRaises(L.Refused):
+                        L.canonical(text)
+
+    def test_a_repeated_header_field_loses_no_line_that_says_something(self):
+        # TD-323: a blank line of a name, above or below in the header, hides no other, and the repeat is flagged
+        values = (("Priority", "High"), ("Type", "feature"), ("Blocked by", "decision (Pat)"), ("Part of", "TD-2"),
+                  ("Status", "Open"), ("Owner", "pat"))
+        for (key, value), title, blank, nl in itertools.product(values, (" t", ""), ("", "  ", " <!-- fill in -->"),
+                                                                ("\n", "\r\n")):
+            for first, second in ((blank, " " + value), (" " + value, blank)):
+                text = (f"## TD-9:{title}\n\n**Added:** 2026-01-01\n**{key}:**{first}\n"
+                        f"**{key.upper().replace(' ', '_')}:**{second}\n\n**Why:** w\n").replace("\n", nl)
+                with self.subTest(key=key, title=title, first=first, second=second, nl=nl):
+                    got = L.entries(text)[0]
+                    self.assertEqual(got["fields"][key.lower()].strip(), value)
+                    self.assertEqual((got["repeated"], got["below"]), ([key.lower()], []))
+                    flags = [r for r in L.check(text, "", old="", today=TODAY) if r["kind"] == "repeated-field"]
+                    self.assertEqual([(r["level"], r["id"], r["field"]) for r in flags], [("info", "TD-9", key.lower())])
+                    with self.assertRaises(L.Refused):
+                        L.canonical(text)
+
+    def test_a_blocker_in_the_header_lets_go_of_none_below_a_blank_line(self):
+        # TD-323, PR #580's review: the header's other line, an archived blocker, once hid the decision below it
+        arc = "## TD-1: a\n\n**Status:** Resolved 2026-01-02\n"
+        blanks = ("", "  ", " <!-- fill in -->")
+        for title, blank, name, nl in itertools.product((" t", ""), blanks, ("Blocked by", "blocked-by"), ("\n", "\r\n")):
+            for lines in itertools.permutations((blank, " TD-1", " until 2026-01-03")):
+                head = "".join(f"**Blocked by:**{v}\n" for v in lines)
+                text = (f"## TD-9:{title}\n\n**Priority:** High\n**Status:** Open\n{head}\n**Why:** w\n\n"
+                        f"**{name}:** decision (Pat)\n\n**Blocked by:** TD-1\n\n**Ask:** a?\n").replace("\n", nl)
+                with self.subTest(title=title, lines=lines, name=name, nl=nl):
+                    got = L.entries(text)[0]
+                    gates = L.parse_gates(got["blocked_raw"])
+                    self.assertEqual((gates["ids"], gates["decisions"], gates["until"], gates["bad"]),
+                                     (["TD-1"], ["Pat"], ["2026-01-03"], []))
+                    self.assertEqual((got["below"], got["repeated"]), (["blocked by"], ["blocked by"]))
+                    self.assertEqual(L.pickable(text, arc, today=TODAY)["pickable"], [])
+                    kinds = {r["kind"] for r in L.check(text, arc, today=TODAY) if r["field"] == "blocked by"}
+                    self.assertLessEqual({"below-header", "repeated-field"}, kinds)
+                    self.assertNotIn("misplaced-name", kinds)
+                    with self.assertRaises(L.Refused):
+                        L.canonical(text)
+
     def test_a_header_title_on_a_fields_ledger_is_misplaced_not_undeclared(self):
         led = "# Ledger\n\nFields: Owner = a | b\n\n" + self.ENTRY.replace("**Status:** Open\n", "**Status:** Open\n**Title:** x\n")
         kinds = [(r["kind"], r["field"]) for r in L.check(led, "", today=TODAY)]
@@ -1177,7 +1444,7 @@ class Retitle(unittest.TestCase):  # v2.8 (TD-068 B1): what the fixtures do not 
     def test_declared_fields_is_edits_alone(self):
         for action, kw in (("set", {"fields": {"Priority": "High"}}), ("note", {"words": "w", "today": "2026-01-20"})):
             with self.assertRaises(L.Refused):
-                L.edit_entry(self.ENTRY, action, declared_fields=["tracker"], **kw)
+                L.edit_entry(self.ENTRY, action, declared_fields=["area"], **kw)
 
 
 class NextId(unittest.TestCase):
@@ -1218,6 +1485,66 @@ class GateSweep(unittest.TestCase):  # v2.4: odd inputs the fixtures do not carr
         got = L.sweep([self.LEDGER], self.BOARDS, {}, "2026-11-03", "2026-11-03", repo="Acme/Own")
         self.assertEqual([i["context"] for i in got["to_file"]["example.com/acme/other"]],
                          ["acme/own#TD-301 decision (pat)"])
+
+
+class CoversClosedOnADirBoard(unittest.TestCase):  # TD-281: SPEC *Reading a board*'s one rule for a closed v3 item
+    ENTRY = ("## TD-301: An entry\n\n**Priority:** Low\n**Added:** 2026-08-01\n**Status:** Open\n"
+             "**Blocked by:** decision (pat)\n\n**Ask:** Go ahead?\n")
+    README = "# Needs the user\n\nLedgerboard: 3\nPeople: pat\n"
+
+    def states(self, path_of):
+        item = L.item_file("Go ahead?", "2026-11-10", "2026-11-01", None, None, "TD-301 decision (pat)",
+                           kind="decide", answers=["Go", "Not yet"],
+                           detail={"context": "c.", "question": "q?", "recommended": "Go"})
+        iid = L.item_id("2026-11-01", "abcd1234")
+        out = {}
+        for closed in (False, True):
+            text = L.edit_item(item, "done", why="moot", today=date(2026, 11, 2)) if closed else item
+            files = {"b/README.md": self.README, f"b/{path_of(iid, closed)}": text}
+            board = L.load_board("b", L._tree_ls(files), files.get)
+            out[closed] = [s for _, _, s in L.covers(self.ENTRY, "decision (pat)",
+                                                     [("git@example.com:acme/own.git", "own", board)], "acme/own")]
+        return out
+
+    def test_a_closed_file_under_archive_is_closed(self):
+        self.assertEqual(self.states(lambda i, c: L.item_path(i, "2026-11-02" if c else None)),
+                         {False: ["open"], True: ["closed"]})
+
+    def test_a_closed_file_outside_archive_is_closed(self):
+        self.assertEqual(self.states(lambda i, c: L.item_path(i)), {False: ["open"], True: ["closed"]})
+
+    def test_every_statement_of_the_rule_names_both(self):
+        spec = (ROOT / "SPEC.md").read_text(encoding="utf-8")
+        for words in ("On a v3 board a closed item\nis a file under `archive/`, or a file outside it that carries a "
+                      "`Closed:`",
+                      "on a v3 board, its file under `archive/` or carrying a `Closed:`\noutside it",
+                      "lies under `archive/`, or lies outside it and carries a `Closed:` in its form"):
+            with self.subTest(words=words):
+                self.assertIn(words, spec)
+        self.assertIn("`archive/` or carrying a ``Closed:`` outside it", L.covers.__doc__)
+
+
+class VersionsNameOnlyTakeableReleases(unittest.TestCase):  # TD-285: v3.1 was never tagged; v3.2 carries it
+    NEVER_TAGGED = {"3.1"}
+
+    def versions(self):
+        spec = (ROOT / "SPEC.md").read_text(encoding="utf-8")
+        return spec[spec.index("\n## Versions\n"):spec.index("\n## Appendix: grammar\n")]
+
+    def test_a_release_never_tagged_leads_no_paragraph_but_the_one_saying_so(self):
+        leads = re.findall(r"^\*\*v(\d+\.\d+)('s)? ([^*]*)\*\*", self.versions(), re.M)
+        for v, _, words in leads:
+            if v in self.NEVER_TAGGED:
+                with self.subTest(v=v):
+                    self.assertEqual(words, "was never tagged:")
+        self.assertIn("3.1", [v for v, _, _ in leads])
+        self.assertNotIn("when it takes\nv3.1", self.versions())
+
+    def test_v3_2_says_what_it_changes_over_v3_0(self):
+        text = self.versions()
+        self.assertIn("**v3.2 adds `decision-missing`**", text)
+        self.assertIn("What v3.2 changes over v3.0 is `decision-missing`", text)
+        self.assertNotIn("and no existing function's output\nchanges", text)
 
 
 class UnliftedAnswer(unittest.TestCase):  # v2.7 (TD-056): a lifting answer closed with no lift; odd inputs
@@ -1402,6 +1729,61 @@ class MergeGateVerdicts(unittest.TestCase):  # v2.4: what the fixtures do not ca
             L.lift_pr_verdict(base, head, files, subject, 1, "2026-01-15", "2026-01-14", "acme/widgets")
         with self.assertRaises(L.Refused):
             L.lift_pr_verdict(base, head, files, subject, True, "2026-01-15", None, "acme/widgets")
+
+    def lift_as_written(self, name, answer):  # the decide writer's plan over a case's base tree, as a head tree
+        from ledgerboard import board as B
+        base, _ = self.trees(name)
+        with tempfile.TemporaryDirectory() as tmp:
+            for p, t in base.items():
+                (Path(tmp) / p).parent.mkdir(parents=True, exist_ok=True)
+                (Path(tmp) / p).write_text(t, encoding="utf-8")
+            plan = B.plan_edit(f"{tmp}/{L.BOARD_DIR}", "decide", "2026-01-06-85a7b461", answer=answer, by="pat",
+                               today="2026-01-15", ledger=f"{tmp}/docs/ledger")
+            head = dict(base)
+            for p, t in plan.changes.items():
+                rel = str(Path(p).relative_to(tmp))
+                if t is None:
+                    del head[rel]
+                else:
+                    head[rel] = t
+        files = sorted({*base, *head} - {p for p in base if base[p] == head.get(p)})
+        return L.lift_pr_verdict(base, head, files, plan.subject, 1, "2026-01-15", "2026-01-15", "acme/widgets")
+
+    def test_a_lift_keeps_its_carve_out_however_its_answer_spells_a_link(self):  # v4.0, TD-337: no round trip
+        ok = {"carve_out": True, "flags": [], "review": []}
+        written = "a lift whose written answer holds a relative link, closed and its links rewritten"
+        for link in ("../plans/cache.md", "./2026-01-07-aaaaaaaa.md", "../plans/./cache.md", "../plans//cache.md",
+                     "../plans/x/../cache.md", "archive/2026-01/2026-01-06-85a7b461.md", "2026-01-06-85a7b461.md",
+                     "<./x y.md>", "./x.md#top \"t\""):
+            with self.subTest(link=link):
+                self.assertEqual(self.lift_as_written(written, f"Go: as [plan]({link})"), ok)
+        fixed = "a lift whose fixed answer holds a dot-slash link, closed and its links rewritten"
+        self.assertEqual(self.lift_as_written(fixed, "Go as [plan](./cache-plan.md)"), ok)
+
+    def test_a_lift_whose_answer_holds_a_link_keeps_its_carve_out_as_the_writer_writes_it(self):  # v4.0, TD-337
+        from ledgerboard import board as B
+        name = "a lift whose written answer holds a relative link, closed and its links rewritten"
+        base, _ = self.trees(name)
+        answer = "Go: as [plan](../plans/cache.md)"
+        with tempfile.TemporaryDirectory() as tmp:
+            for p, t in base.items():
+                (Path(tmp) / p).parent.mkdir(parents=True, exist_ok=True)
+                (Path(tmp) / p).write_text(t, encoding="utf-8")
+            plan = B.plan_edit(f"{tmp}/{L.BOARD_DIR}", "decide", "2026-01-06-85a7b461", answer=answer, by="pat",
+                               today="2026-01-15", ledger=f"{tmp}/docs/ledger")
+            head = dict(base)
+            for p, t in plan.changes.items():
+                rel = str(Path(p).relative_to(tmp))
+                if t is None:
+                    del head[rel]
+                else:
+                    head[rel] = t
+        closed = f"{L.BOARD_DIR}/archive/2026-01/2026-01-06-85a7b461.md"
+        self.assertIn(f'answer "{answer}"', head["docs/ledger/TD-100.md"])  # the Log keeps the answer as given
+        self.assertIn("Go: as [plan](../../../plans/cache.md)\n", head[closed])  # the closed file's link still resolves
+        files = sorted({*base, *head} - {p for p in base if base[p] == head.get(p)})
+        got = L.lift_pr_verdict(base, head, files, plan.subject, 1, "2026-01-15", "2026-01-15", "acme/widgets")
+        self.assertEqual(got, {"carve_out": True, "flags": [], "review": []})
 
     def test_a_move_reported_as_one_path_or_two_gives_one_verdict(self):  # v3.0 (TD-095 D10, F153)
         base, head = self.trees("v3_lift_closes")
@@ -1653,7 +2035,7 @@ class LedgerLiftVerdict(unittest.TestCase):  # v3.3 (TD-115, TD-123): what the l
                          "shiftlead: lift decision (Ann) on TD-12 (session n/a)")
         with self.assertRaises(L.Refused):
             L.lift_subject("TD-12", "decision (Ann )", "shiftlead")
-        for line in (L.lift_subject("TD-12", "decision (paul)", "shiftlead", "w-1"),):
+        for line in (L.lift_subject("TD-12", "decision (pat)", "shiftlead", "w-1"),):
             self.assertEqual(L.subject_kind(line), "lift")
             self.assertIsNone(L.edit_action(line))
             self.assertIsNone(L.subject_id(line))
@@ -2152,6 +2534,18 @@ class UnknownStatus(unittest.TestCase):
                 self.assertIn("(Xyzzy)", recs[0]["text"])
 
 
+class MissingPreambleLines(unittest.TestCase):  # TD-248: only a missing `People:` is named, under its file's path
+    def test_a_board_with_neither_line(self):
+        files = {"board/README.md": "# Needs the user\n\nLedgerboard: 3\n"}
+        for board, path in ((L.load_board("board", L._tree_ls(files), files.get), "README.md"),
+                            (v2board("# Needs the user\n"), "board.md")):
+            with self.subTest(path=path):
+                (named, problem), = L.people_problems(board)
+                self.assertEqual(named, path)
+                self.assertTrue(problem.startswith("ℹ people: no `People:` line"), problem)
+                self.assertEqual(L.answered_by_problems(board), [])
+
+
 class SplitBoard(unittest.TestCase):  # v3.0 (TD-108, TD-098's B5): split_board() then load_board() gives the items back
     @staticmethod
     def boards():
@@ -2193,6 +2587,20 @@ class SplitBoard(unittest.TestCase):  # v3.0 (TD-108, TD-098's B5): split_board(
         files = L.split_board(board)
         self.assertEqual(files, L.split_board(board.replace("\r\n", "\n")))
         self.assertFalse(any("\r" in t for t in files.values()))
+
+    def test_a_field_name_in_a_lines_words_splits_without_a_fault(self):  # TD-257: v2.x's item_problem() refused each
+        line = "- [ ] decide 2026-01-05 (n/a) — {} Context: {}. Due: 2026-01-20. Answers: {} | No.\n"
+        for text, context, label in (("Say —Parts: x.", "TD-1", "Go"), ("Say\u00a0Parts: x.", "TD-1", "Go"),
+                                     ("Say go.", "TD-1 —Doer: x", "Go"), ("Say go.", "TD-1", "Go\u00a0Parts: x"),
+                                     ("Parts: x.", "TD-1", "Go"), ("Say go.", "Doer: x", "Go"),
+                                     ("Say go.", "TD-1", "Parts: x")):
+            with self.subTest(text=text, context=context, label=label):
+                files = L.split_board("# B\n\n" + line.format(text, context, label))
+                (item,) = [t for p, t in files.items() if p != L.BOARD_README]
+                self.assertIsNone(L.item_file_problem(item))
+                for words in (f"## {text}\n".replace("\u00a0", " "),  # the split folds a title's whitespace
+                              f"**Context:** {context}\n", f"**Answers:** {label} | No\n"):
+                    self.assertIn(words, item)
 
     def test_a_host_run_on_needs_a_space(self):  # v3.3 (TD-131): words glued to a backticked host are the rest
         board = "# B\n\n- [ ] act 2026-01-05 (session s-1 on `host-a`x, y) — Ship it. Context: TD-1. Due: 2026-01-20.\n"

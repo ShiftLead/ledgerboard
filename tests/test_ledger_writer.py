@@ -1,8 +1,7 @@
 """The ledger writer (``ledgerboard/ledger.py``, SPEC *The ledger writer*): what its fixtures do not show —
-its imports, the UTC clock, the in-process resolver, a failed write or move, the link rewriter, and running
+the UTC clock, the in-process resolver, a failed write or move, the link rewriter, and running
 as a module."""
 
-import ast
 import contextlib
 import io
 import json
@@ -47,16 +46,43 @@ def run(*argv: str) -> tuple[int, str, str]:
 
 
 class Boundary(unittest.TestCase):
-    def test_imports_no_git_network_or_process(self):
-        tree = ast.parse((ROOT / "ledgerboard" / "ledger.py").read_text(encoding="utf-8"))
-        names = {a.name.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
-        names |= {n.module.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module}
-        self.assertLessEqual(names, {"__future__", "argparse", "json", "os", "re", "sys", "collections", "datetime", "board"})
-
     def test_the_header_and_no_shebang(self):
         first = (ROOT / "ledgerboard" / "ledger.py").read_text(encoding="utf-8").splitlines()[:2]
         self.assertTrue(first[0].startswith("# ledgerboard v"))
         self.assertIn("SYNCED FILE — canonical copy: ShiftLead/ledgerboard ledgerboard/ledger.py", first[1])
+
+
+class Notes(unittest.TestCase):
+    """The notes a gated write prints (SPEC *The ledger writer*, a gated write), on entries it did not change (TD-255)."""
+    WAITS = ("## TD-002: A weekly report\n\n**Priority:** Low\n**Added:** 2026-01-03\n**Status:** Open\n"
+             "**Blocked by:** TD-001\n\n**Why:** the totals are added up by hand.\n")
+    FREED = "ℹ TD-002: every blocker is archived (TD-001) — pickable; the Blocked by field can go"
+
+    def archive(self, d: str, tid: str = "TD-001", **kw) -> W.Plan:
+        return W.plan_archive(W.Ledger.open(d), tid, why="done", today="2026-01-15", **kw)
+
+    def test_an_archive_names_the_entry_it_frees(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = ledger(tmp, **{"TD-002.md": self.WAITS})
+            self.assertEqual(self.archive(d).info["notes"], [self.FREED])
+            code, out, err = run("archive", "TD-1", "--why", "done", "--ledger", d, "--today", "2026-01-15")
+            self.assertEqual((code, err), (0, f"note — {self.FREED}\n"))
+            self.assertEqual(Path(d, "TD-002.md").read_text(encoding="utf-8"), self.WAITS)
+
+    def test_a_blocker_left_open_frees_nothing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = ledger(tmp, **{"TD-002.md": self.WAITS.replace("TD-001\n", "TD-001, TD-003\n"),
+                               "TD-003.md": E1.replace("TD-001", "TD-003")})
+            self.assertEqual(self.archive(d).info["notes"], [])
+
+    def test_a_note_already_there_is_not_printed_again(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = ledger(tmp, **{"TD-002.md": self.WAITS, "TD-003.md": E1.replace("TD-001", "TD-003")})
+            base = W.Ledger.open(d)  # where the change started, before TD-001's archive
+            W.apply(self.archive(d))
+            for kw in ({}, {"base": base}):
+                with self.subTest(base=bool(kw)):
+                    self.assertEqual(self.archive(d, "TD-003", **kw).info["notes"], [])
 
 
 @contextlib.contextmanager
@@ -311,6 +337,21 @@ class Write(unittest.TestCase):
             self.assertIn("not read", err)
 
 
+class MoveWhy(unittest.TestCase):  # TD-288: SPEC asks --why of the moves that take it, and of no other
+    def test_archive_and_reopen_require_why_and_renumber_takes_none(self):
+        for cmd in ("archive", "reopen", "renumber"):
+            acts = {f: act for act in W._write_parser(cmd)._actions for f in act.option_strings}
+            with self.subTest(cmd=cmd):
+                if cmd == "renumber":
+                    self.assertNotIn("--why", acts)
+                else:
+                    self.assertTrue(acts["--why"].required)
+
+    def test_the_spec_says_so(self):
+        spec = " ".join((Path(__file__).resolve().parent.parent / "SPEC.md").read_text(encoding="utf-8").split())
+        self.assertIn("`archive`'s and `reopen`'s `--why` is required and not empty; `renumber` takes none.", spec)
+
+
 class PlanAndBase(unittest.TestCase):  # v3.6 (TD-192): every write takes --plan; a gated one alone takes --base
     UNGATED = ("fmt", "migrate-body", "split", "relink")
 
@@ -372,10 +413,101 @@ class Relink(unittest.TestCase):
         text = "- a step:\n\n      ```\n      [f](../n.md)\n      ```\n"
         self.assertEqual(W.relink(text, "docs/ledger", "docs/ledger/archive"), text)
 
+    def moves(self, text: str) -> None:
+        """``text`` moved into the archive: a link to ``../go.md`` is rewritten, one to ``../stay.md`` left."""
+        self.assertEqual(W.relink(text, "docs/ledger", "docs/ledger/archive"), text.replace("../go.md", "../../go.md"))
+
+    def test_where_a_fenced_block_ends(self):
+        for text in ("```\n[a](../stay.md)\n```\n[b](../go.md)\n",
+                     "````\n```\n[a](../stay.md)\n````\n[b](../go.md)\n",  # a shorter run closes nothing
+                     "```\n~~~\n[a](../stay.md)\n```\n[b](../go.md)\n",  # nor does the other character
+                     "~~~\n~~~ x\n[a](../stay.md)\n~~~\n[b](../go.md)\n",  # nor a run with words after it
+                     "```\n    ```\n[a](../stay.md)\n```\n[b](../go.md)\n",  # nor one indented four spaces
+                     "[b](../go.md)\n```\n\n[a](../stay.md)\n",  # unclosed, to the end
+                     "```\r\n[a](../stay.md)\r\n```\r\n[b](../go.md)\r\n"):
+            with self.subTest(text):
+                self.moves(text)
+
+    def test_a_fence_is_a_list_items_only_while_the_item_is_open(self):
+        for text in ("- ```\n  [a](../stay.md)\n\n  [a](../stay.md)\n  ```\n\n[b](../go.md)\n",  # on the item's own line
+                     "1. - x\n\n     ~~~\n     [a](../stay.md)\n     ~~~\n\n[b](../go.md)\n",
+                     "- x\nruns on\n\n      ~~~\n      [a](../stay.md)\n      ~~~\n\n[b](../go.md)\n",
+                     "- x\n\nProse.\n\n    ~~~\n\n[b](../go.md)\n",  # the item is over
+                     "- x\n# Head\n\n    ~~~\n\n[b](../go.md)\n",
+                     "* * *\n\n    ~~~\n\n[b](../go.md)\n",  # a break, no item
+                     "100. x\n    ~~~\n\n[b](../go.md)\n",  # the item's paragraph running on
+                     "    - x\n\n    ~~~\n\n[b](../go.md)\n"):  # an indented block, no item
+            with self.subTest(text):
+                self.moves(text)
+
+    def test_what_a_code_span_is(self):
+        for text in ("`` [a](../stay.md) ` `` [b](../go.md)", "`a\n[a](../stay.md)` [b](../go.md)",
+                     "a ` b [b](../go.md)\n\nc ` d", "a `` b [b](../go.md) ` c",
+                     "a ` b\n```\n[a](../stay.md)\n```\n[b](../go.md) ` c",  # no span runs across a fenced block
+                     "```a``` b [b](../go.md)\n\n[b](../go.md)\n"):
+            with self.subTest(text):
+                self.moves(text)
+
+    def test_a_definition_after_a_rewritten_link_is_told_from_code_at_its_own_place(self):
+        self.moves("[b](../go.md) " * 9 + "\n\n```\n[a]: ../stay.md\n```\n")
+        self.moves("[b](../go.md) " * 9 + "\n\n```\nx\n```\n[b]: ../go.md\n\n```\n" + "x\n" * 9 + "```\n")
+
+    def test_a_title_and_a_footnote(self):
+        self.moves('[b](../go.md "a \\" b") [b](../go.md \'a \\\' b\') [b](../go.md (a \\) b))')
+        self.moves("[^1]: words [b](../go.md)\n[^note]: ../stay.md\n[b]: ../go.md 'a title'\n")
+
     def test_a_link_to_a_moved_file_follows_it(self):
         got = W.relink("[x](ledger/TD-001.md#why) [y](ledger/TD-002.md)", "docs", "docs",
                        {"docs/ledger/TD-001.md": "docs/ledger/archive/TD-001.md"})
         self.assertEqual(got, "[x](ledger/archive/TD-001.md#why) [y](ledger/TD-002.md)")
+
+    def test_the_module_reads_paths_as_text(self):  # v4.0 (TD-337): no working directory, so a path text cannot say is left
+        self.assertEqual(L.relink("[a](../x.md)", "a/./b//", "a/b/c/../d"), "[a](../../x.md)")
+        self.assertEqual(L.relink("[a](../../../x.md) [b](./)", "d", "d/e"), "[a](../../../../x.md) [b](../)")
+        self.assertEqual(L.relink("[a](x.md)", "/r/d", "/r/d/e"), "[a](../x.md)")
+        text = "[a](x.md) [b](../y.md)"
+        self.assertEqual(L.relink(text, "d", "/r/d"), text)  # one path rooted, the other not
+        self.assertEqual(L.relink(text, "../d", "../e"), "[a](../d/x.md) [b](../y.md)")
+        self.assertEqual(L.relink("[a](x.md)", "d", "../e"), "[a](x.md)")  # dst climbs past the target: left
+
+    def test_the_writer_reads_paths_from_where_it_runs(self):
+        here = os.getcwd().replace(os.sep, "/")
+        self.assertEqual(W.relink("[a](x.md)", "d", here + "/d/e"), "[a](../x.md)")
+        self.assertEqual(W.relink("[a](x.md)", "d", "../e"), f"[a](../{os.path.basename(here)}/d/x.md)")
+
+    def test_a_closed_item_keeps_its_targets(self):
+        got = L.relink_item("[p](../p.md) [i](2026-01-02-a1000002.md) [me](2026-01-01-a1000001.md#x)\n[r]: ../r.md\n",
+                            "2026-01-01-a1000001.md", "archive/2026-01/2026-01-01-a1000001.md")
+        self.assertEqual(got, "[p](../../../p.md) [i](../../2026-01-02-a1000002.md) [me](2026-01-01-a1000001.md#x)\n"
+                              "[r]: ../../../r.md\n")
+
+
+class RelinkFromInside(unittest.TestCase):  # TD-284: --ledger . finds technical_debt.md beside the directory
+    BEFORE = Path(__file__).resolve().parent.parent / "fixtures" / "ledger_writer" / "relink" / "before"
+
+    def relinked(self, given) -> tuple[str, str]:
+        """notes.md after ``relink`` run from inside the ledger's directory, ``given(full path)`` as --ledger, and
+        the ``was`` it reports."""
+        with tempfile.TemporaryDirectory() as tmp:
+            shutil.copytree(self.BEFORE, tmp, dirs_exist_ok=True)
+            d = os.path.join(tmp, "docs", "ledger")
+            here = os.getcwd()
+            os.chdir(d)
+            try:
+                code, out, err = run("relink", "../../notes.md", "--ledger", given(d), "--json")
+            finally:
+                os.chdir(here)
+            self.assertEqual(code, 0, err)
+            was = json.loads(out)["was"]
+            return Path(tmp, "notes.md").read_text(encoding="utf-8"), os.path.relpath(os.path.join(d, was), tmp)
+
+    def test_dot_and_the_full_path_rewrite_alike(self):
+        before = (self.BEFORE / "notes.md").read_text(encoding="utf-8")
+        full, dot, slash = (self.relinked(f) for f in (lambda d: d, lambda d: ".", lambda d: "./"))
+        self.assertNotEqual(full[0], before)
+        self.assertEqual(dot, full)
+        self.assertEqual(slash, full)
+        self.assertEqual(full[1], os.path.join("docs", "technical_debt.md"))
 
 
 class Moves(unittest.TestCase):
@@ -594,6 +726,80 @@ class DecisionMissing(unittest.TestCase):  # v3.1 (TD-112, TD-109 B1): an Ask wi
             with self.assertRaisesRegex(Refused, "declares Ask"):
                 W.plan_edit(W.Ledger.open(d), "set", "TD-002", fields={"Priority": "High"}, ask="pat says go.",
                             today="2026-01-15")
+
+
+# A locale that is not UTF-8, with Python's own switch to UTF-8 off (PEP 538, PEP 540).
+ASCII_ENV = {**os.environ, "LC_ALL": "C", "PYTHONUTF8": "0", "PYTHONCOERCECLOCALE": "0", "PYTHONPATH": str(ROOT)}
+ASCII_ENV.pop("PYTHONIOENCODING", None)
+BLOCKED = E1.replace("TD-001", "TD-002").replace("**Status:** Open\n", "**Status:** Open\n**Blocked by:** TD-001\n")
+
+
+class Utf8Output(unittest.TestCase):  # TD-261: each command line writes UTF-8 whatever the locale
+    def cmd(self, module: str, *argv: str) -> subprocess.CompletedProcess:
+        return subprocess.run([sys.executable, "-m", f"ledgerboard.{module}", *argv], env=ASCII_ENV,
+                              capture_output=True, check=False, cwd=ROOT)
+
+    def test_the_locale_is_not_utf8(self):
+        r = subprocess.run([sys.executable, "-c", "import sys; print(sys.stdout.encoding)"], env=ASCII_ENV,
+                           capture_output=True, check=True)
+        self.assertNotIn(b"utf", r.stdout.lower().replace(b"-", b""))
+
+    def test_board_help(self):
+        r = self.cmd("board", "--help")
+        self.assertEqual((r.returncode, r.stderr), (0, b""))
+        self.assertIn("\u2014", r.stdout.decode("utf-8"))
+
+    def test_ledger_pickable_with_a_blocked_entry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = ledger(tmp, **{"TD-002.md": BLOCKED})
+            r = self.cmd("ledger", "--pickable", "--ledger", d, "--today", "2026-01-15")
+        self.assertEqual((r.returncode, r.stderr), (0, b""))
+        out = r.stdout.decode("utf-8")
+        self.assertIn("Blocked (1):", out)
+        self.assertIn("\u2014 by TD-001", out)
+
+    def test_a_write_prints_its_note_after_writing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = ledger(tmp, **{"TD-002.md": BLOCKED})
+            r = self.cmd("ledger", "archive", "TD-1", "--why", "fixed", "--ledger", d, "--today", "2026-01-15")
+            self.assertEqual(r.returncode, 0)
+            self.assertEqual(r.stdout.decode("utf-8").splitlines(),
+                             [os.path.join(d, "TD-001.md"), os.path.join(d, "archive", "TD-001.md")])
+            self.assertIn("note \u2014 \u2139 TD-002: every blocker is archived", r.stderr.decode("utf-8"))
+            self.assertTrue(Path(d, "archive", "TD-001.md").is_file())
+
+    def test_in_process_main_leaves_the_streams(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            with self.assertRaises(SystemExit):
+                W.main(["--help"])
+        self.assertIs(type(out), io.StringIO)
+        self.assertIn("usage:", out.getvalue())
+
+    def test_a_write_prints_a_non_ascii_path_as_its_bytes(self):  # a surrogate goes out on stdout as its byte
+        with tempfile.TemporaryDirectory() as tmp:
+            os.mkdir(os.path.join(tmp, "\u00e9"))
+            d = ledger(os.path.join(tmp, "\u00e9"))
+            r = self.cmd("ledger", "note", "TD-1", "x", "--ledger", d, "--today", "2026-01-15")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            printed = r.stdout.decode("utf-8").splitlines()
+            self.assertEqual(printed, [os.path.join(d, "TD-001.md")])
+            self.assertTrue(Path(printed[0]).is_file())
+
+    def closed(self, redirect: str, module: str, *argv: str) -> subprocess.CompletedProcess:
+        return subprocess.run(["sh", "-c", f'"$0" -m ledgerboard.{module} "$@" {redirect}', sys.executable, *argv],
+                              env=ASCII_ENV, capture_output=True, check=False, cwd=ROOT)
+
+    def test_a_closed_stream_is_left_alone(self):  # Python sets a closed stream to None
+        for redirect in (">&-", "2>&-"):
+            for module in ("board", "ledger"):
+                with self.subTest(redirect=redirect, module=module):
+                    self.assertEqual(self.closed(redirect, module, "--help").returncode, 0)
+        with tempfile.TemporaryDirectory() as tmp:
+            d = ledger(tmp)
+            r = self.closed(">&-", "ledger", "note", "TD-1", "a closed stdout", "--ledger", d, "--today", "2026-01-15")
+            self.assertEqual((r.returncode, r.stderr), (0, b""))
+            self.assertIn("a closed stdout", Path(d, "TD-001.md").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

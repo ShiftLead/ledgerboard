@@ -23,13 +23,17 @@
     python3 -m ledgerboard.board split   --board PATH.md [--archive PATH]   (a v2 board into its directory)
     python3 -m ledgerboard.board rank    --rank PATH --action rank|join|prune [--set TD-n=KEY]... [--drop TD-n]...
     python3 -m ledgerboard.board rank    --rank PATH --action respace --ledger PATH [--fixed KEY]... [--repo NAME]
-        [--tool NAME] [--session NAME] [--today D] [--plan] [--json]
+        add, snooze, due, done, decide, reply: [--session NAME] [--today D]
+        add, snooze, due, done, decide, reply, rank: [--tool NAME]
+        every write (every action but list and show): [--plan]
+        every action but show: [--json]
 
 The board is a v3 directory of item files (``--board`` the directory, or the stub beside it); ``list`` and ``show``
 also read a v2 board file, and every write refuses one. Every write reads the board (``load_board()``), applies the
 module's edit (``item_file``, ``decided_file``, ``edit_item``, ``canonical_item_file``, ``set_rank``), and writes the
 files back, all or none: ``done``, and a ``decide`` that closes, write the item's archived file
-(``archive/<YYYY-MM>/<id>.md``) and remove its open one. A write prints the commit subject the module gives and the
+(``archive/<YYYY-MM>/<id>.md``), its relative links rewritten for there (``relink_item``, v4.0), and remove its
+open one. A write prints the commit subject the module gives and the
 paths it changed (``--json``: one object, naming the item's ``id``); ``--plan`` prints the changes as JSON (each path
 with its new text, or null for a removal) and writes nothing. It never runs git, the network or anything of a
 consumer's: the caller passes who replies or answers (``--by``), the date (``--today``, default the local clock), the
@@ -100,6 +104,7 @@ from . import (
     parts_problems,
     people_problems,
     queue_subject,
+    relink_item,
     respace,
     set_rank,
     show_board,
@@ -509,8 +514,9 @@ def plan_add(board: str, text: str, *, due: str | None = None, context: str | No
 
 
 def _ledger_beside(board_path: str) -> str | None:
-    """``ledger/`` beside the board (its normalised path), when it is a directory."""
-    beside = os.path.normpath(os.path.join(os.path.dirname(_norm(board_path)) or ".", "ledger"))
+    """``ledger/`` beside the board (its normalised path), when it is a directory: the board's parent read through
+    ``..``, so a board named ``.`` or ``..`` has one (TD-284)."""
+    beside = os.path.normpath(os.path.join(_norm(board_path), "..", "ledger"))
     return beside if os.path.isdir(beside) else None
 
 
@@ -564,10 +570,13 @@ def plan_edit(board: str, action: str, id: str, *, to: str | None = None,
     ``who_answered()`` resolves it. A decide on an item naming one entry and one gate is the two-file decide lift
     (``_decide_ledger()``): the item file, closed per ``closes()``, and the entries ``decide_lift()`` changes in
     ``ledger``, both or neither; ``board_only`` writes the board half alone. ``done``, and a decide that closes,
-    write the archived file (``item_path(id, closed)``) and remove the open one in one write. With ``delegate``
+    write the archived file (``item_path(id, closed)``, its links rewritten by ``relink_item()``, v4.0) and remove
+    the open one in one write. With ``delegate``
     (v3.4), a delegated answer for ``by``: refused with ``board_only`` and on any action but a decide, then, once
     ``by`` is resolved, with ``delegate_problem()``'s message; written in the delegated form, the delegate as the
-    grant spells it, its ledger half by the decide lift in the delegated Log form."""
+    grant spells it, its ledger half by the decide lift in the delegated Log form. An edit that leaves the item file
+    unchanged byte for byte and has no ledger half (a due or snooze to the date the item carries) is a plan with no
+    subject and no changes, before the README's gate (v4.0, TD-283)."""
     if action not in EDITS:
         raise Refused(f"an edit is one of {', '.join(EDITS)}, not {action!r}")
     day = _today(today)
@@ -617,13 +626,18 @@ def plan_edit(board: str, action: str, id: str, *, to: str | None = None,
                         [f"left open: {', '.join(info['left_open'])} still carry {gate_}"])
     new = edit_item(it.raw, action, to=when, answer=answer, why=why or None, reply=text, by=by, today=day,
                     close=close, delegate=delegate)
+    if new == it.raw and not changes:  # TD-283: e.g. a due or snooze to the date it carries
+        info["item_notes"] = _id_notes(old, id, day)
+        return Plan(action, None, {}, info)
     d = board_dir(old.path)
     here = os.path.join(d, it.path)
     shut = parse_item(new).closed
     if shut is not None:
-        there = os.path.join(d, item_path(id, shut[0].isoformat()))
+        moved = item_path(id, shut[0].isoformat())
+        there = os.path.join(d, moved)
         if os.path.exists(there):
-            raise Refused(f"{_norm(board)}: {item_path(id, shut[0].isoformat())} exists")
+            raise Refused(f"{_norm(board)}: {moved} exists")
+        new = relink_item(new, it.path, moved)  # v4.0: its relative links name the same paths from archive/
         files: dict[str, str | None] = {there: new, here: None}  # the archived file first, then the removal
     else:
         files = {here: new}
@@ -668,7 +682,7 @@ def _decide_ledger(board_path: str, board: Board, item: BoardItem, label: str | 
     if ref is None or gate_ is None:
         if ledger is not None or board_only:
             raise Refused("--ledger and --board-only are for a decide item whose Context names one entry and one gate")
-        return closes(file, label or "", {}), {}, {}  # a waiting-only answer on a gate item still closes it
+        return closes(file, label or "", {}), {}, {}  # with one gate, a waiting-only answer still closes it
     if "#" in ref:
         if ledger is not None:
             raise Refused(f"{ref} is another repo's entry: its lift is a tool PR there, so no --ledger here")
@@ -1064,4 +1078,9 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    # The output is UTF-8 whatever the locale (TD-261). A byte of a path that is not UTF-8 (a surrogate)
+    # goes out on stdout as the byte it was, and on stderr as its backslash escape; a closed stream is None.
+    for _stream, _errors in ((sys.stdout, "surrogateescape"), (sys.stderr, "backslashreplace")):
+        if _stream is not None:
+            _stream.reconfigure(encoding="utf-8", errors=_errors)
     sys.exit(main())

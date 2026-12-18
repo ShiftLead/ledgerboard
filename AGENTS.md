@@ -1,6 +1,6 @@
 # AGENTS.md
 
-<!-- Seeded by agent-cadence's sync.sh (TD-092): created once if missing, never overwritten — this
+<!-- Seeded by `agent-cadence adopt` (TD-092): created once if missing, never overwritten — this
      file is the repo's own. Codex and most agent tools read AGENTS.md; Claude Code reads CLAUDE.md,
      so a repo keeps its map here and makes CLAUDE.md the one line `@AGENTS.md` (cadence.md §7.6).
      Keep the first section first: it is how a session in any tool gets the cadence's wake-up. -->
@@ -41,14 +41,16 @@ as a skill of the same name): `docs/procedures/stranded-work.md` (the periodic s
 The ledger and board formats, defined once (README). These live here and nothing else: `SPEC.md`
 (the formats in prose); the `ledgerboard/` package, vendored whole — `__init__.py`, the module (one
 stdlib-only file of pure functions over text: parse, check, edit, the commit subject of an edit),
-and beside it the two file-level writers, `ledger.py` and `board.py`, as they land (target design
+and beside it the two file-level writers, `ledger.py` and `board.py` (target design
 §1.1), which import the module relatively so the same bytes load as a top-level package and as a
-subpackage; and `fixtures/` (a Markdown input and its expected JSON per case). **Status:** v1.0 is TD-001's release. Its boundary is [ShiftLead's ADR 2026-10-12](https://github.com/ShiftLead/shiftlead/blob/main/docs/decisions/2026-10-12-ledgerboard-dev-cadence-shiftlead.md), as `docs/plans/target-design.md` §1.1 amends it (the ADR's own amendment is ShiftLead's PR):
+subpackage; and `fixtures/` (per group, its input — Markdown files, a JSON
+file of cases, or both — and its expected JSON; the list at the top of `fixtures/run.py` describes each group). **Status:** released; the repo's `v<x.y>` tags are the releases (README). Its boundary is [ShiftLead's ADR 2026-10-12](https://github.com/ShiftLead/shiftlead/blob/main/docs/decisions/2026-10-12-ledgerboard-dev-cadence-shiftlead.md), as `docs/plans/target-design.md` §1.1 amends it (the ADR's own amendment is ShiftLead's PR):
 
 - **Never in the package:** git, the network, the machine roster, forges, trackers, delivery,
   sweeps, sessions, or logic that knows either consumer. The module reads no file; the writers read
-  and write only the files they are given. What a caller needs from outside the text is
-  passed in (the cross-repo resolver of `pickable()`). Two named exceptions: the release header's
+  and write only the files they are given. `tests/test_boundary.py` refuses a file read in
+  the module, and a process call or a network import in any of the three files; it does not check
+  which files the writers touch. What a caller needs from outside the text is passed in (the cross-repo resolver of `pickable()`). Two named exceptions: the release header's
   SYNCED FILE line names agent-cadence as the vendoring repo, and the subject parser still reads the
   three `shiftlead: …` insert subjects written before ledgerboard existed.
 - **Public repo:** fixtures are invented, never copied from a real repo's ledger or board; no
@@ -63,12 +65,13 @@ subpackage; and `fixtures/` (a Markdown input and its expected JSON per case). *
 ```bash
 python3 -m unittest discover -s tests   # the suite (stdlib only)
 python3 fixtures/run.py                 # every fixture against ledgerboard/ (--check-header: each file's release header)
+tests/oldest_python.sh                  # both on Python 3.10, the oldest supported (fetched once into ~/.cache)
 ./release.sh <x.y>   # stamp and commit on release-v<x.y>; push it and PR it yourself
 git checkout --detach origin/main && ./release.sh --tag <x.y>   # once it merges: tag (HEAD at origin/main; any worktree)
 ```
 
 **The merge gate is the local precheck, not GitHub Actions (TD-003):** `docs/cadence.toml`'s `precheck`
-(`ruff check .`, the suite and the fixtures) runs on a PR's head through
+(`ruff check .`, the suite and the fixtures, then those two again on Python 3.10) runs on a PR's head through
 `agent-cadence run precheck.py --pr <n>`, recorded as its `cadence/precheck` status. The account's
 repos share one pool of Actions minutes, so `.github/workflows/ci.yml` runs only on a fork's PR (its
 code then runs in GitHub's sandbox, not on a machine), on a release tag and by hand.
@@ -77,7 +80,7 @@ code then runs in GitHub's sandbox, not on a machine), on a release tag and by h
 
 | Need | Where |
 |---|---|
-| The formats | `SPEC.md` (with TD-001) |
+| The formats | `SPEC.md` |
 | Why three repos, and what is whose | the ADR above |
 | How work is done here | `cadence.md` in the pinned agent-cadence (`agent-cadence path cadence.md`; the pin is `docs/cadence.toml`'s `[agent-cadence]`, TD-129) |
 | Open work | `docs/ledger/` (one `TD-NNN.md` per entry; `agent-cadence run ledger.py --summary`) |

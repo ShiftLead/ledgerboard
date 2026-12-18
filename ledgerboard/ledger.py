@@ -43,7 +43,8 @@ rewritten for its new directory and every link to it, in the ledger and in ``--a
 A gated write is refused when the ledger after it has a ``check()`` error the ledger before it does not, both
 checked against one base: ``--base`` (the ledger where the change started, a v1 file or a v2 directory,
 as the caller reads it from its default branch), else the ledger as it stands. So a fault already there
-never blocks an unrelated write. ``cross-repo`` and every ℹ the write brings are notes, never refusals.
+never blocks an unrelated write. ``cross-repo`` and every ℹ the write brings, on an entry it changed or on
+another, are notes, never refusals.
 ``fmt``, ``migrate-body``, ``split`` and ``relink`` run no ``gate()``, so they take no ``--base``.
 
 It never runs git, the network or anything of a consumer's. The caller passes what lies outside the
@@ -71,6 +72,7 @@ from datetime import date, datetime, timezone
 
 from . import (
     CADENCE_FIELDS,
+    COMMENT_RE,
     ENTRY_FILE_RE,
     ID_ITEM_RE,
     LEDGER_ARCHIVE,
@@ -95,6 +97,7 @@ from . import (
     heading_nums,
     lift_gate,
     load,
+    log_line,
     migrate_body,
     parse_gates,
     pickable,
@@ -108,6 +111,7 @@ from . import (
     v2_problems,
     version_problem,
 )
+from . import relink as _relink
 from .board import Plan, write
 
 LEDGER_DIR, LEDGER_FILE = "docs/ledger", "docs/technical_debt.md"  # the defaults, relative to the working directory
@@ -249,90 +253,16 @@ def tid_of(tid: str) -> str:
 
 # -- links ---------------------------------------------------------------------------------------------
 
-# An inline link's destination (bare, or <in brackets>) and its title ("…", '…' or (…)), kept as written;
-# and a reference definition's destination.
-LINK_RE = re.compile(r"(\]\()(<[^<>\n]*>|[^)\s<]+)((?:[ \t]+(?:\"[^\"\n]*\"|'[^'\n]*'|\([^()\n]*\)))?[ \t]*\))")
-REF_DEF_RE = re.compile(r"^( {0,3}\[[^\]\n]+\]:[ \t]*)(<[^<>\n]*>|\S+)()", re.MULTILINE)
-CODE_SPAN_RE = re.compile(r"`[^`\n]*`")
-FENCE_RE = re.compile(r"^[ \t]*(`{3,}|~{3,})")  # a fenced code block's opening or closing line, a list item's too
-URL_RE = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*:")
-
-
-def _code_spans(text: str) -> list[tuple[int, int]]:
-    """Where ``text`` is code, not prose: each inline span and each fenced block (to the end when unclosed)."""
-    spans = [m.span() for m in CODE_SPAN_RE.finditer(text)]
-    at, opened = 0, None
-    for line in text.splitlines(keepends=True):
-        m = FENCE_RE.match(line)
-        if m and opened is None:
-            opened = (at, m.group(1))
-        elif m and opened is not None and m.group(1)[0] == opened[1][0] and len(m.group(1)) >= len(opened[1]) \
-                and not line[m.end():].strip():
-            spans.append((opened[0], at + len(line)))
-            opened = None
-        at += len(line)
-    if opened is not None:
-        spans.append((opened[0], len(text)))
-    return spans
-
-
-ANCHOR_RE = re.compile(r"td-0*(\d+)(?:-|$)", re.IGNORECASE)  # an entry heading's slug: `## TD-21: x` is #td-21-x
-
-
 def relink(text: str, src: str, dst: str, moved: Mapping[str, str] | None = None, *,
            gone: Mapping[str, str] | None = None, targets: Mapping[int, str] | None = None,
            here: str | None = None, warns: list[str] | None = None) -> str:
-    """``text``'s relative links (inline, ``](path)`` or ``](<path>)`` with any title, and reference
-    definitions, ``[ref]: path``), written from directory ``src``, rewritten to resolve from directory ``dst``,
-    and a link to a file in ``moved`` (old path → new path) pointed at its new path; its anchor and title
-    kept. A URL, an absolute path, a plain anchor and a link inside a code span or a fenced block are left (an
-    indented code block is not told from prose), and so is every link when ``src`` is ``dst`` and nothing it
-    names moved.
-
-    A split's links: ``gone`` maps each v1 file the split removes to the directory replacing it, and
-    ``targets`` each entry's number to its new file. A link into a gone file whose anchor is an entry
-    heading's slug (``#td-21-…``) points at that entry's file, as does a bare ``#td-…`` anchor in a text that
-    came from the gone file ``here``; one with no anchor points at the directory; any other anchor into a gone
-    file is left, and said in ``warns``. Pure: paths are compared as text, so a link that named no file
-    before names none after."""
-    spans = _code_spans(text)
-    moved = {os.path.abspath(k): os.path.abspath(v) for k, v in (moved or {}).items()}
-    gone = {os.path.abspath(k): os.path.abspath(v) for k, v in (gone or {}).items()}
-    targets = {n: os.path.abspath(v) for n, v in (targets or {}).items()}
-    here = os.path.abspath(here) if here else None
-    src_a, dst_a = os.path.abspath(src or "."), os.path.abspath(dst or ".")
-
-    def rel(to: str, slash: bool) -> str:
-        return os.path.relpath(to, dst_a).replace(os.sep, "/") + ("/" if slash else "")
-
-    def fix(m: re.Match) -> str:
-        target = m.group(2)
-        bracketed = target.startswith("<")
-        path, hash_, frag = (target[1:-1] if bracketed else target).partition("#")
-        wrap = (lambda d: f"{m.group(1)}{f'<{d}>' if bracketed else d}{m.group(3)}")  # noqa: E731
-        if URL_RE.match(path) or path.startswith("/") or any(a <= m.start() < b for a, b in spans):
-            return m.group(0)
-        old = os.path.normpath(os.path.join(src_a, path)) if path else here
-        if old is None:
-            return m.group(0)
-        if old in gone:
-            a = ANCHOR_RE.match(frag)
-            if hash_ and a and int(a.group(1)) in targets:
-                return wrap(rel(targets[int(a.group(1))], False))
-            if not hash_:
-                return wrap(rel(gone[old], True))
-            if warns is not None:
-                warns.append(f"{target}: an anchor into {os.path.basename(old)}, which the split removes — point it "
-                             "at the entry's file by hand" + ("" if path else f" (in a text from {os.path.basename(old)})"))
-            return m.group(0)
-        if not path:
-            return m.group(0)
-        new = moved.get(old, old)
-        if new == old and src_a == dst_a:
-            return m.group(0)
-        return wrap(f"{rel(new, path.endswith('/'))}{hash_}{frag}")
-
-    return REF_DEF_RE.sub(fix, LINK_RE.sub(fix, text))
+    """The module's ``relink()`` over absolute paths, so the ledger's paths and ``--also``'s may mix the relative
+    and the absolute forms (v4.0: the module holds it, for the board writer's close too)."""
+    def a(p: str) -> str:
+        return os.path.abspath(p or ".").replace(os.sep, "/")
+    return _relink(text, a(src), a(dst), {a(k): a(v) for k, v in (moved or {}).items()},
+                   gone={a(k): a(v) for k, v in (gone or {}).items()},
+                   targets={n: a(v) for n, v in (targets or {}).items()}, here=a(here) if here else None, warns=warns)
 
 
 # -- the resolver --------------------------------------------------------------------------------------
@@ -387,12 +317,13 @@ def gate(led: Ledger, changes: Mapping[str, str | None], *, base: Ledger | None 
     """The two-level refusal: Refused naming each ``check()`` error the ledger after ``changes`` has that the
     ledger before them does not (``cross-repo`` aside), both checked against one ``old``, ``base``'s ledger
     text, else the ledger before the write. The notes the write brings (each new ℹ, and ``cross-repo``)
-    are returned."""
+    are returned, those on entries the write did not change among them (v4.0): ``check()`` marks such a flag
+    standing, by its entry, though the write made it."""
     day = _today(today)
     old = (base or led).texts()[0]
     before = {_same(r) for r in _flags(led, old, resolve, day)}
     after = _flags(led.overlay(changes), old, resolve, day)
-    new = [r for r in after if _same(r) not in before and not r.get("standing")]
+    new = [r for r in after if _same(r) not in before]
     refuse = [r for r in new if r["level"] == "error" and r["kind"] != "cross-repo"]
     if refuse:
         raise Refused("; ".join(r["text"] for r in refuse))
@@ -549,7 +480,8 @@ def plan_edit(led: Ledger, action: str, tid: str, *, fields: Mapping[str, str] |
     written (replacing it or adding it) after the fields in the same write, so a decision and its Ask arrive
     together: refused when empty, on an entry holding a header ``Ask``, in a ledger whose ``Fields:`` declares
     ``Ask`` (there the Ask is that field, set beside the gate), and — by ``edit_entry()`` — when the Blocked by the
-    write leaves names no decision."""
+    write leaves names no decision. ``context`` (v3.3), the entry's ``Context``, is refused when empty or when the
+    entry the write leaves holds no Ask, a section or (v4.0) a header field."""
     if action not in ("set", "note", "edit"):
         raise Unusable(f"an entry edit is set, note or edit, not {action!r}")
     path, text = _noted_entry(led, tid) if action == "note" else _open_entry(led, tid)
@@ -583,8 +515,11 @@ def plan_edit(led: Ledger, action: str, tid: str, *, fields: Mapping[str, str] |
         if context is not None:  # v3.3: the Ask's context, right after it
             if not str(context).strip():
                 raise Refused("--context is empty: a section is never emptied by set")
-            if not _keyed(_entry_sections(_entry_parts(out)[2]), "ask"):  # the Ask section edit_entry places it after
-                raise Refused(f"{entries(text)[0]['id']} has no Ask: a Context is its Ask's context (v3.3) — give --ask too")
+            if not _keyed(_entry_sections(_entry_parts(out)[2]), "ask") and not str(
+                    entries(out)[0]["fields"].get("ask") or "").strip():  # v4.0: a header Ask is an Ask too
+                raise Refused(f"{entries(text)[0]['id']} has no Ask: a Context is its Ask's context (v3.3) — give "
+                              + ("--field Ask=… too" if "ask" in {field_key(str(k)) for k in declared(led.texts()[0])[0]}
+                                 else "--ask too"))
             out = edit_entry(out, "edit", section="Context", words=context, today=day,
                              declared_fields=tuple(declared(led.texts()[0])[0]))
     else:
@@ -726,7 +661,8 @@ def plan_renumber(led: Ledger, tid: str, new: str, *, take: str | None = None, a
                   base: Ledger | None = None, resolve: Resolve | None = None, today: str | None = None) -> Plan:
     """Open entry ``tid`` given the id ``new`` (the caller's, from its counter; ``take`` its nonce, written as
     ``Id take``): its heading and file, every entry's Blocked by, Part of and Log ``while`` naming it, its rank
-    line, and every link to its file, in the ledger and in ``also``. The lines that still name the old id in
+    line, and every link to its file, in the ledger and in ``also``. An entry that names it so but cannot be
+    rewritten (``edit_entry()`` refuses it) refuses the renumber. The lines that still name the old id in
     prose are listed (``mentions``), for the caller to judge; prose is never rewritten."""
     path, text = _open_entry(led, tid, "an archived entry is not renumbered")
     old = entries(text)[0]["id"] if entries(text) else tid
@@ -752,14 +688,18 @@ def plan_renumber(led: Ledger, tid: str, new: str, *, take: str | None = None, a
             same = got == canonical(t)
         except Refused as e:
             fields = entries(t)[0]["fields"] if entries(t) else {}
-            if not any(rx.search(fields.get(k) or "") for k in ("blocked by", "part of")):
+            # its Log read line by line, as log_lines() refuses an entry it cannot split
+            recs = (log_line(ln) for ln in COMMENT_RE.sub("", t).splitlines())
+            whiles = (r.get("while") or "" for r in recs if r and r["kind"] == "filed")
+            if not (any(rx.search(fields.get(k) or "") for k in ("blocked by", "part of"))
+                    or any(rx.fullmatch(w) for w in whiles)):
                 continue  # names it in prose only, which is listed below
             raise Refused(f"{p} names {old}, and {e}") from None
         if not same:
             changes[p] = got
     rank_file = rank_path(led.path)
     rank_text = led.read(rank_file)
-    key = rank(rank_text)[0].get(old) if rank_text else None
+    key = next((k for t, k in rank(rank_text or "")[0].items() if int(t[3:]) == int(old[3:])), None)
     if key is not None:
         changes[rank_file] = set_rank(led.files.get(rank_file, rank_text), {old: None, new: key})
     changes = _relinked(led, changes, also, {path: dst})
@@ -827,7 +767,8 @@ def plan_relink(led: Ledger, also: Mapping[str, str], was: str | None = None) ->
     if not also:
         raise Unusable("relink takes the files to rewrite")
     also = _also(also, led)
-    was = was or _join(os.path.dirname(led.path.rstrip("/")), os.path.basename(LEDGER_FILE))
+    # the directory's parent read through `..`, so a ledger named `.` or `..` has one (TD-284)
+    was = was or os.path.normpath(os.path.join(led.path, "..", os.path.basename(LEDGER_FILE))).replace(os.sep, "/")
     gone = {was: led.path, archive_path(was): _join(led.path, LEDGER_ARCHIVE)}
     rels = [os.path.relpath(p, led.path) for p in led.files]
     targets = _split_targets(led.path, rels)
@@ -1113,7 +1054,8 @@ def _write_parser(cmd: str) -> argparse.ArgumentParser:
             ap.add_argument("--ask", metavar="FILE", help="the Ask section's words from a file, or - for stdin, written "
                             "after the fields in the same write: a decision (<person>) and its Ask together (v3.1)")
             ap.add_argument("--context", metavar="FILE", help="the Context section's words from a file, or - for stdin, "
-                            "written right after the entry's Ask in the same write (v3.3)")
+                            "written right after the entry's Ask in the same write (v3.3), or where edit --section adds a section "
+                            "when the Ask is a header field (v4.0)")
         elif cmd == "lift":
             ap.add_argument("--gate", required=True, help='the gate: "decision (<person>)", "event (<name>)" or "until D"')
             ap.add_argument("--by", required=True, help="who lifts it: a person, or a host's token with --evidence or until")
@@ -1459,4 +1401,9 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    # The output is UTF-8 whatever the locale (TD-261). A byte of a path that is not UTF-8 (a surrogate)
+    # goes out on stdout as the byte it was, and on stderr as its backslash escape; a closed stream is None.
+    for _stream, _errors in ((sys.stdout, "surrogateescape"), (sys.stderr, "backslashreplace")):
+        if _stream is not None:
+            _stream.reconfigure(encoding="utf-8", errors=_errors)
     sys.exit(main())

@@ -11,6 +11,9 @@
  "changed: reordered grants and scopes, and whitespace": {
   "ok": false
  },
+ "covers: a delegate not granted, where another is": {
+  "ok": false
+ },
  "covers: a grant": {
   "ok": true
  },
@@ -63,6 +66,26 @@
    [
     "README.md",
     "delegates: director is granted for itself"
+   ]
+  ]
+ },
+ "faults: a delegate for itself, its scope and its grant repeated": {
+  "ok": [
+   [
+    "README.md",
+    "delegates: pat is granted for itself"
+   ],
+   [
+    "README.md",
+    "delegates: pat for pat names the scope merge-line twice"
+   ],
+   [
+    "README.md",
+    "delegates: pat is granted for itself"
+   ],
+   [
+    "README.md",
+    "delegates: pat for pat is granted twice"
    ]
   ]
  },
@@ -270,6 +293,9 @@
  "rule 4 before rule 5: a # ref beside a second ref": {
   "ok": "rule 4: the Context names a gate on another repo's entry"
  },
+ "rule 4 before rule 6: an act on another repo's gate": {
+  "ok": "rule 4: the Context names a gate on another repo's entry"
+ },
  "rule 4: another repo's entry": {
   "ok": "rule 4: the Context names a gate on another repo's entry"
  },
@@ -278,6 +304,15 @@
  },
  "rule 5: two gates": {
   "ok": "rule 5: the gated Context is not one entry and one gate"
+ },
+ "rule 6: a look with a Scope": {
+  "ok": "rule 6: the item is not a decide"
+ },
+ "rule 6: an act with a Scope": {
+  "ok": "rule 6: the item is not a decide"
+ },
+ "rule 6: an unmarked item with a Scope": {
+  "ok": "rule 6: the item is not a decide"
  },
  "rule: covered": {
   "ok": null

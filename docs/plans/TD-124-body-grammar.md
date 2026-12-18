@@ -7,7 +7,7 @@ to 6; the rounds ended at the cap, round 6's review judging it worth building as
 (TD-126); Draft 9 applies it. Its review found nothing build-changing, so the rounds end by the stop rule. Paul said Go on 2026-11-16 (#401); the builds are TD-133 (B1), TD-134 (B2), TD-135 (B3) and TD-136 (B4). The record: [docs/reviews/TD-124.md](../reviews/TD-124.md). In plain
 words: [docs/synopses/TD-124.md](../synopses/TD-124.md).
 
-**Entry:** [TD-124](../ledger/TD-124.md), from Paul's conversation of 2026-11-15, after his hold on TD-119.
+**Entry:** [TD-124](../ledger/archive/TD-124.md), from Paul's conversation of 2026-11-15, after his hold on TD-119.
 
 ## The problem
 

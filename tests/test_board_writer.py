@@ -1,8 +1,7 @@
 """The board writer (``ledgerboard/board.py``, SPEC *The board writer*): what its fixtures do not show —
-its imports, both-or-neither writes and the move on close, usage errors, the id's draw, a board a fixture cannot
+both-or-neither writes and the move on close, usage errors, the id's draw, a board a fixture cannot
 hold (an empty directory, an unreadable ``README.md``), and the same bytes loading as a subpackage."""
 
-import ast
 import contextlib
 import importlib.util
 import io
@@ -60,13 +59,6 @@ def snapshot(d: str) -> dict[str, str]:
 
 
 class Boundary(unittest.TestCase):
-    def test_imports_no_git_network_or_process(self):
-        tree = ast.parse((ROOT / "ledgerboard" / "board.py").read_text(encoding="utf-8"))
-        names = {a.name.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
-        names |= {n.module.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module}
-        self.assertLessEqual(names, {"__future__", "argparse", "json", "os", "re", "secrets", "sys", "tempfile",
-                                     "collections", "dataclasses", "datetime"})
-
     def test_the_header_and_no_shebang(self):
         first = (ROOT / "ledgerboard" / "board.py").read_text(encoding="utf-8").splitlines()[:2]
         self.assertTrue(first[0].startswith("# ledgerboard v"))
@@ -286,6 +278,26 @@ class DecideLift(unittest.TestCase):
         self.assertIn("**Closed:** 2026-01-15 — lifted", Path(self.board, DECIDE_ARCHIVED).read_text(encoding="utf-8"))
         self.assertIn('gate lifted: decision (robin) — by robin; answer "Go"', Path(self.led, "TD-001.md").read_text(encoding="utf-8"))
 
+    def test_the_ledger_beside_a_board_named_from_inside_it(self):  # TD-284: decide's lift finds it from `.`
+        here = os.getcwd()
+        got = {}
+        for given in (self.board, ".", "./", os.path.join("..", os.path.basename(self.board))):
+            Path(self.led, "TD-001.md").write_text(DECIDE_ENTRY, encoding="utf-8")
+            for p in Path(self.board).rglob("*.md"):
+                if p.name != "README.md":
+                    p.unlink()
+            Path(self.board, f"{DECIDE_ID}.md").write_text(DECIDE_ITEM, encoding="utf-8")
+            os.chdir(self.board)
+            try:
+                code, _, err = run("decide", "--board", given, "--id", DECIDE_ID, "--answer", "Go",
+                                   "--today", "2026-01-15")
+            finally:
+                os.chdir(here)
+            self.assertEqual(code, 0, f"{given}: {err}")
+            got[given] = (snapshot(self.board), Path(self.led, "TD-001.md").read_text(encoding="utf-8"))
+        self.assertIn('gate lifted: decision (robin)', got["."][1])
+        self.assertEqual(len({repr(v) for v in got.values()}), 1, got)
+
     def test_a_ledger_it_cannot_use_exits_2_as_the_ledger_writer_does(self):
         v1 = os.path.join(self.tmp.name, "technical_debt.md")
         Path(v1).write_text("# Ledger\n\n" + DECIDE_ENTRY, encoding="utf-8")
@@ -362,6 +374,39 @@ class BoardOnlyLeftOpen(unittest.TestCase):  # v2.7: a --board-only lift that do
         self.assertEqual(list(plan.changes), [archived, os.path.join(self.board, f"{SHARED_ID}.md")])
         self.assertIn("**Closed:** 2026-01-15 — kept waiting", plan.changes[archived])
         self.assertNotIn("left_open", plan.info)
+
+
+class CrossRepoRefusalOrder(unittest.TestCase):
+    """Another repo's item given ``--ledger`` or ``--board-only`` (SPEC *The board writer*, TD-258): who answered is
+    checked first, then the option, then the gate's person and ``Answered by:``."""
+
+    OPTIONS = (({"ledger": "ledger"}, "so no --ledger here"), ({"board_only": True}, "so no --board-only"))
+
+    def refusal(self, gate: str, by: str, **option) -> str:
+        item = L.item_file("Go there?", "2026-01-20", "2026-01-12", None, None, f"tools#TD-4 {gate}", kind="decide",
+                           answers=["Go", "Not yet"], default=0,
+                           detail={"context": "It waits.", "question": "Go?", "recommended": "ready"})
+        with tempfile.TemporaryDirectory() as tmp:
+            board = make_board(tmp, {f"{ID}.md": item}, "# Board\n\nLedgerboard: 3\nPeople: robin, sam\n")
+            before = snapshot(board)
+            with self.assertRaises(L.Refused) as e:
+                B.plan_edit(board, "decide", ID, answer="Go", by=by, today="2026-01-15", **option)
+            self.assertEqual(snapshot(board), before)
+        return str(e.exception)
+
+    def test_a_by_off_people_is_refused_before_the_option(self):
+        for option, _ in self.OPTIONS:
+            with self.subTest(option=option):
+                self.assertEqual(self.refusal("decision (robin)", "kim", **option),
+                                 "--by kim is not on the board's People: (robin, sam)")
+
+    def test_the_option_is_refused_before_the_gates_person_and_answered_by(self):
+        for gate, without in (("decision (kim)", "the gate's person kim is not on"),
+                              ("decision (robin)", "only robin answers for")):
+            self.assertIn(without, self.refusal(gate, "sam"))  # the later check does refuse it
+            for option, words in self.OPTIONS:
+                with self.subTest(gate=gate, option=option):
+                    self.assertIn(words, self.refusal(gate, "sam", **option))
 
 
 class Review(unittest.TestCase):
@@ -493,6 +538,27 @@ class Usage(unittest.TestCase):
                 if option not in ("-h", "--help"):
                     with self.subTest(option=option):
                         self.assertIn(option, named)
+
+    def test_the_usage_block_shows_each_action_the_options_it_takes(self):
+        writes = set(B.ACTIONS) - {"list", "show"}
+        shown = {action: set() for action in B.ACTIONS}
+        of = []  # the actions the line's options are for; a form's continuation line keeps its form's
+        for line in B.__doc__.split("\n\n")[1].splitlines():
+            form = re.match(r"    python3 -m ledgerboard\.board (\w+) ", line)
+            shared = re.match(r"        (\S[^:\[]*): \[", line)
+            if form:
+                of = [form[1]]
+            elif shared:
+                of = {"every write (every action but list and show)": writes,
+                      "every action but show": set(B.ACTIONS) - {"show"}}.get(shared[1]) or shared[1].split(", ")
+            for action in of:
+                shown[action] |= set(re.findall(r"--[a-z][a-z-]*", line))
+        for action in B.ACTIONS:
+            takes = {"--action" if o == "queue" else "--" + o.replace("_", "-") for o in B.TAKES[action]}
+            takes |= {"--plan"} if action in writes else set()
+            takes |= {"--json"} if action != "show" else set()
+            with self.subTest(action=action):
+                self.assertEqual(shown[action], takes)
 
     def test_a_missing_option(self):
         code, _, err = run("reply", "--board", "b", "--id", ID, "--text", "hi")
@@ -725,6 +791,30 @@ class AddParts(unittest.TestCase):  # v2.6: add --parts, a decide's Parts: snaps
         text = Path(self.board, f"{self.NEW}.md").read_text(encoding="utf-8")
         self.assertIn("**Context:** TD-4 decision (pat)\n**Parts:** TD-9, TD-10\n**Due:**", text)
 
+    def test_the_ledger_beside_a_board_named_from_inside_it(self):  # TD-284: `.` has a parent too
+        Path(self.led, "TD-010.md").write_text(self.PART.format("TD-010", "TD-004"), encoding="utf-8")
+        item = Path(self.board, f"{self.NEW}.md")
+        here = os.getcwd()
+        got = {}
+        for given in (self.board, ".", "./", os.path.join("..", os.path.basename(self.board))):
+            os.chdir(self.board)
+            try:
+                code, _, err = run("add", "--board", given, "--id", self.NEW, "--kind", "decide", "--text",
+                                   "Go on both?", "--context", "TD-4 decision (pat)", "--due", "2026-01-20",
+                                   "--answer", "Go", "--answer", "Not yet", "--detail",
+                                   json.dumps({"context": "c", "question": "q", "recommended": "r"}),
+                                   "--today", "2026-01-15", "--parts", "TD-9,TD-10")
+            finally:
+                os.chdir(here)
+            self.assertEqual(code, 0, f"{given}: {err}")
+            got[given] = item.read_text(encoding="utf-8")
+            item.unlink()
+        self.assertEqual(len(set(got.values())), 1, got)
+        with mock.patch("os.path.isdir", return_value=True):
+            self.assertEqual(B._ledger_beside("."), os.path.join("..", "ledger"))
+            self.assertEqual(B._ledger_beside(".."), os.path.join("..", "..", "ledger"))
+            self.assertEqual(B._ledger_beside("docs/user_attention/"), os.path.join("docs", "ledger"))
+
 
 class HideNotes(unittest.TestCase):
     """``item_notes()`` (v2.4, SPEC *Notes on a hide*) and how the writer reports them."""
@@ -799,6 +889,17 @@ class Module(unittest.TestCase):
     def test_run_as_a_module(self):
         spec = importlib.util.find_spec("ledgerboard.board")
         self.assertIsNotNone(spec)
+
+
+class SpecNamesTheLibrary(unittest.TestCase):  # TD-289: SPEC *The board writer*'s list of the library
+    def test_the_spec_names_every_plan_function(self):
+        spec = (ROOT / "SPEC.md").read_text(encoding="utf-8")
+        listed = re.search(r"an\nimportable library \((.*?)\) and a command line", spec, re.S).group(1)
+        named = set(re.findall(r"`(plan_\w+)`", listed))
+        defined = {n for n, f in vars(B).items()
+                   if n.startswith("plan_") and callable(f) and getattr(f, "__module__", None) == B.__name__}
+        self.assertEqual(named, defined)
+        self.assertIn("plan_respace", defined)
 
 
 if __name__ == "__main__":

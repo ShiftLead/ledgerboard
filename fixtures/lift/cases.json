@@ -1385,6 +1385,13 @@
    "file": "TD-582",
    "gate": "until 2026-01-12",
    "by": "host-a"
+  },
+  {
+   "name": "override_with_a_comment_refused",
+   "file": "TD-500",
+   "gate": "decision (pat)",
+   "by": "sam",
+   "override": "pat is away <!-- a month --> for now"
   }
  ],
  "same_text": [
@@ -1457,6 +1464,22 @@
    "to": "sam",
    "by": "pat",
    "why": "away"
+  },
+  {
+   "name": "why_with_a_comment_refused",
+   "file": "TD-500",
+   "frm": "pat",
+   "to": "sam",
+   "by": "pat",
+   "why": "pat is away <!-- a month --> for now"
+  },
+  {
+   "name": "why_with_half_a_comment",
+   "file": "TD-500",
+   "frm": "pat",
+   "to": "sam",
+   "by": "pat",
+   "why": "pat is away --> for now"
   }
  ],
  "reassigns": [

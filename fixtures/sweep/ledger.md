@@ -712,3 +712,70 @@ and the banner is read by every visitor.
 --> with words after it
 
 **Fix:** none.
+
+## TD-286:
+
+**Priority:** Low
+**Added:** 2026-09-01
+**Status:** Open
+**Blocked by:** decision (pat)
+
+**Why:** no title and no Ask, so the words name the entry and its gate (v4.0).
+
+## TD-287: <!-- no title yet -->
+
+**Priority:** Low
+**Added:** 2026-09-01
+**Status:** Open
+**Blocked by:** decision (kim)
+
+**Why:** only a comment for a title, its person on another repo's board (v4.0).
+
+## TD-288:
+
+**Priority:** Low
+**Added:** 2026-09-01
+**Status:** Open
+**Blocked by:** decision (pat)
+
+**Why:** no title, its Ask asked (v4.0).
+
+**Ask:** Should the untitled entry be kept?
+
+## TD-289: A commented-out template's Context before the real one (v4.0)
+
+**Priority:** Low
+**Added:** 2026-09-01
+**Status:** Open
+**Blocked by:** decision (pat)
+
+**Why:** a case.
+
+<!-- template
+
+**Context:** template words
+-->
+
+**Ask:** Should the footer show the year?
+
+**Context:** The footer shows the month today.
+
+**Fix:** show it.
+
+## TD-290: A Context only inside a comment, so no context is read (v4.0)
+
+**Priority:** Low
+**Added:** 2026-09-01
+**Status:** Open
+**Blocked by:** decision (pat)
+
+**Why:** a case.
+
+**Ask:** Should the footer show the week?
+
+<!-- template
+
+**Context:** template words
+-->
+
+**Fix:** none.

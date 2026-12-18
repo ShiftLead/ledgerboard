@@ -54,7 +54,7 @@
    "ok": "## **Go on the parts?**\n\n**Kind:** decide\n**Added:** 2026-01-06\n**Session:** w-1\n**Context:** TD-500 decision (pat)\n**Parts:** TD-501, TD-502\n**Due:** 2026-01-20\n**Answers:** Go (default) | Not yet | One more round\n**Decided:** 2026-01-15 by pat — Go\n**Closed:** 2026-01-15 — lifted\n"
   },
   "no_gate_refused": {
-   "refused": "only an item whose Context names a gate is closed by its answer"
+   "refused": "only an item whose Context names exactly one gate is closed by its answer"
   },
   "not_a_decide_refused": {
    "refused": "only a decide closes the item it answers (close)"
@@ -529,6 +529,9 @@
   "override_of_an_event_refused": {
    "refused": "an override lifts a decision, not event (vendor-ships)"
   },
+  "override_with_a_comment_refused": {
+   "refused": "the lift's words hold an HTML comment, which the Log does not read, so its line would not read back as written — give the words without it"
+  },
   "override_with_answer_refused": {
    "refused": "lifting decision (pat) takes no answer"
   },
@@ -566,6 +569,12 @@
   },
   "same_person_refused": {
    "refused": "a reassign names another person: decision (pat) is already PAT's"
+  },
+  "why_with_a_comment_refused": {
+   "refused": "the reassign's words hold an HTML comment, which the Log does not read, so its line would not read back as written — give the words without it"
+  },
+  "why_with_half_a_comment": {
+   "ok": "## TD-500: A parent waiting on its go\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** decision (sam)\n\n**Why:** the design is still being shaped.\n\n**Ask:** say go once the parts read right.\n\n**Log:**\n- 2026-01-02: filed by pat, session w-1: \"file the parent\"\n- 2026-01-02: gate added: decision (Pat)\n- 2026-01-15: gate reassigned: decision (Pat) → decision (sam) — by pat; pat is away --> for now\n"
   }
  },
  "reassigns": [

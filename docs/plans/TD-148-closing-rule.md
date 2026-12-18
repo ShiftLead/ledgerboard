@@ -1,6 +1,7 @@
 # TD-148: an entry's closing rule is no section's text
 
-**Status:** Draft 10, 2026-12-17. Class: **wide** (a change to the published, vendored format:
+**Status:** Not built: TD-148 was dropped as overtaken on 2026-12-17, on Paul's word (its Log says why); what follows
+is the design as it stood. Draft 10, 2026-12-17. Class: **wide** (a change to the published, vendored format:
 what `check()` flags, what three readers read and where the writers put what they add; cap 6 rounds, cadence.md
 §4.8). The rounds ended at the cap (round 6); Paul's answer was **One more round** (2026-12-16), and the rounds ended
 again after that bought round, round 7 (TD-312). Build-changing findings per design review, rounds 1 to 7: 3, 2, 3, 4,
@@ -9,7 +10,7 @@ around the rule, is settled since round 3. The author recommends One more round:
 is new since the design review, and no design review has read it. The record:
 [docs/reviews/TD-148.md](../reviews/TD-148.md). In plain words: [docs/synopses/TD-148.md](../synopses/TD-148.md).
 
-**Entry:** [TD-148](../ledger/TD-148.md), `Part of` TD-124 (the body grammar, [its plan](TD-124-body-grammar.md)),
+**Entry:** [TD-148](../ledger/archive/TD-148.md), `Part of` TD-124 (the body grammar, [its plan](TD-124-body-grammar.md)),
 found by agent-cadence's grinder vendoring v3.3 (agent-cadence TD-283).
 
 ## The problem

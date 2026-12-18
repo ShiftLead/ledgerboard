@@ -1,9 +1,10 @@
 """release.sh --tag: it tags from any checkout whose HEAD is origin/main, and from nowhere else (TD-009).
+Each refusal of release.sh, and the checks a release runs before it commits, in throwaway repos (TD-224).
 And the fixture set's release, fixtures/MANIFEST (TD-040): fixtures/run.py's --stamp, --check-tracked and
 --check-header over sets built in temporary directories, release.sh's stamp block run and pinned, and the tag.
 
-Each ReleaseTag test builds a throwaway origin from this tree's release.sh, ledgerboard/ and fixtures/run.py,
-clones it, and runs the clone's release.sh. git's identity comes from the environment, never config.
+Each ReleaseTag and ReleaseCommit test builds a throwaway origin from this tree's release.sh, ledgerboard/__init__.py
+and fixtures/run.py, with a one-test suite of its own, clones it, and runs the clone's release.sh. git's identity comes from the environment, never config.
 """
 
 import hashlib
@@ -25,14 +26,17 @@ ENV = {
     "GIT_COMMITTER_NAME": "test", "GIT_COMMITTER_EMAIL": "test@example.invalid",
     "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1",
 }
+OTHER = "99.0"  # a release no header names
+PROBE = "import unittest\n\n\nclass Probe(unittest.TestCase):\n    def test_probe(self):\n        self.assertTrue({ok})\n"
 
 
 def git(cwd, *args):
     return subprocess.run(["git", *args], cwd=cwd, env=ENV, check=True, capture_output=True, text=True, encoding="utf-8").stdout.strip()
 
 
-@unittest.skipUnless(shutil.which("git") and shutil.which("bash"), "needs git and bash")
-class ReleaseTag(unittest.TestCase):
+class Throwaway(unittest.TestCase):
+    """The throwaway origin and its clone, `self.anchor`; holds no test of its own."""
+
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp)
@@ -41,6 +45,10 @@ class ReleaseTag(unittest.TestCase):
         for f in FILES:
             (seed / f).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / f, seed / f)
+        (seed / "tests").mkdir()
+        (seed / "tests" / "test_probe.py").write_text(PROBE.format(ok=True), encoding="utf-8")
+        self.prepare(seed)
+        (seed / ".gitignore").write_text("__pycache__/\n", encoding="utf-8")
         # A PR that changes the module leaves its header stale until the release stamps it (release.sh),
         # so the seed is stamped here as the release would be: the tag checks a released module.
         first, rest = (seed / "ledgerboard" / "__init__.py").read_bytes().split(b"\n", 1)
@@ -56,9 +64,35 @@ class ReleaseTag(unittest.TestCase):
         git(self.tmp, "clone", "-q", "origin.git", "anchor")
         self.anchor = self.tmp / "anchor"
 
-    def tag(self, cwd):
-        return subprocess.run(["bash", "release.sh", "--tag", self.version], cwd=cwd, env=ENV, check=False,
+    def prepare(self, seed: Path):
+        """What a class adds to the seed before it is stamped."""
+
+    def release(self, cwd, *args):
+        return subprocess.run(["bash", "release.sh", *args], cwd=cwd, env=ENV, check=False,
                               capture_output=True, text=True, encoding="utf-8")
+
+    def tag(self, cwd):
+        return self.release(cwd, "--tag", self.version)
+
+    def land(self, rel: str, text: str):
+        """Commit `rel` as `text` and push it, from a second clone: the anchor's origin/main is then stale."""
+        other = self.tmp / "other"
+        if not other.exists():
+            git(self.tmp, "clone", "-q", "origin.git", "other")
+        (other / rel).parent.mkdir(parents=True, exist_ok=True)
+        (other / rel).write_text(text, encoding="utf-8")
+        git(other, "add", rel)
+        git(other, "commit", "-qm", f"land {rel}")
+        git(other, "push", "-q", "origin", "main")
+        return git(other, "rev-parse", "HEAD")
+
+    def assertRefused(self, r, why: str):
+        """Refused by release.sh's own check (exit 2 and its words), not by a later command that failed."""
+        self.assertEqual((r.returncode, r.stdout, r.stderr), (2, "", why + "\n"))
+
+
+@unittest.skipUnless(shutil.which("git") and shutil.which("bash"), "needs git and bash")
+class ReleaseTag(Throwaway):
 
     def test_a_worktree_at_a_detached_origin_main_tags(self):
         wt = self.tmp / "wt"
@@ -88,6 +122,87 @@ class ReleaseTag(unittest.TestCase):
         self.assertIn("fixtures: run.py: its sha256 does not match MANIFEST — edited after its release", r.stdout + r.stderr)
         self.assertEqual(git(self.anchor, "tag"), "")
 
+    def test_a_dirty_tree_is_refused(self):
+        stray = self.anchor / "stray.txt"
+        stray.write_text("x\n", encoding="utf-8")
+        self.assertRefused(self.tag(self.anchor), "the tree is not clean")
+        stray.unlink()
+        with open(self.anchor / "release.sh", "a", encoding="utf-8") as f:
+            f.write("# edited\n")
+        self.assertRefused(self.tag(self.anchor), "the tree is not clean")
+        self.assertEqual(git(self.anchor, "tag"), "")
+
+    def test_a_tag_that_exists_is_refused(self):
+        self.assertEqual(self.tag(self.anchor).returncode, 0)
+        self.assertRefused(self.tag(self.anchor), f"v{self.version} exists")
+
+    def test_a_header_naming_another_release_is_refused(self):
+        r = self.release(self.anchor, "--tag", OTHER)
+        self.assertRefused(r, f"ledgerboard/__init__.py: the header does not name v{OTHER}")
+        self.assertEqual(git(self.anchor, "tag"), "")
+
+    def test_a_stale_origin_main_is_fetched(self):
+        self.land("note.md", "merged since the anchor last fetched\n")
+        self.assertEqual(git(self.anchor, "rev-parse", "HEAD"), git(self.anchor, "rev-parse", "origin/main"))
+        self.assertRefused(self.tag(self.anchor), "HEAD is not origin/main — pull, or: git checkout --detach origin/main")
+        self.assertEqual(git(self.anchor, "tag"), "")
+
+    def test_a_bad_version_is_refused(self):
+        for args in ((), ("--tag",), ("--tag", "v" + self.version), ("--tag", "3"), ("3.6.1",)):
+            with self.subTest(args=args):
+                self.assertRefused(self.release(self.anchor, *args), "usage: release.sh [--tag] <major.minor>")
+
+
+@unittest.skipUnless(shutil.which("git") and shutil.which("bash"), "needs git and bash")
+class ReleaseCommit(Throwaway):
+    """release.sh <x.y>, run whole: what it refuses, and that a failing check stops it before its commit.
+
+    The seed's fixtures/run.py is this tree's with its cases cut to one, fixtures/probe.json, so a run is quick."""
+
+    def prepare(self, seed):
+        run = seed / "fixtures" / "run.py"
+        text = run.read_text(encoding="utf-8")
+        main = '\nif __name__ == "__main__":\n'
+        self.assertEqual(text.count(main), 1)
+        run.write_text(text.replace(main, '\ndef cases(L, root):\n    yield root / "probe.json", "good"\n\n' + main), encoding="utf-8")
+        (seed / "fixtures" / "probe.json").write_text('"good"\n', encoding="utf-8")
+
+    def assertNothingCommitted(self, main: str):
+        self.assertEqual(git(self.anchor, "log", "--all", "--format=%s", "--grep=^Release v"), "")
+        self.assertEqual(git(self.anchor, "rev-parse", "HEAD"), main)
+
+    def test_it_commits_from_a_fresh_origin_main(self):
+        main = self.land("note.md", "merged since the anchor last fetched\n")
+        r = self.release(self.anchor, OTHER)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(git(self.anchor, "log", "-1", "--format=%s %D"), f"Release v{OTHER} HEAD -> release-v{OTHER}")
+        self.assertEqual(git(self.anchor, "rev-parse", "HEAD^"), main)
+        self.assertEqual(git(self.anchor, "status", "--porcelain"), "")
+        self.assertIn(f"# ledgerboard v{OTHER} sha256:", git(self.anchor, "show", "HEAD:ledgerboard/__init__.py"))
+
+    def test_a_dirty_tree_or_a_released_version_is_refused(self):
+        main = git(self.anchor, "rev-parse", "HEAD")
+        git(self.anchor, "tag", f"v{OTHER}")
+        self.assertRefused(self.release(self.anchor, OTHER), f"v{OTHER} exists")
+        (self.anchor / "stray.txt").write_text("x\n", encoding="utf-8")
+        self.assertRefused(self.release(self.anchor, OTHER), "the tree is not clean")
+        self.assertNothingCommitted(main)
+        self.assertEqual(git(self.anchor, "branch", "--format=%(refname:short)"), "main")
+
+    def test_a_failing_fixture_stops_it(self):
+        main = self.land("fixtures/probe.json", '"bad"\n')
+        r = self.release(self.anchor, OTHER)
+        self.assertEqual(r.returncode, 1, r.stderr)
+        self.assertIn("FAIL probe.json: ", r.stdout)
+        self.assertNothingCommitted(main)
+
+    def test_a_failing_suite_stops_it(self):
+        main = self.land("tests/test_probe.py", PROBE.format(ok=False))
+        r = self.release(self.anchor, OTHER)
+        self.assertEqual(r.returncode, 1, r.stderr)
+        self.assertIn("FAIL: test_probe", r.stderr)
+        self.assertNothingCommitted(main)
+
 
 def _sha(b: bytes) -> str:
     return hashlib.sha256(b).hexdigest()
@@ -104,17 +219,28 @@ def _run(run: Path, *args, stdin: bytes | None = None):
     return subprocess.run([sys.executable, str(run), *args], input=stdin, capture_output=True, check=False)
 
 
-def _utf8_names() -> bool:
-    """Whether Python reads and writes a file's name as UTF-8 here (TD-204)."""
-    try:
-        return os.fsencode("\u00e9") == "\u00e9".encode()
-    except UnicodeEncodeError:
-        return False
-
-
 # A locale that is not UTF-8, with Python's own switch to UTF-8 off (PEP 538, PEP 540).
 ASCII_ENV = {**ENV, "LC_ALL": "C", "PYTHONUTF8": "0", "PYTHONCOERCECLOCALE": "0"}
 ASCII_ENV.pop("PYTHONIOENCODING", None)
+E_ACUTE = "\u00e9.md".encode()  # é.md's UTF-8 bytes: a name made and passed by its bytes, whatever the locale
+
+
+def _latin1_env(tmp: Path) -> dict | None:
+    """ASCII_ENV under an ISO-8859-1 locale compiled into ``tmp`` (``LOCPATH``), or None where it cannot be made
+    or Python does not take it as its file system encoding (TD-266)."""
+    loc = tmp / "locales"
+    loc.mkdir(exist_ok=True)
+    try:
+        made = subprocess.run(["localedef", "-i", "en_US", "-f", "ISO-8859-1", str(loc / "en_US.ISO-8859-1")],
+                              capture_output=True, check=False, timeout=60)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    env = {**ASCII_ENV, "LOCPATH": str(loc), "LC_ALL": "en_US.ISO-8859-1"}
+    if made.returncode not in (0, 1):  # 1: made, with warnings
+        return None
+    r = subprocess.run([sys.executable, "-c", "import sys; print(sys.getfilesystemencoding())"], env=env,
+                       capture_output=True, check=False)
+    return env if r.stdout.strip() in (b"iso8859-1", b"latin-1") else None
 
 
 def _symlinks_work(d: Path) -> bool:
@@ -276,12 +402,15 @@ class Manifest(unittest.TestCase):
         self.assertIn(b"fixtures: 'link.md': not a regular file", r.stderr)
         self.assertEqual((self.root / "MANIFEST").read_bytes(), before)
 
-    @unittest.skipUnless(_utf8_names(), "the file system encoding is not UTF-8 (TD-266)")
+    def write_bytes_name(self, name: bytes, data: bytes = b"x\n"):
+        with open(os.path.join(os.fsencode(self.root), name), "wb") as f:
+            f.write(data)
+
     def test_a_non_ascii_name(self):
-        self.write("\u00e9.md")
+        self.write_bytes_name(E_ACUTE)
         self.stamp()
         self.assertIn("\u00e9.md", [p for _, p in self.m.manifest_entries(self.root)])
-        self.write("\u00e9.md", b"changed\n")
+        self.write_bytes_name(E_ACUTE, b"changed\n")
         self.assertEqual(self.problems(), ["\u00e9.md: its sha256 does not match MANIFEST — edited after its release"])
 
     def test_an_unreadable_directory_is_not_left_out(self):
@@ -314,7 +443,7 @@ class Manifest(unittest.TestCase):
                     self.skipTest("the file system refuses the name")
                 got = self.problems()
                 os.unlink(os.path.join(os.fsencode(self.root), name))
-                self.assertEqual(got, [f"{os.fsdecode(name)!r}: {want}"])
+                self.assertEqual(got, [f"{name.decode('utf-8', 'surrogateescape')!r}: {want}"])
 
     def test_the_release_mismatch(self):
         self.stamp("2.4")
@@ -367,11 +496,10 @@ class Manifest(unittest.TestCase):
     def tracked(self, *paths: bytes):
         return _run(self.run_py, "--check-tracked", stdin=b"".join(p + b"\0" for p in paths))
 
-    @unittest.skipUnless(_utf8_names(), "the file system encoding is not UTF-8 (TD-266)")
     def test_check_tracked(self):
-        self.write("\u00e9.md")
+        self.write_bytes_name(E_ACUTE)
         self.stamp()
-        files = (b"MANIFEST", b"a.md", b"run.py", "\u00e9.md".encode(), b"__pycache__/x.pyc")
+        files = (b"MANIFEST", b"a.md", b"run.py", E_ACUTE, b"__pycache__/x.pyc")
         r = self.tracked(*files)
         self.assertEqual((r.returncode, r.stdout, r.stderr), (0, b"", b""))
         r = self.tracked(*files[:2], *files[3:])
@@ -416,6 +544,33 @@ class Manifest(unittest.TestCase):
                 r = run(b"extra\xff")
                 self.assertEqual((r.returncode, r.stdout), (2, b""))
                 self.assertIn(b"unrecognized arguments: extra\\udcff\n", r.stderr)
+
+    def test_a_non_ascii_name_in_any_locale(self):  # TD-266
+        self.write_bytes_name(E_ACUTE)
+        pkg = str(self.package())
+        envs = {"utf-8": {**ASCII_ENV, "PYTHONUTF8": "1"}, "C": ASCII_ENV, "iso-8859-1": _latin1_env(self.tmp)}
+        want = None
+        for name, env in envs.items():
+            with self.subTest(locale=name):
+                if env is None:
+                    self.skipTest("no ISO-8859-1 locale can be made here (localedef)")
+                def run(*args, stdin=None, env=env):
+                    return subprocess.run([sys.executable, str(self.run_py), *args], input=stdin, env=env,
+                                          capture_output=True, check=False)
+                if os.path.lexists(self.root / "MANIFEST"):
+                    os.unlink(self.root / "MANIFEST")
+                stamped = run("--stamp", "2.4")
+                self.assertEqual((stamped.returncode, stamped.stderr), (0, b""))
+                manifest = (self.root / "MANIFEST").read_bytes()
+                self.assertIn(b"  " + E_ACUTE + b"\n", manifest)
+                header = run("--check-header", "--module", pkg)
+                tracked = run("--check-tracked", stdin=b"\0".join((b"MANIFEST", b"a.md", b"run.py", E_ACUTE)))
+                self.assertEqual((header.returncode, header.stderr), (0, b""))
+                self.assertEqual((tracked.returncode, tracked.stdout, tracked.stderr), (0, b"", b""))
+                got = (stamped.stdout, manifest, header.stdout)
+                self.assertEqual(got, want or got)
+                want = got
+        self.assertIn(b"fixtures: ok (v2.4, 3 files)\n", want[2])
 
     # 6b
     def test_paths_with_spaces(self):

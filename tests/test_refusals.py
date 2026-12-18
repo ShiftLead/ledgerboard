@@ -1,6 +1,6 @@
-"""The writers' refusals of bad input that no fixture or other test holds (TD-198): each case calls one writer
-function, or a command line, with the input one refusal names and checks that refusal's words, so deleting the
-refusal fails a test. decided_file()'s
+"""The writers' and the verdicts' refusals of bad input that no fixture or other test holds (TD-198, TD-227): each
+case calls one function, or a command line, with the input one refusal names and checks that refusal's words, so
+deleting the refusal fails a test. decided_file()'s
 two read-back guards are reached by making the reader disagree: no input is known to reach either (a fuzz of the
 two writers found one for item_file()'s guard alone), and SPEC states the rule they hold. respace()'s is reached
 the same way (TD-222): the other read-back guards are held by fixtures."""
@@ -51,6 +51,8 @@ class ItemFile(Case):
         self.refused("an act needs its Due date", item, due=None)
         self.refused("a session name holds no whitespace", item, session="w 9")
         self.refused("a host name holds no whitespace", item, session="w-9", host="host a")
+        self.refused("none of ` , ; ( )", item, session="w(9")  # TD-277: the check's head-name excludes it
+        self.refused("a host name holds no whitespace and none of ` , ; ( )", item, session="w-9", host="(a")
 
     def test_its_answers_and_default(self):
         self.refused("answers is a list of strings", item, "decide", answers="Go | Not yet", detail=DETAIL)
@@ -123,6 +125,12 @@ class EditItem(Case):
                      answer="Go", by="pat", delegate="the director")
         self.refused("a delegated answer names the person it is for (by)", self.edit, DECIDE, "decide",
                      answer="Go", delegate="director")
+        self.refused("rule 1: the item has no Scope", self.edit, DECIDE, "decide", answer="Go", by="pat",
+                     delegate="director")
+        scoped_act = ACT + "**Scope:** merge-line\n"  # a hand-written Scope: the writers put none on an act
+        self.assertEqual(L.parse_item(scoped_act).scope, "merge-line")
+        self.refused("rule 6: the item is not a decide", self.edit, scoped_act, "decide", answer="Done", by="pat",
+                     delegate="director")  # TD-279: a grant covers questions only
         self.refused("unknown action close", self.edit, ACT, "close")
 
 
@@ -148,6 +156,17 @@ class Gates(Case):
         self.refused("'pat lee' is not a person's name", L.reassign_gate, ENTRY.format(gate="decision (pat)"),
                      "pat lee", "sam", by="pat", why="away", today="2026-01-15")
 
+    def test_a_delegate_and_a_scope_are_one_name_each(self):
+        for delegate, scope, words in (("the director", "design", "a delegate, 'the director', is not a person's name"),
+                                       ("director", "the design", "a scope, 'the design', is one name")):
+            with self.subTest(words=words):
+                self.refused(words, L.lift_gate, ENTRY.format(gate="decision (pat)"), "decision (pat)", "pat",
+                             answer="Go", delegate=delegate, scope=scope, today="2026-01-15")
+
+    def test_ask_gate(self):
+        self.refused("ask_gate takes one entry's text", L.ask_gate, None, "pat", "Go on it?", "It is built.",
+                     ["Go", "No"], ["Go"], "n1", "2026-01-15")
+
     def test_decide_lift(self):
         self.refused("who answered, 'pat lee', is not a person's name", L.decide_lift, DECIDE,
                      {"TD-5": ENTRY.format(gate="decision (pat)").replace("TD-501", "TD-5")}, "Go", "pat lee",
@@ -164,14 +183,101 @@ class Gates(Case):
                              "2026-01-15", ["pat"], answered_by)
 
 
+class EntryText(Case):
+    FILED = {"today": TODAY, "who": "pat", "session": "w-1", "words": "found it"}
+
+    def test_its_refusals(self):
+        new = L.entry_text
+        self.refused("'Kind: x': 'y' would not read back as one field", new, "TD-1", "T", {"Kind: x": "y"}, {"Why": "w"})
+        self.refused("the section 'Why' is empty", new, "TD-1", "T", {"Priority": "Low"}, {"Why": " \n "})
+        self.refused("a filed entry's Log is written from filed", new, "TD-1", "T", {"Priority": "Low"},
+                     [("Why", "w"), ("Log", "- x")], filed=self.FILED)
+        self.refused("filed: while names an entry", new, "TD-1", "T", {"Priority": "Low"}, {"Why": "w"},
+                     filed={**self.FILED, "while": "PR #4"})
+
+
+class EditEntry(Case):
+    TEXT = ENTRY.format(gate="TD-9")
+
+    def edit(self, action, text=TEXT, **kw):
+        return L.edit_entry(text, action, **kw)
+
+    def test_set_and_edit(self):
+        self.refused("set needs the fields to set", self.edit, "set")
+        self.refused("'Kind: x': 'y' would not read back as one field", self.edit, "set", fields={"Kind: x": "y"})
+        self.refused("edit needs the section's name", self.edit, "edit", section=":", words="x")
+        self.refused("the section 'Fix' needs its words", self.edit, "edit", section="Fix", words=" \n ")
+
+    def test_archive(self):
+        on = {"why": "done", "today": TODAY}
+        for successor in ("the other one", "TD-501", "TD-0501"):  # no id, and the entry itself
+            with self.subTest(successor=successor):
+                self.refused(f"superseded by another entry's TD-n or <repo>#TD-n, not {successor!r}", self.edit,
+                             "archive", superseded_by=successor, **on)
+        self.refused("the body has 2 sections named Fix", self.edit, "archive",
+                     self.TEXT + "\n**Fix:** one way.\n\n**Fix:** another.\n", **on)
+
+    def test_archive_plan(self):
+        self.refused("superseded by another entry's TD-n or <repo>#TD-n, not 'the other one'", L.archive_plan,
+                     self.TEXT, "", "TD-501", superseded_by="the other one")
+
+    def test_rename_ref(self):
+        for old, new, bad in (("nine", "TD-8", "nine"), ("TD-9", "eight", "eight")):
+            with self.subTest(bad=bad):
+                self.refused(f"rename_ref names entry ids (TD-n or <repo>#TD-n), not {bad!r}", self.edit,
+                             "rename_ref", old=old, new=new)
+
+
+class Subjects(Case):
+    def test_a_board_writes_subject(self):
+        for action in ("snooze", "due"):
+            self.refused(f"a {action} needs its date", L.subject, "tool", action, "Rotate the key", id=ID)
+        self.refused("the item's words are empty", L.subject, "tool", "done", " ** ", id=ID)
+
+    def test_a_lifts_subject(self):
+        self.refused("a lift's subject names a decision (<person>) gate, not 'until 2026-01-12'", L.lift_subject,
+                     "TD-5", "until 2026-01-12", "tool")
+        self.refused("the tool, 'my tool', is a token", L.lift_subject, "TD-5", "decision (pat)", "my tool")
+
+
+class Verdicts(Case):
+    REPO = "acme/widgets"
+    TREE = {"docs/ledger/README.md": "# Ledger\n\nLedgerboard: 2\n",
+            "docs/ledger/TD-501.md": ENTRY.format(gate="until 2026-01-12")}
+
+    def test_lift_form(self):
+        self.refused("a lift's form is read for a decision (<person>) gate, not 'until 2026-01-12'", L.lift_form,
+                     self.TREE, "TD-501", "until 2026-01-12", self.REPO)
+        self.refused("an entry is a bare TD-n, not 'acme/other#TD-501'", L.lift_form, self.TREE, "acme/other#TD-501",
+                     "decision (pat)", self.REPO)
+        self.refused("the ledger holds no open TD-502", L.lift_form, self.TREE, "TD-502", "decision (pat)", self.REPO)
+
+    def test_ask_pr_verdicts_dates_and_commits(self):
+        def verdict(commits, created, merged):
+            return L.ask_pr_verdict(self.TREE, self.TREE, [], "tool: ask pat on TD-501 (session n/a)", commits,
+                                    created, merged, self.REPO)
+        self.refused("merged_at 2026-01-14 is before created_at 2026-01-15", verdict, 1, "2026-01-15", "2026-01-14")
+        for commits in (-1, "1", True):
+            with self.subTest(commits=commits):
+                self.refused(f"commits is the PR's commit count, not {commits!r}", verdict, commits, "2026-01-15", None)
+
+    def test_covers(self):
+        self.refused("covers() reads one entry's text", L.covers, "no entry\n", "decision (pat)", [], self.REPO)
+        self.refused("a sweep board is (origin_url, basename, board)", L.covers, ENTRY.format(gate="decision (pat)"),
+                     "decision (pat)", [(None, "widgets", "a board's text", "its archive's")], self.REPO)
+
+
 class Respace(Case):
     RANK = "TD-001: 2|0|000000zzzzzzzzzz1\nTD-002: 2|0|000000zzzzzzzzzz2\n"
 
     def test_keys_that_would_not_keep_the_files_order_are_refused(self):
         self.assertEqual(L.respace(self.RANK, "")[1], ["TD-001", "TD-002"])  # as it stands, both are shortened
         real = L._spread
-        with mock.patch.object(L, "_spread", lambda lo, hi, n: real(lo, hi, n)[::-1]):
+        with mock.patch.object(L, "_spread", lambda *a: real(*a)[::-1]):
             self.refused("the respaced keys would not keep the file's order", L.respace, self.RANK, "")
+
+    def test_a_fixed_key_is_a_key(self):
+        self.refused("not a key: '|x'", L.respace, self.RANK, "", fixed=["|x"])
 
 
 README = "# Board\n\nLedgerboard: 3\nPeople: pat\n"
@@ -252,11 +358,17 @@ class BoardWriter(Case):
                 (["add", "--board", self.board, "--text", "x", "--detail", "[]"], "--detail is a JSON object"),
                 (["rank", "--rank", rank, "--action", "respace"], "a respace needs --ledger"),
                 (["rank", "--rank", rank, "--action", "rank", "--set", "TD-1=5", "--repo", "acme"],
-                 "--ledger, --fixed and --repo are a respace's")):
+                 "--ledger, --fixed and --repo are a respace's"),
+                (["rank", "--rank", rank, "--action", "rank", "--set", "TD-1"], "--set is TD-n=KEY, not 'TD-1'")):
             with self.subTest(argv=argv):
                 code, out = run_board(*argv, "--json")
                 self.assertEqual(code, 1)
                 self.assertIn(words, out)
+
+    def test_a_file_of_a_newer_major_is_refused_unread(self):
+        rank = Path(self.tmp.name, "rank.yml")
+        rank.write_text("Ledgerboard: 9\nTD-001: 5\n", encoding="utf-8")
+        self.refused("declares Ledgerboard: 9, newer than", B.plan_rank, str(rank), "rank", {"TD-1": "5"})
 
 
 E1 = ("## TD-001: The parser drops a trailing comment\n\n**Priority:** Medium\n**Added:** 2026-01-02\n"
@@ -292,6 +404,22 @@ class LedgerWriter(Case):
                      title="T")
         self.refused("--context is empty", W.plan_edit, self.led(), "set", "TD-001",
                      fields={"Blocked by": "decision (pat)"}, ask="Go on it?", context="  ", today=TODAY)
+
+    def test_open_takes_no_archive_for_a_directory(self):
+        path = self.led().path
+        self.refused("--archive is a v1 ledger's", W.Ledger.open, path, path + "/archive.md")
+
+    def test_plan_relink(self):
+        self.refused("relink takes the files to rewrite", W.plan_relink, self.led(), {})
+
+    def test_a_field_flag_is_a_name_and_a_value(self):
+        for given in ("Owner", " =pat"):  # no `=`, and no name before it
+            with self.subTest(given=given):
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+                    code = W.main(["set", "TD-001", "--ledger", self.led().path, "--field", given, "--json"])
+                self.assertEqual(code, 2)
+                self.assertIn(f"--field takes NAME=VALUE, not {given!r}", out.getvalue())
 
     def test_the_set_routes_refusals(self):
         gated = self.led("decision (pat)")

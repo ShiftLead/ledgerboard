@@ -964,6 +964,19 @@
    "today_utc": "2026-11-03",
    "today_local": "2026-11-03",
    "about": "TD-202"
+  },
+  {
+   "name": "closed_lifted",
+   "boards": [
+    {
+     "url": "git@example.com:acme/widgets.git",
+     "basename": "widgets",
+     "board": "closed_lifted.md"
+    }
+   ],
+   "today_utc": "2026-11-03",
+   "today_local": "2026-11-03",
+   "about": "TD-212"
   }
  ],
  "split": {
@@ -1746,6 +1759,128 @@
    ]
   },
   {
+   "name": "answered, no lift, closed lifted: a decision added again is asked at once",
+   "entries": {
+    "TD-1": {
+     "blocked": "decision (pat)",
+     "log": [
+      "2026-10-05: gate lifted: decision (pat) — by pat; override: settled in person",
+      "2026-10-15: gate added: decision (pat)"
+     ]
+    }
+   },
+   "boards": {
+    "widgets": {
+     "2026-10-01-00000001": {
+      "text": "Ship the widget?",
+      "added": "2026-10-01",
+      "context": "TD-1 decision (pat)",
+      "decided": "2026-10-05 by pat — One more round",
+      "closed": "2026-10-05 — lifted"
+     }
+    }
+   },
+   "days": [
+    "2026-10-15"
+   ]
+  },
+  {
+   "name": "answered, no lift, closed done: a decision added again waits out the window",
+   "entries": {
+    "TD-1": {
+     "blocked": "decision (pat)",
+     "log": [
+      "2026-10-05: gate lifted: decision (pat) — by pat; override: settled in person",
+      "2026-10-15: gate added: decision (pat)"
+     ]
+    }
+   },
+   "boards": {
+    "widgets": {
+     "2026-10-01-00000001": {
+      "text": "Ship the widget?",
+      "added": "2026-10-01",
+      "context": "TD-1 decision (pat)",
+      "decided": "2026-10-05 by pat — One more round",
+      "closed": "2026-10-05 — done"
+     }
+    }
+   },
+   "days": [
+    "2026-10-15"
+   ]
+  },
+  {
+   "name": "answered, no lift, closed lifted: an event's question is filed at once when its gate is added again",
+   "entries": {
+    "TD-1": {
+     "blocked": "event (ready)",
+     "log": [
+      "2026-10-05: gate lifted: event (ready) — by pat; override: settled in person",
+      "2026-10-15: gate added: event (ready)"
+     ]
+    }
+   },
+   "boards": {
+    "widgets": {
+     "2026-10-01-00000001": {
+      "text": "event (ready) on TD-1 can no longer happen.",
+      "added": "2026-10-01",
+      "context": "TD-1 event (ready)",
+      "decided": "2026-10-05 by pat — Rewrite the check",
+      "closed": "2026-10-05 — lifted",
+      "answers": "Drop the gate | Rewrite the check | Drop the entry",
+      "lifts": "Drop the gate"
+     }
+    }
+   },
+   "results": [
+    [
+     "TD-1",
+     "ready",
+     "impossible"
+    ]
+   ],
+   "days": [
+    "2026-10-15"
+   ]
+  },
+  {
+   "name": "answered, no lift, closed done: an event's question waits out the window when its gate is added again",
+   "entries": {
+    "TD-1": {
+     "blocked": "event (ready)",
+     "log": [
+      "2026-10-05: gate lifted: event (ready) — by pat; override: settled in person",
+      "2026-10-15: gate added: event (ready)"
+     ]
+    }
+   },
+   "boards": {
+    "widgets": {
+     "2026-10-01-00000001": {
+      "text": "event (ready) on TD-1 can no longer happen.",
+      "added": "2026-10-01",
+      "context": "TD-1 event (ready)",
+      "decided": "2026-10-05 by pat — Rewrite the check",
+      "closed": "2026-10-05 — done",
+      "answers": "Drop the gate | Rewrite the check | Drop the entry",
+      "lifts": "Drop the gate"
+     }
+    }
+   },
+   "results": [
+    [
+     "TD-1",
+     "ready",
+     "impossible"
+    ]
+   ],
+   "days": [
+    "2026-10-15"
+   ]
+  },
+  {
    "name": "an event not yet: asked once its gate is over 30 days old",
    "entries": {
     "TD-1": {
@@ -1765,6 +1900,193 @@
    "days": [
     "2026-11-03",
     "2026-11-04"
+   ]
+  },
+  {
+   "name": "no such day: a gate added line is skipped for the gate's other line",
+   "entries": {
+    "TD-1": {
+     "blocked": "event (ready)",
+     "log": [
+      "2026-10-01: filed by a-1",
+      "2026-10-04: gate added: event (ready)",
+      "2026-10-32: gate added: event (ready)"
+     ]
+    },
+    "TD-2": {
+     "blocked": "until 2026-10-01"
+    }
+   },
+   "results": [
+    [
+     "TD-1",
+     "ready",
+     "not yet"
+    ]
+   ],
+   "days": [
+    "2026-11-03",
+    "2026-11-04"
+   ]
+  },
+  {
+   "name": "no such day: a gate's only line is skipped for the first Log line",
+   "entries": {
+    "TD-1": {
+     "blocked": "event (ready)",
+     "log": [
+      "2026-10-04: looked",
+      "2026-09-31: gate added: event (ready)"
+     ]
+    },
+    "TD-2": {
+     "blocked": "until 2026-10-01"
+    }
+   },
+   "results": [
+    [
+     "TD-1",
+     "ready",
+     "not yet"
+    ]
+   ],
+   "days": [
+    "2026-11-03",
+    "2026-11-04"
+   ]
+  },
+  {
+   "name": "no such day: the first Log line is skipped for the next",
+   "entries": {
+    "TD-1": {
+     "blocked": "event (ready)",
+     "log": [
+      "2026-09-31: looked",
+      "2026-10-04: looked again"
+     ]
+    },
+    "TD-2": {
+     "blocked": "until 2026-10-01"
+    }
+   },
+   "results": [
+    [
+     "TD-1",
+     "ready",
+     "not yet"
+    ]
+   ],
+   "days": [
+    "2026-11-03",
+    "2026-11-04"
+   ]
+  },
+  {
+   "name": "no such day: a Log with no day is skipped for Added",
+   "entries": {
+    "TD-1": {
+     "blocked": "event (ready)",
+     "added": "2026-10-04",
+     "log": [
+      "2026-09-31: gate added: event (ready)"
+     ]
+    },
+    "TD-2": {
+     "blocked": "until 2026-10-01"
+    }
+   },
+   "results": [
+    [
+     "TD-1",
+     "ready",
+     "not yet"
+    ]
+   ],
+   "days": [
+    "2026-11-03",
+    "2026-11-04"
+   ]
+  },
+  {
+   "name": "no such day: an Added that is none gives no age",
+   "entries": {
+    "TD-1": {
+     "blocked": "event (ready)",
+     "added": "2026-09-31"
+    },
+    "TD-2": {
+     "blocked": "until 2026-10-01"
+    }
+   },
+   "results": [
+    [
+     "TD-1",
+     "ready",
+     "not yet"
+    ]
+   ],
+   "days": [
+    "2026-12-31"
+   ]
+  },
+  {
+   "name": "no such day: a decision kept waiting then is asked",
+   "entries": {
+    "TD-1": {
+     "blocked": "decision (pat)",
+     "log": [
+      "2026-10-32: kept waiting: decision (pat) — by pat; answer \"Not yet\""
+     ]
+    },
+    "TD-2": {
+     "blocked": "until 2026-10-01"
+    }
+   },
+   "days": [
+    "2026-11-03"
+   ]
+  },
+  {
+   "name": "no such day: a decision's other kept waiting line still holds it",
+   "entries": {
+    "TD-1": {
+     "blocked": "decision (pat)",
+     "log": [
+      "2026-10-05: kept waiting: decision (pat) — by pat; answer \"Not yet\"",
+      "2026-10-32: kept waiting: decision (pat) — by pat; answer \"Not yet\""
+     ]
+    },
+    "TD-2": {
+     "blocked": "until 2026-10-01"
+    }
+   },
+   "days": [
+    "2026-11-03",
+    "2026-11-04"
+   ]
+  },
+  {
+   "name": "no such day: an event's question kept waiting then is filed",
+   "entries": {
+    "TD-1": {
+     "blocked": "event (ready)",
+     "log": [
+      "2026-10-32: kept waiting: event (ready) — by pat; answer \"Rewrite the check\""
+     ]
+    },
+    "TD-2": {
+     "blocked": "until 2026-10-01"
+    }
+   },
+   "results": [
+    [
+     "TD-1",
+     "ready",
+     "impossible"
+    ]
+   ],
+   "days": [
+    "2026-11-03"
    ]
   },
   {
@@ -1864,6 +2186,42 @@
       "closed": "2026-10-20 — lifted"
      }
     }
+   },
+   "days": [
+    "2026-11-03"
+   ]
+  },
+  {
+   "name": "audit: a kept-waiting line before the lift does not hold it back",
+   "entries": {
+    "TD-1": {
+     "log": [
+      "2026-10-19: kept waiting: decision (pat) — by pat; answer \"Not yet\"",
+      "2026-10-20: gate lifted: decision (pat) — by pat; answer \"Go\"; board acme/beta"
+     ]
+    }
+   },
+   "boards": {
+    "beta": {}
+   },
+   "days": [
+    "2026-11-03"
+   ]
+  },
+  {
+   "name": "audit: a kept-waiting line for the gate added again holds back its question, not the audit",
+   "entries": {
+    "TD-1": {
+     "blocked": "decision (pat)",
+     "log": [
+      "2026-10-20: gate lifted: decision (pat) — by pat; answer \"Go\"; board acme/beta",
+      "2026-10-25: gate added: decision (pat)",
+      "2026-11-01: kept waiting: decision (pat) — by pat; answer \"Not yet\""
+     ]
+    }
+   },
+   "boards": {
+    "beta": {}
    },
    "days": [
     "2026-11-03"

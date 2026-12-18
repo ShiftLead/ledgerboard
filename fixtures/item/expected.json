@@ -219,6 +219,21 @@
   }
  },
  "gate": {
+  "a Not answers line declaring two texts": {
+   "ok": []
+  },
+  "a Not answers line with no text, and a second": {
+   "ok": [
+    [
+     "README.md",
+     "not answers: `Not answers:` declares no text"
+    ],
+    [
+     "README.md",
+     "not answers: a second `Not answers:` line — the first is read"
+    ]
+   ]
+  },
   "a README holding a - [ ] line above People": {
    "ok": []
   },
@@ -2724,7 +2739,7 @@
    "not a subject": null,
    "queue: rank TD-1 (shiftlead)": null,
    "shiftlead: append Ship it (session n/a)": null,
-   "shiftlead: lift decision (paul) on TD-12 (session n/a)": null
+   "shiftlead: lift decision (pat) on TD-12 (session n/a)": null
   },
   "lift_subjects": {
    "reader": {
@@ -2734,28 +2749,28 @@
      "session": "lb-designer",
      "tool": "shiftlead"
     },
-    "shiftlead: lift decision (paul) on TD-12 (session `lb-designer`)": null,
-    "shiftlead: lift decision (paul) on TD-12 (session n/a)": {
-     "gate": "decision (paul)",
+    "shiftlead: lift decision (pat) on TD-12 (session `lb-designer`)": null,
+    "shiftlead: lift decision (pat) on TD-12 (session n/a)": {
+     "gate": "decision (pat)",
      "id": "TD-12",
      "session": "n/a",
      "tool": "shiftlead"
     },
-    "shiftlead: lift decision (paul) on TD-12 (session n/a)\n": null,
-    "shiftlead: lift decision (paul) on TD-123456789012345678 (session n/a)": {
-     "gate": "decision (paul)",
+    "shiftlead: lift decision (pat) on TD-12 (session n/a)\n": null,
+    "shiftlead: lift decision (pat) on TD-123456789012345678 (session n/a)": {
+     "gate": "decision (pat)",
      "id": "TD-123456789012345678",
      "session": "n/a",
      "tool": "shiftlead"
     },
-    "shiftlead: lift decision (paul) on TD-1234567890123456789 (session n/a)": null,
-    "shiftlead: lift decision (paul) on TD-١٢ (session n/a)": null,
-    "shiftlead: lift decision (paul) on acme/other#TD-12 (session n/a)": null,
+    "shiftlead: lift decision (pat) on TD-1234567890123456789 (session n/a)": null,
+    "shiftlead: lift decision (pat) on TD-١٢ (session n/a)": null,
+    "shiftlead: lift decision (pat) on acme/other#TD-12 (session n/a)": null,
     "shiftlead: lift until 2026-02-01 on TD-12 (session n/a)": null
    },
    "writer": [
     {
-     "ok": "shiftlead: lift decision (paul) on TD-12 (session n/a)"
+     "ok": "shiftlead: lift decision (pat) on TD-12 (session n/a)"
     },
     {
      "ok": "shiftlead: lift decision (Ann) on TD-012 (session lb-designer)"
@@ -2776,7 +2791,7 @@
      "refused": "a lift's subject names a bare TD-n of 1 to 18 digits, not 'TD-1234567890123456789'"
     },
     {
-     "ok": "shiftlead: lift decision (paul) on TD-123456789012345678 (session n/a)"
+     "ok": "shiftlead: lift decision (pat) on TD-123456789012345678 (session n/a)"
     }
    ]
   },
@@ -2788,7 +2803,7 @@
    "board_edit: done Ship it (session s-1)": null,
    "shiftlead: append Ship it (session n/a)": null,
    "shiftlead: board A new item (from TD-12)": null,
-   "shiftlead: lift decision (paul) on TD-12 (session n/a)": null
+   "shiftlead: lift decision (pat) on TD-12 (session n/a)": null
   },
   "subject_kinds": {
    "Fix the parser (#12)": null,
@@ -2814,7 +2829,7 @@
    "shiftlead: archive 3 closed items (session w-1)": "archive",
    "shiftlead: board A new item (from TD-12)": "append",
    "shiftlead: board decide TD-12 (person)": "append",
-   "shiftlead: lift decision (paul) on TD-12 (session n/a)": "lift",
+   "shiftlead: lift decision (pat) on TD-12 (session n/a)": "lift",
    "shiftlead: reply on Pick a name (session w-1)": "edit"
   },
   "subjects": [
