@@ -2959,6 +2959,24 @@
    "ledger": "check/repad_after.md",
    "archive": "",
    "old": "check/repad_before.md"
+  },
+  {
+   "name": "cycle_body_edit_stays_standing",
+   "ledger": "check/cycle_body_after.md",
+   "archive": "",
+   "old": "check/cycle_before.md"
+  },
+  {
+   "name": "cycle_header_edit_is_an_error",
+   "ledger": "check/cycle_header_after.md",
+   "archive": "",
+   "old": "check/cycle_before.md"
+  },
+  {
+   "name": "cycle_closed_below_the_header_is_an_error",
+   "ledger": "check/cycle_below_after.md",
+   "archive": "",
+   "old": "check/cycle_below_before.md"
   }
  ],
  "log": [
@@ -3037,6 +3055,13 @@
    "file": "gate_added_reopened.md",
    "gates": [
     "event (ships)"
+   ]
+  },
+  {
+   "name": "commented_lines",
+   "file": "log_commented.md",
+   "gates": [
+    "event (x)"
    ]
   },
   {

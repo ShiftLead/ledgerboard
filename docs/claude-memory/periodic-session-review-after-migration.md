@@ -1,6 +1,6 @@
 ---
 name: periodic-session-review-after-migration
-description: "Paul wants to consider a regular transcript review for orchestration gaps once the ledgerboard migration (through ShiftLead's v2.6 vendor, TD-1378) is done"
+description: "Paul wants to consider a regular transcript review for orchestration gaps once the ledgerboard migration is done — it is (2026-11-22), so raise it"
 metadata:
   node_type: memory
   type: project
@@ -13,4 +13,4 @@ Paul's idea: once the full ledgerboard migration is done, make this kind of revi
 
 **Why:** the review surfaced cross-cutting gaps that per-incident filings had missed. The single filings each fixed one symptom.
 
-**How to apply:** after ShiftLead vendors ledgerboard v2.6 (TD-1378) and the migration is declared done, raise this with Paul as a proposal. Suggest a cadence (e.g. weekly), a scope (transcripts of orchestrating sessions plus seats' round logs), and a dedupe step against the ledgers' archived entries to cut the "already fixed" noise. Related: [[another-design-round-is-cheap]].
+**How to apply:** the migration is done (2026-11-22); raise this with Paul as a proposal. Suggest a cadence (e.g. weekly), a scope (transcripts of orchestrating sessions plus seats' round logs), and a dedupe step against the ledgers' archived entries to cut the "already fixed" noise. Related: [[another-design-round-is-cheap]].

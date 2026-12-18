@@ -130,3 +130,94 @@ High words open this paragraph.
 High words open this paragraph, under a heading with no title and a first field alone.
 
 **Type:** feature
+
+## TD-743: A blank Priority below a header that lacks one takes no word from the text after it
+
+**Status:** Open
+
+**Why:** a reason.
+
+**Priority:**
+
+See the notes.
+
+## TD-744: A blank Priority below a header that leaves it blank takes no word from the text after it
+
+**Priority:**
+**Status:** Open
+
+**Why:** a reason.
+
+**Priority:**
+
+See the notes.
+
+## TD-745: A Priority below the header whose value opens with no word is read as a header line is
+
+**Status:** Open
+
+**Why:** a reason.
+
+**Priority:** High/Medium
+
+## TD-746: A Priority below the header that says something before a word is the field, and a later one is not
+
+**Status:** Open
+
+**Why:** a reason.
+
+**Priority:** (High)
+
+**Priority:** Low
+
+## TD-747: A blank Priority below a header that lacks one, a field line after it
+
+**Status:** Open
+
+**Why:** a reason.
+
+**Priority:**
+**Fix:** do it.
+
+## TD-748: A blank Priority below a header that lacks one, a list item after it
+
+**Status:** Open
+
+**Why:** a reason.
+
+**Priority:**
+- an item
+
+## TD-749: A blank Priority below a header that lacks one ends the entry
+
+**Status:** Open
+
+**Why:** a reason.
+
+**Priority:**
+
+## TD-750: A Priority below the header in emphasis is read
+
+**Status:** Open
+
+**Why:** a reason.
+
+**Priority:** **High**
+
+## TD-751: A Priority below the header in backticks is read
+
+**Status:** Open
+
+**Why:** a reason.
+
+**Priority:** `High`
+
+## TD-752: A Priority below the header that opens with a dash is the field, and a later one is not
+
+**Status:** Open
+
+**Why:** a reason.
+
+**Priority:** — High
+
+**Priority:** Low

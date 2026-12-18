@@ -89,7 +89,12 @@ Fixtures, each an invented input and its expected JSON:
   before another for the other three.
 - ``ledger/below_blank.md`` (TD-322, v4.0): each of the four names left blank in the header takes the line below that
   says something, flagged; with nothing said below, the blank line stays the field and holds nothing. TD-741 and
-  TD-742 are the same under a heading with no title.
+  TD-742 are the same under a heading with no title. TD-743 and TD-744 (TD-324): a blank ``Priority`` below the
+  header, where the header lacks it and where it leaves it blank, takes no word from the paragraph after it, and is a
+  misplaced section, not the field; TD-747 to TD-749 the same with a field line, a list item or the entry's end after
+  it. TD-745, TD-746 and TD-750 to TD-752 (TD-324): one below that says something is read as a header line is, a value
+  opening with no word (``High/Medium``, ``(High)``, ``**High**``, ```High```, ``— High``) included, and a later line
+  of the name is not read.
 - ``ledger/repeated_field.md`` (TD-323, v4.0): a field the header names twice, each flagged ``repeated-field``: a blank
   line is passed over for one that says something, every ``Blocked by`` line's items hold the entry, and any other
   field is the first line that says something. TD-761 and TD-762: where one of the header's ``Blocked by`` lines is
@@ -134,7 +139,10 @@ Fixtures, each an invented input and its expected JSON:
   (``check/asks_*.md``: standing, a note, a lift, a direct drop, a new Ask, and an answered entry noted, respaced,
   relinked, renumbered and reopened), and ``edit_entry()``'s Ask refusals, its wider ``remove`` and ``set``'s
   header ``Ask``. From v4.0 (TD-236), ids re-padded by an edit (``check/repad_*.md``): each kind of flag stays
-  standing, but on an entry edited too, and on a new entry beside the one whose number it repeats.
+  standing, but on an entry edited too, and on a new entry beside the one whose number it repeats. From v4.0
+  (TD-271), a ``Blocked by`` loop and a legacy edge (``check/cycle_*.md``): an edit to the body alone leaves each
+  ``cycle`` and ``legacy-part`` flag standing; one that changes an entry's fields makes that entry's an error, a
+  ``Blocked by`` added below the header that closes a loop among them (``check/cycle_below_*.md``).
 - ``ledger/supersede.md`` (v2.4): an archived blocker's Status read — Resolved, Superseded (by an open entry, a
   Resolved one, another repo's, a chain ending in Dropped, a loop, no successor) and Dropped, here and through the
   resolver's ``status`` and ``successor``.
@@ -965,7 +973,8 @@ def ledger_edit_cases(L, spec: dict, root: Path = HERE) -> dict:
                                                    "decision-missing",  # v3.1
                                                    "lead-form", "glued-lead", "fence-open", "field-lines",  # v3.3
                                                    "answers-unusable",  # v3.3
-                                                   "ask-missing", "priority")  # v4.0: an id re-padded
+                                                   "ask-missing", "priority",  # v4.0: an id re-padded
+                                                   "cycle", "legacy-part")  # v4.0: a body edit on a cycle (TD-271)
                                   or r["kind"] == "retired"]  # v3.0: every retired kind
                       for c in spec["check"]},
             "entry_text": {c["name"]: _refused(lambda c=c: L.entry_text(

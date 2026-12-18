@@ -61,7 +61,7 @@ def _named(key: str) -> str:
     return r"^\*\*" + r"(?:[-_]|[^\S\n])+".join(f"(?i:{w})" for w in key.split()) + r"[^\S\n]*:\*\*"
 
 
-PRIORITY_RE = re.compile(_named("priority") + r"\s*(\w+)", re.MULTILINE)
+PRIORITY_RE = re.compile(_named("priority") + r"[ \t]*(.*?)[ \t]*$", re.MULTILINE)  # one line only
 BLOCKED_RE = re.compile(_named("blocked by") + r"[ \t]*(.*?)[ \t]*$", re.MULTILINE)  # one line only
 PART_OF_RE = re.compile(_named("part of") + r"[ \t]*(.*?)[ \t]*$", re.MULTILINE)  # one parent, same ledger (v2.1)
 TYPE_RE = re.compile(_named("type") + r"[ \t]*(.*?)[ \t]*$", re.MULTILINE)
@@ -295,7 +295,9 @@ def entries(text: str) -> list[dict]:
             blank = key in fields  # v4.0: a header line left blank hides no line below it that says something
             if not (fields.get(key) or "").strip(" \t\r") and (key != "status" or not title):
                 value = _below_header(rest, key, rx)
-                if value is not None and (value.strip(" \t\r") or not blank):
+                # v4.0: a blank Priority below lifts nothing (TD-324): it is a misplaced section, and the entry stays
+                # editable, as when v3.5 found no word after it
+                if value is not None and (value.strip(" \t\r") or not (blank or key == "priority")):
                     fields[key] = value
                     if key not in below:
                         below.append(key)
@@ -939,7 +941,8 @@ def check(ledger: str, archive: str, old: str | None = None, resolve: Resolve | 
           rank_text: str | None = None, *, today: date | str) -> list[dict]:
     """The ledger's flags: {level, id, field, kind, text, standing}. ``old`` is the ledger before
     an edit (None: every ⚠ is an error and nothing is standing). With it, a flag on an entry whose
-    header block is unchanged — or a Fields: flag under an unchanged declaration — is standing:
+    fields are unchanged — ``entries()``'s, compared by name and value, those it lifts from below the header
+    block among them — or a Fields: flag under an unchanged declaration — is standing:
     information, whatever it was. An entry is matched to its old self by its id's number (``_old_ids()``), so a
     re-padded id (TD-12, TD-012) changes nothing. On a changed or new entry, EDIT_ERRORS are errors too. ``rank_text``
     adds the rank file's flags (never standing: the file is a tool's). Also with ``old`` (v2.2): an
@@ -1395,7 +1398,8 @@ def _card_order(live: list[dict], keys: dict[str, str], lined: dict[int, str],
     """Each live entry's (sort value, card key). The card key is the best lined key among the card's
     members when any has a line, else the best implicit key; the sort value is that key, the card's
     lowest id, then the entry's place in the card — after every member it is blocked by and every
-    part of it (``parent_of``: {part: parent}), else by key; a cycle is broken by key among its own members."""
+    part of it (``parent_of``: {part: parent}), else by key, then id number, then place in the file; a cycle is
+    broken so among its own members."""
     out: dict[str, tuple[tuple, str]] = {}
     raw = {e["id"]: e["blocked_raw"] for e in live}
     for comp in components(live):
@@ -1409,13 +1413,14 @@ def _card_order(live: list[dict], keys: dict[str, str], lined: dict[int, str],
         for c, par in (parent_of or {}).items():
             if par in deps and c in deps and c != par:
                 deps[par].add(c)
+        at = {t: i for i, t in enumerate(ids)}  # components() gives the members in file order
         left, pos = set(ids), 0
         while left:
             ready = [t for t in left if not deps[t] & left]
             if not ready:  # a cycle: key order breaks it, among the cycles that wait on nothing outside themselves
                 waits = {t: deps[t] & left for t in ids if t in left}
                 ready = [t for group in _on_cycles(waits) if all(waits[t] <= set(group) for t in group) for t in group]
-            nxt = min(ready, key=lambda t: (key_order(keys[t]), _num(t)))
+            nxt = min(ready, key=lambda t: (key_order(keys[t]), _num(t), at[t]))  # a full tie: file order (TD-335)
             out[nxt] = ((key_order(card), low, pos), card)
             left.discard(nxt)
             pos += 1
@@ -5994,8 +5999,10 @@ def _log_body_lines(section_text: str) -> list[str]:
 
 def log_lines(text: str) -> list[dict]:
     """The Log of one entry's text, in file order: each line as ``log_line()`` reads it, or
-    {date: None, kind: "unreadable", text} for a line that is not ``- YYYY-MM-DD: words``."""
-    sections = _entry_sections(_entry_parts(text)[2])
+    {date: None, kind: "unreadable", text} for a line that is not ``- YYYY-MM-DD: words``. HTML comments
+    are dropped first (v4.0, TD-274), as ``check()`` and ``sweep()`` drop them, so a line inside one is no
+    Log line and the entry's own text reads as theirs."""
+    sections = _entry_sections(_entry_parts(COMMENT_RE.sub("", text))[2])
     at = _log_section(sections)
     if at is None:
         return []
@@ -6006,9 +6013,10 @@ def log_lines(text: str) -> list[dict]:
 def log_problems(text: str) -> list[tuple[str, str]]:
     """Why one entry's Log is not as its writers write it: [(kind, sentence)] — ``log-not-last`` (a
     section follows the Log, or two Logs) and ``log-line`` (a line that is not ``- YYYY-MM-DD:
-    words``, a writer prefix not in its shape, or (v4.0) a date that is no day of the calendar)."""
+    words``, a writer prefix not in its shape, or (v4.0) a date that is no day of the calendar). HTML comments
+    are dropped first, as ``log_lines()`` drops them (v4.0, TD-274)."""
     try:
-        sections = _entry_sections(_entry_parts(text)[2])
+        sections = _entry_sections(_entry_parts(COMMENT_RE.sub("", text))[2])
     except Refused:
         return []
     at = _keyed(sections, "log")
@@ -6101,7 +6109,8 @@ def gate_age(text: str, gate: str) -> date | None:
     """The date ``gate`` (as written in Blocked by) has waited since, on one entry (SPEC *The Log*):
     its latest ``gate added``, ``kept waiting`` or ``gate reassigned`` (to it) Log line; else the
     Log's first line; else the Added date; else None. A date that is no day of the calendar (``2026-02-30``)
-    is skipped in each (v4.0), so the next one is read."""
+    is skipped in each (v4.0), so the next one is read. A Log line inside an HTML comment is none
+    (``log_lines()``, v4.0)."""
     key, latest, first = _gate_key(gate), None, None
     for rec in log_lines(text):
         if not _real_day(rec["date"]):
@@ -6119,7 +6128,8 @@ def gate_added(text: str, gate: str) -> date | None:
     """When ``gate`` (as written in Blocked by) was added, on one entry (v2.5, SPEC *The Log*): the date of
     the last ``gate added`` Log line for it in the Log's order (never by date), compared as ``gate_age()``
     compares; None when there is none, or when a ``gate lifted`` line for it follows that line. Unlike
-    ``gate_age()``, it never falls back, and a Log that cannot be read gives None."""
+    ``gate_age()``, it never falls back, and a Log that cannot be read gives None. A Log line inside an HTML
+    comment is none (``log_lines()``, v4.0)."""
     key, found = _gate_key(gate), None
     try:
         recs = log_lines(text)
@@ -6884,6 +6894,9 @@ def _logged(text: str, what: str, value: str | None, lines: list[str], day: str)
     sections = _log_insert(_entry_sections(body), [(day, w) for w in lines], by_date=False)
     if any(re.search(r"\n[ \t]*\n", c.group(0)) for c in COMMENT_RE.finditer(body)):
         raise Refused("an HTML comment in the body spans paragraphs, so the Log line could land inside it — edit by hand")
+    if any(COMMENT_RE.search(w) for w in lines):  # v4.0 (TD-274): the Log is read with comments dropped
+        raise Refused(f"the {what}'s words hold an HTML comment, which the Log does not read, so its line would not "
+                      "read back as written — give the words without it")
     out = canonical(_render(tid, title, header, "\n\n".join(t for _, t in sections)))
     want = (tid, title_read, {field_key(n): v for n, v in header},
             [(_section_key(lead) if lead is not None else None, t) for lead, t in sections])
@@ -6891,7 +6904,8 @@ def _logged(text: str, what: str, value: str | None, lines: list[str], day: str)
     got = (e["id"], e["title"], e["fields"],
            [(_section_key(lead) if lead is not None else None, t) for lead, t in _entry_sections(_entry_parts(out)[2])])
     tail = log_lines(out)[-len(lines):] if lines else []
-    # no input is known to reach the Log's two tests, which `got`'s own Log section covers
+    # words holding a whole comment are refused above (TD-274); no other input is known to reach the Log's two
+    # tests, which `got`'s own Log section covers
     if got != want or [r["text"] for r in tail] != lines or any(r["kind"] in ("note", "malformed") for r in tail):
         raise Refused(f"after the {what} the entry would not read back as meant — edit by hand")
     return out
