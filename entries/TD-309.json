@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-309",
+ "holder": null,
  "branch": "build-td-309",
  "pr": 671,
  "entered_at": "2026-12-18T19:44:11Z",
@@ -14,7 +14,7 @@
  },
  "moves": 5,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -26,9 +26,9 @@
    "outcome": "ship"
   },
   "protected-read": {
-   "head": "2080e3da9d4fc531d9c025c0e1df8c41ca14f6a9",
+   "head": "31f5d8a7e7815b5ea8c6e68f4aa755f517aab99b",
    "stage": "protected-read",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -252,6 +252,59 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-18T19:44:11Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Ship, read at head 31f5d8a7. The entry's Done when holds: a call to the check added to any writer of the module now fails a test. I checked it myself rather than take the pull request's word: on a clone of the head I put a call to one of the check's 20 names, bare and through the module's name, at the top of every function outside the check (452 in the module, 45 in board.py, 68 in ledger.py, the same counts the pull request gives) and the new test's reader reported every one; unchanged, it reports none. The suite (546 tests), the fixtures (556) and ruff pass at that head. The old writers test is fully covered by the new one, and the second test shows each form found (call, alias, import, function passed on, method, private helper). No package code, SPEC or fixture changes, as the text says; the archive move of TD-309 is in the right form. One finding, not blocking: the reader leaves out the check's private constants on purpose, so a writer that applied one of the check's own patterns directly (for example its file-name pattern) to a title would pass. That is not a call to the check, the docstring says the constants are left out, and the string-lookup gap is stated too, so nobody needs to act before merge; a session could add the constants to the watched names later if the person wants the rule that tight.",
+   "by": "ao-ledgerboard-protected-read-td-309",
+   "to": "merge",
+   "head": "31f5d8a7e7815b5ea8c6e68f4aa755f517aab99b",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-309",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-18T19:46:49Z",
+    "ended": "2026-12-18T19:53:51Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 565759,
+      "cache_write": 55403,
+      "input": 18,
+      "output": 6414,
+      "turns": 9,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.5703
+      }
+     }
+    },
+    "spent_before": {
+     "claude-fable-5-2": {
+      "input": 26,
+      "output": 9403,
+      "cache_read": 792639,
+      "cache_write": 67549,
+      "turns": 12,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 2.0196
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-18T19:53:51Z"
   }
  ],
  "intent": null,
@@ -298,5 +351,10 @@
   }
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "31f5d8a7e7815b5ea8c6e68f4aa755f517aab99b",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
