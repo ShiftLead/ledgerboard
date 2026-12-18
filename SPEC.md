@@ -2483,8 +2483,9 @@ reads one: an opening line of three or more backticks or tildes, indented at mos
 text, spaces included (after backticks, holding no backtick), as the module's fence line reads it; to a closing line of the same character at
 least as long, indented at most three spaces and holding nothing else; or, with no closing line, to the text's
 end — and each code span outside them — a run of n backticks,
-then text holding no run of exactly n backticks and no blank line, then n backticks — is found and replaced, in
-place, by a stand-in (a backtick with no partner is a plain character). A piece holding a stand-in is one word
+then text holding no run of exactly n backticks, no blank line and no fenced block, then n backticks — is found and replaced, in
+place, by a stand-in (a backtick with no partner is a plain character, so a backtick before a fenced block never pairs
+with one after it, and the block is still `a code block`; v4.0). A piece holding a stand-in is one word
 that no pattern, `ACTOR_WORDS`, `actors`, `people`, `coined` or `labels` entry reads, so *`foo`'s* is one word
 and *`a`/`b`* one word; each span or fence in it is a code token, spelled as the span is written or as `a code
 block`. Then, outside them, a markdown link's target (`](…)`, the `]` kept) and a bare
@@ -3195,6 +3196,11 @@ entry's last blocker says so (`blockers-archived`). `gate()` returns them too, a
 **v4.0 ends a bare URL at a code span** (TD-260; *Text a person reads*): a bare URL runs to whitespace or a
 stand-in, where it ran to whitespace, so a code span joined to an address (*https://x.io/`a_b`*) is still a
 code token rather than dropped with it. Text with no span against an address reads as before.
+
+**v4.0 ends a code span's search at a fenced block** (TD-287; *Text a person reads*): a span's text holds no fenced
+block, where a lone backtick before a block and one after it were one span holding the block, so the block is
+`a code block` again and no stand-in's characters reach a token or a warning. Text with no such pair reads as
+before.
 
 **v4.0 keeps a closed item's links** (TD-337; *The board as a directory*, *The board writer*, *The merge gate's
 verdicts*): closing an item (`done`, a `decide` that closes it, a lift's close as `lifted`) rewrites its relative

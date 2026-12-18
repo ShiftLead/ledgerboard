@@ -102,6 +102,9 @@
  "code_tokens: gap-two-part-path": [],
  "code_tokens: ids-none": [],
  "code_tokens: link-target-dropped": [],
+ "code_tokens: lone-backticks-around-fence": [
+  "a code block"
+ ],
  "code_tokens: lone-marks-none": [],
  "code_tokens: option": [
   "--write"
@@ -141,6 +144,10 @@
  ],
  "code_tokens: span": [
   "`make test`"
+ ],
+ "code_tokens: span-after-fence": [
+  "a code block",
+  "`foo_bar`"
  ],
  "code_tokens: span-blank-line-plain": [],
  "code_tokens: span-not-fence": [
@@ -381,6 +388,13 @@
   ]
  ],
  "person_text_problems: form-with-consequence": [],
+ "person_text_problems: lone-backticks-around-fence": [
+  [
+   4,
+   false,
+   "rule 4: the person reads the context in plain words: a code block go behind the link"
+  ]
+ ],
  "person_text_problems: me-you-gap": [
   [
    2,

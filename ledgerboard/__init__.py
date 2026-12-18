@@ -9680,7 +9680,8 @@ def _pt_fences(text: str, spellings: list[str]) -> str:
 
 def _pt_spans(text: str, spellings: list[str]) -> str:
     """``text`` with each code span replaced by a stand-in: a run of n backticks, text holding no run of
-    exactly n backticks and no blank line, then n backticks; a backtick with no partner is plain."""
+    exactly n backticks, no blank line and no fenced block's stand-in, then n backticks; a backtick with no
+    partner is plain (TD-287)."""
     out: list[str] = []
     pos = 0
     runs = list(_pt_BACKTICKS_RE.finditer(text))
@@ -9689,7 +9690,8 @@ def _pt_spans(text: str, spellings: list[str]) -> str:
         opener = runs[k]
         n = len(opener.group())
         close = next((r for r in runs[k + 1:] if len(r.group()) == n), None)
-        if close is None or re.search(r"\n[ \t]*\n", text[opener.end():close.start()]):
+        inside = text[opener.end():close.start()] if close is not None else ""
+        if close is None or _pt_SI in inside or re.search(r"\n[ \t]*\n", inside):
             k += 1
             continue
         out.append(text[pos:opener.start()])
