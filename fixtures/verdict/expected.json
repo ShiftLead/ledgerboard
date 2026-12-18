@@ -1382,6 +1382,15 @@
    "flags": [],
    "refusals": []
   },
+  "a new decision item whose Lifts name only a waiting-only answer": {
+   "flags": [],
+   "refusals": [
+    [
+     "decision-no-lift",
+     "the new decide item 2026-01-06-3d91c07b asks decision (pat) and none of its answers lifts it (Not yet)"
+    ]
+   ]
+  },
   "a new decision item whose only lifting answer is a form": {
    "flags": [],
    "refusals": []
