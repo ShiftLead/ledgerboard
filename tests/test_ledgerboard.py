@@ -1355,6 +1355,10 @@ class TheLog(unittest.TestCase):
         bad = two.replace("\n\n**Log:**\n- 2026-01-03: a note\n", "\n").replace("2026-01-02: gate", "2026-02-30: gate")
         self.assertIsNone(L.gate_added(bad, "event (x)"))  # no day, never a ValueError
         self.assertIn("event-undated", [r["kind"] for r in L.check("# L\n\n" + bad, "", old="", today="2026-01-20")])
+        again = bad.replace("- 2026-02-30: gate", "- 2026-01-02: gate added: event (x)\n- 2026-02-30: gate")  # TD-325
+        self.assertIsNone(L.gate_added(again, "event (x)"))  # never the earlier line's day, which gate_age() gives
+        self.assertEqual(L.gate_age(again, "event (x)"), date(2026, 1, 2))
+        self.assertIn("event-undated", [r["kind"] for r in L.check("# L\n\n" + again, "", old="", today="2026-03-20")])
 
     def test_a_commented_log_line_reads_as_check_reads_it(self):  # TD-274: comments dropped, as check() drops them
         text = ("## TD-085: A hidden later line\n\n**Priority:** Low\n**Added:** 2025-12-01\n**Status:** Open\n"

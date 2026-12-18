@@ -275,7 +275,7 @@ check: file-contains acme/vendor files/lib.py "v2.4"
     says why;
   - `event-undated` (⚠, v2.5; one per gate): an `event (<name>)` gate whose one readable section's check is
     `host-log` and for which `gate_added()` gives none (no `gate added` Log line for it, or a `gate lifted`
-    after the latest, or a Log that cannot be read), so the host has no day to count from; and, on an edit
+    after the latest, or the latest dated on no day of the calendar, or a Log that cannot be read), so the host has no day to count from; and, on an edit
     (`check()` given `old`), one newly carried, or whose `host-log` check changed, or whose check became
     `host-log` or whose `host-log` section is new (judged on `parse_check()`'s record: source, kind, count and
     text), and was not **dated anew**, since a changed question counts from when it was asked. Dated anew means
@@ -695,7 +695,9 @@ them. An entry `canonical()` refuses is not read for it. `check()` reads the Log
 - **When a gate was added** (`gate_added(text, gate)`, v2.5) is the date of the last `gate added` line for
   that gate in the Log's order (never by date), compared as for its age, or none: none too when a `gate
   lifted` line for the gate follows that line in the Log, or when the Log cannot be read. Unlike its age, it
-  never falls back.
+  never falls back: none too when that last line's date is no day of the calendar, even after an earlier `gate
+  added` line whose date is one, since a count from the earlier day would take in what came before the gate was
+  added again. A `gate lifted` line counts whatever its date.
 - **Status notes become Log lines** through `status_notes_to_log(text)`, which `note`, `archive` and
   `reopen` run before they write:
   - It reads the Status as `<Word>[.] [YYYY-MM-DD] [by <id>] [[:] <tail>] [ — was: <Status>]…`,
@@ -3150,7 +3152,8 @@ it, reads with the same priority as before, and no item key, canonical form or L
 
 **v4.0 skips a date that is no day** (TD-267; *The Log*, *The gate sweep*): a Log line or an `Added` dated
 `2026-02-30` is skipped where a gate's age or a `kept waiting` window is read, and the next source is read; `gate_age()`
-raised there, and one such date could stop the sweep for every entry. `check()` flags such a Log line `log-line`, an
+raised there, and one such date could stop the sweep for every entry. `gate_added()` skips none, as in v3.5: a gate
+whose last `gate added` line has such a date has no day it was added. `check()` flags such a Log line `log-line`, an
 error on an entry the edit changed and information on a standing one, so an Ask whose Log holds one is not read as
 answered until the date is fixed (`decision-missing`). No parse, item key, canonical form or Log line changes.
 
@@ -3632,7 +3635,8 @@ nonspace          ::= [^#x9-#xD#x1C-#x20#x85#xA0#x1680#x2000-#x200A#x2028#x2029#
 ```
 
 What the productions leave to prose: a Status's and an `Added` value's `date` is a real day of the calendar (a Log
-line's date is read as written, and one that is no day is flagged and skipped: *The Log*), and the module's digits are any the regular expression `\d` takes, where the
+line's date is read as written, and one that is no day is flagged, and skipped where a gate's age or a `kept
+waiting` window is read, though not where `gate_added()` reads when a gate was added: *The Log*), and the module's digits are any the regular expression `\d` takes, where the
 grammar's `digit` is ASCII alone (the writers write ASCII). The reader drops the spaces and tabs before and after
 a field's value, and a `\r` that ends a line; a lone `\r` inside a header line ends that line, and an HTML
 comment left open there is refused, so neither is a field line `canonical()` takes. A header block names each field once, and a Priority, Type, Blocked by or Part of line below
