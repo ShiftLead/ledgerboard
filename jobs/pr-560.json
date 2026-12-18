@@ -6,22 +6,27 @@
  "team": "lb-grind",
  "flow": null,
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-job-pr-560",
+ "holder": null,
  "branch": "audit-lb-grind-tests-audit",
  "pr": 560,
- "entered_at": "2026-12-18T17:45:29Z",
+ "entered_at": "2026-12-18T17:58:19Z",
  "counts": {
   "build:work-pushed": 1,
   "review:ship": 1
  },
  "moves": 2,
- "offers": 1,
- "waits": null,
+ "offers": 0,
+ "waits": "merging",
  "person_line": null,
  "verdicts": {
   "review": {
    "head": "102e0c901d784d94af54d621a35a71c455767f39",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "102e0c901d784d94af54d621a35a71c455767f39",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -43,7 +48,21 @@
    "to": "protected-read",
    "head": "102e0c901d784d94af54d621a35a71c455767f39",
    "at": "2026-12-18T17:45:29Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 102e0c901d784d94af54d621a35a71c455767f39. Ledger files only (TD-316, TD-317, TD-318). I made each of the six described code changes alone on a copy of this head: the suite and all 554 fixtures still pass every time, so each gap is real and none is moot. The cited lines match f5307287433c; #555, #553 and #533 are the pull requests named; the SPEC.md passages say what the entries say they do; a probe of TD-318's change showed both output changes it describes. I did not probe the output changes of TD-316's four or TD-317's one myself. Ledger check: 0 errors.",
+   "by": "ao-ledgerboard-protected-read-job-pr-560",
+   "to": "merge",
+   "head": "102e0c901d784d94af54d621a35a71c455767f39",
+   "at": "2026-12-18T17:58:19Z"
   }
  ],
- "closed_at": null
+ "closed_at": null,
+ "merging": {
+  "head": "102e0c901d784d94af54d621a35a71c455767f39",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
