@@ -5,19 +5,26 @@
  "object": "587",
  "team": "lb-grind",
  "flow": null,
- "stage": "review",
- "holder": "ao-ledgerboard-review-job-pr-587",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "audit-lb-grind-docs-audit-filing-2",
  "pr": 587,
- "entered_at": "2026-12-18T19:46:07Z",
+ "entered_at": "2026-12-18T19:47:48Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "person_line": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "779e83bff866f6a1786d2dcde51c0858c7677e8b",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -27,6 +34,15 @@
    "to": "review",
    "head": "779e83bff866f6a1786d2dcde51c0858c7677e8b",
    "at": "2026-12-18T19:46:07Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Both entries' claims hold against the code; one nit: TD-325's Findings cites SPEC.md:3300-3301, but the quoted sentence is at ~3635 (3300 is the v4.0 renumber text).",
+   "by": "ao-ledgerboard-review-job-pr-587",
+   "to": "protected-read",
+   "head": "779e83bff866f6a1786d2dcde51c0858c7677e8b",
+   "at": "2026-12-18T19:47:48Z"
   }
  ],
  "closed_at": null
