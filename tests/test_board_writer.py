@@ -278,6 +278,26 @@ class DecideLift(unittest.TestCase):
         self.assertIn("**Closed:** 2026-01-15 — lifted", Path(self.board, DECIDE_ARCHIVED).read_text(encoding="utf-8"))
         self.assertIn('gate lifted: decision (robin) — by robin; answer "Go"', Path(self.led, "TD-001.md").read_text(encoding="utf-8"))
 
+    def test_the_ledger_beside_a_board_named_from_inside_it(self):  # TD-284: decide's lift finds it from `.`
+        here = os.getcwd()
+        got = {}
+        for given in (self.board, ".", "./", os.path.join("..", os.path.basename(self.board))):
+            Path(self.led, "TD-001.md").write_text(DECIDE_ENTRY, encoding="utf-8")
+            for p in Path(self.board).rglob("*.md"):
+                if p.name != "README.md":
+                    p.unlink()
+            Path(self.board, f"{DECIDE_ID}.md").write_text(DECIDE_ITEM, encoding="utf-8")
+            os.chdir(self.board)
+            try:
+                code, _, err = run("decide", "--board", given, "--id", DECIDE_ID, "--answer", "Go",
+                                   "--today", "2026-01-15")
+            finally:
+                os.chdir(here)
+            self.assertEqual(code, 0, f"{given}: {err}")
+            got[given] = (snapshot(self.board), Path(self.led, "TD-001.md").read_text(encoding="utf-8"))
+        self.assertIn('gate lifted: decision (robin)', got["."][1])
+        self.assertEqual(len({repr(v) for v in got.values()}), 1, got)
+
     def test_a_ledger_it_cannot_use_exits_2_as_the_ledger_writer_does(self):
         v1 = os.path.join(self.tmp.name, "technical_debt.md")
         Path(v1).write_text("# Ledger\n\n" + DECIDE_ENTRY, encoding="utf-8")
