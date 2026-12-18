@@ -2160,8 +2160,8 @@ written (`n/a` too), or None.
 ## The board writer (v2.3)
 
 `board.py`, beside the module in the `ledgerboard/` package, is the board and rank writer over files: an
-importable library (`plan_add`, `plan_edit`, `plan_fmt`, `plan_split`, `plan_rank`, each returning a `Plan`, `show`, and
-`apply(plan)`) and a command line (`python3 -m ledgerboard.board <action>`, a consumer's wrapper
+importable library (`plan_add`, `plan_edit`, `plan_fmt`, `plan_split`, `plan_rank`, `plan_respace`, each returning a
+`Plan`, `show`, and `apply(plan)`) and a command line (`python3 -m ledgerboard.board <action>`, a consumer's wrapper
 being the command people run). It reads the files it is given, applies the module's edit, and writes the files
 back; it never runs git, the network or anything of a consumer's. Run as a command, it writes its stdout and stderr
 as UTF-8 whatever the locale (v4.0): a byte of an argument or a path that is not UTF-8 in the locale (Python holds it
