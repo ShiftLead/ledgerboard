@@ -7,10 +7,12 @@
   "reason": "TD-349 TD-350 TD-351 TD-352"
  },
  "filing": 650,
- "filing_head": "9d299245592ebcc1d7649d2ceef22de7f328666d",
- "filing_merge": {
-  "since": "2026-12-18T03:14:02Z"
+ "filing_gate": {
+  "at": "2026-12-18T03:13:59Z",
+  "outcome": "refused",
+  "reason": "the head is 5fb758f0347a, not 9d299245592e, the one the end read"
  },
+ "filing_head": "9d299245592ebcc1d7649d2ceef22de7f328666d",
  "handed": [
   {
    "pr": 560,
