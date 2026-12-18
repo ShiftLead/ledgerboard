@@ -2722,6 +2722,35 @@ class LedgerReadmeTemplate(unittest.TestCase):  # TD-171: the template docs/ledg
         self.assertEqual([r["text"] for r in recs if r["id"] == "TD-001"], [])
         self.assertEqual(L.canonical(entry), entry)
 
+    def test_the_notes_name_every_retired_word_and_grade_it_as_check_does(self):  # TD-300
+        text = (ROOT / "docs" / "ledger" / "README.md").read_text(encoding="utf-8")
+        notes = text[text.index("- Retired words are never written"):text.index("- `Type` is debt")]
+        fields, gates, status = (" ".join(part.split()) for part in notes.split("\n  - ")[1:])
+        today = (*L.STAGE_WORDS, "done", "moved", "obe")
+        self.assertEqual(set(L.STATUS_WORDS) - {"open", "resolved", "superseded", "dropped"}, set(today))
+        for part, words in ((fields, L.RETIRED_FIELDS), (gates, (*L.RETIRED_GATES, *L.RETIRED_ROLES)), (status, today)):
+            for word in words:
+                self.assertIn(f"`{word}`", part.lower())
+
+        def errors(header):
+            head = {"Priority": "Low", "Status": "Open", **header}
+            entry = "## TD-001: T\n\n" + "".join(f"**{k}:** {v}\n" for k, v in head.items()) + "\n**Why:** w.\n"
+            ledger = "# Ledger\n\nLedgerboard: 2\n\n" + entry
+            recs = L.check(ledger, "", today="2026-01-15")
+            return {r["level"] == "error" for r in recs if "retired" in r["text"].lower()}
+        self.assertIn("Four header fields, each an error", fields)
+        self.assertEqual(len(L.RETIRED_FIELDS), 4)
+        for field in L.RETIRED_FIELDS:
+            self.assertEqual(errors({field.capitalize(): "x"}), {True}, field)
+        self.assertIn("each is a note, not an error", gates)
+        for item in (*L.RETIRED_GATES, *(f"decision ({r})" for r in L.RETIRED_ROLES)):
+            self.assertEqual(errors({"Blocked by": item}), {False}, item)
+        self.assertIn("after it on the line, is an error", gates)
+        self.assertEqual(errors({"Blocked by": "decision (pat) which one"}), {True})
+        self.assertIn("each an error", status)
+        for word in today:
+            self.assertEqual(errors({"Status": word.capitalize()}), {True}, word)
+
 
 class ItemFileContextPeriod(unittest.TestCase):  # TD-186: an item file's Context is recorded as written
     FILE = "## Do it\n\n**Kind:** act\n**Added:** 2026-11-01\n**Context:** TD-001.\n**Due:** 2026-11-05\n"
