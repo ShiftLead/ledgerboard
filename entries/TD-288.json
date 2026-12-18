@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-288",
+ "holder": null,
  "branch": "td-288-move-why",
  "pr": 654,
  "entered_at": "2026-12-18T04:13:46Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "890065404469392483e593be4822a3f02cd6e390",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "890065404469392483e593be4822a3f02cd6e390",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -91,6 +96,35 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-18T04:13:46Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 89006540. SPEC's move paragraph now asks --why of archive and reopen only and says renumber takes none; the parser bears it out (archive/reopen: required=True and _why() refuses an empty or blank one; renumber --why exits 2, unrecognized arguments). No other SPEC or docstring sentence asks a why of renumber. The new test's SPEC assertion fails without the change; tests/test_ledger_writer passes (71) on the head. One minor finding, not blocking: the archived entry's Resolved line carries no PR number or pointer (siblings read '(PR #653) \u2014 SPEC.md \u2026'); the SPEC sentence and the MoveWhy test are where its content now lives.",
+   "by": "ao-ledgerboard-protected-read-td-288",
+   "to": "merge",
+   "head": "890065404469392483e593be4822a3f02cd6e390",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-288",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-18T04:14:28Z",
+    "ended": "2026-12-18T04:15:18Z",
+    "models": {},
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-18T04:15:18Z"
   }
  ],
  "intent": null,
@@ -101,5 +135,10 @@
   "ao-ledgerboard-protected-read-td-288": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "890065404469392483e593be4822a3f02cd6e390",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
