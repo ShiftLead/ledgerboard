@@ -5812,8 +5812,10 @@ def _log_body_lines(section_text: str) -> list[str]:
 
 def log_lines(text: str) -> list[dict]:
     """The Log of one entry's text, in file order: each line as ``log_line()`` reads it, or
-    {date: None, kind: "unreadable", text} for a line that is not ``- YYYY-MM-DD: words``."""
-    sections = _entry_sections(_entry_parts(text)[2])
+    {date: None, kind: "unreadable", text} for a line that is not ``- YYYY-MM-DD: words``. HTML comments
+    are dropped first (v4.0, TD-274), as ``check()`` and ``sweep()`` drop them, so a line inside one is no
+    Log line and the entry's own text reads as theirs."""
+    sections = _entry_sections(_entry_parts(COMMENT_RE.sub("", text))[2])
     at = _log_section(sections)
     if at is None:
         return []
@@ -5824,9 +5826,10 @@ def log_lines(text: str) -> list[dict]:
 def log_problems(text: str) -> list[tuple[str, str]]:
     """Why one entry's Log is not as its writers write it: [(kind, sentence)] — ``log-not-last`` (a
     section follows the Log, or two Logs) and ``log-line`` (a line that is not ``- YYYY-MM-DD:
-    words``, a writer prefix not in its shape, or (v4.0) a date that is no day of the calendar)."""
+    words``, a writer prefix not in its shape, or (v4.0) a date that is no day of the calendar). HTML comments
+    are dropped first, as ``log_lines()`` drops them (v4.0, TD-274)."""
     try:
-        sections = _entry_sections(_entry_parts(text)[2])
+        sections = _entry_sections(_entry_parts(COMMENT_RE.sub("", text))[2])
     except Refused:
         return []
     at = _keyed(sections, "log")
@@ -5919,7 +5922,8 @@ def gate_age(text: str, gate: str) -> date | None:
     """The date ``gate`` (as written in Blocked by) has waited since, on one entry (SPEC *The Log*):
     its latest ``gate added``, ``kept waiting`` or ``gate reassigned`` (to it) Log line; else the
     Log's first line; else the Added date; else None. A date that is no day of the calendar (``2026-02-30``)
-    is skipped in each (v4.0), so the next one is read."""
+    is skipped in each (v4.0), so the next one is read. A Log line inside an HTML comment is none
+    (``log_lines()``, v4.0)."""
     key, latest, first = _gate_key(gate), None, None
     for rec in log_lines(text):
         if not _real_day(rec["date"]):
@@ -5937,7 +5941,8 @@ def gate_added(text: str, gate: str) -> date | None:
     """When ``gate`` (as written in Blocked by) was added, on one entry (v2.5, SPEC *The Log*): the date of
     the last ``gate added`` Log line for it in the Log's order (never by date), compared as ``gate_age()``
     compares; None when there is none, or when a ``gate lifted`` line for it follows that line. Unlike
-    ``gate_age()``, it never falls back, and a Log that cannot be read gives None."""
+    ``gate_age()``, it never falls back, and a Log that cannot be read gives None. A Log line inside an HTML
+    comment is none (``log_lines()``, v4.0)."""
     key, found = _gate_key(gate), None
     try:
         recs = log_lines(text)
@@ -6702,6 +6707,9 @@ def _logged(text: str, what: str, value: str | None, lines: list[str], day: str)
     sections = _log_insert(_entry_sections(body), [(day, w) for w in lines], by_date=False)
     if any(re.search(r"\n[ \t]*\n", c.group(0)) for c in COMMENT_RE.finditer(body)):
         raise Refused("an HTML comment in the body spans paragraphs, so the Log line could land inside it — edit by hand")
+    if any(COMMENT_RE.search(w) for w in lines):  # v4.0 (TD-274): the Log is read with comments dropped
+        raise Refused(f"the {what}'s words hold an HTML comment, which the Log does not read, so its line would not "
+                      "read back as written — give the words without it")
     out = canonical(_render(tid, title, header, "\n\n".join(t for _, t in sections)))
     want = (tid, title_read, {field_key(n): v for n, v in header},
             [(_section_key(lead) if lead is not None else None, t) for lead, t in sections])
@@ -6709,7 +6717,8 @@ def _logged(text: str, what: str, value: str | None, lines: list[str], day: str)
     got = (e["id"], e["title"], e["fields"],
            [(_section_key(lead) if lead is not None else None, t) for lead, t in _entry_sections(_entry_parts(out)[2])])
     tail = log_lines(out)[-len(lines):] if lines else []
-    # no input is known to reach the Log's two tests, which `got`'s own Log section covers
+    # words holding a whole comment are refused above (TD-274); no other input is known to reach the Log's two
+    # tests, which `got`'s own Log section covers
     if got != want or [r["text"] for r in tail] != lines or any(r["kind"] in ("note", "malformed") for r in tail):
         raise Refused(f"after the {what} the entry would not read back as meant — edit by hand")
     return out

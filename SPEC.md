@@ -637,7 +637,13 @@ refused, as is a section named Log.
 
 **The Log (v2.4)** is an entry's dated history, a body section led `**Log:**` whose lines follow
 the lead, one per line, each `- YYYY-MM-DD: words`, oldest first. It is always the body's **last**
-section. `check()` flags a section after it, or a second Log (`log-not-last`), and a line that is not
+section. Its lines are read with HTML comments dropped, as the rest of the ledger is (v4.0, TD-274): a line inside a
+comment, or a comment's own `<!--` and `-->` lines, is no Log line to `log_lines()`, `log_problems()`, a gate's age or
+when a gate was added (below), so an entry's own text reads as `check()` and the sweep read it. A writer still keeps
+the comments it is given. A writer that reads its Log line back — a lift, a reassign, a board answer's `kept waiting`
+and `gate lift skipped` lines — refuses words that hold a whole comment (`<!--` … `-->`), since the line would not
+read back as written. `note` reads nothing back: a whole comment in its words is written, and the Log reads the line
+without it. `check()` flags a section after it, or a second Log (`log-not-last`), and a line that is not
 `- YYYY-MM-DD: words`, that opens with a writer's prefix but not in its shape, or (v4.0) whose date is no day of
 the calendar, as `2026-02-30` is not (`log-line`). Both
 are errors on an entry this edit changed (its whole text, not only its header) and information on a
@@ -859,7 +865,8 @@ A waiting-only answer (*The board*) is refused, as is a gate the entry does not 
 **The reassign** (`reassign_gate(text, frm, to, *, by,
 why, today)`) replaces `decision (<frm>)` by `decision (<to>)` and logs `gate reassigned: decision (<frm>) →
 decision (<to>) — by <by>; <why>`, which resets the gate's age. It is refused for the same person in another
-case, an entry that does not carry `frm`'s decision or already carries `to`'s, and an empty why. Who may run a
+case, an entry that does not carry `frm`'s decision or already carries `to`'s, and an empty why. A lift's or a
+reassign's words (`answer`, `override`, `why`) that hold a whole HTML comment are refused (v4.0, *The Log*). Who may run a
 lift, a reassign or an override (a session a person started), and whether `to` has a board, are the
 consumer's to check.
 
@@ -3110,6 +3117,15 @@ refuses an entry with a `Context` beside an Ask of several paragraphs, so such a
 under a new `**Context:**` after the Ask, where v3.5 refused it. SPEC now also says what the sweep has always done:
 it reads the `Context` with comments dropped, so one inside a comment was never the detail's context. No parse
 changes, and an entry with no `Context` lead inside a comment is migrated as before.
+
+**v4.0 drops HTML comments from the Log** (TD-274; *The Log*): `log_lines()` and `log_problems()` read an entry's
+text with HTML comments dropped, as `check()` and `sweep()` already read it, so `gate_age()` and `gate_added()` on an
+entry's own text no longer take a date from a Log line inside a comment, and no longer give the sweep's answer only
+when the caller strips comments first. A comment's `<!--` and `-->` lines are no longer read as Log lines that are not
+`- YYYY-MM-DD: words`. `check()`, the sweep and every item key are unchanged, and so is each writer's output but
+one: a writer that reads its Log line back (`lift_gate()`, `reassign_gate()`, and `decide_lift()`'s `kept waiting`
+and `gate lift skipped` lines) now refuses words that hold a whole comment, which v3.5 wrote and read back whole. `note`, which
+reads nothing back, still writes them, and the Log now reads its line without the comment.
 
 **v4.0 orders a full tie by the file** (TD-335; *The rank*): two entries of one card with equal keys and one id
 number written two ways (`TD-07`, `TD-007`) come in the order the file holds them, where v3.5 took whichever came
