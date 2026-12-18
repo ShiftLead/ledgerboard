@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-284",
+ "holder": null,
  "branch": "build-td-284",
  "pr": 649,
  "entered_at": "2026-12-18T03:14:50Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "23b62602cbe7e07139c27c9b06d661c970eb4b4d",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "23b62602cbe7e07139c27c9b06d661c970eb4b4d",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-18T03:14:50Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "SHIP at 23b62602. Read against TD-284's Done when ('.' and the full path give the same result in both commands). Verified by running: suite (520), fixtures (547) and ruff pass at the head; both new tests fail with main's board.py and ledger.py; a lifting 'decide --board .' and './' from inside the board exits 0 with the same three writes as the full path (main: exit 1); 'relink --ledger .' rewrites as the full path does. The lexical '..' gives the same answer as dirname() for every ordinary spelling I tried (stub path, trailing slash, absolute, '/', bare name), and also fixes 'a/..', 'docs/ledger/.' and '..'. Two findings, neither blocking. (1) The SPEC v4.0 note's 'No other path, flag or output changes' and the PR body's 'was is unchanged for every path that worked before' are not quite true: relink --json's 'was' is now normalised, so --ledger ./docs/ledger reports docs/technical_debt.md where main reported ./docs/technical_debt.md (docs/./ledger likewise); the file named and the rewrite are the same. (2) The entry names decide's lift, but the board test exercises only add --parts; decide reaches the same _ledger_beside() helper (board.py:689) and I ran it by hand, but no test would catch that call site moving off the helper.",
+   "by": "ao-ledgerboard-protected-read-td-284",
+   "to": "merge",
+   "head": "23b62602cbe7e07139c27c9b06d661c970eb4b4d",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-284",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-18T03:15:08Z",
+    "ended": "2026-12-18T03:18:37Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 520903,
+      "cache_write": 58338,
+      "input": 18,
+      "output": 6215,
+      "turns": 9,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.6079
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-18T03:18:37Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-284": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "23b62602cbe7e07139c27c9b06d661c970eb4b4d",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
