@@ -2200,9 +2200,9 @@ def _lifting(label: str, lifts: list[str] | None, offered: Sequence[str]) -> boo
 
 
 def closes(item: BoardItem | str, label: str, entries_after: Mapping[str, str]) -> bool:
-    """Whether answering ``label`` on ``item`` (a line or a BoardItem) closes it in the same write (v2.4, SPEC
-    *Closing on the answer*): on an item whose Context names exactly one gate, a waiting-only answer, and a lifting
-    one when the Context also names exactly one entry, this repo's (a bare ``TD-n``), and nothing listed still
+    """Whether answering ``label`` on ``item`` (a BoardItem or an item file's text) closes it in the same
+    write (v2.4, SPEC *Closing on the answer*): on an item whose Context names exactly one gate, a waiting-only
+    answer, and a lifting one when the Context also names exactly one entry, this repo's (a bare ``TD-n``), and nothing listed still
     carries the gate after the write — neither that entry nor any `Parts:` id, read from ``entries_after`` (id to
     text; an id it lacks carries nothing). With no gate, or two or more, no answer closes it. Any other answer is a
     work order and leaves it open. A BoardItem, or an item file's text (v3.0, D7's one rule), is read from its fields; any other string, a v2 line among them, is refused."""
