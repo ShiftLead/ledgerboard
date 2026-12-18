@@ -1507,7 +1507,8 @@ datetime, taken as its UTC date. The carve-out needs every one of:
   not by Status; v2.6), with the base board's `People:` and `Answered by:`, accepts the answer, and `closes()`
   reads the open texts after it; the PR changes exactly the item's files and the open file of each entry it changes, each
   byte-equal to its result; every new Log line carries one date T, which is `decide_lift()`'s today, within a day
-  of `created_at` and not after the merge (else `created_at + 1`). An answer that changes no entry is windowed by D
+  of `created_at` and not after the merge (else `created_at + 1`); more than one date, a date that is no day of the
+  calendar (v4.0) or one outside that window is `lift-log-date`. An answer that changes no entry is windowed by D
   alone. A suffix, a host's lift, an override or a reassign cannot equal `decide_lift()`'s output, so takes
   review. **For another repo's entry** (`<repo>#TD-n`, never this repo's), the PR changes the item's files alone, the
   gate's person and the answerer are on `People:`, and under `owner` the answerer is the gate's person.
@@ -3153,6 +3154,10 @@ it, reads with the same priority as before, and no item key, canonical form or L
 raised there, and one such date could stop the sweep for every entry. `check()` flags such a Log line `log-line`, an
 error on an entry the edit changed and information on a standing one, so an Ask whose Log holds one is not read as
 answered until the date is fixed (`decision-missing`). No parse, item key, canonical form or Log line changes.
+
+**v4.0 sends a lift dated on no day to review** (TD-321; *The merge gate's verdicts*): `lift_pr_verdict()` gives
+`lift-log-date` for a PR whose new Log lines are all dated `2026-02-30`, or any other date that is no day of the
+calendar, where v3.5 raised. `ledger_lift_verdict()` already gave `ledger-lift-log` there.
 
 **v4.0 reads a title from its heading's line alone** (TD-269; *The ledger*): under a heading with no title, or with
 only an HTML comment for one, v3.5 took the next line that was not blank as the title. A header block's first field

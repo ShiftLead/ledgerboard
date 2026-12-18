@@ -9206,7 +9206,10 @@ def lift_pr_verdict(base_tree: Mapping[str, str], head_tree: Mapping[str, str], 
                     days |= {r["date"] for r in _new_log(base_tree[f], body) if r["date"]}
         if len(days) > 1:
             return review("lift-log-date", f"the new Log lines carry more than one date: {sorted(days)}")
-        t = date.fromisoformat(days.pop()) if days else created
+        day = days.pop() if days else None
+        if day is not None and not _real_day(day):
+            return review("lift-log-date", f"the Log date {day} is no day of the calendar")
+        t = date.fromisoformat(day) if day is not None else created
         try:
             result = decide_lift(b_item, entries_given, label, by, t, people, answered, archived=gone,
                                  delegate=delegate, scope=scope)
