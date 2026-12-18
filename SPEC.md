@@ -1,4 +1,4 @@
-# The ledger and board formats — versions 1 to 3
+# The ledger and board formats — versions 1 to 4
 
 This is the formats' one definition in prose; the module, `ledgerboard/__init__.py`, is the one implementation and
 `fixtures/` the cases any implementation must reproduce. Where this text and the module disagree,
@@ -3068,10 +3068,12 @@ or in a fence no longer counts and one in lower case now does. `entry_answers()`
 `Answers` and `Lifts`, which it read, rather than leave them prose. `entry_text()` and `edit` refuse a section's
 paragraph only where it opens with a strict lead; the ledger writer still refuses the rest, as a new `lead-form`.
 `check()`'s four kinds and `migrate-body` stay. **A ledger is migrated before its reader runs v4.0**: `migrate-body
---check` exits 0 on it, open and archived entries alike. Such a ledger reads exactly as before, but for an old-form
-lead on a line inside an HTML comment, a section before and prose now, hidden text either way. One that is not
-migrated has its old-form sections joined to the one above, so an `archive`, or an `edit` of that one, replaces them
-with it: run `migrate-body` first. The ledger declares no new major (`Ledgerboard: 2` names its directory form), and no
+--check` exits 0 on it, open and archived entries alike. Such a ledger reads as before in its sections and fields,
+but for an old-form lead on a line inside an HTML comment, a section before and prose now, hidden text either way.
+Its `ask-missing` flags can still change, since `migrate-body` rewrites neither case: on a gated entry, an `**Ask:**`
+line found only inside a code fence drew none and now draws one, and a lone lower-case `**ask:**` section drew one
+and now draws none. One that is not migrated has its old-form sections joined to the one above, so an `archive`, or
+an `edit` of that one, replaces them with it: run `migrate-body` first. The ledger declares no new major (`Ledgerboard: 2` names its directory form), and no
 item key, canonical form or Log line changes; nor does any board.
 
 **v4.0 adds `Tracker` to the format's own fields** (TD-237; *The ledger*, *Ledger entries and their edits*), as v2.2 added
