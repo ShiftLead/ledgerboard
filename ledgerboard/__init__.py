@@ -2518,7 +2518,7 @@ DETAIL_PARTS = ("context", "question", "caveats", "recommended")  # a detail blo
 DETAIL_KEYS = (*DETAIL_PARTS, "otherwise")  # `otherwise` is written on the Recommended bullet
 DECIDE_NEEDS = ("context", "question", "recommended")
 DATE_ONLY_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
-HEAD_NAME_BAD_RE = re.compile(r"[\s`,;)]")  # what would end a head's name early, as HEAD_RE reads it
+HEAD_NAME_BAD_RE = re.compile(r"[\s`,;()]")  # what no head-name holds (SPEC's grammar; ITEM_SESSION_RE, TD-277)
 
 
 def _item_words(value: object, what: str) -> str:
@@ -3463,7 +3463,7 @@ def item_file(text: str, due: str | None, today: str, session: str | None, host:
         raise Refused("a host is written only with its session: give the session too")
     for what, name in (("session", session), ("host", host)):
         if name is not None and (not str(name) or HEAD_NAME_BAD_RE.search(str(name))):
-            raise Refused(f"a {what} name holds no whitespace and none of ` , ; ) — not {name!r}")
+            raise Refused(f"a {what} name holds no whitespace and none of ` , ; ( ) — not {name!r}")
     ctx = _item_value(context, "the context", empty=True).removesuffix(".").rstrip() or "none"
     if parts is not None:
         fault = _parts_fault(ctx, parts)

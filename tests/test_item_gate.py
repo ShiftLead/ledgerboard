@@ -65,6 +65,23 @@ class WritersPassTheFileGate(unittest.TestCase):
                     self.assertEqual(L.canonical_item_file(v), v)
         self.assertGreater(n, 5 * len(files))  # most edits are made, not refused
 
+    def test_every_session_and_host_name_written_passes(self):
+        """TD-277: no session or host name item_file() accepts makes a file item_file_problem() faults."""
+        chars = [chr(c) for c in range(0x20, 0x7f)] + ["\t", "\u00a0", "\u2028", "\u00e9", "\r"]
+        written = 0
+        for ch in chars:
+            for name in (ch, f"w{ch}", f"{ch}w", f"w{ch}9"):
+                for session, host in ((name, None), ("w-1", name), (name, name)):
+                    try:
+                        text = L.item_file("Rotate the key", "2026-01-20", "2026-01-10", session, host, "TD-1",
+                                           kind="act")
+                    except L.Refused:
+                        continue
+                    written += 1
+                    with self.subTest(session=session, host=host):
+                        self.assertIsNone(L.item_file_problem(text))
+        self.assertGreater(written, 200)
+
 
 if __name__ == "__main__":
     unittest.main()
