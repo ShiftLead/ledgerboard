@@ -2,17 +2,18 @@
  "id": "TD-286",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-286",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-286",
  "pr": 652,
- "entered_at": "2026-12-18T03:48:52Z",
+ "entered_at": "2026-12-18T03:54:24Z",
  "counts": {
   "build:work-pushed": 1,
-  "review:ship": 1
+  "review:ship": 1,
+  "protected-read:changes-wanted": 1
  },
- "moves": 2,
- "offers": 1,
+ "moves": 3,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -23,6 +24,11 @@
    "head": "0cb52c5963c8db1d9f4ff6e857a977f3977a65ce",
    "stage": "review",
    "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "0cb52c5963c8db1d9f4ff6e857a977f3977a65ce",
+   "stage": "protected-read",
+   "outcome": "changes-wanted"
   }
  },
  "history": [
@@ -103,6 +109,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-18T03:48:52Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "changes-wanted",
+   "reason": "Read at head 0cb52c59. The code does what the entry's Done when asks: in a ledger declaring Ask, 'set TD-n --context c' on an entry with a header Ask now writes the Context (same place and bytes as 'edit --section Context'), a header Ask set by --field in the same write counts, clearing it with --field Ask= is still refused, and the no-Ask refusal names --field Ask=\u2026 where Fields: declares Ask and --ask elsewhere. Suite (518), fixtures (554) and ruff pass; the three new fixtures fail without the change; TD-353 fairly files the same fault in new --context. One finding, blocking: SPEC.md's Versions section has no v4.0 paragraph for TD-286. Every other v4.0 change the SPEC body cites by entry (31 of them, e.g. TD-283, TD-282, TD-262) has a '**v4.0 \u2026** (TD-n; *section*)' paragraph there, and that section is what a consumer reads when it vendors a release; this one changes what set does (a refusal becomes a write, and a refusal's text changes in a declaring ledger) and is recorded only inline in *The ledger writer*. Add a Versions paragraph: what v4.0 now accepts (a header Ask, held or set by --field in the same write, with the Context placed where edit adds a section), the new refusal wording, and that nothing else changes (an entry with an Ask section, and the --ask advice in a ledger that does not declare Ask, are as before).",
+   "by": "ao-ledgerboard-protected-read-td-286",
+   "to": "build",
+   "head": "0cb52c5963c8db1d9f4ff6e857a977f3977a65ce",
+   "findings": {
+    "all": 1,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-286",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-18T03:49:01Z",
+    "ended": "2026-12-18T03:54:24Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 366216,
+      "cache_write": 50994,
+      "input": 14,
+      "output": 4958,
+      "turns": 7,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.3595
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-18T03:54:24Z"
   }
  ],
  "intent": null,
