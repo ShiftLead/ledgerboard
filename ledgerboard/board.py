@@ -573,7 +573,9 @@ def plan_edit(board: str, action: str, id: str, *, to: str | None = None,
     the open one in one write. With ``delegate``
     (v3.4), a delegated answer for ``by``: refused with ``board_only`` and on any action but a decide, then, once
     ``by`` is resolved, with ``delegate_problem()``'s message; written in the delegated form, the delegate as the
-    grant spells it, its ledger half by the decide lift in the delegated Log form."""
+    grant spells it, its ledger half by the decide lift in the delegated Log form. An edit that leaves the item file
+    unchanged byte for byte and has no ledger half (a due or snooze to the date the item carries) is a plan with no
+    subject and no changes, before the README's gate (v4.0, TD-283)."""
     if action not in EDITS:
         raise Refused(f"an edit is one of {', '.join(EDITS)}, not {action!r}")
     day = _today(today)
@@ -623,6 +625,9 @@ def plan_edit(board: str, action: str, id: str, *, to: str | None = None,
                         [f"left open: {', '.join(info['left_open'])} still carry {gate_}"])
     new = edit_item(it.raw, action, to=when, answer=answer, why=why or None, reply=text, by=by, today=day,
                     close=close, delegate=delegate)
+    if new == it.raw and not changes:  # TD-283: e.g. a due or snooze to the date it carries
+        info["item_notes"] = _id_notes(old, id, day)
+        return Plan(action, None, {}, info)
     d = board_dir(old.path)
     here = os.path.join(d, it.path)
     shut = parse_item(new).closed
