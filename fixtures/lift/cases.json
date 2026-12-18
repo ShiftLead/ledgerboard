@@ -3,6 +3,7 @@
  "items": {
   "go_parts": "## **Go on the parts?**\n\n**Kind:** decide\n**Added:** 2026-01-06\n**Session:** w-1\n**Context:** TD-500 decision (pat)\n**Parts:** TD-501, TD-502\n**Due:** 2026-01-20\n**Answers:** Go (default) | Not yet | One more round\n",
   "two_lifts": "## Which store?\n\n**Kind:** decide\n**Added:** 2026-01-06\n**Session:** w-1\n**Context:** TD-521 decision (Pat)\n**Due:** 2026-01-20\n**Answers:** Files | Db | Not yet\n**Lifts:** Files | Db\n",
+  "lifts_waiting": "## Which store?\n\n**Kind:** decide\n**Added:** 2026-01-06\n**Session:** w-1\n**Context:** TD-521 decision (Pat)\n**Due:** 2026-01-20\n**Answers:** Files | Db | Not yet\n**Lifts:** Files | Not yet\n",
   "parent_no_gate": "## Go on the part?\n\n**Kind:** decide\n**Added:** 2026-01-06\n**Session:** w-1\n**Context:** TD-520 decision (pat)\n**Parts:** TD-521\n**Due:** 2026-01-20\n**Answers:** Go | Not yet\n",
   "mismatched": "## Go on the parts?\n\n**Kind:** decide\n**Added:** 2026-01-06\n**Session:** w-1\n**Context:** TD-500 decision (pat)\n**Parts:** TD-501, TD-503\n**Due:** 2026-01-20\n**Answers:** Go | Not yet\n",
   "event": "## Still waiting on the vendor?\n\n**Kind:** decide\n**Added:** 2026-01-06\n**Session:** w-1\n**Context:** TD-530 event (vendor-ships)\n**Due:** 2026-01-20\n**Answers:** Drop the gate | Keep waiting | Rewrite the check\n**Lifts:** Drop the gate\n",
@@ -120,6 +121,27 @@
   {
    "name": "two_lifts_waiting",
    "line": "two_lifts",
+   "entries": [
+    "TD-500",
+    "TD-501",
+    "TD-502",
+    "TD-503",
+    "TD-520",
+    "TD-521",
+    "TD-530",
+    "TD-550",
+    "TD-505"
+   ],
+   "label": "Not yet",
+   "by": "pat",
+   "people": [
+    "pat"
+   ],
+   "answered_by": null
+  },
+  {
+   "name": "listed_waiting_lifts_nothing",
+   "line": "lifts_waiting",
    "entries": [
     "TD-500",
     "TD-501",

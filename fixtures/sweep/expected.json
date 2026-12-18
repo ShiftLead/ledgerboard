@@ -2791,6 +2791,34 @@
     }
    }
   },
+  "answered Keep waiting, its Lifts naming it: an event's question is not filed for 30 days, then filed": {
+   "2026-11-03": {},
+   "2026-11-04": {
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "decide",
+       "TD-1 event (ready)",
+       "Still waiting on event (ready) for TD-1?"
+      ]
+     ]
+    }
+   }
+  },
+  "answered Not yet, its Lifts naming it: a decision owes no lift, and is not asked for 30 days": {
+   "2026-11-03": {},
+   "2026-11-04": {
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "decide",
+       "TD-1 decision (pat)",
+       "An invented entry"
+      ]
+     ]
+    }
+   }
+  },
   "answered, no lift, closed done: a decision added again waits out the window": {
    "2026-10-15": {}
   },
