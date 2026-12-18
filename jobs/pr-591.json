@@ -6,22 +6,27 @@
  "team": "lb-grind",
  "flow": null,
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-job-pr-591",
+ "holder": null,
  "branch": "audit-tests-2026-12-17",
  "pr": 591,
- "entered_at": "2026-12-18T20:17:07Z",
+ "entered_at": "2026-12-18T20:27:25Z",
  "counts": {
   "build:work-pushed": 1,
   "review:ship": 1
  },
  "moves": 2,
- "offers": 1,
- "waits": null,
+ "offers": 0,
+ "waits": "merging",
  "person_line": null,
  "verdicts": {
   "review": {
    "head": "52f4fdc4de4d90c7949bb9166a2bfe5f3a78c4ae",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "52f4fdc4de4d90c7949bb9166a2bfe5f3a78c4ae",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -43,7 +48,21 @@
    "to": "protected-read",
    "head": "52f4fdc4de4d90c7949bb9166a2bfe5f3a78c4ae",
    "at": "2026-12-18T20:17:07Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 52f4fdc4de4d90c7949bb9166a2bfe5f3a78c4ae. Eight ledger-only entries, no id collides with main and no entry on main or in open PR 650 duplicates them. I re-broke all 17 findings (23 one-line changes) on today's main: every one still passes the suite (546 tests) and the fixtures (556), so none has gone stale since filing; five behaviour claims spot-checked against broken and unbroken code (TD-328, 330, 331, 333, 334) change as the entries say. Cited lines match at the commits the entries name. One nit, not blocking: TD-329 to TD-334 give line numbers of an older main, which has since moved (TD-332's 7636 is now 8015), so a builder finds them by function name.",
+   "by": "ao-ledgerboard-protected-read-job-pr-591",
+   "to": "merge",
+   "head": "52f4fdc4de4d90c7949bb9166a2bfe5f3a78c4ae",
+   "at": "2026-12-18T20:27:25Z"
   }
  ],
- "closed_at": null
+ "closed_at": null,
+ "merging": {
+  "head": "52f4fdc4de4d90c7949bb9166a2bfe5f3a78c4ae",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
