@@ -3311,6 +3311,15 @@ nothing. `relink --json`'s `was` is now the normalised path (`--ledger ./docs/le
 `docs/technical_debt.md`, not `./docs/technical_debt.md`); the file it names is the same. No other path, flag or output
 changes.
 
+**v4.0 writes a Context beside a header Ask** (TD-286; *The ledger writer*): `set TD-n --context FILE` now counts
+a header `Ask` as the entry's Ask, whether the entry holds one or `--field 'Ask=…'` sets it in the same write, and
+writes the `**Context:**` section where `edit --section Context` adds a section, with the same bytes. v3.5 looked
+only for an `Ask` section, so in a ledger whose `Fields:` declares `Ask` it refused the write, `give --ask too`,
+and `--ask` was refused there in turn. Clearing the header Ask in the same write (`--field Ask=`) leaves no Ask and
+is still refused. The refusal now names the Ask the ledger takes: `… — give --field Ask=… too` where `Fields:`
+declares `Ask`, else `… — give --ask too` as before. An entry with an `Ask` section, and a ledger that does not
+declare `Ask`, write and refuse as before; nothing that is read changes.
+
 ## Appendix: grammar
 
 The grammars below are informative (v2.3: the open item line, a person's name and the rank file; v2.4: `Blocked by` and an Event section; v2.7: the entry header and the Log; v3.0: the item file; v3.3: the ledger lift's commit subject; later releases add the rest).
