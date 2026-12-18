@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-270",
+ "holder": null,
  "branch": "build-td-270",
  "pr": 641,
  "entered_at": "2026-12-18T01:34:20Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "11c53cd4ef93c73521e2541d58d49c6cad3ff173",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "11c53cd4ef93c73521e2541d58d49c6cad3ff173",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-18T01:34:20Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read PR #641 at 11c53cd4. Both the Dropped and Superseded archive paths now remove a reopened entry's earlier Resolved section, after the Status lift (so a 'was:' line is still dated by it); SPEC.md, the docstring and the v4.0 note say the same. The two new fixtures meet the Done when and fail against main's module (ledger_edit differs); at head: suite 513 OK, fixtures 546 passed, ruff clean, ledger check 0 errors. Probed by hand: a reopened entry with a new Fix and a Done when, an unreadable Status, a qualified 'Resolved (\u2026)' lead (kept, as it is not that section), no Log \u2014 all as SPEC says. No findings.",
+   "by": "ao-ledgerboard-protected-read-td-270",
+   "to": "merge",
+   "head": "11c53cd4ef93c73521e2541d58d49c6cad3ff173",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-270",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-18T01:36:13Z",
+    "ended": "2026-12-18T01:39:03Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 506049,
+      "cache_write": 55755,
+      "input": 18,
+      "output": 6701,
+      "turns": 9,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.5768
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-18T01:39:03Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-270": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "11c53cd4ef93c73521e2541d58d49c6cad3ff173",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
