@@ -5,19 +5,26 @@
  "object": "565",
  "team": "lb-grind",
  "flow": null,
- "stage": "review",
- "holder": "ao-ledgerboard-review-job-pr-565",
+ "stage": "build",
+ "holder": null,
  "branch": "audit-lb-grind-docs-audit-filing",
  "pr": 565,
- "entered_at": "2026-12-18T17:49:45Z",
+ "entered_at": "2026-12-18T17:50:41Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:changes-wanted": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "person_line": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "ced25b1b8f02e8febd1e5ec6750e2955f4cc7ace",
+   "stage": "review",
+   "outcome": "changes-wanted"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -27,6 +34,15 @@
    "to": "review",
    "head": "ced25b1b8f02e8febd1e5ec6750e2955f4cc7ace",
    "at": "2026-12-18T17:49:45Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Head ced25b1b. Entry's substance checks out (SPEC v4.0 note 'reads exactly as before' contradicts its own 'one in a fence no longer counts and one in lower case now does'; plan line 270 and SPEC title line 1 verified; ledger check 0 errors). Blocking: Findings cite SPEC.md:2858, but the v4.0 note is at SPEC.md:3071 on main (2858 is an unrelated v2.8 paragraph); a builder following the location is misled. Non-blocking: PR body says 'four findings' and a board item finding, while the entry has three plus a done note (#619). Non-blocking: PR body says TD-238 is 'already an open entry'; it is archived Resolved 2026-12-17 (overtaken by #552), so the 'seen and not filed' line is wrong.",
+   "by": "ao-ledgerboard-review-job-pr-565",
+   "to": "build",
+   "head": "ced25b1b8f02e8febd1e5ec6750e2955f4cc7ace",
+   "at": "2026-12-18T17:50:41Z"
   }
  ],
  "closed_at": null
