@@ -1312,6 +1312,16 @@ class Retitle(unittest.TestCase):  # v2.8 (TD-068 B1): what the fixtures do not 
         self.assertEqual(L.log_line(out.splitlines()[-1])["kind"], "retitled")
         self.assertEqual(L.gate_added(out, "until 2026-03-01"), None)
 
+    def test_the_docs_of_today_name_the_retitle(self):  # TD-291: a retitle needs today as a new gate does
+        with self.assertRaisesRegex(L.Refused, "set retitles the entry, which the Log dates — pass today"):
+            L.edit_entry(self.ENTRY, "set", title="New")
+        doc = " ".join(L.edit_entry.__doc__.split())
+        self.assertIn("which require it only to date a gate or a retitle:", doc)
+        self.assertIn("set changing the title", doc)
+        source = (ROOT / "ledgerboard" / "__init__.py").read_text(encoding="utf-8")
+        line = next(t for t in source.splitlines() if t.startswith("_TODAY_ACTIONS ="))
+        self.assertIn("only to date a gate or a retitle", line)
+
     def test_each_refusal_names_the_verb_to_use(self):
         stray = self.ENTRY + "\n**Status:** a stray\n"
         nohdr = self.ENTRY.replace("**Status:** Open\n", "") + "\n**Status:** Open\n"
