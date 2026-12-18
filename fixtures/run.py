@@ -133,6 +133,12 @@ Fixtures, each an invented input and its expected JSON:
   a fence, in a comment or in an old spelling is none, and one in lower case is one.
 - ``ledger/cross_unresolved.md`` (TD-305): another repo's entry the resolver cannot read keeps the block and is
   flagged, saying why.
+- ``ledger/blocker_reads.md`` (TD-307): an empty item between commas is skipped; another repo's blocker with the
+  number of the entry's own part is no ``legacy-part``; and another repo's superseded blocker is followed to a
+  successor in a third repo, while a successor that is no id is never asked of the resolver (which would answer
+  ``far#junk``) and keeps the block.
+- ``ledger/table_priority.md`` (TD-307): a v1 entry with no Priority takes its row's in the summary table, and one
+  with its own keeps it.
 - ``ledger/parts.md`` (v2.1): ``Part of`` — a parent with open and with archived parts, the order,
   and each check; ``components()`` of it joins through the field.
 - ``ledger/cards_after_gate.md`` (TD-177): ``components()`` joins a ``Blocked by`` id written after a gate
