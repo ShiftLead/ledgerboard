@@ -5,19 +5,26 @@
  "object": "560",
  "team": "lb-grind",
  "flow": null,
- "stage": "review",
- "holder": "ao-ledgerboard-review-job-pr-560",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "audit-lb-grind-tests-audit",
  "pr": 560,
- "entered_at": "2026-12-18T17:44:06Z",
+ "entered_at": "2026-12-18T17:45:29Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "person_line": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "102e0c901d784d94af54d621a35a71c455767f39",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -27,6 +34,15 @@
    "to": "review",
    "head": "102e0c901d784d94af54d621a35a71c455767f39",
    "at": "2026-12-18T17:44:06Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "",
+   "by": "ao-ledgerboard-review-job-pr-560",
+   "to": "protected-read",
+   "head": "102e0c901d784d94af54d621a35a71c455767f39",
+   "at": "2026-12-18T17:45:29Z"
   }
  ],
  "closed_at": null
