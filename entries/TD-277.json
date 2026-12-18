@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-277",
+ "holder": null,
  "branch": "build-td-277",
  "pr": 644,
  "entered_at": "2026-12-18T01:58:58Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "4a65b06487eb6abb1ab5c61482db8e3bedb29be1",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "4a65b06487eb6abb1ab5c61482db8e3bedb29be1",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-18T01:58:58Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read PR #644 at 4a65b064. item_file() now refuses ( as it did ), matching ITEM_SESSION_RE and the grammar's head-name. Done when holds: a fuzz of 450,864 written files (every code point to U+30FF and others, as session, host and both) found none that item_file_problem() faults or that is not canonical. The new tests fail on main's module (13 failures) and pass at the head; suite 515 OK, fixtures 546 passed, ruff clean, ledger check 0 errors. SPEC's refusal sentence and v4.0 note match the code; decided_file() writes no session. No findings.",
+   "by": "ao-ledgerboard-protected-read-td-277",
+   "to": "merge",
+   "head": "4a65b06487eb6abb1ab5c61482db8e3bedb29be1",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-277",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-18T01:59:23Z",
+    "ended": "2026-12-18T02:03:30Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 665443,
+      "cache_write": 73633,
+      "input": 20,
+      "output": 6001,
+      "turns": 10,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.9393
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-18T02:03:30Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-277": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "4a65b06487eb6abb1ab5c61482db8e3bedb29be1",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
