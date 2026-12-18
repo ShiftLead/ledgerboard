@@ -2,18 +2,18 @@
  "id": "TD-273",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-273",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-273",
  "pr": 643,
- "entered_at": "2026-12-18T02:06:24Z",
+ "entered_at": "2026-12-18T02:13:23Z",
  "counts": {
   "build:work-pushed": 2,
   "review:ship": 2,
-  "protected-read:changes-wanted": 1
+  "protected-read:changes-wanted": 2
  },
- "moves": 5,
- "offers": 1,
+ "moves": 6,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -26,7 +26,7 @@
    "outcome": "ship"
   },
   "protected-read": {
-   "head": "90f2e3dfb421367155cc0b0a2b0d406506ecc6ab",
+   "head": "d4897fcc3c813b721b94089438225e86f5b40c9c",
    "stage": "protected-read",
    "outcome": "changes-wanted"
   }
@@ -252,6 +252,59 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-18T02:06:24Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "changes-wanted",
+   "reason": "Read PR #643 at d4897fcc. The suite (514), the fixtures (546) and ruff pass; the new respace fixtures fail on main's module, so they do test the change; 3,000 random files kept their order and a second respace changed nothing. The code does what the entry asks. Two findings, one blocking. 1 (blocking) \u2014 SPEC and the reader's note claim more than the code does. SPEC *A respace* says a key left over 64 characters \"either equals a fixed point \u2026 or lies in a gap between two fixed points that share a long prefix, where no shorter key fits\"; the note and the grammar appendix say the same (\"no shorter key fits between the fixed keys beside it\"). respace() leaves a gap alone when _spread()/midpoint() writes nothing shorter, and midpoint() does not always write the shortest key. Reproduced at this head: respace(RANK_HEADER + \"TD-001: a\" + \"0\"*71 + \"5\\n\", \"\", fixed=[\"a\", \"a\" + \"0\"*70 + \"1\"]) returns the file unchanged with no ids and the 73-character key still noted, though the two fixed keys share only \"a\" and the 2-character key \"a0\" lies strictly between them (key_order confirms; midpoint(\"a\", \"a\"+\"0\"*70+\"1\") is 73 characters). Such a fixed key is what SPEC's own \"moved again and again between the same two neighbours\" makes: 378 midpoint() moves to just above \"a\" give a 66-character a000\u2026i. A second, smaller case: fixed \"a\"*63+\"9\" and \"a\"*63+\"a\" with a key between is left at 65 characters, where \"a\"*63+\"A\" (64) fits, because midpoint() writes only KEY_DIGITS. The Done-when is that the note and SPEC agree with what a respace does, so either word all four places (The rank, A respace, the grammar note, the v4.0 entry, the reader's note and KEY_NOTE_AT's comment) as \"where midpoint() writes no shorter key\", or make the spread find the shorter key; a fixture for the zero-run case would pin whichever is chosen. 2 (not blocking) \u2014 the PR body says fixtures/ledger_edit/expected.json was \"restored by hand here\", but the round-2 commit d4897fcc carries the reorder again: 1,765 lines out, 1,765 in, the JSON equal to main's. At this head `python3 fixtures/run.py --write` leaves git status clean, so TD-348, which this PR files as open, has its Done-when already met by this PR. Either restore main's bytes as the body says, or keep the reorder, say so in the body, and drop or archive TD-348 in this PR rather than merge an open entry with nothing left to do.",
+   "by": "ao-ledgerboard-protected-read-td-273",
+   "to": "build",
+   "head": "d4897fcc3c813b721b94089438225e86f5b40c9c",
+   "findings": {
+    "all": 2,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-273",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-18T02:06:36Z",
+    "ended": "2026-12-18T02:13:23Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 472672,
+      "cache_write": 104746,
+      "input": 12,
+      "output": 18625,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 3.1444
+      }
+     }
+    },
+    "spent_before": {
+     "claude-fable-5-2": {
+      "input": 16,
+      "output": 13481,
+      "cache_read": 473150,
+      "cache_write": 67459,
+      "turns": 8,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 2.1417
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-18T02:13:23Z"
   }
  ],
  "intent": null,
