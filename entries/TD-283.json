@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-283",
+ "holder": null,
  "branch": "build-td-283",
  "pr": 648,
  "entered_at": "2026-12-18T03:04:35Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "6fd9ace57b3a6e0de60175fbe081578660a9e5e4",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "6fd9ace57b3a6e0de60175fbe081578660a9e5e4",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-18T03:04:35Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 6fd9ace5. Ready: plan_edit() now returns no subject and no changes when the item file's text is unchanged, SPEC's board writer says so, and the two new fixtures agree with it (Done when met). Checked: suite 515 OK, fixtures 549 pass, ruff clean at the head; both new fixtures fail on main's board.py; the edit keeps CRLF, trailing blank lines and a missing final newline byte for byte, so the comparison is honest; plain, --json and --plan output all print no subject and no path. Two findings, neither blocking. (1) The early return comes before _gate(), so a due or snooze to the carried date on a board whose README the gate faults (e.g. People: pat smith) now exits 0 with nothing written, where v3.5 refused it with exit 1; a real change is still refused. This matches the rank and left-open no-ops and is harmless, but SPEC's v4.0 note does not say it and no fixture holds it. (2) The no-op is wider than SPEC and the code comment name: a decide repeated with the same answer on the same day on an item it leaves open (fixtures decide and decide_cross_repo run twice) also returns a null subject and no paths. That is right by the general rule, but the parenthetical and the v4.0 note read as due and snooze only, and plan_edit()'s docstring does not mention the no-op at all.",
+   "by": "ao-ledgerboard-protected-read-td-283",
+   "to": "merge",
+   "head": "6fd9ace57b3a6e0de60175fbe081578660a9e5e4",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-283",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-18T03:05:06Z",
+    "ended": "2026-12-18T03:09:21Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 694417,
+      "cache_write": 57398,
+      "input": 24,
+      "output": 7330,
+      "turns": 12,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.6883
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-18T03:09:21Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-283": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "6fd9ace57b3a6e0de60175fbe081578660a9e5e4",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
