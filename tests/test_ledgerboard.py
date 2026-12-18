@@ -86,6 +86,26 @@ class PickableDocNamesEveryHold(unittest.TestCase):  # TD-290: the docstring nam
                       "the block.", doc)
 
 
+class BoardProblemsDocListsEveryKind(unittest.TestCase):  # TD-294: the docstring names each step, in order
+    def test_each_step_in_the_order_the_gate_gives_them(self):
+        doc = " ".join(L.board_problems.__doc__.split())
+        steps = ["people_problems()", "answered_by_problems()", "delegates_problems(board, old)",
+                 "not_answers_problems()", "with ``old`` None alone", "delegation_covers()",
+                 "item_file_problem()"]
+        at = [doc.find(s) for s in steps]
+        self.assertNotIn(-1, at, dict(zip(steps, at)))
+        self.assertEqual(at, sorted(at))
+
+    def test_the_gate_calls_them_in_that_order(self):
+        import inspect
+        src = inspect.getsource(L._board_gate)
+        calls = ["people_problems(", "answered_by_problems(", "delegates_problems(", "not_answers_problems(",
+                 "delegation_covers(", "item_file_problem("]
+        at = [src.find(c) for c in calls]
+        self.assertNotIn(-1, at)
+        self.assertEqual(at, sorted(at))
+
+
 class FormatMajorDocMakesNoCallerClaim(unittest.TestCase):  # TD-292: the module does call format_major()
     def test_the_module_calls_it(self):
         import inspect
