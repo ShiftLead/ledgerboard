@@ -2,17 +2,18 @@
  "id": "TD-273",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-273",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-273",
  "pr": 643,
- "entered_at": "2026-12-18T01:51:51Z",
+ "entered_at": "2026-12-18T01:56:15Z",
  "counts": {
   "build:work-pushed": 1,
-  "review:ship": 1
+  "review:ship": 1,
+  "protected-read:changes-wanted": 1
  },
- "moves": 2,
- "offers": 1,
+ "moves": 3,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -23,6 +24,11 @@
    "head": "90f2e3dfb421367155cc0b0a2b0d406506ecc6ab",
    "stage": "review",
    "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "90f2e3dfb421367155cc0b0a2b0d406506ecc6ab",
+   "stage": "protected-read",
+   "outcome": "changes-wanted"
   }
  },
  "history": [
@@ -103,6 +109,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-18T01:51:51Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "changes-wanted",
+   "reason": "Read at head 90f2e3df. The code does what the entry asks: the long key among later entries' keys is shortened (1|0|000005|i\u2026 \u2192 1|0|000005i), a short key alone in its gap stays, and in 3,000 random files no line crossed a later entry's implicit key, a second respace changed nothing; ruff, the suite (514 tests) and the fixtures (546) pass. BLOCKING 1 \u2014 SPEC and the reader's note still overclaim, which is what this entry is about. SPEC *A respace* now says 'So every key a respace leaves longer than 64 characters equals a fixed point', the note says a respace 'shortens it unless it equals a key the respace holds fixed', and the grammar appendix and the v4.0 entry repeat it. That is false when a long key lies between two fixed points that share a long prefix, where no shorter key fits: respace(RANK_HEADER + 'TD-001: ' + 'a'*70 + 'i', '', fixed=['a'*70, 'a'*69 + 'b']) returns the file unchanged with no ids, and the 71-character key is still noted as over 64 though it equals no fixed point. This is how long keys arise in practice (repeated moves between two neighbours), here with the neighbours being another repo's keys passed in fixed. The behaviour is right (the new 'only where that shortens the gap's longest key' rule leaves it); the text is wrong. Wanted: SPEC (The rank, A respace, the grammar note, the v4.0 entry), the note's wording and the KEY_NOTE_AT comment say a long key is also left where its gap between two fixed points has no room for a shorter one, and a fixtures/edit respace case shows it (Done when: a fixture shows what a respace does with a long key it leaves, and the note and SPEC agree). Non-blocking 2 \u2014 the PR body says 'the suite (546 OK)'; the suite runs 514 tests, 546 is the fixtures' count. Noted, no change asked: of the four new respace cases, the TD-005-open one and the fixed-key one pass on main too (they record behaviour that did not change); the other two and the changed 0h case fail on main, so the change is tested.",
+   "by": "ao-ledgerboard-protected-read-td-273",
+   "to": "build",
+   "head": "90f2e3dfb421367155cc0b0a2b0d406506ecc6ab",
+   "findings": {
+    "all": 2,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-273",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-18T01:52:17Z",
+    "ended": "2026-12-18T01:56:15Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 388025,
+      "cache_write": 65989,
+      "input": 14,
+      "output": 12950,
+      "turns": 7,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 2.0644
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-18T01:56:15Z"
   }
  ],
  "intent": null,
