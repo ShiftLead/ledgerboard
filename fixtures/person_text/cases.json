@@ -245,6 +245,32 @@
   ]
  },
  {
+  "name": "code_tokens: lone-backticks-around-fence",
+  "fn": "code_tokens",
+  "args": [
+   "use ` here\n```\nx = 1\n```\nand ` there"
+  ]
+ },
+ {
+  "name": "code_tokens: span-after-fence",
+  "fn": "code_tokens",
+  "args": [
+   "use ` here\n```\nx = 1\n```\nand `foo_bar` there"
+  ]
+ },
+ {
+  "name": "person_text_problems: lone-backticks-around-fence",
+  "fn": "person_text_problems",
+  "args": [
+   null,
+   [],
+   "use ` here\n```\nx = 1\n```\nand ` there"
+  ],
+  "kwargs": {
+   "question": false
+  }
+ },
+ {
   "name": "code_tokens: double-backtick-span",
   "fn": "code_tokens",
   "args": [
