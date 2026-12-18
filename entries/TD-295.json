@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-295",
+ "holder": null,
  "branch": "build-td-295",
  "pr": 662,
  "entered_at": "2026-12-18T18:17:57Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "a09ed1c7dcf7a491bb97aea2f03b02787e5f90a4",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "a09ed1c7dcf7a491bb97aea2f03b02787e5f90a4",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-18T18:17:57Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at a09ed1c7dcf7a491bb97aea2f03b02787e5f90a4. SHIP, 2 findings, neither blocking. The docstring now matches the code on both points TD-295 names: rank takes no --board and reads only the rank file (plus the ledger for a respace) \u2014 it ran clean in a folder with no board; fmt and split carry no subject (plan_fmt/plan_split return subject None), and the no-change writes print none. Suite 538, fixtures 554 and ruff pass in a clone at the head; test_the_docstring_says_so fails without the change. Findings (wording only): (1) ledgerboard/board.py docstring, 'every write but split refuses one [a v2 board]' still over-generalises the way the entry complains of: rank is a write and never sees a board, so it refuses no v2 board (given --board it is a usage error, exit 2, not the v2 refusal); 'every board write but split' would be exact. (2) 'fmt and split ... print only the paths' holds for stdout only: fmt also prints '<id>: kept: <why>' on stderr for each file it keeps (SPEC says so; seen live), which the docstring never mentions, and split prints its warnings on stderr (said further down).",
+   "by": "ao-ledgerboard-protected-read-td-295",
+   "to": "merge",
+   "head": "a09ed1c7dcf7a491bb97aea2f03b02787e5f90a4",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-295",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-18T18:18:37Z",
+    "ended": "2026-12-18T18:21:35Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 422642,
+      "cache_write": 78768,
+      "input": 14,
+      "output": 4665,
+      "turns": 7,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.9144
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-18T18:21:35Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-295": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "a09ed1c7dcf7a491bb97aea2f03b02787e5f90a4",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
