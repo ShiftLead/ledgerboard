@@ -1,11 +1,6 @@
 {
- "base": "a293e8732ded3aa2700eb20b6eaa2c8791616249",
- "ended": {
-  "at": "2026-12-17T21:38:29Z",
-  "by": "ao-ledgerboard-audit-lb-grind-tests-audit",
-  "outcome": "nothing-found",
-  "reason": "Read the 20 PRs merged 6a591c96..a293e873; reverted 12 changed source lines/hunks (rank by number, set_rank, _card_order cycle choice, STATUS_HEAD_RE, gate standing, plan_renumber, edit_item message) one at a time in copies and reran unittest and fixtures: every revert failed a test. Doc-only changes need no test; the removed guards were not reverted."
- },
+ "base": "a63b0c27e6af4d11566e3e5d4d7f327e98746e8a",
+ "ended": null,
  "handed": [
   {
    "pr": 560,
@@ -16,8 +11,8 @@
    "read_from": "f5307287433c5618cf01e01dea66258632cce0c0"
   }
  ],
- "holder": null,
+ "holder": "ao-ledgerboard-audit-lb-grind-tests-audit",
  "offers": 1,
  "read_from": "a293e8732ded3aa2700eb20b6eaa2c8791616249",
- "started_at": "2026-12-17T21:32:26Z"
+ "started_at": "2026-12-18T02:59:38Z"
 }
