@@ -6,22 +6,27 @@
  "team": "lb-grind",
  "flow": null,
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-job-pr-587",
+ "holder": null,
  "branch": "audit-lb-grind-docs-audit-filing-2",
  "pr": 587,
- "entered_at": "2026-12-18T19:47:48Z",
+ "entered_at": "2026-12-18T19:49:26Z",
  "counts": {
   "build:work-pushed": 1,
   "review:ship": 1
  },
  "moves": 2,
- "offers": 1,
- "waits": null,
+ "offers": 0,
+ "waits": "merging",
  "person_line": null,
  "verdicts": {
   "review": {
    "head": "779e83bff866f6a1786d2dcde51c0858c7677e8b",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "779e83bff866f6a1786d2dcde51c0858c7677e8b",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -43,7 +48,21 @@
    "to": "protected-read",
    "head": "779e83bff866f6a1786d2dcde51c0858c7677e8b",
    "at": "2026-12-18T19:47:48Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 779e83bf. Both entries hold against the code. TD-325: reproduced \u2014 with a 2026-01-10 gate added line then a 2026-02-30 one, gate_added() gives None and gate_age() 2026-01-10; without the second line gate_added() gives 2026-01-10; the appendix's 'flagged and skipped' sentence was written by #569, and SPEC's rule for gate_added() names no such case. TD-326: .shiftlead.yml:10-13 still calls ruff, the suite and the fixtures the whole check, while cadence.toml's precheck also runs tests/oldest_python.sh since #581, which did not touch that file. No duplicate on main (TD-321 is the lift verdict, a different function); ledger check 0 errors; merges clean into main; precheck green. One nit, not blocking: TD-325's SPEC.md:3300-3301 is right at 4a90d98f, the commit the entry says it was read against, but the sentence sits at SPEC.md:3635 on this head.",
+   "by": "ao-ledgerboard-protected-read-job-pr-587",
+   "to": "merge",
+   "head": "779e83bff866f6a1786d2dcde51c0858c7677e8b",
+   "at": "2026-12-18T19:49:26Z"
   }
  ],
- "closed_at": null
+ "closed_at": null,
+ "merging": {
+  "head": "779e83bff866f6a1786d2dcde51c0858c7677e8b",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
