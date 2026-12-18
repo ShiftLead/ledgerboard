@@ -2,18 +2,18 @@
  "id": "TD-341",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "build",
- "holder": "ao-ledgerboard-build-td-341",
+ "stage": "review",
+ "holder": null,
  "branch": "build-td-341",
  "pr": 638,
- "entered_at": "2026-12-18T00:58:44Z",
+ "entered_at": "2026-12-18T01:16:33Z",
  "counts": {
-  "build:work-pushed": 1,
+  "build:work-pushed": 2,
   "review:ship": 1,
   "protected-read:changes-wanted": 1
  },
- "moves": 3,
- "offers": 1,
+ "moves": 4,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -150,6 +150,55 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-18T00:58:44Z"
+  },
+  {
+   "from": "build",
+   "outcome": "work-pushed",
+   "reason": "Rebased #638 on main (TD-337, TD-275); _moved_answer() now takes the board's not-answers; added the three fixtures the review asked for (each fails when its line is reverted to main's text) and the SPEC wording; precheck green on 4823fdfc. The new head needs a read.",
+   "by": "ao-ledgerboard-build-td-341",
+   "to": "review",
+   "head": "4823fdfc7799f0fdc349236320eec8dd970667cb",
+   "run": {
+    "session": "ao-ledgerboard-build-td-341",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-5",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-18T01:04:10Z",
+    "ended": "2026-12-18T01:16:33Z",
+    "models": {
+     "claude-opus-5-5": {
+      "cache_read": 4885804,
+      "cache_write": 98192,
+      "input": 110,
+      "output": 21326,
+      "turns": 55,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 2.1897
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-5": {
+      "input": 136,
+      "output": 34124,
+      "cache_read": 7671196,
+      "cache_write": 132983,
+      "turns": 67,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 3.2811
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-18T01:16:33Z"
   }
  ],
  "intent": null,
