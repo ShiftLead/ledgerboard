@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-266",
+ "holder": null,
  "branch": "build-td-266",
  "pr": 640,
  "entered_at": "2026-12-18T01:26:51Z",
@@ -14,7 +14,7 @@
  },
  "moves": 5,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -26,9 +26,9 @@
    "outcome": "ship"
   },
   "protected-read": {
-   "head": "178bb71f6bd395d1d2691c8c62b6ff4be1d310d7",
+   "head": "e010761a53fe25f66f9ac897e4fad180c8bdddea",
    "stage": "protected-read",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -252,6 +252,59 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-18T01:26:51Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at head e010761a53fe25f66f9ac897e4fad180c8bdddea. The one change since 178bb71f is the fix my last read asked for: test_odd_names now expects the UTF-8 text of the bytes (name.decode('utf-8', 'surrogateescape')), as the amended plan's rule 3 says. I ran it: ruff passes, the suite is 510 OK with no skip, fixtures/run.py 545 passed, and tests.test_release is 44 OK under the default locale, under LC_ALL=C PYTHONUTF8=0 PYTHONCOERCECLOCALE=0 and with the suite itself under an ISO-8859-1 locale made with localedef (file system encoding iso8859-1), where it was red before. Done when is met: test_a_non_ascii_name_in_any_locale stamps a set holding \u00e9.md and runs --check-header and --check-tracked with the same bytes out under UTF-8, C and ISO-8859-1, and neither skip is left; no os.fsdecode is left in run.py or the plan. The branch merges cleanly onto main (dd843be7). One finding, not blocking and not this PR's: with the whole suite run under C or ISO-8859-1, tests/test_ledger_writer.py Utf8Output.test_a_write_prints_a_non_ascii_path_as_its_bytes errors (it makes a directory named \u00e9 through the locale's encoding). It fails the same way on the PR's base 3cc37184 and the PR touches neither that file nor the package, so it is a separate entry's work, not a reason to hold this one.",
+   "by": "ao-ledgerboard-protected-read-td-266",
+   "to": "merge",
+   "head": "e010761a53fe25f66f9ac897e4fad180c8bdddea",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-266",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-18T01:27:44Z",
+    "ended": "2026-12-18T01:35:21Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 457196,
+      "cache_write": 51226,
+      "input": 16,
+      "output": 4985,
+      "turns": 8,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.3882
+      }
+     }
+    },
+    "spent_before": {
+     "claude-fable-5-2": {
+      "input": 24,
+      "output": 12068,
+      "cache_read": 1094218,
+      "cache_write": 110701,
+      "turns": 12,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 3.0912
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-18T01:35:21Z"
   }
  ],
  "intent": null,
@@ -298,5 +351,10 @@
   }
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "e010761a53fe25f66f9ac897e4fad180c8bdddea",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
