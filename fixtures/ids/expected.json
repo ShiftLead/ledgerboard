@@ -120,6 +120,14 @@
      "taken for another branch: TD-130 (elsewhere)"
     ]
    ]
+  ],
+  "a_take_with_an_empty_branch_does_not_warn": [
+   [],
+   []
+  ],
+  "a_take_with_no_branch_does_not_warn": [
+   [],
+   []
   ]
  },
  "next_id": [
