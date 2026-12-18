@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-293",
+ "holder": null,
  "branch": "build-td-293",
  "pr": 659,
  "entered_at": "2026-12-18T17:55:36Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "ec2c777cfdd74fd6efad7dc2cafa106b7c9d9027",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "ec2c777cfdd74fd6efad7dc2cafa106b7c9d9027",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -91,6 +96,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-18T17:55:36Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at ec2c777c. closes()'s docstring now takes item as 'a BoardItem or an item file's text', which is what _as_item() accepts (a v2 line raises 'not an item file'); no other sentence of the docstring, SPEC or the repo still says 'a line'. Done when is met. The docstring test fails without the change; the behaviour test pins the three inputs. Ruff, the suite (533) and the fixtures (554) pass at the head; ledger check 0 errors; the entry is archived Resolved. One non-blocking nit: the rewrap stopped after two lines, leaving the docstring's third line at 132 columns (over the 120 line-length, which ruff does not enforce here; the file already has ~100 such lines).",
+   "by": "ao-ledgerboard-protected-read-td-293",
+   "to": "merge",
+   "head": "ec2c777cfdd74fd6efad7dc2cafa106b7c9d9027",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-293",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-18T17:56:16Z",
+    "ended": "2026-12-18T17:58:36Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 287423,
+      "cache_write": 54612,
+      "input": 12,
+      "output": 2415,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.285
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-18T17:58:36Z"
   }
  ],
  "intent": null,
@@ -101,5 +147,10 @@
   "ao-ledgerboard-protected-read-td-293": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "ec2c777cfdd74fd6efad7dc2cafa106b7c9d9027",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
