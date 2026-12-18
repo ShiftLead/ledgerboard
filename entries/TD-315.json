@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-315",
+ "holder": null,
  "branch": "build-td-315",
  "pr": 676,
  "entered_at": "2026-12-18T19:41:03Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "af2b52d370aa8a269378d1a549cca80f27939ece",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "af2b52d370aa8a269378d1a549cca80f27939ece",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-18T19:41:03Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at af2b52d3. Both Done-when changes checked on copies of the module: removing the own-board preference fails only the 'ask: this repo's board\u2026' rules case (the question goes to a.example/acme/beta instead), and removing the kind test in same() fails only the 'file: an open item of another kind\u2026' case (nothing filed). Real module: 556 fixtures pass, 546 tests pass, ruff clean. The urls override in fixtures/run.py is used by this one case and changes no other case's output. No findings.",
+   "by": "ao-ledgerboard-protected-read-td-315",
+   "to": "merge",
+   "head": "af2b52d370aa8a269378d1a549cca80f27939ece",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-315",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-18T19:54:13Z",
+    "ended": "2026-12-18T20:00:36Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 554666,
+      "cache_write": 49505,
+      "input": 20,
+      "output": 5161,
+      "turns": 10,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.387
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-18T20:00:36Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-315": {}
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "af2b52d370aa8a269378d1a549cca80f27939ece",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
