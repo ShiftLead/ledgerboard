@@ -443,7 +443,7 @@ class Manifest(unittest.TestCase):
                     self.skipTest("the file system refuses the name")
                 got = self.problems()
                 os.unlink(os.path.join(os.fsencode(self.root), name))
-                self.assertEqual(got, [f"{os.fsdecode(name)!r}: {want}"])
+                self.assertEqual(got, [f"{name.decode('utf-8', 'surrogateescape')!r}: {want}"])
 
     def test_the_release_mismatch(self):
         self.stamp("2.4")
