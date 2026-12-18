@@ -6,7 +6,7 @@
  "team": "lb-grind",
  "flow": null,
  "stage": "review",
- "holder": null,
+ "holder": "ao-ledgerboard-review-job-pr-565",
  "branch": "audit-lb-grind-docs-audit-filing",
  "pr": 565,
  "entered_at": "2026-12-18T17:54:33Z",
@@ -15,7 +15,7 @@
   "review:changes-wanted": 1
  },
  "moves": 3,
- "offers": 0,
+ "offers": 1,
  "waits": null,
  "person_line": null,
  "verdicts": {
