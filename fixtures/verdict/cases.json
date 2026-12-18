@@ -1792,6 +1792,17 @@
   {
    "name": "an item marked not clear",
    "subject": "board: decide Warm the cache nightly?: Not clear: rewrite this line — the person could not follow it. (session w-1)"
+  },
+  {
+   "name": "a not-clear item newly closed lifted, with no new answer",
+   "subject": "ledger: set TD-112 (session w-1)",
+   "delete": [
+    "docs/user_attention/2026-01-06-d6f09cf2.md"
+   ]
+  },
+  {
+   "name": "a shared item left open, gaining only a not-an-answer",
+   "subject": "ledger: set TD-111 (session w-1)"
   }
  ],
  "uncovered": [

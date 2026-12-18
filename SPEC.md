@@ -1158,7 +1158,10 @@ label is one of them, compared as a waiting-only answer is (whitespace folded, a
 The board declares them so that no consumer's wording lives here. Such a `Decided:` is written as any work order is
 (the item stays open, and a decision's age is reset), and the board reads it as written; only the merge gate's
 verdicts read it as no answer (*The merge gate's verdicts*). `not_answers_problems(board)` names a line that
-declares no text and a second line. With no line, every `Decided:` is an answer, as before v4.0.
+declares no text and a second line. A text declared twice is read once, and no problem. A declared text is
+compared with every item's label, its `Answers:` offered ones included: an item that offers one as an answer has
+that answer read as none, so a board declares texts no item offers; the line is a README change, which takes
+review. With no line, every `Decided:` is an answer, as before v4.0.
 
 **A closed item** is read as an open one is, once its trailing `Closed:` field is cut (`parse_closed_items(content)`,
 v2.4, of a board or its archive: each a `BoardItem` with its line and detail block). On a v3 board a closed item
@@ -1457,7 +1460,9 @@ datetime, taken as its UTC date. The carve-out needs every one of:
   answer, or a missing `Decided:`). From v4.0 (TD-341) an item whose base `Decided:` label the base board's
   `Not answers:` declares was never answered, unless its head label is one of them too: a second such mark over
   the first is `lift-reanswer`, its text saying so, and the first on an unanswered item is judged as any work
-  order is. The head file is `edit_item(base file, "decide", label, by, D, close=closes(item, label,
+  order is. Only the base `Decided:` is read, never an earlier one: an item answered, then marked with such a
+  text (a re-answer, which took review), then answered again gains the carve-out, the mark having set the
+  question back to unanswered. The head file is `edit_item(base file, "decide", label, by, D, close=closes(item, label,
   entries after))` byte for byte at `item_path(id, closed)`, its links rewritten by `relink_item()` from the base
   file's path to that one (v4.0; a no-op while the item stays open) (else `lift-board-line`), so a work
   order is never closed and a finished lift never left open; `<label>` is the answer as given (v4.0): the close
