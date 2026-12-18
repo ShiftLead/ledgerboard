@@ -29,13 +29,17 @@
         every action but show: [--json]
 
 The board is a v3 directory of item files (``--board`` the directory, or the stub beside it); ``list`` and ``show``
-also read a v2 board file, and every write refuses one. Every write reads the board (``load_board()``), applies the
-module's edit (``item_file``, ``decided_file``, ``edit_item``, ``canonical_item_file``, ``set_rank``), and writes the
-files back, all or none: ``done``, and a ``decide`` that closes, write the item's archived file
-(``archive/<YYYY-MM>/<id>.md``), its relative links rewritten for there (``relink_item``, v4.0), and remove its
-open one. A write prints the commit subject the module gives and the
-paths it changed (``--json``: one object, naming the item's ``id``); ``--plan`` prints the changes as JSON (each path
-with its new text, or null for a removal) and writes nothing. It never runs git, the network or anything of a
+also read a v2 board file, and every write but ``split`` refuses one. A board write (``add``, the five edits and
+``fmt``) reads the board (``load_board()``), applies the module's edit (``item_file``, ``decided_file``,
+``edit_item``, ``canonical_item_file``), and writes the files back, all or none: ``done``, and a ``decide`` that
+closes, write the item's archived file (``archive/<YYYY-MM>/<id>.md``), its relative links rewritten for there
+(``relink_item``, v4.0), and remove its open one. ``rank`` reads no board and takes no ``--board``: it reads the
+rank file (and, for a ``respace``, the ledger), applies ``set_rank`` or ``respace``, and writes the rank file back.
+``add``, the five edits and ``rank`` print the commit subject the module gives and the paths they changed; ``fmt``
+and ``split`` have no subject of their own and print only the paths, and a write that changes nothing prints no
+subject (``--json``: one object, its ``subject`` null when there is none, naming the item's ``id`` when the write
+names one); ``--plan`` prints the changes as JSON (each path with its new text, or null for a removal) and writes
+nothing. It never runs git, the network or anything of a
 consumer's: the caller passes who replies or answers (``--by``), the date (``--today``, default the local clock), the
 id (``add --id``, else drawn at random) and the tool and session the subject names, and makes the commit itself. A
 write that leaves an open item (``add``, ``snooze``, ``due``, ``decide``, ``reply``) also reports its notes
