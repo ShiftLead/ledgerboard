@@ -273,7 +273,7 @@ class Respace(Case):
     def test_keys_that_would_not_keep_the_files_order_are_refused(self):
         self.assertEqual(L.respace(self.RANK, "")[1], ["TD-001", "TD-002"])  # as it stands, both are shortened
         real = L._spread
-        with mock.patch.object(L, "_spread", lambda lo, hi, n: real(lo, hi, n)[::-1]):
+        with mock.patch.object(L, "_spread", lambda *a: real(*a)[::-1]):
             self.refused("the respaced keys would not keep the file's order", L.respace, self.RANK, "")
 
     def test_a_fixed_key_is_a_key(self):

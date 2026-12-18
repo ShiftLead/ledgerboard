@@ -650,7 +650,7 @@
     "TD-004": "0hzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzi"
    },
    [
-    "ℹ rank line 4: TD-004's key is 73 characters, over 64 — respace the file, which shortens it unless it equals a key the respace holds fixed or no shorter key fits between the fixed keys beside it"
+    "ℹ rank line 4: TD-004's key is 73 characters, over 64 — respace the file, which shortens it unless it equals a key the respace holds fixed or the fixed keys beside it leave no room for shorter keys of the form a respace writes"
    ]
   ],
   [
@@ -667,7 +667,7 @@
     "TD-001": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaai"
    },
    [
-    "ℹ rank line 3: TD-001's key is 71 characters, over 64 — respace the file, which shortens it unless it equals a key the respace holds fixed or no shorter key fits between the fixed keys beside it"
+    "ℹ rank line 3: TD-001's key is 71 characters, over 64 — respace the file, which shortens it unless it equals a key the respace holds fixed or the fixed keys beside it leave no room for shorter keys of the form a respace writes"
    ]
   ]
  ],
@@ -727,7 +727,7 @@
  "respaces": [
   {
    "ok": [
-    "# The rank: one `TD-NNN: <key>` line per entry, sorted by key (ledgerboard SPEC, The rank).\n# Written by a tool; read only through ledgerboard's rank().\nTD-003: 0i\nTD-004: 0r\n",
+    "# The rank: one `TD-NNN: <key>` line per entry, sorted by key (ledgerboard SPEC, The rank).\n# Written by a tool; read only through ledgerboard's rank().\nTD-003: 0a\nTD-004: 0s\n",
     [
      "TD-003",
      "TD-004"
@@ -736,7 +736,7 @@
   },
   {
    "ok": [
-    "# The rank: one `TD-NNN: <key>` line per entry, sorted by key (ledgerboard SPEC, The rank).\n# Written by a tool; read only through ledgerboard's rank().\nTD-003: 0i\nTD-004: 0r\n",
+    "# The rank: one `TD-NNN: <key>` line per entry, sorted by key (ledgerboard SPEC, The rank).\n# Written by a tool; read only through ledgerboard's rank().\nTD-003: 0a\nTD-004: 0s\n",
     []
    ]
   },
@@ -751,7 +751,7 @@
   },
   {
    "ok": [
-    "# The rank: one `TD-NNN: <key>` line per entry, sorted by key (ledgerboard SPEC, The rank).\n# Written by a tool; read only through ledgerboard's rank().\nTD-003: 0h\nTD-004: 0r\n",
+    "# The rank: one `TD-NNN: <key>` line per entry, sorted by key (ledgerboard SPEC, The rank).\n# Written by a tool; read only through ledgerboard's rank().\nTD-003: 0h\nTD-004: 1\n",
     [
      "TD-004"
     ]
@@ -759,7 +759,7 @@
   },
   {
    "ok": [
-    "# The rank: one `TD-NNN: <key>` line per entry, sorted by key (ledgerboard SPEC, The rank).\n# Written by a tool; read only through ledgerboard's rank().\nTD-003: 2|0|000004\nTD-004: 2|0|000004i\n",
+    "# The rank: one `TD-NNN: <key>` line per entry, sorted by key (ledgerboard SPEC, The rank).\n# Written by a tool; read only through ledgerboard's rank().\nTD-003: 2|0|000003\nTD-004: 2|0|000005\n",
     [
      "TD-003",
      "TD-004"
@@ -780,7 +780,7 @@
   },
   {
    "ok": [
-    "# The rank: one `TD-NNN: <key>` line per entry, sorted by key (ledgerboard SPEC, The rank).\n# Written by a tool; read only through ledgerboard's rank().\nTD-006: 1i\nTD-005: 2|0|000030i\n",
+    "# The rank: one `TD-NNN: <key>` line per entry, sorted by key (ledgerboard SPEC, The rank).\n# Written by a tool; read only through ledgerboard's rank().\nTD-006: 2\nTD-005: 2|0|000030i\n",
     [
      "TD-006"
     ]
@@ -816,7 +816,7 @@
   },
   {
    "ok": [
-    "# The rank: one `TD-NNN: <key>` line per entry, sorted by key (ledgerboard SPEC, The rank).\n# Written by a tool; read only through ledgerboard's rank().\nTD-001: 2\nTD-002: 3i\n",
+    "# The rank: one `TD-NNN: <key>` line per entry, sorted by key (ledgerboard SPEC, The rank).\n# Written by a tool; read only through ledgerboard's rank().\nTD-001: 2\nTD-002: 4\n",
     [
      "TD-002"
     ]
@@ -825,6 +825,20 @@
   {
    "ok": [
     "# The rank: one `TD-NNN: <key>` line per entry, sorted by key (ledgerboard SPEC, The rank).\n# Written by a tool; read only through ledgerboard's rank().\nTD-001: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaai\n",
+    []
+   ]
+  },
+  {
+   "ok": [
+    "# The rank: one `TD-NNN: <key>` line per entry, sorted by key (ledgerboard SPEC, The rank).\n# Written by a tool; read only through ledgerboard's rank().\nTD-001: a0\n",
+    [
+     "TD-001"
+    ]
+   ]
+  },
+  {
+   "ok": [
+    "# The rank: one `TD-NNN: <key>` line per entry, sorted by key (ledgerboard SPEC, The rank).\n# Written by a tool; read only through ledgerboard's rank().\nTD-001: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa9z\n",
     []
    ]
   }

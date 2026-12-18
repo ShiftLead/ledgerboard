@@ -1127,8 +1127,9 @@ def _left_with_open_parts(old: str, ledger: str) -> list[dict]:
 RANK_LINE_RE = re.compile(r"^(TD-\d+):[ \t]+(\S+)[ \t]*$")
 KEY_RE = re.compile(r"^[0-9A-Za-z][|\w./-]*$", re.ASCII)  # never a leading `|`; the rest of a repo name may ride along
 KEY_SEP = "|"  # the lowest character of the key order, below every other
-KEY_NOTE_AT = 64  # a rank key longer than this is noted (ℹ, v2.3): respace the file, which keeps one equal to a fixed point or with no shorter key between the fixed points beside it (v4.0); an implicit key is about 20
+KEY_NOTE_AT = 64  # a rank key longer than this is noted (ℹ, v2.3): respace the file, which keeps one equal to a fixed point or with no shorter keys of _spread()'s form between the fixed points beside it (v4.0); an implicit key is about 20
 KEY_DIGITS = "0123456789abcdefghijklmnopqrstuvwxyz"  # what midpoint() writes, in key order
+SPREAD_DIGITS = KEY_SEP + KEY_DIGITS  # what a respace writes after a prefix of a fixed point (v4.0), in key order
 BANDS = {"high": "1", "medium": "2", "low": "3"}  # an implicit key's first component; anything else is 4
 RANK_HEADER = ("# The rank: one `TD-NNN: <key>` line per entry, sorted by key (ledgerboard SPEC, The rank).\n"
                "# Written by a tool; read only through ledgerboard's rank().\n")
@@ -1234,7 +1235,7 @@ def rank(text: str) -> tuple[dict[str, str], list[str]]:
         if last is not None and key_order(key) < key_order(last):
             flags.append(f"ℹ rank line {n}: {tid} is out of key order — the file is sorted by key")
         if len(key) > KEY_NOTE_AT:
-            flags.append(f"ℹ rank line {n}: {tid}'s key is {len(key)} characters, over {KEY_NOTE_AT} — respace the file, which shortens it unless it equals a key the respace holds fixed or no shorter key fits between the fixed keys beside it")
+            flags.append(f"ℹ rank line {n}: {tid}'s key is {len(key)} characters, over {KEY_NOTE_AT} — respace the file, which shortens it unless it equals a key the respace holds fixed or the fixed keys beside it leave no room for shorter keys of the form a respace writes")
         keys[tid], last = key, key
     return keys, flags
 
@@ -1278,13 +1279,59 @@ def set_rank(text: str, lines: Mapping[str, str | None]) -> str:
     return out
 
 
-def _spread(lo: str | None, hi: str | None, n: int) -> list[str]:
-    """`n` keys strictly between `lo` and `hi` (None: open), in order, by halving the gap with midpoint()."""
+def _spread(lo: str | None, hi: str | None, n: int, longest: int) -> list[str]:
+    """`n` keys strictly between `lo` and `hi` (None: open), in order, each shorter than `longest`, or [] when no
+    `n` such keys fit (v4.0). A key it writes is a prefix of `lo` or `hi` (perhaps empty) and then characters from
+    SPREAD_DIGITS; it never ends in `|`, nor in `0` past that prefix, and is never `0` itself, so there is room below
+    it again. Of those, it
+    takes the shortest length at which `n` fit, and `n` keys evenly spaced among the keys that long or shorter."""
+    def own(p: str) -> bool:  # p is itself a key between lo and hi
+        return (bool(p) and p != KEY_DIGITS[0] and not p.endswith(KEY_SEP)
+                and (not p.endswith(KEY_DIGITS[0]) or hi is not None and hi.startswith(p))
+                and (lo is None or key_order(p) > key_order(lo)) and (hi is None or key_order(p) < key_order(hi)))
+
+    def on_path(p: str) -> bool:
+        return any(k is not None and k.startswith(p) for k in (lo, hi))
+
+    def kids(p: str) -> list[str]:  # p's children whose keys may lie between lo and hi, in key order
+        cs = set(SPREAD_DIGITS if p else KEY_DIGITS) | {k[len(p)] for k in (lo, hi)
+                                                         if k is not None and k.startswith(p) and len(k) > len(p)}
+        return [p + c for c in sorted(cs, key=key_order)
+                if not (lo is not None and not lo.startswith(p + c) and key_order(p + c) < key_order(lo))
+                and not (hi is not None and not hi.startswith(p + c) and key_order(p + c) >= key_order(hi))]
+    memo: dict[tuple[str, int], int] = {}
+
+    def count(p: str, size: int) -> int:  # the keys between lo and hi at most `size` long that start with p
+        if len(p) > size:
+            return 0
+        if (p, size) not in memo:
+            if p and not on_path(p):  # every key under it lies between lo and hi: p, then digits not ending `|` or `0`
+                memo[p, size] = own(p) + sum((len(SPREAD_DIGITS) - 2) * len(SPREAD_DIGITS) ** (k - 1)
+                                             for k in range(1, size - len(p) + 1))
+            else:
+                memo[p, size] = own(p) + sum(count(q, size) for q in kids(p))
+        return memo[p, size]
+
+    def nth(r: int, size: int) -> str:  # the r-th such key (from 0), in key order
+        p = ""
+        while True:
+            if own(p):
+                if r == 0:
+                    return p
+                r -= 1
+            for q in kids(p):
+                c = count(q, size)
+                if r < c:
+                    p = q
+                    break
+                r -= c
     if n <= 0:
         return []
-    m = midpoint(lo, hi)
-    left = (n - 1) // 2
-    return [*_spread(lo, m, left), m, *_spread(m, hi, n - 1 - left)]
+    for size in range(1, longest):
+        total = count("", size)
+        if total >= n:  # n evenly spaced: the middle of each of n equal shares
+            return [nth((2 * i + 1) * total // (2 * n), size) for i in range(n)]
+    return []
 
 
 def respace(text: str, ledger: str, *, fixed: Iterable[str] = (), repo: str = "") -> tuple[str, list[str]]:
@@ -1295,7 +1342,8 @@ def respace(text: str, ledger: str, *, fixed: Iterable[str] = (), repo: str = ""
     every id read (where an entry filed later sorts), any line's key equal to one of them or to a later entry's, and
     for a line's key inside such a range the two later entries' keys it lies between (v4.0). The other lines' keys
     between two consecutive fixed points are rewritten to short keys inside that same gap, in the same order,
-    equal keys staying equal, only where that shortens the gap's longest key (v4.0). Every other line is kept byte for byte (``set_rank()``). Refused for a rank file
+    equal keys staying equal: the shortest keys of ``_spread()``'s form that fit, and only where they are shorter than
+    the gap's longest key (v4.0). Every other line is kept byte for byte (``set_rank()``). Refused for a rank file
     the reader flags ⚠."""
     lines, flags = rank(text)
     bad = [f for f in flags if f.startswith("⚠")]
@@ -1345,9 +1393,8 @@ def respace(text: str, ledger: str, *, fixed: Iterable[str] = (), repo: str = ""
         gaps.setdefault((lo, hi), []).append(k)
     new_key: dict[str, str] = {}
     for (lo, hi), ks in gaps.items():
-        short = _spread(lo, hi, len(ks))
-        if max(map(len, short)) < max(map(len, ks)):  # a gap is rewritten only where that shortens its longest key
-            new_key.update(zip(ks, short))
+        # a gap is rewritten only where that shortens its longest key
+        new_key.update(zip(ks, _spread(lo, hi, len(ks), max(map(len, ks)))))
     changed = {t: new_key[k] for t, k in lines.items() if k in new_key and new_key[k] != k}
     if not changed:
         return text, []
