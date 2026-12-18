@@ -2,17 +2,18 @@
  "id": "TD-274",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-274",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-274",
  "pr": 630,
- "entered_at": "2026-12-17T23:58:55Z",
+ "entered_at": "2026-12-18T00:02:43Z",
  "counts": {
   "build:work-pushed": 1,
-  "review:ship": 1
+  "review:ship": 1,
+  "protected-read:changes-wanted": 1
  },
- "moves": 2,
- "offers": 1,
+ "moves": 3,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -23,6 +24,11 @@
    "head": "e218ddbda21f15c0fade03770f5ab580a634c545",
    "stage": "review",
    "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "e218ddbda21f15c0fade03770f5ab580a634c545",
+   "stage": "protected-read",
+   "outcome": "changes-wanted"
   }
  },
  "history": [
@@ -103,6 +109,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-17T23:58:55Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "changes-wanted",
+   "reason": "Read at e218ddbda21f15c0fade03770f5ab580a634c545. The entry's Done when is met and the readers are right: the suite (503), the fixtures (544) and ruff pass; the new fixture case gives 2026-06-01 and three log-line faults on main's module and 2026-01-01 and none on this one; on eleven commented-Log shapes log_lines() and log_problems() on raw text equal their result on comment-stripped text, and check() is unchanged on all of them. One thing must change before it ships. 1 (blocking) \u2014 the change makes two writers refuse what they wrote before, and SPEC, the PR and a code comment say otherwise. _logged() reads its own appended line back through log_lines() (ledgerboard/__init__.py, `tail = log_lines(out)[-len(lines):]`), which now drops comments. So a lift or a reassign whose words hold a complete HTML comment no longer reads back and is refused. Reproduced on both modules: reassign_gate(text, \"ann\", \"bob\", by=\"ann\", why=\"moved <!-- hm --> on\", today=\u2026) and lift_gate(text, \"decision (ann)\", \"ann\", override=\"moved <!-- hm --> on\", today=\u2026) each return the entry with the line written on main, and raise `Refused: after the reassign/lift the entry would not read back as meant \u2014 edit by hand` at this head. The same path carries a board answer's `kept waiting` and `gate lifted` lines. Refusing may well be the right behaviour under the new rule, but: SPEC's v4.0 note says \"check(), the sweep, the writers' output and every item key are unchanged\" and The Log says \"A writer still keeps the comments it is given\"; the PR body says writer output is unchanged; and the comment in _logged() (\"no input is known to reach the Log's two tests\") is now false, since this input reaches the first. No test or fixture holds the refusal. Wanted: decide it (refuse, or keep writing), say it in The Log and the v4.0 note, correct the _logged() comment, and add a fixture or test case for a lift or reassign whose words hold a comment. 2 (not blocking) \u2014 the writers now disagree with each other on the same words. edit_entry(text, \"note\", words=\"looked <!-- hm --> again\") still writes the line unrefused (it has no read-back), and log_lines() then reads it as \"looked again\", so a note's words are silently cut on reading where a lift's are refused. Worth a line in SPEC or a follow-up entry when finding 1 is settled.",
+   "by": "ao-ledgerboard-protected-read-td-274",
+   "to": "build",
+   "head": "e218ddbda21f15c0fade03770f5ab580a634c545",
+   "findings": {
+    "all": 2,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-274",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-17T23:59:27Z",
+    "ended": "2026-12-18T00:02:43Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 698700,
+      "cache_write": 68177,
+      "input": 22,
+      "output": 9199,
+      "turns": 11,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.9984
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-18T00:02:43Z"
   }
  ],
  "intent": null,
