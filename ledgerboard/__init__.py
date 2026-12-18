@@ -2938,6 +2938,7 @@ DELEGATE_RULES = {
     3: "rule 3: {person} may not answer this item",
     4: "rule 4: the Context names a gate on another repo's entry",
     5: "rule 5: the gated Context is not one entry and one gate",
+    6: "rule 6: the item is not a decide",
 }
 
 
@@ -2958,7 +2959,8 @@ def delegate_problem(board: Board, item: BoardItem | str, delegate: str, person:
     its fixed message, or None: 1, the item has a `Scope`; 2, ``delegation_covers()`` for that scope; 3, the person
     may answer the item as an undelegated answer is judged (a decision gate's person, or any of `People:` under
     `Answered by: any`; any of `People:` on an event gate or with no gate); 4, a gated Context names no entry with
-    `#`; 5, a gated Context names one entry and one gate. The board writer and ``lift_pr_verdict()`` share it."""
+    `#`; 5, a gated Context names one entry and one gate; 6, the item is a `decide` (v4.0, TD-279: a grant covers
+    questions only). The board writer and ``lift_pr_verdict()`` share it."""
     board = _a_board(board, "delegate_problem()")
     it = _as_item(item)
     if it.scope is None:
@@ -2976,7 +2978,9 @@ def delegate_problem(board: Board, item: BoardItem | str, delegate: str, person:
     if not may:
         return DELEGATE_RULES[3].format(person=person)
     rule = _delegate_context_rule(ctx)
-    return DELEGATE_RULES[rule] if rule is not None else None
+    if rule is not None:
+        return DELEGATE_RULES[rule]
+    return DELEGATE_RULES[6] if it.kind != "decide" else None
 
 
 def _grant_set(board: Board) -> set[tuple[str, ...]] | None:
@@ -3604,8 +3608,8 @@ def edit_item(text: str, action: str, *, to: date | None = None, answer: str | N
     or rewritten ends as the file's first line does; every other byte is kept. Raises Refused for a closed item
     and for any result the reader would not read back as meant. With ``delegate`` (v3.4, a decide only), the answer
     is written in the delegated form, `<date> by <delegate> for <by> (<scope>) — <answer>`, the scope read from the
-    item's `Scope`: refused on an item with no `Scope`, with no ``by``, or with a delegate that is no name or is
-    ``by``. Whether a grant covers it is the caller's (delegate_problem())."""
+    item's `Scope`: refused on an item with no `Scope` or that is not a `decide`, with no ``by``, or with a delegate
+    that is no name or is ``by``. Whether a grant covers it is the caller's (delegate_problem())."""
     today = today or date.today()  # noqa: DTZ011  # a civil date, as the readers use
     lay = _item_layout(text)
     it = parse_item(text)
@@ -3676,7 +3680,9 @@ def edit_item(text: str, action: str, *, to: date | None = None, answer: str | N
                 raise Refused(f"a delegate answers for another: {delegate} is the person answering")
             scope = it.scope
             if scope is None:
-                raise Refused("rule 1: the item has no Scope")
+                raise Refused(DELEGATE_RULES[1])
+            if it.kind != "decide":  # v4.0, TD-279: a grant covers questions only
+                raise Refused(DELEGATE_RULES[6])
         put("Decided", _decided_render(today, by, delegate, scope, answer))
         reason = None
         if close:  # v2.4: the answer closes the item in the same write

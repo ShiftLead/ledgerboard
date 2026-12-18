@@ -125,6 +125,12 @@ class EditItem(Case):
                      answer="Go", by="pat", delegate="the director")
         self.refused("a delegated answer names the person it is for (by)", self.edit, DECIDE, "decide",
                      answer="Go", delegate="director")
+        self.refused("rule 1: the item has no Scope", self.edit, DECIDE, "decide", answer="Go", by="pat",
+                     delegate="director")
+        scoped_act = ACT + "**Scope:** merge-line\n"  # a hand-written Scope: the writers put none on an act
+        self.assertEqual(L.parse_item(scoped_act).scope, "merge-line")
+        self.refused("rule 6: the item is not a decide", self.edit, scoped_act, "decide", answer="Done", by="pat",
+                     delegate="director")  # TD-279: a grant covers questions only
         self.refused("unknown action close", self.edit, ACT, "close")
 
 

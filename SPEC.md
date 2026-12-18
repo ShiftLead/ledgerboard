@@ -1153,8 +1153,9 @@ whose delegated answer the current line no longer covers is ℹ. A line with any
 wildcard: a board with no line accepts no delegated answer.
 `delegates_changed(base, head)` says whether two boards' grants differ. A delegated answer counts as its
 person's for every purpose: it lifts the gate or keeps it waiting, closes the item and covers the gate as the
-person's answer would. A delegate may not answer an item whose Context names a gate on another repo's entry.
-`delegate_problem(board, item, delegate, person)` gives the first of the five rules a delegated answer fails, as
+person's answer would. A delegate may not answer an item whose Context names a gate on another repo's entry, nor
+an item that is not a `decide`, whatever `Scope` it carries (v4.0).
+`delegate_problem(board, item, delegate, person)` gives the first of the six rules a delegated answer fails, as
 its fixed message (*Edits*), or None.
 
 **`Not answers:`** (v4.0, TD-341) — `Not answers: <text> | <text> …`, a preamble line read as `People:` is,
@@ -2009,15 +2010,16 @@ sets that is there is rewritten in place. A line it adds or rewrites ends as the
   refused (*<head> needs its words*). With `delegate` (v3.4), it writes the delegated form, the delegate as the
   grant spells it, the person as `People:` does, the scope as the item's `Scope` does, and refuses an answer
   `delegation_covers()` does not allow, on an item with no `Scope`, by a person who may not answer the item, on a
-  gate on another repo's entry, or on an item whose Context names a gate but not exactly one entry and one gate; a
-  Context that names no gate is not refused for the entries it names. The refusal is `delegate_problem()`'s
-  message, one fixed text per rule: `rule 1: the item has no Scope`; `rule 2: no faultless Delegates: grant covers
+  gate on another repo's entry, on an item whose Context names a gate but not exactly one entry and one gate, or on
+  an item that is not a `decide` (v4.0); a Context that names no gate is not refused for the entries it names.
+  The refusal is `delegate_problem()`'s message, one fixed text per rule: `rule 1: the item has no Scope`; `rule 2: no faultless Delegates: grant covers
   <delegate> for <person> (<scope>)`; `rule 3: <person> may not answer this item`; `rule 4: the Context names a gate
-  on another repo's entry`; `rule 5: the gated Context is not one entry and one gate`, each `<…>` as the answer
-  writes it, `<scope>` the item's `Scope`. `edit_item()` itself needs only the item's text, the scope read from its
-  `Scope`, and refuses a delegate with no `Scope`, with no `by`, outside the person grammar or equal to `by`; the
-  grant and rules 2 to 5 are the caller's (`delegate_problem()`). Without `delegate` the decide edit is today's, on
-  an item with a `Scope` as on any other;
+  on another repo's entry`; `rule 5: the gated Context is not one entry and one gate`; `rule 6: the item is not a
+  decide` (v4.0), each `<…>` as the answer writes it, `<scope>` the item's `Scope`; the rules are judged in that
+  order. `edit_item()` itself needs only the item's text, the scope read from its `Scope`, and refuses a delegate
+  with no `Scope` (rule 1's message), on an item that is not a `decide` (rule 6's), with no `by`, outside the person
+  grammar or equal to `by`; the grant and rules 2 to 5 are the caller's (`delegate_problem()`). Without `delegate`
+  the decide edit is today's, on an item with a `Scope` as on any other;
 - **reply** appends `- <today>: <by>: <words>` to the Log, opening a `**Log:**` section after the body when there is
   none. It refuses a `by` holding `:` or of more than 40 characters, and empty or blank words.
 
@@ -3232,6 +3234,14 @@ unchanged. No other edit, parse or flag changes.
 **v4.0 refuses a `(` in an item's session or host name** (TD-277; *A new item*): `item_file()` refuses a session or
 host name holding `(`, as it refused `)`. v3.5 wrote such a name, and `item_file_problem()` faulted the file it
 wrote, since no `head-name` holds `(`. Every name it now writes passes the check; nothing that is read changes.
+
+**v4.0 refuses a delegated answer on an item that is not a `decide`** (TD-279; *The board*, *Edits*): a
+`Delegates:` grant covers questions only, so `delegate_problem()` gains rule 6, `rule 6: the item is not a decide`,
+judged after rules 1 to 5, and `edit_item()` refuses a delegate on such an item with that message.
+v3.5 checked only the item's `Scope`, so the board writer wrote a delegated answer on an `act` or other item carrying
+a hand-written `Scope` (which `item_file_problem()` faults). `lift_pr_verdict()` is unchanged: it already gives
+`lift-no-gate` on such an item before it asks `delegate_problem()`. Rules 1 to 5 and their messages are unchanged;
+an undelegated answer is judged as before.
 
 ## Appendix: grammar
 
