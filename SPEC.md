@@ -458,7 +458,10 @@ is no separate word.
     entry to the end of its chain, which the plan's `successor` names and the archive writes. The successor
     exists (in the ledger, the archive or through the resolver) and is open or Resolved: the plan is refused
     when it names no entry, cannot be resolved, ends in Dropped or in a Status word this reader does not know,
-    loops (back to `tid` among others), or is one of `tid`'s dependents, which would block on itself. Every
+    loops (back to `tid` among others), or is one of `tid`'s dependents, which would block on itself. It is
+    refused too when a successor in this repo waits on one of those dependents, directly or through the open
+    entries of this ledger that its `Blocked by` names in turn (not through `tid`, and not through another repo's
+    id): rewired, the two would block on each other. Every
     dependent in `rewire` gets `rename_ref` from `tid` to the successor in the same change, so every dependent
     always names a live or Resolved entry, and a chain's later supersede rewires them again. A dependent that
     already names the successor keeps one copy. Their cards change with them, so a rewired dependent may need
