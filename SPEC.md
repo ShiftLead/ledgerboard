@@ -935,7 +935,8 @@ YAML-shaped but read only through `rank()`, which takes every key as a string (`
 number). Its ids match by number, as everywhere in the rank, so a line for `TD-7` and one for `TD-007` are one
 entry's (v4.0). The reader flags a line it cannot read and a repeated id (⚠, the first line holds), and a
 blank line, a comment below the first entry, a line out of key order, or (v2.3) a key longer than 64
-characters (`KEY_NOTE_AT`), which a respace shortens (ℹ). The writer
+characters (`KEY_NOTE_AT`), which a respace shortens unless the key equals one of its fixed points or its gap
+between two fixed points has no room for shorter keys of the form a respace writes (ℹ; *A respace* below). The writer
 (`set_rank()`) sets or removes the given ids' lines, however a line pads its id, writes a line it sets with the id
 as given (v4.0), places a new line at its key's place, and keeps
 every other line byte for byte (a new line takes the file's own line ending); it refuses one entry set under two
@@ -946,7 +947,7 @@ card's key — and harmless until its card is wholly archived.
 under a subject `queue: <action> TD-a, TD-b (<tool>)` (`queue_subject()`, ids in id order):
 `rank` sets a moved card's members' lines, `join` gives a card's newcomer the card's key, `prune`
 removes the lines of a card whose members are all archived, and (v2.3) `respace` rewrites the keys it
-shortens. `subject_kind()` reads every one as `queue`.
+shortens (and a short key beside them, below). `subject_kind()` reads every one as `queue`.
 
 **A respace** (`respace(text, ledger, *, fixed, repo)`, v2.3) shortens the file's keys without moving any
 line relative to a key it does not own. `ledger` is the ledger's text (its open entries: an archived entry
@@ -954,12 +955,26 @@ has no implicit key, and the archive is not read). Its **fixed points** are the 
 entries that have no line (their implicit keys, `repo` their last component), each key in `fixed` (another
 repo's, which a caller sorts beside this file's), the two ends of each band's range of implicit keys for ids
 past every id read (`<band>|<type>|<next id>` and `<band>|<type>|999999`, `<next id>` one past the highest id
-in the ledger or the rank file), and any line's key equal to one of them or inside such a range. An entry filed
-later has an id past every id ever filed, the archive's too, so its implicit key lies inside its band's range;
-no rewritten key lies inside one, so a respace never moves a line across where an entry filed later (up to
-TD-999999) sorts. The other lines' keys between two consecutive fixed points are rewritten to short
-keys inside that same gap, in the same order, equal keys staying equal, each by halving the gap with
-`midpoint()`. It returns the file and the ids whose keys changed, and keeps every other line byte for byte; it
+in the ledger or the rank file), any line's key equal to one of them or to the implicit key of an id in such a
+range, and (v4.0) for a line's key inside such a range, the implicit keys of the two consecutive ids it lies
+between. An entry filed later has an id past every id ever filed, the archive's too, so its implicit key lies
+inside its band's range, and no rewritten key crosses one, so a respace never moves a line across where an entry
+filed later (up to TD-999999) sorts. The other lines' keys between two consecutive fixed points are rewritten to
+short keys inside that same gap, in the same order, equal keys staying equal. (v4.0) A key a respace writes is a
+prefix of one of the gap's two fixed points (perhaps empty), then characters from `|`, `0`–`9` and `a`–`z`; it never
+ends in `|`, nor in `0` past that prefix, and is never `0` itself, so there is always room below it for a later
+move. In a gap holding `n` different keys it takes the shortest length at which `n` keys of that form fit, and `n`
+keys evenly spaced among those of that length or shorter (`_spread()`); it rewrites the gap only where that length
+is below the gap's longest key, so a gap whose keys are already as short is left as it is, and a short key that
+shares a gap with a longer one may change, though never to a key longer than the gap's longest. So a key a respace
+leaves longer than 64 characters either equals a fixed point (an open entry's implicit key, a later entry's, long
+only for a long repo name, or a key in `fixed`) or lies in a gap where fewer than `n` shorter keys of that form fit:
+two fixed points that share a long prefix, where every key between them extends the lower one. A key moved again
+and again between the same two neighbours grows that way, and where both neighbours are fixed (another repo's keys
+passed in `fixed`, say) a respace leaves it, and the reader still notes it. A run of a fixed point's own characters
+counts as a prefix: between `a` and `a` with seventy `0`s and a `1` it writes `a0`. A shorter key with a character
+outside that form (an upper-case letter, `.`) may fit where none of that form does, and a respace does not write it.
+It returns the file and the ids whose keys changed, and keeps every other line byte for byte; it
 refuses a file the reader flags ⚠, and any result that would not keep every order it read. A second respace
 of its output changes nothing.
 
@@ -3218,6 +3233,16 @@ holding U+0080 to U+009F (`NEL`, `CSI` and the rest of C1), as it refused C0 and
 `host-log` check whose text holds one is an `event-check` flag, where v3.5 read it. The `text-char` production says
 so. No other argument, check or flag changes.
 
+**v4.0 shortens a long key among later entries' keys** (TD-273; *The rank*): `respace()` rewrites a line whose
+key lies inside a band's range of implicit keys for ids past every id read, between the implicit keys of the two
+consecutive ids it lies between, where v3.5 kept every such key as it was, so `1|0|000005|` and seventy `i`s,
+noted as over 64, stayed long until TD-005 was filed. It rewrites a gap only where that shortens its longest key,
+where v3.5 rewrote every gap and could lengthen a short key (`2` became `1i`), and it writes the shortest keys of
+its form that fit, evenly spaced, where v3.5 halved each gap with `midpoint()`, which could write a key of 73
+characters where `a0` fits. The reader's note on a long key says a respace keeps one equal to a fixed point or in a
+gap between two fixed points with no room for shorter keys of that form. A second respace still changes nothing; no read, order or flag
+level changes.
+
 **v4.0 reads a person's "could not follow it" as no answer** (TD-341; *The board*, *The merge gate's verdicts*): a
 board may declare a `Not answers:` preamble line, read by `board_not_answers()` and judged by `not_answers_problems()`
 (in the gate, after `delegates_problems()`), with `not_an_answer()` comparing a label. `lift_pr_verdict()` reads a
@@ -3492,7 +3517,8 @@ line-char      ::= [^#xA-#xD#x1C-#x1E#x85#x2028#x2029]
 ```
 
 What the productions leave to prose: the lines are sorted by key (`key_order()`), no id stands twice, however it
-is padded, and no key is longer than 64 characters (`KEY_NOTE_AT`). An id's digits are any the regular expression
+is padded, and no key is longer than 64 characters (`KEY_NOTE_AT`; a respace keeps such a key only where it equals a
+fixed point or no shorter keys of the form it writes fit between the two fixed points beside it, *A respace*). An id's digits are any the regular expression
 `\d` takes, where `rank-entry` names the ASCII ones: `rank()` reads `TD-١٢: 0h`, which the grammar refuses. The last
 line may end without its `eol`, as `comment` and `rank-entry` show.
 
