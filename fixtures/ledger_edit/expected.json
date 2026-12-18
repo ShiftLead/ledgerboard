@@ -2365,6 +2365,76 @@
     "standing": true,
     "text": "ℹ TD-015: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
    }
+  ],
+  "cycle_body_edit_stays_standing": [
+   {
+    "field": "blocked by",
+    "id": "TD-23",
+    "kind": "legacy-part",
+    "level": "info",
+    "standing": true,
+    "text": "ℹ TD-23: its Blocked by names TD-24, Part of it — a parent's parts keep it unpicked by their Part of line; drop them from Blocked by"
+   },
+   {
+    "field": "blocked by",
+    "id": "TD-21",
+    "kind": "cycle",
+    "level": "info",
+    "standing": true,
+    "text": "ℹ TD-21: on a waits-on cycle with TD-22 — none of it can be picked; break it (a part is never blocked by its parent or an ancestor)"
+   },
+   {
+    "field": "blocked by",
+    "id": "TD-22",
+    "kind": "cycle",
+    "level": "info",
+    "standing": true,
+    "text": "ℹ TD-22: on a waits-on cycle with TD-21 — none of it can be picked; break it (a part is never blocked by its parent or an ancestor)"
+   }
+  ],
+  "cycle_header_edit_is_an_error": [
+   {
+    "field": "blocked by",
+    "id": "TD-23",
+    "kind": "legacy-part",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-23: its Blocked by names TD-24, Part of it — a parent's parts keep it unpicked by their Part of line; drop them from Blocked by"
+   },
+   {
+    "field": "blocked by",
+    "id": "TD-21",
+    "kind": "cycle",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-21: on a waits-on cycle with TD-22 — none of it can be picked; break it (a part is never blocked by its parent or an ancestor)"
+   },
+   {
+    "field": "blocked by",
+    "id": "TD-22",
+    "kind": "cycle",
+    "level": "info",
+    "standing": true,
+    "text": "ℹ TD-22: on a waits-on cycle with TD-21 — none of it can be picked; break it (a part is never blocked by its parent or an ancestor)"
+   }
+  ],
+  "cycle_closed_below_the_header_is_an_error": [
+   {
+    "field": "blocked by",
+    "id": "TD-25",
+    "kind": "cycle",
+    "level": "info",
+    "standing": true,
+    "text": "ℹ TD-25: on a waits-on cycle with TD-26 — none of it can be picked; break it (a part is never blocked by its parent or an ancestor)"
+   },
+   {
+    "field": "blocked by",
+    "id": "TD-26",
+    "kind": "cycle",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-26: on a waits-on cycle with TD-25 — none of it can be picked; break it (a part is never blocked by its parent or an ancestor)"
+   }
   ]
  },
  "edit_entry": {

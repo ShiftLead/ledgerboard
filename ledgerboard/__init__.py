@@ -941,7 +941,8 @@ def check(ledger: str, archive: str, old: str | None = None, resolve: Resolve | 
           rank_text: str | None = None, *, today: date | str) -> list[dict]:
     """The ledger's flags: {level, id, field, kind, text, standing}. ``old`` is the ledger before
     an edit (None: every ⚠ is an error and nothing is standing). With it, a flag on an entry whose
-    header block is unchanged — or a Fields: flag under an unchanged declaration — is standing:
+    fields are unchanged — ``entries()``'s, compared by name and value, those it lifts from below the header
+    block among them — or a Fields: flag under an unchanged declaration — is standing:
     information, whatever it was. An entry is matched to its old self by its id's number (``_old_ids()``), so a
     re-padded id (TD-12, TD-012) changes nothing. On a changed or new entry, EDIT_ERRORS are errors too. ``rank_text``
     adds the rank file's flags (never standing: the file is a tool's). Also with ``old`` (v2.2): an
