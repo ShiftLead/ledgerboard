@@ -219,17 +219,28 @@ def _run(run: Path, *args, stdin: bytes | None = None):
     return subprocess.run([sys.executable, str(run), *args], input=stdin, capture_output=True, check=False)
 
 
-def _utf8_names() -> bool:
-    """Whether Python reads and writes a file's name as UTF-8 here (TD-204)."""
-    try:
-        return os.fsencode("\u00e9") == "\u00e9".encode()
-    except UnicodeEncodeError:
-        return False
-
-
 # A locale that is not UTF-8, with Python's own switch to UTF-8 off (PEP 538, PEP 540).
 ASCII_ENV = {**ENV, "LC_ALL": "C", "PYTHONUTF8": "0", "PYTHONCOERCECLOCALE": "0"}
 ASCII_ENV.pop("PYTHONIOENCODING", None)
+E_ACUTE = "\u00e9.md".encode()  # é.md's UTF-8 bytes: a name made and passed by its bytes, whatever the locale
+
+
+def _latin1_env(tmp: Path) -> dict | None:
+    """ASCII_ENV under an ISO-8859-1 locale compiled into ``tmp`` (``LOCPATH``), or None where it cannot be made
+    or Python does not take it as its file system encoding (TD-266)."""
+    loc = tmp / "locales"
+    loc.mkdir(exist_ok=True)
+    try:
+        made = subprocess.run(["localedef", "-i", "en_US", "-f", "ISO-8859-1", str(loc / "en_US.ISO-8859-1")],
+                              capture_output=True, check=False, timeout=60)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    env = {**ASCII_ENV, "LOCPATH": str(loc), "LC_ALL": "en_US.ISO-8859-1"}
+    if made.returncode not in (0, 1):  # 1: made, with warnings
+        return None
+    r = subprocess.run([sys.executable, "-c", "import sys; print(sys.getfilesystemencoding())"], env=env,
+                       capture_output=True, check=False)
+    return env if r.stdout.strip() in (b"iso8859-1", b"latin-1") else None
 
 
 def _symlinks_work(d: Path) -> bool:
@@ -391,12 +402,15 @@ class Manifest(unittest.TestCase):
         self.assertIn(b"fixtures: 'link.md': not a regular file", r.stderr)
         self.assertEqual((self.root / "MANIFEST").read_bytes(), before)
 
-    @unittest.skipUnless(_utf8_names(), "the file system encoding is not UTF-8 (TD-266)")
+    def write_bytes_name(self, name: bytes, data: bytes = b"x\n"):
+        with open(os.path.join(os.fsencode(self.root), name), "wb") as f:
+            f.write(data)
+
     def test_a_non_ascii_name(self):
-        self.write("\u00e9.md")
+        self.write_bytes_name(E_ACUTE)
         self.stamp()
         self.assertIn("\u00e9.md", [p for _, p in self.m.manifest_entries(self.root)])
-        self.write("\u00e9.md", b"changed\n")
+        self.write_bytes_name(E_ACUTE, b"changed\n")
         self.assertEqual(self.problems(), ["\u00e9.md: its sha256 does not match MANIFEST — edited after its release"])
 
     def test_an_unreadable_directory_is_not_left_out(self):
@@ -429,7 +443,7 @@ class Manifest(unittest.TestCase):
                     self.skipTest("the file system refuses the name")
                 got = self.problems()
                 os.unlink(os.path.join(os.fsencode(self.root), name))
-                self.assertEqual(got, [f"{os.fsdecode(name)!r}: {want}"])
+                self.assertEqual(got, [f"{name.decode('utf-8', 'surrogateescape')!r}: {want}"])
 
     def test_the_release_mismatch(self):
         self.stamp("2.4")
@@ -482,11 +496,10 @@ class Manifest(unittest.TestCase):
     def tracked(self, *paths: bytes):
         return _run(self.run_py, "--check-tracked", stdin=b"".join(p + b"\0" for p in paths))
 
-    @unittest.skipUnless(_utf8_names(), "the file system encoding is not UTF-8 (TD-266)")
     def test_check_tracked(self):
-        self.write("\u00e9.md")
+        self.write_bytes_name(E_ACUTE)
         self.stamp()
-        files = (b"MANIFEST", b"a.md", b"run.py", "\u00e9.md".encode(), b"__pycache__/x.pyc")
+        files = (b"MANIFEST", b"a.md", b"run.py", E_ACUTE, b"__pycache__/x.pyc")
         r = self.tracked(*files)
         self.assertEqual((r.returncode, r.stdout, r.stderr), (0, b"", b""))
         r = self.tracked(*files[:2], *files[3:])
@@ -531,6 +544,33 @@ class Manifest(unittest.TestCase):
                 r = run(b"extra\xff")
                 self.assertEqual((r.returncode, r.stdout), (2, b""))
                 self.assertIn(b"unrecognized arguments: extra\\udcff\n", r.stderr)
+
+    def test_a_non_ascii_name_in_any_locale(self):  # TD-266
+        self.write_bytes_name(E_ACUTE)
+        pkg = str(self.package())
+        envs = {"utf-8": {**ASCII_ENV, "PYTHONUTF8": "1"}, "C": ASCII_ENV, "iso-8859-1": _latin1_env(self.tmp)}
+        want = None
+        for name, env in envs.items():
+            with self.subTest(locale=name):
+                if env is None:
+                    self.skipTest("no ISO-8859-1 locale can be made here (localedef)")
+                def run(*args, stdin=None, env=env):
+                    return subprocess.run([sys.executable, str(self.run_py), *args], input=stdin, env=env,
+                                          capture_output=True, check=False)
+                if os.path.lexists(self.root / "MANIFEST"):
+                    os.unlink(self.root / "MANIFEST")
+                stamped = run("--stamp", "2.4")
+                self.assertEqual((stamped.returncode, stamped.stderr), (0, b""))
+                manifest = (self.root / "MANIFEST").read_bytes()
+                self.assertIn(b"  " + E_ACUTE + b"\n", manifest)
+                header = run("--check-header", "--module", pkg)
+                tracked = run("--check-tracked", stdin=b"\0".join((b"MANIFEST", b"a.md", b"run.py", E_ACUTE)))
+                self.assertEqual((header.returncode, header.stderr), (0, b""))
+                self.assertEqual((tracked.returncode, tracked.stdout, tracked.stderr), (0, b"", b""))
+                got = (stamped.stdout, manifest, header.stdout)
+                self.assertEqual(got, want or got)
+                want = got
+        self.assertIn(b"fixtures: ok (v2.4, 3 files)\n", want[2])
 
     # 6b
     def test_paths_with_spaces(self):
