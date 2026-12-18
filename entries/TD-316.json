@@ -2,17 +2,18 @@
  "id": "TD-316",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-316",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-316",
  "pr": 677,
- "entered_at": "2026-12-18T19:54:38Z",
+ "entered_at": "2026-12-18T20:07:42Z",
  "counts": {
   "build:work-pushed": 1,
-  "review:ship": 1
+  "review:ship": 1,
+  "protected-read:changes-wanted": 1
  },
- "moves": 2,
- "offers": 1,
+ "moves": 3,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -23,6 +24,11 @@
    "head": "bcd3737460eca7b9e3a122377b845cf6320b2111",
    "stage": "review",
    "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "bcd3737460eca7b9e3a122377b845cf6320b2111",
+   "stage": "protected-read",
+   "outcome": "changes-wanted"
   }
  },
  "history": [
@@ -103,6 +109,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-18T19:54:38Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "changes-wanted",
+   "reason": "Read at head bcd37374. The content is right; the pull request cannot merge as it stands. BLOCKING (1): the branch conflicts with main. It is cut from 523fce98, and TD-315 (#676, f59abd30) has since merged and changed the same docstring of rules_cases() in fixtures/run.py (it added the sentence on 'urls'). The forge reads the PR as CONFLICTING, and a test merge (git merge-tree origin/main bcd37374) stops on fixtures/run.py alone. To cure: rebase onto origin/main and keep both sentences in that docstring ('urls' from TD-315 and 'answered_by' from this PR); the two code lines below it (main's c.get('urls', \u2026) and this PR's Answered by line) are different lines and both stay. fixtures/sweep/cases.json and expected.json merge by themselves and still parse (75 rules cases each), and main holds no other use of 'answered_by_any'. Then run the precheck on the new head, since the verdict here is on a commit that will not be the one merged. What I checked and found sound, so it need not be redone beyond the rebase: - Done when ('each of the four changes in the findings fails a fixture'): I made each of the entry's four changes on a copy of the module at this head and ran the fixtures against it. Each gives 555 passed, 1 failed (sweep/expected.json), and within the rules group each changes exactly its own new case and no other: the closed-answer test replaced by 'it.decided is None' -> 'close: the act for an owed lift closes beside an answer still open, which owes none' (the act is no longer closed); .lower() dropped on Answered by -> 'owing: another person's answer, the board's Answered by written Any' (a decide is asked again in place of the act); .lower() dropped on the Log suffix -> 'close: the audit's act stays while its Log line, written acme/Beta, is unanswered' (the act is closed); the state test replaced by True -> 'close: the no-board act stays beside a question closed with no answer' (the act is closed). So no new case passes without the rule it holds. - On the real module at this head: 556 fixture files pass, the suite's 546 tests pass, ruff is clean. - fixtures/run.py: 'answered_by_any' is replaced by 'answered_by' with each board's value as written; the one earlier case that used the list is changed to 'any' and its expected result is untouched, as the PR body says. No other reader of the old key is left. - The PR body's figures (555 others pass, 556 on the real module, each change fails only its own case) hold. The entry is archived in the form its siblings use (TD-310, TD-311, TD-315), its Log line's claim holds, and no module, SPEC or format change is made, as stated.",
+   "by": "ao-ledgerboard-protected-read-td-316",
+   "to": "build",
+   "head": "bcd3737460eca7b9e3a122377b845cf6320b2111",
+   "findings": {
+    "all": 1,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-316",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-18T20:03:12Z",
+    "ended": "2026-12-18T20:07:42Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 1485339,
+      "cache_write": 101782,
+      "input": 32,
+      "output": 7954,
+      "turns": 16,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 2.805
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-18T20:07:42Z"
   }
  ],
  "intent": null,
