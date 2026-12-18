@@ -891,6 +891,44 @@
    ]
   },
   {
+   "name": "archive_dropped_after_reopen",
+   "file": "archived.md",
+   "steps": [
+    {
+     "action": "reopen",
+     "args": {
+      "why": "it broke"
+     }
+    },
+    {
+     "action": "archive",
+     "args": {
+      "why": "no longer needed",
+      "dropped": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "archive_superseded_after_reopen",
+   "file": "archived.md",
+   "steps": [
+    {
+     "action": "reopen",
+     "args": {
+      "why": "it broke"
+     }
+    },
+    {
+     "action": "archive",
+     "args": {
+      "why": "TD-070 does it",
+      "superseded_by": "TD-070"
+     }
+    }
+   ]
+  },
+  {
    "name": "edit_fix_after_reopen",
    "file": "archived.md",
    "steps": [

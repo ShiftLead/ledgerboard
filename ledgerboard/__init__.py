@@ -6419,6 +6419,12 @@ def _status_to_log(header: list[tuple[str, str]], sections: list[tuple[str | Non
     return header, sections
 
 
+def _without_resolved(sections: list[tuple[str | None, str]]) -> list[tuple[str | None, str]]:
+    """The body's sections but its ``**Resolved:**`` ones: what every archive path removes, after the Status's lift,
+    which may date a line by one (v4.0, TD-270)."""
+    return [s for i, s in enumerate(sections) if i not in _keyed(sections, "resolved")]
+
+
 def _ask_ungated_refusal(tid: str, field: bool) -> str:
     """Why an Ask is not written on an entry whose Blocked by names no decision (v3.1): its two cures, the
     first as the ledger writes an Ask — ``--field 'Ask=…'`` where it is a header field, else ``--ask``."""
@@ -6458,14 +6464,16 @@ def edit_entry(text: str, action: str, *, today: date | str | None = None, field
       refused while a decision holds;
     - ``archive`` (``why``; ``pr``, an int or None; ``pointer``; ``as_is``; or ``superseded_by``, ``TD-n`` or
       ``<repo>#TD-n``; or ``dropped``, v2.4: Status ``Dropped <today>`` and ``archived: Dropped — <why>``,
-      the rest kept; ``archive_plan()`` says first which dependents each leaves, or refuses): the
+      the rest kept; on every path any earlier ``**Resolved:**`` section is removed (v4.0, TD-270: a reopened
+      entry's, so only a Resolved entry holds one); ``archive_plan()`` says first which dependents each leaves,
+      or refuses): the
       Status's notes lifted (one it cannot read copied whole into a ``was:`` line), then the archived
       form — Status ``Resolved <today>`` and Fix replaced by ``**Resolved:** <today> (PR #<pr>) —
       <pointer>`` (after the whole Fix with ``as_is``; before the Log when no section is named exactly
-      Fix), any earlier ``**Resolved:**`` section removed, and the Log line
+      Fix), and the Log line
       ``archived: Resolved — <why>``; or Status ``Superseded <today> by <id>`` and ``archived:
-      Superseded — <why>``, with the rest kept; refused (v3.0) for an entry holding a header ``Resolved``,
-      a retired error;
+      Superseded — <why>``, with the rest kept but that section; refused (v3.0) for an entry holding a header
+      ``Resolved``, a retired error;
     - ``reopen`` (``why``): the Status lifted as for archive, then ``Open``, and the Log line
       ``reopened — <why>``; a header ``Resolved`` is left where it is (v3.0: a retired error);
     - ``renumber`` (``new``): the heading's id; ``rename_ref`` (``old``, ``new``): that id rewritten in
@@ -6624,7 +6632,8 @@ def edit_entry(text: str, action: str, *, today: date | str | None = None, field
             if pr is not None or pointer is not None or as_is or superseded_by is not None:
                 raise Refused("a dropped entry keeps its Why and Fix, and nothing replaces it: no pr, pointer, "
                               "as_is or superseded_by")
-            header, sections = _status_to_log(header, sections, day)
+            header, sections = _status_to_log(header, sections, day)  # its fallback day may be the Resolved line's
+            sections = _without_resolved(sections)  # v4.0 (TD-270): a reopened entry's line, never kept
             header = _with(header, "Status", f"Dropped {day}")
             sections = _log_insert(sections, [(day, f"archived: Dropped — {said}")], by_date=False)
             body_changed = True
@@ -6634,6 +6643,7 @@ def edit_entry(text: str, action: str, *, today: date | str | None = None, field
             if not _is_id(superseded_by, other_repo=True) or ("#" not in superseded_by and _num(superseded_by) == _num(tid)):
                 raise Refused(f"superseded by another entry's TD-n or <repo>#TD-n, not {superseded_by!r}")
             header, sections = _status_to_log(header, sections, day)
+            sections = _without_resolved(sections)  # v4.0 (TD-270), as for dropped
             header = _with(header, "Status", f"Superseded {day} by {superseded_by}")
             sections = _log_insert(sections, [(day, f"archived: Superseded — {said}")], by_date=False)
             body_changed = True
@@ -6646,7 +6656,7 @@ def edit_entry(text: str, action: str, *, today: date | str | None = None, field
             line = f"**Resolved:** {day}{f' (PR #{pr})' if pr is not None else ''}{f' — {ptr}' if ptr else ''}"
             header, sections = _status_to_log(header, sections, day)
             header = _with(header, "Status", f"Resolved {day}")
-            sections = [s for i, s in enumerate(sections) if i not in _keyed(sections, "resolved")]
+            sections = _without_resolved(sections)
             fix = _keyed(sections, "fix")
             if len(fix) > 1:
                 raise Refused(f"the body has {len(fix)} sections named Fix — archive it by hand")
