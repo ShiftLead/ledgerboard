@@ -7446,7 +7446,7 @@ def parse_check(value: str) -> dict:
         text, rest = rest[q + 1: rest.rfind('"')], rest[:q]
         if not text.strip(" \t"):
             return bad("the quoted text is empty")
-        if any(c < " " or c == "\x7f" for c in text):
+        if any(c < " " or "\x7f" <= c <= "\x9f" for c in text):  # C0, DEL and C1 (TD-275)
             return bad("the quoted text holds a control character")
     args = [a for a in CHECK_ARG_SEP_RE.split(rest) if a]
     if kind == "host-log":

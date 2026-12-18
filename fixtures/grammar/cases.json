@@ -329,7 +329,8 @@
       "refuse": [
         "**Event (ships):** the vendor ships.\ncheck: file-contains a b.md \"\"",
         "**Event (ships):** the vendor ships.\ncheck: file-contains a b.md \"x\" \"y\" z",
-        "**Event (ships):** the vendor ships.\ncheck: file-contains a b.md \"x\u0001y\""
+        "**Event (ships):** the vendor ships.\ncheck: file-contains a b.md \"x\u0001y\"",
+        "**Event (ships):** the vendor ships.\ncheck: file-contains a b.md \"x\u0085y\""
       ]
     },
     "commit": {

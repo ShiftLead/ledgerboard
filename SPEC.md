@@ -260,7 +260,8 @@ check: file-contains acme/vendor files/lib.py "v2.4"
     glob character (`*?[]`), URL syntax in a forge's API path (`#`, `%`), a quote, a backslash,
     whitespace, a control character or anything outside printable ASCII (`&`, `=` and `+` are literal in a
     URL's path, so `c++/x.h` is a path);
-  - quoted text that is empty or spaces alone, holds a control character, or has anything after it.
+  - quoted text that is empty or spaces alone, holds a control character (U+0000 to U+001F, or U+007F to U+009F:
+    C1's too, v4.0), or has anything after it.
 
   Arguments are separated by spaces and tabs only, so no other whitespace hides a second argument, and a
   ref or path read is the one shown: ASCII alone, as `<repo>` is.
@@ -3179,6 +3180,11 @@ a cycle. An edit that changes no field read (a `Why`, a Log, the header's lines 
 entry an edit changed* now says what a changed field is, and `undeclared-field` is worded by it. No parse, flag or
 level changes.
 
+**v4.0 refuses a C1 control in a check's quoted text** (TD-275; *Events*): `parse_check()` refuses quoted text
+holding U+0080 to U+009F (`NEL`, `CSI` and the rest of C1), as it refused C0 and `DEL`, so a `file-contains` or
+`host-log` check whose text holds one is an `event-check` flag, where v3.5 read it. The `text-char` production says
+so. No other argument, check or flag changes.
+
 ## Appendix: grammar
 
 The grammars below are informative (v2.3: the open item line, a person's name and the rank file; v2.4: `Blocked by` and an Event section; v2.7: the entry header and the Log; v3.0: the item file; v3.3: the ledger lift's commit subject; later releases add the rest).
@@ -3374,7 +3380,7 @@ ref-char       ::= [^#x0-#x20#x7F-#x10FFFF~^:?*[#x5C#%&=+]
 path           ::= path-char+
 path-char      ::= [^#x0-#x20#x7F-#x10FFFF*?[#x5D#%"#x5C]
 quoted         ::= '"' text-char+ '"'
-text-char      ::= [^#x0-#x1F#x7F]
+text-char      ::= [^#x0-#x1F#x7F-#x9F]
 commit         ::= hex hex hex hex hex hex hex hex*
 hex            ::= [0-9a-f]
 ```

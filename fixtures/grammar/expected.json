@@ -598,6 +598,10 @@
    {
     "accepted": false,
     "why": "its check: the quoted text holds a control character"
+   },
+   {
+    "accepted": false,
+    "why": "its check: the quoted text holds a control character"
    }
   ],
   "ref": [
