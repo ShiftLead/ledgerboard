@@ -2851,6 +2851,19 @@
     }
    }
   },
+  "ask: this repo's board is asked on before one with a lower pick key": {
+   "2026-11-03": {
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "decide",
+       "TD-1 decision (pat)",
+       "An invented entry"
+      ]
+     ]
+    }
+   }
+  },
   "audit: a kept-waiting line before the lift does not hold it back": {
    "2026-11-03": {
     "to_file": {
@@ -3099,6 +3112,19 @@
     "to_close": {
      "example.com/acme/widgets": [
       "2026-10-01-00000001"
+     ]
+    }
+   }
+  },
+  "file: an open item of another kind in the broken-check act's words does not stop the act": {
+   "2026-11-03": {
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "act",
+       "TD-1 event (ready)",
+       "Event check broken on TD-1: the check for event (ready) errors."
+      ]
      ]
     }
    }

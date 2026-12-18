@@ -81,7 +81,8 @@ Fixtures, each an invented input and its expected JSON:
   swept with its ``resolve`` and swept again once its filings and closes are made — a decision deferred behind
   a blocker in flight. ``rules`` (TD-219): each case its own entries and boards, written in ``cases.json`` as fields,
   swept once per ``days`` date, so a window's last day and the day after it stand side by side: when a date lifts,
-  when a question is asked again, which answer owes a lift, and each condition of the close rule.
+  when a question is asked again, which board it is asked on, when an item already open stops one being filed, which
+  answer owes a lift, and each condition of the close rule.
   ``refused``: ``sweep()`` of the same ledger and boards given a bad ``repo``, a ``repo`` none of the boards is, or a
   negative ``reask_days``, and why it refuses each. ``answers`` (v3.3): ``sweep()`` over a ledger and a v3 board of
   its own, ``sweep/answers/``, whose entries carry their own ``Answers`` and ``Lifts``: the decide filed for each
@@ -1309,8 +1310,9 @@ def rules_cases(L, spec: dict) -> dict:
     (``_parts_entry()``'s fields, and a ``log``) and its ``boards`` (a name's items by id, each ``_rules_item()``'s
     fields; a closed one lies in the archive month of its close), once per date of ``days`` (``today_local``; the UTC
     day is the same unless the case gives ``utc``). ``people`` is each board's ``People:``, ``pat`` where it names
-    none, and null for no line. Kept per date: each item filed as ``[kind, context, text]``, the ids closed and the
-    gates lifted, each left out when there is none."""
+    none, and null for no line; ``urls`` gives a board an origin of its own, in place of the top-level one (TD-315).
+    Kept per date: each item filed as ``[kind, context, text]``, the ids closed and the gates lifted, each left out
+    when there is none."""
     urls = {b["basename"]: b["url"] for b in spec["boards"]}
     out = {}
     for c in spec["rules"]:
@@ -1328,7 +1330,7 @@ def rules_cases(L, spec: dict) -> dict:
             for i, it in items.items():
                 at = f"archive/{it['closed'][:7]}/{i}.md" if "closed" in it else f"{i}.md"
                 fs[f"{name}/{at}"] = _rules_item(it)
-            boards.append((urls[name], name, L.load_board(name, dict_ls(fs), fs.get)))
+            boards.append((c.get("urls", {}).get(name, urls[name]), name, L.load_board(name, dict_ls(fs), fs.get)))
         results = {(t, e): got for t, e, got in c.get("results", [])}
         runs = {}
         for day in c["days"]:
