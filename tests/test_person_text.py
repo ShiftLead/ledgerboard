@@ -52,29 +52,57 @@ class TheExports(unittest.TestCase):
         self.assertEqual((actors, people), (["session"], ["Dana"]))
 
 
-class TheWritersDoNotCallIt(unittest.TestCase):
-    def test_no_call_in_the_writers(self):
-        for name in ("board.py", "ledger.py"):
-            path = ROOT / "ledgerboard" / name
-            if not path.exists():
-                continue
-            tree = ast.parse(path.read_text(encoding="utf-8"))
-            called = set()
-            for node in ast.walk(tree):
-                if isinstance(node, ast.Call):
-                    f = node.func
-                    called.add(f.attr if isinstance(f, ast.Attribute) else getattr(f, "id", None))
-                elif isinstance(node, (ast.ImportFrom, ast.Import)):
-                    called.update(a.name for a in node.names if a.name in CHECKS)
-            self.assertFalse(called & CHECKS, f"{name} calls or imports {sorted(called & CHECKS)}")
+def uses_of_the_check(source: str) -> list[str]:
+    """Each place `source` names one of the check's functions outside the check itself, as `<where>: <name>`. The
+    check is its four functions and its private `_pt_` helpers. Any mention counts, not only a call, so an alias, a
+    function passed on and an import are found; and since every function is read, so is a helper a writer calls."""
+    def own(name):
+        return name in CHECKS or name.startswith("_pt_")
 
-    def test_no_call_in_the_module_writers(self):
-        tree = ast.parse((ROOT / "ledgerboard" / "__init__.py").read_text(encoding="utf-8"))
-        for node in tree.body:
-            if isinstance(node, ast.FunctionDef) and node.name in {"plan_add", "plan_new", "plan_edit", "item_file",
-                                                                   "edit_entry", "edit_item"}:
-                calls = {getattr(n.func, "id", None) for n in ast.walk(node) if isinstance(n, ast.Call)}
-                self.assertFalse(calls & CHECKS, node.name)
+    tree = ast.parse(source)
+    functions = CHECKS | {n.name for n in tree.body if isinstance(n, ast.FunctionDef) and own(n.name)}
+    found = []
+    for top in tree.body:
+        where = getattr(top, "name", "the top level")
+        if own(where):
+            continue
+        for node in ast.walk(top):
+            if isinstance(node, ast.Name):
+                name = node.id
+            elif isinstance(node, ast.Attribute):
+                name = node.attr
+            elif isinstance(node, ast.alias):
+                name = node.name
+            else:
+                continue
+            if name in functions:
+                found.append(f"{where}: {name}")
+    return found
+
+
+class TheWritersDoNotCallIt(unittest.TestCase):
+    """SPEC *Which writes a writer checks*: the module's edits and the writers never run the check themselves."""
+
+    def test_nothing_in_the_package_uses_it(self):
+        for name in ("__init__.py", "board.py", "ledger.py"):
+            with self.subTest(name):
+                source = (ROOT / "ledgerboard" / name).read_text(encoding="utf-8")
+                self.assertEqual(uses_of_the_check(source), [])
+
+    def test_a_use_is_found(self):
+        check = "def _pt_read(t): return t\ndef title_problems(t): return _pt_read(t)\n"
+        self.assertEqual(uses_of_the_check(check), [])
+        for use, found in (
+            ("def split(t): return title_problems(t)", "split: title_problems"),
+            ("def split(t): return _pt_read(t)", "split: _pt_read"),
+            ("def split(t): return L.code_tokens(t)", "split: code_tokens"),
+            ("def split(t): return map(title_problems, t)", "split: title_problems"),
+            ("class Board:\n    def split(self): return title_problems(self.t)", "Board: title_problems"),
+            ("also = title_problems", "the top level: title_problems"),
+            ("from . import sentence_problems as s", "the top level: sentence_problems"),
+        ):
+            with self.subTest(use):
+                self.assertEqual(uses_of_the_check(check + use), [found])
 
 
 if __name__ == "__main__":
