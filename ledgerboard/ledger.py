@@ -763,7 +763,8 @@ def plan_relink(led: Ledger, also: Mapping[str, str], was: str | None = None) ->
     if not also:
         raise Unusable("relink takes the files to rewrite")
     also = _also(also, led)
-    was = was or _join(os.path.dirname(led.path.rstrip("/")), os.path.basename(LEDGER_FILE))
+    # the directory's parent read through `..`, so a ledger named `.` or `..` has one (TD-284)
+    was = was or os.path.normpath(os.path.join(led.path, "..", os.path.basename(LEDGER_FILE))).replace(os.sep, "/")
     gone = {was: led.path, archive_path(was): _join(led.path, LEDGER_ARCHIVE)}
     rels = [os.path.relpath(p, led.path) for p in led.files]
     targets = _split_targets(led.path, rels)

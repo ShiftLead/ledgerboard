@@ -771,6 +771,30 @@ class AddParts(unittest.TestCase):  # v2.6: add --parts, a decide's Parts: snaps
         text = Path(self.board, f"{self.NEW}.md").read_text(encoding="utf-8")
         self.assertIn("**Context:** TD-4 decision (pat)\n**Parts:** TD-9, TD-10\n**Due:**", text)
 
+    def test_the_ledger_beside_a_board_named_from_inside_it(self):  # TD-284: `.` has a parent too
+        Path(self.led, "TD-010.md").write_text(self.PART.format("TD-010", "TD-004"), encoding="utf-8")
+        item = Path(self.board, f"{self.NEW}.md")
+        here = os.getcwd()
+        got = {}
+        for given in (self.board, ".", "./", os.path.join("..", os.path.basename(self.board))):
+            os.chdir(self.board)
+            try:
+                code, _, err = run("add", "--board", given, "--id", self.NEW, "--kind", "decide", "--text",
+                                   "Go on both?", "--context", "TD-4 decision (pat)", "--due", "2026-01-20",
+                                   "--answer", "Go", "--answer", "Not yet", "--detail",
+                                   json.dumps({"context": "c", "question": "q", "recommended": "r"}),
+                                   "--today", "2026-01-15", "--parts", "TD-9,TD-10")
+            finally:
+                os.chdir(here)
+            self.assertEqual(code, 0, f"{given}: {err}")
+            got[given] = item.read_text(encoding="utf-8")
+            item.unlink()
+        self.assertEqual(len(set(got.values())), 1, got)
+        with mock.patch("os.path.isdir", return_value=True):
+            self.assertEqual(B._ledger_beside("."), os.path.join("..", "ledger"))
+            self.assertEqual(B._ledger_beside(".."), os.path.join("..", "..", "ledger"))
+            self.assertEqual(B._ledger_beside("docs/user_attention/"), os.path.join("docs", "ledger"))
+
 
 class HideNotes(unittest.TestCase):
     """``item_notes()`` (v2.4, SPEC *Notes on a hide*) and how the writer reports them."""
