@@ -650,7 +650,7 @@
     "TD-004": "0hzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzi"
    },
    [
-    "ℹ rank line 4: TD-004's key is 73 characters, over 64 — respace the file"
+    "ℹ rank line 4: TD-004's key is 73 characters, over 64 — respace the file, which shortens it unless it equals a key the respace holds fixed"
    ]
   ],
   [
@@ -743,9 +743,8 @@
   },
   {
    "ok": [
-    "# The rank: one `TD-NNN: <key>` line per entry, sorted by key (ledgerboard SPEC, The rank).\n# Written by a tool; read only through ledgerboard's rank().\nTD-003: 09\nTD-004: 0r\n",
+    "# The rank: one `TD-NNN: <key>` line per entry, sorted by key (ledgerboard SPEC, The rank).\n# Written by a tool; read only through ledgerboard's rank().\nTD-003: 0h\nTD-004: 0r\n",
     [
-     "TD-003",
      "TD-004"
     ]
    ]
@@ -784,6 +783,36 @@
   },
   {
    "refused": "the rank file has lines the reader cannot use: ⚠ rank line 4: TD-7 is TD-007 again — its first line holds (a)"
+  },
+  {
+   "ok": [
+    "# The rank: one `TD-NNN: <key>` line per entry, sorted by key (ledgerboard SPEC, The rank).\n# Written by a tool; read only through ledgerboard's rank().\nTD-001: 1|0|000005i\n",
+    [
+     "TD-001"
+    ]
+   ]
+  },
+  {
+   "ok": [
+    "# The rank: one `TD-NNN: <key>` line per entry, sorted by key (ledgerboard SPEC, The rank).\n# Written by a tool; read only through ledgerboard's rank().\nTD-001: 1|0|000005i\n",
+    [
+     "TD-001"
+    ]
+   ]
+  },
+  {
+   "ok": [
+    "# The rank: one `TD-NNN: <key>` line per entry, sorted by key (ledgerboard SPEC, The rank).\n# Written by a tool; read only through ledgerboard's rank().\nTD-001: 1|0|000005|wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww\n",
+    []
+   ]
+  },
+  {
+   "ok": [
+    "# The rank: one `TD-NNN: <key>` line per entry, sorted by key (ledgerboard SPEC, The rank).\n# Written by a tool; read only through ledgerboard's rank().\nTD-001: 2\nTD-002: 3i\n",
+    [
+     "TD-002"
+    ]
+   ]
   }
  ],
  "split_notes": [

@@ -512,6 +512,25 @@
     {
       "text": "# c\nTD-007: a\nTD-8: b\nTD-7: c\n",
       "ledger": ""
+    },
+    {
+      "text": "# The rank: one `TD-NNN: <key>` line per entry, sorted by key (ledgerboard SPEC, The rank).\n# Written by a tool; read only through ledgerboard's rank().\nTD-001: 1|0|000005|iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii\n",
+      "ledger": "# L\n\n## TD-001: x\n\n**Priority:** High\n\n**Why:** x\n\n## TD-002: x\n\n**Priority:** High\n\n**Why:** x\n\n## TD-003: x\n\n**Priority:** High\n\n**Why:** x\n\n## TD-004: x\n\n**Priority:** High\n\n**Why:** x\n\n"
+    },
+    {
+      "text": "# The rank: one `TD-NNN: <key>` line per entry, sorted by key (ledgerboard SPEC, The rank).\n# Written by a tool; read only through ledgerboard's rank().\nTD-001: 1|0|000005|iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii\n",
+      "ledger": "# L\n\n## TD-001: x\n\n**Priority:** High\n\n**Why:** x\n\n## TD-002: x\n\n**Priority:** High\n\n**Why:** x\n\n## TD-003: x\n\n**Priority:** High\n\n**Why:** x\n\n## TD-004: x\n\n**Priority:** High\n\n**Why:** x\n\n## TD-005: x\n\n**Priority:** High\n\n**Why:** x\n\n"
+    },
+    {
+      "text": "# The rank: one `TD-NNN: <key>` line per entry, sorted by key (ledgerboard SPEC, The rank).\n# Written by a tool; read only through ledgerboard's rank().\nTD-001: 1|0|000005|wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww\n",
+      "ledger": "# L\n\n## TD-001: x\n\n**Priority:** High\n\n**Why:** x\n\n## TD-002: x\n\n**Priority:** High\n\n**Why:** x\n\n## TD-003: x\n\n**Priority:** High\n\n**Why:** x\n\n## TD-004: x\n\n**Priority:** High\n\n**Why:** x\n\n",
+      "fixed": [
+        "1|0|000005|wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"
+      ]
+    },
+    {
+      "text": "# The rank: one `TD-NNN: <key>` line per entry, sorted by key (ledgerboard SPEC, The rank).\n# Written by a tool; read only through ledgerboard's rank().\nTD-001: 2\nTD-002: 3130a\n",
+      "ledger": "# L\n\n## TD-001: x\n\n**Priority:** High\n\n**Why:** x\n\n## TD-002: x\n\n**Priority:** High\n\n**Why:** x\n\n## TD-003: x\n\n**Priority:** High\n\n**Why:** x\n\n## TD-004: x\n\n**Priority:** High\n\n**Why:** x\n\n"
     }
   ],
   "split_notes": [

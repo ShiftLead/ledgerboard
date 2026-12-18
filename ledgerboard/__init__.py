@@ -1127,7 +1127,7 @@ def _left_with_open_parts(old: str, ledger: str) -> list[dict]:
 RANK_LINE_RE = re.compile(r"^(TD-\d+):[ \t]+(\S+)[ \t]*$")
 KEY_RE = re.compile(r"^[0-9A-Za-z][|\w./-]*$", re.ASCII)  # never a leading `|`; the rest of a repo name may ride along
 KEY_SEP = "|"  # the lowest character of the key order, below every other
-KEY_NOTE_AT = 64  # a rank key longer than this is noted (ℹ, v2.3): respace the file; an implicit key is about 20
+KEY_NOTE_AT = 64  # a rank key longer than this is noted (ℹ, v2.3): respace the file, which keeps one equal to a fixed point (v4.0); an implicit key is about 20
 KEY_DIGITS = "0123456789abcdefghijklmnopqrstuvwxyz"  # what midpoint() writes, in key order
 BANDS = {"high": "1", "medium": "2", "low": "3"}  # an implicit key's first component; anything else is 4
 RANK_HEADER = ("# The rank: one `TD-NNN: <key>` line per entry, sorted by key (ledgerboard SPEC, The rank).\n"
@@ -1234,7 +1234,7 @@ def rank(text: str) -> tuple[dict[str, str], list[str]]:
         if last is not None and key_order(key) < key_order(last):
             flags.append(f"ℹ rank line {n}: {tid} is out of key order — the file is sorted by key")
         if len(key) > KEY_NOTE_AT:
-            flags.append(f"ℹ rank line {n}: {tid}'s key is {len(key)} characters, over {KEY_NOTE_AT} — respace the file")
+            flags.append(f"ℹ rank line {n}: {tid}'s key is {len(key)} characters, over {KEY_NOTE_AT} — respace the file, which shortens it unless it equals a key the respace holds fixed")
         keys[tid], last = key, key
     return keys, flags
 
@@ -1292,9 +1292,10 @@ def respace(text: str, ledger: str, *, fixed: Iterable[str] = (), repo: str = ""
     nothing relative to a key it does not own. The fixed points are the keys of the ledger's open entries
     that have no line (their implicit keys, ``repo`` their last component), every key in ``fixed`` (another
     repo's, which a caller sorts beside these), the two ends of each band's range of implicit keys for ids past
-    every id read (where an entry filed later sorts), and any line's key equal to one of them or inside such a range. The other lines' keys
+    every id read (where an entry filed later sorts), any line's key equal to one of them or to a later entry's, and
+    for a line's key inside such a range the two later entries' keys it lies between (v4.0). The other lines' keys
     between two consecutive fixed points are rewritten to short keys inside that same gap, in the same order,
-    equal keys staying equal. Every other line is kept byte for byte (``set_rank()``). Refused for a rank file
+    equal keys staying equal, only where that shortens the gap's longest key (v4.0). Every other line is kept byte for byte (``set_rank()``). Refused for a rank file
     the reader flags ⚠."""
     lines, flags = rank(text)
     bad = [f for f in flags if f.startswith("⚠")]
@@ -1307,21 +1308,35 @@ def respace(text: str, ledger: str, *, fixed: Iterable[str] = (), repo: str = ""
     recs = pickable(ledger, "", lambda _x: ("unresolved", "respace reads no other repo"), rank_text="",
                     repo=repo, today=date.min)["entries"]  # keys and order only: neither reads today
     points = {r["key"] for r in recs if _num(r["id"]) not in lined_nums} | set(fixed)
-    # an entry filed later has an implicit key in its band past every id read: each band's range of those
-    # stays a gap no rewritten key enters, so a respace never moves a line across where a new entry will sort
-    nxt = max([_num(r["id"]) for r in recs] + [_num(t) for t in lines] + [0]) + 1
-    future = []  # each band's range of implicit keys for ids past every id read, both ends included
-    for band in sorted(set(BANDS.values()) | {"4"}):
-        for t in range(len(TYPES)):
-            lo, hi = (f"{band}{KEY_SEP}{t}{KEY_SEP}{n:06d}" for n in (min(nxt, 999999), 999999))
-            future.append(tuple(f"{k}{KEY_SEP}{repo}" if repo else k for k in (lo, hi)))
-    points |= {k for rng in future for k in rng}
+    # an entry filed later has an implicit key in its band past every id read, where it sorts: no rewritten key
+    # crosses one, so a respace never moves a line across where a new entry will sort
+    nxt = min(max([_num(r["id"]) for r in recs] + [_num(t) for t in lines] + [0]) + 1, 999999)
 
-    def in_future(k: str) -> bool:
-        return any(key_order(lo) <= key_order(k) <= key_order(hi) for lo, hi in future)
-    # a line's key equal to a fixed point, or inside a future range (where an id the ledger has not read, an
-    # archived one's successor, may sort on either side of it), is itself fixed
-    points |= {k for k in lines.values() if k in points or in_future(k)}
+    def imp(band: str, t: int, n: int) -> str:
+        k = f"{band}{KEY_SEP}{t}{KEY_SEP}{n:06d}"
+        return f"{k}{KEY_SEP}{repo}" if repo else k
+    ranges = [(band, t) for band in sorted(set(BANDS.values()) | {"4"}) for t in range(len(TYPES))]
+
+    def slot(k: str) -> tuple[str, int, int, bool] | None:
+        """Where ``k`` lies among the implicit keys of ids past every id read: None outside every band's range of
+        them, else its band, type, the highest such id whose key is not above ``k``, and whether ``k`` equals it."""
+        o = key_order(k)
+        for band, t in ranges:
+            if key_order(imp(band, t, nxt)) <= o <= key_order(imp(band, t, 999999)):
+                lo, hi = nxt, 999999  # implicit keys rise with the id: the highest at or below k
+                while lo < hi:
+                    mid = (lo + hi + 1) // 2
+                    lo, hi = (mid, hi) if key_order(imp(band, t, mid)) <= o else (lo, mid - 1)
+                return band, t, lo, imp(band, t, lo) == k
+        return None
+    points |= {imp(band, t, n) for band, t in ranges for n in (nxt, 999999)}
+    # a line's key inside such a range lies between two later entries' keys, which are its fixed points; one equal
+    # to a fixed point or to a later entry's key is itself fixed
+    for k in lines.values():
+        s = slot(k)
+        if s and not s[3]:
+            points |= {imp(s[0], s[1], s[2]), imp(s[0], s[1], s[2] + 1)}
+    points |= {k for k in lines.values() if k in points or ((s := slot(k)) is not None and s[3])}
     order = sorted(points, key=key_order)
     gaps: dict[tuple[str | None, str | None], list[str]] = {}
     for k in sorted({k for k in lines.values() if k not in points}, key=key_order):
@@ -1330,7 +1345,9 @@ def respace(text: str, ledger: str, *, fixed: Iterable[str] = (), repo: str = ""
         gaps.setdefault((lo, hi), []).append(k)
     new_key: dict[str, str] = {}
     for (lo, hi), ks in gaps.items():
-        new_key.update(zip(ks, _spread(lo, hi, len(ks))))
+        short = _spread(lo, hi, len(ks))
+        if max(map(len, short)) < max(map(len, ks)):  # a gap is rewritten only where that shortens its longest key
+            new_key.update(zip(ks, short))
     changed = {t: new_key[k] for t, k in lines.items() if k in new_key and new_key[k] != k}
     if not changed:
         return text, []
@@ -1343,7 +1360,7 @@ def respace(text: str, ledger: str, *, fixed: Iterable[str] = (), repo: str = ""
     # no input is known to reach this refusal: _spread() puts each key strictly inside its own gap, and set_rank()
     # has read every changed line back (tests/test_refusals.py reaches it by making _spread() answer wrongly)
     if any(rel(after[a], after[b]) != rel(a, b) for a in before for b in before) \
-            or any(in_future(k) or in_future(v) for k, v in new_key.items()) \
+            or any(slot(k) != slot(v) for k, v in new_key.items()) \
             or any(got[t] != new_key.get(k, k) for t, k in lines.items()):
         raise Refused("the respaced keys would not keep the file's order: nothing written")
     return out, sorted(changed, key=_num)
