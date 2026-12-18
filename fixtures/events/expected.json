@@ -48,6 +48,26 @@
    "problem": "the quoted text holds a control character",
    "type": "file-contains"
   },
+  "file-contains a p.md \"xy\"": {
+   "problem": "the quoted text holds a control character",
+   "type": "file-contains"
+  },
+  "file-contains a p.md \"xy\"": {
+   "problem": "the quoted text holds a control character",
+   "type": "file-contains"
+  },
+  "file-contains a p.md \"xy\"": {
+   "problem": "the quoted text holds a control character",
+   "type": "file-contains"
+  },
+  "file-contains a p.md \"x y\"": {
+   "path": "p.md",
+   "problem": null,
+   "ref": null,
+   "repo": "a",
+   "text": "x y",
+   "type": "file-contains"
+  },
   "file-contains a p/ \"x\"": {
    "path": "p/",
    "problem": "the path 'p/' has an empty, . or .git segment",
@@ -372,6 +392,10 @@
   },
   "host-log s \"x\" times 2": {
    "problem": "nothing may follow the quoted text",
+   "type": "host-log"
+  },
+  "host-log s \"xy\"": {
+   "problem": "the quoted text holds a control character",
    "type": "host-log"
   },
   "host-log s 2 \"x\"": {
