@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-271",
+ "holder": null,
  "branch": "build-td-271",
  "pr": 628,
  "entered_at": "2026-12-18T00:08:01Z",
@@ -14,7 +14,7 @@
  },
  "moves": 5,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -26,9 +26,9 @@
    "outcome": "ship"
   },
   "protected-read": {
-   "head": "c00c9f476fdbd4c9551d3dee2dc05dd56cd456c8",
+   "head": "3feb3cbd7490c4f8556ccdd2a88132a55aa14b41",
    "stage": "protected-read",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -252,6 +252,59 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-18T00:08:01Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 3feb3cbd7490c4f8556ccdd2a88132a55aa14b41. Ready. The earlier blocking finding is met: SPEC now words the cycle and legacy-part rule by the fields check() reads, and I checked each sentence against check() on that head: a Why, Log or title edit, reordered header lines, a respelled name (blocked-by), a non-field line in the header, a Blocked by or Priority moved below the header, and an unread below-header line all leave the flags standing; a changed value, a re-padded id in Blocked by, and a Blocked by, Part of or Type added below the header of an entry that lacks one make the touched entry's flag an error. undeclared-field grades the same way. The three new fixture cases pin a body-only edit as standing, a field edit as an error, and a below-header Blocked by that closes a loop as an error, so Done when is met. Fixtures 544, suite 502 and ruff pass; expected.json now only gains the three cases; the part-side legacy edge is filed as TD-343. Two findings, neither blocking: 1 the PR title (the squash subject) and the first line of the archived entry's Log still say 'a cycle errs only on a header-block edit', the wording this round replaced; retitle to the fields wording before merge. 2 SPEC An entry an edit changed says a field's 'value as written', but the value is compared trimmed: extra spaces around it change nothing.",
+   "by": "ao-ledgerboard-protected-read-td-271",
+   "to": "merge",
+   "head": "3feb3cbd7490c4f8556ccdd2a88132a55aa14b41",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-271",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-fable-5-2",
+    "tool": "claude-code",
+    "tool_version": "2.1.352 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-18T00:08:33Z",
+    "ended": "2026-12-18T00:11:17Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 386105,
+      "cache_write": 51895,
+      "input": 14,
+      "output": 5689,
+      "turns": 7,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.419
+      }
+     }
+    },
+    "spent_before": {
+     "claude-fable-5-2": {
+      "input": 20,
+      "output": 10426,
+      "cache_read": 890207,
+      "cache_write": 108049,
+      "turns": 10,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 2.905
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
+   },
+   "at": "2026-12-18T00:11:17Z"
   }
  ],
  "intent": null,
@@ -298,5 +351,10 @@
   }
  },
  "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "3feb3cbd7490c4f8556ccdd2a88132a55aa14b41",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
