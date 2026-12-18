@@ -2401,7 +2401,8 @@ bytes of the file it names.
   files, which it found), is pointed at its new path. A title may hold its own closing character escaped by a
   backslash, and a footnote (`[^1]: words`) is no reference definition, its first word left. A URL, an absolute
   path, a plain anchor and a link in a code span or a fenced block are left, and paths are compared as text: a
-  link that named no file before names none after. `--why` is required and not empty;
+  link that named no file before names none after. `archive`'s and `reopen`'s `--why` is required and not empty;
+  `renumber` takes none.
 
   The code a move leaves is read as *Text a person reads* reads it: a fenced block by the module's fence line, to
   its closing line or the text's end, and a code span by its run of backticks, between two fenced blocks and never

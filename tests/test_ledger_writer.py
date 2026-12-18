@@ -337,6 +337,21 @@ class Write(unittest.TestCase):
             self.assertIn("not read", err)
 
 
+class MoveWhy(unittest.TestCase):  # TD-288: SPEC asks --why of the moves that take it, and of no other
+    def test_archive_and_reopen_require_why_and_renumber_takes_none(self):
+        for cmd in ("archive", "reopen", "renumber"):
+            acts = {f: act for act in W._write_parser(cmd)._actions for f in act.option_strings}
+            with self.subTest(cmd=cmd):
+                if cmd == "renumber":
+                    self.assertNotIn("--why", acts)
+                else:
+                    self.assertTrue(acts["--why"].required)
+
+    def test_the_spec_says_so(self):
+        spec = " ".join((Path(__file__).resolve().parent.parent / "SPEC.md").read_text(encoding="utf-8").split())
+        self.assertIn("`archive`'s and `reopen`'s `--why` is required and not empty; `renumber` takes none.", spec)
+
+
 class PlanAndBase(unittest.TestCase):  # v3.6 (TD-192): every write takes --plan; a gated one alone takes --base
     UNGATED = ("fmt", "migrate-body", "split", "relink")
 
