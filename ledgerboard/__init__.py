@@ -9936,8 +9936,8 @@ VERSION_RE = re.compile(r"^Ledgerboard:\s*(\d+)\s*$", re.MULTILINE)
 
 def format_major(text: str) -> int:
     """The major version a ledger or board declares on its `Ledgerboard: N` preamble line (before its
-    first entry or item); 1 when none. Nothing here calls it: a reader calls ``version_problem``
-    before it trusts what it parsed."""
+    first entry or item); 1 when none. A reader calls ``version_problem`` before it trusts what it
+    parsed."""
     pre = COMMENT_RE.sub("", text)
     first = re.search(r"^(?:## TD-\d+:|\s*-\s*\[[ xX]\]\s)", pre, re.MULTILINE)  # the first entry or item
     m = VERSION_RE.search(pre[: first.start() if first else len(pre)])
