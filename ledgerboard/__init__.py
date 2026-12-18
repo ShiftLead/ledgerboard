@@ -3158,8 +3158,9 @@ def subject(tool: str, action: str, text: str, *, id: str, to: date | str | None
 
 
 def queue_subject(tool: str, action: str, ids: list[str]) -> str:
-    """The one-line commit subject of a rank file write by `tool`: ``queue: rank|join|prune TD-a, TD-b (<tool>)``,
-    the ids in id order. A rank sets a moved card's lines, a join a newcomer's, a prune removes a done card's."""
+    """The one-line commit subject of a rank file write by `tool`: ``queue: rank|join|prune|respace TD-a, TD-b
+    (<tool>)``, the ids in id order. A rank sets a moved card's lines, a join a newcomer's, a prune removes a done
+    card's, and a respace rewrites the keys it shortens (``respace()``), naming the ids whose keys changed."""
     if action not in QUEUE_ACTIONS:
         raise Refused(f"unknown queue action {action}")
     if not ids or not all(ID_ITEM_RE.match(t) for t in ids):

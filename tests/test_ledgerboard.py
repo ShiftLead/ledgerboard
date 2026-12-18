@@ -86,6 +86,17 @@ class PickableDocNamesEveryHold(unittest.TestCase):  # TD-290: the docstring nam
                       "the block.", doc)
 
 
+class QueueSubjectDocNamesEveryAction(unittest.TestCase):  # TD-296: the docstring names each queue action
+    def test_each_action_is_named(self):
+        doc = " ".join(L.queue_subject.__doc__.split())
+        self.assertIn("rank|join|prune|respace", doc)
+        for action in L.QUEUE_ACTIONS:
+            self.assertIn(f"a {action} ", doc)
+
+    def test_a_respace_subject(self):
+        self.assertEqual(L.queue_subject("t", "respace", ["TD-2", "TD-1"]), "queue: respace TD-1, TD-2 (t)")
+
+
 class BoardProblemsDocListsEveryKind(unittest.TestCase):  # TD-294: the docstring names each step, in order
     def test_each_step_in_the_order_the_gate_gives_them(self):
         doc = " ".join(L.board_problems.__doc__.split())
