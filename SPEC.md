@@ -2274,9 +2274,10 @@ beside it is the same directory (v3.0).
 
 Each write prints the commit subject the module gives (`subject()` with `append` for an add, the edit's,
 `queue_subject()`; a board write's names the item's `id`) and the paths it changed, or one JSON object with
-`--json`. `fmt` has no subject of its own, and a write that changes nothing (a rank line already so, or a
-`--board-only` answer left open) prints none, writing nothing; with `--json` its `subject` is null and its `paths`
-empty. `--plan` prints the changes as JSON (each path and its new text, null for a file removed) and writes
+`--json`. `fmt` has no subject of its own, and a write that changes nothing (a rank line already so, a
+`--board-only` answer left open, or (v4.0) any edit that leaves its item file unchanged byte for byte and has no
+ledger half, such as a `due` or `snooze` to the date the item already carries) prints none, writing nothing; with `--json` its `subject` is null and its `paths`
+empty, and an edit's `id` and `item_notes` are reported as for a write. `--plan` prints the changes as JSON (each path and its new text, null for a file removed) and writes
 nothing. Every write that names an item reports its `id`. A decide lift also reports `entries` (the ids whose
 files it changed) and `notes`. A write of several files, and of the files it removes, is both or neither (v3.0:
 `done` and a closing `decide` remove the item's open file as they write its archived one, and `split` removes the v2 archive): each is written to a
@@ -3279,6 +3280,16 @@ that `edit_entry()` refuses, and whose `filed by` Log line names the renumbered 
 `renumber`, as one naming it in `Blocked by` or `Part of` always did. v3.5 skipped such an entry as naming the id
 in prose only and wrote the renumber, its `while` left on the old id and listed under `mentions`. An entry that
 names the id only in other prose is still skipped and listed; nothing that is read changes.
+
+**v4.0 writes nothing for an edit that changes nothing** (TD-283; *The board writer*): `plan_edit()` compares the
+item's new text with its file, so a `due` or `snooze` to the date the item already carries returns a plan with no
+subject and no changes, as a rank line already so does, and `board.py` prints no subject and writes nothing. v3.5
+printed the edit's subject and listed the item's path for text equal to the file, so a caller that commits what
+the writer reports tried an empty commit. The rule is any edit whose item text is unchanged and that has no ledger
+half: a `decide` repeated with the same answer on the same day, on an item it leaves open, is one too. Such an edit
+is not refused for a board README the gate faults (a `People:` line the writers do not read, say), as a rank line
+already so is not: v3.5 refused it, exit 1. An edit that changes the file, even only its form, writes as before,
+and is refused for the README as before.
 
 ## Appendix: grammar
 
