@@ -440,6 +440,20 @@ class Relink(unittest.TestCase):
             with self.subTest(text):
                 self.moves(text)
 
+    def test_what_makes_and_ends_a_list_item(self):  # each fence unclosed: its backticks pair into no code span
+        fenced = "\n\n      ```\n[a](../stay.md)\n"
+        for text in ("* x" + fenced,
+                     "1) x" + fenced,
+                     "-      x\n\n    ```\n[a](../stay.md)\n",  # past four spaces the text starts one after the marker
+                     "-     x\n\n    ```\n[a](../stay.md)\n",  # five is past four
+                     "-    x\n\n    ```\n\n[b](../go.md)\n",  # four is not: the item is over
+                     "- - -\n\n    ```\n\n[b](../go.md)\n",  # a break, no item
+                     "- x\n___\n\n    ```\n\n[b](../go.md)\n",  # a break ends the item
+                     "- x\n> q\n\n    ```\n\n[b](../go.md)\n",  # as a quote does
+                     "    - x\n\n      ```\n\n[b](../go.md)\n"):  # an indented block, no item
+            with self.subTest(text):
+                self.moves(text)
+
     def test_what_a_code_span_is(self):
         for text in ("`` [a](../stay.md) ` `` [b](../go.md)", "`a\n[a](../stay.md)` [b](../go.md)",
                      "a ` b [b](../go.md)\n\nc ` d", "a `` b [b](../go.md) ` c",
