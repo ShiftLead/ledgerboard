@@ -1449,6 +1449,19 @@ the two trees, as the paths added, removed and changed in text, never from how t
 verdict names what it finds as `(kind, text)` pairs; `repo` is as for the sweep. The consumer fetches the trees,
 the file list, the commits and the dates from the forge, and acts on the verdict.
 
+**A repointed file** (v4.0). A close points each link to the item at its archived path (*The board as a
+directory*, *A link to a closed item*), so the two lift verdicts, `lift_pr_verdict()` and
+`ledger_lift_verdict()`, accept that beside the change each judges. The diff's **moves** are each
+`BOARD_DIR/<name>` in the base and not the head whose `BOARD_DIR/archive/<YYYY-MM>/<name>` the head adds, in one
+month only. A file is **repointed** when both trees hold it, its text differs, and the head's is byte for byte
+`relink(base text, d, d, moves)`, `d` the file's own directory: any file, on the board, in the ledger or outside
+both. A repointed file is no part of the change a verdict judges: it is left out of the files, the board's changes
+and the changed set, and its Log lines are not read as new. A file that carries anything more, or a link
+repointed some other way, is not repointed, and is judged as before. For a file outside the board and the ledger
+the consumer puts the path the file list names into both trees; one it leaves out sends the PR to review
+(`lift-files`, `ledger-lift-files`). Nothing asks that every link be repointed: which files a writer rewrites
+beyond the board's is its caller's choice (`--also`).
+
 `tripwire(base_tree, head_tree, subject, repo)` runs on every PR, the `set by=` route included, and returns its
 flags: each `decision (<p>)` that an entry open at the base and at the head loses, unless the diff accounts for
 it. It reads this repo's own board alone, at the base and at the head, never another repo's, so its verdict is
@@ -1507,7 +1520,7 @@ commit count; `created_at` and `merged_at` (None while it is open) are the forge
 datetime, taken as its UTC date. The carve-out needs every one of:
 - **(a0)** the base board declares `People:`;
 - **(a)** the commit's subject is a board `decide` (`edit_action()`), and the PR is one commit (squash-merged);
-- **(b)** the PR's changes to the board are one item's: its open file changed in place, or removed with
+- **(b)** the PR's changes to the board, repointed files aside (v4.0), are one item's: its open file changed in place, or removed with
   `archive/<YYYY-MM>/<id>.md` added, the same `<id>` and any month (the item closed), and no other board path
   changed. The base item is an open `decide` naming one entry and one
   gate, never answered, that gains `Decided: D by <p> — <label>` (else review: `lift-board-diff` when the changes
@@ -1535,12 +1548,15 @@ datetime, taken as its UTC date. The carve-out needs every one of:
   base item's file, the base texts of its Context and `Parts:` entries that the base ledger's directory holds, whatever
   their Status, and, in `archived`, the ids of those only its `archive/` holds (by which text holds the heading,
   not by Status; v2.6), with the base board's `People:` and `Answered by:`, accepts the answer, and `closes()`
-  reads the open texts after it; the PR changes exactly the item's files and the open file of each entry it changes, each
-  byte-equal to its result; every new Log line carries one date T, which is `decide_lift()`'s today, within a day
+  reads the open texts after it; the PR changes, repointed files aside, exactly the item's files and the open file of
+  each entry it changes, each byte-equal to its result, or (v4.0) to its result repointed, as a close that
+  rewrites a file the lift wrote leaves it; every new Log line (in a file that is not repointed; in a lifted
+  entry's, one that neither the base file nor the base file repointed holds) carries one date T, which is `decide_lift()`'s today, within a day
   of `created_at` and not after the merge (else `created_at + 1`); more than one date, a date that is no day of the
   calendar (v4.0) or one outside that window is `lift-log-date`. An answer that changes no entry is windowed by D
   alone. A suffix, a host's lift, an override or a reassign cannot equal `decide_lift()`'s output, so takes
-  review. **For another repo's entry** (`<repo>#TD-n`, never this repo's), the PR changes the item's files alone, the
+  review. **For another repo's entry** (`<repo>#TD-n`, never this repo's), the PR changes the item's files alone
+  (repointed files aside), the
   gate's person and the answerer are on `People:`, and under `owner` the answerer is the gate's person.
 
 In (b), a delegated `Decided` (v3.4) is `D by <delegate> for <person> (<scope>) — <label>`, and the head file is
@@ -1564,7 +1580,7 @@ lift PR. A delegated answer is written only with its ledger half, in the same PR
 the files, then the diff, each before (a0): a base or head with no board (`load_board()`'s `form` None, read from
 `BOARD_DIR` when the tree holds a file under it, else from `BOARD_V2_PATH`, so a stub with no directory is no
 board) takes review (`lift-no-board`, naming `BOARD_DIR` and `BOARD_V2_PATH`); then a v2 base or
-head (`lift-board-v2`); then a path in the file list outside `BOARD_DIR/`, `LEDGER_DIR/`, `LEDGER_V1_PATH` and the v1 archive, or under `BOARD_DIR/`
+head (`lift-board-v2`); then a path in the file list, not a repointed file's, outside `BOARD_DIR/`, `LEDGER_DIR/`, `LEDGER_V1_PATH` and the v1 archive, or under `BOARD_DIR/`
 but neither directly in it nor under `archive/<YYYY-MM>/` (`lift-files`); then board changes that are not one
 item's, then one item's change whose base file is no open item or whose head file is no item file (open or
 closed) of that id (both `lift-board-diff`); then the checks from `lift-not-answered` to the ledger and changed-set checks in today's order ((a0) and
@@ -1598,11 +1614,12 @@ person, the shape the person's press writes; otherwise `review` names the first 
 - the base ledger is v2 and holds the subject's entry open (by number; its file directly in `LEDGER_DIR` and
   its Status open) carrying the subject's gate (the person in any case), and the head holds it open
   (`ledger-lift-entry`);
-- every path in `files` is that entry's open file or a board path `lift-files` admits (a file directly in
-  `BOARD_DIR`, or under its `archive/<YYYY-MM>/`), and every path the trees change is that file or under `BOARD_DIR/`
-  (`ledger-lift-files`);
+- every path in `files` is that entry's open file, a repointed file's (v4.0, *A repointed file*) or a board path
+  `lift-files` admits (a file directly in `BOARD_DIR`, or under its `archive/<YYYY-MM>/`), and every path the trees
+  change is that file, a repointed file or under `BOARD_DIR/` (`ledger-lift-files`);
 - the entry's Log gains exactly one line (as the tripwire reads new lines), a `gate lifted:` line for the gate with an `answer`
-  (`ledger-lift-log`), whose `label`, `by` and date `T` the checks below read;
+  (`ledger-lift-log`), whose `label`, `by` and date `T` the checks below read; a line that the base file
+  repointed holds is not gained (v4.0);
 - the subject's person, the gate's person and that line's `by` are one name in any case, which the base
   board lists on `People:`; `Answered by: any` admits no other (`ledger-lift-by`);
 - `lift_form()` of the base is not `asked` (`ledger-lift-asked`);
@@ -1610,13 +1627,15 @@ person, the shape the person's press writes; otherwise `review` names the first 
   date is read and `ledger-lift-by` is judged), and no item `covers()` names over the base entry and board in the
   `decided` state carries a delegated `Decided` (so, from v4.0, not one the board declares no answer; judged right after `ledger-lift-asked`, whichever form
   `lift_form()` chose) (`ledger-lift-delegated`): a delegated ledger lift goes to review;
-- the head entry is `lift_gate(base text, gate, by, answer=label, suffix=S, today=T)` byte for byte, `S` the
+- the head entry is `lift_gate(base text, gate, by, answer=label, suffix=S, today=T)` byte for byte, or (v4.0) that
+  repointed, `S` the
   form's suffix, any refusal from `lift_gate()` failing too (`ledger-lift-bytes`); the board is unchanged for
   `shared` and `none`, and for `decided` changes exactly each item the form names, its open file removed and
   `item_path(id, C)` added as `edit_item(base file, "done", why="lifted", today=C)` with its links rewritten by
-  `relink_item()` (v4.0), `C` the head file's
+  `relink_item()` (v4.0) and then, where the form names more than one item, by `relink()` with the other
+  moves, since each close repoints the items closed before it; `C` the head file's
   readable `Closed:` date and one head file for each id, the board's changes being every changed tree path
-  under `BOARD_DIR/`, each such item's base `Decided:` naming the gate's person in any case
+  under `BOARD_DIR/` that is no repointed file, each such item's base `Decided:` naming the gate's person in any case
   (`ledger-lift-board`); the entry's bytes are judged before the board's;
 - `T` lies within a day of `created_at` and not after the merge (else `created_at + 1`), and each `C` from
   `created_at − 1` to the merge date (else `created_at`) `+ 1`, the board's local day running up to a day
@@ -3301,9 +3320,11 @@ suffix that only closes it is still flagged (`tripwire-no-decided`).
 **v4.0 points links at a closed item** (TD-338; *The board as a directory*, *The board writer*, *The merge gate's
 verdicts*): a close rewrites, beside the item's own links, each link to the item in the board's other files and in
 `--also`'s (`done` and `decide` take it), where v3.x left them naming a file that was gone. A close that nothing
-links to writes what it wrote before. The verdicts' carve-outs are unchanged, each taking one item's change alone: a
-lift whose close rewrote another file takes ordinary review (`lift-board-diff`, `ledger-lift-board`, or for an
-`--also` file outside the board and the ledger `lift-files`, `ledger-lift-files`). `tripwire()` relinks a base
+links to writes what it wrote before. A lift whose close rewrote another file keeps its carve-out (TD-357; *A repointed
+file*, *The merge gate's verdicts*): each verdict accepts a file that is exactly `relink()` of its base with the
+diff's moves, so a `--also` file outside the board and the ledger needs to be in the consumer's trees. A consumer
+whose trees hold the board and the ledger alone sees such a PR take review (`lift-files`, `ledger-lift-files`), and
+a v3.x verdict sends one whose close rewrote a file to review. `tripwire()` relinks a base
 answer with every move the diff makes.
 
 **v4.0 moves an Ask's rest beside a commented-out Context** (TD-262; *The body's shape*, *The ledger writer*):
