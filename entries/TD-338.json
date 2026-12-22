@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-338",
+ "holder": null,
  "branch": "build-td-338",
  "pr": 693,
  "entered_at": "2026-12-22T21:08:27Z",
@@ -14,7 +14,7 @@
  },
  "moves": 6,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -23,6 +23,11 @@
   "review": {
    "head": "f9358830a731ed67dece99900a61d7fabbdb0d7a",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "f9358830a731ed67dece99900a61d7fabbdb0d7a",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -356,6 +361,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-22T21:08:27Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at f9358830a731ed67dece99900a61d7fabbdb0d7a. Ready to merge. The Done when is met: done_relinks_to closes an item that an open item and the README both link to, and both links then name the archived file. The suite (555) and fixtures (563) pass at the head and again with origin/main (eca20d4f) merged in, where ruff is clean too; the four new board_writer fixtures and the verdict group fail on main's module. cadence/precheck is green on this head. v4.0 is not released yet, so the SPEC's v4.0 labels hold. I also ran the writer with --board spelled five ways (plain, trailing slash, `.`, `../board`, absolute), an item linking to itself, --also given twice, missing, or naming a board file, and CRLF and non-UTF-8 files: links are right, the other bytes are kept, and a refusal writes nothing. In the tripwire, a genuinely changed answer still accounts for a lift. Three findings, none blocking, all raised by the previous review and still open. 1. Minor - the tripwire misses a link spelled through the board's own directory name. The writer repoints `](../user_attention/<id>.md)`, but _moved_answer() and _answer_unchanged() relink with paths relative to the board, where it matches no moved item. Reproduced on the verdict case \"a decided item whose answer links to an item the diff closes\" with the base link so spelled: no flag, where tripwire-no-decided is expected. It needs that spelling and a gate removed by hand with a lift line in the same diff, and review is the tripwire's stated backstop. Fix: give relink() paths under BOARD_DIR, and add the case. 2. Minor - an --also path that reaches the file through a symlink to a parent of both the board and the file is silently not repointed, exit 0, when --board is not spelled through the same symlink. _relinked() matches files by realpath but ledger.relink() compares by abspath. Reproduced. Fix: relink over real paths, or say so in SPEC. 3. Nit - in SPEC's \"no suffix\" rule the line starting \"is unchanged when that equals\" (line 1463) is 159 characters; rewrap it.",
+   "by": "ao-ledgerboard-protected-read-td-338",
+   "to": "merge",
+   "head": "f9358830a731ed67dece99900a61d7fabbdb0d7a",
+   "findings": {
+    "all": 3,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-338",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.356 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-22T21:08:56Z",
+    "ended": "2026-12-22T21:12:56Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 360563,
+      "cache_write": 77100,
+      "input": 12,
+      "output": 6698,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.8229
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-22T21:12:56Z"
   }
  ],
  "intent": null,
@@ -390,5 +436,10 @@
   "ao-ledgerboard-protected-read-td-338": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "f9358830a731ed67dece99900a61d7fabbdb0d7a",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
