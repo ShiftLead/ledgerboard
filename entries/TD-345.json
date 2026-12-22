@@ -2,18 +2,18 @@
  "id": "TD-345",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-345",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-345",
  "pr": 678,
- "entered_at": "2026-12-22T15:02:26Z",
+ "entered_at": "2026-12-22T15:06:19Z",
  "counts": {
   "build:work-pushed": 2,
-  "review:ship": 1,
+  "review:ship": 2,
   "protected-read:refused": 1
  },
- "moves": 4,
- "offers": 1,
+ "moves": 5,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -21,7 +21,7 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "1e0c0c4df3bcd762afa45ff9186275f9101de363",
+   "head": "d49509df524967a94ac673840d2e8cade06e9919",
    "stage": "review",
    "outcome": "ship"
   },
@@ -219,6 +219,59 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-22T15:02:26Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at d49509df. The change does what Done when asks: covers() gives an item whose Decided its own board declares no answer the state open or closed; lift_form() reads it as asked, and the sweep's re-ask window, owed lift, audit and close rule go by that state, as does the delegated check of ledger_lift_verdict(). SPEC says the same. The earlier reviews' one finding, the conflict with main, is resolved: the merge kept every one of main's sweep and verdict cases plus this branch's 8 sweep, 3 ledger_lift and 2 lift_form cases, and the not_answers docstring words; the branch's own code, SPEC and test changes are unaltered by it, and it merges with current main with no conflict. At the head 550 unit tests and 556 fixtures pass, and undoing each of the six code changes one at a time fails a fixture. No findings.",
+   "by": "ao-ledgerboard-review-td-345",
+   "to": "protected-read",
+   "head": "d49509df524967a94ac673840d2e8cade06e9919",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-345",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.355 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-22T15:02:51Z",
+    "ended": "2026-12-22T15:06:19Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 276238,
+      "cache_write": 79256,
+      "input": 10,
+      "output": 4163,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.7726
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-6": {
+      "input": 20,
+      "output": 6772,
+      "cache_read": 845509,
+      "cache_write": 100323,
+      "turns": 10,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.1072
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-22T15:06:19Z"
   }
  ],
  "intent": null,
