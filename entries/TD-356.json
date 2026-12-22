@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-356",
+ "holder": null,
  "branch": "build-td-356",
  "pr": 712,
  "entered_at": "2026-12-22T21:54:15Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "f2a35f5303c65163aa35f6eeb4a96a5cd31bc9cf",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "f2a35f5303c65163aa35f6eeb4a96a5cd31bc9cf",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-22T21:54:15Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at f2a35f5303c65163aa35f6eeb4a96a5cd31bc9cf. No findings. Done when met, checked with my own mutants: removing _collapsed() from the open reply, the closed reply, or both each fails board_split/twins_spacing and nothing else; with the merge base's fixture files the same three mutants pass all 564, so the new pair is what catches them. Unmutated, 564 fixtures, 566 tests and ruff pass in a clean clone; merged with main at bd3004c2 there is no conflict and all 566 fixtures pass (I did not run the unit tests on the merged tree). The archived entry matches what the change does.",
+   "by": "ao-ledgerboard-protected-read-td-356",
+   "to": "merge",
+   "head": "f2a35f5303c65163aa35f6eeb4a96a5cd31bc9cf",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-356",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.356 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-22T21:54:55Z",
+    "ended": "2026-12-22T21:59:06Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 115647,
+      "cache_write": 41901,
+      "input": 6,
+      "output": 1798,
+      "turns": 3,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.3943
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-22T21:59:06Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-356": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "f2a35f5303c65163aa35f6eeb4a96a5cd31bc9cf",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
