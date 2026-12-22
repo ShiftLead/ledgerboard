@@ -100,7 +100,8 @@ Fixtures, each an invented input and its expected JSON:
 - ``ledger/below_spelled.md`` (TD-268, v4.0): a ``Blocked by`` below the header in each spelling the header takes
   holds its entry and is flagged, as are the other three names; one the header has too is a misplaced section.
   Of two lines of one name, an empty one is passed over, every ``Blocked by`` holds, and the exact spelling is read
-  before another for the other three.
+  before another for the other three. TD-727 to TD-730 (TD-355): a letter's case is read below the header as in it,
+  so a dotless ``ı`` or a dotted ``İ`` makes another name in both places, and the Kelvin sign is a ``k`` in both.
 - ``ledger/below_blank.md`` (TD-322, v4.0): each of the four names left blank in the header takes the line below that
   says something, flagged; with nothing said below, the blank line stays the field and holds nothing. TD-741 and
   TD-742 are the same under a heading with no title. TD-743 and TD-744 (TD-324): a blank ``Priority`` below the
