@@ -3130,6 +3130,27 @@
    ]
   },
   {
+   "name": "no_such_day_added_again",
+   "text": "## TD-095: x\n\n**Priority:** Low\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** event (ready)\n\n**Why:** w\n\n**Log:**\n- 2026-01-10: gate added: event (ready)\n- 2026-02-30: gate added: event (ready)\n",
+   "gates": [
+    "event (ready)"
+   ]
+  },
+  {
+   "name": "no_such_day_then_a_day",
+   "text": "## TD-095: x\n\n**Priority:** Low\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** event (ready)\n\n**Why:** w\n\n**Log:**\n- 2026-01-10: gate added: event (ready)\n- 2026-02-30: gate added: event (ready)\n- 2026-03-02: gate added: event (ready)\n",
+   "gates": [
+    "event (ready)"
+   ]
+  },
+  {
+   "name": "no_such_day_lifted",
+   "text": "## TD-095: x\n\n**Priority:** Low\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** event (ready)\n\n**Why:** w\n\n**Log:**\n- 2026-01-10: gate added: event (ready)\n- 2026-02-30: gate lifted: event (ready) — by box-1; host-log passed; team-events/rec-0042\n",
+   "gates": [
+    "event (ready)"
+   ]
+  },
+  {
    "name": "period_then_words",
    "text": "## TD-094: x\n\n**Added:** 2026-01-02\n**Status:** Resolved. Shipped it\n\n**Why:** w\n",
    "gates": []

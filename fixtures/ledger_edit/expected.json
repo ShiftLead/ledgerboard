@@ -3586,6 +3586,109 @@
     "ok": "## TD-093: x\n\n**Priority:** Low\n**Added:** 2026-02-30\n**Status:** Open\n**Blocked by:** event (ready)\n\n**Why:** w\n"
    }
   },
+  "no_such_day_added_again": {
+   "gate_added": {
+    "event (ready)": null
+   },
+   "gate_age": {
+    "event (ready)": "2026-01-10"
+   },
+   "log_lines": [
+    {
+     "date": "2026-01-10",
+     "gate": "event (ready)",
+     "kind": "gate-added",
+     "text": "gate added: event (ready)"
+    },
+    {
+     "date": "2026-02-30",
+     "gate": "event (ready)",
+     "kind": "gate-added",
+     "text": "gate added: event (ready)"
+    }
+   ],
+   "log_problems": [
+    [
+     "log-line",
+     "its Log line '- 2026-02-30: gate added: event (ready)' is dated 2026-02-30, which is no day of the calendar"
+    ]
+   ],
+   "status_notes_to_log": {
+    "ok": "## TD-095: x\n\n**Priority:** Low\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** event (ready)\n\n**Why:** w\n\n**Log:**\n- 2026-01-10: gate added: event (ready)\n- 2026-02-30: gate added: event (ready)\n"
+   }
+  },
+  "no_such_day_lifted": {
+   "gate_added": {
+    "event (ready)": null
+   },
+   "gate_age": {
+    "event (ready)": "2026-01-10"
+   },
+   "log_lines": [
+    {
+     "date": "2026-01-10",
+     "gate": "event (ready)",
+     "kind": "gate-added",
+     "text": "gate added: event (ready)"
+    },
+    {
+     "by": "box-1",
+     "check": "host-log",
+     "date": "2026-02-30",
+     "evidence": "team-events/rec-0042",
+     "gate": "event (ready)",
+     "kind": "gate-lifted",
+     "text": "gate lifted: event (ready) — by box-1; host-log passed; team-events/rec-0042",
+     "via": "check"
+    }
+   ],
+   "log_problems": [
+    [
+     "log-line",
+     "its Log line '- 2026-02-30: gate lifted: event (ready) — by box-1; host-log passed; team-events/rec-0042' is dated 2026-02-30, which is no day of the calendar"
+    ]
+   ],
+   "status_notes_to_log": {
+    "ok": "## TD-095: x\n\n**Priority:** Low\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** event (ready)\n\n**Why:** w\n\n**Log:**\n- 2026-01-10: gate added: event (ready)\n- 2026-02-30: gate lifted: event (ready) — by box-1; host-log passed; team-events/rec-0042\n"
+   }
+  },
+  "no_such_day_then_a_day": {
+   "gate_added": {
+    "event (ready)": "2026-03-02"
+   },
+   "gate_age": {
+    "event (ready)": "2026-03-02"
+   },
+   "log_lines": [
+    {
+     "date": "2026-01-10",
+     "gate": "event (ready)",
+     "kind": "gate-added",
+     "text": "gate added: event (ready)"
+    },
+    {
+     "date": "2026-02-30",
+     "gate": "event (ready)",
+     "kind": "gate-added",
+     "text": "gate added: event (ready)"
+    },
+    {
+     "date": "2026-03-02",
+     "gate": "event (ready)",
+     "kind": "gate-added",
+     "text": "gate added: event (ready)"
+    }
+   ],
+   "log_problems": [
+    [
+     "log-line",
+     "its Log line '- 2026-02-30: gate added: event (ready)' is dated 2026-02-30, which is no day of the calendar"
+    ]
+   ],
+   "status_notes_to_log": {
+    "ok": "## TD-095: x\n\n**Priority:** Low\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** event (ready)\n\n**Why:** w\n\n**Log:**\n- 2026-01-10: gate added: event (ready)\n- 2026-02-30: gate added: event (ready)\n- 2026-03-02: gate added: event (ready)\n"
+   }
+  },
   "period_then_by_an_id_then_words": {
    "gate_added": {},
    "gate_age": {},
