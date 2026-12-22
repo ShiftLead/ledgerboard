@@ -44,12 +44,20 @@ feature), `Added`, `Status`, `Blocked by`, `Location` (a body section from v2.7:
 `Priority`, `Type`, `Blocked by` or `Part of` written below the header block, its name in any spelling the header
 takes (v4.0: before, only the exact one), is still read where the header lacks that field, and flagged
 (ℹ `below-header`). Such a line is one field on one line, read as a header line is: its whole value, a `Priority`
-by its first word as `first_word()` takes it. A blank `Priority` there takes no word from the text after it and is
-never the field: the entry has no priority, and the line is a misplaced section (ℹ `misplaced-name`), which no edit
-refuses (v4.0: before, a `Priority` there was only a leading run of word characters, which a blank line took from the
-next paragraph). A header line with an empty value (`**Blocked by:**` left blank, or holding only a comment) lacks
+by its first word as `first_word()` takes it. **A blank one of these four there**, one with an empty value, takes
+nothing from the text after it and is never the field: where the header lacks the field and no other line below says
+something, the entry has no such field, and the line is a misplaced section (ℹ `misplaced-name`), which no edit
+refuses (v4.0: before, a blank `Type`, `Blocked by` or `Part of` there was the field, empty, flagged `below-header`,
+and every edit refused the entry; a `Priority` there was only a leading run of word characters, which a blank line
+took from the next paragraph). A header line with an empty value (`**Blocked by:**` left blank, or holding only a comment) lacks
 its field wherever a line below says something (v4.0: before, the blank line won and hid it); where none does, the
-blank line is the field and one below is a misplaced section. **Where several such lines name one field** (v4.0), one
+blank line is the field and one below is a misplaced section. **For `Priority`, `Type` and `Part of`** (v4.0), where one
+line of the name is read, a value of whitespace alone, a no-break space among it, is empty: below the header such a
+line is passed over for a later one that says something, a header line holding one lacks its field wherever a line
+below says something, and it is otherwise read as a blank line is. That goes for both paragraphs of a header under a
+heading with no title (below); of two lines of one name in a titled entry's header block, only a blank one is passed
+over. `Blocked by` does not follow: every line's items are read, so none hides another, and such a value is an item
+no tool can read, which holds the entry. **Where several such lines name one field** (v4.0), one
 with an empty value is passed over for one that says something. `Blocked by` is then every line's items together, a
 value written twice read once, so each line's blocker holds the entry; `Priority`, `Type` and `Part of` are the first
 line in the spelling above, else the first line. Such a line is the entry's field, not a misplaced section: `check()`
@@ -64,6 +72,8 @@ after the first field, loses no field and no hold:
 - Where the first paragraph is one field line alone, the fields of the paragraph after it are read too, each flagged
   `below-header`, if that paragraph names a field of the header: one of the format's own (but `Location`, a body
   section), `Owner` or `Kind`. Else that paragraph is the body's, as a `Why` is.
+- A blank line in that second paragraph is read as a header line is, and flagged `below-header` as its other fields
+  are: the rule for a blank line below the header starts after the header block, here that paragraph.
 - A `Status` further down is read where none is read above, or only a blank one, and flagged the same.
 - Of several lines of one name read so, `Blocked by` is the items of every such line in the entry; `Status` is the one
   that holds what waits on the entry, whatever its spelling (the first Dropped, else the first word the reader does
@@ -395,7 +405,13 @@ part's carries `part_of` (the id as written; ids match by number, `TD-7` is `TD-
     edge**: a parent's `Blocked by` naming its own part or a part's part, the old way of keeping it
     unpicked, is flagged on the parent (`legacy-part`). Both are information on a standing ledger
     and errors on a new entry or one whose fields the edit changed (*An entry an edit changed*;
-    `check()`'s `EDIT_ERRORS`). So an edit that changes a field of any entry on a cycle fails whichever
+    `check()`'s `EDIT_ERRORS`). (v4.0) A `legacy-part` flag is also an error where the edit made an
+    edge it names, the parent's own fields unchanged: the ledger before the edit did not have that
+    parent, by number, naming that blocker, by number, as an open part or a part's part. So giving a
+    part a `Part of` a parent that already names it in `Blocked by` fails, as does a `Part of` that
+    joins a chain between the two, or a part `old` lacks. An edit that leaves every edge the flag
+    names as it was, or removes one, leaves the parent's flag standing unless it changed the
+    parent's fields. So an edit that changes a field of any entry on a cycle fails whichever
     end it touched, wherever the field is written: a `Blocked by` or `Part of` added below the header
     block of an entry that lacks one is read, an edge of the graph, so a body edit can close a loop and
     fail. An edit that changes no field `check()` reads (an entry's `Why`, its Log, the order of its
@@ -644,10 +660,11 @@ the lead, one per line, each `- YYYY-MM-DD: words`, oldest first. It is always t
 section. Its lines are read with HTML comments dropped, as the rest of the ledger is (v4.0, TD-274): a line inside a
 comment, or a comment's own `<!--` and `-->` lines, is no Log line to `log_lines()`, `log_problems()`, a gate's age or
 when a gate was added (below), so an entry's own text reads as `check()` and the sweep read it. A writer still keeps
-the comments it is given. A writer that reads its Log line back — a lift, a reassign, a board answer's `kept waiting`
-and `gate lift skipped` lines — refuses words that hold a whole comment (`<!--` … `-->`), since the line would not
-read back as written. `note` reads nothing back: a whole comment in its words is written, and the Log reads the line
-without it. `check()` flags a section after it, or a second Log (`log-not-last`), and a line that is not
+the comments it is given. Every writer of a Log line refuses the caller's words that hold a whole comment
+(`<!--` … `-->`), since the line would not read back as written (v4.0): `note`, a new entry's `filed` words, the why of
+`archive` and `reopen`, a lift, a reassign and a board answer's lines. A comment the entry already holds, as in a
+Status note lifted into the Log, is kept as it is. `check()` flags a section after it, or a second Log
+(`log-not-last`), and a line that is not
 `- YYYY-MM-DD: words`, that opens with a writer's prefix but not in its shape, or (v4.0) whose date is no day of
 the calendar, as `2026-02-30` is not (`log-line`). Both
 are errors on an entry this edit changed (its whole text, not only its header) and information on a
@@ -3150,6 +3167,19 @@ them, flagged `below-header`: a blocker added on the header's second line releas
 `canonical()` and every edit refuse such an entry, as before. An entry whose header names each field once reads as
 before, and no item key, canonical form or Log line changes.
 
+**v4.0 passes over a `Priority`, `Type` or `Part of` of whitespace alone** (TD-339; *The ledger*): a `**Priority:**`
+below the header holding only a no-break space (or other whitespace past space, tab and CR) no longer hides a later
+line of its name, and likewise `Type` and `Part of`, where v3.5 read the later line. A header line holding one lacks
+its field wherever a line below says something. Where nothing else says anything, such a `Priority`, `Type` or `Part
+of` below a header that lacks the field is a misplaced section, as a blank one is (below), and no edit refuses the
+entry. `Blocked by` reads as before. No item key, canonical form or Log line changes.
+
+**v4.0 lifts no blank `Type`, `Blocked by` or `Part of` from below the header** (TD-340; *The ledger*): such a line
+under a header that lacks the field was read as the field, empty, flagged `below-header`, and `canonical()` and every
+edit refused the entry. It is now read as a blank `Priority` there is: no field, a misplaced section, and the entry
+stays editable. A `Type` or `Part of` of whitespace alone is blank here (TD-339, above); a `Blocked by` of a no-break
+space is not: it is still the field, an item that holds the entry. What an entry is blocked by, its Type, its parent, its pick order and its item key read as before.
+
 **v4.0 reads a `Priority` below the header on its own line** (TD-324; *The ledger*): a blank `**Priority:**` below
 the header block, as `Type`, `Blocked by` and `Part of` already were, is read on its line alone. v3.5 read on past
 the line's end, so with a paragraph `See the notes.` after it the entry read with the priority `See`, flagged
@@ -3158,7 +3188,7 @@ whether the header lacks the field or leaves it blank, and the blank line below 
 section (ℹ `misplaced-name`), and `canonical()` and every edit accept the entry. Where a field line, a list item or the
 entry's end followed it, v3.5 read the line so already, and nothing changes; where a word followed, the entry goes from
 `below-header` and refused to `misplaced-name` and editable. A blank `Type`, `Blocked by` or `Part of` below a header
-that lacks it reads as before: lifted, flagged `below-header`, and refused by every edit. A `Priority` below the header that says something is now read as a header line
+that lacks it reads the same way (TD-340, above). A `Priority` below the header that says something is now read as a header line
 is: its whole value is the field (`pickable()`'s `fields`), and its priority is that value's first word by
 `first_word()`. v3.5 read only a leading run of word characters, and a line whose value opened with none was no
 `Priority` line at all. So `**Priority:** High/Medium` (or `High-ish`), which read High, reads `High/medium`, flagged
@@ -3269,10 +3299,11 @@ changes, and an entry with no `Context` lead inside a comment is migrated as bef
 text with HTML comments dropped, as `check()` and `sweep()` already read it, so `gate_age()` and `gate_added()` on an
 entry's own text no longer take a date from a Log line inside a comment, and no longer give the sweep's answer only
 when the caller strips comments first. A comment's `<!--` and `-->` lines are no longer read as Log lines that are not
-`- YYYY-MM-DD: words`. `check()`, the sweep and every item key are unchanged, and so is each writer's output but
-one: a writer that reads its Log line back (`lift_gate()`, `reassign_gate()`, and `decide_lift()`'s `kept waiting`
-and `gate lift skipped` lines) now refuses words that hold a whole comment, which v3.5 wrote and read back whole. `note`, which
-reads nothing back, still writes them, and the Log now reads its line without the comment.
+`- YYYY-MM-DD: words`. `check()`, the sweep and every item key are unchanged. Every writer of a Log line now refuses
+the caller's words that hold a whole comment, which v3.5 wrote and read back whole: `lift_gate()`,
+`reassign_gate()`, `decide_lift()`'s `kept waiting` and `gate lift skipped` lines, and (TD-344) `edit_entry()`'s
+`note`, the why of its `archive` and `reopen`, and `entry_text()`'s `filed` words. No other output of a writer
+changes for it.
 
 **v4.0 orders a full tie by the file** (TD-335; *The rank*): two entries of one card with equal keys and one id
 number written two ways (`TD-07`, `TD-007`) come in the order the file holds them, where v3.5 took whichever came
@@ -3286,6 +3317,11 @@ a cycle. An edit that changes no field read (a `Why`, a Log, the header's lines 
 `Blocked by` added below an entry's header, where the header has none, is a field read and an error on a cycle. *An
 entry an edit changed* now says what a changed field is, and `undeclared-field` is worded by it. No parse, flag or
 level changes.
+
+**v4.0 refuses an edit that makes a legacy edge from the part's side** (TD-343; *The ledger*): a `legacy-part` flag
+is an error where the edit made an edge it names, though the parent's fields are unchanged, where v3.5 left it standing
+information: a `Part of` given to a part its parent already names in `Blocked by`. So the ledger writer now refuses a
+`set`, a `new` or a `reopen` that makes one. No parse or flag changes; an edge already there stays information.
 
 **v4.0 refuses a C1 control in a check's quoted text** (TD-275; *Events*): `parse_check()` refuses quoted text
 holding U+0080 to U+009F (`NEL`, `CSI` and the rest of C1), as it refused C0 and `DEL`, so a `file-contains` or

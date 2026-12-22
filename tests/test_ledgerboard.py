@@ -1036,12 +1036,24 @@ class PartOf(unittest.TestCase):  # v2.1: a part names its parent (ShiftLead ADR
         self.assertEqual([(r["id"], r["level"]) for r in legacy], [("TD-001", "info")])
         self.assertIn("TD-002, TD-003", legacy[0]["text"])  # a part and a part's part; TD-009 is a real blocker
         self.assertNotIn("cycle", [k for _, k, _ in self.kinds(led)])  # a parallel edge, no cycle
-        # standing: information; the parent changed: an error; only the part changed: the parent's flag stands
+        # standing: information; the parent changed, or the edit made an edge from the part's side: an error
         self.assertIn(("TD-001", "legacy-part", "info"), self.kinds(led, old=led))
         self.assertIn(("TD-001", "legacy-part", "error"),
                       self.kinds(led, old=led.replace(", TD-003, TD-009", ", TD-009")))
+        for part in ("TD-001", "TD-002"):  # TD-002's line makes both edges, TD-003's the second (TD-343)
+            line = f"**Part of:** {part}"
+            self.assertIn(("TD-001", "legacy-part", "error"),
+                          self.kinds(led, old=led.replace(line, "**Status:** Open")), part)
+        # v4.0 (TD-343): an edit of the part that leaves the edges, or removes one, leaves the parent's flag standing
         self.assertIn(("TD-001", "legacy-part", "info"),
-                      self.kinds(led, old=led.replace("**Part of:** TD-002", "**Status:** Open")))
+                      self.kinds(led.replace("**Part of:** TD-002", "**Status:** Open"), old=led))
+        self.assertIn(("TD-001", "legacy-part", "info"),
+                      self.kinds(led.replace("**Part of:** TD-002", "**Part of:** TD-001"), old=led))
+        # a part old lacks makes the edge too, and a re-padded id alone makes none
+        self.assertIn(("TD-001", "legacy-part", "error"),
+                      self.kinds(led, old=led.replace(_entry(3, "Medium", "**Part of:** TD-002"), "")))
+        self.assertIn(("TD-001", "legacy-part", "info"),
+                      self.kinds(led.replace("## TD-002", "## TD-02"), old=led))
 
     def test_a_crlf_status_in_the_set_is_no_status_error(self):  # v2.7: the line end is not part of the value
         led = "# Ledger\n\nLedgerboard: 2\n\n" + _entry(1, "Low", "**Status:** Open")
@@ -1395,7 +1407,7 @@ class TheLog(unittest.TestCase):
         self.assertEqual(L.log_problems(text), [])
         self.assertNotIn("log-line", [r["kind"] for r in L.check("# L\n\n" + text, "", old="", today="2026-01-20")])
 
-    def test_a_writer_that_reads_its_line_back_refuses_a_comment_in_its_words(self):  # TD-274, the review's finding 1
+    def test_every_writer_of_a_log_line_refuses_a_comment_in_its_words(self):  # TD-274, TD-344
         text = ("## TD-086: Words with a comment\n\n**Priority:** Low\n**Added:** 2026-01-01\n**Status:** Open\n"
                 "**Blocked by:** decision (ann)\n\n**Why:** w\n\n**Log:**\n- 2026-01-01: gate added: decision (ann)\n")
         words, day = "moved <!-- hm --> on", "2026-01-20"
@@ -1404,9 +1416,15 @@ class TheLog(unittest.TestCase):
             with self.assertRaisesRegex(L.Refused, "hold an HTML comment"):
                 run(words)
             self.assertIn("moved --> on", L.log_lines(run("moved --> on"))[-1]["text"])  # half a comment is words
-        noted = L.edit_entry(text, "note", words="looked " + words, today=day)  # note reads nothing back
-        self.assertIn(words, noted)
-        self.assertNotIn("hm", L.log_lines(noted)[-1]["text"])
+        for action, key in (("note", "words"), ("archive", "why"), ("reopen", "why")):
+            with self.assertRaisesRegex(L.Refused, "hold an HTML comment"):
+                L.edit_entry(text, action, today=day, **{key: words})
+        with self.assertRaisesRegex(L.Refused, "hold an HTML comment"):
+            L.entry_text("TD-087", "t", {"Status": "Open"}, [("Why", "w")],
+                         filed={"today": day, "who": "ann", "session": "s", "words": words})
+        # a comment the entry already holds is not the caller's words: its Status note is lifted as it is
+        held = text.replace("**Status:** Open", "**Status:** Open 2026-01-02: " + words)
+        self.assertIn(words, L.edit_entry(held, "note", words="seen", today=day))
 
     def test_a_changed_wait_is_dated_anew_only_as_the_spec_says(self):  # TD-304: event-undated's (a), (b) and (c)
         def undated(old_log, new_log):
@@ -1523,6 +1541,21 @@ class Retitle(unittest.TestCase):  # v2.8 (TD-068 B1): what the fixtures do not 
                     self.assertEqual(got["below"], [key.lower()])
                     with self.assertRaises(L.Refused):
                         L.canonical(text)
+
+    def test_a_blank_line_below_a_header_that_lacks_the_field_is_not_the_field(self):
+        # TD-340: each of the four is a misplaced section, and the entry stays editable
+        names = ("Priority", "Type", "Blocked by", "Part of")
+        for key, title, blank, nl in itertools.product(names, (" t", ""), ("", "  ", " <!-- fill in -->"), ("\n", "\r\n")):
+            for name in (key, key.upper().replace(" ", "_")):
+                lacks = f"## TD-9:{title}\n\n**Status:** Open\n**Added:** 2026-01-01\n\n**Why:** w\n".replace("\n", nl)
+                text = lacks + f"\n**{name}:**{blank}\n\nwords after it\n".replace("\n", nl)
+                with self.subTest(name=name, title=title, blank=blank, nl=nl):
+                    got = L.entries(text)[0]
+                    self.assertEqual(got, L.entries(lacks)[0])
+                    L.canonical(text)
+                    kinds = [(r["kind"], r["field"]) for r in L.check(text, "", old="", today=TODAY)]
+                    self.assertIn(("misplaced-name", key.lower()), kinds)
+                    self.assertNotIn(("below-header", key.lower()), kinds)
 
     def test_a_repeated_header_field_loses_no_line_that_says_something(self):
         # TD-323: a blank line of a name, above or below in the header, hides no other, and the repeat is flagged

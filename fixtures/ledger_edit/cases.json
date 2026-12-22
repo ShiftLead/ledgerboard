@@ -483,6 +483,34 @@
      "x"
     ]
    ]
+  },
+  {
+   "name": "filed_refused_words_comment",
+   "id": "TD-085",
+   "title": "Filed with its Log",
+   "fields": {
+    "Priority": "Low",
+    "Added": "2026-01-15",
+    "Status": "Open",
+    "Blocked by": "TD-80, decision (Kim)"
+   },
+   "sections": [
+    [
+     "Why",
+     "the reason."
+    ],
+    [
+     "Ask",
+     "go?"
+    ]
+   ],
+   "filed": {
+    "today": "2026-01-15",
+    "who": "Kim",
+    "session": "plan-7",
+    "words": "looked <!-- hm --> again",
+    "while": "TD-80"
+   }
   }
  ],
  "today": "2026-01-20",
@@ -2828,6 +2856,66 @@
      }
     }
    ]
+  },
+  {
+   "name": "note_refused_comment",
+   "file": "reordered.md",
+   "steps": [
+    {
+     "action": "note",
+     "args": {
+      "words": "looked <!-- hm --> again"
+     }
+    }
+   ]
+  },
+  {
+   "name": "note_refused_comment_only",
+   "file": "reordered.md",
+   "steps": [
+    {
+     "action": "note",
+     "args": {
+      "words": "<!-- hm -->"
+     }
+    }
+   ]
+  },
+  {
+   "name": "archive_refused_comment",
+   "file": "reordered.md",
+   "steps": [
+    {
+     "action": "archive",
+     "args": {
+      "why": "looked <!-- hm --> again"
+     }
+    }
+   ]
+  },
+  {
+   "name": "reopen_refused_comment",
+   "file": "reordered.md",
+   "steps": [
+    {
+     "action": "reopen",
+     "args": {
+      "why": "looked <!-- hm --> again"
+     }
+    }
+   ]
+  },
+  {
+   "name": "note_comment_end_alone",
+   "file": "reordered.md",
+   "steps": [
+    {
+     "action": "note",
+     "args": {
+      "words": "A --> B"
+     }
+    }
+   ]
   }
  ],
  "check": [
@@ -3015,6 +3103,12 @@
    "ledger": "check/cycle_below_after.md",
    "archive": "",
    "old": "check/cycle_below_before.md"
+  },
+  {
+   "name": "legacy_edge_made_from_the_part_is_an_error",
+   "ledger": "check/legacy_part_after.md",
+   "archive": "",
+   "old": "check/legacy_part_before.md"
   }
  ],
  "log": [

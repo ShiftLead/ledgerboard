@@ -214,7 +214,8 @@ def _untitled_header(body: str) -> tuple[dict[str, str], list[str], int]:
     values: dict[str, list[str]] = {}
     for key, value in first + second:
         values.setdefault(key, []).append(value)
-    fields = {k: _holding_status(vs) if k == "status" else next(filter(None, vs), "") for k, vs in values.items()}
+    fields = {k: _holding_status(vs) if k == "status" else next((v for v in vs if _says(k, v)), vs[0])
+              for k, vs in values.items()}
     below = list(dict.fromkeys(k for k, _ in second))
     if "blocked by" in fields:
         fields["blocked by"] = _below_header(body, "blocked by", BLOCKED_RE) or ""
@@ -255,14 +256,21 @@ def declarations(text: str) -> list[str]:
     return FIELDS_DECL_RE.findall(text[: first.start() if first else len(text)])
 
 
+def _says(key: str, value: str) -> bool:
+    """A line of this field says something (v4.0, SPEC *The ledger*). For a field one line of which is read, a value of
+    whitespace alone, a no-break space among it, says nothing; of ``Blocked by`` it is an item that holds the entry."""
+    one_line = key in ("priority", "type", "part of")
+    return bool(value.strip() if one_line else value.strip(" \t\r"))  # a CRLF file's line ending is no value
+
+
 def _below_header(text: str, key: str, rx: re.Pattern) -> str | None:
     """The value of a field in ``text``, what is below the header block, or None for no such line (v4.0, SPEC *The
-    ledger*). A line with an empty value is read only where every one is empty. Of several that say something, ``Blocked by``
+    ledger*). A line that says nothing (``_says()``) is read only where none says something. Of several that say something, ``Blocked by``
     is all their values, each different one once, so no line's blocker is lost to another's; ``Status``, read so under
     a heading with no title alone, is ``_holding_status()``'s; any other field is the first line in the format's own
     spelling, else the first."""
     found = list(rx.finditer(text))
-    said = [m for m in found if m.group(1).strip(" \t\r")]  # a CRLF file's line ending is no value
+    said = [m for m in found if _says(key, m.group(1))]
     if not said:
         return found[0].group(1) if found else None
     if key == "blocked by" and len(said) > 1:
@@ -293,11 +301,11 @@ def entries(text: str) -> list[dict]:
         for key, rx in (("priority", PRIORITY_RE), ("type", TYPE_RE), ("blocked by", BLOCKED_RE),
                         ("part of", PART_OF_RE), ("status", STATUS_RE)):
             blank = key in fields  # v4.0: a header line left blank hides no line below it that says something
-            if not (fields.get(key) or "").strip(" \t\r") and (key != "status" or not title):
+            if not _says(key, fields.get(key) or "") and (key != "status" or not title):
                 value = _below_header(rest, key, rx)
-                # v4.0: a blank Priority below lifts nothing (TD-324): it is a misplaced section, and the entry stays
-                # editable, as when v3.5 found no word after it
-                if value is not None and (value.strip(" \t\r") or not (blank or key == "priority")):
+                # v4.0: a blank line below lifts nothing (TD-324, TD-340): it is a misplaced section, and the entry stays
+                # editable. A Status lacked above is the exception, read blank.
+                if value is not None and (_says(key, value) or (key == "status" and not blank)):
                     fields[key] = value
                     if key not in below:
                         below.append(key)
@@ -550,6 +558,22 @@ def _descendants(tid: str, parts: Mapping[str, list[str]]) -> list[str]:
             out.append(t)
             todo.extend(parts.get(t, ()))
     return out
+
+
+def _legacy_parts(ids: Iterable[str], tid: str, parts: Mapping[str, list[str]]) -> list[str]:
+    """The ids of ``tid``'s ``Blocked by`` that name an open part of it, or a part's part, matched by number."""
+    below = {_num(d) for d in _descendants(tid, parts)}
+    return [b for b in ids if "#" not in b and _num(b) in below]
+
+
+def _legacy_edges(ledger: str) -> set[tuple[int, int]]:
+    """Each legacy edge of ``ledger`` as (the parent's number, its blocking part's number)."""
+    live = entries(ledger)
+    parts: dict[str, list[str]] = {}
+    for c, par in _parents(live)[0].items():
+        parts.setdefault(par, []).append(c)
+    return {(_num(e["id"]), _num(b)) for e in live
+            for b in _legacy_parts(parse_gates(e["blocked_raw"] or "")["ids"], e["id"], parts)}
 
 
 def _waits_on(live: list[dict], parent_of: dict[str, str]) -> dict[str, set[str]]:
@@ -862,8 +886,7 @@ def pickable(ledger: str, archive: str, resolve: Resolve | None = None, undeclar
             else:
                 rec["blocked_by"] = open_ids + gates + kept
                 rec["pickable"] = False
-            below_me = _descendants(e["id"], parts_open)
-            legacy = [b for b in ids if "#" not in b and any(_num(b) == _num(d) for d in below_me)]
+            legacy = _legacy_parts(ids, e["id"], parts_open)
             if legacy:
                 flags.add(f"ℹ {e['id']}: its Blocked by names {', '.join(legacy)}, Part of it — a parent's "
                           "parts keep it unpicked by their Part of line; drop them from Blocked by",
@@ -945,7 +968,8 @@ def check(ledger: str, archive: str, old: str | None = None, resolve: Resolve | 
     an edit (None: every ⚠ is an error and nothing is standing). With it, a flag on an entry whose
     fields are unchanged — ``entries()``'s, compared by name and value, those it lifts from below the header
     block among them — or a Fields: flag under an unchanged declaration — is standing:
-    information, whatever it was. An entry is matched to its old self by its id's number (``_old_ids()``), so a
+    information, whatever it was. A ``legacy-part`` flag (v4.0) is not standing where the edit made an edge it
+    names, whichever end it changed. An entry is matched to its old self by its id's number (``_old_ids()``), so a
     re-padded id (TD-12, TD-012) changes nothing. On a changed or new entry, EDIT_ERRORS are errors too. ``rank_text``
     adds the rank file's flags (never standing: the file is a tool's). Also with ``old`` (v2.2): an
     entry that left the ledger while an open entry is still Part of it is an error,
@@ -1017,9 +1041,12 @@ def check(ledger: str, archive: str, old: str | None = None, resolve: Resolve | 
     rewritten = {t for t, x in texts.items()  # a Log flag's scope: the whole entry, its id's padding aside
                  if t not in was or _after_id(old_texts[was[t]], was[t]) != _after_id(x, t)}
     decl_changed = declarations(old) != declarations(ledger)
+    made = {parent for parent, _ in _legacy_edges(ledger) - _legacy_edges(old)}  # v4.0, from either end (TD-343)
     for r in recs:
         counts = True if r["kind"] == "rank" else decl_changed if r["id"] is None else \
             r["id"] in (rewritten if r["kind"] in TEXT_KINDS else changed)
+        if r["kind"] == "legacy-part" and _num(r["id"]) in made:
+            counts = True
         if not counts:
             r["standing"], r["level"] = True, "info"
         elif r["kind"] in EDIT_ERRORS:
@@ -5905,6 +5932,15 @@ def _one_line(what: str, words: str | None) -> str:
     return said
 
 
+def _log_words(what: str, words: str) -> str:
+    """``words`` a writer puts in a Log line, or Refused when they hold a whole HTML comment (v4.0, TD-344):
+    the Log is read with comments dropped (TD-274), so the line would not read back as written."""
+    if COMMENT_RE.search(words):
+        raise Refused(f"the {what}'s words hold an HTML comment, which the Log does not read, so its line would not "
+                      "read back as written — give the words without it")
+    return words
+
+
 def _value(header: list[tuple[str, str]], key: str) -> str | None:
     return next((v for n, v in header if field_key(n) == key), None)
 
@@ -6469,7 +6505,7 @@ def _filed_line(filed: Mapping, what: str = "filed") -> str:
             raise Refused(f"{what}: {name} is a token with no spaces, commas, colons or quotes, not {v!r}")
     if w and not re.fullmatch(LOG_ID, w):
         raise Refused(f"{what}: while names an entry (TD-n or <repo>#TD-n), not {w!r}")
-    words = _one_line(f"{what}'s words", filed.get("words"))
+    words = _log_words("filed entry", _one_line(f"{what}'s words", filed.get("words")))
     return f"filed by {who}, session {session}{f', while {w}' if w else ''}: \"{words}\""
 
 
@@ -6640,7 +6676,7 @@ def edit_entry(text: str, action: str, *, today: date | str | None = None, field
                           "comes first — set it beside the gate: set --blocked-by \"…, decision (<person>)\" "
                           "--field 'Ask=…'")
     elif action == "note":
-        said = _one_line("a note", words)
+        said = _log_words("note", _one_line("a note", words))
         if said.startswith(LOG_PREFIXES):
             raise Refused(f"a note may not begin with a Log writer's prefix ({', '.join(repr(x.strip()) for x in LOG_PREFIXES)}) "
                           "— say it in other words")
@@ -6705,7 +6741,7 @@ def edit_entry(text: str, action: str, *, today: date | str | None = None, field
                 sections = _log_insert(sections, [(day, f"gate added: {gate}")], by_date=False)
         body_changed = True
     elif action == "archive":
-        said = _one_line("the archive's why", why)
+        said = _log_words("archive", _one_line("the archive's why", why))
         if _value(header, "resolved") is not None:  # v3.0: a retired error, never written beside a body line
             raise Refused("it holds a Resolved header field, a retired error (v3.0) — move it with edit --section "
                           "Resolved, then remove it with set")
@@ -6750,7 +6786,7 @@ def edit_entry(text: str, action: str, *, today: date | str | None = None, field
             sections = _log_insert(sections, [(day, f"archived: Resolved — {said}")], by_date=False)
             body_changed = True
     elif action == "reopen":
-        said = _one_line("the reopen's why", why)
+        said = _log_words("reopen", _one_line("the reopen's why", why))
         header, sections = _status_to_log(header, sections, day)
         header = _with(header, "Status", "Open")
         sections = _log_insert(sections, [(day, f"reopened — {said}")], by_date=False)
@@ -7045,9 +7081,8 @@ def _logged(text: str, what: str, value: str | None, lines: list[str], day: str)
     sections = _log_insert(_entry_sections(body), [(day, w) for w in lines], by_date=False)
     if any(re.search(r"\n[ \t]*\n", c.group(0)) for c in COMMENT_RE.finditer(body)):
         raise Refused("an HTML comment in the body spans paragraphs, so the Log line could land inside it — edit by hand")
-    if any(COMMENT_RE.search(w) for w in lines):  # v4.0 (TD-274): the Log is read with comments dropped
-        raise Refused(f"the {what}'s words hold an HTML comment, which the Log does not read, so its line would not "
-                      "read back as written — give the words without it")
+    for w in lines:
+        _log_words(what, w)
     out = canonical(_render(tid, title, header, "\n\n".join(t for _, t in sections)))
     want = (tid, title_read, {field_key(n): v for n, v in header},
             [(_section_key(lead) if lead is not None else None, t) for lead, t in sections])
@@ -7055,7 +7090,7 @@ def _logged(text: str, what: str, value: str | None, lines: list[str], day: str)
     got = (e["id"], e["title"], e["fields"],
            [(_section_key(lead) if lead is not None else None, t) for lead, t in _entry_sections(_entry_parts(out)[2])])
     tail = log_lines(out)[-len(lines):] if lines else []
-    # words holding a whole comment are refused above (TD-274); no other input is known to reach the Log's two
+    # words holding a whole comment are refused above (_log_words()); no other input is known to reach the Log's two
     # tests, which `got`'s own Log section covers
     if got != want or [r["text"] for r in tail] != lines or any(r["kind"] in ("note", "malformed") for r in tail):
         raise Refused(f"after the {what} the entry would not read back as meant — edit by hand")

@@ -108,7 +108,12 @@ Fixtures, each an invented input and its expected JSON:
   misplaced section, not the field; TD-747 to TD-749 the same with a field line, a list item or the entry's end after
   it. TD-745, TD-746 and TD-750 to TD-752 (TD-324): one below that says something is read as a header line is, a value
   opening with no word (``High/Medium``, ``(High)``, ``**High**``, ```High```, ``— High``) included, and a later line
-  of the name is not read.
+  of the name is not read. TD-753 to TD-755 (TD-340): a blank ``Type``, ``Blocked by`` or ``Part of`` below a header
+  that lacks it is a misplaced section as a blank ``Priority`` is, not the field.
+- ``ledger/below_nbsp.md`` (TD-339, v4.0): a ``Priority``, ``Type`` or ``Part of`` below the header holding only
+  whitespace, a no-break space among it, is passed over for a later line that says something, and a header line
+  holding one lacks its field where a line below says something; a ``Blocked by`` of one holds the entry. TD-777 is
+  two lines of a name under a heading with no title.
 - ``ledger/repeated_field.md`` (TD-323, v4.0): a field the header names twice, each flagged ``repeated-field``: a blank
   line is passed over for one that says something, every ``Blocked by`` line's items hold the entry, and any other
   field is the first line that says something. TD-761 and TD-762: where one of the header's ``Blocked by`` lines is
@@ -133,6 +138,9 @@ Fixtures, each an invented input and its expected JSON:
   and on another's, and the rerun files each with ``item_file()``.
   ``sweep/``'s TD-289 and TD-290 (TD-262) hold a ``Context`` inside a comment: never the detail's context, and
   ``ledger_writer/body_migrate``'s TD-029 moves an Ask's rest beside one.
+- ``ledger_edit/``'s ``note_refused_comment``, ``note_refused_comment_only``, ``archive_refused_comment``,
+  ``reopen_refused_comment`` and ``filed_refused_words_comment`` (v4.0, TD-344): no writer of a Log line takes words
+  holding a whole HTML comment, as ``lift/`` holds of the lift; ``note_comment_end_alone``, a ``-->`` alone is words.
 - ``ledger/ask_sections.md`` (v4.0): ``ask-missing`` reads the ``Ask`` section, so an Ask glued to the line above, in
   a fence, in a comment or in an old spelling is none, and one in lower case is one.
 - ``ledger/cross_unresolved.md`` (TD-305): another repo's entry the resolver cannot read keeps the block and is
@@ -165,7 +173,9 @@ Fixtures, each an invented input and its expected JSON:
   standing, but on an entry edited too, and on a new entry beside the one whose number it repeats. From v4.0
   (TD-271), a ``Blocked by`` loop and a legacy edge (``check/cycle_*.md``): an edit to the body alone leaves each
   ``cycle`` and ``legacy-part`` flag standing; one that changes an entry's fields makes that entry's an error, a
-  ``Blocked by`` added below the header that closes a loop among them (``check/cycle_below_*.md``).
+  ``Blocked by`` added below the header that closes a loop among them (``check/cycle_below_*.md``). From v4.0
+  (TD-343), a ``Part of`` given to a part its parent already names in ``Blocked by`` (``check/legacy_part_*.md``):
+  the parent's ``legacy-part`` is an error.
 - ``ledger/supersede.md`` (v2.4): an archived blocker's Status read — Resolved, Superseded (by an open entry, a
   Resolved one, another repo's, a chain ending in Dropped, a loop, no successor) and Dropped, here and through the
   resolver's ``status`` and ``successor``.
