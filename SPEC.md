@@ -38,7 +38,8 @@ something hold it too, flagged `below-header`: a blank line says the header may 
 field is the first header line that says something, and a line below the header is then not read (an entry has one
 `Priority`, one `Type` and one parent; under a heading with no title, a `Status` is read as below). `check()` flags each such name (ℹ `repeated-field`), and every edit refuses the entry until the
 name stands on one line, put right by hand (*Canonical form*). Names compare case- and separator-insensitively (`Blocked by`, `blocked-by`,
-`BLOCKED_BY`). **A field's value is its first word**, lower-cased; the rest of the line is a free
+`BLOCKED_BY`), in the header block and below it alike: two letters differ in case alone where lower-casing makes them
+one, so the Kelvin sign is a `k`, and a dotless `ı`, a dotted `İ` or a long `ſ` is another letter. **A field's value is its first word**, lower-cased; the rest of the line is a free
 comment. The format's own fields: `Priority` (High, Medium, Low), `Type` (debt — the default — or
 feature), `Added`, `Status`, `Blocked by`, `Location` (a body section from v2.7: *Retired words*), `Part of` (v2.1), `Escaped from` and `Id take` (v2.2), `Tracker` (v4.0). A
 `Priority`, `Type`, `Blocked by` or `Part of` written below the header block, its name in any spelling the header

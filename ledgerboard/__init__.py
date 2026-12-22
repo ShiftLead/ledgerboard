@@ -57,8 +57,10 @@ MISPLACED_FIELDS = ("title", "log")  # v2.8: never a header field — the headin
 
 def _named(key: str) -> str:
     """The pattern of a line-opening ``**Name:**`` whose name ``field_key()`` reads as ``key``: any case, its words
-    parted by any run of spaces, ``-`` and ``_`` (v4.0), on one line."""
-    return r"^\*\*" + r"(?:[-_]|[^\S\n])+".join(f"(?i:{w})" for w in key.split()) + r"[^\S\n]*:\*\*"
+    parted by any run of spaces, ``-`` and ``_`` (v4.0), on one line. ``key`` is ASCII letters and spaces. A letter's
+    cases are those ``lower()`` reads as it, the Kelvin sign among ``k``'s, never ``(?i)``'s wider set (``ı``, ``ſ``)."""
+    words = ("".join(f"[{c}{c.upper()}{chr(0x212A) if c == 'k' else ''}]" for c in w) for w in key.split())
+    return r"^\*\*" + r"(?:[-_]|[^\S\n])+".join(words) + r"[^\S\n]*:\*\*"
 
 
 PRIORITY_RE = re.compile(_named("priority") + r"[ \t]*(.*?)[ \t]*$", re.MULTILINE)  # one line only
