@@ -18,6 +18,7 @@
     python3 -m ledgerboard.board done    --board PATH --id ID [--why TEXT] [--also FILE...]
     python3 -m ledgerboard.board decide  --board PATH --id ID --answer TEXT [--by NAME] [--ledger DIR | --board-only]
                                          [--also FILE...] [--delegate NAME]   (a delegated answer for --by, v3.4)
+                                         [--own-words]   (an answer the item does not offer, v4.0)
     python3 -m ledgerboard.board reply   --board PATH --id ID --text TEXT --by NAME
     python3 -m ledgerboard.board fmt     --board PATH
     python3 -m ledgerboard.board split   --board PATH.md [--archive PATH]   (a v2 board into its directory)
@@ -79,12 +80,15 @@ from . import (
     Refused,
     _carried,
     _declared_major,
+    _form_filled,
     _item_gate,
+    _labels,
     _lifting,
     _num,
     answered_by,
     archive_path,
     board_delegates,
+    board_not_answers,
     board_people,
     board_problems,
     board_stub,
@@ -105,6 +109,7 @@ from . import (
     item_record,
     load,
     load_board,
+    not_an_answer,
     parse_item,
     parts_problems,
     people_problems,
@@ -117,6 +122,7 @@ from . import (
     split_board_notes,
     subject,
     version_problem,
+    waiting_only,
 )
 
 ACTIONS = ("list", "show", "add", "snooze", "due", "done", "decide", "reply", "fmt", "split", "rank")
@@ -423,6 +429,7 @@ DOER_DECIDED = "--doer is an act's, who does its step: a decided item is a decid
 SCOPE_DECIDED = "--scope is an asked decide's, the kind of decision it is: an item raised already answered takes none"
 DELEGATE_NOT_DECIDE = "--delegate is a decide's"
 DELEGATE_BOARD_ONLY = "--delegate writes its own ledger half, never --board-only"
+OWN_WORDS_DECIDE = "--own-words is a decide's"
 DRAWS = 8  # an add draws a nonce at most this many times in all (D3)
 
 
@@ -566,13 +573,28 @@ def _id_notes(board: Board, id: str, today: date) -> list[dict]:
     return [{"id": id, "note": n} for n in item_notes(got, today)] if got else []
 
 
+def _offered(board: Board, item: BoardItem, answer: str) -> None:
+    """Refused when the item offers answers and ``answer`` (a form's fill written already) is none of them (v4.0,
+    TD-374): an offered label, compared as `Lifts:` are, or a fill of an offered form. A waiting-only answer and a
+    text the board's `Not answers:` declares pass. The writer's rule alone: ``edit_item()`` does not make it."""
+    if not item.answers or waiting_only(answer) or not_an_answer(answer, board_not_answers(board)):
+        return
+    said = " ".join(answer.split())
+    labels = _labels(item.answers)
+    if said.lower() in {x.lower() for x in labels} or _form_filled(said, item.answers) is not None:
+        return
+    raise Refused(f"{said!r} is none of the item's answers ({' | '.join(labels)}): give one of them, or pass "
+                  "--own-words when these are the answerer's own words")
+
+
 def plan_edit(board: str, action: str, id: str, *, to: str | None = None,
               why: str | None = None, answer: str | None = None, text: str | None = None,
               by: str | None = None, today: str | date | None = None, tool: str = TOOL,
               session: str | None = None, ledger: str | None = None, board_only: bool = False,
-              delegate: str | None = None, also: Sequence[str] = ()) -> Plan:
+              delegate: str | None = None, also: Sequence[str] = (), own_words: bool = False) -> Plan:
     """One of the five edits (``edit_item()``) of the open item ``id``; a decide's `by`, who answered, as
-    ``who_answered()`` resolves it. A decide on an item naming one entry and one gate is the two-file decide lift
+    ``who_answered()`` resolves it, and its `answer` one the item offers unless ``own_words`` says it is the
+    answerer's own (``_offered()``, v4.0). A decide on an item naming one entry and one gate is the two-file decide lift
     (``_decide_ledger()``): the item file, closed per ``closes()``, and the entries ``decide_lift()`` changes in
     ``ledger``, both or neither; ``board_only`` writes the board half alone. ``done``, and a decide that closes,
     write the archived file (``item_path(id, closed)``, its links rewritten by ``relink_item()``, v4.0) and remove
@@ -602,6 +624,8 @@ def plan_edit(board: str, action: str, id: str, *, to: str | None = None,
         raise Refused(DELEGATE_NOT_DECIDE)
     if delegate is not None and board_only:
         raise Refused(DELEGATE_BOARD_ONLY)
+    if own_words and action != "decide":
+        raise Refused(OWN_WORDS_DECIDE)
     if also and action not in ("done", "decide"):
         raise Refused("--also is a done's or a decide's: the edits that can close an item")
     others = _also(board_dir(old.path), also)
@@ -622,6 +646,8 @@ def plan_edit(board: str, action: str, id: str, *, to: str | None = None,
         scope = it.scope
     edit_item(it.raw, action, to=when, answer=answer, why=why or None, reply=text, by=by, today=day,
               delegate=delegate)  # its refusals first
+    if action == "decide" and not own_words:
+        _offered(old, it, answer)
     changes: dict[str, str | None] = {}
     info: dict = {"id": id}
     close = False
@@ -978,7 +1004,8 @@ def build(a: argparse.Namespace) -> Plan:
         answer = a.answer[0] if a.action == "decide" else None
         return plan_edit(a.board, a.action, a.id, to=a.to, why=a.why, answer=answer,
                          text=a.text, by=a.by, today=a.today, tool=a.tool, session=a.session,
-                         ledger=a.ledger, board_only=a.board_only or False, delegate=a.delegate, also=a.also)
+                         ledger=a.ledger, board_only=a.board_only or False, delegate=a.delegate, also=a.also,
+                         own_words=a.own_words)
     if a.action == "fmt":
         return plan_fmt(a.board)
     if a.action == "split":
@@ -1005,7 +1032,7 @@ TAKES = {
     "due": {"board", "id", "to", "today", "tool", "session"},
     "done": {"board", "id", "why", "today", "tool", "session", "also"},
     "decide": {"board", "id", "answer", "by", "today", "tool", "session", "ledger", "board_only", "delegate",
-               "also"},
+               "also", "own_words"},
     "reply": {"board", "id", "text", "by", "today", "tool", "session"},
     "fmt": {"board"},
     "split": {"board", "archive"},
@@ -1018,7 +1045,8 @@ NEEDS_OPT = {
     "fmt": ("board",), "split": ("board",), "rank": ("rank", "queue"),
 }
 DEFAULTS = {"tool": TOOL, "hidden": False, "answer": [], "lift": [], "parts": [], "set": [], "drop": [],
-            "fixed": [], "board_only": False, "also": []}
+            "fixed": [], "board_only": False, "also": [],
+            "own_words": False}
 
 
 def parser() -> argparse.ArgumentParser:
@@ -1046,6 +1074,8 @@ def parser() -> argparse.ArgumentParser:
     ap.add_argument("--why", help="done: why, for the Closed: field")
     ap.add_argument("--answer", action="append", default=[],
                     help="decide: the person's answer; add: one of the item's answers (repeat)")
+    ap.add_argument("--own-words", dest="own_words", action="store_true",
+                    help="decide: the answer is the answerer's own words, none of the item's answers")
     ap.add_argument("--lift", action="append", default=[],
                     help="add: a decide's answer that lifts its gate (repeat; none means Go)")
     ap.add_argument("--parts", action="append", default=[],

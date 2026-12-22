@@ -17,6 +17,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 FILES = ("release.sh", "ledgerboard/__init__.py", "fixtures/run.py")
@@ -225,22 +226,27 @@ ASCII_ENV.pop("PYTHONIOENCODING", None)
 E_ACUTE = "\u00e9.md".encode()  # é.md's UTF-8 bytes: a name made and passed by its bytes, whatever the locale
 
 
-def _latin1_env(tmp: Path) -> dict | None:
-    """ASCII_ENV under an ISO-8859-1 locale compiled into ``tmp`` (``LOCPATH``), or None where it cannot be made
-    or Python does not take it as its file system encoding (TD-266)."""
+def _latin1_env(tmp: Path) -> dict | str:
+    """ASCII_ENV under an ISO-8859-1 locale compiled into ``tmp`` (``LOCPATH``) (TD-266), or, where it cannot be
+    made or Python does not take it as its file system encoding, what is missing: the test fails on it (TD-352)."""
     loc = tmp / "locales"
     loc.mkdir(exist_ok=True)
+    no = "no ISO-8859-1 locale for this case: "
     try:
         made = subprocess.run(["localedef", "-i", "en_US", "-f", "ISO-8859-1", str(loc / "en_US.ISO-8859-1")],
                               capture_output=True, check=False, timeout=60)
-    except (OSError, subprocess.TimeoutExpired):
-        return None
-    env = {**ASCII_ENV, "LOCPATH": str(loc), "LC_ALL": "en_US.ISO-8859-1"}
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return f"{no}localedef could not be run ({e})"
+    said = made.stderr.decode(errors="replace").strip()
     if made.returncode not in (0, 1):  # 1: made, with warnings
-        return None
+        return f"{no}localedef -i en_US -f ISO-8859-1 exited {made.returncode}: {said}"
+    env = {**ASCII_ENV, "LOCPATH": str(loc), "LC_ALL": "en_US.ISO-8859-1"}
     r = subprocess.run([sys.executable, "-c", "import sys; print(sys.getfilesystemencoding())"], env=env,
                        capture_output=True, check=False)
-    return env if r.stdout.strip() in (b"iso8859-1", b"latin-1") else None
+    got = r.stdout.decode(errors="replace").strip()
+    if got not in ("iso8859-1", "latin-1"):
+        return f"{no}Python's file system encoding under it is {got!r} (localedef exited {made.returncode}: {said})"
+    return env
 
 
 def _symlinks_work(d: Path) -> bool:
@@ -552,8 +558,8 @@ class Manifest(unittest.TestCase):
         want = None
         for name, env in envs.items():
             with self.subTest(locale=name):
-                if env is None:
-                    self.skipTest("no ISO-8859-1 locale can be made here (localedef)")
+                if isinstance(env, str):
+                    self.fail(env)
                 def run(*args, stdin=None, env=env):
                     return subprocess.run([sys.executable, str(self.run_py), *args], input=stdin, env=env,
                                           capture_output=True, check=False)
@@ -571,6 +577,24 @@ class Manifest(unittest.TestCase):
                 self.assertEqual(got, want or got)
                 want = got
         self.assertIn(b"fixtures: ok (v2.4, 3 files)\n", want[2])
+
+    @unittest.skipUnless(os.name == "posix", "the stand-in localedef is a shell script")
+    def test_no_latin1_locale_fails_naming_what_is_missing(self):  # TD-352
+        bin_dir = self.tmp / "bin"
+        bin_dir.mkdir()
+        for stand_in, named in ((None, "localedef could not be run"),
+                                ("echo no charmap >&2; exit 4", "exited 4: no charmap"),
+                                ("exit 0", "file system encoding under it is")):
+            with self.subTest(localedef=stand_in):
+                if stand_in is not None:
+                    (bin_dir / "localedef").write_text(f"#!/bin/sh\n{stand_in}\n", encoding="utf-8")
+                    (bin_dir / "localedef").chmod(0o755)
+                case = type(self)("test_a_non_ascii_name_in_any_locale")
+                result = unittest.TestResult()
+                with mock.patch.dict(os.environ, {"PATH": str(bin_dir)}):
+                    case.run(result)
+                self.assertEqual((result.errors, result.skipped, len(result.failures)), ([], [], 1))
+                self.assertIn(named, result.failures[0][1])
 
     # 6b
     def test_paths_with_spaces(self):
