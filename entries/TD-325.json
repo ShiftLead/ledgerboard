@@ -2,14 +2,16 @@
  "id": "TD-325",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "build",
- "holder": "ao-ledgerboard-build-td-325",
- "branch": null,
- "pr": null,
- "entered_at": "2026-12-18T20:36:57Z",
- "counts": {},
- "moves": 0,
- "offers": 2,
+ "stage": "review",
+ "holder": null,
+ "branch": "build-td-325",
+ "pr": 683,
+ "entered_at": "2026-12-22T14:14:00Z",
+ "counts": {
+  "build:work-pushed": 1
+ },
+ "moves": 1,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -52,6 +54,66 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-22T14:04:36Z"
+  },
+  {
+   "from": "build",
+   "outcome": "work-pushed",
+   "reason": "",
+   "by": "ao-ledgerboard-build-td-325",
+   "to": "review",
+   "head": "68940e7d8ae018a31c59e01f23028d042389b1f9",
+   "run": {
+    "session": "ao-ledgerboard-build-td-325",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.355 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-22T14:05:29Z",
+    "ended": "2026-12-22T14:14:00Z",
+    "models": {
+     "claude-opus-5-5": {
+      "cache_read": 0,
+      "cache_write": 0,
+      "input": 0,
+      "output": 0,
+      "turns": 0,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.0
+      }
+     },
+     "claude-sonnet-5-6": {
+      "cache_read": 578802,
+      "cache_write": 55147,
+      "input": 20,
+      "output": 5341,
+      "turns": 10,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.3319
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-5": {
+      "input": 1114,
+      "output": 10026,
+      "cache_read": 1258118,
+      "cache_write": 169632,
+      "turns": 16,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.8137
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-22T14:14:00Z"
   }
  ],
  "intent": null,
@@ -71,5 +133,6 @@
    }
   }
  },
- "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+ "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
+ "check_waits": null
 }
