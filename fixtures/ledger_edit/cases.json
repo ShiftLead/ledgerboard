@@ -3145,7 +3145,7 @@
   },
   {
    "name": "no_such_day_lifted",
-   "text": "## TD-095: x\n\n**Priority:** Low\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** event (ready)\n\n**Why:** w\n\n**Log:**\n- 2026-01-10: gate added: event (ready)\n- 2026-02-30: gate lifted: event (ready) — by Pat; override \"it is up\"\n",
+   "text": "## TD-095: x\n\n**Priority:** Low\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** event (ready)\n\n**Why:** w\n\n**Log:**\n- 2026-01-10: gate added: event (ready)\n- 2026-02-30: gate lifted: event (ready) — by box-1; host-log passed; team-events/rec-0042\n",
    "gates": [
     "event (ready)"
    ]

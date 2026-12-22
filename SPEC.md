@@ -275,8 +275,8 @@ check: file-contains acme/vendor files/lib.py "v2.4"
     says why;
   - `event-undated` (⚠, v2.5; one per gate): an `event (<name>)` gate whose one readable section's check is
     `host-log` and for which `gate_added()` gives none (no `gate added` Log line for it, or a `gate lifted`
-    after the latest, or the latest dated on no day of the calendar, or a Log that cannot be read), so the host has no day to count from; and, on an edit
-    (`check()` given `old`), one newly carried, or whose `host-log` check changed, or whose check became
+    after the latest, or the latest dated on no day of the calendar, or a Log that cannot be read), so the host
+    has no day to count from; and, on an edit (`check()` given `old`), one newly carried, or whose `host-log` check changed, or whose check became
     `host-log` or whose `host-log` section is new (judged on `parse_check()`'s record: source, kind, count and
     text), and was not **dated anew**, since a changed question counts from when it was asked. Dated anew means
     all three: (a) the gate's `gate added` lines in the new Log, in Log order and compared as (date, gate)
