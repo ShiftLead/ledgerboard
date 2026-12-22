@@ -2,22 +2,29 @@
  "id": "TD-333",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-333",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-333",
  "pr": 690,
- "entered_at": "2026-12-22T15:08:25Z",
+ "entered_at": "2026-12-22T15:11:43Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "5581c09a352b4751301542286df6c1ca629b7c9b",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-22T15:08:25Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read 5581c09a. The new test passes as is and fails with respelled.setdefault replaced by assignment (standing True -> False), which is the entry's Done when. 551 tests, 556 fixtures and ruff pass at the head; cadence/precheck is green. Tests and the entry's archive only.",
+   "by": "ao-ledgerboard-review-td-333",
+   "to": "protected-read",
+   "head": "5581c09a352b4751301542286df6c1ca629b7c9b",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-333",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.355 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-22T15:09:08Z",
+    "ended": "2026-12-22T15:11:43Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 62252,
+      "cache_write": 32284,
+      "input": 4,
+      "output": 1222,
+      "turns": 2,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.2952
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-22T15:11:43Z"
   }
  ],
  "intent": null,
