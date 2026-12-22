@@ -1845,6 +1845,32 @@
    ]
   },
   {
+   "name": "answered, no lift, closed lifted with a full stop: a decision added again is asked at once",
+   "entries": {
+    "TD-1": {
+     "blocked": "decision (pat)",
+     "log": [
+      "2026-10-05: gate lifted: decision (pat) — by pat; override: settled in person",
+      "2026-10-15: gate added: decision (pat)"
+     ]
+    }
+   },
+   "boards": {
+    "widgets": {
+     "2026-10-01-00000001": {
+      "text": "Ship the widget?",
+      "added": "2026-10-01",
+      "context": "TD-1 decision (pat)",
+      "decided": "2026-10-05 by pat — One more round",
+      "closed": "2026-10-05 — lifted."
+     }
+    }
+   },
+   "days": [
+    "2026-10-15"
+   ]
+  },
+  {
    "name": "answered, no lift, closed done: a decision added again waits out the window",
    "entries": {
     "TD-1": {

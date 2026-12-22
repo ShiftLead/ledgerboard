@@ -2838,6 +2838,19 @@
     }
    }
   },
+  "answered, no lift, closed lifted with a full stop: a decision added again is asked at once": {
+   "2026-10-15": {
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "decide",
+       "TD-1 decision (pat)",
+       "An invented entry"
+      ]
+     ]
+    }
+   }
+  },
   "answered, no lift, closed lifted: an event's question is filed at once when its gate is added again": {
    "2026-10-15": {
     "to_file": {
