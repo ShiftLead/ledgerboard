@@ -444,7 +444,10 @@ class Relink(unittest.TestCase):
         for text in ("`` [a](../stay.md) ` `` [b](../go.md)", "`a\n[a](../stay.md)` [b](../go.md)",
                      "a ` b [b](../go.md)\n\nc ` d", "a `` b [b](../go.md) ` c",
                      "a ` b\n```\n[a](../stay.md)\n```\n[b](../go.md) ` c",  # no span runs across a fenced block
-                     "```a``` b [b](../go.md)\n\n[b](../go.md)\n"):
+                     "```a``` b [b](../go.md)\n\n[b](../go.md)\n",
+                     "`[a](../stay.md)` [b](../go.md) `[a](../stay.md)`",  # a run that closed a span opens none
+                     "a ` b [b](../go.md) `` c",  # a longer run closes nothing
+                     "a ` b\r\n\r\n[b](../go.md) ` c"):  # a blank line of a CRLF file ends it too
             with self.subTest(text):
                 self.moves(text)
 
