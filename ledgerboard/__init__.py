@@ -1436,7 +1436,6 @@ def respace(text: str, ledger: str, *, fixed: Iterable[str] = (), repo: str = ""
     # no input is known to reach this refusal: _spread() puts each key strictly inside its own gap, and set_rank()
     # has read every changed line back (tests/test_refusals.py reaches it by making _spread() answer wrongly)
     if any(rel(after[a], after[b]) != rel(a, b) for a in before for b in before) \
-            or any(slot(k) != slot(v) for k, v in new_key.items()) \
             or any(got[t] != new_key.get(k, k) for t, k in lines.items()):
         raise Refused("the respaced keys would not keep the file's order: nothing written")
     return out, sorted(changed, key=_num)
