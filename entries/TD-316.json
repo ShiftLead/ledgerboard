@@ -2,18 +2,18 @@
  "id": "TD-316",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-316",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-316",
  "pr": 677,
- "entered_at": "2026-12-18T20:21:31Z",
+ "entered_at": "2026-12-22T14:06:42Z",
  "counts": {
   "build:work-pushed": 2,
-  "review:ship": 1,
+  "review:ship": 2,
   "protected-read:changes-wanted": 1
  },
- "moves": 4,
- "offers": 1,
+ "moves": 5,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -21,7 +21,7 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "bcd3737460eca7b9e3a122377b845cf6320b2111",
+   "head": "e3d73e5885f9e15b9772e9cf601781b26ae4a7f1",
    "stage": "review",
    "outcome": "ship"
   },
@@ -199,6 +199,70 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-18T20:21:31Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at e3d73e58. No findings. Done when holds: each of the entry's four changes, made on its own copy of the module, changes exactly its own new rules case and none of the other 74. On the real module 556 fixture files and 546 tests pass and ruff is clean. The earlier blocking finding is settled: the branch merges into origin/main (fdb2a6c5) without conflict and the rules_cases() docstring keeps both the urls and answered_by text. The one earlier answered_by_any case is converted with its result unchanged, and the archived entry is in its siblings' form.",
+   "by": "ao-ledgerboard-review-td-316",
+   "to": "protected-read",
+   "head": "e3d73e5885f9e15b9772e9cf601781b26ae4a7f1",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-316",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.355 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-22T14:04:33Z",
+    "ended": "2026-12-22T14:06:42Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 258166,
+      "cache_write": 65712,
+      "input": 10,
+      "output": 2992,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6372
+      }
+     },
+     "claude-sonnet-5-5": {
+      "cache_read": 0,
+      "cache_write": 0,
+      "input": 0,
+      "output": 0,
+      "turns": 0,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.0
+      }
+     }
+    },
+    "spent_before": {
+     "claude-sonnet-5-5": {
+      "input": 20,
+      "output": 2557,
+      "cache_read": 495845,
+      "cache_write": 38508,
+      "turns": 10,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.2788
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-22T14:06:42Z"
   }
  ],
  "intent": null,
