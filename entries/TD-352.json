@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-352",
+ "holder": null,
  "branch": "build-td-352",
  "pr": 708,
  "entered_at": "2026-12-22T21:16:19Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "bab43052b92a3fc8676885e0acc673b326d745b9",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "bab43052b92a3fc8676885e0acc673b326d745b9",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-22T21:16:19Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at bab43052. With localedef missing, failing, or making no usable locale, the ISO-8859-1 case fails naming what is missing and does not skip, which meets the Done when. Putting the skip back makes the new test fail 3 of 3 cases. Full suite (556), fixtures and ruff pass at the head on Python 3.13; tests.test_release passes on 3.10 and on a merge with main at 25ef7d00. The PR's note that a machine unable to make the locale goes red is accurate, and CI runs on ubuntu.",
+   "by": "ao-ledgerboard-protected-read-td-352",
+   "to": "merge",
+   "head": "bab43052b92a3fc8676885e0acc673b326d745b9",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-352",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.356 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-22T21:22:27Z",
+    "ended": "2026-12-22T21:27:51Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 177612,
+      "cache_write": 47952,
+      "input": 8,
+      "output": 3310,
+      "turns": 4,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.4854
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-22T21:27:51Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-352": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "bab43052b92a3fc8676885e0acc673b326d745b9",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
