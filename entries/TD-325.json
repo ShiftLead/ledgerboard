@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-325",
+ "holder": null,
  "branch": "build-td-325",
  "pr": 683,
  "entered_at": "2026-12-22T14:23:06Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "c0bea59feee2548e6f1577dee5c5e0cbf89d4b20",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "c0bea59feee2548e6f1577dee5c5e0cbf89d4b20",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -162,6 +167,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-22T14:23:06Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at c0bea59f. The entry allowed either choice; SPEC (The Log, event-undated, v4.0 note, grammar appendix) and the docstring now say what gate_added() does, and v3.5's code did the same. No behaviour change. At the head the suite (547) and fixtures (556) pass; merged with current main (6df1f9c6) it merges clean and suite, fixtures and ruff pass. Mutants: falling back to the earlier line fails the fixtures and the new unit test; skipping every no-day line, lifted ones too, fails the fixtures. Two non-blocking findings, both already raised by the first review, confirmed and still open: (1) ledgerboard/__init__.py event_problems(): the event-undated message explains itself as '(none, or a gate lifted after the last)', which is untrue when the last gate added line has a bad date; the log-line flag does name that date. (2) SPEC.md, Host-log checks, outcome step (4) says 'the gate has no gate added line', narrower than the check table's 'gate_added() gives none'; it already left out the gate-lifted case before this PR. Both suit a follow-up.",
+   "by": "ao-ledgerboard-protected-read-td-325",
+   "to": "merge",
+   "head": "c0bea59feee2548e6f1577dee5c5e0cbf89d4b20",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-325",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.355 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-22T14:29:20Z",
+    "ended": "2026-12-22T14:32:53Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 183702,
+      "cache_write": 63596,
+      "input": 8,
+      "output": 3294,
+      "turns": 4,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6114
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-22T14:32:53Z"
   }
  ],
  "intent": null,
@@ -184,5 +230,10 @@
   "ao-ledgerboard-protected-read-td-325": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "c0bea59feee2548e6f1577dee5c5e0cbf89d4b20",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
