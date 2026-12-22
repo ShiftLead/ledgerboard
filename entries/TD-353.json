@@ -2,22 +2,29 @@
  "id": "TD-353",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-353",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-353",
  "pr": 710,
- "entered_at": "2026-12-22T21:32:15Z",
+ "entered_at": "2026-12-22T21:34:56Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "4e7260a0815920089bcbd60f38d695ba88376765",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-22T21:32:15Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 4e7260a0. new --context with a header Ask writes the entry, byte-identical to new then set --context in 5 flag combinations; with no Ask the refusal names the flag the ledger takes. Both new fixtures fail on main's code; suite (557), fixtures (565) and ruff pass at the head.",
+   "by": "ao-ledgerboard-review-td-353",
+   "to": "protected-read",
+   "head": "4e7260a0815920089bcbd60f38d695ba88376765",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-353",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.356 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-22T21:32:32Z",
+    "ended": "2026-12-22T21:34:56Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 123255,
+      "cache_write": 45302,
+      "input": 6,
+      "output": 2927,
+      "turns": 3,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.4456
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-22T21:34:56Z"
   }
  ],
  "intent": null,
