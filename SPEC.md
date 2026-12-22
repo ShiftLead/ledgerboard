@@ -49,7 +49,7 @@ by its first word as `first_word()` takes it. A `Status` is read there only unde
 **A blank one of these four there, or a blank `Status` under such a heading**, one with an empty value, takes
 nothing from the text after it and is never the field: where the header lacks the field and no other line below says
 something, the entry has no such field, and the line is a misplaced section (ℹ `misplaced-name`), which no edit
-refuses (v4.0: before, a blank `Type`, `Blocked by`, `Part of` or `Status` there was the field, empty, flagged
+refuses (v4.0: before, a blank `Type`, `Blocked by` or `Part of` there was the field, empty, flagged
 `below-header`, and every edit refused the entry; a `Priority` there was only a leading run of word characters, which a blank line
 took from the next paragraph). A header line with an empty value (`**Blocked by:**` left blank, or holding only a comment) lacks
 its field wherever a line below says something (v4.0: before, the blank line won and hid it); where none does, the
