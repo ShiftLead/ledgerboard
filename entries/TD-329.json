@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-329",
+ "holder": null,
  "branch": "build-td-329",
  "pr": 686,
  "entered_at": "2026-12-22T14:44:50Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "8255e8a0add238ad6af4ae49cc14a58557b15d6c",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "8255e8a0add238ad6af4ae49cc14a58557b15d6c",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-22T14:44:50Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 8255e8a0. The suite (548 tests), ruff and the fixtures pass in a clone. I broke each of the four rules in its own copy: every break passes on main's fixtures and fails on this head, so the Done when is met. No code changes; the cases agree with SPEC 'Under a heading with no title'. Two non-blocking findings, both on the newly filed TD-355 and both already in the first review; I confirmed them against the code. (1) TD-767 tells n 1 from 2 only through the dotless-i mismatch TD-355 will remove, so after that fix n could be broken with TD-767 still passing; TD-355 should say so. (2) TD-355's first Fix option (ASCII case alone in _named()) does not meet its Done when: 'Blocked by' spelled with a Kelvin sign (U+212A) reads as blocked by in the header and below it today, and that option would stop it being read below only. Comparing through field_key() in both places does meet it.",
+   "by": "ao-ledgerboard-protected-read-td-329",
+   "to": "merge",
+   "head": "8255e8a0add238ad6af4ae49cc14a58557b15d6c",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-329",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.355 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-22T14:49:26Z",
+    "ended": "2026-12-22T14:55:14Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 369999,
+      "cache_write": 73502,
+      "input": 12,
+      "output": 4093,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.7439
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-22T14:55:14Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-329": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "8255e8a0add238ad6af4ae49cc14a58557b15d6c",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
