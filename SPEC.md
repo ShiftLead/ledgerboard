@@ -2366,7 +2366,9 @@ bytes of the file it names.
   nonce, written as `Id take`), and `--why` (required), `--ask` (v3.1), `--fix` and `--done-when`, each from a
   file or `-` for stdin, at most one of them `-`, written in that order; an empty `--ask` is refused, and in a
   ledger whose `Fields:` declares `Ask` so is any `--ask` (the Ask is then `--field 'Ask=…'`). From v3.3 it also
-  takes `--context FILE|-`, only with `--ask`, written as the `**Context:**` section right after the Ask. With `--by`, `--session` and `--words` (and optionally `--while`), all three or none, it writes the
+  takes `--context FILE|-`, only with an Ask, `--ask` or (v4.0, TD-353) a non-empty `--field 'Ask=…'`: written as
+  the `**Context:**` section right after the Ask section, or beside a header Ask where `edit` adds a section
+  (*Edits*), so before the `**Location:**`; the refusal names the Ask the ledger takes, as `set`'s does. With `--by`, `--session` and `--words` (and optionally `--while`), all three or none, it writes the
   Log's `filed by` line and a `gate added` line per gate it is filed with;
 - **`set`, `note`, `edit`** — one edit of an open entry, or for `note` (v2.8) of an archived one too
   (`edit_entry()`): `set TD-n` takes `new`'s field flags (an
@@ -3409,6 +3411,13 @@ and `--ask` was refused there in turn. Clearing the header Ask in the same write
 is still refused. The refusal now names the Ask the ledger takes: `… — give --field Ask=… too` where `Fields:`
 declares `Ask`, else `… — give --ask too` as before. An entry with an `Ask` section, and a ledger that does not
 declare `Ask`, write and refuse as before; nothing that is read changes.
+
+**v4.0 writes a new entry's Context beside a header Ask** (TD-353; *The ledger writer*): `new --context FILE` now
+counts a non-empty `--field 'Ask=…'` as its Ask, and writes the `**Context:**` section where `edit --section
+Context` adds a section, after the Why and before any `**Location:**`. v3.5 took `--context` only with `--ask`,
+which a ledger whose `Fields:` declares `Ask` refuses, so the entry could not be filed with its Context in one
+write. With no Ask the refusal, still a usage error, now says `give it with --field Ask=…` where `Fields:` declares
+`Ask`, else `give it with --ask` as before. Nothing that is read changes.
 
 ## Appendix: grammar
 

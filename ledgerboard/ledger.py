@@ -8,7 +8,7 @@
                                   [--type T] [--owner O] [--kind K] [--pickable yes|no]
     python3 -m ledgerboard.ledger fmt  [TD-n ...] [--check] [--plan]
     python3 -m ledgerboard.ledger migrate-body [TD-n ...] [--check] [--plan]
-    python3 -m ledgerboard.ledger new  --id TD-n --title T --priority P --why FILE|- [--ask FILE|- [--context FILE|-]]
+    python3 -m ledgerboard.ledger new  --id TD-n --title T --priority P --why FILE|- [--ask FILE|-] [--context FILE|-]
                                        [--fix FILE|-] [--done-when FILE|-] [--type ...] [--added D] [--owner O] [--kind K]
                                        [--status S] [--blocked-by B] [--part-of TD-n] [--location L]
                                        [--field NAME=VALUE]... [--take NONCE]
@@ -372,8 +372,10 @@ def plan_new(led: Ledger, tid: str, title: str, fields: Sequence[tuple[str, str]
         raise Unusable(f"a field is given twice: {', '.join(dup)}")
     if not sections or sections[0][0] != "Why" or not str(sections[0][1]).strip():
         raise Refused("an entry needs its Why: the Why is the point of an entry")
-    if loc:  # after the Why and before every other section, where edit --section puts it
-        sections = [sections[0], ("Location", str(loc[0]).strip()), *sections[1:]]
+    if loc:  # after the Why and before every other section, where edit --section puts it; a Context with no Ask
+        # section (v4.0: a header Ask's) was added so too, and the Location after it
+        at = 2 if len(sections) > 1 and sections[1][0] == "Context" else 1
+        sections = [*sections[:at], ("Location", str(loc[0]).strip()), *sections[at:]]
     entry = entry_text(tid, title, out, sections, filed=dict(filed, today=day) if filed is not None else None,
                        declared_fields=tuple(declared(text)[0]))  # v2.8: a section never named as a header field
     path = _join(led.path, f"{tid}.md")
@@ -1030,7 +1032,8 @@ def _write_parser(cmd: str) -> argparse.ArgumentParser:
                                                                " (v3.1: beside a decision (<person>) gate; never "
                                                                "empty)" if s == "ask" else
                                                                " (v3.3: the Ask's context, written right after it; "
-                                                               "only with --ask)" if s == "context" else ""))
+                                                               "only with an Ask: --ask, or v4.0's --field Ask=…)"
+                                                               if s == "context" else ""))
         ap.add_argument("--take", metavar="NONCE", help="the counter take's nonce, written as Id take")
         ap.add_argument("--by", help="who filed it: the Log's filed by line (with --session and --words)")
         ap.add_argument("--session", help="the session that filed it")
@@ -1141,8 +1144,11 @@ def _build(cmd: str, a: argparse.Namespace, resolve: Resolved) -> Plan:
             raise Unusable("--why is required: the Why is the point of an entry")
         if [a.why, a.ask, a.context, a.fix, a.done_when].count("-") > 1:
             raise Unusable("only one section can come from stdin")
-        if a.context is not None and a.ask is None:
-            raise Unusable("--context is an Ask's context (v3.3): give it with --ask")
+        if a.context is not None and a.ask is None and not any(  # v4.0: a header Ask is an Ask too
+                field_key(n) == "ask" and str(v or "").strip() for n, v in _fields_given(a)):
+            raise Unusable("--context is an Ask's context (v3.3): give it with "
+                           + ("--field Ask=…" if "ask" in {field_key(str(k)) for k in declared(led.texts()[0])[0]}
+                              else "--ask"))
         sections = []
         for name, src in (("Why", a.why), ("Ask", a.ask), ("Context", a.context), ("Fix", a.fix),
                           ("Done when", a.done_when)):
