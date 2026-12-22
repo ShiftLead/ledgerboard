@@ -155,3 +155,37 @@ An old export
 **Blocked by:** decision (pat)
 
 **Ask:** say go on the old report.
+
+## TD-764:
+
+**Priority:** Low
+**Type:** feature
+
+**Owner:** builder
+
+**Why:** a header of two field lines is read alone, and the paragraph after it is the body's.
+
+## TD-765:
+
+**Priority:** Low
+
+**Owner:** builder
+
+**Why:** the paragraph after a first field alone names a field no header list but the written order holds.
+
+## TD-766:
+
+**Priority:** Low
+
+**Escaped from:** TD-725
+
+**Why:** the paragraph after a first field alone names a field no header list but the format's own holds.
+
+## TD-767:
+
+An old export
+
+**Prıority:** High
+**Status:** Open
+
+**Why:** the header spells a name with a dotless i, and the header block is not read a second time as the body.

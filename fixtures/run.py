@@ -123,7 +123,10 @@ Fixtures, each an invented input and its expected JSON:
   under a comment, wrapped, or two paragraphs) or its first field alone above the Status: each stays blocked. TD-734
   and TD-735 wait on one with two Status lines that disagree, and stay blocked. TD-732, TD-733, TD-736 and TD-737 are
   open entries of these shapes, every field read; TD-738's second paragraph is its body, and both of TD-739's
-  ``Blocked by`` lines hold it. ``ledger_edit/``'s
+  ``Blocked by`` lines hold it. TD-764 to TD-767 (TD-329): a header of two field lines is not read with the paragraph
+  after it; a header of one is, where that paragraph holds only ``Owner`` or only ``Escaped from``; and under a passed-over
+  title, the header block is not read a second time as the body, so a name spelled with a dotless i there stays
+  another field. ``ledger_edit/``'s
   ``empty_title``, ``comment_title`` and ``note_empty_title`` keep the header, ``set_title_from_empty`` titles it.
   Its ``title_below_heading`` and ``empty_title_status_below``, ``_fields_below`` and ``_two_blockers`` are refused, for a person to put right.
   ``sweep/``'s TD-286 to TD-288 are asked with no title: by entry and gate where there is no Ask, on this repo's board
