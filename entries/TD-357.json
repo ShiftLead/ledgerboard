@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-357",
+ "holder": null,
  "branch": "build-td-357",
  "pr": 713,
  "entered_at": "2026-12-22T22:08:50Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "7129c0b7cfcf23caddcae005495ba1886ddaa634",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "7129c0b7cfcf23caddcae005495ba1886ddaa634",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-22T22:08:50Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read 7129c0b against TD-357's Done when and SPEC (A repointed file). Ready. Suite (566), fixtures (566) and ruff pass at this head on this machine's default Python; cadence/precheck is green. 11 decides run through the real board writer (with and without --also, a lifting and a non-lifting answer, answers whose label itself links the item) all keep the carve-out. Hostile variants of the ledger lift all take review: entry half repointed, entry repointed but not lifted, README People: grown, a new file, an outside file deleted. Undoing each accepting branch in turn breaks a verdict fixture, with one exception: finding 1 (nit, non-blocking, the same as the first review's): no ledger_lift fixture holds the as-written half of the entry's bytes (ledger_lift_verdict() accepting only _repoint(want, ...) breaks no verdict fixture). The behaviour itself is right: I ran that case and it carves out.",
+   "by": "ao-ledgerboard-protected-read-td-357",
+   "to": "merge",
+   "head": "7129c0b7cfcf23caddcae005495ba1886ddaa634",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-357",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.356 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-22T22:09:12Z",
+    "ended": "2026-12-22T22:12:09Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 126279,
+      "cache_write": 65529,
+      "input": 6,
+      "output": 3114,
+      "turns": 3,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6118
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-22T22:12:09Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-357": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "7129c0b7cfcf23caddcae005495ba1886ddaa634",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
