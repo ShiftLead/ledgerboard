@@ -1641,6 +1641,16 @@
     ]
    ]
   },
+  "a Log date that is no day of the calendar": {
+   "carve_out": false,
+   "flags": [],
+   "review": [
+    [
+     "lift-log-date",
+     "the Log date 2026-02-30 is no day of the calendar"
+    ]
+   ]
+  },
   "a Log date two days after the PR opened": {
    "carve_out": false,
    "flags": [],
