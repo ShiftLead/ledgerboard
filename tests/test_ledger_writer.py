@@ -482,6 +482,7 @@ class Relink(unittest.TestCase):
         self.assertEqual(L.relink("[a](../x.md)", "a/./b//", "a/b/c/../d"), "[a](../../x.md)")
         self.assertEqual(L.relink("[a](../../../x.md) [b](./)", "d", "d/e"), "[a](../../../../x.md) [b](../)")
         self.assertEqual(L.relink("[a](x.md)", "/r/d", "/r/d/e"), "[a](../x.md)")
+        self.assertEqual(L.relink("[a](../../../x.md)", "/r", "/r/e"), "[a](../../x.md)")  # no .. above the root
         text = "[a](x.md) [b](../y.md)"
         self.assertEqual(L.relink(text, "d", "/r/d"), text)  # one path rooted, the other not
         self.assertEqual(L.relink(text, "../d", "../e"), "[a](../d/x.md) [b](../y.md)")
