@@ -175,12 +175,60 @@
    "text": "ℹ TD-739: its Blocked by line is below the header block — read anyway; move it up (cadence.md §2.12)"
   },
   {
+   "field": "owner",
+   "id": "TD-765",
+   "kind": "below-header",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-765: its Owner line is below the header block — read anyway; move it up (cadence.md §2.12)"
+  },
+  {
+   "field": "escaped from",
+   "id": "TD-766",
+   "kind": "below-header",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-766: its Escaped from line is below the header block — read anyway; move it up (cadence.md §2.12)"
+  },
+  {
+   "field": "priority",
+   "id": "TD-767",
+   "kind": "priority",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-767: has no Priority — read after Low; write High, Medium or Low"
+  },
+  {
    "field": "status",
    "id": "TD-724",
    "kind": "status",
    "level": "error",
    "standing": false,
    "text": "⚠ TD-724: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+  },
+  {
+   "field": "status",
+   "id": "TD-764",
+   "kind": "status",
+   "level": "error",
+   "standing": false,
+   "text": "⚠ TD-764: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+  },
+  {
+   "field": "status",
+   "id": "TD-765",
+   "kind": "status",
+   "level": "error",
+   "standing": false,
+   "text": "⚠ TD-765: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+  },
+  {
+   "field": "status",
+   "id": "TD-766",
+   "kind": "status",
+   "level": "error",
+   "standing": false,
+   "text": "⚠ TD-766: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
   }
  ],
  "check_since_empty": [
@@ -345,12 +393,60 @@
    "text": "ℹ TD-739: its Blocked by line is below the header block — read anyway; move it up (cadence.md §2.12)"
   },
   {
+   "field": "owner",
+   "id": "TD-765",
+   "kind": "below-header",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-765: its Owner line is below the header block — read anyway; move it up (cadence.md §2.12)"
+  },
+  {
+   "field": "escaped from",
+   "id": "TD-766",
+   "kind": "below-header",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-766: its Escaped from line is below the header block — read anyway; move it up (cadence.md §2.12)"
+  },
+  {
+   "field": "priority",
+   "id": "TD-767",
+   "kind": "priority",
+   "level": "error",
+   "standing": false,
+   "text": "⚠ TD-767: has no Priority — read after Low; write High, Medium or Low"
+  },
+  {
    "field": "status",
    "id": "TD-724",
    "kind": "status",
    "level": "error",
    "standing": false,
    "text": "⚠ TD-724: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+  },
+  {
+   "field": "status",
+   "id": "TD-764",
+   "kind": "status",
+   "level": "error",
+   "standing": false,
+   "text": "⚠ TD-764: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+  },
+  {
+   "field": "status",
+   "id": "TD-765",
+   "kind": "status",
+   "level": "error",
+   "standing": false,
+   "text": "⚠ TD-765: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+  },
+  {
+   "field": "status",
+   "id": "TD-766",
+   "kind": "status",
+   "level": "error",
+   "standing": false,
+   "text": "⚠ TD-766: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
   }
  ],
  "declared": {},
@@ -705,6 +801,60 @@
   },
   {
    "blocked_by": [],
+   "card_key": "3|0|000765",
+   "cross_repo": [],
+   "fields": {
+    "owner": "builder",
+    "priority": "Low"
+   },
+   "id": "TD-765",
+   "key": "3|0|000765",
+   "part_of": null,
+   "parts_gates": {},
+   "parts_open": [],
+   "pickable": true,
+   "priority": "Low",
+   "title": "",
+   "type": "debt"
+  },
+  {
+   "blocked_by": [],
+   "card_key": "3|0|000766",
+   "cross_repo": [],
+   "fields": {
+    "escaped from": "TD-725",
+    "priority": "Low"
+   },
+   "id": "TD-766",
+   "key": "3|0|000766",
+   "part_of": null,
+   "parts_gates": {},
+   "parts_open": [],
+   "pickable": true,
+   "priority": "Low",
+   "title": "",
+   "type": "debt"
+  },
+  {
+   "blocked_by": [],
+   "card_key": "3|1|000764",
+   "cross_repo": [],
+   "fields": {
+    "priority": "Low",
+    "type": "feature"
+   },
+   "id": "TD-764",
+   "key": "3|1|000764",
+   "part_of": null,
+   "parts_gates": {},
+   "parts_open": [],
+   "pickable": true,
+   "priority": "Low",
+   "title": "",
+   "type": "feature"
+  },
+  {
+   "blocked_by": [],
    "card_key": "4|0|000724",
    "cross_repo": [],
    "fields": {},
@@ -727,6 +877,24 @@
    },
    "id": "TD-738",
    "key": "4|0|000738",
+   "part_of": null,
+   "parts_gates": {},
+   "parts_open": [],
+   "pickable": true,
+   "priority": "?",
+   "title": "",
+   "type": "debt"
+  },
+  {
+   "blocked_by": [],
+   "card_key": "4|0|000767",
+   "cross_repo": [],
+   "fields": {
+    "prıority": "High",
+    "status": "Open"
+   },
+   "id": "TD-767",
+   "key": "4|0|000767",
    "part_of": null,
    "parts_gates": {},
    "parts_open": [],
@@ -876,6 +1044,27 @@
    "kind": "below-header",
    "level": "info",
    "text": "ℹ TD-739: its Blocked by line is below the header block — read anyway; move it up (cadence.md §2.12)"
+  },
+  {
+   "field": "owner",
+   "id": "TD-765",
+   "kind": "below-header",
+   "level": "info",
+   "text": "ℹ TD-765: its Owner line is below the header block — read anyway; move it up (cadence.md §2.12)"
+  },
+  {
+   "field": "escaped from",
+   "id": "TD-766",
+   "kind": "below-header",
+   "level": "info",
+   "text": "ℹ TD-766: its Escaped from line is below the header block — read anyway; move it up (cadence.md §2.12)"
+  },
+  {
+   "field": "priority",
+   "id": "TD-767",
+   "kind": "priority",
+   "level": "info",
+   "text": "ℹ TD-767: has no Priority — read after Low; write High, Medium or Low"
   }
  ],
  "pickable": [
@@ -884,8 +1073,12 @@
   "TD-733",
   "TD-736",
   "TD-737",
+  "TD-765",
+  "TD-766",
+  "TD-764",
   "TD-724",
-  "TD-738"
+  "TD-738",
+  "TD-767"
  ],
  "rows": []
 }
