@@ -6,23 +6,28 @@
  "team": "lb-grind",
  "flow": null,
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-job-pr-650",
+ "holder": null,
  "branch": "audit-lb-grind-tests-audit-filing",
  "pr": 650,
- "entered_at": "2026-12-22T15:03:01Z",
+ "entered_at": "2026-12-22T15:13:34Z",
  "counts": {
   "build:work-pushed": 2,
   "review:changes-wanted": 1,
   "review:ship": 1
  },
  "moves": 4,
- "offers": 1,
- "waits": null,
+ "offers": 0,
+ "waits": "merging",
  "person_line": null,
  "verdicts": {
   "review": {
    "head": "0b5c1fe0944512280d71d14e32cbb6ef5c0e0541",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "0b5c1fe0944512280d71d14e32cbb6ef5c0e0541",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -62,7 +67,21 @@
    "to": "protected-read",
    "head": "0b5c1fe0944512280d71d14e32cbb6ef5c0e0541",
    "at": "2026-12-22T15:03:01Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 0b5c1fe0944512280d71d14e32cbb6ef5c0e0541. Four ledger files only. Re-ran each mutation alone in a clone, 548 tests and 556 fixtures: TD-349 clause to False, TD-350 branch removed, TD-351 board.py stderr, board.py stdout and ledger.py stderr to strict all stay green, as filed; ledger.py stdout to strict fails one Utf8Output test, as TD-351 says. TD-349: key_order() is injective and every range end and neighbouring later-entry key is a fixed point in the order check, so it implies the slot check. The three Done whens that need a test can be met: relink() of a link climbing past the root changes under TD-350's mutation; a non-UTF-8 path byte reaches board.py's stdout (rank) and both commands' stderr; TD-352's ISO-8859-1 case skips with localedef off PATH. ledger.py --check --since origin/main: 0 errors. Merges cleanly with main at 326d9c70, which covers none of the four.",
+   "by": "ao-ledgerboard-protected-read-job-pr-650",
+   "to": "merge",
+   "head": "0b5c1fe0944512280d71d14e32cbb6ef5c0e0541",
+   "at": "2026-12-22T15:13:34Z"
   }
  ],
- "closed_at": null
+ "closed_at": null,
+ "merging": {
+  "head": "0b5c1fe0944512280d71d14e32cbb6ef5c0e0541",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
