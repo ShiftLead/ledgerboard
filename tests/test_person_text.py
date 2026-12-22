@@ -52,29 +52,73 @@ class TheExports(unittest.TestCase):
         self.assertEqual((actors, people), (["session"], ["Dana"]))
 
 
-class TheWritersDoNotCallIt(unittest.TestCase):
-    def test_no_call_in_the_writers(self):
-        for name in ("board.py", "ledger.py"):
-            path = ROOT / "ledgerboard" / name
-            if not path.exists():
-                continue
-            tree = ast.parse(path.read_text(encoding="utf-8"))
-            called = set()
-            for node in ast.walk(tree):
-                if isinstance(node, ast.Call):
-                    f = node.func
-                    called.add(f.attr if isinstance(f, ast.Attribute) else getattr(f, "id", None))
-                elif isinstance(node, (ast.ImportFrom, ast.Import)):
-                    called.update(a.name for a in node.names if a.name in CHECKS)
-            self.assertFalse(called & CHECKS, f"{name} calls or imports {sorted(called & CHECKS)}")
+def names_of_the_check(module: str) -> set[str]:
+    """The check's own names, read from the module that defines it: its four functions, and each private `_pt_` function
+    or class. A `_pt_` constant is not one: it is data the check reads, and runs nothing."""
+    return CHECKS | {n.name for n in ast.parse(module).body
+                     if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+                     and n.name.startswith("_pt_")}
 
-    def test_no_call_in_the_module_writers(self):
-        tree = ast.parse((ROOT / "ledgerboard" / "__init__.py").read_text(encoding="utf-8"))
-        for node in tree.body:
-            if isinstance(node, ast.FunctionDef) and node.name in {"plan_add", "plan_new", "plan_edit", "item_file",
-                                                                   "edit_entry", "edit_item"}:
-                calls = {getattr(n.func, "id", None) for n in ast.walk(node) if isinstance(n, ast.Call)}
-                self.assertFalse(calls & CHECKS, node.name)
+
+def uses_of_the_check(source: str, check: set[str], *, defines_it: bool = False) -> list[str]:
+    """Each place `source` names one of `check`'s names, as `<where>: <name>`; in the module, which `defines_it`, the
+    check's own definitions are not read. Any mention counts, not only a call, so an alias, a function passed on and an
+    import are found; and since every function is read, so is a helper a writer calls. A lookup by string
+    (`getattr(L, "title_problems")`) is not seen."""
+    found = []
+    for top in ast.parse(source).body:
+        where = getattr(top, "name", "the top level")
+        if defines_it and where in check:
+            continue
+        for node in ast.walk(top):
+            if isinstance(node, ast.Name):
+                name = node.id
+            elif isinstance(node, ast.Attribute):
+                name = node.attr
+            elif isinstance(node, ast.alias):
+                name = node.name
+            else:
+                continue
+            if name in check:
+                found.append(f"{where}: {name}")
+    return found
+
+
+class TheWritersDoNotCallIt(unittest.TestCase):
+    """SPEC *Which writes a writer checks*: the module's edits and the writers never run the check themselves."""
+
+    def test_nothing_in_the_package_uses_it(self):
+        module, *writers = ((ROOT / "ledgerboard" / name).read_text(encoding="utf-8")
+                            for name in ("__init__.py", "board.py", "ledger.py"))
+        check = names_of_the_check(module)
+        self.assertEqual(uses_of_the_check(module, check, defines_it=True), [])
+        for name, source in zip(("board.py", "ledger.py"), writers):
+            with self.subTest(name):
+                self.assertEqual(uses_of_the_check(source, check), [])
+
+    def test_a_use_is_found(self):
+        module = ("_pt_STOPS = '.?!'\nclass _pt_Gate: pass\ndef _pt_read(t): return t\n"
+                  "def title_problems(t): return _pt_read(t)\n")
+        check = names_of_the_check(module)
+        self.assertEqual(check, CHECKS | {"_pt_Gate", "_pt_read"})
+        self.assertEqual(uses_of_the_check(module, check, defines_it=True), [])
+        for use, found in (
+            ("def split(t): return title_problems(t)", "split: title_problems"),
+            ("def split(t): return _pt_read(t)", "split: _pt_read"),
+            ("def split(t): return _pt_Gate(t)", "split: _pt_Gate"),
+            ("def split(t): return L.code_tokens(t)", "split: code_tokens"),
+            ("def split(t): return map(title_problems, t)", "split: title_problems"),
+            ("class Board:\n    def split(self): return title_problems(self.t)", "Board: title_problems"),
+            ("also = title_problems", "the top level: title_problems"),
+            ("from . import sentence_problems as s", "the top level: sentence_problems"),
+            ("from . import _pt_read", "the top level: _pt_read"),
+        ):
+            with self.subTest(use):
+                self.assertEqual(uses_of_the_check(module + use, check, defines_it=True), [found])
+                self.assertEqual(uses_of_the_check(use, check), [found])  # a writer, which defines none of the names
+        # A writer's own function is read whatever its name, so a `_pt_` one hides nothing.
+        self.assertEqual(uses_of_the_check("def _pt_mine(t): return title_problems(t)", check),
+                         ["_pt_mine: title_problems"])
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-# The ledger and board formats — versions 1 to 3
+# The ledger and board formats — versions 1 to 4
 
 This is the formats' one definition in prose; the module, `ledgerboard/__init__.py`, is the one implementation and
 `fixtures/` the cases any implementation must reproduce. Where this text and the module disagree,
@@ -2160,8 +2160,8 @@ written (`n/a` too), or None.
 ## The board writer (v2.3)
 
 `board.py`, beside the module in the `ledgerboard/` package, is the board and rank writer over files: an
-importable library (`plan_add`, `plan_edit`, `plan_fmt`, `plan_split`, `plan_rank`, each returning a `Plan`, `show`, and
-`apply(plan)`) and a command line (`python3 -m ledgerboard.board <action>`, a consumer's wrapper
+importable library (`plan_add`, `plan_edit`, `plan_fmt`, `plan_split`, `plan_rank`, `plan_respace`, each returning a
+`Plan`, `show`, and `apply(plan)`) and a command line (`python3 -m ledgerboard.board <action>`, a consumer's wrapper
 being the command people run). It reads the files it is given, applies the module's edit, and writes the files
 back; it never runs git, the network or anything of a consumer's. Run as a command, it writes its stdout and stderr
 as UTF-8 whatever the locale (v4.0): a byte of an argument or a path that is not UTF-8 in the locale (Python holds it
@@ -2270,13 +2270,15 @@ close whose archived file exists is refused (v3.0). `--id` is required by the fi
 `show` prints text only, so `--json` and `--plan` with it are usage errors (v3.0). Every action resolves a stub
 as `load_board()` does: given the stub's path as `--board`, `add` and the five edits write into the directory
 beside it (v3.0). `--board` is read as a normalised path, so a trailing `/` names the same board, and `ledger/`
-beside it is the same directory (v3.0).
+beside it is the same directory (v3.0); the board's parent is read through `..`, so `--board .` from inside the
+board's directory finds the same `ledger/` its full path does (v4.0).
 
 Each write prints the commit subject the module gives (`subject()` with `append` for an add, the edit's,
 `queue_subject()`; a board write's names the item's `id`) and the paths it changed, or one JSON object with
-`--json`. `fmt` has no subject of its own, and a write that changes nothing (a rank line already so, or a
-`--board-only` answer left open) prints none, writing nothing; with `--json` its `subject` is null and its `paths`
-empty. `--plan` prints the changes as JSON (each path and its new text, null for a file removed) and writes
+`--json`. `fmt` has no subject of its own, and a write that changes nothing (a rank line already so, a
+`--board-only` answer left open, or (v4.0) any edit that leaves its item file unchanged byte for byte and has no
+ledger half, such as a `due` or `snooze` to the date the item already carries) prints none, writing nothing; with `--json` its `subject` is null and its `paths`
+empty, and an edit's `id` and `item_notes` are reported as for a write. `--plan` prints the changes as JSON (each path and its new text, null for a file removed) and writes
 nothing. Every write that names an item reports its `id`. A decide lift also reports `entries` (the ids whose
 files it changed) and `notes`. A write of several files, and of the files it removes, is both or neither (v3.0:
 `done` and a closing `decide` remove the item's open file as they write its archived one, and `split` removes the v2 archive): each is written to a
@@ -2340,7 +2342,11 @@ bytes of the file it names.
   `Fields:` declares `Ask` (there the Ask is that field, set beside the gate). From v3.3 `set` also takes
   `--context FILE|-` (`plan_edit(…, context=)`), the entry's `**Context:**` section, written after the Ask in
   the same write, and refused when empty or when the entry has no Ask; `edit --section Context` adds a missing
-  one right after the Ask, where the entry has one. `note TD-n "<words>"` appends a dated Log line, and `edit TD-n --section NAME
+  one right after the Ask, where the entry has one. An Ask is the body section or (v4.0, TD-286) a header `Ask`,
+  as in a ledger whose `Fields:` declares it, the one the entry holds or one `--field 'Ask=…'` sets in the same
+  write; a Context beside a header Ask goes where `edit` adds a section (*Edits*). The refusal names the Ask the
+  ledger takes: `--field Ask=…` where `Fields:` declares `Ask`, else `--ask` (before v4.0 a header Ask was no Ask
+  to it, and its advice of `--ask` was refused in turn). `note TD-n "<words>"` appends a dated Log line, and `edit TD-n --section NAME
   --from FILE|-` replaces one section (or, v2.8, with `--remove` in place of `--from`, removes a misplaced
   one, or (v3.1) the `Ask`, or (v3.6) the `Answers`, `Lifts` or `Context`, of an entry with no decision; the ledger's `Fields:` names are passed as `declared_fields`). `note` (v2.8) also takes an archived entry whose
   Status is in the closed set, writing its file where it is in `archive/`, and refuses one whose Status is not (*The
@@ -2370,7 +2376,8 @@ bytes of the file it names.
   any other anchor into them is left and listed (`warnings`). The module's refusals stand (an archive's
   `## Summary`, say: move it first);
 - **`relink FILE…`** — the same rewrite of the given files' links into the v1 files, for a v2 ledger already split
-  (`--was`, the v1 file, default `technical_debt.md` beside the directory), for files the split did not see;
+  (`--was`, the v1 file, default `technical_debt.md` beside the directory, its parent read through `..` as the
+  board writer reads a board's, v4.0), for files the split did not see;
 - **`archive TD-n --why "<words>"`** — an open entry archived (`edit_entry()`'s archived form, `archive_plan()`
   first) and its file moved to `archive/`: Resolved (`--pr N`, `--pointer P`, `--as-is`), `--superseded-by ID`
   (`TD-n` or `<repo>#TD-n`, followed to the end of its chain; each entry Blocked by it rewired to the successor
@@ -2394,7 +2401,8 @@ bytes of the file it names.
   files, which it found), is pointed at its new path. A title may hold its own closing character escaped by a
   backslash, and a footnote (`[^1]: words`) is no reference definition, its first word left. A URL, an absolute
   path, a plain anchor and a link in a code span or a fenced block are left, and paths are compared as text: a
-  link that named no file before names none after. `--why` is required and not empty;
+  link that named no file before names none after. `archive`'s and `reopen`'s `--why` is required and not empty;
+  `renumber` takes none.
 
   The code a move leaves is read as *Text a person reads* reads it: a fenced block by the module's fence line, to
   its closing line or the text's end, and a code span by its run of backticks, between two fenced blocks and never
@@ -2480,8 +2488,9 @@ reads one: an opening line of three or more backticks or tildes, indented at mos
 text, spaces included (after backticks, holding no backtick), as the module's fence line reads it; to a closing line of the same character at
 least as long, indented at most three spaces and holding nothing else; or, with no closing line, to the text's
 end — and each code span outside them — a run of n backticks,
-then text holding no run of exactly n backticks and no blank line, then n backticks — is found and replaced, in
-place, by a stand-in (a backtick with no partner is a plain character). A piece holding a stand-in is one word
+then text holding no run of exactly n backticks, no blank line and no fenced block, then n backticks — is found and replaced, in
+place, by a stand-in (a backtick with no partner is a plain character, so a backtick before a fenced block never pairs
+with one after it, and the block is still `a code block`; v4.0). A piece holding a stand-in is one word
 that no pattern, `ACTOR_WORDS`, `actors`, `people`, `coined` or `labels` entry reads, so *`foo`'s* is one word
 and *`a`/`b`* one word; each span or fence in it is a code token, spelled as the span is written or as `a code
 block`. Then, outside them, a markdown link's target (`](…)`, the `]` kept) and a bare
@@ -2920,7 +2929,11 @@ no new major. One that did not is not misread: each old form is an error that na
 v1 ledger, *Retired words*; the old decision form an error there on an open entry, as an unreadable item, and ℹ on an
 archived one).
 
-**v3.1 adds `decision-missing`** (*The ledger*, `Blocked by`): `check()` flags an open entry with an Ask and no
+**v3.1 was never tagged:** its change, `decision-missing` below, merged first but ships only in v3.2, which also
+carries v3.2's own check; no consumer can take v3.1, and where this document marks a rule *v3.1* it is v3.2's.
+A consumer moving from v3.0 takes both changes at once.
+
+**v3.2 adds `decision-missing`** (*The ledger*, `Blocked by`): `check()` flags an open entry with an Ask and no
 decision whose Log does not show it answered — an error on an entry the edit changed, ℹ on a standing ledger — so
 the ledger writer refuses a write that makes one. With it, `edit` and `set` refuse to write an Ask on an entry with
 no decision (*Edits*), `edit`'s `remove` takes such an entry's `Ask` section, and the ledger writer's `set` and
@@ -2931,12 +2944,13 @@ with `set --ask`; and `edit_entry()` raises `Refused` for such an Ask. A ledger 
 `decision-missing` ℹ on entries it already held. A write over one is not refused, except a `renumber` or a
 `reopen` of that entry, whose flag is then new; `check()` given a base names it an error once any write changes
 the entry's text (a `note`, `fmt`, a relink). So a consumer gates each such entry or removes its Ask when it takes
-v3.1.
+v3.2.
 
 **v3.2 adds the check of text a person reads** (*Text a person reads*): `person_text_problems()`,
 `title_problems()`, `sentence_problems()`, `code_tokens()`, `PersonTextProblem`, `SENTENCE_WORDS`,
-`CODE_EXTS` and `ACTOR_WORDS`. It reads every file v3.0 wrote as v3.0 did, and no existing function's output
-changes; no writer of this package calls the check.
+`CODE_EXTS` and `ACTOR_WORDS`. This check reads every file v3.0 wrote as v3.0 did and changes no existing
+function's output; no writer of this package calls it. What v3.2 changes over v3.0 is `decision-missing`, above:
+`check()` flags it, and `edit_entry()` and the ledger writer refuse an Ask written to an entry with no decision.
 
 **v3.3 adds the ledger lift's verdict** (*The merge gate's verdicts*, *Edits*): `ledger_lift_verdict()`, the
 carve-out for a PR that lifts one entry's decision on the ledger with no board answer, `lift_form()`, which
@@ -3054,10 +3068,12 @@ or in a fence no longer counts and one in lower case now does. `entry_answers()`
 `Answers` and `Lifts`, which it read, rather than leave them prose. `entry_text()` and `edit` refuse a section's
 paragraph only where it opens with a strict lead; the ledger writer still refuses the rest, as a new `lead-form`.
 `check()`'s four kinds and `migrate-body` stay. **A ledger is migrated before its reader runs v4.0**: `migrate-body
---check` exits 0 on it, open and archived entries alike. Such a ledger reads exactly as before, but for an old-form
-lead on a line inside an HTML comment, a section before and prose now, hidden text either way. One that is not
-migrated has its old-form sections joined to the one above, so an `archive`, or an `edit` of that one, replaces them
-with it: run `migrate-body` first. The ledger declares no new major (`Ledgerboard: 2` names its directory form), and no
+--check` exits 0 on it, open and archived entries alike. Such a ledger reads as before in its sections and fields,
+but for an old-form lead on a line inside an HTML comment, a section before and prose now, hidden text either way.
+Its `ask-missing` flags can still change, since `migrate-body` rewrites neither case: on a gated entry, an `**Ask:**`
+line found only inside a code fence drew none and now draws one, and a lone lower-case `**ask:**` section drew one
+and now draws none. One that is not migrated has its old-form sections joined to the one above, so an `archive`, or
+an `edit` of that one, replaces them with it: run `migrate-body` first. The ledger declares no new major (`Ledgerboard: 2` names its directory form), and no
 item key, canonical form or Log line changes; nor does any board.
 
 **v4.0 adds `Tracker` to the format's own fields** (TD-237; *The ledger*, *Ledger entries and their edits*), as v2.2 added
@@ -3188,6 +3204,11 @@ entry's last blocker says so (`blockers-archived`). `gate()` returns them too, a
 stand-in, where it ran to whitespace, so a code span joined to an address (*https://x.io/`a_b`*) is still a
 code token rather than dropped with it. Text with no span against an address reads as before.
 
+**v4.0 ends a code span's search at a fenced block** (TD-287; *Text a person reads*): a span's text holds no fenced
+block, where a lone backtick before a block and one after it were one span holding the block, so the block is
+`a code block` again and no stand-in's characters reach a token or a warning. Text with no such pair reads as
+before.
+
 **v4.0 keeps a closed item's links** (TD-337; *The board as a directory*, *The board writer*, *The merge gate's
 verdicts*): closing an item (`done`, a `decide` that closes it, a lift's close as `lifted`) rewrites its relative
 links for `archive/<YYYY-MM>/`, where v3.x left them as written, each `../` then two levels short. `relink()` moves
@@ -3279,6 +3300,34 @@ that `edit_entry()` refuses, and whose `filed by` Log line names the renumbered 
 `renumber`, as one naming it in `Blocked by` or `Part of` always did. v3.5 skipped such an entry as naming the id
 in prose only and wrote the renumber, its `while` left on the old id and listed under `mentions`. An entry that
 names the id only in other prose is still skipped and listed; nothing that is read changes.
+
+**v4.0 writes nothing for an edit that changes nothing** (TD-283; *The board writer*): `plan_edit()` compares the
+item's new text with its file, so a `due` or `snooze` to the date the item already carries returns a plan with no
+subject and no changes, as a rank line already so does, and `board.py` prints no subject and writes nothing. v3.5
+printed the edit's subject and listed the item's path for text equal to the file, so a caller that commits what
+the writer reports tried an empty commit. The rule is any edit whose item text is unchanged and that has no ledger
+half: a `decide` repeated with the same answer on the same day, on an item it leaves open, is one too. Such an edit
+is not refused for a board README the gate faults (a `People:` line the writers do not read, say), as a rank line
+already so is not: v3.5 refused it, exit 1. An edit that changes the file, even only its form, writes as before,
+and is refused for the README as before.
+
+**v4.0 finds what is beside a directory named `.`** (TD-284; *The board writer*, *The ledger writer*): the
+`ledger/` beside a board and `relink`'s default `--was` beside a ledger are found through the directory's parent read
+as `..`, so `--board .` and `--ledger .`, given from inside the directory, name what its full path does. v3.5 took
+the parent of the path as written, which for `.` is the working directory itself: a lifting `decide --board .`
+asked for `--ledger`, and `relink <file> --ledger .` looked for `technical_debt.md` inside the ledger and changed
+nothing. `relink --json`'s `was` is now the normalised path (`--ledger ./docs/ledger` reports
+`docs/technical_debt.md`, not `./docs/technical_debt.md`); the file it names is the same. No other path, flag or output
+changes.
+
+**v4.0 writes a Context beside a header Ask** (TD-286; *The ledger writer*): `set TD-n --context FILE` now counts
+a header `Ask` as the entry's Ask, whether the entry holds one or `--field 'Ask=…'` sets it in the same write, and
+writes the `**Context:**` section where `edit --section Context` adds a section, with the same bytes. v3.5 looked
+only for an `Ask` section, so in a ledger whose `Fields:` declares `Ask` it refused the write, `give --ask too`,
+and `--ask` was refused there in turn. Clearing the header Ask in the same write (`--field Ask=`) leaves no Ask and
+is still refused. The refusal now names the Ask the ledger takes: `… — give --field Ask=… too` where `Fields:`
+declares `Ask`, else `… — give --ask too` as before. An entry with an `Ask` section, and a ledger that does not
+declare `Ask`, write and refuse as before; nothing that is read changes.
 
 ## Appendix: grammar
 

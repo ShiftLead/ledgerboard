@@ -337,6 +337,21 @@ class Write(unittest.TestCase):
             self.assertIn("not read", err)
 
 
+class MoveWhy(unittest.TestCase):  # TD-288: SPEC asks --why of the moves that take it, and of no other
+    def test_archive_and_reopen_require_why_and_renumber_takes_none(self):
+        for cmd in ("archive", "reopen", "renumber"):
+            acts = {f: act for act in W._write_parser(cmd)._actions for f in act.option_strings}
+            with self.subTest(cmd=cmd):
+                if cmd == "renumber":
+                    self.assertNotIn("--why", acts)
+                else:
+                    self.assertTrue(acts["--why"].required)
+
+    def test_the_spec_says_so(self):
+        spec = " ".join((Path(__file__).resolve().parent.parent / "SPEC.md").read_text(encoding="utf-8").split())
+        self.assertIn("`archive`'s and `reopen`'s `--why` is required and not empty; `renumber` takes none.", spec)
+
+
 class PlanAndBase(unittest.TestCase):  # v3.6 (TD-192): every write takes --plan; a gated one alone takes --base
     UNGATED = ("fmt", "migrate-body", "split", "relink")
 
@@ -465,6 +480,34 @@ class Relink(unittest.TestCase):
                             "2026-01-01-a1000001.md", "archive/2026-01/2026-01-01-a1000001.md")
         self.assertEqual(got, "[p](../../../p.md) [i](../../2026-01-02-a1000002.md) [me](2026-01-01-a1000001.md#x)\n"
                               "[r]: ../../../r.md\n")
+
+
+class RelinkFromInside(unittest.TestCase):  # TD-284: --ledger . finds technical_debt.md beside the directory
+    BEFORE = Path(__file__).resolve().parent.parent / "fixtures" / "ledger_writer" / "relink" / "before"
+
+    def relinked(self, given) -> tuple[str, str]:
+        """notes.md after ``relink`` run from inside the ledger's directory, ``given(full path)`` as --ledger, and
+        the ``was`` it reports."""
+        with tempfile.TemporaryDirectory() as tmp:
+            shutil.copytree(self.BEFORE, tmp, dirs_exist_ok=True)
+            d = os.path.join(tmp, "docs", "ledger")
+            here = os.getcwd()
+            os.chdir(d)
+            try:
+                code, out, err = run("relink", "../../notes.md", "--ledger", given(d), "--json")
+            finally:
+                os.chdir(here)
+            self.assertEqual(code, 0, err)
+            was = json.loads(out)["was"]
+            return Path(tmp, "notes.md").read_text(encoding="utf-8"), os.path.relpath(os.path.join(d, was), tmp)
+
+    def test_dot_and_the_full_path_rewrite_alike(self):
+        before = (self.BEFORE / "notes.md").read_text(encoding="utf-8")
+        full, dot, slash = (self.relinked(f) for f in (lambda d: d, lambda d: ".", lambda d: "./"))
+        self.assertNotEqual(full[0], before)
+        self.assertEqual(dot, full)
+        self.assertEqual(slash, full)
+        self.assertEqual(full[1], os.path.join("docs", "technical_debt.md"))
 
 
 class Moves(unittest.TestCase):

@@ -1759,6 +1759,66 @@
    ]
   },
   {
+   "name": "answered Not yet, its Lifts naming it: a decision owes no lift, and is not asked for 30 days",
+   "entries": {
+    "TD-1": {
+     "blocked": "decision (pat)"
+    }
+   },
+   "boards": {
+    "widgets": {
+     "2026-10-01-00000001": {
+      "text": "Ship the widget?",
+      "added": "2026-10-01",
+      "context": "TD-1 decision (pat)",
+      "decided": "2026-10-05 by pat — Not yet",
+      "closed": "2026-10-05 — kept waiting",
+      "answers": "Go | Not yet",
+      "lifts": "Go | Not yet"
+     }
+    }
+   },
+   "days": [
+    "2026-11-03",
+    "2026-11-04"
+   ]
+  },
+  {
+   "name": "answered Keep waiting, its Lifts naming it: an event's question is not filed for 30 days, then filed",
+   "entries": {
+    "TD-1": {
+     "blocked": "event (ready)",
+     "log": [
+      "2026-08-01: gate added: event (ready)"
+     ]
+    }
+   },
+   "boards": {
+    "widgets": {
+     "2026-10-01-00000001": {
+      "text": "Still waiting on event (ready) for TD-1?",
+      "added": "2026-10-01",
+      "context": "TD-1 event (ready)",
+      "decided": "2026-10-05 by pat — Keep waiting",
+      "closed": "2026-10-05 — kept waiting",
+      "answers": "Keep waiting | Drop the gate | Rewrite the check",
+      "lifts": "Keep waiting | Drop the gate"
+     }
+    }
+   },
+   "results": [
+    [
+     "TD-1",
+     "ready",
+     "not yet"
+    ]
+   ],
+   "days": [
+    "2026-11-03",
+    "2026-11-04"
+   ]
+  },
+  {
    "name": "answered, no lift, closed lifted: a decision added again is asked at once",
    "entries": {
     "TD-1": {
@@ -3324,6 +3384,52 @@
      }
     }
    },
+   "days": [
+    "2026-11-03"
+   ]
+  },
+  {
+   "name": "ask: this repo's board is asked on before one with a lower pick key",
+   "entries": {
+    "TD-1": {
+     "blocked": "decision (pat)"
+    }
+   },
+   "boards": {
+    "widgets": {},
+    "beta": {}
+   },
+   "urls": {
+    "beta": "git@a.example:acme/beta.git"
+   },
+   "days": [
+    "2026-11-03"
+   ]
+  },
+  {
+   "name": "file: an open item of another kind in the broken-check act's words does not stop the act",
+   "entries": {
+    "TD-1": {
+     "blocked": "event (ready)"
+    }
+   },
+   "boards": {
+    "widgets": {
+     "2026-10-01-00000001": {
+      "text": "Event check broken on TD-1: the check for event (ready) errors.",
+      "added": "2026-10-01",
+      "context": "TD-1 event (ready)",
+      "kind": "decide"
+     }
+    }
+   },
+   "results": [
+    [
+     "TD-1",
+     "ready",
+     "error"
+    ]
+   ],
    "days": [
     "2026-11-03"
    ]

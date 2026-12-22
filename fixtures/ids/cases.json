@@ -1225,6 +1225,49 @@
      "take": "70707070707070707070707070707070"
     }
    ]
+  },
+  {
+   "name": "a_take_with_an_empty_branch_does_not_warn",
+   "new": [
+    5
+   ],
+   "entries": [
+    "# Ledger\n\nLedgerboard: 2\n\n## TD-005: t\n\n**Priority:** Low\n**Status:** Open\n**Id take:** 8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b\n\n**Why:** x.\n"
+   ],
+   "branch": "td005-x",
+   "takes": [
+    {
+     "ids": [
+      5
+     ],
+     "sha": "8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b",
+     "date": "2026-01-18T09:00:00+00:00",
+     "by": "a1b2c3d4e5f6",
+     "branch": "",
+     "take": "8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b"
+    }
+   ]
+  },
+  {
+   "name": "a_take_with_no_branch_does_not_warn",
+   "new": [
+    5
+   ],
+   "entries": [
+    "# Ledger\n\nLedgerboard: 2\n\n## TD-005: t\n\n**Priority:** Low\n**Status:** Open\n**Id take:** 9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c\n\n**Why:** x.\n"
+   ],
+   "branch": "td005-x",
+   "takes": [
+    {
+     "ids": [
+      5
+     ],
+     "sha": "9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c",
+     "date": "2026-01-18T09:00:00+00:00",
+     "by": "a1b2c3d4e5f6",
+     "take": "9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c"
+    }
+   ]
   }
  ]
 }

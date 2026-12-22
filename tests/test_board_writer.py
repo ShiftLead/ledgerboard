@@ -278,6 +278,26 @@ class DecideLift(unittest.TestCase):
         self.assertIn("**Closed:** 2026-01-15 — lifted", Path(self.board, DECIDE_ARCHIVED).read_text(encoding="utf-8"))
         self.assertIn('gate lifted: decision (robin) — by robin; answer "Go"', Path(self.led, "TD-001.md").read_text(encoding="utf-8"))
 
+    def test_the_ledger_beside_a_board_named_from_inside_it(self):  # TD-284: decide's lift finds it from `.`
+        here = os.getcwd()
+        got = {}
+        for given in (self.board, ".", "./", os.path.join("..", os.path.basename(self.board))):
+            Path(self.led, "TD-001.md").write_text(DECIDE_ENTRY, encoding="utf-8")
+            for p in Path(self.board).rglob("*.md"):
+                if p.name != "README.md":
+                    p.unlink()
+            Path(self.board, f"{DECIDE_ID}.md").write_text(DECIDE_ITEM, encoding="utf-8")
+            os.chdir(self.board)
+            try:
+                code, _, err = run("decide", "--board", given, "--id", DECIDE_ID, "--answer", "Go",
+                                   "--today", "2026-01-15")
+            finally:
+                os.chdir(here)
+            self.assertEqual(code, 0, f"{given}: {err}")
+            got[given] = (snapshot(self.board), Path(self.led, "TD-001.md").read_text(encoding="utf-8"))
+        self.assertIn('gate lifted: decision (robin)', got["."][1])
+        self.assertEqual(len({repr(v) for v in got.values()}), 1, got)
+
     def test_a_ledger_it_cannot_use_exits_2_as_the_ledger_writer_does(self):
         v1 = os.path.join(self.tmp.name, "technical_debt.md")
         Path(v1).write_text("# Ledger\n\n" + DECIDE_ENTRY, encoding="utf-8")
@@ -771,6 +791,30 @@ class AddParts(unittest.TestCase):  # v2.6: add --parts, a decide's Parts: snaps
         text = Path(self.board, f"{self.NEW}.md").read_text(encoding="utf-8")
         self.assertIn("**Context:** TD-4 decision (pat)\n**Parts:** TD-9, TD-10\n**Due:**", text)
 
+    def test_the_ledger_beside_a_board_named_from_inside_it(self):  # TD-284: `.` has a parent too
+        Path(self.led, "TD-010.md").write_text(self.PART.format("TD-010", "TD-004"), encoding="utf-8")
+        item = Path(self.board, f"{self.NEW}.md")
+        here = os.getcwd()
+        got = {}
+        for given in (self.board, ".", "./", os.path.join("..", os.path.basename(self.board))):
+            os.chdir(self.board)
+            try:
+                code, _, err = run("add", "--board", given, "--id", self.NEW, "--kind", "decide", "--text",
+                                   "Go on both?", "--context", "TD-4 decision (pat)", "--due", "2026-01-20",
+                                   "--answer", "Go", "--answer", "Not yet", "--detail",
+                                   json.dumps({"context": "c", "question": "q", "recommended": "r"}),
+                                   "--today", "2026-01-15", "--parts", "TD-9,TD-10")
+            finally:
+                os.chdir(here)
+            self.assertEqual(code, 0, f"{given}: {err}")
+            got[given] = item.read_text(encoding="utf-8")
+            item.unlink()
+        self.assertEqual(len(set(got.values())), 1, got)
+        with mock.patch("os.path.isdir", return_value=True):
+            self.assertEqual(B._ledger_beside("."), os.path.join("..", "ledger"))
+            self.assertEqual(B._ledger_beside(".."), os.path.join("..", "..", "ledger"))
+            self.assertEqual(B._ledger_beside("docs/user_attention/"), os.path.join("docs", "ledger"))
+
 
 class HideNotes(unittest.TestCase):
     """``item_notes()`` (v2.4, SPEC *Notes on a hide*) and how the writer reports them."""
@@ -845,6 +889,46 @@ class Module(unittest.TestCase):
     def test_run_as_a_module(self):
         spec = importlib.util.find_spec("ledgerboard.board")
         self.assertIsNotNone(spec)
+
+
+class SpecNamesTheLibrary(unittest.TestCase):  # TD-289: SPEC *The board writer*'s list of the library
+    def test_the_spec_names_every_plan_function(self):
+        spec = (ROOT / "SPEC.md").read_text(encoding="utf-8")
+        listed = re.search(r"an\nimportable library \((.*?)\) and a command line", spec, re.S).group(1)
+        named = set(re.findall(r"`(plan_\w+)`", listed))
+        defined = {n for n, f in vars(B).items()
+                   if n.startswith("plan_") and callable(f) and getattr(f, "__module__", None) == B.__name__}
+        self.assertEqual(named, defined)
+        self.assertIn("plan_respace", defined)
+
+
+class WhatEachWriteReadsAndPrints(unittest.TestCase):  # TD-295: the module docstring against each action
+    def test_rank_reads_no_board_and_prints_its_subject(self):
+        with tempfile.TemporaryDirectory() as tmp:  # no board anywhere
+            rank = os.path.join(tmp, "rank.yml")
+            code, out, _ = run("rank", "--rank", rank, "--action", "rank", "--set", "TD-1=5")
+            self.assertEqual(code, 0)
+            self.assertEqual(out.splitlines(), ["queue: rank TD-1 (ledgerboard)", rank])
+        self.assertNotIn("board", B.TAKES["rank"])
+
+    def test_fmt_and_split_print_only_their_paths(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = make_board(tmp, {f"{ID}.md": ITEM.replace("\n", "  \n", 1)})  # not in the writers' form
+            code, out, _ = run("fmt", "--board", d)
+            self.assertEqual((code, out.splitlines()), (0, [os.path.join(d, f"{ID}.md")]))
+            v2 = Path(tmp, "b.md")
+            v2.write_text(V2_BOARD, encoding="utf-8")
+            code, out, _ = run("split", "--board", str(v2))
+            self.assertEqual(code, 0)
+            self.assertTrue(out.splitlines())
+            self.assertTrue(all(os.path.isabs(p) and p.startswith(tmp) for p in out.splitlines()), out)
+
+    def test_the_docstring_says_so(self):
+        doc = " ".join(B.__doc__.split())
+        self.assertNotIn("Every write reads the board", doc)
+        self.assertNotIn("A write prints the commit subject", doc)
+        self.assertIn("``rank`` reads no board and takes no ``--board``", doc)
+        self.assertIn("``fmt`` and ``split`` have no subject of their own and print only the paths", doc)
 
 
 if __name__ == "__main__":

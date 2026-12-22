@@ -717,7 +717,9 @@ def pickable(ledger: str, archive: str, resolve: Resolve | None = None, undeclar
     or every entry it names is archived in a way that releases it (SPEC *Superseded and dropped*: not
     Dropped, not a Status word this reader does not know, not superseded by a chain that does not end
     Resolved) and it has no ``decision``, no ``event`` and no ``until`` after ``today`` (v2.4) — and no open entry is Part of it (v2.1; its ``parts_open``, kept apart from
-    ``blocked_by``). ``today`` is required: the UTC date, a date or ``YYYY-MM-DD`` (an aware datetime
+    ``blocked_by``). An item that cannot be read, a retired item (``hold``, a role in ``decision (…)``), an
+    entry in neither the ledger nor the archive, or another repo's entry the reader cannot resolve keeps the block.
+    ``today`` is required: the UTC date, a date or ``YYYY-MM-DD`` (an aware datetime
     is taken as its UTC date). ``resolve`` answers a ``<repo>#TD-NNN`` item (see ``Resolve``); without
     one, such an item keeps its block. ``undeclared`` also flags a header field with no vocabulary,
     when the ledger declares any. A parent's record carries ``parts_gates`` (v2.4): each gate that holds
@@ -1836,19 +1838,21 @@ def parse_replies(text: str) -> list[tuple[str, str, str]]:
 @dataclass
 class BoardItem:
     due: date | None
-    line: int = 0  # 1-based line in the board; 0 when parsed from a string with no file
+    line: int = 0  # a v2 item's 1-based line in its board file; 0 for an item file
     answers: list[str] = field(default_factory=list)  # the labels
     default: str | None = None  # the label marked ` (default)`
     consequences: list[str] = field(default_factory=list)  # parallel to answers; "" for none
     # A decided item is NOT done: it stays on the board, and stays due, until whoever acts on
     # it closes it — but it is no longer the person's to-do.
     decided: tuple[str, date] | None = None
-    decided_by: str | None = None  # who gave the Decided: answer, its `(by <person>)` (v2.3)
+    decided_by: str | None = None  # who gave the `Decided` answer, its `by <person>` (v2.3)
     bad_due: str | None = None  # the text after "Due:" when it is not a date
     kind: str | None = None  # decide | act | look | watch | fyi, or None when unmarked
     fyi_due: bool = False  # an fyi item that carries a Due: anyway — ignored, and flagged
-    # The item's detail block — the lines under it indented deeper than its `-`, common indent
-    # removed. No edit touches it: Due:/Answers:/Decided:/replies stay on the head line.
+    # The item's detail block. An item file's is its body: the lines between its header block and its `**Log:**`
+    # (or its end), the blank ones at either end dropped. A v2 item's is the lines under it indented deeper than
+    # its `-`, common indent removed. An edit leaves it as it is: an item file's fields are in its header and its
+    # replies in its Log, a v2 item's both on its one line.
     detail: list[str] = field(default_factory=list)
     hide_until: date | None = None  # `Hide until:` (v2.3): left out of what needs the person until then
     lifts: list[str] | None = None  # `Lifts:` (v2.3): the answers that lift; None means `Go`
@@ -1857,18 +1861,21 @@ class BoardItem:
     scope: str | None = None  # `Scope` (v3.4): the kind of decision a decide is; None when absent or no name
     decided_delegate: str | None = None  # (v3.4) the delegate who wrote a delegated `Decided`; None otherwise
     decided_scope: str | None = None  # (v3.4) the scope a delegated `Decided` names; None otherwise
-    # v3.0's item file (parse_item()); a v2 item keeps these defaults until the reader fills them (B2).
-    id: str | None = None  # `YYYY-MM-DD-<8 hex>`, from the file's name; None when it is no id
+    # v3.0's fields, filled for either form: parse_item() reads an item file's, and the v2 reader (_v2_fill()) a v2
+    # item's from its one line, all but `path`, which stays "".
+    id: str | None = None  # `YYYY-MM-DD-<8 hex>`: from the file's name, None when it is no id; a v2 item's is made
+    # from its date and its item_key(), None with no readable date
     path: str = ""  # the file's path relative to the board's directory; "" for a v2 item
-    words: str = ""  # the item's words: an item file's heading
+    words: str = ""  # the item's words: an item file's heading, a v2 line less its prefix, fields and replies
     added: date | None = None  # `Added`, a day; None when absent or no day
     session: str | None = None  # `Session`'s name, None for none
     host: str | None = None  # `Session`'s host, after its ` on `
     context: str | None = None  # `Context`'s value; None when it has none
     closed: tuple[date | None, str | None] | None = None  # (date, why) of `Closed`; None while open
-    replies: list[tuple[str, str, str]] = field(default_factory=list)  # (by, YYYY-MM-DD, words), the Log's
-    fields: list[tuple[str, str]] = field(default_factory=list)  # every header field as written, in order
-    raw: str = ""  # an item file's text as read, every byte
+    replies: list[tuple[str, str, str]] = field(default_factory=list)  # (by, YYYY-MM-DD, words): the Log's, or a v2 line's
+    # An item file's header fields, every one as written, in order; a v2 line's as its split file's header has them.
+    fields: list[tuple[str, str]] = field(default_factory=list)
+    raw: str = ""  # an item file's text as read, every byte; a v2 item's line as written, without its detail
     # A v2 item's detail block as its file indents it (each line right-trimmed, no indent cut), for show_board()
     # (v3.0, B3); [] for an item file, whose detail is at column 0.
     detail_source: list[str] = field(default_factory=list)
@@ -2198,9 +2205,9 @@ def _lifting(label: str, lifts: list[str] | None, offered: Sequence[str]) -> boo
 
 
 def closes(item: BoardItem | str, label: str, entries_after: Mapping[str, str]) -> bool:
-    """Whether answering ``label`` on ``item`` (a line or a BoardItem) closes it in the same write (v2.4, SPEC
-    *Closing on the answer*): on an item whose Context names exactly one gate, a waiting-only answer, and a lifting
-    one when the Context also names exactly one entry, this repo's (a bare ``TD-n``), and nothing listed still
+    """Whether answering ``label`` on ``item`` (a BoardItem or an item file's text) closes it in the same
+    write (v2.4, SPEC *Closing on the answer*): on an item whose Context names exactly one gate, a waiting-only
+    answer, and a lifting one when the Context also names exactly one entry, this repo's (a bare ``TD-n``), and nothing listed still
     carries the gate after the write — neither that entry nor any `Parts:` id, read from ``entries_after`` (id to
     text; an id it lacks carries nothing). With no gate, or two or more, no answer closes it. Any other answer is a
     work order and leaves it open. A BoardItem, or an item file's text (v3.0, D7's one rule), is read from its fields; any other string, a v2 line among them, is refused."""
@@ -3071,8 +3078,11 @@ def board_problems(board: Board, old: Board | None = None) -> list[tuple[str, st
     """The board's gate (v3.0, *The gate*), on a ``Board`` read from a directory: a consumer calls it on the
     board as the edit leaves it, with the board as the edit found it. First `README.md`'s `People:` problems
     (people_problems(), v2.3), whose note on a board with none opens `ℹ` and is no fault, and its
-    `Answered by:` problems (answered_by_problems(), v2.4), as their pairs come, its `Delegates:` problems (v3.4)
-    and its `Not answers:` problems (not_answers_problems(), v4.0); then ``(path, problem)`` for each open item whose id no item of ``old`` (a ``Board`` of either form, read whole; open or closed) has:
+    `Answered by:` problems (answered_by_problems(), v2.4), as their pairs come, its `Delegates:` problems
+    (delegates_problems(board, old), v3.4) and its `Not answers:` problems (not_answers_problems(), v4.0); then,
+    with ``old`` None alone, ``(path, note)`` for each open item whose delegated answer the board's current
+    `Delegates:` no longer covers (delegation_covers(), v3.4), a note that opens `ℹ` and is no fault; then
+    ``(path, problem)`` for each open item whose id no item of ``old`` (a ``Board`` of either form, read whole; open or closed) has:
     ``item_file_problem()``'s fault and, on a new `decide` whose Context names a gate, a `People:` that does not
     list its person. ``old`` None judges every open item. A ``Board`` read from a file is refused (``Refused``):
     the gate judges item files."""
@@ -3153,8 +3163,9 @@ def subject(tool: str, action: str, text: str, *, id: str, to: date | str | None
 
 
 def queue_subject(tool: str, action: str, ids: list[str]) -> str:
-    """The one-line commit subject of a rank file write by `tool`: ``queue: rank|join|prune TD-a, TD-b (<tool>)``,
-    the ids in id order. A rank sets a moved card's lines, a join a newcomer's, a prune removes a done card's."""
+    """The one-line commit subject of a rank file write by `tool`: ``queue: rank|join|prune|respace TD-a, TD-b
+    (<tool>)``, the ids in id order. A rank sets a moved card's lines, a join a newcomer's, a prune removes a done
+    card's, and a respace rewrites the keys it shortens (``respace()``), naming the ids whose keys changed."""
     if action not in QUEUE_ACTIONS:
         raise Refused(f"unknown queue action {action}")
     if not ids or not all(ID_ITEM_RE.match(t) for t in ids):
@@ -5874,7 +5885,7 @@ _ENTRY_ARGS = {"set": {"fields", "title"}, "note": {"words"}, "edit": {"section"
                "archive": {"why", "pr", "pointer", "as_is", "superseded_by", "dropped"}, "reopen": {"why"},
                "renumber": {"new"}, "rename_ref": {"old", "new"}}  # each action's keyword arguments
 _DATED_ACTIONS = ("note", "archive", "reopen")  # the actions that write today's date
-_TODAY_ACTIONS = _DATED_ACTIONS + ("set", "edit")  # also take today (v2.5): set and edit only to date a gate
+_TODAY_ACTIONS = _DATED_ACTIONS + ("set", "edit")  # also take today (v2.5): set and edit only to date a gate or a retitle
 PR_IN_TEXT_RE = re.compile(r"#\d+")  # a consumer reads the first `#<digits>` of a Resolved line as its PR
 ISO_DAY_RE = re.compile(r"\d{4}-\d{2}-\d{2}")  # the one form a date is written in
 
@@ -6551,9 +6562,9 @@ def edit_entry(text: str, action: str, *, today: date | str | None = None, field
       keeps its first copy (v2.4).
 
     ``today`` is the caller's date, required by note, archive and reopen, and taken by set and edit (v2.5),
-    which require it only to date a gate: set's Blocked by adding one, or edit making a carried gate's
-    Event section a new or changed ``host-log`` check, which appends ``gate added: event (<name>)`` (none is
-    read here): a date,
+    which require it only to date a gate or a retitle: set's Blocked by adding a gate, set changing the title
+    (v2.8, the Log line ``retitled: was "<old title>"``), or edit making a carried gate's Event section a new or
+    changed ``host-log`` check, which appends ``gate added: event (<name>)`` (none is read here): a date,
     ``YYYY-MM-DD``, or an aware datetime, written as its UTC date; a naive datetime is refused. A writer
     that appends to the Log refuses one that is not the body's last section. Every edit is refused for an entry
     ``canonical()`` refuses, and unless the result reads back exactly the change meant — the id,
@@ -9680,7 +9691,8 @@ def _pt_fences(text: str, spellings: list[str]) -> str:
 
 def _pt_spans(text: str, spellings: list[str]) -> str:
     """``text`` with each code span replaced by a stand-in: a run of n backticks, text holding no run of
-    exactly n backticks and no blank line, then n backticks; a backtick with no partner is plain."""
+    exactly n backticks, no blank line and no fenced block's stand-in, then n backticks; a backtick with no
+    partner is plain (TD-287)."""
     out: list[str] = []
     pos = 0
     runs = list(_pt_BACKTICKS_RE.finditer(text))
@@ -9689,7 +9701,8 @@ def _pt_spans(text: str, spellings: list[str]) -> str:
         opener = runs[k]
         n = len(opener.group())
         close = next((r for r in runs[k + 1:] if len(r.group()) == n), None)
-        if close is None or re.search(r"\n[ \t]*\n", text[opener.end():close.start()]):
+        inside = text[opener.end():close.start()] if close is not None else ""
+        if close is None or _pt_SI in inside or re.search(r"\n[ \t]*\n", inside):
             k += 1
             continue
         out.append(text[pos:opener.start()])
@@ -9932,8 +9945,8 @@ VERSION_RE = re.compile(r"^Ledgerboard:\s*(\d+)\s*$", re.MULTILINE)
 
 def format_major(text: str) -> int:
     """The major version a ledger or board declares on its `Ledgerboard: N` preamble line (before its
-    first entry or item); 1 when none. Nothing here calls it: a reader calls ``version_problem``
-    before it trusts what it parsed."""
+    first entry or item); 1 when none. A reader calls ``version_problem`` before it trusts what it
+    parsed."""
     pre = COMMENT_RE.sub("", text)
     first = re.search(r"^(?:## TD-\d+:|\s*-\s*\[[ xX]\]\s)", pre, re.MULTILINE)  # the first entry or item
     m = VERSION_RE.search(pre[: first.start() if first else len(pre)])

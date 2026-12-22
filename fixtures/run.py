@@ -67,9 +67,10 @@ Fixtures, each an invented input and its expected JSON:
   ``delegates_problems()`` and ``board_problems()`` (each with an ``old`` board, where the case gives one),
   ``delegation_covers()``, ``delegates_changed()`` and ``delegate_problem()``; or ``parse_decided_delegation()`` of a
   ``Decided`` value. A ``Refused`` is recorded as ``{"refused": why}``.
-- ``sweep/cases.json`` → ``sweep/expected.json`` (v2.4): ``sweep()`` and ``covers()`` over ``sweep/``'s ledger and
-  boards, each read whole through ``load_board()`` (v3.0: a board names its file, its archive beside it as
-  ``<stem>_archive.md``, or a ``dir``; ``to_close`` lists ids, ``covers()`` names each item by id); the ``sets``,
+- ``sweep/cases.json`` → ``sweep/expected.json`` (v2.4): ``sweep()`` (``runs``, each on its own dates) and
+  ``covers()`` over ``sweep/``'s ledger and boards, each read whole through ``load_board()`` (v3.0: a board
+  names its file, its archive beside it as ``<stem>_archive.md``, or a ``dir``; ``to_close`` lists ids, ``covers()``
+  names each item by id); the ``sets``,
   each its own boards over the same ledger; ``rerun``, over each v2 board's split (v3.0), the first run's closes and
   filings made there; and ``split``, a run with a v2 board replaced by its split, made in memory, compared as two
   reads of one board are; and ``parts_problems()`` (v2.6) of each ``parts_problems`` case's item file against its own entries and
@@ -80,7 +81,20 @@ Fixtures, each an invented input and its expected JSON:
   swept with its ``resolve`` and swept again once its filings and closes are made — a decision deferred behind
   a blocker in flight. ``rules`` (TD-219): each case its own entries and boards, written in ``cases.json`` as fields,
   swept once per ``days`` date, so a window's last day and the day after it stand side by side: when a date lifts,
-  when a question is asked again, which answer owes a lift, and each condition of the close rule.
+  when a question is asked again, which board it is asked on, when an item already open stops one being filed, which
+  answer owes a lift, and each condition of the close rule.
+  ``refused``: ``sweep()`` of the same ledger and boards given a bad ``repo``, a ``repo`` none of the boards is, or a
+  negative ``reask_days``, and why it refuses each. ``answers`` (v3.3): ``sweep()`` over a ledger and a v3 board of
+  its own, ``sweep/answers/``, whose entries carry their own ``Answers`` and ``Lifts``: the decide filed for each
+  offers them, or ``Go | Not yet`` where the entry has none or they cannot be offered. ``entry_answers`` (v3.3):
+  ``entry_answers()`` of each case's one entry, its whole ``text`` or a ``body`` put after ``ENTRY_ANSWERS_HEAD``:
+  ``{"ok": …}``, the answers, the default's index and the labels that lift, or null where it offers none, or
+  ``{"error": "Refused"}``. ``delegated`` (v3.4): ``sweep()`` over each case's own ledger and v3 board, as
+  ``answers`` is run, where a delegate answered for the person: an open work order covers its gate, and a closed
+  lifting answer owes its lift while the gate stands. ``near`` (v3.6, TD-152): ``sweep()`` over each case's own
+  ``sweep/near/<case>/`` ledger and v3 board, and a second board, ``other/``, where it names one, then swept again
+  once its closes and filings are made: the open items that name an entry but do not cover its gate, listed under
+  the result's ``near`` and named in the decide it files, and the items that are not near.
 - ``ledger/belowheader.md`` (TD-049): a ``decision`` gate below the header block — ``check()`` gives its ℹ and
   reads on, where v2.4 raised, so the next entry's reassign note still comes.
 - ``ledger/below_spelled.md`` (TD-268, v4.0): a ``Blocked by`` below the header in each spelling the header takes
@@ -120,6 +134,12 @@ Fixtures, each an invented input and its expected JSON:
   a fence, in a comment or in an old spelling is none, and one in lower case is one.
 - ``ledger/cross_unresolved.md`` (TD-305): another repo's entry the resolver cannot read keeps the block and is
   flagged, saying why.
+- ``ledger/blocker_reads.md`` (TD-307): an empty item between commas is skipped; another repo's blocker with the
+  number of the entry's own part is no ``legacy-part``; and another repo's superseded blocker is followed to a
+  successor in a third repo, while a successor that is no id is never asked of the resolver (which would answer
+  ``far#junk``) and keeps the block.
+- ``ledger/table_priority.md`` (TD-307): a v1 entry with no Priority takes its row's in the summary table, and one
+  with its own keeps it.
 - ``ledger/parts.md`` (v2.1): ``Part of`` — a parent with open and with archived parts, the order,
   and each check; ``components()`` of it joins through the field.
 - ``ledger/cards_after_gate.md`` (TD-177): ``components()`` joins a ``Blocked by`` id written after a gate
@@ -1290,8 +1310,9 @@ def rules_cases(L, spec: dict) -> dict:
     (``_parts_entry()``'s fields, and a ``log``) and its ``boards`` (a name's items by id, each ``_rules_item()``'s
     fields; a closed one lies in the archive month of its close), once per date of ``days`` (``today_local``; the UTC
     day is the same unless the case gives ``utc``). ``people`` is each board's ``People:``, ``pat`` where it names
-    none, and null for no line. Kept per date: each item filed as ``[kind, context, text]``, the ids closed and the
-    gates lifted, each left out when there is none."""
+    none, and null for no line; ``urls`` gives a board an origin of its own, in place of the top-level one (TD-315).
+    Kept per date: each item filed as ``[kind, context, text]``, the ids closed and the gates lifted, each left out
+    when there is none."""
     urls = {b["basename"]: b["url"] for b in spec["boards"]}
     out = {}
     for c in spec["rules"]:
@@ -1309,7 +1330,7 @@ def rules_cases(L, spec: dict) -> dict:
             for i, it in items.items():
                 at = f"archive/{it['closed'][:7]}/{i}.md" if "closed" in it else f"{i}.md"
                 fs[f"{name}/{at}"] = _rules_item(it)
-            boards.append((urls[name], name, L.load_board(name, dict_ls(fs), fs.get)))
+            boards.append((c.get("urls", {}).get(name, urls[name]), name, L.load_board(name, dict_ls(fs), fs.get)))
         results = {(t, e): got for t, e, got in c.get("results", [])}
         runs = {}
         for day in c["days"]:

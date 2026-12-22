@@ -267,12 +267,17 @@ refuses (`_entry_parts()` alone; `check()` calls no `canonical()`) is not read f
    `{path, why}`). B3 is blocked by one `pr-merged <repo>#<n>` event per consumer migrate PR; its builder then runs
    `migrate-body --check` on each consumer's `origin/main` ledger, read through refs, and records the result in
    B3's PR. This package runs nothing of a consumer's. A ledger's `Ledgerboard: 2` declares its directory form, not this reading,
-   and stays: a migrated ledger reads the same under v3.N and v4.0, bar a non-strict lead inside a comment (below). The reader reads D1 and D3 alone: a
-   non-strict lead is prose, a data field is its line. Nothing in a migrated ledger reads differently, except a
+   and stays: a migrated ledger's sections and fields read the same under v3.N and v4.0, bar a non-strict lead inside a
+   comment (below), and its `ask-missing` flags may not (as built, below). The reader reads D1 and D3 alone: a
+   non-strict lead is prose, a data field is its line. Nothing else in a migrated ledger's sections reads differently, except a
    non-strict lead on a line inside a comment, which D2 leaves unflagged and unrewritten: a section under v3.N,
    prose under v4.0, and hidden text either way. As built (B3, TD-135): `migrate-body` still reads a `lead-form`
    paragraph as a section, so a late ledger is cured, and reads an old-form lead inside a comment as v4.0 does, as
-   prose: where one stood between an Ask and more words, those words are the Ask's, and move to its Context.
+   prose: where one stood between an Ask and more words, those words are the Ask's, and move to its Context. The
+   claim of a same reading does not hold for `ask-missing`, which v4.0 reads from the `Ask` section: on a gated entry
+   whose `**Ask:**` line stands only inside a code fence, v4.0 flags it and v3.N did not, and one whose only Ask is a
+   lower-case `**ask:**` section v3.N flagged and v4.0 does not. `migrate-body` rewrites neither, so `--check` exits 0
+   on both (TD-319).
 
 The way not taken, **one v4.0** that reads strictly at once, makes every unmigrated consumer ledger read differently
 on the day it vendors (44 open ShiftLead `Done when` sections joining their Fix), and needs the migrate run in the

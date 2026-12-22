@@ -71,6 +71,116 @@ class Resolver(unittest.TestCase):
         self.assertFalse(r["entries"][0]["pickable"])
 
 
+class PickableDocNamesEveryHold(unittest.TestCase):  # TD-290: the docstring names every reason an entry is held
+    def test_each_item_the_docstring_names_keeps_the_block(self):
+        for item in ("hold", "soon", "decision (pat) pick one", "TD-099", "far#TD-009"):
+            with self.subTest(item=item):
+                ledger = f"# Ledger\n\n## TD-001: One\n\n**Priority:** High\n**Blocked by:** {item}\n"
+                r = L.pickable(ledger, "", today=TODAY)
+                self.assertEqual([e["id"] for e in r["blocked"]], ["TD-001"])
+
+    def test_the_docstring_names_them(self):
+        doc = " ".join(L.pickable.__doc__.split())
+        self.assertIn("An item that cannot be read, a retired item (``hold``, a role in ``decision (…)``), an entry "
+                      "in neither the ledger nor the archive, or another repo's entry the reader cannot resolve keeps "
+                      "the block.", doc)
+
+
+class QueueSubjectDocNamesEveryAction(unittest.TestCase):  # TD-296: the docstring names each queue action
+    def test_each_action_is_named(self):
+        doc = " ".join(L.queue_subject.__doc__.split())
+        self.assertIn("rank|join|prune|respace", doc)
+        for action in L.QUEUE_ACTIONS:
+            self.assertIn(f"a {action} ", doc)
+
+    def test_a_respace_subject(self):
+        self.assertEqual(L.queue_subject("t", "respace", ["TD-2", "TD-1"]), "queue: respace TD-1, TD-2 (t)")
+
+
+class BoardProblemsDocListsEveryKind(unittest.TestCase):  # TD-294: the docstring names each step, in order
+    def test_each_step_in_the_order_the_gate_gives_them(self):
+        doc = " ".join(L.board_problems.__doc__.split())
+        steps = ["people_problems()", "answered_by_problems()", "delegates_problems(board, old)",
+                 "not_answers_problems()", "with ``old`` None alone", "delegation_covers()",
+                 "item_file_problem()"]
+        at = [doc.find(s) for s in steps]
+        self.assertNotIn(-1, at, dict(zip(steps, at)))
+        self.assertEqual(at, sorted(at))
+
+    def test_the_gate_calls_them_in_that_order(self):
+        import inspect
+        src = inspect.getsource(L._board_gate)
+        calls = ["people_problems(", "answered_by_problems(", "delegates_problems(", "not_answers_problems(",
+                 "delegation_covers(", "item_file_problem("]
+        at = [src.find(c) for c in calls]
+        self.assertNotIn(-1, at)
+        self.assertEqual(at, sorted(at))
+
+
+class BoardItemCommentsDescribeBothForms(unittest.TestCase):  # TD-298: the field comments against both readers
+    FILE = ("## Pick a colour\n\n**Kind:** decide\n**Added:** 2026-01-02\n**Session:** s1 on h1\n"
+            "**Context:** TD-001\n**Answers:** Red | Blue\n\nFirst line.\n\n  - nested\n\n**Log:**\n"
+            "- 2026-01-03: ann: why not green?\n")
+
+    def test_an_item_file(self):
+        it = L.parse_item(self.FILE, "2026-01-02-0123abcd.md")
+        self.assertEqual(it.detail, ["First line.", "", "  - nested"])  # the body, blank ends dropped
+        self.assertEqual((it.line, it.id, it.path, it.detail_source),
+                         (0, "2026-01-02-0123abcd", "2026-01-02-0123abcd.md", []))
+        self.assertEqual((it.words, it.replies, it.raw),
+                         ("Pick a colour", [("ann", "2026-01-03", "why not green?")], self.FILE))
+
+    def test_a_v2_item_has_the_item_file_fields_filled(self):
+        line = "- [ ] 2026-01-02 (session s1 on h1) — Decide: pick a colour. Context: TD-001. Answers: Red | Blue"
+        it, = L.parse_board(f"# Board\n\n{line}\n    First line.\n      - nested\n")
+        self.assertEqual((it.line, it.detail), (3, ["First line.", "  - nested"]))
+        self.assertEqual(it.detail_source, ["    First line.", "      - nested"])
+        self.assertEqual((it.path, it.raw, it.added, it.session, it.host, it.context),
+                         ("", line, date(2026, 1, 2), "s1", "h1", "TD-001"))
+        self.assertEqual(it.id, f"2026-01-02-{L.key_id(L.item_key(line))}")
+        self.assertIn(("Answers", "Red | Blue"), it.fields)
+        self.assertTrue(it.words)
+        undated, = L.parse_board("- [ ] Look: no date here\n")
+        self.assertIsNone(undated.id)
+
+    def test_the_comments_name_both_forms(self):
+        import inspect
+        src = " ".join(inspect.getsource(L.BoardItem).replace("#", " ").split())
+        self.assertIn("An item file's is its body", src)
+        self.assertIn("A v2 item's is the lines under it", src)
+        self.assertIn("filled for either form", src)
+        self.assertNotIn("head line", src)
+        self.assertNotIn("until the reader fills them", src)
+
+
+class FormatMajorDocMakesNoCallerClaim(unittest.TestCase):  # TD-292: the module does call format_major()
+    def test_the_module_calls_it(self):
+        import inspect
+        src = inspect.getsource(L)
+        self.assertGreater(src.count("format_major("), src.count("def format_major("))
+
+    def test_the_docstring_says_nothing_calls_it_no_more(self):
+        doc = " ".join(L.format_major.__doc__.split())
+        self.assertNotIn("Nothing here calls it", doc)
+        self.assertIn("A reader calls ``version_problem`` before it trusts what it parsed.", doc)
+
+
+class ClosesDocNamesWhatItTakes(unittest.TestCase):  # TD-293: closes() takes a BoardItem or an item file, no v2 line
+    ITEM = ("## Go?\n\n**Kind:** decide\n**Added:** 2026-01-10\n**Context:** decision (pat)\n"
+            "**Answers:** Go | Not yet\n")
+
+    def test_it_takes_a_boarditem_or_an_item_file_and_refuses_a_v2_line(self):
+        self.assertTrue(L.closes(self.ITEM, "Not yet", {}))
+        self.assertTrue(L.closes(L.parse_item(self.ITEM), "Not yet", {}))
+        with self.assertRaisesRegex(L.Refused, "not an item file"):
+            L.closes("- [ ] Go? — **Context:** decision (pat)", "Not yet", {})
+
+    def test_the_docstring_names_only_those(self):
+        doc = " ".join(L.closes.__doc__.split())
+        self.assertNotIn("a line or a BoardItem", doc)
+        self.assertIn("(a BoardItem or an item file's text)", doc)
+
+
 class OddResolvers(unittest.TestCase):
     def test_odd_output_is_unresolved_never_an_error(self):
         for got in (None, ("open",), ("a", "b", "c"), {"state": "open"}, {"why": None}, {"state": "archived", "why": None}):
@@ -350,6 +460,13 @@ class Fixtures(unittest.TestCase):
         self.assertIn("ask_subject_parts", judges)
         line = next(b for b in self.bullets if b.startswith("``grammar/"))
         self.assertEqual({j for j in judges if f"``{j}()``" not in line}, set())
+
+    def test_the_sweep_line_names_every_set_of_cases(self):  # TD-301
+        spec = json.loads((ROOT / "fixtures" / "sweep" / "cases.json").read_text(encoding="utf-8"))
+        sets = set(spec) - {"repo", "boards", "results"}  # what the sets are run over
+        self.assertLessEqual({"answers", "entry_answers", "delegated", "near", "refused"}, sets)
+        line = next(b for b in self.bullets if b.startswith("``sweep/"))
+        self.assertEqual({s for s in sets if f"``{s}``" not in line and f"``{s}()``" not in line}, set())
 
     def test_fixtures_pass(self):
         r = subprocess.run([sys.executable, str(ROOT / "fixtures" / "run.py")], capture_output=True, text=True, encoding="utf-8", check=False)
@@ -1312,6 +1429,16 @@ class Retitle(unittest.TestCase):  # v2.8 (TD-068 B1): what the fixtures do not 
         self.assertEqual(L.log_line(out.splitlines()[-1])["kind"], "retitled")
         self.assertEqual(L.gate_added(out, "until 2026-03-01"), None)
 
+    def test_the_docs_of_today_name_the_retitle(self):  # TD-291: a retitle needs today as a new gate does
+        with self.assertRaisesRegex(L.Refused, "set retitles the entry, which the Log dates — pass today"):
+            L.edit_entry(self.ENTRY, "set", title="New")
+        doc = " ".join(L.edit_entry.__doc__.split())
+        self.assertIn("which require it only to date a gate or a retitle:", doc)
+        self.assertIn("set changing the title", doc)
+        source = (ROOT / "ledgerboard" / "__init__.py").read_text(encoding="utf-8")
+        line = next(t for t in source.splitlines() if t.startswith("_TODAY_ACTIONS ="))
+        self.assertIn("only to date a gate or a retitle", line)
+
     def test_each_refusal_names_the_verb_to_use(self):
         stray = self.ENTRY + "\n**Status:** a stray\n"
         nohdr = self.ENTRY.replace("**Status:** Open\n", "") + "\n**Status:** Open\n"
@@ -1497,6 +1624,29 @@ class CoversClosedOnADirBoard(unittest.TestCase):  # TD-281: SPEC *Reading a boa
             with self.subTest(words=words):
                 self.assertIn(words, spec)
         self.assertIn("`archive/` or carrying a ``Closed:`` outside it", L.covers.__doc__)
+
+
+class VersionsNameOnlyTakeableReleases(unittest.TestCase):  # TD-285: v3.1 was never tagged; v3.2 carries it
+    NEVER_TAGGED = {"3.1"}
+
+    def versions(self):
+        spec = (ROOT / "SPEC.md").read_text(encoding="utf-8")
+        return spec[spec.index("\n## Versions\n"):spec.index("\n## Appendix: grammar\n")]
+
+    def test_a_release_never_tagged_leads_no_paragraph_but_the_one_saying_so(self):
+        leads = re.findall(r"^\*\*v(\d+\.\d+)('s)? ([^*]*)\*\*", self.versions(), re.M)
+        for v, _, words in leads:
+            if v in self.NEVER_TAGGED:
+                with self.subTest(v=v):
+                    self.assertEqual(words, "was never tagged:")
+        self.assertIn("3.1", [v for v, _, _ in leads])
+        self.assertNotIn("when it takes\nv3.1", self.versions())
+
+    def test_v3_2_says_what_it_changes_over_v3_0(self):
+        text = self.versions()
+        self.assertIn("**v3.2 adds `decision-missing`**", text)
+        self.assertIn("What v3.2 changes over v3.0 is `decision-missing`", text)
+        self.assertNotIn("and no existing function's output\nchanges", text)
 
 
 class UnliftedAnswer(unittest.TestCase):  # v2.7 (TD-056): a lifting answer closed with no lift; odd inputs
@@ -2578,6 +2728,35 @@ class LedgerReadmeTemplate(unittest.TestCase):  # TD-171: the template docs/ledg
         recs = L.check(old + entry, "", old=old, today="2026-01-15")
         self.assertEqual([r["text"] for r in recs if r["id"] == "TD-001"], [])
         self.assertEqual(L.canonical(entry), entry)
+
+    def test_the_notes_name_every_retired_word_and_grade_it_as_check_does(self):  # TD-300
+        text = (ROOT / "docs" / "ledger" / "README.md").read_text(encoding="utf-8")
+        notes = text[text.index("- Retired words are never written"):text.index("- `Type` is debt")]
+        fields, gates, status = (" ".join(part.split()) for part in notes.split("\n  - ")[1:])
+        today = (*L.STAGE_WORDS, "done", "moved", "obe")
+        self.assertEqual(set(L.STATUS_WORDS) - {"open", "resolved", "superseded", "dropped"}, set(today))
+        for part, words in ((fields, L.RETIRED_FIELDS), (gates, (*L.RETIRED_GATES, *L.RETIRED_ROLES)), (status, today)):
+            for word in words:
+                self.assertIn(f"`{word}`", part.lower())
+
+        def errors(header):
+            head = {"Priority": "Low", "Status": "Open", **header}
+            entry = "## TD-001: T\n\n" + "".join(f"**{k}:** {v}\n" for k, v in head.items()) + "\n**Why:** w.\n"
+            ledger = "# Ledger\n\nLedgerboard: 2\n\n" + entry
+            recs = L.check(ledger, "", today="2026-01-15")
+            return {r["level"] == "error" for r in recs if "retired" in r["text"].lower()}
+        self.assertIn("Four header fields, each an error", fields)
+        self.assertEqual(len(L.RETIRED_FIELDS), 4)
+        for field in L.RETIRED_FIELDS:
+            self.assertEqual(errors({field.capitalize(): "x"}), {True}, field)
+        self.assertIn("each is a note, not an error", gates)
+        for item in (*L.RETIRED_GATES, *(f"decision ({r})" for r in L.RETIRED_ROLES)):
+            self.assertEqual(errors({"Blocked by": item}), {False}, item)
+        self.assertIn("after it on the line, is an error", gates)
+        self.assertEqual(errors({"Blocked by": "decision (pat) which one"}), {True})
+        self.assertIn("each an error", status)
+        for word in today:
+            self.assertEqual(errors({"Status": word.capitalize()}), {True}, word)
 
 
 class ItemFileContextPeriod(unittest.TestCase):  # TD-186: an item file's Context is recorded as written
