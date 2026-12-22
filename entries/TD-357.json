@@ -2,22 +2,29 @@
  "id": "TD-357",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-357",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-357",
  "pr": 713,
- "entered_at": "2026-12-22T22:04:31Z",
+ "entered_at": "2026-12-22T22:08:50Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "7129c0b7cfcf23caddcae005495ba1886ddaa634",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-22T22:04:31Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read 7129c0b against TD-357's Done when and SPEC. Ready. Suite (566), fixtures (566) and ruff pass at this head; cadence/precheck is green. The four new repointed-link carve-out fixtures take review on main's module and pass here. 24 real-writer closes of two mutually linked items (either order, same and different months, odd link spellings) all keep the ledger-lift carve-out. Finding 1 (nit, non-blocking): SPEC says the ledger lift's head entry may be lift_gate()'s bytes as written or repointed, but no ledger_lift fixture holds the as-written half: making ledger_lift_verdict() accept only _repoint(want, ...) breaks no verdict fixture. The decide verdict has that case ('a lift whose lifted entry links the item and is left as written'); a ledger_lift twin would hold it.",
+   "by": "ao-ledgerboard-review-td-357",
+   "to": "protected-read",
+   "head": "7129c0b7cfcf23caddcae005495ba1886ddaa634",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-357",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.356 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-22T22:05:05Z",
+    "ended": "2026-12-22T22:08:50Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 329037,
+      "cache_write": 98644,
+      "input": 12,
+      "output": 7530,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.0056
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-22T22:08:50Z"
   }
  ],
  "intent": null,
