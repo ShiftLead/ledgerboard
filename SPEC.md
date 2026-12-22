@@ -57,9 +57,9 @@ blank line is the field and one below is a misplaced section. **For `Priority`, 
 line of the name is read, a value of whitespace alone, a no-break space among it, is empty: below the header such a
 line is passed over for a later one that says something, a header line holding one lacks its field wherever a line
 below says something, and it is otherwise read as a blank line is. That goes for both paragraphs of a header under a
-heading with no title (below); of two lines of one name in a titled entry's header block, only a blank one is passed
-over. `Blocked by` does not follow: every line's items are read, so none hides another, and such a value is an item
-no tool can read, which holds the entry. **Where several such lines name one field** (v4.0), one
+heading with no title (below), and for two lines of one name in a titled entry's header block. `Blocked by` does not
+follow: every line's items are read, so none hides another, and such a value is an item no tool can read, which holds
+the entry. **Where several such lines name one field** (v4.0), one
 with an empty value is passed over for one that says something. `Blocked by` is then every line's items together, a
 value written twice read once, so each line's blocker holds the entry; `Priority`, `Type` and `Part of` are the first
 line in the spelling above, else the first line. Such a line is the entry's field, not a misplaced section: `check()`
@@ -3209,9 +3209,10 @@ before, and no item key, canonical form or Log line changes.
 **v4.0 passes over a `Priority`, `Type` or `Part of` of whitespace alone** (TD-339; *The ledger*): a `**Priority:**`
 below the header holding only a no-break space (or other whitespace past space, tab and CR) no longer hides a later
 line of its name, and likewise `Type` and `Part of`, where v3.5 read the later line. A header line holding one lacks
-its field wherever a line below says something. Where nothing else says anything, such a `Priority`, `Type` or `Part
-of` below a header that lacks the field is a misplaced section, as a blank one is (below), and no edit refuses the
-entry. `Blocked by` reads as before. No item key, canonical form or Log line changes.
+its field wherever a line below says something, and a second header line of its name that says something is read in its
+place. Where nothing else says anything, such a `Priority`, `Type` or `Part of` below a header that lacks the field is a
+misplaced section, as a blank one is (below), and no edit refuses the entry. `Blocked by` reads as before. No item key,
+canonical form or Log line changes.
 
 **v4.0 lifts no blank `Type`, `Blocked by` or `Part of` from below the header** (TD-340; *The ledger*): such a line
 under a header that lacks the field was read as the field, empty, flagged `below-header`, and `canonical()` and every
