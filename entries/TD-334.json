@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-334",
+ "holder": null,
  "branch": "build-td-334",
  "pr": 691,
  "entered_at": "2026-12-22T15:23:10Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "0a9531b925a5e1f3af1b77c7763e1e2e9929eaf2",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "0a9531b925a5e1f3af1b77c7763e1e2e9929eaf2",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-22T15:23:10Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 0a9531b9. Done when is met: with _collapsed() removed from _line_decided, the only fixture that fails is board_split/twins_spacing (556 passed, 1 failed), and the suite fails only in its two tests that run the fixtures. At the head the suite (552) and the fixtures (557) pass; merged with current main, the fixtures pass (557). TD-356's claim holds: with both reply _collapsed() calls removed, the suite and fixtures still pass, and a probe board gets the note it quotes. One finding, not blocking, the same one the earlier review raised: TD-356's Fix does not say which twin's reply carries the extra spaces. A probe shows extra spaces in the open twin's reply do not catch removing the closed reply's _collapsed(); extra spaces in the closed twin's reply catch removing either.",
+   "by": "ao-ledgerboard-protected-read-td-334",
+   "to": "merge",
+   "head": "0a9531b925a5e1f3af1b77c7763e1e2e9929eaf2",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-334",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.355 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-22T15:23:24Z",
+    "ended": "2026-12-22T15:26:52Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 116128,
+      "cache_write": 39984,
+      "input": 6,
+      "output": 2480,
+      "turns": 3,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.3927
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-22T15:26:52Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-334": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "0a9531b925a5e1f3af1b77c7763e1e2e9929eaf2",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
