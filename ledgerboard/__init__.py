@@ -134,7 +134,7 @@ def _status_read(status: str) -> str:
 def _holding_status(values: Sequence[str]) -> str:
     """Of several Status values under a heading with no title (v4.0), the one that holds what waits on the entry: the
     first Dropped, else the first unknown word, else the first Superseded, else the first that says something."""
-    said = [v for v in values if v]
+    said = [v for v in values if v.strip()]  # v4.0: whitespace alone, a no-break space among it, says nothing
     rank = ("dropped", "unknown-status", "superseded", "resolved")
     return min(said, key=lambda v: rank.index(_status_read(v)), default="")  # min() keeps the first of equals
 
@@ -261,7 +261,7 @@ def declarations(text: str) -> list[str]:
 def _says(key: str, value: str) -> bool:
     """A line of this field says something (v4.0, SPEC *The ledger*). For a field one line of which is read, a value of
     whitespace alone, a no-break space among it, says nothing; of ``Blocked by`` it is an item that holds the entry."""
-    one_line = key in ("priority", "type", "part of")
+    one_line = key in ("priority", "type", "part of", "status")
     return bool(value.strip() if one_line else value.strip(" \t\r"))  # a CRLF file's line ending is no value
 
 
@@ -302,12 +302,12 @@ def entries(text: str) -> list[dict]:
         rest = _below_paragraphs(body, n)
         for key, rx in (("priority", PRIORITY_RE), ("type", TYPE_RE), ("blocked by", BLOCKED_RE),
                         ("part of", PART_OF_RE), ("status", STATUS_RE)):
-            blank = key in fields  # v4.0: a header line left blank hides no line below it that says something
+            # v4.0: a header line left blank hides no line below it that says something
             if not _says(key, fields.get(key) or "") and (key != "status" or not title):
                 value = _below_header(rest, key, rx)
-                # v4.0: a blank line below lifts nothing (TD-324, TD-340): it is a misplaced section, and the entry stays
-                # editable. A Status lacked above is the exception, read blank.
-                if value is not None and (_says(key, value) or (key == "status" and not blank)):
+                # v4.0: a blank line below lifts nothing (TD-324, TD-340, TD-369): it is a misplaced section, and the
+                # entry stays editable
+                if value is not None and _says(key, value):
                     fields[key] = value
                     if key not in below:
                         below.append(key)
