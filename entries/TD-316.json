@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-316",
+ "holder": null,
  "branch": "build-td-316",
  "pr": 677,
  "entered_at": "2026-12-22T14:06:42Z",
@@ -14,7 +14,7 @@
  },
  "moves": 5,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -26,9 +26,9 @@
    "outcome": "ship"
   },
   "protected-read": {
-   "head": "bcd3737460eca7b9e3a122377b845cf6320b2111",
+   "head": "e3d73e5885f9e15b9772e9cf601781b26ae4a7f1",
    "stage": "protected-read",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -263,6 +263,70 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-22T14:06:42Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at e3d73e58. No findings. Done when holds: each of the entry's four changes, made on its own copy of the module, changes exactly its own new rules case and none of the other 74. At this head 556 fixture files and 546 tests pass and ruff is clean. Main has since moved to a6b9b65e (#675, which also edits fixtures/run.py): the branch merges into it without conflict, and on that merged tree 556 fixture files and 547 tests pass, ruff is clean and the four changes give the same result. The one earlier answered_by_any case is converted with its result unchanged, no reader of the old key is left, the rules_cases() docstring keeps both the urls and answered_by text, and the PR's claim of no format or module change holds.",
+   "by": "ao-ledgerboard-protected-read-td-316",
+   "to": "merge",
+   "head": "e3d73e5885f9e15b9772e9cf601781b26ae4a7f1",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-316",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.355 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-22T14:09:50Z",
+    "ended": "2026-12-22T14:13:50Z",
+    "models": {
+     "claude-fable-5-2": {
+      "cache_read": 0,
+      "cache_write": 0,
+      "input": 0,
+      "output": 0,
+      "turns": 0,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.0
+      }
+     },
+     "claude-opus-5-6": {
+      "cache_read": 180982,
+      "cache_write": 56999,
+      "input": 8,
+      "output": 3607,
+      "turns": 4,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.5644
+      }
+     }
+    },
+    "spent_before": {
+     "claude-fable-5-2": {
+      "input": 40,
+      "output": 10822,
+      "cache_read": 1975003,
+      "cache_write": 105316,
+      "turns": 20,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 3.1416
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-22T14:13:50Z"
   }
  ],
  "intent": null,
@@ -309,5 +373,10 @@
   }
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "e3d73e5885f9e15b9772e9cf601781b26ae4a7f1",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
