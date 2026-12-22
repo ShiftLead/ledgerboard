@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-355",
+ "holder": null,
  "branch": "build-td-355",
  "pr": 711,
  "entered_at": "2026-12-22T21:42:17Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "7619b06ec6d73ab81eda805bb76e635648af14fc",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "7619b06ec6d73ab81eda805bb76e635648af14fc",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-22T21:42:17Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 7619b06ec6d73ab81eda805bb76e635648af14fc. The Done when holds: a name reads as the same field in the header block and below it. 200,000 generated names over the five patterns (mixed case, dotless and dotted i, long s, Kelvin sign, odd separators) gave no difference between _named() and field_key(), and a scan of all of Unicode shows only the Kelvin sign and the dotted I lower-case to anything holding an ASCII letter, so the one special case in the pattern is complete. With the older module the new fixture fails; at this head 566 tests, 564 fixture checks and ruff pass, and cadence/precheck is green. v3.5 matched the exact spelling only, so no release note is owed. One finding, not blocking, the same one the first review raised: SPEC.md and the docstring say a long s is another letter, but nothing tests it. I made the pattern take a long s for s and all 564 fixture checks still passed. A Status line spelled with a long s, below a heading with no title, would pin it.",
+   "by": "ao-ledgerboard-protected-read-td-355",
+   "to": "merge",
+   "head": "7619b06ec6d73ab81eda805bb76e635648af14fc",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-355",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.356 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-22T21:42:40Z",
+    "ended": "2026-12-22T21:45:09Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 62811,
+      "cache_write": 36519,
+      "input": 4,
+      "output": 1747,
+      "turns": 2,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.3397
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-22T21:45:09Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-355": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "7619b06ec6d73ab81eda805bb76e635648af14fc",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
