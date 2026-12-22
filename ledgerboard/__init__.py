@@ -6269,8 +6269,8 @@ def gate_added(text: str, gate: str) -> date | None:
     """When ``gate`` (as written in Blocked by) was added, on one entry (v2.5, SPEC *The Log*): the date of
     the last ``gate added`` Log line for it in the Log's order (never by date), compared as ``gate_age()``
     compares; None when there is none, or when a ``gate lifted`` line for it follows that line. Unlike
-    ``gate_age()``, it never falls back, and a Log that cannot be read gives None. A Log line inside an HTML
-    comment is none (``log_lines()``, v4.0)."""
+    ``gate_age()``, it never falls back: that last line dated on no day of the calendar gives None, whatever an
+    earlier one says, and so does a Log that cannot be read. A Log line inside an HTML comment is none (``log_lines()``, v4.0)."""
     key, found = _gate_key(gate), None
     try:
         recs = log_lines(text)
@@ -6282,7 +6282,7 @@ def gate_added(text: str, gate: str) -> date | None:
         found = rec["date"] if rec["kind"] == "gate-added" else None
     try:
         return date.fromisoformat(found) if found else None
-    except ValueError:  # a line shaped as a date that is no day (2026-02-30): no day to count from
+    except ValueError:  # the last line's date is no day (2026-02-30): none, never an earlier line's (SPEC *The Log*)
         return None
 
 
@@ -9213,7 +9213,10 @@ def lift_pr_verdict(base_tree: Mapping[str, str], head_tree: Mapping[str, str], 
                     days |= {r["date"] for r in _new_log(base_tree[f], body) if r["date"]}
         if len(days) > 1:
             return review("lift-log-date", f"the new Log lines carry more than one date: {sorted(days)}")
-        t = date.fromisoformat(days.pop()) if days else created
+        day = days.pop() if days else None
+        if day is not None and not _real_day(day):
+            return review("lift-log-date", f"the Log date {day} is no day of the calendar")
+        t = date.fromisoformat(day) if day is not None else created
         try:
             result = decide_lift(b_item, entries_given, label, by, t, people, answered, archived=gone,
                                  delegate=delegate, scope=scope)

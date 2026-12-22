@@ -81,7 +81,8 @@ Fixtures, each an invented input and its expected JSON:
   swept with its ``resolve`` and swept again once its filings and closes are made — a decision deferred behind
   a blocker in flight. ``rules`` (TD-219): each case its own entries and boards, written in ``cases.json`` as fields,
   swept once per ``days`` date, so a window's last day and the day after it stand side by side: when a date lifts,
-  when a question is asked again, which answer owes a lift, and each condition of the close rule.
+  when a question is asked again, which board it is asked on, when an item already open stops one being filed, which
+  answer owes a lift, and each condition of the close rule.
   ``refused``: ``sweep()`` of the same ledger and boards given a bad ``repo``, a ``repo`` none of the boards is, or a
   negative ``reask_days``, and why it refuses each. ``answers`` (v3.3): ``sweep()`` over a ledger and a v3 board of
   its own, ``sweep/answers/``, whose entries carry their own ``Answers`` and ``Lifts``: the decide filed for each
@@ -122,7 +123,10 @@ Fixtures, each an invented input and its expected JSON:
   under a comment, wrapped, or two paragraphs) or its first field alone above the Status: each stays blocked. TD-734
   and TD-735 wait on one with two Status lines that disagree, and stay blocked. TD-732, TD-733, TD-736 and TD-737 are
   open entries of these shapes, every field read; TD-738's second paragraph is its body, and both of TD-739's
-  ``Blocked by`` lines hold it. ``ledger_edit/``'s
+  ``Blocked by`` lines hold it. TD-764 to TD-767 (TD-329): a header of two field lines is not read with the paragraph
+  after it; a header of one is, where that paragraph holds only ``Owner`` or only ``Escaped from``; and under a passed-over
+  title, the header block is not read a second time as the body, so a name spelled with a dotless i there stays
+  another field. ``ledger_edit/``'s
   ``empty_title``, ``comment_title`` and ``note_empty_title`` keep the header, ``set_title_from_empty`` titles it.
   Its ``title_below_heading`` and ``empty_title_status_below``, ``_fields_below`` and ``_two_blockers`` are refused, for a person to put right.
   ``sweep/``'s TD-286 to TD-288 are asked with no title: by entry and gate where there is no Ask, on this repo's board
@@ -1309,8 +1313,10 @@ def rules_cases(L, spec: dict) -> dict:
     (``_parts_entry()``'s fields, and a ``log``) and its ``boards`` (a name's items by id, each ``_rules_item()``'s
     fields; a closed one lies in the archive month of its close), once per date of ``days`` (``today_local``; the UTC
     day is the same unless the case gives ``utc``). ``people`` is each board's ``People:``, ``pat`` where it names
-    none, and null for no line; ``not_answers`` a board's ``Not answers:`` value (v4.0). Kept per date: each item filed as ``[kind, context, text]``, the ids closed and the
-    gates lifted, each left out when there is none."""
+    none, and null for no line; ``urls`` gives a board an origin of its own, in place of the top-level one (TD-315);
+    ``answered_by`` is the ``Answered by:`` of each board that has one;
+    ``not_answers`` a board's ``Not answers:`` value (v4.0). Kept per date: each item filed as
+    ``[kind, context, text]``, the ids closed and the gates lifted, each left out when there is none."""
     urls = {b["basename"]: b["url"] for b in spec["boards"]}
     out = {}
     for c in spec["rules"]:
@@ -1323,13 +1329,13 @@ def rules_cases(L, spec: dict) -> dict:
         for name, items in {"widgets": {}, **c.get("boards", {})}.items():
             people = c.get("people", {}).get(name, "pat")
             head = ["# Needs the user", "", "Ledgerboard: 3"] + ([f"People: {people}"] if people else [])
-            head += ["Answered by: any"] if name in c.get("answered_by_any", []) else []
+            head += [f"Answered by: {c['answered_by'][name]}"] if name in c.get("answered_by", {}) else []
             head += [f"Not answers: {c['not_answers'][name]}"] if name in c.get("not_answers", {}) else []
             fs = {f"{name}/README.md": "\n".join(head) + "\n"}
             for i, it in items.items():
                 at = f"archive/{it['closed'][:7]}/{i}.md" if "closed" in it else f"{i}.md"
                 fs[f"{name}/{at}"] = _rules_item(it)
-            boards.append((urls[name], name, L.load_board(name, dict_ls(fs), fs.get)))
+            boards.append((c.get("urls", {}).get(name, urls[name]), name, L.load_board(name, dict_ls(fs), fs.get)))
         results = {(t, e): got for t, e, got in c.get("results", [])}
         runs = {}
         for day in c["days"]:
@@ -1743,6 +1749,11 @@ def cases(L, root: Path):
     yield root / "person_text" / "expected.json", person_text_cases(L, spec)  # v3.2
 
 
+def expected_text(got) -> str:
+    """An expected JSON file's text, as ``--write`` writes it."""
+    return json.dumps(got, indent=1, ensure_ascii=False, sort_keys=True) + "\n"
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     ap.add_argument("--module", type=Path, default=None,
@@ -1787,8 +1798,7 @@ def main(argv: list[str] | None = None) -> int:
                     (path / "after" / rel).write_bytes(text.encode("utf-8"))
                 if stdout is not None:
                     (path / STDOUT).write_bytes(stdout.encode("utf-8"))
-                (path / "expected.json").write_text(
-                    json.dumps(got, indent=1, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
+                (path / "expected.json").write_text(expected_text(got), encoding="utf-8")
                 continue
             want = (json.loads((path / "expected.json").read_text(encoding="utf-8"))
                     if (path / "expected.json").exists() else None)
@@ -1802,7 +1812,7 @@ def main(argv: list[str] | None = None) -> int:
             continue
         if a.write:
             if not twin:
-                path.write_text(json.dumps(got, indent=1, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
+                path.write_text(expected_text(got), encoding="utf-8")
             continue
         want = json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
         if twin:

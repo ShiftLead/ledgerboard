@@ -81,9 +81,30 @@
    "idempotent": true,
    "ok": "## TD-041: An entry already in canonical form\n\n**Priority:** Low\n**Type:** debt\n**Added:** 2026-01-11\n**Owner:** designer\n**Kind:** design-first\n**Status:** Open\n**Id take:** 0123456789abcdef0123456789abcdef\n**Blocked by:** TD-012, decision (the owner)\n**Part of:** TD-030\n**Taken by:** a-session\n**Waits:** the next run\n**Location:** `docs/x.md`\n**Escaped from:** other-repo#TD-007\n**Resolved:** kept where the file has it\n\n**Why:** a reason.\n"
   },
+  "comment_title": {
+   "idempotent": true,
+   "ok": "## TD-077: <!-- x -->\n\n**Status:** Open\n**Blocked by:** decision (pat)\n\n**Why:** w\n\n**Ask:** go?\n"
+  },
   "crlf": {
    "idempotent": true,
    "ok": "## TD-049: Written with CRLF line endings\n\n**Priority:** Low\n**Status:** Open\n\n**Why:** a reason.\n\n- a bullet\n"
+  },
+  "empty_title": {
+   "idempotent": true,
+   "ok": "## TD-077:\n\n**Status:** Open\n**Blocked by:** decision (pat)\n\n**Why:** w\n\n**Ask:** go?\n"
+  },
+  "empty_title_crlf": {
+   "idempotent": true,
+   "ok": "## TD-077:\n\n**Status:** Open\n**Blocked by:** decision (pat)\n\n**Why:** w\n\n**Ask:** go?\n"
+  },
+  "empty_title_fields_below": {
+   "refused": "its Priority, Owner line is below the header block, where the reader still lifts it — move it into the header block, by hand"
+  },
+  "empty_title_status_below": {
+   "refused": "its Status line is below the header block, where the reader still lifts it — move it into the header block, by hand"
+  },
+  "empty_title_two_blockers": {
+   "refused": "its Blocked by line is below the header block, where the reader still lifts it — move it into the header block, by hand"
   },
   "heading_only": {
    "idempotent": true,
@@ -121,1443 +142,61 @@
    "idempotent": true,
    "ok": "## TD-041: A Waits and a header Location, placed after Part of in the file's order\n\n**Priority:** Low\n**Status:** Open\n**Part of:** TD-012\n**location:** `src/thing.py`\n**Waits:** the vendor's next release\n**Tracker:** ABC-123\n\n**Why:** a reason.\n"
   },
-  "comment_title": {
-   "idempotent": true,
-   "ok": "## TD-077: <!-- x -->\n\n**Status:** Open\n**Blocked by:** decision (pat)\n\n**Why:** w\n\n**Ask:** go?\n"
-  },
-  "empty_title": {
-   "idempotent": true,
-   "ok": "## TD-077:\n\n**Status:** Open\n**Blocked by:** decision (pat)\n\n**Why:** w\n\n**Ask:** go?\n"
-  },
   "title_below_heading": {
    "refused": "the paragraph after its heading is its header block, and 'An old export' is not a field — an entry with a body needs its fields first; add them by hand"
-  },
-  "empty_title_status_below": {
-   "refused": "its Status line is below the header block, where the reader still lifts it — move it into the header block, by hand"
-  },
-  "empty_title_fields_below": {
-   "refused": "its Priority, Owner line is below the header block, where the reader still lifts it — move it into the header block, by hand"
-  },
-  "empty_title_two_blockers": {
-   "refused": "its Blocked by line is below the header block, where the reader still lifts it — move it into the header block, by hand"
-  },
-  "empty_title_crlf": {
-   "idempotent": true,
-   "ok": "## TD-077:\n\n**Status:** Open\n**Blocked by:** decision (pat)\n\n**Why:** w\n\n**Ask:** go?\n"
   }
  },
  "check": {
-  "host_log_dated_anew": [
+  "answers_unusable_against_old": [
    {
-    "field": "event",
-    "id": "TD-301",
-    "kind": "event-undated",
+    "field": "answers",
+    "id": "TD-801",
+    "kind": "answers-unusable",
     "level": "info",
     "standing": true,
-    "text": "ℹ TD-301: its event (apply) gate's host-log check has no gate added: event (apply) Log line to count from (none, or a gate lifted after the last)"
+    "text": "ℹ TD-801: the gate sweep cannot offer its own answers (answers-unusable): as a decide's answers they are refused: a decide offers two or more answers (the first fault found)"
    },
    {
-    "field": "event",
-    "id": "TD-302",
-    "kind": "event-undated",
+    "field": "answers",
+    "id": "TD-802",
+    "kind": "answers-unusable",
     "level": "error",
     "standing": false,
-    "text": "⚠ TD-302: its event (apply) gate's host-log check has no gate added: event (apply) Log line to count from (none, or a gate lifted after the last)"
+    "text": "⚠ TD-802: the gate sweep cannot offer its own answers (answers-unusable): an Answers or Lifts lead that starts no section (glued to the line above it, indented, or not written **Answers:** or **Lifts:**) (the first fault found)"
    },
    {
-    "field": "event",
-    "id": "TD-303",
-    "kind": "event-undated",
+    "field": "lifts",
+    "id": "TD-802",
+    "kind": "glued-lead",
     "level": "error",
     "standing": false,
-    "text": "⚠ TD-303: its event (apply) gate's host-log wait is new or changed, and no gate added: event (apply) Log line dated today dates it anew"
-   },
-   {
-    "field": "event",
-    "id": "TD-304",
-    "kind": "event-undated",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-304: its event (apply) gate's host-log check has no gate added: event (apply) Log line to count from (none, or a gate lifted after the last)"
-   },
-   {
-    "field": "event",
-    "id": "TD-305",
-    "kind": "event-undated",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-305: its event (apply) gate's host-log wait is new or changed, and no gate added: event (apply) Log line dated today dates it anew"
-   },
-   {
-    "field": "event",
-    "id": "TD-306",
-    "kind": "event-undated",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-306: its event (apply) gate's host-log wait is new or changed, and no gate added: event (apply) Log line dated today dates it anew"
-   },
-   {
-    "field": "event",
-    "id": "TD-307",
-    "kind": "event-undated",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-307: its event (apply) gate's host-log wait is new or changed, and no gate added: event (apply) Log line dated today dates it anew"
-   },
-   {
-    "field": "event",
-    "id": "TD-308",
-    "kind": "event-undated",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-308: its event (apply) gate's host-log wait is new or changed, and no gate added: event (apply) Log line dated today dates it anew"
-   },
-   {
-    "field": "event",
-    "id": "TD-312",
-    "kind": "event-undated",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-312: its event (apply) gate's host-log wait is new or changed, and no gate added: event (apply) Log line dated today dates it anew"
-   },
-   {
-    "field": "event",
-    "id": "TD-313",
-    "kind": "event-undated",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-313: its event (apply) gate's host-log wait is new or changed, and no gate added: event (apply) Log line dated today dates it anew"
-   },
-   {
-    "field": "event",
-    "id": "TD-316",
-    "kind": "event-undated",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-316: its event (apply) gate's host-log wait is new or changed, and no gate added: event (apply) Log line dated today dates it anew"
-   },
-   {
-    "field": "status",
-    "id": "TD-301",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-301: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-302",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-302: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-303",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-303: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-304",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-304: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-305",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-305: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-306",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-306: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-307",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-307: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-308",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-308: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-309",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-309: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-310",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-310: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-311",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-311: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-312",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-312: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-313",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-313: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-314",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-314: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-315",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-315: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-316",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-316: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+    "text": "⚠ TD-802: the 1st `**lifts:**` lead is glued to the line above, so it opens no section (glued-lead): add a blank line above it to make it the section its writer meant (migrate-body does), or reword the line so it does not open with a lead"
    }
   ],
-  "host_log_no_old": [
+  "answers_unusable_no_old": [
    {
-    "field": "event",
-    "id": "TD-301",
-    "kind": "event-undated",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-301: its event (apply) gate's host-log check has no gate added: event (apply) Log line to count from (none, or a gate lifted after the last)"
-   },
-   {
-    "field": "event",
-    "id": "TD-302",
-    "kind": "event-undated",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-302: its event (apply) gate's host-log check has no gate added: event (apply) Log line to count from (none, or a gate lifted after the last)"
-   },
-   {
-    "field": "event",
-    "id": "TD-304",
-    "kind": "event-undated",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-304: its event (apply) gate's host-log check has no gate added: event (apply) Log line to count from (none, or a gate lifted after the last)"
-   },
-   {
-    "field": "status",
-    "id": "TD-301",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-301: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-302",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-302: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-303",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-303: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-304",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-304: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-305",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-305: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-306",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-306: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-307",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-307: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-308",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-308: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-309",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-309: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-310",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-310: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-311",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-311: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-312",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-312: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-313",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-313: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-314",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-314: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-315",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-315: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-316",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-316: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   }
-  ],
-  "location_no_old": [
-   {
-    "field": "location",
-    "id": "TD-411",
-    "kind": "retired",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-411: the Location field is retired — write the **Location:** body section (SPEC *Retired words*); v3.0 reads no such form: on an open entry move its value with edit --section Location, then remove it with set; on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "location",
-    "id": "TD-412",
-    "kind": "retired",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-412: the Location field is retired — write the **Location:** body section (SPEC *Retired words*); v3.0 reads no such form: on an open entry move its value with edit --section Location, then remove it with set; on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "location",
-    "id": "TD-413",
-    "kind": "retired",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-413: the Location field is retired — write the **Location:** body section (SPEC *Retired words*); v3.0 reads no such form: on an open entry move its value with edit --section Location, then remove it with set; on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "location",
-    "id": "TD-414",
-    "kind": "retired",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-414: the Location field is retired — write the **Location:** body section (SPEC *Retired words*); v3.0 reads no such form: on an open entry move its value with edit --section Location, then remove it with set; on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "location",
-    "id": "TD-416",
-    "kind": "retired",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-416: the Location field is retired — write the **Location:** body section (SPEC *Retired words*); v3.0 reads no such form: on an open entry move its value with edit --section Location, then remove it with set; on an archived one by hand, then ledger.py fmt TD-n"
-   }
-  ],
-  "location_written_is_an_error": [
-   {
-    "field": "location",
-    "id": "TD-411",
-    "kind": "retired",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-411: the Location field is retired — write the **Location:** body section (SPEC *Retired words*); v3.0 reads no such form: on an open entry move its value with edit --section Location, then remove it with set; on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "location",
-    "id": "TD-412",
-    "kind": "retired",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-412: the Location field is retired — write the **Location:** body section (SPEC *Retired words*); v3.0 reads no such form: on an open entry move its value with edit --section Location, then remove it with set; on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "location",
-    "id": "TD-413",
-    "kind": "retired",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-413: the Location field is retired — write the **Location:** body section (SPEC *Retired words*); v3.0 reads no such form: on an open entry move its value with edit --section Location, then remove it with set; on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "location",
-    "id": "TD-414",
-    "kind": "retired",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-414: the Location field is retired — write the **Location:** body section (SPEC *Retired words*); v3.0 reads no such form: on an open entry move its value with edit --section Location, then remove it with set; on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "location",
-    "id": "TD-416",
-    "kind": "retired",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-416: the Location field is retired — write the **Location:** body section (SPEC *Retired words*); v3.0 reads no such form: on an open entry move its value with edit --section Location, then remove it with set; on an archived one by hand, then ledger.py fmt TD-n"
-   }
-  ],
-  "log_flags_no_old": [
-   {
-    "field": "log",
-    "id": "TD-090",
-    "kind": "log-not-last",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-090: a section follows its Log — the Log is the body's last section; move the section above it"
-   },
-   {
-    "field": "log",
-    "id": "TD-091",
-    "kind": "log-line",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-091: its Log line '- 2026-01-02 a line with no colon' is not `- YYYY-MM-DD: words`"
-   }
-  ],
-  "log_flags_standing_where_the_entry_is_unchanged": [
-   {
-    "field": "log",
-    "id": "TD-090",
-    "kind": "log-not-last",
-    "level": "info",
-    "standing": true,
-    "text": "ℹ TD-090: a section follows its Log — the Log is the body's last section; move the section above it"
-   },
-   {
-    "field": "log",
-    "id": "TD-091",
-    "kind": "log-line",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-091: its Log line '- 2026-01-02 a line with no colon' is not `- YYYY-MM-DD: words`"
-   }
-  ],
-  "misplaced_names": [
-   {
-    "field": "status",
-    "id": "TD-601",
-    "kind": "misplaced-name",
+    "field": "answers",
+    "id": "TD-801",
+    "kind": "answers-unusable",
     "level": "info",
     "standing": false,
-    "text": "ℹ TD-601: a body section named Status belongs in the header — set Status first, then remove it with edit TD-601 --section Status --remove"
+    "text": "ℹ TD-801: the gate sweep cannot offer its own answers (answers-unusable): as a decide's answers they are refused: a decide offers two or more answers (the first fault found)"
    },
    {
-    "field": "title",
-    "id": "TD-601",
-    "kind": "misplaced-name",
+    "field": "answers",
+    "id": "TD-802",
+    "kind": "answers-unusable",
     "level": "info",
     "standing": false,
-    "text": "ℹ TD-601: a body section named Title is not the title, which is the heading — remove it with edit TD-601 --section Title --remove (set --title retitles)"
+    "text": "ℹ TD-802: the gate sweep cannot offer its own answers (answers-unusable): an Answers or Lifts lead that starts no section (glued to the line above it, indented, or not written **Answers:** or **Lifts:**) (the first fault found)"
    },
    {
-    "field": "title",
-    "id": "TD-601",
-    "kind": "misplaced-name",
+    "field": "lifts",
+    "id": "TD-802",
+    "kind": "glued-lead",
     "level": "info",
     "standing": false,
-    "text": "ℹ TD-601: a header field named Title is not the title, which is the heading — retitle with set TD-601 --title, and remove the field with an empty set value (--field 'Title=')"
-   },
-   {
-    "field": "status",
-    "id": "TD-602",
-    "kind": "misplaced-name",
-    "level": "info",
-    "standing": false,
-    "text": "ℹ TD-602: a body section named Status belongs in the header — remove it with edit TD-602 --section Status --remove"
-   },
-   {
-    "field": "priority",
-    "id": "TD-603",
-    "kind": "misplaced-name",
-    "level": "info",
-    "standing": false,
-    "text": "ℹ TD-603: a body section named Priority belongs in the header — remove it with edit TD-603 --section Priority --remove"
-   },
-   {
-    "field": "title",
-    "id": "TD-606",
-    "kind": "misplaced-name",
-    "level": "info",
-    "standing": false,
-    "text": "ℹ TD-606: its body has 2 sections named Title, but the title is the heading — edit and --remove refuse a name two sections share: merge them and fix it by hand"
-   },
-   {
-    "field": "status",
-    "id": "TD-601",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-601: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "location",
-    "id": "TD-605",
-    "kind": "retired",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-605: the Location field is retired — write the **Location:** body section (SPEC *Retired words*); v3.0 reads no such form: on an open entry move its value with edit --section Location, then remove it with set; on an archived one by hand, then ledger.py fmt TD-n"
-   }
-  ],
-  "misplaced_names_with_fields": [
-   {
-    "field": "title",
-    "id": "TD-611",
-    "kind": "misplaced-name",
-    "level": "info",
-    "standing": false,
-    "text": "ℹ TD-611: a header field named Title is not the title, which is the heading — retitle with set TD-611 --title, and remove the field with an empty set value (--field 'Title=')"
-   },
-   {
-    "field": "area",
-    "id": "TD-612",
-    "kind": "misplaced-name",
-    "level": "info",
-    "standing": false,
-    "text": "ℹ TD-612: a body section named Area belongs in the header — remove it with edit TD-612 --section Area --remove"
-   }
-  ],
-  "no_old_no_rule": [
-   {
-    "field": "part of",
-    "id": "TD-021",
-    "kind": "part-of-archived",
-    "level": "info",
-    "standing": false,
-    "text": "ℹ TD-021: Part of TD-020, which is archived — read as an open part of a finished parent"
-   },
-   {
-    "field": "part of",
-    "id": "TD-022",
-    "kind": "part-of-archived",
-    "level": "info",
-    "standing": false,
-    "text": "ℹ TD-022: Part of TD-20, which is archived — read as an open part of a finished parent"
-   },
-   {
-    "field": "status",
-    "id": "TD-020",
-    "kind": "status",
-    "level": "info",
-    "standing": false,
-    "text": "ℹ TD-020: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Resolved, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-030",
-    "kind": "status",
-    "level": "info",
-    "standing": false,
-    "text": "ℹ TD-030: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Resolved, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-031",
-    "kind": "status",
-    "level": "info",
-    "standing": false,
-    "text": "ℹ TD-031: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Resolved, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   }
-  ],
-  "nothing_left": [],
-  "parent_archived_ahead_of_its_parts": [
-   {
-    "field": "part of",
-    "id": "TD-021",
-    "kind": "part-of-archived",
-    "level": "info",
-    "standing": true,
-    "text": "ℹ TD-021: Part of TD-020, which is archived — read as an open part of a finished parent"
-   },
-   {
-    "field": "part of",
-    "id": "TD-022",
-    "kind": "part-of-archived",
-    "level": "info",
-    "standing": true,
-    "text": "ℹ TD-022: Part of TD-20, which is archived — read as an open part of a finished parent"
-   },
-   {
-    "field": "part of",
-    "id": "TD-020",
-    "kind": "archive-open-parts",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-020: left the ledger while TD-021, TD-022 are still Part of it — archive its parts first, or point their Part of at its new id or another parent"
-   },
-   {
-    "field": "status",
-    "id": "TD-020",
-    "kind": "status",
-    "level": "info",
-    "standing": false,
-    "text": "ℹ TD-020: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Resolved, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-030",
-    "kind": "status",
-    "level": "info",
-    "standing": false,
-    "text": "ℹ TD-030: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Resolved, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-031",
-    "kind": "status",
-    "level": "info",
-    "standing": false,
-    "text": "ℹ TD-031: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Resolved, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   }
-  ],
-  "status_after_archive_open_parts": [
-   {
-    "field": "part of",
-    "id": "TD-551",
-    "kind": "part-of-archived",
-    "level": "info",
-    "standing": true,
-    "text": "ℹ TD-551: Part of TD-550, which is archived — read as an open part of a finished parent"
-   },
-   {
-    "field": "part of",
-    "id": "TD-550",
-    "kind": "archive-open-parts",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-550: left the ledger while TD-551 is still Part of it — archive its parts first, or point their Part of at its new id or another parent"
-   },
-   {
-    "field": "status",
-    "id": "TD-552",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-552: an open entry's Status is Open alone — this one is Built (retired: Open, the stage in Kind) — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-549",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-549: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Resolved, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   }
-  ],
-  "status_outside_the_set_no_old": [
-   {
-    "field": "status",
-    "id": "TD-505",
-    "kind": "misplaced-name",
-    "level": "info",
-    "standing": false,
-    "text": "ℹ TD-505: a body section named Status belongs in the header — set Status first, then remove it with edit TD-505 --section Status --remove"
-   },
-   {
-    "field": "status",
-    "id": "TD-502",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-502: an open entry's Status is Open alone — this one is Open, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-503",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-503: an open entry's Status is Open alone — this one is Open, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-504",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-504: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-505",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-505: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-506",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-506: an open entry's Status is Open alone — this one is Designed (retired: Open, the stage in Kind) — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-507",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-507: an open entry's Status is Open alone — this one is Done (retired: archive it, or Open) — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-508",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-508: an open entry's Status is Open alone — this one is Resolved (archived: archive it, or Open) — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-509",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-509: an open entry's Status is Open alone — this one is resolved (archived: archive it, or Open) — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-510",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-510: an open entry's Status is Open alone — this one is Resolved** (archived: archive it, or Open) — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-511",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-511: an open entry's Status is Open alone — this one is Superseded (archived: archive it, or Open) — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-512",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-512: an open entry's Status is Open alone — this one is Dropped (archived: archive it, or Open) — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-513",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-513: an open entry's Status is Open alone — this one is Blocked — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-524",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-524: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Resolved, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-525",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-525: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is resolved, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-526",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-526: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Resolved, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-527",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-527: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Superseded, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-528",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-528: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Superseded, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-529",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-529: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Resolved, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-530",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-530: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Resolved, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-531",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-531: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Open — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-532",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-532: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Done (retired: Resolved) — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-533",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-533: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Moved (retired: Superseded or Dropped) — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-534",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-534: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Built (retired: Resolved) — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-535",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-535: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   }
-  ],
-  "status_outside_the_set_standing_is_still_an_error": [
-   {
-    "field": "status",
-    "id": "TD-505",
-    "kind": "misplaced-name",
-    "level": "info",
-    "standing": true,
-    "text": "ℹ TD-505: a body section named Status belongs in the header — set Status first, then remove it with edit TD-505 --section Status --remove"
-   },
-   {
-    "field": "status",
-    "id": "TD-502",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-502: an open entry's Status is Open alone — this one is Open, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-503",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-503: an open entry's Status is Open alone — this one is Open, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-504",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-504: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-505",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-505: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-506",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-506: an open entry's Status is Open alone — this one is Designed (retired: Open, the stage in Kind) — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-507",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-507: an open entry's Status is Open alone — this one is Done (retired: archive it, or Open) — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-508",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-508: an open entry's Status is Open alone — this one is Resolved (archived: archive it, or Open) — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-509",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-509: an open entry's Status is Open alone — this one is resolved (archived: archive it, or Open) — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-510",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-510: an open entry's Status is Open alone — this one is Resolved** (archived: archive it, or Open) — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-511",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-511: an open entry's Status is Open alone — this one is Superseded (archived: archive it, or Open) — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-512",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-512: an open entry's Status is Open alone — this one is Dropped (archived: archive it, or Open) — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-513",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-513: an open entry's Status is Open alone — this one is Blocked — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-524",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-524: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Resolved, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-525",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-525: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is resolved, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-526",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-526: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Resolved, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-527",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-527: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Superseded, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-528",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-528: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Superseded, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-529",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-529: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Resolved, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-530",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-530: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Resolved, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-531",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-531: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Open — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-532",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-532: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Done (retired: Resolved) — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-533",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-533: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Moved (retired: Superseded or Dropped) — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-534",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-534: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Built (retired: Resolved) — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-535",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-535: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   }
-  ],
-  "status_v1_is_info": [
-   {
-    "field": "status",
-    "id": "TD-542",
-    "kind": "status",
-    "level": "info",
-    "standing": false,
-    "text": "ℹ TD-542: an open entry's Status is Open alone — this one is Built (retired: Open, the stage in Kind) — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-543",
-    "kind": "status",
-    "level": "info",
-    "standing": false,
-    "text": "ℹ TD-543: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Resolved, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   }
-  ],
-  "waits_no_old": [
-   {
-    "field": "status",
-    "id": "TD-401",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-401: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-402",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-402: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-403",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-403: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-404",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-404: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-405",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-405: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-406",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-406: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "waits",
-    "id": "TD-401",
-    "kind": "retired",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-401: the Waits field is retired — write a gate in Blocked by — until YYYY-MM-DD or event (<name>) (SPEC *Retired words*); v3.0 reads no such form: on an open entry remove it with set (an empty value); on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "waits",
-    "id": "TD-402",
-    "kind": "retired",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-402: the Waits field is retired — write a gate in Blocked by — until YYYY-MM-DD or event (<name>) (SPEC *Retired words*); v3.0 reads no such form: on an open entry remove it with set (an empty value); on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "waits",
-    "id": "TD-403",
-    "kind": "retired",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-403: the Waits field is retired — write a gate in Blocked by — until YYYY-MM-DD or event (<name>) (SPEC *Retired words*); v3.0 reads no such form: on an open entry remove it with set (an empty value); on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "waits",
-    "id": "TD-404",
-    "kind": "retired",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-404: the Waits field is retired — write a gate in Blocked by — until YYYY-MM-DD or event (<name>) (SPEC *Retired words*); v3.0 reads no such form: on an open entry remove it with set (an empty value); on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "waits",
-    "id": "TD-406",
-    "kind": "retired",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-406: the Waits field is retired — write a gate in Blocked by — until YYYY-MM-DD or event (<name>) (SPEC *Retired words*); v3.0 reads no such form: on an open entry remove it with set (an empty value); on an archived one by hand, then ledger.py fmt TD-n"
-   }
-  ],
-  "waits_written_is_an_error": [
-   {
-    "field": "status",
-    "id": "TD-401",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-401: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-402",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-402: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-403",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-403: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-404",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-404: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-405",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-405: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "status",
-    "id": "TD-406",
-    "kind": "status",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-406: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "waits",
-    "id": "TD-401",
-    "kind": "retired",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-401: the Waits field is retired — write a gate in Blocked by — until YYYY-MM-DD or event (<name>) (SPEC *Retired words*); v3.0 reads no such form: on an open entry remove it with set (an empty value); on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "waits",
-    "id": "TD-402",
-    "kind": "retired",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-402: the Waits field is retired — write a gate in Blocked by — until YYYY-MM-DD or event (<name>) (SPEC *Retired words*); v3.0 reads no such form: on an open entry remove it with set (an empty value); on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "waits",
-    "id": "TD-403",
-    "kind": "retired",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-403: the Waits field is retired — write a gate in Blocked by — until YYYY-MM-DD or event (<name>) (SPEC *Retired words*); v3.0 reads no such form: on an open entry remove it with set (an empty value); on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "waits",
-    "id": "TD-404",
-    "kind": "retired",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-404: the Waits field is retired — write a gate in Blocked by — until YYYY-MM-DD or event (<name>) (SPEC *Retired words*); v3.0 reads no such form: on an open entry remove it with set (an empty value); on an archived one by hand, then ledger.py fmt TD-n"
-   },
-   {
-    "field": "waits",
-    "id": "TD-406",
-    "kind": "retired",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-406: the Waits field is retired — write a gate in Blocked by — until YYYY-MM-DD or event (<name>) (SPEC *Retired words*); v3.0 reads no such form: on an open entry remove it with set (an empty value); on an archived one by hand, then ledger.py fmt TD-n"
-   }
-  ],
-  "old_form_untouched": [
-   {
-    "field": "blocked by",
-    "id": "TD-423",
-    "kind": "retired",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-423: Blocked by item 'decision (Kim) — after the review' is in the old decision form — write decision (<person>), with the text in an **Ask:** section (SPEC *Retired words*); v3.0 reads no such form: on an open entry write its text with edit --section Ask, then rewrite it decision (<person>) with set; on an archived one by hand, then ledger.py fmt TD-n"
-   }
-  ],
-  "resolved_header_untouched": [
-   {
-    "field": "resolved",
-    "id": "TD-422",
-    "kind": "retired",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-422: the Resolved field is retired — write the **Resolved:** body line of an archived entry (SPEC *Retired words*); v3.0 reads no such form: on an open entry move its value with edit --section Resolved, then remove it with set; on an archived one by hand, then ledger.py fmt TD-n"
-   }
-  ],
-  "taken_by_archived_untouched": [
-   {
-    "field": "taken by",
-    "id": "TD-432",
-    "kind": "retired",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-432: the Taken by field is retired — write Id take, the counter take's nonce (SPEC *Retired words*); v3.0 reads no such form: on an open entry remove it with set (an empty value); on an archived one by hand, then ledger.py fmt TD-n"
-   }
-  ],
-  "taken_by_untouched": [
-   {
-    "field": "taken by",
-    "id": "TD-421",
-    "kind": "retired",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-421: the Taken by field is retired — write Id take, the counter take's nonce (SPEC *Retired words*); v3.0 reads no such form: on an open entry remove it with set (an empty value); on an archived one by hand, then ledger.py fmt TD-n"
-   }
-  ],
-  "decision_missing_no_old": [
-   {
-    "field": "blocked by",
-    "id": "TD-701",
-    "kind": "decision-missing",
-    "level": "info",
-    "standing": false,
-    "text": "ℹ TD-701: has an **Ask:** but its Blocked by names no decision (<person>), so nothing shows the person that it waits on them — add the gate with set --blocked-by (and the board item a gained decision is owed), or, if it waits on no one, remove the Ask with edit TD-701 --section Ask --remove"
-   },
-   {
-    "field": "blocked by",
-    "id": "TD-702",
-    "kind": "decision-missing",
-    "level": "info",
-    "standing": false,
-    "text": "ℹ TD-702: has an **Ask:** but its Blocked by names no decision (<person>), so nothing shows the person that it waits on them — add the gate with set --blocked-by (and the board item a gained decision is owed), or, if it waits on no one, remove the Ask with edit TD-702 --section Ask --remove"
-   },
-   {
-    "field": "blocked by",
-    "id": "TD-704",
-    "kind": "decision-missing",
-    "level": "info",
-    "standing": false,
-    "text": "ℹ TD-704: has an **Ask:** but its Blocked by names no decision (<person>), so nothing shows the person that it waits on them — add the gate with set --blocked-by (and the board item a gained decision is owed), or, if it waits on no one, remove the Ask with edit TD-704 --section Ask --remove"
-   },
-   {
-    "field": "blocked by",
-    "id": "TD-706",
-    "kind": "decision-missing",
-    "level": "info",
-    "standing": false,
-    "text": "ℹ TD-706: has an **Ask:** but its Blocked by names no decision (<person>), so nothing shows the person that it waits on them — add the gate with set --blocked-by (and the board item a gained decision is owed), or, if it waits on no one, remove the Ask with edit TD-706 --section Ask --remove"
-   }
-  ],
-  "decision_missing_scope": [
-   {
-    "field": "blocked by",
-    "id": "TD-701",
-    "kind": "decision-missing",
-    "level": "info",
-    "standing": true,
-    "text": "ℹ TD-701: has an **Ask:** but its Blocked by names no decision (<person>), so nothing shows the person that it waits on them — add the gate with set --blocked-by (and the board item a gained decision is owed), or, if it waits on no one, remove the Ask with edit TD-701 --section Ask --remove"
-   },
-   {
-    "field": "blocked by",
-    "id": "TD-702",
-    "kind": "decision-missing",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-702: has an **Ask:** but its Blocked by names no decision (<person>), so nothing shows the person that it waits on them — add the gate with set --blocked-by (and the board item a gained decision is owed), or, if it waits on no one, remove the Ask with edit TD-702 --section Ask --remove"
-   },
-   {
-    "field": "blocked by",
-    "id": "TD-704",
-    "kind": "decision-missing",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-704: has an **Ask:** but its Blocked by names no decision (<person>), so nothing shows the person that it waits on them — add the gate with set --blocked-by (and the board item a gained decision is owed), or, if it waits on no one, remove the Ask with edit TD-704 --section Ask --remove"
-   },
-   {
-    "field": "blocked by",
-    "id": "TD-706",
-    "kind": "decision-missing",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-706: has an **Ask:** but its Blocked by names no decision (<person>), so nothing shows the person that it waits on them — add the gate with set --blocked-by (and the board item a gained decision is owed), or, if it waits on no one, remove the Ask with edit TD-706 --section Ask --remove"
+    "text": "ℹ TD-802: the 1st `**lifts:**` lead is glued to the line above, so it opens no section (glued-lead): add a blank line above it to make it the section its writer meant (migrate-body does), or reword the line so it does not open with a lead"
    }
   ],
   "body_shape_against_old": [
@@ -2224,56 +863,821 @@
     "text": "ℹ TD-836: the 1st `**ask:**` section runs past its lead's line (field-lines): an Ask is one line, `**Ask:** <the question>` — move the rest under a `**Context:**` section after it (migrate-body does)"
    }
   ],
-  "answers_unusable_against_old": [
+  "cycle_body_edit_stays_standing": [
    {
+    "field": "blocked by",
+    "id": "TD-23",
+    "kind": "legacy-part",
     "level": "info",
-    "id": "TD-801",
-    "field": "answers",
-    "kind": "answers-unusable",
-    "text": "ℹ TD-801: the gate sweep cannot offer its own answers (answers-unusable): as a decide's answers they are refused: a decide offers two or more answers (the first fault found)",
-    "standing": true
+    "standing": true,
+    "text": "ℹ TD-23: its Blocked by names TD-24, Part of it — a parent's parts keep it unpicked by their Part of line; drop them from Blocked by"
    },
    {
-    "level": "error",
-    "id": "TD-802",
-    "field": "answers",
-    "kind": "answers-unusable",
-    "text": "⚠ TD-802: the gate sweep cannot offer its own answers (answers-unusable): an Answers or Lifts lead that starts no section (glued to the line above it, indented, or not written **Answers:** or **Lifts:**) (the first fault found)",
-    "standing": false
+    "field": "blocked by",
+    "id": "TD-21",
+    "kind": "cycle",
+    "level": "info",
+    "standing": true,
+    "text": "ℹ TD-21: on a waits-on cycle with TD-22 — none of it can be picked; break it (a part is never blocked by its parent or an ancestor)"
    },
    {
-    "level": "error",
-    "id": "TD-802",
-    "field": "lifts",
-    "kind": "glued-lead",
-    "standing": false,
-    "text": "⚠ TD-802: the 1st `**lifts:**` lead is glued to the line above, so it opens no section (glued-lead): add a blank line above it to make it the section its writer meant (migrate-body does), or reword the line so it does not open with a lead"
+    "field": "blocked by",
+    "id": "TD-22",
+    "kind": "cycle",
+    "level": "info",
+    "standing": true,
+    "text": "ℹ TD-22: on a waits-on cycle with TD-21 — none of it can be picked; break it (a part is never blocked by its parent or an ancestor)"
    }
   ],
-  "answers_unusable_no_old": [
+  "cycle_closed_below_the_header_is_an_error": [
    {
+    "field": "blocked by",
+    "id": "TD-25",
+    "kind": "cycle",
     "level": "info",
-    "id": "TD-801",
-    "field": "answers",
-    "kind": "answers-unusable",
-    "text": "ℹ TD-801: the gate sweep cannot offer its own answers (answers-unusable): as a decide's answers they are refused: a decide offers two or more answers (the first fault found)",
-    "standing": false
+    "standing": true,
+    "text": "ℹ TD-25: on a waits-on cycle with TD-26 — none of it can be picked; break it (a part is never blocked by its parent or an ancestor)"
    },
    {
-    "level": "info",
-    "id": "TD-802",
-    "field": "answers",
-    "kind": "answers-unusable",
-    "text": "ℹ TD-802: the gate sweep cannot offer its own answers (answers-unusable): an Answers or Lifts lead that starts no section (glued to the line above it, indented, or not written **Answers:** or **Lifts:**) (the first fault found)",
-    "standing": false
-   },
-   {
-    "level": "info",
-    "id": "TD-802",
-    "field": "lifts",
-    "kind": "glued-lead",
+    "field": "blocked by",
+    "id": "TD-26",
+    "kind": "cycle",
+    "level": "error",
     "standing": false,
-    "text": "ℹ TD-802: the 1st `**lifts:**` lead is glued to the line above, so it opens no section (glued-lead): add a blank line above it to make it the section its writer meant (migrate-body does), or reword the line so it does not open with a lead"
+    "text": "⚠ TD-26: on a waits-on cycle with TD-25 — none of it can be picked; break it (a part is never blocked by its parent or an ancestor)"
+   }
+  ],
+  "cycle_header_edit_is_an_error": [
+   {
+    "field": "blocked by",
+    "id": "TD-23",
+    "kind": "legacy-part",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-23: its Blocked by names TD-24, Part of it — a parent's parts keep it unpicked by their Part of line; drop them from Blocked by"
+   },
+   {
+    "field": "blocked by",
+    "id": "TD-21",
+    "kind": "cycle",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-21: on a waits-on cycle with TD-22 — none of it can be picked; break it (a part is never blocked by its parent or an ancestor)"
+   },
+   {
+    "field": "blocked by",
+    "id": "TD-22",
+    "kind": "cycle",
+    "level": "info",
+    "standing": true,
+    "text": "ℹ TD-22: on a waits-on cycle with TD-21 — none of it can be picked; break it (a part is never blocked by its parent or an ancestor)"
+   }
+  ],
+  "decision_missing_no_old": [
+   {
+    "field": "blocked by",
+    "id": "TD-701",
+    "kind": "decision-missing",
+    "level": "info",
+    "standing": false,
+    "text": "ℹ TD-701: has an **Ask:** but its Blocked by names no decision (<person>), so nothing shows the person that it waits on them — add the gate with set --blocked-by (and the board item a gained decision is owed), or, if it waits on no one, remove the Ask with edit TD-701 --section Ask --remove"
+   },
+   {
+    "field": "blocked by",
+    "id": "TD-702",
+    "kind": "decision-missing",
+    "level": "info",
+    "standing": false,
+    "text": "ℹ TD-702: has an **Ask:** but its Blocked by names no decision (<person>), so nothing shows the person that it waits on them — add the gate with set --blocked-by (and the board item a gained decision is owed), or, if it waits on no one, remove the Ask with edit TD-702 --section Ask --remove"
+   },
+   {
+    "field": "blocked by",
+    "id": "TD-704",
+    "kind": "decision-missing",
+    "level": "info",
+    "standing": false,
+    "text": "ℹ TD-704: has an **Ask:** but its Blocked by names no decision (<person>), so nothing shows the person that it waits on them — add the gate with set --blocked-by (and the board item a gained decision is owed), or, if it waits on no one, remove the Ask with edit TD-704 --section Ask --remove"
+   },
+   {
+    "field": "blocked by",
+    "id": "TD-706",
+    "kind": "decision-missing",
+    "level": "info",
+    "standing": false,
+    "text": "ℹ TD-706: has an **Ask:** but its Blocked by names no decision (<person>), so nothing shows the person that it waits on them — add the gate with set --blocked-by (and the board item a gained decision is owed), or, if it waits on no one, remove the Ask with edit TD-706 --section Ask --remove"
+   }
+  ],
+  "decision_missing_scope": [
+   {
+    "field": "blocked by",
+    "id": "TD-701",
+    "kind": "decision-missing",
+    "level": "info",
+    "standing": true,
+    "text": "ℹ TD-701: has an **Ask:** but its Blocked by names no decision (<person>), so nothing shows the person that it waits on them — add the gate with set --blocked-by (and the board item a gained decision is owed), or, if it waits on no one, remove the Ask with edit TD-701 --section Ask --remove"
+   },
+   {
+    "field": "blocked by",
+    "id": "TD-702",
+    "kind": "decision-missing",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-702: has an **Ask:** but its Blocked by names no decision (<person>), so nothing shows the person that it waits on them — add the gate with set --blocked-by (and the board item a gained decision is owed), or, if it waits on no one, remove the Ask with edit TD-702 --section Ask --remove"
+   },
+   {
+    "field": "blocked by",
+    "id": "TD-704",
+    "kind": "decision-missing",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-704: has an **Ask:** but its Blocked by names no decision (<person>), so nothing shows the person that it waits on them — add the gate with set --blocked-by (and the board item a gained decision is owed), or, if it waits on no one, remove the Ask with edit TD-704 --section Ask --remove"
+   },
+   {
+    "field": "blocked by",
+    "id": "TD-706",
+    "kind": "decision-missing",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-706: has an **Ask:** but its Blocked by names no decision (<person>), so nothing shows the person that it waits on them — add the gate with set --blocked-by (and the board item a gained decision is owed), or, if it waits on no one, remove the Ask with edit TD-706 --section Ask --remove"
+   }
+  ],
+  "host_log_dated_anew": [
+   {
+    "field": "event",
+    "id": "TD-301",
+    "kind": "event-undated",
+    "level": "info",
+    "standing": true,
+    "text": "ℹ TD-301: its event (apply) gate's host-log check has no gate added: event (apply) Log line to count from (none, or a gate lifted after the last)"
+   },
+   {
+    "field": "event",
+    "id": "TD-302",
+    "kind": "event-undated",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-302: its event (apply) gate's host-log check has no gate added: event (apply) Log line to count from (none, or a gate lifted after the last)"
+   },
+   {
+    "field": "event",
+    "id": "TD-303",
+    "kind": "event-undated",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-303: its event (apply) gate's host-log wait is new or changed, and no gate added: event (apply) Log line dated today dates it anew"
+   },
+   {
+    "field": "event",
+    "id": "TD-304",
+    "kind": "event-undated",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-304: its event (apply) gate's host-log check has no gate added: event (apply) Log line to count from (none, or a gate lifted after the last)"
+   },
+   {
+    "field": "event",
+    "id": "TD-305",
+    "kind": "event-undated",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-305: its event (apply) gate's host-log wait is new or changed, and no gate added: event (apply) Log line dated today dates it anew"
+   },
+   {
+    "field": "event",
+    "id": "TD-306",
+    "kind": "event-undated",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-306: its event (apply) gate's host-log wait is new or changed, and no gate added: event (apply) Log line dated today dates it anew"
+   },
+   {
+    "field": "event",
+    "id": "TD-307",
+    "kind": "event-undated",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-307: its event (apply) gate's host-log wait is new or changed, and no gate added: event (apply) Log line dated today dates it anew"
+   },
+   {
+    "field": "event",
+    "id": "TD-308",
+    "kind": "event-undated",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-308: its event (apply) gate's host-log wait is new or changed, and no gate added: event (apply) Log line dated today dates it anew"
+   },
+   {
+    "field": "event",
+    "id": "TD-312",
+    "kind": "event-undated",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-312: its event (apply) gate's host-log wait is new or changed, and no gate added: event (apply) Log line dated today dates it anew"
+   },
+   {
+    "field": "event",
+    "id": "TD-313",
+    "kind": "event-undated",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-313: its event (apply) gate's host-log wait is new or changed, and no gate added: event (apply) Log line dated today dates it anew"
+   },
+   {
+    "field": "event",
+    "id": "TD-316",
+    "kind": "event-undated",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-316: its event (apply) gate's host-log wait is new or changed, and no gate added: event (apply) Log line dated today dates it anew"
+   },
+   {
+    "field": "status",
+    "id": "TD-301",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-301: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-302",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-302: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-303",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-303: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-304",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-304: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-305",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-305: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-306",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-306: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-307",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-307: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-308",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-308: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-309",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-309: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-310",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-310: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-311",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-311: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-312",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-312: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-313",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-313: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-314",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-314: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-315",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-315: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-316",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-316: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   }
+  ],
+  "host_log_no_old": [
+   {
+    "field": "event",
+    "id": "TD-301",
+    "kind": "event-undated",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-301: its event (apply) gate's host-log check has no gate added: event (apply) Log line to count from (none, or a gate lifted after the last)"
+   },
+   {
+    "field": "event",
+    "id": "TD-302",
+    "kind": "event-undated",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-302: its event (apply) gate's host-log check has no gate added: event (apply) Log line to count from (none, or a gate lifted after the last)"
+   },
+   {
+    "field": "event",
+    "id": "TD-304",
+    "kind": "event-undated",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-304: its event (apply) gate's host-log check has no gate added: event (apply) Log line to count from (none, or a gate lifted after the last)"
+   },
+   {
+    "field": "status",
+    "id": "TD-301",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-301: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-302",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-302: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-303",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-303: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-304",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-304: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-305",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-305: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-306",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-306: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-307",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-307: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-308",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-308: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-309",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-309: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-310",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-310: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-311",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-311: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-312",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-312: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-313",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-313: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-314",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-314: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-315",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-315: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-316",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-316: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   }
+  ],
+  "location_no_old": [
+   {
+    "field": "location",
+    "id": "TD-411",
+    "kind": "retired",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-411: the Location field is retired — write the **Location:** body section (SPEC *Retired words*); v3.0 reads no such form: on an open entry move its value with edit --section Location, then remove it with set; on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "location",
+    "id": "TD-412",
+    "kind": "retired",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-412: the Location field is retired — write the **Location:** body section (SPEC *Retired words*); v3.0 reads no such form: on an open entry move its value with edit --section Location, then remove it with set; on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "location",
+    "id": "TD-413",
+    "kind": "retired",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-413: the Location field is retired — write the **Location:** body section (SPEC *Retired words*); v3.0 reads no such form: on an open entry move its value with edit --section Location, then remove it with set; on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "location",
+    "id": "TD-414",
+    "kind": "retired",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-414: the Location field is retired — write the **Location:** body section (SPEC *Retired words*); v3.0 reads no such form: on an open entry move its value with edit --section Location, then remove it with set; on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "location",
+    "id": "TD-416",
+    "kind": "retired",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-416: the Location field is retired — write the **Location:** body section (SPEC *Retired words*); v3.0 reads no such form: on an open entry move its value with edit --section Location, then remove it with set; on an archived one by hand, then ledger.py fmt TD-n"
+   }
+  ],
+  "location_written_is_an_error": [
+   {
+    "field": "location",
+    "id": "TD-411",
+    "kind": "retired",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-411: the Location field is retired — write the **Location:** body section (SPEC *Retired words*); v3.0 reads no such form: on an open entry move its value with edit --section Location, then remove it with set; on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "location",
+    "id": "TD-412",
+    "kind": "retired",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-412: the Location field is retired — write the **Location:** body section (SPEC *Retired words*); v3.0 reads no such form: on an open entry move its value with edit --section Location, then remove it with set; on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "location",
+    "id": "TD-413",
+    "kind": "retired",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-413: the Location field is retired — write the **Location:** body section (SPEC *Retired words*); v3.0 reads no such form: on an open entry move its value with edit --section Location, then remove it with set; on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "location",
+    "id": "TD-414",
+    "kind": "retired",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-414: the Location field is retired — write the **Location:** body section (SPEC *Retired words*); v3.0 reads no such form: on an open entry move its value with edit --section Location, then remove it with set; on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "location",
+    "id": "TD-416",
+    "kind": "retired",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-416: the Location field is retired — write the **Location:** body section (SPEC *Retired words*); v3.0 reads no such form: on an open entry move its value with edit --section Location, then remove it with set; on an archived one by hand, then ledger.py fmt TD-n"
+   }
+  ],
+  "log_flags_no_old": [
+   {
+    "field": "log",
+    "id": "TD-090",
+    "kind": "log-not-last",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-090: a section follows its Log — the Log is the body's last section; move the section above it"
+   },
+   {
+    "field": "log",
+    "id": "TD-091",
+    "kind": "log-line",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-091: its Log line '- 2026-01-02 a line with no colon' is not `- YYYY-MM-DD: words`"
+   }
+  ],
+  "log_flags_standing_where_the_entry_is_unchanged": [
+   {
+    "field": "log",
+    "id": "TD-090",
+    "kind": "log-not-last",
+    "level": "info",
+    "standing": true,
+    "text": "ℹ TD-090: a section follows its Log — the Log is the body's last section; move the section above it"
+   },
+   {
+    "field": "log",
+    "id": "TD-091",
+    "kind": "log-line",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-091: its Log line '- 2026-01-02 a line with no colon' is not `- YYYY-MM-DD: words`"
+   }
+  ],
+  "misplaced_names": [
+   {
+    "field": "status",
+    "id": "TD-601",
+    "kind": "misplaced-name",
+    "level": "info",
+    "standing": false,
+    "text": "ℹ TD-601: a body section named Status belongs in the header — set Status first, then remove it with edit TD-601 --section Status --remove"
+   },
+   {
+    "field": "title",
+    "id": "TD-601",
+    "kind": "misplaced-name",
+    "level": "info",
+    "standing": false,
+    "text": "ℹ TD-601: a body section named Title is not the title, which is the heading — remove it with edit TD-601 --section Title --remove (set --title retitles)"
+   },
+   {
+    "field": "title",
+    "id": "TD-601",
+    "kind": "misplaced-name",
+    "level": "info",
+    "standing": false,
+    "text": "ℹ TD-601: a header field named Title is not the title, which is the heading — retitle with set TD-601 --title, and remove the field with an empty set value (--field 'Title=')"
+   },
+   {
+    "field": "status",
+    "id": "TD-602",
+    "kind": "misplaced-name",
+    "level": "info",
+    "standing": false,
+    "text": "ℹ TD-602: a body section named Status belongs in the header — remove it with edit TD-602 --section Status --remove"
+   },
+   {
+    "field": "priority",
+    "id": "TD-603",
+    "kind": "misplaced-name",
+    "level": "info",
+    "standing": false,
+    "text": "ℹ TD-603: a body section named Priority belongs in the header — remove it with edit TD-603 --section Priority --remove"
+   },
+   {
+    "field": "title",
+    "id": "TD-606",
+    "kind": "misplaced-name",
+    "level": "info",
+    "standing": false,
+    "text": "ℹ TD-606: its body has 2 sections named Title, but the title is the heading — edit and --remove refuse a name two sections share: merge them and fix it by hand"
+   },
+   {
+    "field": "status",
+    "id": "TD-601",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-601: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "location",
+    "id": "TD-605",
+    "kind": "retired",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-605: the Location field is retired — write the **Location:** body section (SPEC *Retired words*); v3.0 reads no such form: on an open entry move its value with edit --section Location, then remove it with set; on an archived one by hand, then ledger.py fmt TD-n"
+   }
+  ],
+  "misplaced_names_with_fields": [
+   {
+    "field": "title",
+    "id": "TD-611",
+    "kind": "misplaced-name",
+    "level": "info",
+    "standing": false,
+    "text": "ℹ TD-611: a header field named Title is not the title, which is the heading — retitle with set TD-611 --title, and remove the field with an empty set value (--field 'Title=')"
+   },
+   {
+    "field": "area",
+    "id": "TD-612",
+    "kind": "misplaced-name",
+    "level": "info",
+    "standing": false,
+    "text": "ℹ TD-612: a body section named Area belongs in the header — remove it with edit TD-612 --section Area --remove"
+   }
+  ],
+  "no_old_no_rule": [
+   {
+    "field": "part of",
+    "id": "TD-021",
+    "kind": "part-of-archived",
+    "level": "info",
+    "standing": false,
+    "text": "ℹ TD-021: Part of TD-020, which is archived — read as an open part of a finished parent"
+   },
+   {
+    "field": "part of",
+    "id": "TD-022",
+    "kind": "part-of-archived",
+    "level": "info",
+    "standing": false,
+    "text": "ℹ TD-022: Part of TD-20, which is archived — read as an open part of a finished parent"
+   },
+   {
+    "field": "status",
+    "id": "TD-020",
+    "kind": "status",
+    "level": "info",
+    "standing": false,
+    "text": "ℹ TD-020: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Resolved, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-030",
+    "kind": "status",
+    "level": "info",
+    "standing": false,
+    "text": "ℹ TD-030: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Resolved, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-031",
+    "kind": "status",
+    "level": "info",
+    "standing": false,
+    "text": "ℹ TD-031: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Resolved, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   }
+  ],
+  "nothing_left": [],
+  "old_form_untouched": [
+   {
+    "field": "blocked by",
+    "id": "TD-423",
+    "kind": "retired",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-423: Blocked by item 'decision (Kim) — after the review' is in the old decision form — write decision (<person>), with the text in an **Ask:** section (SPEC *Retired words*); v3.0 reads no such form: on an open entry write its text with edit --section Ask, then rewrite it decision (<person>) with set; on an archived one by hand, then ledger.py fmt TD-n"
+   }
+  ],
+  "parent_archived_ahead_of_its_parts": [
+   {
+    "field": "part of",
+    "id": "TD-021",
+    "kind": "part-of-archived",
+    "level": "info",
+    "standing": true,
+    "text": "ℹ TD-021: Part of TD-020, which is archived — read as an open part of a finished parent"
+   },
+   {
+    "field": "part of",
+    "id": "TD-022",
+    "kind": "part-of-archived",
+    "level": "info",
+    "standing": true,
+    "text": "ℹ TD-022: Part of TD-20, which is archived — read as an open part of a finished parent"
+   },
+   {
+    "field": "part of",
+    "id": "TD-020",
+    "kind": "archive-open-parts",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-020: left the ledger while TD-021, TD-022 are still Part of it — archive its parts first, or point their Part of at its new id or another parent"
+   },
+   {
+    "field": "status",
+    "id": "TD-020",
+    "kind": "status",
+    "level": "info",
+    "standing": false,
+    "text": "ℹ TD-020: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Resolved, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-030",
+    "kind": "status",
+    "level": "info",
+    "standing": false,
+    "text": "ℹ TD-030: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Resolved, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-031",
+    "kind": "status",
+    "level": "info",
+    "standing": false,
+    "text": "ℹ TD-031: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Resolved, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
    }
   ],
   "repadded_ids_stay_standing": [
@@ -2366,74 +1770,670 @@
     "text": "ℹ TD-015: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
    }
   ],
-  "cycle_body_edit_stays_standing": [
+  "resolved_header_untouched": [
    {
-    "field": "blocked by",
-    "id": "TD-23",
-    "kind": "legacy-part",
-    "level": "info",
-    "standing": true,
-    "text": "ℹ TD-23: its Blocked by names TD-24, Part of it — a parent's parts keep it unpicked by their Part of line; drop them from Blocked by"
-   },
-   {
-    "field": "blocked by",
-    "id": "TD-21",
-    "kind": "cycle",
-    "level": "info",
-    "standing": true,
-    "text": "ℹ TD-21: on a waits-on cycle with TD-22 — none of it can be picked; break it (a part is never blocked by its parent or an ancestor)"
-   },
-   {
-    "field": "blocked by",
-    "id": "TD-22",
-    "kind": "cycle",
-    "level": "info",
-    "standing": true,
-    "text": "ℹ TD-22: on a waits-on cycle with TD-21 — none of it can be picked; break it (a part is never blocked by its parent or an ancestor)"
+    "field": "resolved",
+    "id": "TD-422",
+    "kind": "retired",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-422: the Resolved field is retired — write the **Resolved:** body line of an archived entry (SPEC *Retired words*); v3.0 reads no such form: on an open entry move its value with edit --section Resolved, then remove it with set; on an archived one by hand, then ledger.py fmt TD-n"
    }
   ],
-  "cycle_header_edit_is_an_error": [
+  "status_after_archive_open_parts": [
    {
-    "field": "blocked by",
-    "id": "TD-23",
-    "kind": "legacy-part",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-23: its Blocked by names TD-24, Part of it — a parent's parts keep it unpicked by their Part of line; drop them from Blocked by"
-   },
-   {
-    "field": "blocked by",
-    "id": "TD-21",
-    "kind": "cycle",
-    "level": "error",
-    "standing": false,
-    "text": "⚠ TD-21: on a waits-on cycle with TD-22 — none of it can be picked; break it (a part is never blocked by its parent or an ancestor)"
-   },
-   {
-    "field": "blocked by",
-    "id": "TD-22",
-    "kind": "cycle",
+    "field": "part of",
+    "id": "TD-551",
+    "kind": "part-of-archived",
     "level": "info",
     "standing": true,
-    "text": "ℹ TD-22: on a waits-on cycle with TD-21 — none of it can be picked; break it (a part is never blocked by its parent or an ancestor)"
+    "text": "ℹ TD-551: Part of TD-550, which is archived — read as an open part of a finished parent"
+   },
+   {
+    "field": "part of",
+    "id": "TD-550",
+    "kind": "archive-open-parts",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-550: left the ledger while TD-551 is still Part of it — archive its parts first, or point their Part of at its new id or another parent"
+   },
+   {
+    "field": "status",
+    "id": "TD-552",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-552: an open entry's Status is Open alone — this one is Built (retired: Open, the stage in Kind) — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-549",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-549: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Resolved, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
    }
   ],
-  "cycle_closed_below_the_header_is_an_error": [
+  "status_outside_the_set_no_old": [
    {
-    "field": "blocked by",
-    "id": "TD-25",
-    "kind": "cycle",
+    "field": "status",
+    "id": "TD-505",
+    "kind": "misplaced-name",
     "level": "info",
-    "standing": true,
-    "text": "ℹ TD-25: on a waits-on cycle with TD-26 — none of it can be picked; break it (a part is never blocked by its parent or an ancestor)"
+    "standing": false,
+    "text": "ℹ TD-505: a body section named Status belongs in the header — set Status first, then remove it with edit TD-505 --section Status --remove"
    },
    {
-    "field": "blocked by",
-    "id": "TD-26",
-    "kind": "cycle",
+    "field": "status",
+    "id": "TD-502",
+    "kind": "status",
     "level": "error",
     "standing": false,
-    "text": "⚠ TD-26: on a waits-on cycle with TD-25 — none of it can be picked; break it (a part is never blocked by its parent or an ancestor)"
+    "text": "⚠ TD-502: an open entry's Status is Open alone — this one is Open, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-503",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-503: an open entry's Status is Open alone — this one is Open, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-504",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-504: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-505",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-505: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-506",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-506: an open entry's Status is Open alone — this one is Designed (retired: Open, the stage in Kind) — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-507",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-507: an open entry's Status is Open alone — this one is Done (retired: archive it, or Open) — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-508",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-508: an open entry's Status is Open alone — this one is Resolved (archived: archive it, or Open) — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-509",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-509: an open entry's Status is Open alone — this one is resolved (archived: archive it, or Open) — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-510",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-510: an open entry's Status is Open alone — this one is Resolved** (archived: archive it, or Open) — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-511",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-511: an open entry's Status is Open alone — this one is Superseded (archived: archive it, or Open) — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-512",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-512: an open entry's Status is Open alone — this one is Dropped (archived: archive it, or Open) — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-513",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-513: an open entry's Status is Open alone — this one is Blocked — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-524",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-524: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Resolved, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-525",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-525: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is resolved, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-526",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-526: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Resolved, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-527",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-527: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Superseded, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-528",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-528: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Superseded, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-529",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-529: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Resolved, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-530",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-530: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Resolved, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-531",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-531: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Open — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-532",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-532: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Done (retired: Resolved) — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-533",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-533: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Moved (retired: Superseded or Dropped) — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-534",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-534: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Built (retired: Resolved) — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-535",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-535: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   }
+  ],
+  "status_outside_the_set_standing_is_still_an_error": [
+   {
+    "field": "status",
+    "id": "TD-505",
+    "kind": "misplaced-name",
+    "level": "info",
+    "standing": true,
+    "text": "ℹ TD-505: a body section named Status belongs in the header — set Status first, then remove it with edit TD-505 --section Status --remove"
+   },
+   {
+    "field": "status",
+    "id": "TD-502",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-502: an open entry's Status is Open alone — this one is Open, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-503",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-503: an open entry's Status is Open alone — this one is Open, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-504",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-504: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-505",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-505: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-506",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-506: an open entry's Status is Open alone — this one is Designed (retired: Open, the stage in Kind) — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-507",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-507: an open entry's Status is Open alone — this one is Done (retired: archive it, or Open) — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-508",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-508: an open entry's Status is Open alone — this one is Resolved (archived: archive it, or Open) — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-509",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-509: an open entry's Status is Open alone — this one is resolved (archived: archive it, or Open) — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-510",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-510: an open entry's Status is Open alone — this one is Resolved** (archived: archive it, or Open) — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-511",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-511: an open entry's Status is Open alone — this one is Superseded (archived: archive it, or Open) — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-512",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-512: an open entry's Status is Open alone — this one is Dropped (archived: archive it, or Open) — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-513",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-513: an open entry's Status is Open alone — this one is Blocked — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-524",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-524: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Resolved, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-525",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-525: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is resolved, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-526",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-526: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Resolved, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-527",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-527: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Superseded, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-528",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-528: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Superseded, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-529",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-529: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Resolved, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-530",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-530: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Resolved, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-531",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-531: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Open — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-532",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-532: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Done (retired: Resolved) — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-533",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-533: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Moved (retired: Superseded or Dropped) — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-534",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-534: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Built (retired: Resolved) — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-535",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-535: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   }
+  ],
+  "status_v1_is_info": [
+   {
+    "field": "status",
+    "id": "TD-542",
+    "kind": "status",
+    "level": "info",
+    "standing": false,
+    "text": "ℹ TD-542: an open entry's Status is Open alone — this one is Built (retired: Open, the stage in Kind) — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-543",
+    "kind": "status",
+    "level": "info",
+    "standing": false,
+    "text": "ℹ TD-543: an archived entry's Status is Resolved D, Superseded D by <id> or Dropped D — this one is Resolved, not in that form — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   }
+  ],
+  "taken_by_archived_untouched": [
+   {
+    "field": "taken by",
+    "id": "TD-432",
+    "kind": "retired",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-432: the Taken by field is retired — write Id take, the counter take's nonce (SPEC *Retired words*); v3.0 reads no such form: on an open entry remove it with set (an empty value); on an archived one by hand, then ledger.py fmt TD-n"
+   }
+  ],
+  "taken_by_untouched": [
+   {
+    "field": "taken by",
+    "id": "TD-421",
+    "kind": "retired",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-421: the Taken by field is retired — write Id take, the counter take's nonce (SPEC *Retired words*); v3.0 reads no such form: on an open entry remove it with set (an empty value); on an archived one by hand, then ledger.py fmt TD-n"
+   }
+  ],
+  "waits_no_old": [
+   {
+    "field": "status",
+    "id": "TD-401",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-401: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-402",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-402: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-403",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-403: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-404",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-404: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-405",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-405: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-406",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-406: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "waits",
+    "id": "TD-401",
+    "kind": "retired",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-401: the Waits field is retired — write a gate in Blocked by — until YYYY-MM-DD or event (<name>) (SPEC *Retired words*); v3.0 reads no such form: on an open entry remove it with set (an empty value); on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "waits",
+    "id": "TD-402",
+    "kind": "retired",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-402: the Waits field is retired — write a gate in Blocked by — until YYYY-MM-DD or event (<name>) (SPEC *Retired words*); v3.0 reads no such form: on an open entry remove it with set (an empty value); on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "waits",
+    "id": "TD-403",
+    "kind": "retired",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-403: the Waits field is retired — write a gate in Blocked by — until YYYY-MM-DD or event (<name>) (SPEC *Retired words*); v3.0 reads no such form: on an open entry remove it with set (an empty value); on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "waits",
+    "id": "TD-404",
+    "kind": "retired",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-404: the Waits field is retired — write a gate in Blocked by — until YYYY-MM-DD or event (<name>) (SPEC *Retired words*); v3.0 reads no such form: on an open entry remove it with set (an empty value); on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "waits",
+    "id": "TD-406",
+    "kind": "retired",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-406: the Waits field is retired — write a gate in Blocked by — until YYYY-MM-DD or event (<name>) (SPEC *Retired words*); v3.0 reads no such form: on an open entry remove it with set (an empty value); on an archived one by hand, then ledger.py fmt TD-n"
+   }
+  ],
+  "waits_written_is_an_error": [
+   {
+    "field": "status",
+    "id": "TD-401",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-401: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-402",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-402: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-403",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-403: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-404",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-404: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-405",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-405: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "status",
+    "id": "TD-406",
+    "kind": "status",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-406: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "waits",
+    "id": "TD-401",
+    "kind": "retired",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-401: the Waits field is retired — write a gate in Blocked by — until YYYY-MM-DD or event (<name>) (SPEC *Retired words*); v3.0 reads no such form: on an open entry remove it with set (an empty value); on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "waits",
+    "id": "TD-402",
+    "kind": "retired",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-402: the Waits field is retired — write a gate in Blocked by — until YYYY-MM-DD or event (<name>) (SPEC *Retired words*); v3.0 reads no such form: on an open entry remove it with set (an empty value); on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "waits",
+    "id": "TD-403",
+    "kind": "retired",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-403: the Waits field is retired — write a gate in Blocked by — until YYYY-MM-DD or event (<name>) (SPEC *Retired words*); v3.0 reads no such form: on an open entry remove it with set (an empty value); on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "waits",
+    "id": "TD-404",
+    "kind": "retired",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-404: the Waits field is retired — write a gate in Blocked by — until YYYY-MM-DD or event (<name>) (SPEC *Retired words*); v3.0 reads no such form: on an open entry remove it with set (an empty value); on an archived one by hand, then ledger.py fmt TD-n"
+   },
+   {
+    "field": "waits",
+    "id": "TD-406",
+    "kind": "retired",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-406: the Waits field is retired — write a gate in Blocked by — until YYYY-MM-DD or event (<name>) (SPEC *Retired words*); v3.0 reads no such form: on an open entry remove it with set (an empty value); on an archived one by hand, then ledger.py fmt TD-n"
    }
   ]
  },
@@ -2446,6 +2446,9 @@
   },
   "archive_as_is": {
    "ok": "## TD-040: An entry written by hand, its fields out of order\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Resolved 2026-01-20\n**Blocked by:** TD-012\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Pickable:** no\n\nSome words before the first lead, kept as they are.\n\n**Why:** the reason, in two paragraphs.\n\nThe second paragraph of the Why.\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Fix:** the steps:\n- one\n- two\n\n**Resolved:** 2026-01-20 (PR #12)\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when:** the steps are done.\n\n**Related:** TD-012.\n\n**Log:**\n- 2026-01-12: half built\n- 2026-01-20: archived: Resolved — built as it says\n"
+  },
+  "archive_copies_a_by_without_an_id_whole": {
+   "ok": "## TD-094: x\n\n**Added:** 2026-01-02\n**Status:** Resolved 2026-01-20\n\n**Why:** w\n\n**Resolved:** 2026-01-20\n\n**Log:**\n- 2026-01-02: was: Open. by design, held\n- 2026-01-20: archived: Resolved — done\n"
   },
   "archive_copies_an_unknown_status_whole": {
    "ok": "## TD-082: A Status no lift reads\n\n**Priority:** Low\n**Added:** 2026-01-02\n**Status:** Resolved 2026-01-20\n\n**Why:** a reason.\n\n**Resolved:** 2026-01-20 (PR #9)\n\n**Log:**\n- 2026-01-02: was: **Live check held** until the next run\n- 2026-01-20: archived: Resolved — held long enough\n"
@@ -2467,6 +2470,9 @@
   },
   "archive_inserts_its_resolved_line_before_the_log": {
    "ok": "## TD-081: Notes written into the Status before the Log\n\n**Priority:** Low\n**Added:** 2026-01-02 found while building TD-80\n**Status:** Resolved 2026-01-20\n\n**Why:** a reason.\n\n**Resolved:** 2026-01-20 (PR #12) — `src/thing.py`\n\n**Log:**\n- 2026-01-02: was: Open\n- 2026-01-03: an earlier line\n- 2026-01-03: was: Resolved 2026-01-03: done too soon\n- 2026-01-04: half built 2026-01-06: the rest built\n- 2026-01-05: a later line\n- 2026-01-20: archived: Resolved — all built\n"
+  },
+  "archive_lifts_words_after_a_period": {
+   "ok": "## TD-094: x\n\n**Added:** 2026-01-02\n**Status:** Resolved 2026-01-20\n\n**Why:** w\n\n**Resolved:** 2026-01-20\n\n**Log:**\n- 2026-01-02: Half built\n- 2026-01-20: archived: Resolved — done\n"
   },
   "archive_no_fix": {
    "ok": "## TD-060: A decision with no Fix section\n\n**Priority:** Medium\n**Kind:** decision\n**Status:** Resolved 2026-01-20\n\n**Why:** a choice to make.\n\n**Ask:** which way?\n\n**Done when:** it is decided.\n\n**Related:** TD-012.\n\n**Resolved:** 2026-01-20 (PR #14)\n\n**Log:**\n- 2026-01-20: archived: Resolved — decided\n"
@@ -2519,6 +2525,36 @@
   "edit_adds_before_done_when_no_why": {
    "ok": "## TD-066: No Why\n\n**Priority:** Low\n\n**Fix:** steps.\n\n**Done when:** done.\n\n**Related:** TD-012.\n"
   },
+  "edit_adds_beside_a_non_strict_lead": {
+   "ok": "## TD-067: Written before the strict form\n\n**Priority:** Low\n**Status:** Open\n\n**Why:** a reason.\n\n**Done when:** all done.\n\n**Fix:** steps.\n\n**Done when** done.\n\n**Related**: TD-012.\n"
+  },
+  "edit_ask_gated": {
+   "ok": "## TD-806: No Ask yet, its decision carried\n\n**Priority:** Low\n**Status:** Open\n**Blocked by:** decision (pat)\n\n**Why:** w\n\n**Ask:** pat says which way.\n\n**Fix:** f\n"
+  },
+  "edit_ask_hold": {
+   "ok": "## TD-809: An Ask held by hold\n\n**Priority:** Low\n**Status:** Open\n**Blocked by:** hold\n\n**Why:** w\n\n**Ask:** someone says which way.\n"
+  },
+  "edit_ask_refused_answered": {
+   "refused": "TD-807 names no decision (<person>): an Ask is what a decision waits on — if it waits on a person, write them together with set --blocked-by \"…, decision (<person>)\" --ask FILE; if it waits on no one, remove the Ask with edit --section Ask --remove"
+  },
+  "edit_ask_refused_ungated_add": {
+   "refused": "TD-805 names no decision (<person>): an Ask is what a decision waits on — if it waits on a person, write them together with set --blocked-by \"…, decision (<person>)\" --ask FILE; if it waits on no one, remove the Ask with edit --section Ask --remove"
+  },
+  "edit_ask_refused_ungated_reordered": {
+   "refused": "TD-040 names no decision (<person>): an Ask is what a decision waits on — if it waits on a person, write them together with set --blocked-by \"…, decision (<person>)\" --ask FILE; if it waits on no one, remove the Ask with edit --section Ask --remove"
+  },
+  "edit_ask_refused_ungated_replace": {
+   "refused": "TD-804 names no decision (<person>): an Ask is what a decision waits on — if it waits on a person, write them together with set --blocked-by \"…, decision (<person>)\" --ask FILE; if it waits on no one, remove the Ask with edit --section Ask --remove"
+  },
+  "edit_ask_role": {
+   "ok": "## TD-808: An Ask waiting on a role\n\n**Priority:** Low\n**Status:** Open\n**Blocked by:** decision (designer)\n\n**Why:** w\n\n**Ask:** the designer says which way.\n"
+  },
+  "edit_bold_paragraph_is_prose": {
+   "ok": "## TD-040: An entry written by hand, its fields out of order\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Open 2026-01-12: half built\n**Blocked by:** TD-012\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Pickable:** no\n\nSome words before the first lead, kept as they are.\n\n**Why:** a.\n\n**Bold** opens no section\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Fix:** the steps:\n- one\n- two\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when:** the steps are done.\n\n**Related:** TD-012.\n"
+  },
+  "edit_done_when": {
+   "ok": "## TD-040: An entry written by hand, its fields out of order\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Open 2026-01-12: half built\n**Blocked by:** TD-012\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Pickable:** no\n\nSome words before the first lead, kept as they are.\n\n**Why:** the reason, in two paragraphs.\n\nThe second paragraph of the Why.\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Fix:** the steps:\n- one\n- two\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when:** all three are done.\n\n**Related:** TD-012.\n"
+  },
   "edit_entry_field_allowed": {
    "ok": "## TD-077: An Area field\n\n**Priority:** Low\n**Area:** parser\n\n**Why:** w\n\n**Area:** x\n"
   },
@@ -2530,6 +2566,9 @@
   },
   "edit_location_beside_header": {
    "ok": "## TD-079: A header Location\n\n**Priority:** Low\n**Location:** `src/old.py`\n\n**Why:** w\n\n**Location:** `src/x.py`\n"
+  },
+  "edit_non_strict_leads_are_the_fix_s_prose": {
+   "ok": "## TD-067: Written before the strict form\n\n**Priority:** Low\n**Status:** Open\n\n**Why:** a reason.\n\n**Fix:** other steps.\n"
   },
   "edit_owner_allowed": {
    "ok": "## TD-061: No Status, and only a qualified Fix\n\n**Priority:** Low\n**Added:** 2026-01-03\n**Owner:** builder\n\n**Why:** a reason.\n\n**Owner:** a body section\n\n**Fix (to design):** the shape first.\n"
@@ -2546,11 +2585,11 @@
   "edit_refused_declared": {
    "refused": "Area is a header field: use set"
   },
+  "edit_refused_lead_paragraph": {
+   "refused": "after the edit the entry would not read back as meant, with the rest unchanged — rephrase it, or edit by hand"
+  },
   "edit_refused_status": {
    "refused": "Status is a header field: use set"
-  },
-  "edit_refused_tracker": {
-   "refused": "Tracker is a header field: use set"
   },
   "edit_refused_the_log": {
    "refused": "the Log is written by its writers (note, archive, reopen), never replaced by edit"
@@ -2558,11 +2597,20 @@
   "edit_refused_title": {
    "refused": "the title is the heading: use set --title"
   },
+  "edit_refused_tracker": {
+   "refused": "Tracker is a header field: use set"
+  },
   "edit_refused_two_named": {
    "refused": "the body has 2 sections named 'Note' — edit it by hand"
   },
+  "edit_remove_blank_header_blank_below": {
+   "ok": "## TD-048: A blank blocked-by in the header\n\n**Priority:** Low\n**Status:** Open\n**Blocked by:**\n\n**Why:** w\n"
+  },
   "edit_remove_refused_absent": {
    "refused": "the body has no section named 'Title' to remove"
+  },
+  "edit_remove_refused_lifted_spelled": {
+   "refused": "its Blocked by line is below the header block, where the reader still lifts it — move it into the header block, by hand"
   },
   "edit_remove_refused_location": {
    "refused": "Location is not misplaced: only a section named Title or as a header field, or the Ask, Answers, Lifts or Context of an entry with no decision, is removed"
@@ -2584,15 +2632,6 @@
   },
   "edit_remove_stray_spelled": {
    "ok": "## TD-047: A stray blocked-by under a header that has one\n\n**Priority:** Low\n**Status:** Open\n**Blocked by:** TD-012\n\n**Why:** w\n"
-  },
-  "edit_remove_refused_lifted_spelled": {
-   "refused": "its Blocked by line is below the header block, where the reader still lifts it — move it into the header block, by hand"
-  },
-  "edit_remove_blank_header_blank_below": {
-   "ok": "## TD-048: A blank blocked-by in the header\n\n**Priority:** Low\n**Status:** Open\n**Blocked by:**\n\n**Why:** w\n"
-  },
-  "set_refused_blank_header_lifted": {
-   "refused": "its Blocked by line is below the header block, where the reader still lifts it — move it into the header block, by hand"
   },
   "edit_remove_title": {
    "ok": "## TD-078: A body Title\n\n**Priority:** Low\n\n**Why:** w\n"
@@ -2621,6 +2660,9 @@
   "note": {
    "ok": "## TD-040: An entry written by hand, its fields out of order\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Open 2026-01-12\n**Blocked by:** TD-012\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Pickable:** no\n\nSome words before the first lead, kept as they are.\n\n**Why:** the reason, in two paragraphs.\n\nThe second paragraph of the Why.\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Fix:** the steps:\n- one\n- two\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when:** the steps are done.\n\n**Related:** TD-012.\n\n**Log:**\n- 2026-01-12: half built\n- 2026-01-20: the second half built\n"
   },
+  "note_empty_title": {
+   "ok": "## TD-077:\n\n**Status:** Open\n**Blocked by:** decision (pat)\n\n**Why:** w\n\n**Ask:** go?\n\n**Log:**\n- 2026-01-20: the gate stays\n"
+  },
   "note_leaves_an_unknown_status": {
    "ok": "## TD-082: A Status no lift reads\n\n**Priority:** Low\n**Added:** 2026-01-02\n**Status:** **Live check held** until the next run\n\n**Why:** a reason.\n\n**Fix:** the steps.\n\n**Log:**\n- 2026-01-20: looked\n"
   },
@@ -2629,6 +2671,9 @@
   },
   "note_lifts_the_status_notes": {
    "ok": "## TD-081: Notes written into the Status before the Log\n\n**Priority:** Low\n**Added:** 2026-01-02 found while building TD-80\n**Status:** Open 2026-01-04\n\n**Why:** a reason.\n\n**Log:**\n- 2026-01-02: was: Open\n- 2026-01-03: an earlier line\n- 2026-01-03: was: Resolved 2026-01-03: done too soon\n- 2026-01-04: half built 2026-01-06: the rest built\n- 2026-01-05: a later line\n- 2026-01-20: a new note\n"
+  },
+  "note_lifts_words_after_a_period": {
+   "ok": "## TD-094: x\n\n**Added:** 2026-01-02\n**Status:** Open.\n\n**Why:** w\n\n**Log:**\n- 2026-01-02: Half built\n- 2026-01-20: looked again\n"
   },
   "note_no_status": {
    "ok": "## TD-061: No Status, and only a qualified Fix\n\n**Priority:** Low\n**Added:** 2026-01-03\n\n**Why:** a reason.\n\n**Fix (to design):** the shape first.\n\n**Log:**\n- 2026-01-20: first words\n"
@@ -2687,6 +2732,48 @@
   "remove_answers_ungated": {
    "ok": "## TD-810: Answers with no decision\n\n**Priority:** Low\n**Status:** Open\n\n**Why:** w\n\n**Ask:** which way?\n\n**Context:** the old question's context.\n\n**Lifts:** Go\n"
   },
+  "remove_ask_declared_set_first": {
+   "refused": "set Ask first: removing it would lose its only words"
+  },
+  "remove_ask_declared_with_header": {
+   "ok": "## TD-810: A body Ask beside a header Ask, Ask declared\n\n**Priority:** Low\n**Status:** Open\n**Blocked by:** decision (pat)\n**Ask:** pat says which way.\n\n**Why:** w\n"
+  },
+  "remove_ask_qualified_refused": {
+   "refused": "Ask (old) is not misplaced: only a section named Title or as a header field, or the Ask, Answers, Lifts or Context of an entry with no decision, is removed"
+  },
+  "remove_ask_refused_gated": {
+   "refused": "TD-802's Blocked by names a decision (or a retired item standing for one): its Ask is what the decision waits on (ask-missing would follow) — lift or remove the decision first"
+  },
+  "remove_ask_ungated": {
+   "ok": "## TD-801: An Ask with no decision\n\n**Priority:** Low\n**Status:** Open\n\n**Why:** w\n"
+  },
+  "remove_context_refused_absent": {
+   "refused": "the body has no section named 'Context' to remove"
+  },
+  "remove_context_refused_gated": {
+   "refused": "TD-822's Blocked by names a decision (or a retired item standing for one): its Context belongs to the question the decision waits on — lift or remove the decision first"
+  },
+  "remove_context_refused_retired": {
+   "refused": "TD-832's Blocked by names a decision (or a retired item standing for one): its Context belongs to the question the decision waits on — lift or remove the decision first"
+  },
+  "remove_context_ungated": {
+   "ok": "## TD-812: Context with no decision\n\n**Priority:** Low\n**Status:** Open\n\n**Why:** w\n\n**Ask:** which way?\n\n**Answers:** Go — a session builds it | Not yet — nobody picks it\n\n**Lifts:** Go\n"
+  },
+  "remove_lifts_refused_absent": {
+   "refused": "the body has no section named 'Lifts' to remove"
+  },
+  "remove_lifts_refused_gated": {
+   "refused": "TD-821's Blocked by names a decision (or a retired item standing for one): its Lifts belongs to the question the decision waits on — lift or remove the decision first"
+  },
+  "remove_lifts_refused_retired": {
+   "refused": "TD-831's Blocked by names a decision (or a retired item standing for one): its Lifts belongs to the question the decision waits on — lift or remove the decision first"
+  },
+  "remove_lifts_ungated": {
+   "ok": "## TD-811: Lifts with no decision\n\n**Priority:** Low\n**Status:** Open\n\n**Why:** w\n\n**Ask:** which way?\n\n**Context:** the old question's context.\n\n**Answers:** Go — a session builds it | Not yet — nobody picks it\n"
+  },
+  "remove_question_whole": {
+   "ok": "## TD-850: A whole question cleared\n\n**Priority:** Low\n**Status:** Open\n\n**Why:** w\n"
+  },
   "rename_ref_by_number": {
    "ok": "## TD-065: Two sections of one name\n\n**Priority:** Low\n**Status:** Open\n**Blocked by:** TD-107, other-repo#TD-007, decision (the owner)\n**Part of:** TD-030 (its build)\n\n**Note:** the first.\n\n**Note:** the second.\n"
   },
@@ -2732,6 +2819,15 @@
   "reopen_undated_status_takes_the_resolved_date": {
    "ok": "## TD-083: An archived Status with no date of its own\n\n**Priority:** Low\n**Added:** 2026-01-02\n**Status:** Open\n\n**Why:** a reason.\n\n**Resolved:** 2026-01-09 (PR #5)\n\n**Log:**\n- 2026-01-09: built in the first pass\n- 2026-01-20: reopened — not done\n"
   },
+  "set_ask_field_emptied": {
+   "ok": "## TD-814: A header Ask, no decision\n\n**Priority:** Low\n**Status:** Open\n\n**Why:** w\n\n**Fix:** f\n"
+  },
+  "set_ask_field_refused_ungated": {
+   "refused": "TD-812 names no decision (<person>): an Ask is what a decision waits on, so the gate comes first — set it beside the gate: set --blocked-by \"…, decision (<person>)\" --field 'Ask=…'"
+  },
+  "set_ask_field_with_gate": {
+   "ok": "## TD-813: No Ask, no decision\n\n**Priority:** Low\n**Status:** Open\n**Blocked by:** decision (pat)\n**Ask:** pat says which way.\n\n**Why:** w\n\n**Fix:** f\n\n**Log:**\n- 2026-01-15: gate added: decision (pat)\n"
+  },
   "set_blocked_by_canonical_order": {
    "ok": "## TD-040: An entry written by hand, its fields out of order\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Open 2026-01-12: half built\n**Blocked by:** TD-4, decision (kim), until 2026-02-01\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Pickable:** no\n\nSome words before the first lead, kept as they are.\n\n**Why:** the reason, in two paragraphs.\n\nThe second paragraph of the Why.\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Fix:** the steps:\n- one\n- two\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when:** the steps are done.\n\n**Related:** TD-012.\n\n**Log:**\n- 2026-01-20: gate added: decision (kim)\n- 2026-01-20: gate added: until 2026-02-01\n"
   },
@@ -2773,6 +2869,9 @@
   },
   "set_refused_bad_today": {
    "refused": "set needs today's date as YYYY-MM-DD, not '2026-1-20'"
+  },
+  "set_refused_blank_header_lifted": {
+   "refused": "its Blocked by line is below the header block, where the reader still lifts it — move it into the header block, by hand"
   },
   "set_refused_declared_fields": {
    "refused": "set takes no declared_fields"
@@ -2819,6 +2918,9 @@
   "set_title_from_comment_only": {
    "ok": "## TD-074: A real title\n\n**Priority:** Low\n\n**Why:** w\n\n**Log:**\n- 2026-01-20: retitled: was \"\"\n"
   },
+  "set_title_from_empty": {
+   "ok": "## TD-077: A real title\n\n**Status:** Open\n**Blocked by:** decision (pat)\n\n**Why:** w\n\n**Ask:** go?\n\n**Log:**\n- 2026-01-20: retitled: was \"\"\n"
+  },
   "set_title_log_not_last": {
    "refused": "a section follows the entry's Log, which is the body's last — move it above the Log, by hand"
   },
@@ -2842,111 +2944,12 @@
   },
   "set_title_same": {
    "ok": "## TD-082: An entry whose gates were added, lifted and added again\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** decision (Kim), until 2026-03-01, event (tool-v3), event (docs), event (late)\n\n**Why:** a reason.\n\n**Log:**\n- 2026-01-02: gate added: decision (kim)\n- 2026-01-04: gate added: until 2026-03-01\n- 2026-01-05: gate added: decision (Kim)\n- 2026-01-06: gate added: event (tool-v3)\n- 2026-01-07: gate lifted: event (tool-v3) — by box-1; pr-merged passed; tool#31\n- 2026-01-07: gate added: event (tool-v3)\n- 2026-01-08: gate added: event (docs)\n- 2026-01-09: gate lifted: event (docs) — by Kim; answer \"Go\"\n- 2026-01-09: kept waiting: until 2026-03-01 — by Kim; answer \"Keep waiting\"\n- 2026-01-12: gate added: event (late)\n- 2026-01-10: gate added: event (late)\n- 2026-01-11: kept waiting: event (none-added) — by Kim; answer \"Keep waiting\"\n"
-  },
-  "edit_ask_gated": {
-   "ok": "## TD-806: No Ask yet, its decision carried\n\n**Priority:** Low\n**Status:** Open\n**Blocked by:** decision (pat)\n\n**Why:** w\n\n**Ask:** pat says which way.\n\n**Fix:** f\n"
-  },
-  "edit_ask_hold": {
-   "ok": "## TD-809: An Ask held by hold\n\n**Priority:** Low\n**Status:** Open\n**Blocked by:** hold\n\n**Why:** w\n\n**Ask:** someone says which way.\n"
-  },
-  "edit_ask_refused_answered": {
-   "refused": "TD-807 names no decision (<person>): an Ask is what a decision waits on — if it waits on a person, write them together with set --blocked-by \"…, decision (<person>)\" --ask FILE; if it waits on no one, remove the Ask with edit --section Ask --remove"
-  },
-  "edit_ask_refused_ungated_add": {
-   "refused": "TD-805 names no decision (<person>): an Ask is what a decision waits on — if it waits on a person, write them together with set --blocked-by \"…, decision (<person>)\" --ask FILE; if it waits on no one, remove the Ask with edit --section Ask --remove"
-  },
-  "edit_ask_refused_ungated_reordered": {
-   "refused": "TD-040 names no decision (<person>): an Ask is what a decision waits on — if it waits on a person, write them together with set --blocked-by \"…, decision (<person>)\" --ask FILE; if it waits on no one, remove the Ask with edit --section Ask --remove"
-  },
-  "edit_ask_refused_ungated_replace": {
-   "refused": "TD-804 names no decision (<person>): an Ask is what a decision waits on — if it waits on a person, write them together with set --blocked-by \"…, decision (<person>)\" --ask FILE; if it waits on no one, remove the Ask with edit --section Ask --remove"
-  },
-  "edit_ask_role": {
-   "ok": "## TD-808: An Ask waiting on a role\n\n**Priority:** Low\n**Status:** Open\n**Blocked by:** decision (designer)\n\n**Why:** w\n\n**Ask:** the designer says which way.\n"
-  },
-  "remove_ask_declared_set_first": {
-   "refused": "set Ask first: removing it would lose its only words"
-  },
-  "remove_ask_declared_with_header": {
-   "ok": "## TD-810: A body Ask beside a header Ask, Ask declared\n\n**Priority:** Low\n**Status:** Open\n**Blocked by:** decision (pat)\n**Ask:** pat says which way.\n\n**Why:** w\n"
-  },
-  "remove_ask_qualified_refused": {
-   "refused": "Ask (old) is not misplaced: only a section named Title or as a header field, or the Ask, Answers, Lifts or Context of an entry with no decision, is removed"
-  },
-  "remove_ask_refused_gated": {
-   "refused": "TD-802's Blocked by names a decision (or a retired item standing for one): its Ask is what the decision waits on (ask-missing would follow) — lift or remove the decision first"
-  },
-  "remove_ask_ungated": {
-   "ok": "## TD-801: An Ask with no decision\n\n**Priority:** Low\n**Status:** Open\n\n**Why:** w\n"
-  },
-  "remove_context_refused_absent": {
-   "refused": "the body has no section named 'Context' to remove"
-  },
-  "remove_context_refused_gated": {
-   "refused": "TD-822's Blocked by names a decision (or a retired item standing for one): its Context belongs to the question the decision waits on — lift or remove the decision first"
-  },
-  "remove_context_refused_retired": {
-   "refused": "TD-832's Blocked by names a decision (or a retired item standing for one): its Context belongs to the question the decision waits on — lift or remove the decision first"
-  },
-  "remove_context_ungated": {
-   "ok": "## TD-812: Context with no decision\n\n**Priority:** Low\n**Status:** Open\n\n**Why:** w\n\n**Ask:** which way?\n\n**Answers:** Go — a session builds it | Not yet — nobody picks it\n\n**Lifts:** Go\n"
-  },
-  "remove_lifts_refused_absent": {
-   "refused": "the body has no section named 'Lifts' to remove"
-  },
-  "remove_lifts_refused_gated": {
-   "refused": "TD-821's Blocked by names a decision (or a retired item standing for one): its Lifts belongs to the question the decision waits on — lift or remove the decision first"
-  },
-  "remove_lifts_refused_retired": {
-   "refused": "TD-831's Blocked by names a decision (or a retired item standing for one): its Lifts belongs to the question the decision waits on — lift or remove the decision first"
-  },
-  "remove_lifts_ungated": {
-   "ok": "## TD-811: Lifts with no decision\n\n**Priority:** Low\n**Status:** Open\n\n**Why:** w\n\n**Ask:** which way?\n\n**Context:** the old question's context.\n\n**Answers:** Go — a session builds it | Not yet — nobody picks it\n"
-  },
-  "remove_question_whole": {
-   "ok": "## TD-850: A whole question cleared\n\n**Priority:** Low\n**Status:** Open\n\n**Why:** w\n"
-  },
-  "set_ask_field_emptied": {
-   "ok": "## TD-814: A header Ask, no decision\n\n**Priority:** Low\n**Status:** Open\n\n**Why:** w\n\n**Fix:** f\n"
-  },
-  "set_ask_field_refused_ungated": {
-   "refused": "TD-812 names no decision (<person>): an Ask is what a decision waits on, so the gate comes first — set it beside the gate: set --blocked-by \"…, decision (<person>)\" --field 'Ask=…'"
-  },
-  "set_ask_field_with_gate": {
-   "ok": "## TD-813: No Ask, no decision\n\n**Priority:** Low\n**Status:** Open\n**Blocked by:** decision (pat)\n**Ask:** pat says which way.\n\n**Why:** w\n\n**Fix:** f\n\n**Log:**\n- 2026-01-15: gate added: decision (pat)\n"
-  },
-  "edit_adds_beside_a_non_strict_lead": {
-   "ok": "## TD-067: Written before the strict form\n\n**Priority:** Low\n**Status:** Open\n\n**Why:** a reason.\n\n**Done when:** all done.\n\n**Fix:** steps.\n\n**Done when** done.\n\n**Related**: TD-012.\n"
-  },
-  "edit_bold_paragraph_is_prose": {
-   "ok": "## TD-040: An entry written by hand, its fields out of order\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Open 2026-01-12: half built\n**Blocked by:** TD-012\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Pickable:** no\n\nSome words before the first lead, kept as they are.\n\n**Why:** a.\n\n**Bold** opens no section\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Fix:** the steps:\n- one\n- two\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when:** the steps are done.\n\n**Related:** TD-012.\n"
-  },
-  "edit_done_when": {
-   "ok": "## TD-040: An entry written by hand, its fields out of order\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Open 2026-01-12: half built\n**Blocked by:** TD-012\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Pickable:** no\n\nSome words before the first lead, kept as they are.\n\n**Why:** the reason, in two paragraphs.\n\nThe second paragraph of the Why.\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Fix:** the steps:\n- one\n- two\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when:** all three are done.\n\n**Related:** TD-012.\n"
-  },
-  "edit_non_strict_leads_are_the_fix_s_prose": {
-   "ok": "## TD-067: Written before the strict form\n\n**Priority:** Low\n**Status:** Open\n\n**Why:** a reason.\n\n**Fix:** other steps.\n"
-  },
-  "edit_refused_lead_paragraph": {
-   "refused": "after the edit the entry would not read back as meant, with the rest unchanged — rephrase it, or edit by hand"
-  },
-  "note_empty_title": {
-   "ok": "## TD-077:\n\n**Status:** Open\n**Blocked by:** decision (pat)\n\n**Why:** w\n\n**Ask:** go?\n\n**Log:**\n- 2026-01-20: the gate stays\n"
-  },
-  "set_title_from_empty": {
-   "ok": "## TD-077: A real title\n\n**Status:** Open\n**Blocked by:** decision (pat)\n\n**Why:** w\n\n**Ask:** go?\n\n**Log:**\n- 2026-01-20: retitled: was \"\"\n"
-  },
-  "archive_lifts_words_after_a_period": {
-   "ok": "## TD-094: x\n\n**Added:** 2026-01-02\n**Status:** Resolved 2026-01-20\n\n**Why:** w\n\n**Resolved:** 2026-01-20\n\n**Log:**\n- 2026-01-02: Half built\n- 2026-01-20: archived: Resolved — done\n"
-  },
-  "note_lifts_words_after_a_period": {
-   "ok": "## TD-094: x\n\n**Added:** 2026-01-02\n**Status:** Open.\n\n**Why:** w\n\n**Log:**\n- 2026-01-02: Half built\n- 2026-01-20: looked again\n"
-  },
-  "archive_copies_a_by_without_an_id_whole": {
-   "ok": "## TD-094: x\n\n**Added:** 2026-01-02\n**Status:** Resolved 2026-01-20\n\n**Why:** w\n\n**Resolved:** 2026-01-20\n\n**Log:**\n- 2026-01-02: was: Open. by design, held\n- 2026-01-20: archived: Resolved — done\n"
   }
  },
  "entry_text": {
+  "bold_paragraph_is_prose": {
+   "ok": "## TD-055: x\n\n**Priority:** Low\n\n**Why:** a reason.\n\n**Bold** opens no section\n\n**Nor**: this\n"
+  },
   "filed": {
    "ok": "## TD-085: Filed with its Log\n\n**Priority:** Low\n**Added:** 2026-01-15\n**Status:** Open\n**Blocked by:** TD-80, decision (Kim)\n\n**Why:** the reason.\n\n**Ask:** go?\n\n**Log:**\n- 2026-01-15: filed by Kim, session plan-7, while TD-80: \"file it\"\n- 2026-01-15: gate added: decision (Kim)\n"
   },
@@ -2989,6 +2992,9 @@
   "new_refused_tracker_section": {
    "refused": "Tracker is a header field: use set"
   },
+  "old_form_written_as_given": {
+   "ok": "## TD-122: t\n\n**Priority:** Low\n**Blocked by:** TD-3, decision (pat) — once the layout is agreed\n\n**Why:** w\n"
+  },
   "refused_field_lines": {
    "refused": "the Location field is one line (cadence.md §2.12)"
   },
@@ -2998,11 +3004,11 @@
   "refused_id": {
    "refused": "an entry's id is TD-n, not '51'"
   },
+  "refused_lead_paragraph": {
+   "refused": "the entry would not read back with these fields and sections — a paragraph opening with **Name:** starts a section of its own; rephrase it"
+  },
   "refused_no_fields": {
    "refused": "an entry with sections needs at least one field: the paragraph after the heading is the header block"
-  },
-  "old_form_written_as_given": {
-   "ok": "## TD-122: t\n\n**Priority:** Low\n**Blocked by:** TD-3, decision (pat) — once the layout is agreed\n\n**Why:** w\n"
   },
   "refused_title": {
    "refused": "an entry needs its title, on one line"
@@ -3012,15 +3018,43 @@
   },
   "unreadable_blocked_by_written_as_given": {
    "ok": "## TD-123: t\n\n**Priority:** Low\n**Blocked by:** until soon, TD-3\n\n**Why:** w\n"
-  },
-  "bold_paragraph_is_prose": {
-   "ok": "## TD-055: x\n\n**Priority:** Low\n\n**Why:** a reason.\n\n**Bold** opens no section\n\n**Nor**: this\n"
-  },
-  "refused_lead_paragraph": {
-   "refused": "the entry would not read back with these fields and sections — a paragraph opening with **Name:** starts a section of its own; rephrase it"
   }
  },
  "log": {
+  "by_without_an_id_is_prose": {
+   "gate_added": {},
+   "gate_age": {},
+   "log_lines": [],
+   "log_problems": [],
+   "status_notes_to_log": {
+    "ok": "## TD-094: x\n\n**Added:** 2026-01-02\n**Status:** Resolved by hand\n\n**Why:** w\n"
+   }
+  },
+  "commented_lines": {
+   "gate_added": {
+    "event (x)": "2026-01-01"
+   },
+   "gate_age": {
+    "event (x)": "2026-01-01"
+   },
+   "log_lines": [
+    {
+     "date": "2026-01-01",
+     "gate": "event (x)",
+     "kind": "gate-added",
+     "text": "gate added: event (x)"
+    },
+    {
+     "date": "2026-02-01",
+     "kind": "note",
+     "text": "looked again"
+    }
+   ],
+   "log_problems": [],
+   "status_notes_to_log": {
+    "ok": "## TD-094: An entry whose Log holds lines inside HTML comments\n\n**Priority:** Low\n**Added:** 2025-12-20\n**Status:** Open\n**Blocked by:** event (x)\n\n**Why:** a reason.\n\n**Event (x):** the thing happens.\ncheck: pr-merged tool#7\n\n**Log:**\n- 2026-01-01: gate added: event (x)\n<!--\n- 2026-06-01: gate added: event (x)\n-->\n- 2026-02-01: looked again<!-- an aside -->\n<!-- - 2026-07-01: gate lifted: event (x) — by box-1; pr-merged passed; tool#7 -->\n"
+   }
+  },
   "date_then_punctuation_is_prose": {
    "gate_added": {},
    "gate_age": {},
@@ -3028,6 +3062,75 @@
    "log_problems": [],
    "status_notes_to_log": {
     "ok": "## TD-088: x\n\n**Added:** 2026-01-02\n**Status:** Resolved 2026-01-05, PR #4\n\n**Why:** w\n"
+   }
+  },
+  "delegated": {
+   "gate_added": {
+    "decision (kim)": "2026-01-04",
+    "decision (pat)": null
+   },
+   "gate_age": {
+    "decision (kim)": "2026-01-05",
+    "decision (pat)": "2026-01-03"
+   },
+   "log_lines": [
+    {
+     "date": "2026-01-02",
+     "gate": "decision (pat)",
+     "kind": "gate-added",
+     "text": "gate added: decision (pat)"
+    },
+    {
+     "by": "pat",
+     "date": "2026-01-03",
+     "delegate": "director",
+     "gate": "decision (pat)",
+     "kind": "kept-waiting",
+     "label": "Not yet",
+     "scope": "merge-line",
+     "text": "kept waiting: decision (pat) — by director for pat (merge-line); answer \"Not yet\""
+    },
+    {
+     "by": "pat",
+     "date": "2026-01-04",
+     "delegate": "director",
+     "gate": "decision (pat)",
+     "kind": "gate-lifted",
+     "label": "Go",
+     "scope": "merge-line",
+     "text": "gate lifted: decision (pat) — by director for pat (merge-line); answer \"Go\"",
+     "via": "answer"
+    },
+    {
+     "date": "2026-01-04",
+     "gate": "decision (kim)",
+     "kind": "gate-added",
+     "text": "gate added: decision (kim)"
+    },
+    {
+     "by": "kim",
+     "date": "2026-01-05",
+     "delegate": null,
+     "gate": "decision (kim)",
+     "kind": "kept-waiting",
+     "label": "Not yet",
+     "scope": null,
+     "text": "kept waiting: decision (kim) — by kim; answer \"Not yet\""
+    },
+    {
+     "date": "2026-01-06",
+     "kind": "malformed",
+     "text": "kept waiting: decision (kim) — by director for kim; answer \"Not yet\""
+    }
+   ],
+   "log_problems": [
+    [
+     "log-line",
+     "its Log line '- 2026-01-06: kept waiting: decision (kim) — by director for kim; answer \"Not yet\"' begins with a writer's prefix but not in its shape"
+    ]
+   ],
+   "status_notes_to_log": {
+    "ok": "## TD-7: An entry a delegate answered for\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** decision (kim)\n\n**Why:** invented.\n\n**Log:**\n- 2026-01-02: gate added: decision (pat)\n- 2026-01-03: kept waiting: decision (pat) — by director for pat (merge-line); answer \"Not yet\"\n- 2026-01-04: gate lifted: decision (pat) — by director for pat (merge-line); answer \"Go\"\n- 2026-01-04: gate added: decision (kim)\n- 2026-01-05: kept waiting: decision (kim) — by kim; answer \"Not yet\"\n- 2026-01-06: kept waiting: decision (kim) — by director for kim; answer \"Not yet\"\n"
    }
   },
   "every_shape": {
@@ -3076,12 +3179,12 @@
     {
      "by": "Kim",
      "date": "2026-01-05",
+     "delegate": null,
      "gate": "decision (Kim)",
      "kind": "kept-waiting",
      "label": "Not yet",
-     "text": "kept waiting: decision (Kim) — by Kim; answer \"Not yet\"",
-     "delegate": null,
-     "scope": null
+     "scope": null,
+     "text": "kept waiting: decision (Kim) — by Kim; answer \"Not yet\""
     },
     {
      "by": "Kim",
@@ -3095,14 +3198,14 @@
     {
      "by": "Lee",
      "date": "2026-01-07",
+     "delegate": null,
      "gate": "decision (Lee)",
      "kind": "gate-lifted",
      "label": "Go",
+     "scope": null,
      "suffix": "; board other-repo",
      "text": "gate lifted: decision (Lee) — by Lee; answer \"Go\"; board other-repo",
-     "via": "answer",
-     "delegate": null,
-     "scope": null
+     "via": "answer"
     },
     {
      "by": "Kim",
@@ -3126,13 +3229,13 @@
     {
      "by": "Kim",
      "date": "2026-01-08",
+     "delegate": null,
      "gate": "event (tool-v3)",
      "kind": "gate-lifted",
      "label": "Drop it",
+     "scope": null,
      "text": "gate lifted: event (tool-v3) — by Kim; answer \"Drop it\"",
-     "via": "answer",
-     "delegate": null,
-     "scope": null
+     "via": "answer"
     },
     {
      "by": "box-1",
@@ -3278,23 +3381,23 @@
     {
      "by": "Kim",
      "date": "2026-01-09",
+     "delegate": null,
      "gate": "event (docs)",
      "kind": "gate-lifted",
      "label": "Go",
+     "scope": null,
      "text": "gate lifted: event (docs) — by Kim; answer \"Go\"",
-     "via": "answer",
-     "delegate": null,
-     "scope": null
+     "via": "answer"
     },
     {
      "by": "Kim",
      "date": "2026-01-09",
+     "delegate": null,
      "gate": "until 2026-03-01",
      "kind": "kept-waiting",
      "label": "Keep waiting",
-     "text": "kept waiting: until 2026-03-01 — by Kim; answer \"Keep waiting\"",
-     "delegate": null,
-     "scope": null
+     "scope": null,
+     "text": "kept waiting: until 2026-03-01 — by Kim; answer \"Keep waiting\""
     },
     {
      "date": "2026-01-12",
@@ -3311,12 +3414,12 @@
     {
      "by": "Kim",
      "date": "2026-01-11",
+     "delegate": null,
      "gate": "event (none-added)",
      "kind": "kept-waiting",
      "label": "Keep waiting",
-     "text": "kept waiting: event (none-added) — by Kim; answer \"Keep waiting\"",
-     "delegate": null,
-     "scope": null
+     "scope": null,
+     "text": "kept waiting: event (none-added) — by Kim; answer \"Keep waiting\""
     }
    ],
    "log_problems": [],
@@ -3431,6 +3534,224 @@
     "ok": "## TD-084: A section written below the Log\n\n**Priority:** Low\n**Status:** Open\n\n**Why:** a reason.\n\n**Log:**\n- 2026-01-02: a note\n- 2026-01-03 a line with no colon\n\n**Done when:** it is done.\n"
    }
   },
+  "no_such_day": {
+   "gate_added": {
+    "event (ready)": null
+   },
+   "gate_age": {
+    "event (ready)": "2026-02-03"
+   },
+   "log_lines": [
+    {
+     "date": "2026-02-30",
+     "kind": "note",
+     "text": "looked"
+    },
+    {
+     "date": "2026-02-03",
+     "kind": "note",
+     "text": "looked again"
+    },
+    {
+     "date": "2026-02-31",
+     "gate": "event (ready)",
+     "kind": "gate-added",
+     "text": "gate added: event (ready)"
+    }
+   ],
+   "log_problems": [
+    [
+     "log-line",
+     "its Log line '- 2026-02-30: looked' is dated 2026-02-30, which is no day of the calendar"
+    ],
+    [
+     "log-line",
+     "its Log line '- 2026-02-31: gate added: event (ready)' is dated 2026-02-31, which is no day of the calendar"
+    ]
+   ],
+   "status_notes_to_log": {
+    "ok": "## TD-093: x\n\n**Priority:** Low\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** event (ready)\n\n**Why:** w\n\n**Log:**\n- 2026-02-30: looked\n- 2026-02-03: looked again\n- 2026-02-31: gate added: event (ready)\n"
+   }
+  },
+  "no_such_day_added": {
+   "gate_added": {
+    "event (ready)": null
+   },
+   "gate_age": {
+    "event (ready)": null
+   },
+   "log_lines": [],
+   "log_problems": [],
+   "status_notes_to_log": {
+    "ok": "## TD-093: x\n\n**Priority:** Low\n**Added:** 2026-02-30\n**Status:** Open\n**Blocked by:** event (ready)\n\n**Why:** w\n"
+   }
+  },
+  "no_such_day_added_again": {
+   "gate_added": {
+    "event (ready)": null
+   },
+   "gate_age": {
+    "event (ready)": "2026-01-10"
+   },
+   "log_lines": [
+    {
+     "date": "2026-01-10",
+     "gate": "event (ready)",
+     "kind": "gate-added",
+     "text": "gate added: event (ready)"
+    },
+    {
+     "date": "2026-02-30",
+     "gate": "event (ready)",
+     "kind": "gate-added",
+     "text": "gate added: event (ready)"
+    }
+   ],
+   "log_problems": [
+    [
+     "log-line",
+     "its Log line '- 2026-02-30: gate added: event (ready)' is dated 2026-02-30, which is no day of the calendar"
+    ]
+   ],
+   "status_notes_to_log": {
+    "ok": "## TD-095: x\n\n**Priority:** Low\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** event (ready)\n\n**Why:** w\n\n**Log:**\n- 2026-01-10: gate added: event (ready)\n- 2026-02-30: gate added: event (ready)\n"
+   }
+  },
+  "no_such_day_lifted": {
+   "gate_added": {
+    "event (ready)": null
+   },
+   "gate_age": {
+    "event (ready)": "2026-01-10"
+   },
+   "log_lines": [
+    {
+     "date": "2026-01-10",
+     "gate": "event (ready)",
+     "kind": "gate-added",
+     "text": "gate added: event (ready)"
+    },
+    {
+     "by": "box-1",
+     "check": "host-log",
+     "date": "2026-02-30",
+     "evidence": "team-events/rec-0042",
+     "gate": "event (ready)",
+     "kind": "gate-lifted",
+     "text": "gate lifted: event (ready) — by box-1; host-log passed; team-events/rec-0042",
+     "via": "check"
+    }
+   ],
+   "log_problems": [
+    [
+     "log-line",
+     "its Log line '- 2026-02-30: gate lifted: event (ready) — by box-1; host-log passed; team-events/rec-0042' is dated 2026-02-30, which is no day of the calendar"
+    ]
+   ],
+   "status_notes_to_log": {
+    "ok": "## TD-095: x\n\n**Priority:** Low\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** event (ready)\n\n**Why:** w\n\n**Log:**\n- 2026-01-10: gate added: event (ready)\n- 2026-02-30: gate lifted: event (ready) — by box-1; host-log passed; team-events/rec-0042\n"
+   }
+  },
+  "no_such_day_then_a_day": {
+   "gate_added": {
+    "event (ready)": "2026-03-02"
+   },
+   "gate_age": {
+    "event (ready)": "2026-03-02"
+   },
+   "log_lines": [
+    {
+     "date": "2026-01-10",
+     "gate": "event (ready)",
+     "kind": "gate-added",
+     "text": "gate added: event (ready)"
+    },
+    {
+     "date": "2026-02-30",
+     "gate": "event (ready)",
+     "kind": "gate-added",
+     "text": "gate added: event (ready)"
+    },
+    {
+     "date": "2026-03-02",
+     "gate": "event (ready)",
+     "kind": "gate-added",
+     "text": "gate added: event (ready)"
+    }
+   ],
+   "log_problems": [
+    [
+     "log-line",
+     "its Log line '- 2026-02-30: gate added: event (ready)' is dated 2026-02-30, which is no day of the calendar"
+    ]
+   ],
+   "status_notes_to_log": {
+    "ok": "## TD-095: x\n\n**Priority:** Low\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** event (ready)\n\n**Why:** w\n\n**Log:**\n- 2026-01-10: gate added: event (ready)\n- 2026-02-30: gate added: event (ready)\n- 2026-03-02: gate added: event (ready)\n"
+   }
+  },
+  "period_then_by_an_id_then_words": {
+   "gate_added": {},
+   "gate_age": {},
+   "log_lines": [],
+   "log_problems": [],
+   "status_notes_to_log": {
+    "ok": "## TD-094: x\n\n**Added:** 2026-01-02\n**Status:** Superseded. by TD-095\n\n**Why:** w\n\n**Log:**\n- 2026-01-02: it moved\n"
+   }
+  },
+  "period_then_by_without_an_id_is_prose": {
+   "gate_added": {},
+   "gate_age": {},
+   "log_lines": [],
+   "log_problems": [],
+   "status_notes_to_log": {
+    "ok": "## TD-094: x\n\n**Added:** 2026-01-02\n**Status:** Resolved. by hand\n\n**Why:** w\n"
+   }
+  },
+  "period_then_capital_by_is_a_tail": {
+   "gate_added": {},
+   "gate_age": {},
+   "log_lines": [],
+   "log_problems": [],
+   "status_notes_to_log": {
+    "ok": "## TD-094: x\n\n**Added:** 2026-01-02\n**Status:** Open.\n\n**Why:** w\n\n**Log:**\n- 2026-01-02: By design, held\n"
+   }
+  },
+  "period_then_date_then_punctuation_is_prose": {
+   "gate_added": {},
+   "gate_age": {},
+   "log_lines": [],
+   "log_problems": [],
+   "status_notes_to_log": {
+    "ok": "## TD-094: x\n\n**Added:** 2026-01-02\n**Status:** Resolved. 2026-01-05, shipped it\n\n**Why:** w\n"
+   }
+  },
+  "period_then_was": {
+   "gate_added": {},
+   "gate_age": {},
+   "log_lines": [],
+   "log_problems": [],
+   "status_notes_to_log": {
+    "ok": "## TD-094: x\n\n**Added:** 2026-01-02\n**Status:** Open.\n\n**Why:** w\n\n**Log:**\n- 2026-01-02: was: Resolved 2026-01-05. Shipped it\n"
+   }
+  },
+  "period_then_words": {
+   "gate_added": {},
+   "gate_age": {},
+   "log_lines": [],
+   "log_problems": [],
+   "status_notes_to_log": {
+    "ok": "## TD-094: x\n\n**Added:** 2026-01-02\n**Status:** Resolved.\n\n**Why:** w\n\n**Log:**\n- 2026-01-02: Shipped it\n"
+   }
+  },
+  "period_then_words_unspaced_is_prose": {
+   "gate_added": {},
+   "gate_age": {},
+   "log_lines": [],
+   "log_problems": [],
+   "status_notes_to_log": {
+    "ok": "## TD-094: x\n\n**Added:** 2026-01-02\n**Status:** Resolved.Shipped it\n\n**Why:** w\n"
+   }
+  },
   "retitled_quotes": {
    "gate_added": {},
    "gate_age": {},
@@ -3485,224 +3806,6 @@
    "log_problems": [],
    "status_notes_to_log": {
     "ok": "## TD-092: x\n\n**Added:** 2026-09-01\n**Status:** Open 2026-11-01\n\n**Why:** w\n\n**Resolved:** 2026-10-01 (PR #3)\n\n**Log:**\n- 2026-10-01: was: Resolved: built\n- 2026-11-01: looked again\n"
-   }
-  },
-  "delegated": {
-   "gate_added": {
-    "decision (kim)": "2026-01-04",
-    "decision (pat)": null
-   },
-   "gate_age": {
-    "decision (kim)": "2026-01-05",
-    "decision (pat)": "2026-01-03"
-   },
-   "log_lines": [
-    {
-     "date": "2026-01-02",
-     "gate": "decision (pat)",
-     "kind": "gate-added",
-     "text": "gate added: decision (pat)"
-    },
-    {
-     "by": "pat",
-     "date": "2026-01-03",
-     "delegate": "director",
-     "gate": "decision (pat)",
-     "kind": "kept-waiting",
-     "label": "Not yet",
-     "scope": "merge-line",
-     "text": "kept waiting: decision (pat) — by director for pat (merge-line); answer \"Not yet\""
-    },
-    {
-     "by": "pat",
-     "date": "2026-01-04",
-     "delegate": "director",
-     "gate": "decision (pat)",
-     "kind": "gate-lifted",
-     "label": "Go",
-     "scope": "merge-line",
-     "text": "gate lifted: decision (pat) — by director for pat (merge-line); answer \"Go\"",
-     "via": "answer"
-    },
-    {
-     "date": "2026-01-04",
-     "gate": "decision (kim)",
-     "kind": "gate-added",
-     "text": "gate added: decision (kim)"
-    },
-    {
-     "by": "kim",
-     "date": "2026-01-05",
-     "delegate": null,
-     "gate": "decision (kim)",
-     "kind": "kept-waiting",
-     "label": "Not yet",
-     "scope": null,
-     "text": "kept waiting: decision (kim) — by kim; answer \"Not yet\""
-    },
-    {
-     "date": "2026-01-06",
-     "kind": "malformed",
-     "text": "kept waiting: decision (kim) — by director for kim; answer \"Not yet\""
-    }
-   ],
-   "log_problems": [
-    [
-     "log-line",
-     "its Log line '- 2026-01-06: kept waiting: decision (kim) — by director for kim; answer \"Not yet\"' begins with a writer's prefix but not in its shape"
-    ]
-   ],
-   "status_notes_to_log": {
-    "ok": "## TD-7: An entry a delegate answered for\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** decision (kim)\n\n**Why:** invented.\n\n**Log:**\n- 2026-01-02: gate added: decision (pat)\n- 2026-01-03: kept waiting: decision (pat) — by director for pat (merge-line); answer \"Not yet\"\n- 2026-01-04: gate lifted: decision (pat) — by director for pat (merge-line); answer \"Go\"\n- 2026-01-04: gate added: decision (kim)\n- 2026-01-05: kept waiting: decision (kim) — by kim; answer \"Not yet\"\n- 2026-01-06: kept waiting: decision (kim) — by director for kim; answer \"Not yet\"\n"
-   }
-  },
-  "no_such_day": {
-   "gate_added": {
-    "event (ready)": null
-   },
-   "gate_age": {
-    "event (ready)": "2026-02-03"
-   },
-   "log_lines": [
-    {
-     "date": "2026-02-30",
-     "kind": "note",
-     "text": "looked"
-    },
-    {
-     "date": "2026-02-03",
-     "kind": "note",
-     "text": "looked again"
-    },
-    {
-     "date": "2026-02-31",
-     "gate": "event (ready)",
-     "kind": "gate-added",
-     "text": "gate added: event (ready)"
-    }
-   ],
-   "log_problems": [
-    [
-     "log-line",
-     "its Log line '- 2026-02-30: looked' is dated 2026-02-30, which is no day of the calendar"
-    ],
-    [
-     "log-line",
-     "its Log line '- 2026-02-31: gate added: event (ready)' is dated 2026-02-31, which is no day of the calendar"
-    ]
-   ],
-   "status_notes_to_log": {
-    "ok": "## TD-093: x\n\n**Priority:** Low\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** event (ready)\n\n**Why:** w\n\n**Log:**\n- 2026-02-30: looked\n- 2026-02-03: looked again\n- 2026-02-31: gate added: event (ready)\n"
-   }
-  },
-  "no_such_day_added": {
-   "gate_added": {
-    "event (ready)": null
-   },
-   "gate_age": {
-    "event (ready)": null
-   },
-   "log_lines": [],
-   "log_problems": [],
-   "status_notes_to_log": {
-    "ok": "## TD-093: x\n\n**Priority:** Low\n**Added:** 2026-02-30\n**Status:** Open\n**Blocked by:** event (ready)\n\n**Why:** w\n"
-   }
-  },
-  "period_then_date_then_punctuation_is_prose": {
-   "gate_added": {},
-   "gate_age": {},
-   "log_lines": [],
-   "log_problems": [],
-   "status_notes_to_log": {
-    "ok": "## TD-094: x\n\n**Added:** 2026-01-02\n**Status:** Resolved. 2026-01-05, shipped it\n\n**Why:** w\n"
-   }
-  },
-  "period_then_was": {
-   "gate_added": {},
-   "gate_age": {},
-   "log_lines": [],
-   "log_problems": [],
-   "status_notes_to_log": {
-    "ok": "## TD-094: x\n\n**Added:** 2026-01-02\n**Status:** Open.\n\n**Why:** w\n\n**Log:**\n- 2026-01-02: was: Resolved 2026-01-05. Shipped it\n"
-   }
-  },
-  "period_then_words": {
-   "gate_added": {},
-   "gate_age": {},
-   "log_lines": [],
-   "log_problems": [],
-   "status_notes_to_log": {
-    "ok": "## TD-094: x\n\n**Added:** 2026-01-02\n**Status:** Resolved.\n\n**Why:** w\n\n**Log:**\n- 2026-01-02: Shipped it\n"
-   }
-  },
-  "period_then_words_unspaced_is_prose": {
-   "gate_added": {},
-   "gate_age": {},
-   "log_lines": [],
-   "log_problems": [],
-   "status_notes_to_log": {
-    "ok": "## TD-094: x\n\n**Added:** 2026-01-02\n**Status:** Resolved.Shipped it\n\n**Why:** w\n"
-   }
-  },
-  "by_without_an_id_is_prose": {
-   "gate_added": {},
-   "gate_age": {},
-   "log_lines": [],
-   "log_problems": [],
-   "status_notes_to_log": {
-    "ok": "## TD-094: x\n\n**Added:** 2026-01-02\n**Status:** Resolved by hand\n\n**Why:** w\n"
-   }
-  },
-  "period_then_by_an_id_then_words": {
-   "gate_added": {},
-   "gate_age": {},
-   "log_lines": [],
-   "log_problems": [],
-   "status_notes_to_log": {
-    "ok": "## TD-094: x\n\n**Added:** 2026-01-02\n**Status:** Superseded. by TD-095\n\n**Why:** w\n\n**Log:**\n- 2026-01-02: it moved\n"
-   }
-  },
-  "period_then_by_without_an_id_is_prose": {
-   "gate_added": {},
-   "gate_age": {},
-   "log_lines": [],
-   "log_problems": [],
-   "status_notes_to_log": {
-    "ok": "## TD-094: x\n\n**Added:** 2026-01-02\n**Status:** Resolved. by hand\n\n**Why:** w\n"
-   }
-  },
-  "period_then_capital_by_is_a_tail": {
-   "gate_added": {},
-   "gate_age": {},
-   "log_lines": [],
-   "log_problems": [],
-   "status_notes_to_log": {
-    "ok": "## TD-094: x\n\n**Added:** 2026-01-02\n**Status:** Open.\n\n**Why:** w\n\n**Log:**\n- 2026-01-02: By design, held\n"
-   }
-  },
-  "commented_lines": {
-   "gate_added": {
-    "event (x)": "2026-01-01"
-   },
-   "gate_age": {
-    "event (x)": "2026-01-01"
-   },
-   "log_lines": [
-    {
-     "date": "2026-01-01",
-     "gate": "event (x)",
-     "kind": "gate-added",
-     "text": "gate added: event (x)"
-    },
-    {
-     "date": "2026-02-01",
-     "kind": "note",
-     "text": "looked again"
-    }
-   ],
-   "log_problems": [],
-   "status_notes_to_log": {
-    "ok": "## TD-094: An entry whose Log holds lines inside HTML comments\n\n**Priority:** Low\n**Added:** 2025-12-20\n**Status:** Open\n**Blocked by:** event (x)\n\n**Why:** a reason.\n\n**Event (x):** the thing happens.\ncheck: pr-merged tool#7\n\n**Log:**\n- 2026-01-01: gate added: event (x)\n<!--\n- 2026-06-01: gate added: event (x)\n-->\n- 2026-02-01: looked again<!-- an aside -->\n<!-- - 2026-07-01: gate lifted: event (x) — by box-1; pr-merged passed; tool#7 -->\n"
    }
   }
  }

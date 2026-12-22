@@ -2592,9 +2592,37 @@
    "people": {
     "widgets": "pat, sam"
    },
-   "answered_by_any": [
-    "widgets"
-   ],
+   "answered_by": {
+    "widgets": "any"
+   },
+   "days": [
+    "2026-11-03"
+   ]
+  },
+  {
+   "name": "owing: another person's answer, the board's Answered by written Any",
+   "entries": {
+    "TD-1": {
+     "blocked": "decision (pat)"
+    }
+   },
+   "boards": {
+    "widgets": {
+     "2026-10-01-00000001": {
+      "text": "Ship the widget?",
+      "added": "2026-10-01",
+      "context": "TD-1 decision (pat)",
+      "decided": "2026-10-20 by sam — Go",
+      "closed": "2026-10-20 — lifted"
+     }
+    }
+   },
+   "people": {
+    "widgets": "pat, sam"
+   },
+   "answered_by": {
+    "widgets": "Any"
+   },
    "days": [
     "2026-11-03"
    ]
@@ -2879,6 +2907,33 @@
    ]
   },
   {
+   "name": "close: the act for an owed lift closes beside an answer still open, which owes none",
+   "entries": {
+    "TD-1": {
+     "blocked": "decision (pat)"
+    }
+   },
+   "boards": {
+    "widgets": {
+     "2026-10-01-00000001": {
+      "text": "decision (pat) on TD-1 was answered with a lift on 2026-10-20 but still stands on TD-1: lift it.",
+      "added": "2026-10-01",
+      "context": "TD-1 decision (pat) lift",
+      "kind": "act"
+     },
+     "2026-10-01-00000002": {
+      "text": "Ship the widget?",
+      "added": "2026-10-01",
+      "context": "TD-1 decision (pat)",
+      "decided": "2026-10-20 by pat — Go"
+     }
+    }
+   },
+   "days": [
+    "2026-11-03"
+   ]
+  },
+  {
    "name": "close: a look in that act's words, or the act without lift in its Context, stays while the gate stands",
    "entries": {
     "TD-1": {
@@ -2938,6 +2993,30 @@
     "TD-1": {
      "log": [
       "2026-10-20: gate lifted: decision (pat) — by pat; answer \"Go\"; board acme/beta"
+     ]
+    }
+   },
+   "boards": {
+    "widgets": {
+     "2026-10-01-00000001": {
+      "text": "TD-1's decision (pat) was lifted by an answer on acme/beta's board, which holds no decided item for TD-1.",
+      "added": "2026-10-01",
+      "context": "TD-1 decision (pat) board acme/beta",
+      "kind": "act"
+     }
+    },
+    "beta": {}
+   },
+   "days": [
+    "2026-11-03"
+   ]
+  },
+  {
+   "name": "close: the audit's act stays while its Log line, written acme/Beta, is unanswered",
+   "entries": {
+    "TD-1": {
+     "log": [
+      "2026-10-20: gate lifted: decision (pat) — by pat; answer \"Go\"; board acme/Beta"
      ]
     }
    },
@@ -3087,6 +3166,33 @@
       "text": "Ship the widget?",
       "added": "2026-10-01",
       "context": "TD-1 decision (pat)"
+     }
+    }
+   },
+   "days": [
+    "2026-11-03"
+   ]
+  },
+  {
+   "name": "close: the no-board act stays beside a question closed with no answer",
+   "entries": {
+    "TD-1": {
+     "blocked": "decision (pat)"
+    }
+   },
+   "boards": {
+    "widgets": {
+     "2026-10-01-00000001": {
+      "text": "decision (pat) on TD-1 has no board: no board read lists pat in its People.",
+      "added": "2026-10-01",
+      "context": "TD-1 decision (pat)",
+      "kind": "act"
+     },
+     "2026-10-01-00000002": {
+      "text": "Ship the widget?",
+      "added": "2026-10-01",
+      "context": "TD-1 decision (pat)",
+      "closed": "2026-10-20 — done"
      }
     }
    },
@@ -3384,6 +3490,52 @@
      }
     }
    },
+   "days": [
+    "2026-11-03"
+   ]
+  },
+  {
+   "name": "ask: this repo's board is asked on before one with a lower pick key",
+   "entries": {
+    "TD-1": {
+     "blocked": "decision (pat)"
+    }
+   },
+   "boards": {
+    "widgets": {},
+    "beta": {}
+   },
+   "urls": {
+    "beta": "git@a.example:acme/beta.git"
+   },
+   "days": [
+    "2026-11-03"
+   ]
+  },
+  {
+   "name": "file: an open item of another kind in the broken-check act's words does not stop the act",
+   "entries": {
+    "TD-1": {
+     "blocked": "event (ready)"
+    }
+   },
+   "boards": {
+    "widgets": {
+     "2026-10-01-00000001": {
+      "text": "Event check broken on TD-1: the check for event (ready) errors.",
+      "added": "2026-10-01",
+      "context": "TD-1 event (ready)",
+      "kind": "decide"
+     }
+    }
+   },
+   "results": [
+    [
+     "TD-1",
+     "ready",
+     "error"
+    ]
+   ],
    "days": [
     "2026-11-03"
    ]

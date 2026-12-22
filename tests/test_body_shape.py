@@ -78,6 +78,13 @@ class TheAsk(unittest.TestCase):
             self.assertIn(("field-lines", "ask"), kinds(text))
         self.assertEqual(L._entry_ask(entry("**Ask:**\nGo?"), "the title"), "the title")  # no value on its line
 
+    def test_an_ask_in_another_case_is_the_entrys(self):  # TD-318: a lead's name is matched by field_key()
+        for lead in ("**ask :**", "**ASK:**", "**Ask :**"):
+            self.assertEqual(L._entry_ask(entry(f"**Why:** a.\n\n{lead} Go?"), "the title"), "Go?", lead)
+            two = entry(f"**Why:** a.\n\n{lead} Go\nor not?")
+            self.assertEqual(kinds(two), [("field-lines", "ask")], lead)
+            self.assertEqual(L.migrate_body(two), entry(f"**Why:** a.\n\n{lead} Go or not?"), lead)
+
     def test_a_non_strict_ask_is_no_ask(self):  # v4.0
         for lead in ("**Ask** Go?", "**Ask**: Go?"):
             text = entry(f"**Why:** a.\n\n{lead}")

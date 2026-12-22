@@ -1380,7 +1380,14 @@
   ],
   "the last part of a shared item lifted, the item newly closed": [],
   "the last part of a shared item lifted, undecided at the base": [],
+  "two lifts logged for one gate, the first by someone else": [],
   "two lifts logged for one gate, the first on this repo's own board": [],
+  "two lifts logged for one gate, the last by someone else": [
+   [
+    "tripwire-by",
+    "TD-150 lifts decision (pat) by sam, not pat — only the gate's person answers, or anyone listed on a board whose Answered by is any"
+   ]
+  ],
   "two lifts logged for one gate, the last on this repo's own board": [
    [
     "tripwire-board",
@@ -1673,6 +1680,16 @@
     [
      "lift-decided-date",
      "the Decided: date 2026-01-13 is outside 2026-01-14 .. 2026-01-16"
+    ]
+   ]
+  },
+  "a Log date that is no day of the calendar": {
+   "carve_out": false,
+   "flags": [],
+   "review": [
+    [
+     "lift-log-date",
+     "the Log date 2026-02-30 is no day of the calendar"
     ]
    ]
   },
