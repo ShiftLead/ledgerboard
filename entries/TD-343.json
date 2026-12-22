@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-343",
+ "holder": null,
  "branch": "build-td-343",
  "pr": 698,
  "entered_at": "2026-12-22T16:07:45Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "82e7f42ffa6645cddcf8ed19531dcc0eb9fe1ea0",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "82e7f42ffa6645cddcf8ed19531dcc0eb9fe1ea0",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-22T16:07:45Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Ready, read at 82e7f42f. SPEC, check() and both fixtures agree: an edit that gives a part a Part of a parent already naming it in Blocked by is an error, so the entry's Done when is met. Checked: 554 unit tests and 559 fixtures pass; with main's module in place of the PR's, the changed unit test and both new fixtures fail, so they hold the change. Probes: an edge joined through a chain, a Part of written below the header, and a new edge beside a standing one are errors; a body-only edit and re-padded ids leave the flag standing; the writer refuses the set, and a priority set on a part with a standing edge still passes. Merges cleanly with main. Two non-blocking text findings, both already raised by the first review and still there at this head. (1) SPEC.md's v4.0 note for TD-343 and the PR body name set, new and reopen as the writes now refused; renumber is too. Reproduced: TD-23 Blocked by TD-30 (no such entry), TD-31 Part of TD-23, renumber TD-31 to TD-30 is written with a note on main and refused here. Add renumber. (2) SPEC.md 3283, the v4.0 note for TD-271, still says a legacy-part flag is an error only on a new entry or one whose fields the edit changed, which the TD-343 note just below contradicts. Limit that sentence to cycle or point to TD-343.",
+   "by": "ao-ledgerboard-protected-read-td-343",
+   "to": "merge",
+   "head": "82e7f42ffa6645cddcf8ed19531dcc0eb9fe1ea0",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-343",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.355 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-22T16:08:31Z",
+    "ended": "2026-12-22T16:11:04Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 115380,
+      "cache_write": 43746,
+      "input": 6,
+      "output": 1487,
+      "turns": 3,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.4028
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-22T16:11:04Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-343": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "82e7f42ffa6645cddcf8ed19531dcc0eb9fe1ea0",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
