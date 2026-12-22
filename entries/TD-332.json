@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-332",
+ "holder": null,
  "branch": "build-td-332",
  "pr": 689,
  "entered_at": "2026-12-22T15:02:35Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "065fee29745dd5df2794ebc1581db6b22b4de6ee",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "065fee29745dd5df2794ebc1581db6b22b4de6ee",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-22T15:02:35Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 065fee29, no new finding. Done when is met: with _why_bare() removed in _answered_within, the head's fixtures fail in the sweep group (555 passed, 1 failed), while the same break at the merge base passes all 556, so the new case is what holds it. Unbroken, the head passes all 549 tests and 556 fixtures. Merged with current main (clean merge) the 556 fixtures pass, expected.json is what fixtures/run.py --write gives, and the ledger check has 0 errors; the suite was not run on the merged tree. SPEC.md does say the final period is dropped, as the PR claims, and the archived entry keeps its Why. The earlier review's note on ledgerboard/__init__.py:8923 (the lift tripwire compares the close reason to 'lifted' exactly) is right by reading, predates this PR and is outside the entry; not counted again here, still worth its own entry.",
+   "by": "ao-ledgerboard-protected-read-td-332",
+   "to": "merge",
+   "head": "065fee29745dd5df2794ebc1581db6b22b4de6ee",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-332",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.355 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-22T15:09:04Z",
+    "ended": "2026-12-22T15:11:59Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 181774,
+      "cache_write": 48886,
+      "input": 8,
+      "output": 3093,
+      "turns": 4,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.4893
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-22T15:11:59Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-332": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "065fee29745dd5df2794ebc1581db6b22b4de6ee",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
