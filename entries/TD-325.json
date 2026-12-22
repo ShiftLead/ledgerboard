@@ -2,22 +2,29 @@
  "id": "TD-325",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-325",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-325",
  "pr": 683,
- "entered_at": "2026-12-22T14:14:00Z",
+ "entered_at": "2026-12-22T14:23:06Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "c0bea59feee2548e6f1577dee5c5e0cbf89d4b20",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -114,6 +121,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-22T14:14:00Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at c0bea59f. The entry allowed either choice; SPEC (The Log, event-undated, v4.0 versions note, grammar appendix) and the docstring now all say gate_added() gives none when its last gate added line is dated on no day, which is what the code does, and v3.5 did the same as claimed. No code behaviour change. Suite (547) and fixtures (556) pass in a clone at the head; a reader that falls back to the earlier line gives 2026-01-10 on no_such_day_added_again, so that fixture holds the decision, and one that also skips lifted lines fails no_such_day_lifted. Two non-blocking findings. (1) ledgerboard/__init__.py, event_problems(): the event-undated message still explains itself as \"(none, or a gate lifted after the last)\", so for the case this PR documents it tells the reader there is no gate added line when there is one with a bad date; the separate log-line flag does name the bad date. Changing it touches the fixture expectations, so a follow-up is fine. (2) SPEC.md, Host-log checks, \"The outcome, tested in this order\", step (4) still says \"the gate has no gate added line\", narrower than the check table, which says gate_added() gives none; the same wording already left out the gate-lifted case before this PR.",
+   "by": "ao-ledgerboard-review-td-325",
+   "to": "protected-read",
+   "head": "c0bea59feee2548e6f1577dee5c5e0cbf89d4b20",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-325",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.355 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-22T14:20:55Z",
+    "ended": "2026-12-22T14:23:06Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 113823,
+      "cache_write": 51082,
+      "input": 6,
+      "output": 2460,
+      "turns": 3,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.4806
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-22T14:23:06Z"
   }
  ],
  "intent": null,
