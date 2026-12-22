@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-345",
+ "holder": null,
  "branch": "build-td-345",
  "pr": 678,
  "entered_at": "2026-12-22T15:06:19Z",
@@ -14,7 +14,7 @@
  },
  "moves": 5,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -26,7 +26,7 @@
    "outcome": "ship"
   },
   "protected-read": {
-   "head": "1e0c0c4df3bcd762afa45ff9186275f9101de363",
+   "head": "d49509df524967a94ac673840d2e8cade06e9919",
    "stage": "protected-read",
    "outcome": "ship"
   }
@@ -272,6 +272,59 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-22T15:06:19Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at d49509df. covers() takes each item's state from its own board's Not answers:, and lift_form(), the sweep's re-ask window, owed lift, audit and close rule, and the delegated check all read that state; a board with no such line reads as before. SPEC says the same. At the head 550 unit tests and 556 fixtures pass, undoing each of the six code changes alone fails a fixture, and it merges with main (9d50f336) with no conflict. No findings.",
+   "by": "ao-ledgerboard-protected-read-td-345",
+   "to": "merge",
+   "head": "d49509df524967a94ac673840d2e8cade06e9919",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-345",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.355 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-22T15:16:22Z",
+    "ended": "2026-12-22T15:19:55Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 273032,
+      "cache_write": 79954,
+      "input": 10,
+      "output": 3099,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.7562
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-6": {
+      "input": 12,
+      "output": 4744,
+      "cache_read": 426333,
+      "cache_write": 98671,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.9696
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-22T15:19:55Z"
   }
  ],
  "intent": null,
@@ -319,5 +372,9 @@
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
  "check_waits": null,
- "merging": null
+ "merging": {
+  "head": "d49509df524967a94ac673840d2e8cade06e9919",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
