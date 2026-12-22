@@ -7,10 +7,12 @@
   "reason": "TD-362, TD-363, TD-364, TD-365, TD-366, TD-367"
  },
  "filing": 695,
- "filing_head": "91eaad2b67261caed6644d8fa7796c7445196b22",
- "filing_merge": {
-  "since": "2026-12-22T15:53:05Z"
+ "filing_gate": {
+  "at": "2026-12-22T16:53:19Z",
+  "outcome": "unread",
+  "reason": "no reading for an hour: the merge gate gave no reading"
  },
+ "filing_head": "91eaad2b67261caed6644d8fa7796c7445196b22",
  "handed": [
   {
    "pr": 695,
