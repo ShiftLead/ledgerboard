@@ -2,22 +2,29 @@
  "id": "TD-329",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-329",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-329",
  "pr": 686,
- "entered_at": "2026-12-22T14:40:22Z",
+ "entered_at": "2026-12-22T14:44:50Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "8255e8a0add238ad6af4ae49cc14a58557b15d6c",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-22T14:40:22Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 8255e8a0. Suite (548) and fixtures (556) pass. I applied each of the entry's breaks in a copy: all four pass on main's fixtures and fail on this head, each changing only its own case (len: TD-764, ENTRY_ORDER: TD-765, HEADER_NAMES: TD-766, n: TD-767). No code changes. Two non-blocking findings, both on the newly filed TD-355: (1) TD-767 tells n 1 from 2 only through the dotless-i mismatch TD-355 is to remove, so that fix will leave TD-767 passing with n broken; TD-355 should say so, so its builder looks for another input or records that n no longer matters. (2) TD-355's first Fix option, ASCII case alone in _named(), does not meet its Done when: field_key() lower-cases a Kelvin sign (U+212A) to k, so 'Blocked by' spelled with it reads as blocked by in the header, and would then stop being read below it. Only its second option, comparing through field_key() in both places, or an ASCII-only field_key() as well, does.",
+   "by": "ao-ledgerboard-review-td-329",
+   "to": "protected-read",
+   "head": "8255e8a0add238ad6af4ae49cc14a58557b15d6c",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-329",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.355 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-22T14:42:18Z",
+    "ended": "2026-12-22T14:44:50Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 118105,
+      "cache_write": 46008,
+      "input": 6,
+      "output": 1959,
+      "turns": 3,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.4309
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-22T14:44:50Z"
   }
  ],
  "intent": null,
