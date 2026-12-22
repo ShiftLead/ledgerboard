@@ -118,14 +118,6 @@
    "text": "ℹ TD-723: its Blocked by line is below the header block — read anyway; move it up (cadence.md §2.12)"
   },
   {
-   "field": "blocked by",
-   "id": "TD-724",
-   "kind": "below-header",
-   "level": "info",
-   "standing": false,
-   "text": "ℹ TD-724: its Blocked by line is below the header block — read anyway; move it up (cadence.md §2.12)"
-  },
-  {
    "field": "priority",
    "id": "TD-725",
    "kind": "below-header",
@@ -180,6 +172,14 @@
    "level": "info",
    "standing": false,
    "text": "ℹ TD-717: a body section named blocked-by belongs in the header — remove it with edit TD-717 --section blocked-by --remove"
+  },
+  {
+   "field": "blocked by",
+   "id": "TD-724",
+   "kind": "misplaced-name",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-724: its body has 2 sections named blocked by, which belongs in the header — edit and --remove refuse a name two sections share: merge them and fix it by hand"
   }
  ],
  "check_since_empty": [
@@ -288,14 +288,6 @@
    "text": "ℹ TD-723: its Blocked by line is below the header block — read anyway; move it up (cadence.md §2.12)"
   },
   {
-   "field": "blocked by",
-   "id": "TD-724",
-   "kind": "below-header",
-   "level": "info",
-   "standing": false,
-   "text": "ℹ TD-724: its Blocked by line is below the header block — read anyway; move it up (cadence.md §2.12)"
-  },
-  {
    "field": "priority",
    "id": "TD-725",
    "kind": "below-header",
@@ -350,6 +342,14 @@
    "level": "info",
    "standing": false,
    "text": "ℹ TD-717: a body section named blocked-by belongs in the header — remove it with edit TD-717 --section blocked-by --remove"
+  },
+  {
+   "field": "blocked by",
+   "id": "TD-724",
+   "kind": "misplaced-name",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-724: its body has 2 sections named blocked by, which belongs in the header — edit and --remove refuse a name two sections share: merge them and fix it by hand"
   }
  ],
  "declared": {},
@@ -654,7 +654,6 @@
    "card_key": "1|0|000724",
    "cross_repo": [],
    "fields": {
-    "blocked by": "",
     "priority": "High",
     "status": "Open"
    },
@@ -778,13 +777,6 @@
    "kind": "below-header",
    "level": "info",
    "text": "ℹ TD-723: its Blocked by line is below the header block — read anyway; move it up (cadence.md §2.12)"
-  },
-  {
-   "field": "blocked by",
-   "id": "TD-724",
-   "kind": "below-header",
-   "level": "info",
-   "text": "ℹ TD-724: its Blocked by line is below the header block — read anyway; move it up (cadence.md §2.12)"
   },
   {
    "field": "priority",

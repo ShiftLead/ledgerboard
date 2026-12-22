@@ -272,6 +272,30 @@
    "text": "ℹ TD-749: a body section named Priority belongs in the header — set Priority first, then remove it with edit TD-749 --section Priority --remove"
   },
   {
+   "field": "type",
+   "id": "TD-753",
+   "kind": "misplaced-name",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-753: a body section named Type belongs in the header — set Type first, then remove it with edit TD-753 --section Type --remove"
+  },
+  {
+   "field": "blocked by",
+   "id": "TD-754",
+   "kind": "misplaced-name",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-754: a body section named Blocked by belongs in the header — set Blocked by first, then remove it with edit TD-754 --section Blocked by --remove"
+  },
+  {
+   "field": "part of",
+   "id": "TD-755",
+   "kind": "misplaced-name",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-755: a body section named Part of belongs in the header — set Part of first, then remove it with edit TD-755 --section Part of --remove"
+  },
+  {
    "field": "fix",
    "id": "TD-747",
    "kind": "glued-lead",
@@ -546,6 +570,30 @@
    "text": "ℹ TD-749: a body section named Priority belongs in the header — set Priority first, then remove it with edit TD-749 --section Priority --remove"
   },
   {
+   "field": "type",
+   "id": "TD-753",
+   "kind": "misplaced-name",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-753: a body section named Type belongs in the header — set Type first, then remove it with edit TD-753 --section Type --remove"
+  },
+  {
+   "field": "blocked by",
+   "id": "TD-754",
+   "kind": "misplaced-name",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-754: a body section named Blocked by belongs in the header — set Blocked by first, then remove it with edit TD-754 --section Blocked by --remove"
+  },
+  {
+   "field": "part of",
+   "id": "TD-755",
+   "kind": "misplaced-name",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-755: a body section named Part of belongs in the header — set Part of first, then remove it with edit TD-755 --section Part of --remove"
+  },
+  {
    "field": "fix",
    "id": "TD-747",
    "kind": "glued-lead",
@@ -773,6 +821,60 @@
    "pickable": true,
    "priority": "High",
    "title": "A Priority below the header in backticks is read",
+   "type": "debt"
+  },
+  {
+   "blocked_by": [],
+   "card_key": "3|0|000753",
+   "cross_repo": [],
+   "fields": {
+    "priority": "Low",
+    "status": "Open"
+   },
+   "id": "TD-753",
+   "key": "3|0|000753",
+   "part_of": null,
+   "parts_gates": {},
+   "parts_open": [],
+   "pickable": true,
+   "priority": "Low",
+   "title": "A blank Type below a header that lacks one is a misplaced section",
+   "type": "debt"
+  },
+  {
+   "blocked_by": [],
+   "card_key": "3|0|000754",
+   "cross_repo": [],
+   "fields": {
+    "priority": "Low",
+    "status": "Open"
+   },
+   "id": "TD-754",
+   "key": "3|0|000754",
+   "part_of": null,
+   "parts_gates": {},
+   "parts_open": [],
+   "pickable": true,
+   "priority": "Low",
+   "title": "A blank Blocked by below a header that lacks one is a misplaced section",
+   "type": "debt"
+  },
+  {
+   "blocked_by": [],
+   "card_key": "3|0|000755",
+   "cross_repo": [],
+   "fields": {
+    "priority": "Low",
+    "status": "Open"
+   },
+   "id": "TD-755",
+   "key": "3|0|000755",
+   "part_of": null,
+   "parts_gates": {},
+   "parts_open": [],
+   "pickable": true,
+   "priority": "Low",
+   "title": "A blank Part of below a header that lacks one is a misplaced section",
    "type": "debt"
   },
   {
@@ -1163,6 +1265,9 @@
   "TD-736",
   "TD-750",
   "TD-751",
+  "TD-753",
+  "TD-754",
+  "TD-755",
   "TD-737",
   "TD-739",
   "TD-743",

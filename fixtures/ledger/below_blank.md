@@ -221,3 +221,36 @@ See the notes.
 **Priority:** — High
 
 **Priority:** Low
+
+## TD-753: A blank Type below a header that lacks one is a misplaced section
+
+**Priority:** Low
+**Status:** Open
+
+**Why:** a reason.
+
+**Type:**
+
+feature words open this paragraph.
+
+## TD-754: A blank Blocked by below a header that lacks one is a misplaced section
+
+**Priority:** Low
+**Status:** Open
+
+**Why:** a reason.
+
+**Blocked by:**
+
+TD-731 is named in this paragraph.
+
+## TD-755: A blank Part of below a header that lacks one is a misplaced section
+
+**Priority:** Low
+**Status:** Open
+
+**Why:** a reason.
+
+**Part of:**
+
+TD-731 is named in this paragraph.

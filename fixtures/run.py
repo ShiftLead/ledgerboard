@@ -108,7 +108,8 @@ Fixtures, each an invented input and its expected JSON:
   misplaced section, not the field; TD-747 to TD-749 the same with a field line, a list item or the entry's end after
   it. TD-745, TD-746 and TD-750 to TD-752 (TD-324): one below that says something is read as a header line is, a value
   opening with no word (``High/Medium``, ``(High)``, ``**High**``, ```High```, ``— High``) included, and a later line
-  of the name is not read.
+  of the name is not read. TD-753 to TD-755 (TD-340): a blank ``Type``, ``Blocked by`` or ``Part of`` below a header
+  that lacks it is a misplaced section as a blank ``Priority`` is, not the field.
 - ``ledger/below_nbsp.md`` (TD-339, v4.0): a ``Priority``, ``Type`` or ``Part of`` below the header holding only
   whitespace, a no-break space among it, is passed over for a later line that says something, and a header line
   holding one lacks its field where a line below says something; a ``Blocked by`` of one holds the entry. TD-777 is

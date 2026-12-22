@@ -303,9 +303,9 @@ def entries(text: str) -> list[dict]:
             blank = key in fields  # v4.0: a header line left blank hides no line below it that says something
             if not _says(key, fields.get(key) or "") and (key != "status" or not title):
                 value = _below_header(rest, key, rx)
-                # v4.0: a blank Priority below lifts nothing (TD-324): it is a misplaced section, and the entry stays
-                # editable, as when v3.5 found no word after it
-                if value is not None and (_says(key, value) or not (blank or key == "priority")):
+                # v4.0: a blank line below lifts nothing (TD-324, TD-340): it is a misplaced section, and the entry stays
+                # editable. A Status lacked above is the exception, read blank.
+                if value is not None and (_says(key, value) or (key == "status" and not blank)):
                     fields[key] = value
                     if key not in below:
                         below.append(key)

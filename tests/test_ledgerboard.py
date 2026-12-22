@@ -1524,6 +1524,21 @@ class Retitle(unittest.TestCase):  # v2.8 (TD-068 B1): what the fixtures do not 
                     with self.assertRaises(L.Refused):
                         L.canonical(text)
 
+    def test_a_blank_line_below_a_header_that_lacks_the_field_is_not_the_field(self):
+        # TD-340: each of the four is a misplaced section, and the entry stays editable
+        names = ("Priority", "Type", "Blocked by", "Part of")
+        for key, title, blank, nl in itertools.product(names, (" t", ""), ("", "  ", " <!-- fill in -->"), ("\n", "\r\n")):
+            for name in (key, key.upper().replace(" ", "_")):
+                lacks = f"## TD-9:{title}\n\n**Status:** Open\n**Added:** 2026-01-01\n\n**Why:** w\n".replace("\n", nl)
+                text = lacks + f"\n**{name}:**{blank}\n\nwords after it\n".replace("\n", nl)
+                with self.subTest(name=name, title=title, blank=blank, nl=nl):
+                    got = L.entries(text)[0]
+                    self.assertEqual(got, L.entries(lacks)[0])
+                    L.canonical(text)
+                    kinds = [(r["kind"], r["field"]) for r in L.check(text, "", old="", today=TODAY)]
+                    self.assertIn(("misplaced-name", key.lower()), kinds)
+                    self.assertNotIn(("below-header", key.lower()), kinds)
+
     def test_a_repeated_header_field_loses_no_line_that_says_something(self):
         # TD-323: a blank line of a name, above or below in the header, hides no other, and the repeat is flagged
         values = (("Priority", "High"), ("Type", "feature"), ("Blocked by", "decision (Pat)"), ("Part of", "TD-2"),
