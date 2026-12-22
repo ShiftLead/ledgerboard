@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-353",
+ "holder": null,
  "branch": "build-td-353",
  "pr": 710,
  "entered_at": "2026-12-22T21:34:56Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "4e7260a0815920089bcbd60f38d695ba88376765",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "4e7260a0815920089bcbd60f38d695ba88376765",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-22T21:34:56Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 4e7260a0. Ready: Done when is met. new with a header Ask and --context writes the entry; over all combinations of --location, --fix, --done-when, the filed-by flags and the decision gate, in ledgers that declare Ask and that do not, it matched new then set --context byte for byte (32 written; the 32 without a gate are refused by both roads). With no Ask, or a blank one, the refusal names --field Ask=\u2026 where Fields: declares Ask, else --ask. Both new fixtures fail on main's code; at the head the 557 tests, 565 fixtures and ruff pass. One finding, not blocking and not in the code: the branch now conflicts with main in SPEC.md only, where #709 (TD-374) and this PR each add a v4.0 note at the same place before the Appendix. Keep both notes; the resolved head needs its precheck again before the merge.",
+   "by": "ao-ledgerboard-protected-read-td-353",
+   "to": "merge",
+   "head": "4e7260a0815920089bcbd60f38d695ba88376765",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-353",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.356 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-22T21:35:33Z",
+    "ended": "2026-12-22T21:38:05Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 123069,
+      "cache_write": 61092,
+      "input": 6,
+      "output": 3118,
+      "turns": 3,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.5757
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-22T21:38:05Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-353": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "4e7260a0815920089bcbd60f38d695ba88376765",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
