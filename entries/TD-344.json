@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-344",
+ "holder": null,
  "branch": "td-344-log-comments",
  "pr": 699,
  "entered_at": "2026-12-22T16:30:46Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "777960707da64257e361fb2c9dac396c115aebed",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "777960707da64257e361fb2c9dac396c115aebed",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-22T16:30:46Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 777960707da64257e361fb2c9dac396c115aebed. Ready: every writer that puts a caller's words in a Log line (note; archive as resolved, dropped and superseded; reopen; filed; lift, reassign and board answers through _logged()) refuses a whole HTML comment. I walked every _log_insert() caller: the rest write gates, old titles or old Statuses, not caller's words, and filed who/session are tokens that cannot hold one. SPEC.md's The Log and v4.0 note say the same; fixtures hold note, archive, reopen and filed. Checked at the head: 555 tests, 559 fixtures and ruff pass on the current Python (3.10 not rerun by me; cadence/precheck is green). My own probe on main and on the head: main writes such words and reads them back cut, the head refuses them; a lone --> is still taken, an unclosed <!-- was already refused on main. TD-370's four Statuses behave as filed, the same on main. Two non-blocking findings, both already raised by the first review and still there: (1) SPEC.md's note bullet under the entry edits lists its refusals (a writer's prefix, more than one line) without this one, and the archive and reopen bullets do not mention it; only The Log does. (2) The PR body says 554 tests; the head runs 555.",
+   "by": "ao-ledgerboard-protected-read-td-344",
+   "to": "merge",
+   "head": "777960707da64257e361fb2c9dac396c115aebed",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-344",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.355 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-22T16:30:57Z",
+    "ended": "2026-12-22T16:33:17Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 124928,
+      "cache_write": 55964,
+      "input": 6,
+      "output": 3457,
+      "turns": 3,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.5419
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-22T16:33:17Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-344": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "777960707da64257e361fb2c9dac396c115aebed",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
