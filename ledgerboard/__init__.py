@@ -8890,6 +8890,22 @@ def _moved_answer(it: BoardItem, hit: BoardItem, base_tree: Mapping[str, str], m
     return answers
 
 
+def _answer_unchanged(it: BoardItem, hit: BoardItem, base_tree: Mapping[str, str], head_tree: Mapping[str, str],
+                      moved: Mapping[str, str], not_answers: Sequence[str] | None = None) -> bool:
+    """Whether the head item ``hit``'s answer is the base item ``it``'s (v4.0): one of ``_moved_answer()``'s forms,
+    as the head writes it or with its file's links to the items the diff moves pointed at their new paths too, so an
+    answer with one such link repointed and another left is no new one."""
+    forms = _moved_answer(it, hit, base_tree, moved, not_answers)
+    if _answer_of(hit, not_answers) in forms:
+        return True
+    text = head_tree.get(f"{BOARD_DIR}/{hit.path}") if hit.path and moved else None
+    if text is None:
+        return False
+    here = hit.path.rpartition("/")[0]
+    written = parse_item(relink(text, here, here, moved), hit.path)
+    return written is not None and _answer_of(written, not_answers) in forms
+
+
 def _covering_ids(*covering: Sequence[tuple[BoardItem, str]]) -> str:
     """The ids of the covering items two tripwire flags name (v3.6, SPEC *The merge gate's verdicts*): each once,
     in id order (bytewise), joined by ``, ``; an item with no id is left out, so ``""`` when every one lacks one."""
@@ -8908,7 +8924,7 @@ def tripwire(base_tree: Mapping[str, str], head_tree: Mapping[str, str], subject
 
     - none: an item covering the gate at the base (covers(), state ``open`` or ``decided``) carries a new or
       changed `Decided:` at the head, decided or closed (v4.0: it differs from the base answer as written and as
-      ``relink()`` would have left it, ``_moved_answer()``), or, already decided, is newly closed with the why
+      ``relink()`` would have left it, ``_answer_unchanged()``), or, already decided, is newly closed with the why
       ``lifted`` (``Closed: D — lifted``; on a v2 line ``— lifted.``) (the
       last part of a shared item an older writer decided; from v2.7 the last part's item is undecided at the base
       and gains its `Decided:` with its `Closed:`);
@@ -8971,7 +8987,7 @@ def tripwire(base_tree: Mapping[str, str], head_tree: Mapping[str, str], subject
             for it, s in cov_b:
                 for hit in h_by.get(_ident(it), []):
                     gained = (_answer_of(hit, nots) is not None
-                              and _answer_of(hit, nots) not in _moved_answer(it, hit, base_tree, moved, nots))
+                              and not _answer_unchanged(it, hit, base_tree, head_tree, moved, nots))
                     newly_lifted = (_answer_of(it, nots) is not None and it.closed is None and hit.closed is not None
                                     and hit.closed[1] == "lifted" and _answer_of(hit, nots) is not None)
                     if gained or newly_lifted:
@@ -9000,9 +9016,9 @@ def tripwire(base_tree: Mapping[str, str], head_tree: Mapping[str, str], subject
                 if not shared:
                     flags.append(("tripwire-shared", f"{tid} lifts {gate} leaving a shared board item open, but no "
                                   "item it covers still asks another listed entry"))
-                base_dec = {_ident(it): _answer_of(it, nots) for it, _ in cov_b}
+                base_of = {_ident(it): it for it, _ in cov_b}
                 if any(_ident(it) in still and _answer_of(it, nots) is not None
-                       and _answer_of(it, nots) != base_dec[_ident(it)]
+                       and not _answer_unchanged(base_of[_ident(it)], it, base_tree, head_tree, moved, nots)
                        for it, _ in cov_h):  # v2.7: an answer for one part must not speak for the rest
                     flags.append(("tripwire-shared-decided", f"{tid} lifts {gate} leaving a shared board item open, "
                                   "but the item gains a Decided: that speaks for the entries left — leave it "

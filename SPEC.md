@@ -1458,7 +1458,9 @@ suffix and its `by` alike:
 - **no suffix:** an item covering the gate at the base carries a new or changed `Decided:` at the head (open and
   decided, or closed; v4.0: an answer is new or changed only when it differs from the base answer both as written and
   as `relink()` would have left it, since a close may have rewritten a link in it or left it, a v3.x writer or a close
-  by hand repointing none. The relinked base answer is the base file relinked whole for the head file's path, with
+  by hand repointing none. One answer may hold links of both sorts, so the head's answer is also read from the head
+  file relinked with every item the diff moves (`relink(head file, d, d, moves)`, `d` the file's own directory) and
+  is unchanged when that equals the base answer as written or relinked. The relinked base answer is the base file relinked whole for the head file's path, with
   every item the diff moves, so a link to another item the diff closes is followed, the item moved or not; where the
   head moved the item itself, a close, the file is read with the head's `Closed:` added first (`edit_item(base file,
   "done", why, today)`, the head's `Closed:` date and why), since a code span runs across header lines, so a backtick
@@ -1473,7 +1475,8 @@ suffix and its `by` alike:
 - **`; shared board item left open`:** an item covering it at the base still covers it at the head, and another
   entry it lists (its Context entry or a `Parts:` id) still carries the gate; and (v2.7) no such item gains a new
   or changed `Decided:` at the head while it stays open, since that answer would speak for the entries left
-  (`tripwire-shared-decided`);
+  (`tripwire-shared-decided`; new or changed as under **no suffix** above, so a link a close repointed is no
+  change);
 - **`; board <repo>`:** `<repo>` names a repo other than this one; the sweep's audit is the backstop.
 
 A lift line whose `by` is not the gate's person is flagged (`tripwire-by`) unless it has no suffix, the base board
