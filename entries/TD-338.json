@@ -2,22 +2,29 @@
  "id": "TD-338",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-338",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-338",
  "pr": 693,
- "entered_at": "2026-12-22T15:32:58Z",
+ "entered_at": "2026-12-22T15:36:19Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:changes-wanted": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "0bee010981d261778aab43fe55ffacd78a71885a",
+   "stage": "review",
+   "outcome": "changes-wanted"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-22T15:32:58Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Read at 0bee0109. The Done when is met (done_relinks_to), and the fixtures (559) and suite (554) pass; the new tripwire case fails on main's module, as it should. Two blocking faults, both reproduced by running the code, and one nit. 1. BLOCKING - a decide with --also silently undoes its own ledger lift when the path is spelled differently. board.py _relinked() looks up `changes.get(p, text)` by the raw path string. The lift's key is e.g. docs/ledger/TD-001.md; with `--also ./docs/ledger/TD-001.md` or the absolute path the lookup misses, the entry's OLD text is relinked and added as a second change to the same file, and write() puts it in place after the lifted one. Repro: the decide_relinks_to fixture with either spelling exits 0 and prints the success subject, the item is archived as Decided: Go, but TD-001 still has `Blocked by: decision (Robin)` and has no gate-lifted Log line. SPEC says a file the decide lift writes takes both changes. Fix: match by absolute path and write under the lift's key; add a fixture with a second spelling. 2. BLOCKING - the tripwire now fails open where main flags. _moved_answer() relinks the base answer with every move, also for an item that did not move, and requires the head to match that alone. If the diff closes another item WITHOUT repointing the link (a v3.x writer, or a close by hand), an untouched `Decided:` differs from the relinked base and is read as a new answer, so a gate removed by hand is accounted for. Repro: the new verdict case \"a decided item whose answer links to an item the diff closes\" with the head's 85a7b461 file left identical to the base: main gives tripwire-no-decided, this head gives no flag. Fix: an answer is new only if it differs from the base answer both as written and as relinked (for a moved item, relinked with its own move alone and with every move); add that case as a fixture. 3. Nit - _moved_answer()'s docstring still says the text is relinked \"by relink_item()\", as does the SPEC sentence the new clause was added to; the code now calls relink() with every move.",
+   "by": "ao-ledgerboard-review-td-338",
+   "to": "build",
+   "head": "0bee010981d261778aab43fe55ffacd78a71885a",
+   "findings": {
+    "all": 3,
+    "blocking": 2
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-338",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.355 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-22T15:33:33Z",
+    "ended": "2026-12-22T15:36:19Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 193742,
+      "cache_write": 75406,
+      "input": 8,
+      "output": 3264,
+      "turns": 4,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.7073
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-22T15:36:19Z"
   }
  ],
  "intent": null,
