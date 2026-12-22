@@ -3236,6 +3236,66 @@
     }
    }
   },
+  "marked not clear, closed lifted, its Lifts naming that text: it owes no lift": {
+   "2026-11-03": {
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "decide",
+       "TD-1 decision (pat)",
+       "An invented entry"
+      ]
+     ]
+    }
+   }
+  },
+  "marked not clear, closed, on a board declaring no not answers: it waits out the window": {
+   "2026-11-03": {}
+  },
+  "marked not clear, closed: its decision is asked at once": {
+   "2026-11-03": {
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "decide",
+       "TD-1 decision (pat)",
+       "An invented entry"
+      ]
+     ]
+    }
+   }
+  },
+  "marked not clear, on a board declaring no not answers: a work order stays once its gate is gone": {
+   "2026-11-03": {}
+  },
+  "marked not clear, open: it covers its gate, so nothing is filed": {
+   "2026-11-03": {}
+  },
+  "marked not clear: an item so marked does not satisfy the audit": {
+   "2026-11-03": {
+    "to_file": {
+     "example.com/acme/widgets": [
+      [
+       "act",
+       "TD-1 decision (pat) board acme/beta",
+       "TD-1's decision (pat) was lifted by an answer on acme/beta's board, which holds no decided item for TD-1."
+      ]
+     ]
+    }
+   }
+  },
+  "marked not clear: an open question closes once its gate is gone, as an unanswered one does": {
+   "2026-11-03": {
+    "to_close": {
+     "example.com/acme/widgets": [
+      "2026-10-01-00000001"
+     ]
+    }
+   }
+  },
+  "marked not clear: another board's Not answers is not read for it": {
+   "2026-11-03": {}
+  },
   "no such day: a Log with no day is skipped for Added": {
    "2026-11-03": {
     "lifts": [
