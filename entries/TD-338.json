@@ -2,17 +2,17 @@
  "id": "TD-338",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-338",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-338",
  "pr": 693,
- "entered_at": "2026-12-22T16:52:28Z",
+ "entered_at": "2026-12-22T16:56:48Z",
  "counts": {
   "build:work-pushed": 2,
-  "review:changes-wanted": 1
+  "review:changes-wanted": 2
  },
- "moves": 3,
- "offers": 1,
+ "moves": 4,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -20,7 +20,7 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "0bee010981d261778aab43fe55ffacd78a71885a",
+   "head": "e6a362bad518acce92280b7d50b1c53cede0b811",
    "stage": "review",
    "outcome": "changes-wanted"
   }
@@ -152,6 +152,59 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-22T16:52:28Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Read at e6a362bad518acce92280b7d50b1c53cede0b811. The Done when is met (done_relinks_to), and all three findings of the last review are fixed. I re-ran decide --also with an absolute path, a ./ path and an absolute --board: each keeps the lift. The suite (555) and fixtures (563) pass; the four new board_writer fixtures and the changed verdict fixture fail on main's module. One blocking fault, reproduced, and one minor. 1. BLOCKING - the tripwire's `; shared board item left open` branch still compares answers without relinking, so a link this PR's own close repoints is flagged as a new answer. In tripwire() (ledgerboard/__init__.py), `base_dec = {_ident(it): _answer_of(it, nots) ...}` is compared raw with the head's answer; only the no-suffix branch uses _moved_answer(). Repro: the verdict case \"a shared item left open, decided already at the base\", with the base `Decided:` of 2026-01-06-d6f09cf2 given a link to 2026-01-06-be7088b5.md, and the diff closing be7088b5. With the link left as written: no flag. With it repointed to archive/2026-01/2026-01-06-be7088b5.md, as the new close writes it: tripwire-shared-decided, \"the item gains a Decided: that speaks for the entries left\", which is false. No writer repointed that link before this PR, so the PR makes the case reachable. It fails closed and is rare, but SPEC (*Versions*) now says \"tripwire() relinks a base answer with every move the diff makes\", which is untrue for this branch, and agent-cadence mirrors that comparison. Fix: compare there too with `not in _moved_answer(it, hit, base_tree, moved, nots)`, using the base item; say so in SPEC's `; shared board item left open` rule; add the repro as a fixture. 2. Minor, not blocking - an answer linking to two items that the same diff closes, one link repointed and the other left (one close by the v4.0 writer, one by hand or a v3.x writer), matches none of the accepted forms and is read as a new answer, so a gate removed by hand is accounted for (no flag; expected tripwire-no-decided). main does the same, so it is no regression, but the SPEC wording \"a close may have rewritten a link in it or left it\" reads as covering it. Either accept each link in either form, or say in SPEC that a mix is not recognised.",
+   "by": "ao-ledgerboard-review-td-338",
+   "to": "build",
+   "head": "e6a362bad518acce92280b7d50b1c53cede0b811",
+   "findings": {
+    "all": 2,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-338",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.355 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-22T16:53:23Z",
+    "ended": "2026-12-22T16:56:48Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 479091,
+      "cache_write": 93457,
+      "input": 14,
+      "output": 7958,
+      "turns": 7,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.0027
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-6": {
+      "input": 14,
+      "output": 6026,
+      "cache_read": 498935,
+      "cache_write": 88812,
+      "turns": 7,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.9309
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-22T16:56:48Z"
   }
  ],
  "intent": null,
