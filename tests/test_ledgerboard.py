@@ -1553,6 +1553,18 @@ class Retitle(unittest.TestCase):  # v2.8 (TD-068 B1): what the fixtures do not 
                     with self.assertRaises(L.Refused):
                         L.canonical(text)
 
+    def test_which_of_two_status_lines_holds_under_a_heading_with_no_title(self):
+        # TD-330: each adjacent pair of SPEC's order, the winner written first and second, in the header block and
+        # below it; a blank line says nothing, so it beats no line that says something
+        order = ("Dropped 2026-01-02", "Xyzzy 2026-01-02", "Superseded 2026-01-02 by TD-2", "Resolved 2026-01-01", "")
+        shapes = {"header": "**Status:** {a}\n**Status:** {b}\n\n**Why:** w\n",
+                  "below": "**Priority:** Low\n\n**Why:** w\n\n**Status:** {a}\n\n**Status:** {b}\n"}
+        for (winner, loser), (where, shape), nl in itertools.product(zip(order, order[1:]), shapes.items(), ("\n", "\r\n")):
+            for a, b in ((winner, loser), (loser, winner)):
+                text = ("## TD-9:\n\n" + shape.format(a=a, b=b)).replace("\n", nl)
+                with self.subTest(where=where, a=a, b=b, nl=nl):
+                    self.assertEqual(L.entries(text)[0]["fields"]["status"].strip(), winner)
+
     def test_a_header_title_on_a_fields_ledger_is_misplaced_not_undeclared(self):
         led = "# Ledger\n\nFields: Owner = a | b\n\n" + self.ENTRY.replace("**Status:** Open\n", "**Status:** Open\n**Title:** x\n")
         kinds = [(r["kind"], r["field"]) for r in L.check(led, "", today=TODAY)]
