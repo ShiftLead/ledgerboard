@@ -1036,12 +1036,24 @@ class PartOf(unittest.TestCase):  # v2.1: a part names its parent (ShiftLead ADR
         self.assertEqual([(r["id"], r["level"]) for r in legacy], [("TD-001", "info")])
         self.assertIn("TD-002, TD-003", legacy[0]["text"])  # a part and a part's part; TD-009 is a real blocker
         self.assertNotIn("cycle", [k for _, k, _ in self.kinds(led)])  # a parallel edge, no cycle
-        # standing: information; the parent changed: an error; only the part changed: the parent's flag stands
+        # standing: information; the parent changed, or the edit made an edge from the part's side: an error
         self.assertIn(("TD-001", "legacy-part", "info"), self.kinds(led, old=led))
         self.assertIn(("TD-001", "legacy-part", "error"),
                       self.kinds(led, old=led.replace(", TD-003, TD-009", ", TD-009")))
+        for part in ("TD-001", "TD-002"):  # TD-002's line makes both edges, TD-003's the second (TD-343)
+            line = f"**Part of:** {part}"
+            self.assertIn(("TD-001", "legacy-part", "error"),
+                          self.kinds(led, old=led.replace(line, "**Status:** Open")), part)
+        # v4.0 (TD-343): an edit of the part that leaves the edges, or removes one, leaves the parent's flag standing
         self.assertIn(("TD-001", "legacy-part", "info"),
-                      self.kinds(led, old=led.replace("**Part of:** TD-002", "**Status:** Open")))
+                      self.kinds(led.replace("**Part of:** TD-002", "**Status:** Open"), old=led))
+        self.assertIn(("TD-001", "legacy-part", "info"),
+                      self.kinds(led.replace("**Part of:** TD-002", "**Part of:** TD-001"), old=led))
+        # a part old lacks makes the edge too, and a re-padded id alone makes none
+        self.assertIn(("TD-001", "legacy-part", "error"),
+                      self.kinds(led, old=led.replace(_entry(3, "Medium", "**Part of:** TD-002"), "")))
+        self.assertIn(("TD-001", "legacy-part", "info"),
+                      self.kinds(led.replace("## TD-002", "## TD-02"), old=led))
 
     def test_a_crlf_status_in_the_set_is_no_status_error(self):  # v2.7: the line end is not part of the value
         led = "# Ledger\n\nLedgerboard: 2\n\n" + _entry(1, "Low", "**Status:** Open")

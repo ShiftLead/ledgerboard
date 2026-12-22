@@ -560,6 +560,22 @@ def _descendants(tid: str, parts: Mapping[str, list[str]]) -> list[str]:
     return out
 
 
+def _legacy_parts(ids: Iterable[str], tid: str, parts: Mapping[str, list[str]]) -> list[str]:
+    """The ids of ``tid``'s ``Blocked by`` that name an open part of it, or a part's part, matched by number."""
+    below = {_num(d) for d in _descendants(tid, parts)}
+    return [b for b in ids if "#" not in b and _num(b) in below]
+
+
+def _legacy_edges(ledger: str) -> set[tuple[int, int]]:
+    """Each legacy edge of ``ledger`` as (the parent's number, its blocking part's number)."""
+    live = entries(ledger)
+    parts: dict[str, list[str]] = {}
+    for c, par in _parents(live)[0].items():
+        parts.setdefault(par, []).append(c)
+    return {(_num(e["id"]), _num(b)) for e in live
+            for b in _legacy_parts(parse_gates(e["blocked_raw"] or "")["ids"], e["id"], parts)}
+
+
 def _waits_on(live: list[dict], parent_of: dict[str, str]) -> dict[str, set[str]]:
     """The live entries' waits-on edges (v2.1): X → Y when X is Blocked by Y, P → C when C is
     Part of P (a parent waits on its parts); local ids only, matched by number."""
@@ -870,8 +886,7 @@ def pickable(ledger: str, archive: str, resolve: Resolve | None = None, undeclar
             else:
                 rec["blocked_by"] = open_ids + gates + kept
                 rec["pickable"] = False
-            below_me = _descendants(e["id"], parts_open)
-            legacy = [b for b in ids if "#" not in b and any(_num(b) == _num(d) for d in below_me)]
+            legacy = _legacy_parts(ids, e["id"], parts_open)
             if legacy:
                 flags.add(f"ℹ {e['id']}: its Blocked by names {', '.join(legacy)}, Part of it — a parent's "
                           "parts keep it unpicked by their Part of line; drop them from Blocked by",
@@ -953,7 +968,8 @@ def check(ledger: str, archive: str, old: str | None = None, resolve: Resolve | 
     an edit (None: every ⚠ is an error and nothing is standing). With it, a flag on an entry whose
     fields are unchanged — ``entries()``'s, compared by name and value, those it lifts from below the header
     block among them — or a Fields: flag under an unchanged declaration — is standing:
-    information, whatever it was. An entry is matched to its old self by its id's number (``_old_ids()``), so a
+    information, whatever it was. A ``legacy-part`` flag (v4.0) is not standing where the edit made an edge it
+    names, whichever end it changed. An entry is matched to its old self by its id's number (``_old_ids()``), so a
     re-padded id (TD-12, TD-012) changes nothing. On a changed or new entry, EDIT_ERRORS are errors too. ``rank_text``
     adds the rank file's flags (never standing: the file is a tool's). Also with ``old`` (v2.2): an
     entry that left the ledger while an open entry is still Part of it is an error,
@@ -1025,9 +1041,12 @@ def check(ledger: str, archive: str, old: str | None = None, resolve: Resolve | 
     rewritten = {t for t, x in texts.items()  # a Log flag's scope: the whole entry, its id's padding aside
                  if t not in was or _after_id(old_texts[was[t]], was[t]) != _after_id(x, t)}
     decl_changed = declarations(old) != declarations(ledger)
+    made = {parent for parent, _ in _legacy_edges(ledger) - _legacy_edges(old)}  # v4.0, from either end (TD-343)
     for r in recs:
         counts = True if r["kind"] == "rank" else decl_changed if r["id"] is None else \
             r["id"] in (rewritten if r["kind"] in TEXT_KINDS else changed)
+        if r["kind"] == "legacy-part" and _num(r["id"]) in made:
+            counts = True
         if not counts:
             r["standing"], r["level"] = True, "info"
         elif r["kind"] in EDIT_ERRORS:
