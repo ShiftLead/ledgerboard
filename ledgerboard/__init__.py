@@ -157,11 +157,11 @@ def _header_values(body: str) -> dict[str, list[str]]:
 
 def header_block(body: str) -> dict[str, str]:
     """Every ``**Name:** value`` line of the header block: after the heading's blank lines, up to the next blank line.
-    Of a repeated field's lines (v4.0), one left blank is passed over for one that says something: ``Blocked by`` is
+    Of a repeated field's lines (v4.0), one that says nothing (``_says()``) is passed over for one that says something: ``Blocked by`` is
     every such line's value, each different one once, so no line's blocker is lost, and any other field the first's."""
     fields = {}
     for key, values in _header_values(body).items():
-        said = [v for v in values if v.strip(" \t\r")]  # a CRLF file's line ending is no value
+        said = [v for v in values if _says(key, v)]
         if key == "blocked by" and len(said) > 1:
             fields[key] = ", ".join(dict.fromkeys(v.strip(" \t\r") for v in said))
         else:
