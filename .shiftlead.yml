@@ -7,7 +7,9 @@
 # (docs/releasing.md *Who cuts one*): the consumers vendor tags only.
 held: ["ledgerboard/**", "SPEC.md", "fixtures/**", "release.sh", "tests/**", "AGENTS.md", "README.md"]
 
-# The repo's whole check (AGENTS.md *Commands*); stdlib only, so a fresh worktree needs nothing.
+# The quick checks, on the machine's own python3; stdlib only, so a fresh worktree needs nothing. They are not
+# the whole check: the merge gate (docs/cadence.toml's `precheck`; AGENTS.md *Commands*) also runs the suite
+# and the fixtures on the oldest supported Python (tests/oldest_python.sh).
 commands:
   test: python3 -m unittest discover -s tests && python3 fixtures/run.py
   lint: ruff check .
