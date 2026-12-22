@@ -1531,6 +1531,22 @@ class Retitle(unittest.TestCase):  # v2.8 (TD-068 B1): what the fixtures do not 
                     with self.assertRaises(L.Refused):
                         L.canonical(text)
 
+    def test_prose_under_a_title_is_not_passed_over_for_repeats(self):
+        # TD-331: only a heading with no title passes over its first paragraph, so these lines are in no header
+        for nl in ("\n", "\r\n"):
+            text = "## TD-9: t\n\nProse.\n\n**Priority:** High\n**Priority:** Low\n".replace("\n", nl)
+            with self.subTest(nl=nl):
+                self.assertEqual(L.entries(text)[0]["repeated"], [])
+                self.assertNotIn("repeated-field", {r["kind"] for r in L.check(text, "", old="", today=TODAY)})
+
+    def test_joined_blocked_by_lines_carry_no_line_ending(self):
+        # TD-331: the header's Blocked by lines join into one value, a CRLF file's as an LF file's
+        for title, nl in itertools.product((" t", ""), ("\n", "\r\n")):
+            text = f"## TD-9:{title}\n\n**Blocked by:** TD-2\n**Blocked by:** TD-3\n\n**Why:** w\n".replace("\n", nl)
+            with self.subTest(title=title, nl=nl):
+                got = L.entries(text)[0]
+                self.assertEqual((got["fields"]["blocked by"], got["blocked_raw"]), ("TD-2, TD-3", "TD-2, TD-3"))
+
     def test_a_blocker_in_the_header_lets_go_of_none_below_a_blank_line(self):
         # TD-323, PR #580's review: the header's other line, an archived blocker, once hid the decision below it
         arc = "## TD-1: a\n\n**Status:** Resolved 2026-01-02\n"
