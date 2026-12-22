@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 0,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -23,6 +23,10 @@
    "head": "a2ba2adaea07ad79ddd37d251a317c1bfdee8d4c",
    "stage": "review",
    "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "a2ba2adaea07ad79ddd37d251a317c1bfdee8d4c",
+   "passed": true
   }
  },
  "history": [
@@ -91,6 +95,15 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-22T14:27:36Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "passed: nothing for this stage to read",
+   "by": "home",
+   "to": "merge",
+   "head": "a2ba2adaea07ad79ddd37d251a317c1bfdee8d4c",
+   "at": "2026-12-22T14:28:05Z"
   }
  ],
  "intent": null,
@@ -100,5 +113,10 @@
   "ao-ledgerboard-review-td-326": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "a2ba2adaea07ad79ddd37d251a317c1bfdee8d4c",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
