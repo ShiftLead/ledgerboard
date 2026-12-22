@@ -8861,23 +8861,48 @@ def _answer_of(it: BoardItem, not_answers: Sequence[str] | None = None) -> tuple
     return it.decided, it.decided_by, it.decided_delegate, it.decided_scope
 
 
-def _moved_answer(it: BoardItem, hit: BoardItem, base_tree: Mapping[str, str],
-                  not_answers: Sequence[str] | None = None) -> tuple | None:
-    """The base item ``it``'s answer as the tripwire compares it with its head counterpart ``hit`` (v4.0): where the
-    head moved the item (a close), the base answer as the close would have written it, read from the base file with
-    the head's `Closed:` added (``edit_item()``'s done, with its date and why) and then relinked by ``relink_item()``
-    for the head's path, as the close relinks the whole file, its `Closed:` included: a code span runs across header
-    lines, so that line can leave a link in the `Decided:` as written. A `Decided:` whose links the close alone
-    rewrote is so no new or changed answer. ``not_answers`` is passed to ``_answer_of()`` (v4.0, TD-341), so a base
-    `Decided:` the board declares no answer is None here too."""
-    text = base_tree.get(f"{BOARD_DIR}/{it.path}") if it.path and hit.path and it.path != hit.path else None
-    if text is not None and hit.closed is not None and hit.closed[0] is not None:
+def _moved_answer(it: BoardItem, hit: BoardItem, base_tree: Mapping[str, str], moved: Mapping[str, str],
+                  not_answers: Sequence[str] | None = None) -> list[tuple | None]:
+    """The base item ``it``'s answer in each form the tripwire accepts as unchanged at its head counterpart ``hit``
+    (v4.0): as written, and relinked by ``relink()``, as a close may have rewritten it or left it (a v3.x writer or a
+    close by hand repoints no link). Where the head moved the item (a close), the relinked forms are read from the
+    base file with the head's `Closed:` added (``edit_item()``'s done, with its date and why) and then relinked whole
+    for the head's path, once with the item's own move alone and once with every move, since the close relinks the
+    whole file, its `Closed:` included: a code span runs across header lines, so that line can leave a link in the
+    `Decided:` as written. ``moved`` maps the path of every item the diff moves to its new one, since a close also
+    points the links to its item in the other items' files there. ``not_answers`` is passed to ``_answer_of()``
+    (v4.0, TD-341), so a base `Decided:` the board declares no answer is None here too."""
+    answers = [_answer_of(it, not_answers)]
+    text = base_tree.get(f"{BOARD_DIR}/{it.path}") if it.path and hit.path and moved else None
+    if text is None:
+        return answers
+    if it.path != hit.path and hit.closed is not None and hit.closed[0] is not None:
         try:
             text = edit_item(text, "done", why=hit.closed[1], today=hit.closed[0])
         except (Refused, ValueError):
             pass
-    moved = parse_item(relink_item(text, it.path, hit.path), it.path) if text is not None else None
-    return _answer_of(moved if moved is not None else it, not_answers)
+    own = {it.path: hit.path} if it.path != hit.path else {}
+    for moves in (own, moved):
+        written = parse_item(relink(text, it.path.rpartition("/")[0], hit.path.rpartition("/")[0], moves), it.path)
+        if written is not None:
+            answers.append(_answer_of(written, not_answers))
+    return answers
+
+
+def _answer_unchanged(it: BoardItem, hit: BoardItem, base_tree: Mapping[str, str], head_tree: Mapping[str, str],
+                      moved: Mapping[str, str], not_answers: Sequence[str] | None = None) -> bool:
+    """Whether the head item ``hit``'s answer is the base item ``it``'s (v4.0): one of ``_moved_answer()``'s forms,
+    as the head writes it or with its file's links to the items the diff moves pointed at their new paths too, so an
+    answer with one such link repointed and another left is no new one."""
+    forms = _moved_answer(it, hit, base_tree, moved, not_answers)
+    if _answer_of(hit, not_answers) in forms:
+        return True
+    text = head_tree.get(f"{BOARD_DIR}/{hit.path}") if hit.path and moved else None
+    if text is None:
+        return False
+    here = hit.path.rpartition("/")[0]
+    written = parse_item(relink(text, here, here, moved), hit.path)
+    return written is not None and _answer_of(written, not_answers) in forms
 
 
 def _covering_ids(*covering: Sequence[tuple[BoardItem, str]]) -> str:
@@ -8897,8 +8922,8 @@ def tripwire(base_tree: Mapping[str, str], head_tree: Mapping[str, str], subject
     ``override:`` line for it, or by a new ``gate lifted … answer`` line whose suffix fits the board:
 
     - none: an item covering the gate at the base (covers(), state ``open`` or ``decided``) carries a new or
-      changed `Decided:` at the head, decided or closed (v4.0: compared with the base answer as the close would have
-      written it, the base file with the head's `Closed:` added and relinked whole, ``_moved_answer()``), or, already decided, is newly closed with the why
+      changed `Decided:` at the head, decided or closed (v4.0: it differs from the base answer as written and as
+      ``relink()`` would have left it, ``_answer_unchanged()``), or, already decided, is newly closed with the why
       ``lifted`` (``Closed: D — lifted``; on a v2 line ``— lifted.``) (the
       last part of a shared item an older writer decided; from v2.7 the last part's item is undecided at the base
       and gains its `Decided:` with its `Closed:`);
@@ -8926,6 +8951,8 @@ def tripwire(base_tree: Mapping[str, str], head_tree: Mapping[str, str], subject
     h_by: dict[tuple[str, str], list[BoardItem]] = {}  # the head's items, open and closed, by id
     for hit in [*h_board[2].items, *h_board[2].closed]:
         h_by.setdefault(_ident(hit), []).append(hit)
+    moved = {it.path: hit.path for it in b_board[2].items for hit in h_by.get(_ident(it), [])
+             if it.path and hit.path and hit.path != it.path}  # v4.0: the closes, whose links a close repoints
     people = board_people(b_board[2])
     anyone = (answered_by(b_board[2]) or "").lower() == "any"
     nots = board_not_answers(b_board[2])  # v4.0 (TD-341): a `Decided:` the base board declares no answer is none
@@ -8959,7 +8986,7 @@ def tripwire(base_tree: Mapping[str, str], head_tree: Mapping[str, str], subject
             for it, s in cov_b:
                 for hit in h_by.get(_ident(it), []):
                     gained = (_answer_of(hit, nots) is not None
-                              and _answer_of(hit, nots) != _moved_answer(it, hit, base_tree, nots))
+                              and not _answer_unchanged(it, hit, base_tree, head_tree, moved, nots))
                     newly_lifted = (_answer_of(it, nots) is not None and it.closed is None and hit.closed is not None
                                     and hit.closed[1] == "lifted" and _answer_of(hit, nots) is not None)
                     if gained or newly_lifted:
@@ -8988,9 +9015,9 @@ def tripwire(base_tree: Mapping[str, str], head_tree: Mapping[str, str], subject
                 if not shared:
                     flags.append(("tripwire-shared", f"{tid} lifts {gate} leaving a shared board item open, but no "
                                   "item it covers still asks another listed entry"))
-                base_dec = {_ident(it): _answer_of(it, nots) for it, _ in cov_b}
+                base_of = {_ident(it): it for it, _ in cov_b}
                 if any(_ident(it) in still and _answer_of(it, nots) is not None
-                       and _answer_of(it, nots) != base_dec[_ident(it)]
+                       and not _answer_unchanged(base_of[_ident(it)], it, base_tree, head_tree, moved, nots)
                        for it, _ in cov_h):  # v2.7: an answer for one part must not speak for the rest
                     flags.append(("tripwire-shared-decided", f"{tid} lifts {gate} leaving a shared board item open, "
                                   "but the item gains a Decided: that speaks for the entries left — leave it "
