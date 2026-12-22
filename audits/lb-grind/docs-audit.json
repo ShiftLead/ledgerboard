@@ -13,14 +13,9 @@
   "reason": "the merge gate failed on review"
  },
  "filing_head": "4c45bfe3d277f0556b8a088bd158b54a7cd0b0c2",
- "handed": [
-  {
-   "pr": 672,
-   "read_from": "b3b55c63bc1cab0914c709c83b5961af1f343543"
-  }
- ],
+ "given_back": 672,
  "holder": null,
  "offers": 1,
- "read_from": "be39f1a41bfe5380fce0de51f24ce0475fb81fd4",
+ "read_from": "b3b55c63bc1cab0914c709c83b5961af1f343543",
  "started_at": "2026-12-18T19:10:48Z"
 }
