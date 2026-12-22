@@ -2,22 +2,29 @@
  "id": "TD-355",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-355",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-355",
  "pr": 711,
- "entered_at": "2026-12-22T21:39:22Z",
+ "entered_at": "2026-12-22T21:42:17Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "7619b06ec6d73ab81eda805bb76e635648af14fc",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-22T21:39:22Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 7619b06ec6d73ab81eda805bb76e635648af14fc. _named() now agrees with field_key(): 100,000 generated names over the five patterns, mixed case, dotless/dotted i, long s, Kelvin sign and odd separators, gave no difference, and only the Kelvin sign and dotted I lower-case to anything holding an ASCII letter. The new fixture fails on main's module and passes here; 566 tests, 564 fixture checks and ruff pass; cadence/precheck passed on this head. The no-release-note claim holds: v3.5 matched the exact spelling only. One finding, not blocking: SPEC.md and the docstring name the long s, but no fixture or test holds it. It can only matter to Status, read below a heading with no title, so a case there (**\u017ftatus:**) would pin it.",
+   "by": "ao-ledgerboard-review-td-355",
+   "to": "protected-read",
+   "head": "7619b06ec6d73ab81eda805bb76e635648af14fc",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-355",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.356 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-22T21:39:43Z",
+    "ended": "2026-12-22T21:42:17Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 62494,
+      "cache_write": 36871,
+      "input": 4,
+      "output": 1315,
+      "turns": 2,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.3338
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-22T21:42:17Z"
   }
  ],
  "intent": null,
