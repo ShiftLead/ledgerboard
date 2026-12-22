@@ -1122,6 +1122,12 @@
     "TD-100 lifts decision (Pat), and no item covering it on this repo's board gains a Decided: in the same diff (asked by 2026-01-06-85a7b461)"
    ]
   ],
+  "a decided item whose answer links to an item the diff closes, left as written": [
+   [
+    "tripwire-no-decided",
+    "TD-100 lifts decision (Pat), and no item covering it on this repo's board gains a Decided: in the same diff (asked by 2026-01-06-85a7b461)"
+   ]
+  ],
   "a gate removed by hand": [
    [
     "tripwire-unanswered",

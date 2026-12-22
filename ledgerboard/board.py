@@ -673,9 +673,9 @@ def _also(d: str, also: Sequence[str]) -> dict[str, str]:
     if not also:
         return {}
     from . import ledger as L  # the ledger writer imports this module, so it is loaded here, when needed
-    mine = {os.path.abspath(p) for p in _board_files(d)}
+    mine = {os.path.realpath(p) for p in _board_files(d)}
     for p in also:
-        if os.path.abspath(p) in mine:
+        if os.path.realpath(p) in mine:
             raise L.Unusable(f"{p}: a file of the board, which the writer reads already — name only files outside it")
     return {p: L._read_raw(p) for p in dict.fromkeys(also)}
 
@@ -687,14 +687,20 @@ def _relinked(d: str, changes: Mapping[str, str | None], also: Mapping[str, str]
     *The board as a directory*). A file whose links do not change is left out."""
     from . import ledger as L  # as in _also()
     texts = {p: fs_read(p) for p in _board_files(d) if p != here}
+    real = os.path.realpath  # one file may be spelled in more than one way, in --also and in the lift's ledger
+    keys = {real(p): p for p in changes}  # a file the lift writes is written under the lift's path
+    files: dict[str, tuple[str, str | None]] = {}
+    for p, text in [*texts.items(), *also.items()]:
+        files.setdefault(real(p), (p, text))
     out: dict[str, str] = {}
-    for p, text in {**texts, **also}.items():
-        cur = changes.get(p, text)
+    for name, (p, text) in files.items():
+        key = keys.get(name, p)
+        cur = changes.get(key, text)
         if cur is None:  # unreadable: nothing to rewrite
             continue
-        new = L.relink(cur, os.path.dirname(p), os.path.dirname(p), {here: there})
+        new = L.relink(cur, os.path.dirname(key), os.path.dirname(key), {here: there})
         if new != cur:
-            out[p] = new
+            out[key] = new
     return out
 
 

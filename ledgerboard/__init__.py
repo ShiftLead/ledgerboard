@@ -8863,26 +8863,31 @@ def _answer_of(it: BoardItem, not_answers: Sequence[str] | None = None) -> tuple
 
 
 def _moved_answer(it: BoardItem, hit: BoardItem, base_tree: Mapping[str, str], moved: Mapping[str, str],
-                  not_answers: Sequence[str] | None = None) -> tuple | None:
-    """The base item ``it``'s answer as the tripwire compares it with its head counterpart ``hit`` (v4.0): where the
-    head moved the item (a close), the base answer as the close would have written it, read from the base file with
-    the head's `Closed:` added (``edit_item()``'s done, with its date and why) and then relinked by ``relink_item()``
-    for the head's path, as the close relinks the whole file, its `Closed:` included: a code span runs across header
-    lines, so that line can leave a link in the `Decided:` as written. A `Decided:` whose links the close alone
-    rewrote is so no new or changed answer. ``not_answers`` is passed to ``_answer_of()`` (v4.0, TD-341), so a base
-    `Decided:` the board declares no answer is None here too. ``moved`` maps the path of every item the diff
-    moves to its new one, since a close also points the links to its item in the other items' files there."""
+                  not_answers: Sequence[str] | None = None) -> list[tuple | None]:
+    """The base item ``it``'s answer in each form the tripwire accepts as unchanged at its head counterpart ``hit``
+    (v4.0): as written, and relinked by ``relink()``, as a close may have rewritten it or left it (a v3.x writer or a
+    close by hand repoints no link). Where the head moved the item (a close), the relinked forms are read from the
+    base file with the head's `Closed:` added (``edit_item()``'s done, with its date and why) and then relinked whole
+    for the head's path, once with the item's own move alone and once with every move, since the close relinks the
+    whole file, its `Closed:` included: a code span runs across header lines, so that line can leave a link in the
+    `Decided:` as written. ``moved`` maps the path of every item the diff moves to its new one, since a close also
+    points the links to its item in the other items' files there. ``not_answers`` is passed to ``_answer_of()``
+    (v4.0, TD-341), so a base `Decided:` the board declares no answer is None here too."""
+    answers = [_answer_of(it, not_answers)]
     text = base_tree.get(f"{BOARD_DIR}/{it.path}") if it.path and hit.path and moved else None
-    closing = it.path != hit.path
-    if text is not None and closing and hit.closed is not None and hit.closed[0] is not None:
+    if text is None:
+        return answers
+    if it.path != hit.path and hit.closed is not None and hit.closed[0] is not None:
         try:
             text = edit_item(text, "done", why=hit.closed[1], today=hit.closed[0])
         except (Refused, ValueError):
             pass
-    if text is not None:
-        text = relink(text, it.path.rpartition("/")[0], hit.path.rpartition("/")[0], moved)
-    written = parse_item(text, it.path) if text is not None else None
-    return _answer_of(written if written is not None else it, not_answers)
+    own = {it.path: hit.path} if it.path != hit.path else {}
+    for moves in (own, moved):
+        written = parse_item(relink(text, it.path.rpartition("/")[0], hit.path.rpartition("/")[0], moves), it.path)
+        if written is not None:
+            answers.append(_answer_of(written, not_answers))
+    return answers
 
 
 def _covering_ids(*covering: Sequence[tuple[BoardItem, str]]) -> str:
@@ -8902,8 +8907,8 @@ def tripwire(base_tree: Mapping[str, str], head_tree: Mapping[str, str], subject
     ``override:`` line for it, or by a new ``gate lifted … answer`` line whose suffix fits the board:
 
     - none: an item covering the gate at the base (covers(), state ``open`` or ``decided``) carries a new or
-      changed `Decided:` at the head, decided or closed (v4.0: compared with the base answer as the close would have
-      written it, the base file with the head's `Closed:` added and relinked whole, ``_moved_answer()``), or, already decided, is newly closed with the why
+      changed `Decided:` at the head, decided or closed (v4.0: it differs from the base answer as written and as
+      ``relink()`` would have left it, ``_moved_answer()``), or, already decided, is newly closed with the why
       ``lifted`` (``Closed: D — lifted``; on a v2 line ``— lifted.``) (the
       last part of a shared item an older writer decided; from v2.7 the last part's item is undecided at the base
       and gains its `Decided:` with its `Closed:`);
@@ -8966,7 +8971,7 @@ def tripwire(base_tree: Mapping[str, str], head_tree: Mapping[str, str], subject
             for it, s in cov_b:
                 for hit in h_by.get(_ident(it), []):
                     gained = (_answer_of(hit, nots) is not None
-                              and _answer_of(hit, nots) != _moved_answer(it, hit, base_tree, moved, nots))
+                              and _answer_of(hit, nots) not in _moved_answer(it, hit, base_tree, moved, nots))
                     newly_lifted = (_answer_of(it, nots) is not None and it.closed is None and hit.closed is not None
                                     and hit.closed[1] == "lifted" and _answer_of(hit, nots) is not None)
                     if gained or newly_lifted:
