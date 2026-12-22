@@ -198,6 +198,17 @@ class Check(unittest.TestCase):
         self.assertTrue(any(r["level"] == "error" and r["kind"] == "type" for r in recs))
 
 
+class RepaddedIdOfANumberSpelledTwice(unittest.TestCase):  # TD-333: the first old id of the number is its old self
+    def test_the_first_spelling_is_the_old_self(self):
+        def entry(tid, kind):
+            return f"## {tid}: t\n\n**Priority:** Low\n**Type:** {kind}\n**Added:** 2026-01-01\n**Status:** Open\n\n"
+
+        old = "# Ledger\n\n" + entry("TD-12", "chore") + entry("TD-0012", "debt")
+        new = "# Ledger\n\n" + entry("TD-012", "chore")
+        flags = [(r["id"], r["standing"]) for r in L.check(new, "", old=old, today=TODAY) if r["field"] == "type"]
+        self.assertEqual(flags, [("TD-012", True)])  # unchanged from TD-12; against TD-0012 it would be an edit
+
+
 class Edits(unittest.TestCase):
     ID = "2026-01-05-0a0b0c0d"
 
