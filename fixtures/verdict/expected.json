@@ -1122,6 +1122,12 @@
     "TD-100 lifts decision (Pat), and no item covering it on this repo's board gains a Decided: in the same diff (asked by 2026-01-06-85a7b461)"
    ]
   ],
+  "a decided item whose answer links to an item the diff closes, left as written": [
+   [
+    "tripwire-no-decided",
+    "TD-100 lifts decision (Pat), and no item covering it on this repo's board gains a Decided: in the same diff (asked by 2026-01-06-85a7b461)"
+   ]
+  ],
   "a decided item whose answer links to two items the diff closes, one repointed and one left": [
    [
     "tripwire-no-decided",
@@ -1129,12 +1135,6 @@
    ]
   ],
   "a decided item whose answer links to two items the diff closes, one repointed and one left, the item closed too": [
-   [
-    "tripwire-no-decided",
-    "TD-100 lifts decision (Pat), and no item covering it on this repo's board gains a Decided: in the same diff (asked by 2026-01-06-85a7b461)"
-   ]
-  ],
-  "a decided item whose answer links to an item the diff closes, left as written": [
    [
     "tripwire-no-decided",
     "TD-100 lifts decision (Pat), and no item covering it on this repo's board gains a Decided: in the same diff (asked by 2026-01-06-85a7b461)"
@@ -1224,8 +1224,8 @@
    ]
   ],
   "a shared item left open, beside a decided one filed in the same diff": [],
-  "a shared item left open, decided already, its answer's link repointed by a close": [],
   "a shared item left open, decided already at the base": [],
+  "a shared item left open, decided already, its answer's link repointed by a close": [],
   "a shared item left open, gaining only a not-an-answer": [],
   "a shared item left open, its Context entry alone still waiting": [],
   "a shared item left open, its Decided given to someone else": [
