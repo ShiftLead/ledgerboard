@@ -6620,7 +6620,8 @@ def edit_entry(text: str, action: str, *, today: date | str | None = None, field
     day = utc_day(today, action) if action in _DATED_ACTIONS or today is not None else ""
     m, header, body = _entry_parts(canonical(text))
     tid, heading = m.group(1), m.group(3).strip()
-    title_read = entries(canonical(text))[0]["title"]  # as the reader reads it: an HTML comment dropped
+    read = entries(canonical(text))[0]  # as the reader reads it: an HTML comment dropped
+    title_read, status_was = read["title"], _value(header, "status")
     sections = _entry_sections(body)
     body_changed = False
 
@@ -6827,7 +6828,10 @@ def edit_entry(text: str, action: str, *, today: date | str | None = None, field
                       "it — edit by hand")
     new_body = "\n\n".join(t for _, t in sections) if body_changed else body
     out = canonical(_render(tid, heading, header, new_body))
-    want = (tid, title_read, {field_key(n): v for n, v in header},
+    want_fields = {field_key(n): v for n, v in header}
+    if status_was is not None and want_fields.get("status") == status_was:
+        want_fields["status"] = read["fields"].get("status")  # TD-370: a Status left as it is reads as before
+    want = (tid, title_read, want_fields,
             [(_section_key(lead) if lead is not None else None, t) for lead, t in sections])
     e = entries(out)[0]
     got = (e["id"], e["title"], e["fields"],

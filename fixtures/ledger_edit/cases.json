@@ -570,6 +570,56 @@
    ]
   },
   {
+   "name": "note_status_comment",
+   "text": "## TD-064: A Status holding a comment\n\n**Priority:** Low\n**Added:** 2026-01-03\n**Status:** Open <!-- x -->\n\n**Why:** a reason.\n",
+   "steps": [
+    {
+     "action": "note",
+     "args": {
+      "words": "looked again"
+     }
+    }
+   ]
+  },
+  {
+   "name": "note_status_comma_comment",
+   "text": "## TD-064: A Status holding a comment\n\n**Priority:** Low\n**Added:** 2026-01-03\n**Status:** Open, 2026-01-02: moved <!-- x --> on\n\n**Why:** a reason.\n",
+   "steps": [
+    {
+     "action": "note",
+     "args": {
+      "words": "looked again"
+     }
+    }
+   ]
+  },
+  {
+   "name": "note_status_dash_comment",
+   "text": "## TD-064: A Status holding a comment\n\n**Priority:** Low\n**Added:** 2026-01-03\n**Status:** Open — moved <!-- x --> on\n\n**Why:** a reason.\n",
+   "steps": [
+    {
+     "action": "note",
+     "args": {
+      "words": "looked again"
+     }
+    }
+   ]
+  },
+  {
+   "name": "set_beside_status_comment",
+   "text": "## TD-064: A Status holding a comment\n\n**Priority:** Low\n**Added:** 2026-01-03\n**Status:** Open — moved <!-- x --> on\n\n**Why:** a reason.\n",
+   "steps": [
+    {
+     "action": "set",
+     "args": {
+      "fields": {
+       "Priority": "High"
+      }
+     }
+    }
+   ]
+  },
+  {
    "name": "note_refused_two_lines",
    "file": "reordered.md",
    "steps": [

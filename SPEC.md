@@ -790,7 +790,9 @@ them — nothing before or after, one space between parts, a real date.
 **Edits** (`edit_entry(text, action, *, today, …)`, one of `ENTRY_ACTIONS`) take one entry's text
 and return it in canonical form. Each is refused for an entry `canonical()` refuses (a v1 ledger:
 *split first*). It is also refused unless the result reads back exactly the change meant, and
-nothing else: the same id, title, fields and sections but for the change. An edit that rewrites
+nothing else: the same id, title, fields and sections but for the change. A Status the edit leaves as
+written is compared as the reader reads it, comments dropped, so an HTML comment in it refuses no edit
+(v4.0, TD-370). An edit that rewrites
 the body joins its sections with one blank line, and is refused when an HTML comment there spans
 paragraphs. The date is the caller's (`today`, a date, `YYYY-MM-DD` or an aware datetime, written as its UTC date; a time is never written, and a naive datetime is refused), and
 an argument the action does not take is refused (`today` is taken by `note`, `archive` and `reopen`, which
@@ -3459,6 +3461,11 @@ Context` adds a section, after the Why and before any `**Location:**`. v3.5 took
 which a ledger whose `Fields:` declares `Ask` refuses, so the entry could not be filed with its Context in one
 write. With no Ask the refusal, still a usage error, now says `give it with --field Ask=…` where `Fields:` declares
 `Ask`, else `give it with --ask` as before. Nothing that is read changes.
+
+**v4.0 edits an entry whose Status holds a comment** (TD-370; *Edits*): an edit that leaves such a Status as written
+compares it as `entries()` reads it, comments dropped, so `note` on `Open <!-- x -->`, or on a Status it cannot lift
+(`Open — moved <!-- x --> on`), appends its Log line and keeps the Status byte for byte, where v3.5 refused it as not
+reading back as meant; `set` of another field, `edit`, `renumber` and `rename_ref` likewise. No parse changes.
 
 ## Appendix: grammar
 
