@@ -2712,6 +2712,15 @@
   "note_refused_writer_prefix": {
    "refused": "a note may not begin with a Log writer's prefix ('filed by', 'gate added:', 'gate lifted:', 'gate reassigned:', 'kept waiting:', 'gate lift skipped:', 'was:', 'archived:', 'reopened —', 'retitled:') — say it in other words"
   },
+  "note_status_comma_comment": {
+   "ok": "## TD-064: A Status holding a comment\n\n**Priority:** Low\n**Added:** 2026-01-03\n**Status:** Open, 2026-01-02: moved <!-- x --> on\n\n**Why:** a reason.\n\n**Log:**\n- 2026-01-20: looked again\n"
+  },
+  "note_status_comment": {
+   "ok": "## TD-064: A Status holding a comment\n\n**Priority:** Low\n**Added:** 2026-01-03\n**Status:** Open <!-- x -->\n\n**Why:** a reason.\n\n**Log:**\n- 2026-01-20: looked again\n"
+  },
+  "note_status_dash_comment": {
+   "ok": "## TD-064: A Status holding a comment\n\n**Priority:** Low\n**Added:** 2026-01-03\n**Status:** Open — moved <!-- x --> on\n\n**Why:** a reason.\n\n**Log:**\n- 2026-01-20: looked again\n"
+  },
   "note_title_with_comment": {
    "ok": "## TD-069: A title <!-- with a comment -->\n\n**Priority:** Low\n**Status:** Open\n\n**Log:**\n- 2026-01-20: read past the comment\n"
   },
@@ -2852,6 +2861,9 @@
   },
   "set_ask_field_with_gate": {
    "ok": "## TD-813: No Ask, no decision\n\n**Priority:** Low\n**Status:** Open\n**Blocked by:** decision (pat)\n**Ask:** pat says which way.\n\n**Why:** w\n\n**Fix:** f\n\n**Log:**\n- 2026-01-15: gate added: decision (pat)\n"
+  },
+  "set_beside_status_comment": {
+   "ok": "## TD-064: A Status holding a comment\n\n**Priority:** High\n**Added:** 2026-01-03\n**Status:** Open — moved <!-- x --> on\n\n**Why:** a reason.\n"
   },
   "set_blocked_by_canonical_order": {
    "ok": "## TD-040: An entry written by hand, its fields out of order\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Open 2026-01-12: half built\n**Blocked by:** TD-4, decision (kim), until 2026-02-01\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Pickable:** no\n\nSome words before the first lead, kept as they are.\n\n**Why:** the reason, in two paragraphs.\n\nThe second paragraph of the Why.\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Fix:** the steps:\n- one\n- two\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when:** the steps are done.\n\n**Related:** TD-012.\n\n**Log:**\n- 2026-01-20: gate added: decision (kim)\n- 2026-01-20: gate added: until 2026-02-01\n"
