@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-340",
+ "holder": null,
  "branch": "build-td-340",
  "pr": 697,
  "entered_at": "2026-12-22T16:15:57Z",
@@ -14,7 +14,7 @@
  },
  "moves": 4,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -23,6 +23,11 @@
   "review": {
    "head": "b4ba6afc4ff1cfaf5b8f64f4835f1f95a8e9168d",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "b4ba6afc4ff1cfaf5b8f64f4835f1f95a8e9168d",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -206,6 +211,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-22T16:15:57Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at b4ba6afc4ff1cfaf5b8f64f4835f1f95a8e9168d. Done when is met: SPEC states one rule for a blank Priority, Type, Blocked by or Part of below a header that lacks it, no other SPEC passage I found contradicts it, and a fixture holds each. Comparing entries(), canonical() and check() against the merge base for the four names and Status (titled and not; empty, space, no-break space and comment values; with and without a later line): only Type, Blocked by and Part of with nothing said change, from refused and below-header to editable and misplaced-name; Blocked by of a no-break space still holds and Status is unchanged (TD-369). Through the ledger writer, note, then the advised set and edit --remove, work for the three names. At the head the suite (555) and fixtures (558) pass on the default python3 and on 3.10, and ruff is clean. On a merge with current main the fixtures (559) and every test file but test_oldest_python pass.",
+   "by": "ao-ledgerboard-protected-read-td-340",
+   "to": "merge",
+   "head": "b4ba6afc4ff1cfaf5b8f64f4835f1f95a8e9168d",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-340",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.355 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-22T16:16:38Z",
+    "ended": "2026-12-22T16:21:44Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 444073,
+      "cache_write": 72992,
+      "input": 14,
+      "output": 5907,
+      "turns": 7,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.7909
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-22T16:21:44Z"
   }
  ],
  "intent": null,
@@ -240,5 +286,10 @@
   "ao-ledgerboard-protected-read-td-340": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "b4ba6afc4ff1cfaf5b8f64f4835f1f95a8e9168d",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
