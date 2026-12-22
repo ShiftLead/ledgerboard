@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": null,
+ "holder": "ao-ledgerboard-protected-read-td-345",
  "branch": "build-td-345",
  "pr": 678,
  "entered_at": "2026-12-22T15:06:19Z",
@@ -13,7 +13,7 @@
   "protected-read:refused": 1
  },
  "moves": 5,
- "offers": 0,
+ "offers": 1,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -303,7 +303,19 @@
     }
    }
   },
-  "ao-ledgerboard-protected-read-td-345": {}
+  "ao-ledgerboard-protected-read-td-345": {
+   "claude-opus-5-6": {
+    "input": 12,
+    "output": 4744,
+    "cache_read": 426333,
+    "cache_write": 98671,
+    "turns": 6,
+    "unweighed": 0,
+    "figure": {
+     "\u2248$": 0.9696
+    }
+   }
+  }
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
  "check_waits": null,
