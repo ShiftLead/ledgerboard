@@ -2,22 +2,29 @@
  "id": "TD-340",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-340",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-340",
  "pr": 697,
- "entered_at": "2026-12-22T15:55:09Z",
+ "entered_at": "2026-12-22T15:58:05Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:changes-wanted": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "7b83bb0cf3868d04fabbfc0bfa5a5fe68dd7d535",
+   "stage": "review",
+   "outcome": "changes-wanted"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-22T15:55:09Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Read at 7b83bb0c. The code change is right for all four names, and at this head the suite (555) and the fixtures (557) pass on the default python3 and ruff is clean (Python 3.10 not run). Against the old module the new unit test fails, as do below_blank.json and below_spelled.json, so they hold the change. Two things must change: 1. (blocking) SPEC.md contradicts itself, so the Done when ('SPEC states one rule ... for all four names') is not met. The v4.0 note for TD-324 ('v4.0 reads a Priority below the header on its own line', SPEC.md:3159-3160 at this head) still says: 'A blank Type, Blocked by or Part of below a header that lacks it reads as before: lifted, flagged below-header, and refused by every edit.' That is the behaviour this PR removes, and it stands two paragraphs under the PR's own new note saying the opposite, for the same release. This is the sentence the entry's Why refers to ('SPEC's v4.0 note says so'). Fix: drop it, or point it to the TD-340 note. 2. (blocking) The branch conflicts with main since #696 (TD-339) merged: SPEC.md, fixtures/run.py and ledgerboard/__init__.py; GitHub reports CONFLICTING. The rebase is not only textual. I applied the resolution the PR body describes to main (the condition becomes: _says(key, value) or (key == \"status\" and not blank)) and entries() reads right, but the expected output of fixtures/ledger/below_nbsp.json changes: TD-774's Type of a no-break space goes from lifted (flagged below-header) to no field. So regenerate that file and check its diff. TD-339's SPEC note, which gives the misplaced-section reading to 'such a Priority' alone, should then say Priority, Type and Part of; Blocked by keeps its own rule (a no-break space there is an unreadable item that holds the entry), so the merged header-block paragraph and the new TD-340 note must not say otherwise.",
+   "by": "ao-ledgerboard-review-td-340",
+   "to": "build",
+   "head": "7b83bb0cf3868d04fabbfc0bfa5a5fe68dd7d535",
+   "findings": {
+    "all": 2,
+    "blocking": 2
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-340",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.355 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-22T15:55:32Z",
+    "ended": "2026-12-22T15:58:05Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 113186,
+      "cache_write": 42097,
+      "input": 6,
+      "output": 1593,
+      "turns": 3,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.3913
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-22T15:58:05Z"
   }
  ],
  "intent": null,
