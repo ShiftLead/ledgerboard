@@ -2493,6 +2493,9 @@
   "archive_qualified_fix_only_no_status": {
    "ok": "## TD-061: No Status, and only a qualified Fix\n\n**Priority:** Low\n**Added:** 2026-01-03\n**Status:** Resolved 2026-01-20\n\n**Why:** a reason.\n\n**Fix (to design):** the shape first.\n\n**Resolved:** 2026-01-20 (PR #15)\n\n**Log:**\n- 2026-01-20: archived: Resolved — designed\n"
   },
+  "archive_refused_comment": {
+   "refused": "the archive's words hold an HTML comment, which the Log does not read, so its line would not read back as written — give the words without it"
+  },
   "archive_refused_pointer_hash": {
    "refused": "with no PR, the pointer may not hold #<digits>: a reader would take it for the PR"
   },
@@ -2670,6 +2673,9 @@
   "note": {
    "ok": "## TD-040: An entry written by hand, its fields out of order\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Open 2026-01-12\n**Blocked by:** TD-012\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Pickable:** no\n\nSome words before the first lead, kept as they are.\n\n**Why:** the reason, in two paragraphs.\n\nThe second paragraph of the Why.\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Fix:** the steps:\n- one\n- two\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when:** the steps are done.\n\n**Related:** TD-012.\n\n**Log:**\n- 2026-01-12: half built\n- 2026-01-20: the second half built\n"
   },
+  "note_comment_end_alone": {
+   "ok": "## TD-040: An entry written by hand, its fields out of order\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Open 2026-01-12\n**Blocked by:** TD-012\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Pickable:** no\n\nSome words before the first lead, kept as they are.\n\n**Why:** the reason, in two paragraphs.\n\nThe second paragraph of the Why.\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Fix:** the steps:\n- one\n- two\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when:** the steps are done.\n\n**Related:** TD-012.\n\n**Log:**\n- 2026-01-12: half built\n- 2026-01-20: A --> B\n"
+  },
   "note_empty_title": {
    "ok": "## TD-077:\n\n**Status:** Open\n**Blocked by:** decision (pat)\n\n**Why:** w\n\n**Ask:** go?\n\n**Log:**\n- 2026-01-20: the gate stays\n"
   },
@@ -2687,6 +2693,12 @@
   },
   "note_no_status": {
    "ok": "## TD-061: No Status, and only a qualified Fix\n\n**Priority:** Low\n**Added:** 2026-01-03\n\n**Why:** a reason.\n\n**Fix (to design):** the shape first.\n\n**Log:**\n- 2026-01-20: first words\n"
+  },
+  "note_refused_comment": {
+   "refused": "the note's words hold an HTML comment, which the Log does not read, so its line would not read back as written — give the words without it"
+  },
+  "note_refused_comment_only": {
+   "refused": "the note's words hold an HTML comment, which the Log does not read, so its line would not read back as written — give the words without it"
   },
   "note_refused_log_not_last": {
    "refused": "a section follows the entry's Log, which is the body's last — move it above the Log, by hand"
@@ -2825,6 +2837,9 @@
   },
   "reopen_refused_both_resolved": {
    "ok": "## TD-064: A Resolved field and a Resolved section both\n\n**Priority:** Low\n**Status:** Open\n**Resolved:** 2026-01-07 (PR #9)\n\n**Why:** a reason.\n\n**Resolved:** 2026-01-07 (PR #9) — `src/new.py`\n\n**Log:**\n- 2026-01-07: built\n- 2026-01-20: reopened — it broke\n"
+  },
+  "reopen_refused_comment": {
+   "refused": "the reopen's words hold an HTML comment, which the Log does not read, so its line would not read back as written — give the words without it"
   },
   "reopen_undated_status_takes_the_resolved_date": {
    "ok": "## TD-083: An archived Status with no date of its own\n\n**Priority:** Low\n**Added:** 2026-01-02\n**Status:** Open\n\n**Why:** a reason.\n\n**Resolved:** 2026-01-09 (PR #5)\n\n**Log:**\n- 2026-01-09: built in the first pass\n- 2026-01-20: reopened — not done\n"
@@ -2974,6 +2989,9 @@
   },
   "filed_refused_who_with_a_space": {
    "refused": "filed: who is a token with no spaces, commas, colons or quotes, not 'Kim Lee'"
+  },
+  "filed_refused_words_comment": {
+   "refused": "the filed entry's words hold an HTML comment, which the Log does not read, so its line would not read back as written — give the words without it"
   },
   "mapping": {
    "ok": "## TD-051: Sections as a mapping\n\n**Priority:** Low\n\n**Why:** a reason.\n\n**Related:** TD-050.\n"
