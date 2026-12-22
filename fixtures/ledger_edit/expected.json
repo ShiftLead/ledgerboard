@@ -1373,6 +1373,16 @@
     "text": "⚠ TD-316: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
    }
   ],
+  "legacy_edge_made_from_the_part_is_an_error": [
+   {
+    "field": "blocked by",
+    "id": "TD-023",
+    "kind": "legacy-part",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-023: its Blocked by names TD-24, Part of it — a parent's parts keep it unpicked by their Part of line; drop them from Blocked by"
+   }
+  ],
   "location_no_old": [
    {
     "field": "location",

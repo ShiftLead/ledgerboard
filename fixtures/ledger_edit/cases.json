@@ -3015,6 +3015,12 @@
    "ledger": "check/cycle_below_after.md",
    "archive": "",
    "old": "check/cycle_below_before.md"
+  },
+  {
+   "name": "legacy_edge_made_from_the_part_is_an_error",
+   "ledger": "check/legacy_part_after.md",
+   "archive": "",
+   "old": "check/legacy_part_before.md"
   }
  ],
  "log": [

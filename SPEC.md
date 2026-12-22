@@ -401,7 +401,13 @@ part's carries `part_of` (the id as written; ids match by number, `TD-7` is `TD-
     edge**: a parent's `Blocked by` naming its own part or a part's part, the old way of keeping it
     unpicked, is flagged on the parent (`legacy-part`). Both are information on a standing ledger
     and errors on a new entry or one whose fields the edit changed (*An entry an edit changed*;
-    `check()`'s `EDIT_ERRORS`). So an edit that changes a field of any entry on a cycle fails whichever
+    `check()`'s `EDIT_ERRORS`). (v4.0) A `legacy-part` flag is also an error where the edit made an
+    edge it names, the parent's own fields unchanged: the ledger before the edit did not have that
+    parent, by number, naming that blocker, by number, as an open part or a part's part. So giving a
+    part a `Part of` a parent that already names it in `Blocked by` fails, as does a `Part of` that
+    joins a chain between the two, or a part `old` lacks. An edit that leaves every edge the flag
+    names as it was, or removes one, leaves the parent's flag standing unless it changed the
+    parent's fields. So an edit that changes a field of any entry on a cycle fails whichever
     end it touched, wherever the field is written: a `Blocked by` or `Part of` added below the header
     block of an entry that lacks one is read, an edge of the graph, so a body edit can close a loop and
     fail. An edit that changes no field `check()` reads (an entry's `Why`, its Log, the order of its
@@ -3281,6 +3287,11 @@ a cycle. An edit that changes no field read (a `Why`, a Log, the header's lines 
 `Blocked by` added below an entry's header, where the header has none, is a field read and an error on a cycle. *An
 entry an edit changed* now says what a changed field is, and `undeclared-field` is worded by it. No parse, flag or
 level changes.
+
+**v4.0 refuses an edit that makes a legacy edge from the part's side** (TD-343; *The ledger*): a `legacy-part` flag
+is an error where the edit made an edge it names, though the parent's fields are unchanged, where v3.5 left it standing
+information: a `Part of` given to a part its parent already names in `Blocked by`. So the ledger writer now refuses a
+`set`, a `new` or a `reopen` that makes one. No parse or flag changes; an edge already there stays information.
 
 **v4.0 refuses a C1 control in a check's quoted text** (TD-275; *Events*): `parse_check()` refuses quoted text
 holding U+0080 to U+009F (`NEL`, `CSI` and the rest of C1), as it refused C0 and `DEL`, so a `file-contains` or
