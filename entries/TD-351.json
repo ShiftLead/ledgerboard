@@ -2,22 +2,29 @@
  "id": "TD-351",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-351",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-351",
  "pr": 707,
- "entered_at": "2026-12-22T21:09:03Z",
+ "entered_at": "2026-12-22T21:12:23Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "ed86d2470ae0291ce3121f93ae68e675989f3b72",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-22T21:09:03Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at ed86d247. Each of the three modes the entry names, set to strict one at a time, fails one of the new tests; ledger.py's stdout mode is held by an existing test. Unchanged, the suite (557), the fixtures (559) and ruff pass. The archive is well formed and the head merges cleanly into main.",
+   "by": "ao-ledgerboard-review-td-351",
+   "to": "protected-read",
+   "head": "ed86d2470ae0291ce3121f93ae68e675989f3b72",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-351",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.356 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-22T21:09:59Z",
+    "ended": "2026-12-22T21:12:23Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 62496,
+      "cache_write": 34745,
+      "input": 4,
+      "output": 1391,
+      "turns": 2,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.3183
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-22T21:12:23Z"
   }
  ],
  "intent": null,
