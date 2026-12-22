@@ -2063,7 +2063,9 @@ sets that is there is rewritten in place. A line it adds or rewrites ends as the
   lifting one; it refuses any other answer, and an item whose Context names no gate or two or more (`closes()` says
   when to pass it). An answer that fills one of the
   item's forms is written as its fill, the head as offered (v2.8); one that is a form as offered, unfilled, is
-  refused (*<head> needs its words*). With `delegate` (v3.4), it writes the delegated form, the delegate as the
+  refused (*<head> needs its words*). `edit_item()` takes any other answer, offered or not (the merge gate's verdicts
+  replay a decide through it, and must read an answer given in the person's own words); that an unoffered one is
+  refused is the board writer's rule alone (v4.0, *The board writer*). With `delegate` (v3.4), it writes the delegated form, the delegate as the
   grant spells it, the person as `People:` does, the scope as the item's `Scope` does, and refuses an answer
   `delegation_covers()` does not allow, on an item with no `Scope`, by a person who may not answer the item, on a
   gate on another repo's entry, on an item whose Context names a gate but not exactly one entry and one gate, or on
@@ -2244,6 +2246,15 @@ they are. Its actions:
   archived file (v4.0, *The board as a directory*). `--also` is a `done`'s or a `decide`'s; a file of the board
   given to it, or one that cannot be read, is a usage fault (exit 2), and a file the decide lift writes takes both
   changes, however `--also` spells its path; `reply` takes its `--by` from the caller;
+- **an offered answer** (v4.0) — `decide`, on an item that has `Answers:`, refuses an answer that is neither one of
+  its offered labels, compared as `Lifts:` are (whitespace collapsed, in any case), nor a fill of an offered form
+  (*Edits*): `'<answer>' is none of the item's answers (<label> | …): give one of them, or pass --own-words when
+  these are the answerer's own words`, exit 1, nothing written on the board or the ledger. **`--own-words`**
+  (`plan_edit(own_words=True)`) says the answer is the answerer's own, the person's or a delegate's, a work order in
+  their words, and writes it as any other. Accepted without it: `Keep waiting` and `Not yet`, offered or not; any
+  answer on an item with no `Answers:`; and a text the board's `Not answers:` line declares. The refusal comes after
+  the item edit's own and before the ledger half. `--own-words` is a `decide`'s alone; `add --decided` takes none,
+  its words written as given;
 - **who answered** (v2.3) — `decide`, and `add --decided`, write who gave the answer (`who_answered(board, by)`):
   on a board whose `People:` lists one name, `--by` defaults to it; on one that lists several, `--by` is
   required. A `--by` the list does not hold is refused, and one it holds is written as the list spells it. On a
@@ -3409,6 +3420,13 @@ and `--ask` was refused there in turn. Clearing the header Ask in the same write
 is still refused. The refusal now names the Ask the ledger takes: `… — give --field Ask=… too` where `Fields:`
 declares `Ask`, else `… — give --ask too` as before. An entry with an `Ask` section, and a ledger that does not
 declare `Ask`, write and refuse as before; nothing that is read changes.
+
+**v4.0 refuses an answer a question never offered** (TD-374; *The board writer*, *Edits*): a `decide` on an item
+with `Answers:` refuses an answer that is none of them unless `--own-words` (`plan_edit(own_words=True)`) says it is
+the answerer's own words; `Keep waiting`, `Not yet` and a `Not answers:` text pass without it. v3.5 wrote any
+answer, so a mistyped one was recorded as the person's choice to leave the gate waiting. A caller that passes on a
+person's or a delegate's own words, or a fixed text of its own that the item does not offer, must now pass the
+option. `edit_item()`, `add --decided`, every read and every merge-gate verdict are unchanged.
 
 ## Appendix: grammar
 
