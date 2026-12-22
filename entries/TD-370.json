@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-370",
+ "holder": null,
  "branch": "build-td-370",
  "pr": 716,
  "entered_at": "2026-12-22T22:30:00Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "69f123939872dca9843670c538a3d09653481c17",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "69f123939872dca9843670c538a3d09653481c17",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-22T22:30:00Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 69f12393. note on each Status in the Done when now appends its Log line and leaves the Status byte for byte; main refuses each, and the new fixtures fail against main's module. Probed 15 Status forms over note, set, retitle, edit, renumber, rename_ref, archive and reopen against main: the only differences are wrong refusals gone; a new Status value holding a comment, and an unclosed comment, are still refused. Suite (566), fixtures (566) and ruff pass; cadence/precheck is green on this head. One non-blocking finding, the same as the first review's: SPEC.md's v4.0 paragraph also claims edit, renumber and rename_ref, which hold when run, but the four fixtures cover only note and set.",
+   "by": "ao-ledgerboard-protected-read-td-370",
+   "to": "merge",
+   "head": "69f123939872dca9843670c538a3d09653481c17",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-370",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.356 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-22T22:30:38Z",
+    "ended": "2026-12-22T22:33:09Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 62768,
+      "cache_write": 36565,
+      "input": 4,
+      "output": 1244,
+      "turns": 2,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.33
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-22T22:33:09Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-370": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "69f123939872dca9843670c538a3d09653481c17",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
