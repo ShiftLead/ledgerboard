@@ -2,18 +2,18 @@
  "id": "TD-353",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-353",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-353",
  "pr": 710,
- "entered_at": "2026-12-22T21:43:02Z",
+ "entered_at": "2026-12-22T21:46:08Z",
  "counts": {
   "build:work-pushed": 2,
-  "review:ship": 1,
+  "review:ship": 2,
   "protected-read:refused": 1
  },
- "moves": 4,
- "offers": 1,
+ "moves": 5,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -21,7 +21,7 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "4e7260a0815920089bcbd60f38d695ba88376765",
+   "head": "da37893b4379b980e4f52041348d99e74108ebb4",
    "stage": "review",
    "outcome": "ship"
   },
@@ -208,6 +208,59 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-22T21:43:02Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at da37893b. Done when is met: in a ledger declaring Ask, new --field 'Ask=\u2026' --blocked-by 'decision (pat)' --context writes the entry; over 16 combinations of --location, --fix, --done-when and the filed-by flags it matched new then set --context byte for byte. With no Ask or a blank one the refusal names --field Ask=\u2026, and --ask where the ledger does not declare it; a ledger that does not declare Ask behaves as set --context does there. The merge of main since the last read resolves only SPEC.md and keeps both v4.0 notes intact. Both new fixtures fail with main's ledger.py; at the head the 566 tests, 566 fixtures and ruff pass, and cadence/precheck is green.",
+   "by": "ao-ledgerboard-review-td-353",
+   "to": "protected-read",
+   "head": "da37893b4379b980e4f52041348d99e74108ebb4",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-353",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.356 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-22T21:43:42Z",
+    "ended": "2026-12-22T21:46:08Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 131680,
+      "cache_write": 43718,
+      "input": 6,
+      "output": 2597,
+      "turns": 3,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.428
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-6": {
+      "input": 10,
+      "output": 3865,
+      "cache_read": 262647,
+      "cache_write": 56615,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.5828
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-22T21:46:08Z"
   }
  ],
  "intent": null,
