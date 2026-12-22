@@ -2,22 +2,29 @@
  "id": "TD-344",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-344",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "td-344-log-comments",
  "pr": 699,
- "entered_at": "2026-12-22T16:27:06Z",
+ "entered_at": "2026-12-22T16:30:46Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "777960707da64257e361fb2c9dac396c115aebed",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-22T16:27:06Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 777960707da64257e361fb2c9dac396c115aebed. Ready: note, all three archive paths, reopen and filed words refuse a whole HTML comment as lift, reassign and the board answer lines do; SPEC.md says so in The Log and the v4.0 note (v4.0 is unreleased), and fixtures hold it. Checked: 555 tests, 559 fixtures and ruff pass at the head on the current Python (3.10 not rerun by me; the cadence/precheck status is green); with main's module the new unit test and the ledger_edit fixtures fail; an unclosed comment was already refused; TD-370's cases behave as filed, the same on main. Two non-blocking findings: (1) SPEC.md's note bullet under Edits and edit_entry()'s docstring for note list its refusals (a writer's prefix, more than one line) without the new one, which only The Log states; the archive and reopen bullets and entry_text()'s docstring do not mention it either. (2) The PR body says 554 tests; the suite at the head ran 555 here.",
+   "by": "ao-ledgerboard-review-td-344",
+   "to": "protected-read",
+   "head": "777960707da64257e361fb2c9dac396c115aebed",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-344",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.355 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-22T16:27:54Z",
+    "ended": "2026-12-22T16:30:46Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 183765,
+      "cache_write": 69811,
+      "input": 8,
+      "output": 3974,
+      "turns": 4,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6748
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-22T16:30:46Z"
   }
  ],
  "intent": null,
