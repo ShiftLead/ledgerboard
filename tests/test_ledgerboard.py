@@ -1407,7 +1407,7 @@ class TheLog(unittest.TestCase):
         self.assertEqual(L.log_problems(text), [])
         self.assertNotIn("log-line", [r["kind"] for r in L.check("# L\n\n" + text, "", old="", today="2026-01-20")])
 
-    def test_a_writer_that_reads_its_line_back_refuses_a_comment_in_its_words(self):  # TD-274, the review's finding 1
+    def test_every_writer_of_a_log_line_refuses_a_comment_in_its_words(self):  # TD-274, TD-344
         text = ("## TD-086: Words with a comment\n\n**Priority:** Low\n**Added:** 2026-01-01\n**Status:** Open\n"
                 "**Blocked by:** decision (ann)\n\n**Why:** w\n\n**Log:**\n- 2026-01-01: gate added: decision (ann)\n")
         words, day = "moved <!-- hm --> on", "2026-01-20"
@@ -1416,9 +1416,15 @@ class TheLog(unittest.TestCase):
             with self.assertRaisesRegex(L.Refused, "hold an HTML comment"):
                 run(words)
             self.assertIn("moved --> on", L.log_lines(run("moved --> on"))[-1]["text"])  # half a comment is words
-        noted = L.edit_entry(text, "note", words="looked " + words, today=day)  # note reads nothing back
-        self.assertIn(words, noted)
-        self.assertNotIn("hm", L.log_lines(noted)[-1]["text"])
+        for action, key in (("note", "words"), ("archive", "why"), ("reopen", "why")):
+            with self.assertRaisesRegex(L.Refused, "hold an HTML comment"):
+                L.edit_entry(text, action, today=day, **{key: words})
+        with self.assertRaisesRegex(L.Refused, "hold an HTML comment"):
+            L.entry_text("TD-087", "t", {"Status": "Open"}, [("Why", "w")],
+                         filed={"today": day, "who": "ann", "session": "s", "words": words})
+        # a comment the entry already holds is not the caller's words: its Status note is lifted as it is
+        held = text.replace("**Status:** Open", "**Status:** Open 2026-01-02: " + words)
+        self.assertIn(words, L.edit_entry(held, "note", words="seen", today=day))
 
     def test_a_changed_wait_is_dated_anew_only_as_the_spec_says(self):  # TD-304: event-undated's (a), (b) and (c)
         def undated(old_log, new_log):

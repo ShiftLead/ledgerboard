@@ -5932,6 +5932,15 @@ def _one_line(what: str, words: str | None) -> str:
     return said
 
 
+def _log_words(what: str, words: str) -> str:
+    """``words`` a writer puts in a Log line, or Refused when they hold a whole HTML comment (v4.0, TD-344):
+    the Log is read with comments dropped (TD-274), so the line would not read back as written."""
+    if COMMENT_RE.search(words):
+        raise Refused(f"the {what}'s words hold an HTML comment, which the Log does not read, so its line would not "
+                      "read back as written — give the words without it")
+    return words
+
+
 def _value(header: list[tuple[str, str]], key: str) -> str | None:
     return next((v for n, v in header if field_key(n) == key), None)
 
@@ -6496,7 +6505,7 @@ def _filed_line(filed: Mapping, what: str = "filed") -> str:
             raise Refused(f"{what}: {name} is a token with no spaces, commas, colons or quotes, not {v!r}")
     if w and not re.fullmatch(LOG_ID, w):
         raise Refused(f"{what}: while names an entry (TD-n or <repo>#TD-n), not {w!r}")
-    words = _one_line(f"{what}'s words", filed.get("words"))
+    words = _log_words("filed entry", _one_line(f"{what}'s words", filed.get("words")))
     return f"filed by {who}, session {session}{f', while {w}' if w else ''}: \"{words}\""
 
 
@@ -6667,7 +6676,7 @@ def edit_entry(text: str, action: str, *, today: date | str | None = None, field
                           "comes first — set it beside the gate: set --blocked-by \"…, decision (<person>)\" "
                           "--field 'Ask=…'")
     elif action == "note":
-        said = _one_line("a note", words)
+        said = _log_words("note", _one_line("a note", words))
         if said.startswith(LOG_PREFIXES):
             raise Refused(f"a note may not begin with a Log writer's prefix ({', '.join(repr(x.strip()) for x in LOG_PREFIXES)}) "
                           "— say it in other words")
@@ -6732,7 +6741,7 @@ def edit_entry(text: str, action: str, *, today: date | str | None = None, field
                 sections = _log_insert(sections, [(day, f"gate added: {gate}")], by_date=False)
         body_changed = True
     elif action == "archive":
-        said = _one_line("the archive's why", why)
+        said = _log_words("archive", _one_line("the archive's why", why))
         if _value(header, "resolved") is not None:  # v3.0: a retired error, never written beside a body line
             raise Refused("it holds a Resolved header field, a retired error (v3.0) — move it with edit --section "
                           "Resolved, then remove it with set")
@@ -6777,7 +6786,7 @@ def edit_entry(text: str, action: str, *, today: date | str | None = None, field
             sections = _log_insert(sections, [(day, f"archived: Resolved — {said}")], by_date=False)
             body_changed = True
     elif action == "reopen":
-        said = _one_line("the reopen's why", why)
+        said = _log_words("reopen", _one_line("the reopen's why", why))
         header, sections = _status_to_log(header, sections, day)
         header = _with(header, "Status", "Open")
         sections = _log_insert(sections, [(day, f"reopened — {said}")], by_date=False)
@@ -7072,9 +7081,8 @@ def _logged(text: str, what: str, value: str | None, lines: list[str], day: str)
     sections = _log_insert(_entry_sections(body), [(day, w) for w in lines], by_date=False)
     if any(re.search(r"\n[ \t]*\n", c.group(0)) for c in COMMENT_RE.finditer(body)):
         raise Refused("an HTML comment in the body spans paragraphs, so the Log line could land inside it — edit by hand")
-    if any(COMMENT_RE.search(w) for w in lines):  # v4.0 (TD-274): the Log is read with comments dropped
-        raise Refused(f"the {what}'s words hold an HTML comment, which the Log does not read, so its line would not "
-                      "read back as written — give the words without it")
+    for w in lines:
+        _log_words(what, w)
     out = canonical(_render(tid, title, header, "\n\n".join(t for _, t in sections)))
     want = (tid, title_read, {field_key(n): v for n, v in header},
             [(_section_key(lead) if lead is not None else None, t) for lead, t in sections])
@@ -7082,7 +7090,7 @@ def _logged(text: str, what: str, value: str | None, lines: list[str], day: str)
     got = (e["id"], e["title"], e["fields"],
            [(_section_key(lead) if lead is not None else None, t) for lead, t in _entry_sections(_entry_parts(out)[2])])
     tail = log_lines(out)[-len(lines):] if lines else []
-    # words holding a whole comment are refused above (TD-274); no other input is known to reach the Log's two
+    # words holding a whole comment are refused above (_log_words()); no other input is known to reach the Log's two
     # tests, which `got`'s own Log section covers
     if got != want or [r["text"] for r in tail] != lines or any(r["kind"] in ("note", "malformed") for r in tail):
         raise Refused(f"after the {what} the entry would not read back as meant — edit by hand")

@@ -138,6 +138,9 @@ Fixtures, each an invented input and its expected JSON:
   and on another's, and the rerun files each with ``item_file()``.
   ``sweep/``'s TD-289 and TD-290 (TD-262) hold a ``Context`` inside a comment: never the detail's context, and
   ``ledger_writer/body_migrate``'s TD-029 moves an Ask's rest beside one.
+- ``ledger_edit/``'s ``note_refused_comment``, ``note_refused_comment_only``, ``archive_refused_comment``,
+  ``reopen_refused_comment`` and ``filed_refused_words_comment`` (v4.0, TD-344): no writer of a Log line takes words
+  holding a whole HTML comment, as ``lift/`` holds of the lift; ``note_comment_end_alone``, a ``-->`` alone is words.
 - ``ledger/ask_sections.md`` (v4.0): ``ask-missing`` reads the ``Ask`` section, so an Ask glued to the line above, in
   a fence, in a comment or in an old spelling is none, and one in lower case is one.
 - ``ledger/cross_unresolved.md`` (TD-305): another repo's entry the resolver cannot read keeps the block and is

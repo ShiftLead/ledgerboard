@@ -660,10 +660,11 @@ the lead, one per line, each `- YYYY-MM-DD: words`, oldest first. It is always t
 section. Its lines are read with HTML comments dropped, as the rest of the ledger is (v4.0, TD-274): a line inside a
 comment, or a comment's own `<!--` and `-->` lines, is no Log line to `log_lines()`, `log_problems()`, a gate's age or
 when a gate was added (below), so an entry's own text reads as `check()` and the sweep read it. A writer still keeps
-the comments it is given. A writer that reads its Log line back — a lift, a reassign, a board answer's `kept waiting`
-and `gate lift skipped` lines — refuses words that hold a whole comment (`<!--` … `-->`), since the line would not
-read back as written. `note` reads nothing back: a whole comment in its words is written, and the Log reads the line
-without it. `check()` flags a section after it, or a second Log (`log-not-last`), and a line that is not
+the comments it is given. Every writer of a Log line refuses the caller's words that hold a whole comment
+(`<!--` … `-->`), since the line would not read back as written (v4.0): `note`, a new entry's `filed` words, the why of
+`archive` and `reopen`, a lift, a reassign and a board answer's lines. A comment the entry already holds, as in a
+Status note lifted into the Log, is kept as it is. `check()` flags a section after it, or a second Log
+(`log-not-last`), and a line that is not
 `- YYYY-MM-DD: words`, that opens with a writer's prefix but not in its shape, or (v4.0) whose date is no day of
 the calendar, as `2026-02-30` is not (`log-line`). Both
 are errors on an entry this edit changed (its whole text, not only its header) and information on a
@@ -3280,10 +3281,11 @@ changes, and an entry with no `Context` lead inside a comment is migrated as bef
 text with HTML comments dropped, as `check()` and `sweep()` already read it, so `gate_age()` and `gate_added()` on an
 entry's own text no longer take a date from a Log line inside a comment, and no longer give the sweep's answer only
 when the caller strips comments first. A comment's `<!--` and `-->` lines are no longer read as Log lines that are not
-`- YYYY-MM-DD: words`. `check()`, the sweep and every item key are unchanged, and so is each writer's output but
-one: a writer that reads its Log line back (`lift_gate()`, `reassign_gate()`, and `decide_lift()`'s `kept waiting`
-and `gate lift skipped` lines) now refuses words that hold a whole comment, which v3.5 wrote and read back whole. `note`, which
-reads nothing back, still writes them, and the Log now reads its line without the comment.
+`- YYYY-MM-DD: words`. `check()`, the sweep and every item key are unchanged. Every writer of a Log line now refuses
+the caller's words that hold a whole comment, which v3.5 wrote and read back whole: `lift_gate()`,
+`reassign_gate()`, `decide_lift()`'s `kept waiting` and `gate lift skipped` lines, and (TD-344) `edit_entry()`'s
+`note`, the why of its `archive` and `reopen`, and `entry_text()`'s `filed` words. No other output of a writer
+changes for it.
 
 **v4.0 orders a full tie by the file** (TD-335; *The rank*): two entries of one card with equal keys and one id
 number written two ways (`TD-07`, `TD-007`) come in the order the file holds them, where v3.5 took whichever came
