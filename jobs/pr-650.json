@@ -5,17 +5,17 @@
  "object": "650",
  "team": "lb-grind",
  "flow": null,
- "stage": "build",
- "holder": "ao-ledgerboard-job-pr-650",
+ "stage": "review",
+ "holder": null,
  "branch": "audit-lb-grind-tests-audit-filing",
  "pr": 650,
- "entered_at": "2026-12-22T14:29:22Z",
+ "entered_at": "2026-12-22T14:51:10Z",
  "counts": {
-  "build:work-pushed": 1,
+  "build:work-pushed": 2,
   "review:changes-wanted": 1
  },
- "moves": 2,
- "offers": 1,
+ "moves": 3,
+ "offers": 0,
  "waits": null,
  "person_line": null,
  "verdicts": {
@@ -43,6 +43,15 @@
    "to": "build",
    "head": "116b565de0fdcdc239a60bd68051d57d2244f871",
    "at": "2026-12-22T14:29:22Z"
+  },
+  {
+   "from": "build",
+   "outcome": "work-pushed",
+   "reason": "Fixed the review's three findings on #650 (TD-349 refiled as a redundant check, TD-351 covers board.py stdout, Location sections); fact-checked at 0b5c1fe0, precheck green",
+   "by": "ao-ledgerboard-job-pr-650",
+   "to": "review",
+   "head": "0b5c1fe0944512280d71d14e32cbb6ef5c0e0541",
+   "at": "2026-12-22T14:51:10Z"
   }
  ],
  "closed_at": null
