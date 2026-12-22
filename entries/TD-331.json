@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-331",
+ "holder": null,
  "branch": "build-td-331",
  "pr": 688,
  "entered_at": "2026-12-22T14:59:16Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "9b117831ec64797e3299b053699a302c22aa65bf",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "9b117831ec64797e3299b053699a302c22aa65bf",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-22T14:59:16Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 9b117831. In a clone, broke each line as the entry says and ran the whole suite each time: dropping 'not titled' fails test_prose_under_a_title_is_not_passed_over_for_repeats (LF and CRLF); joining Blocked by values unstripped, or stripped without the CR, fails test_joined_blocked_by_lines_carry_no_line_ending (titled, CRLF); the fixtures pass under all three, so these tests are what holds them. Unmodified: 551 tests OK, 556 fixtures pass, ruff clean. ledgerboard/__init__.py is the same as main's; the PR merges into main without conflict; the ledger entry is archived in an accepted form. No findings.",
+   "by": "ao-ledgerboard-protected-read-td-331",
+   "to": "merge",
+   "head": "9b117831ec64797e3299b053699a302c22aa65bf",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-331",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.355 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-22T15:00:55Z",
+    "ended": "2026-12-22T15:08:20Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 109228,
+      "cache_write": 47773,
+      "input": 6,
+      "output": 1929,
+      "turns": 3,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.4426
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-22T15:08:20Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-331": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "9b117831ec64797e3299b053699a302c22aa65bf",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
