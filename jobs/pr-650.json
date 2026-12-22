@@ -5,19 +5,26 @@
  "object": "650",
  "team": "lb-grind",
  "flow": null,
- "stage": "review",
- "holder": "ao-ledgerboard-review-job-pr-650",
+ "stage": "build",
+ "holder": null,
  "branch": "audit-lb-grind-tests-audit-filing",
  "pr": 650,
- "entered_at": "2026-12-22T14:23:11Z",
+ "entered_at": "2026-12-22T14:29:22Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:changes-wanted": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "person_line": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "116b565de0fdcdc239a60bd68051d57d2244f871",
+   "stage": "review",
+   "outcome": "changes-wanted"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -27,6 +34,15 @@
    "to": "review",
    "head": "116b565de0fdcdc239a60bd68051d57d2244f871",
    "at": "2026-12-22T14:23:11Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Read at 116b565de0fdcdc239a60bd68051d57d2244f871. Checked by running each mutation on main 76f00162 plus this PR's four files, with the full suite and the fixtures. TD-350 and TD-352 hold as filed. Two changes wanted, and one minor note. 1. BLOCKING, TD-349: its Done when cannot be met. The entry asks for a test that fails when `slot(k) != slot(v)` (ledgerboard/__init__.py:1412) becomes False, but the order clause before it already implies that clause, so no answer from _spread() can trip the slot clause alone. Why: key_order() is injective. The ends of every implicit range are in `points`, and so are the two later-entry keys around any line's key inside a range; a key equal to such a key is itself a point and never rewritten. All of these are in `before` and stay unchanged in `after`. So if the order clause passes, the new key is strictly between the same two points (or outside every range, as before), and slot() is the same. A fuzz of 3506 respace() calls with arbitrary _spread() answers reached the check 3452 times: both clauses fired 1492 times, order only 511, neither 1449, slot only 0. As filed, the entry is pickable and an unattended session would hunt for a test that cannot exist. Change: refile it as a redundant check (title, Why, Fix, Done when), for example \"remove the clause, or say in the comment that the order clause implies it; suite and fixtures pass\", or drop the entry. 2. BLOCKING, TD-351: \"The stdout half is held\" is false for board.py. With board.py:1087's stdout `surrogateescape` changed to `strict` and ledger.py left alone, the full suite and all 556 fixtures pass. Only ledger.py's is held (Utf8Output.test_a_write_prints_a_non_ascii_path_as_its_bytes runs `ledger note` only). The PR's fact-check comment limited its claim to ledger.py; the entry did not. Change: say the stdout half is held in ledger.py only, and add board.py's stdout mode to the Findings, so the Done when covers it. The stderr claims are right for both files. 3. Minor, not blocking: none of the four entries has a **Location:** section, which cadence \u00a72.3 lists in an entry's shape and the previous audit's TD-327 and TD-334 carry. Also TD-350's finding cites line 4869, the def; the `if root: continue` it names is at 4880-4881.",
+   "by": "ao-ledgerboard-review-job-pr-650",
+   "to": "build",
+   "head": "116b565de0fdcdc239a60bd68051d57d2244f871",
+   "at": "2026-12-22T14:29:22Z"
   }
  ],
  "closed_at": null
