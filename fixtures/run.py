@@ -109,6 +109,10 @@ Fixtures, each an invented input and its expected JSON:
   it. TD-745, TD-746 and TD-750 to TD-752 (TD-324): one below that says something is read as a header line is, a value
   opening with no word (``High/Medium``, ``(High)``, ``**High**``, ```High```, ``— High``) included, and a later line
   of the name is not read.
+- ``ledger/below_nbsp.md`` (TD-339, v4.0): a ``Priority``, ``Type`` or ``Part of`` below the header holding only
+  whitespace, a no-break space among it, is passed over for a later line that says something, and a header line
+  holding one lacks its field where a line below says something; a ``Blocked by`` of one holds the entry. TD-777 is
+  two lines of a name under a heading with no title.
 - ``ledger/repeated_field.md`` (TD-323, v4.0): a field the header names twice, each flagged ``repeated-field``: a blank
   line is passed over for one that says something, every ``Blocked by`` line's items hold the entry, and any other
   field is the first line that says something. TD-761 and TD-762: where one of the header's ``Blocked by`` lines is

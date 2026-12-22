@@ -214,7 +214,8 @@ def _untitled_header(body: str) -> tuple[dict[str, str], list[str], int]:
     values: dict[str, list[str]] = {}
     for key, value in first + second:
         values.setdefault(key, []).append(value)
-    fields = {k: _holding_status(vs) if k == "status" else next(filter(None, vs), "") for k, vs in values.items()}
+    fields = {k: _holding_status(vs) if k == "status" else next((v for v in vs if _says(k, v)), vs[0])
+              for k, vs in values.items()}
     below = list(dict.fromkeys(k for k, _ in second))
     if "blocked by" in fields:
         fields["blocked by"] = _below_header(body, "blocked by", BLOCKED_RE) or ""
@@ -255,14 +256,21 @@ def declarations(text: str) -> list[str]:
     return FIELDS_DECL_RE.findall(text[: first.start() if first else len(text)])
 
 
+def _says(key: str, value: str) -> bool:
+    """A line of this field says something (v4.0, SPEC *The ledger*). For a field one line of which is read, a value of
+    whitespace alone, a no-break space among it, says nothing; of ``Blocked by`` it is an item that holds the entry."""
+    one_line = key in ("priority", "type", "part of")
+    return bool(value.strip() if one_line else value.strip(" \t\r"))  # a CRLF file's line ending is no value
+
+
 def _below_header(text: str, key: str, rx: re.Pattern) -> str | None:
     """The value of a field in ``text``, what is below the header block, or None for no such line (v4.0, SPEC *The
-    ledger*). A line with an empty value is read only where every one is empty. Of several that say something, ``Blocked by``
+    ledger*). A line that says nothing (``_says()``) is read only where none says something. Of several that say something, ``Blocked by``
     is all their values, each different one once, so no line's blocker is lost to another's; ``Status``, read so under
     a heading with no title alone, is ``_holding_status()``'s; any other field is the first line in the format's own
     spelling, else the first."""
     found = list(rx.finditer(text))
-    said = [m for m in found if m.group(1).strip(" \t\r")]  # a CRLF file's line ending is no value
+    said = [m for m in found if _says(key, m.group(1))]
     if not said:
         return found[0].group(1) if found else None
     if key == "blocked by" and len(said) > 1:
@@ -293,11 +301,11 @@ def entries(text: str) -> list[dict]:
         for key, rx in (("priority", PRIORITY_RE), ("type", TYPE_RE), ("blocked by", BLOCKED_RE),
                         ("part of", PART_OF_RE), ("status", STATUS_RE)):
             blank = key in fields  # v4.0: a header line left blank hides no line below it that says something
-            if not (fields.get(key) or "").strip(" \t\r") and (key != "status" or not title):
+            if not _says(key, fields.get(key) or "") and (key != "status" or not title):
                 value = _below_header(rest, key, rx)
                 # v4.0: a blank Priority below lifts nothing (TD-324): it is a misplaced section, and the entry stays
                 # editable, as when v3.5 found no word after it
-                if value is not None and (value.strip(" \t\r") or not (blank or key == "priority")):
+                if value is not None and (_says(key, value) or not (blank or key == "priority")):
                     fields[key] = value
                     if key not in below:
                         below.append(key)
