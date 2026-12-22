@@ -61,14 +61,6 @@
    "text": "ℹ TD-774: has no Priority — read after Low; write High, Medium or Low"
   },
   {
-   "field": "type",
-   "id": "TD-774",
-   "kind": "below-header",
-   "level": "info",
-   "standing": false,
-   "text": "ℹ TD-774: its Type line is below the header block — read anyway; move it up (cadence.md §2.12)"
-  },
-  {
    "field": "part of",
    "id": "TD-775",
    "kind": "below-header",
@@ -107,6 +99,22 @@
    "level": "info",
    "standing": false,
    "text": "ℹ TD-777: its Type line is below the header block — read anyway; move it up (cadence.md §2.12)"
+  },
+  {
+   "field": "priority",
+   "id": "TD-774",
+   "kind": "misplaced-name",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-774: a body section named Priority belongs in the header — set Priority first, then remove it with edit TD-774 --section Priority --remove"
+  },
+  {
+   "field": "type",
+   "id": "TD-774",
+   "kind": "misplaced-name",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-774: a body section named Type belongs in the header — set Type first, then remove it with edit TD-774 --section Type --remove"
   }
  ],
  "check_since_empty": [
@@ -167,14 +175,6 @@
    "text": "⚠ TD-774: has no Priority — read after Low; write High, Medium or Low"
   },
   {
-   "field": "type",
-   "id": "TD-774",
-   "kind": "below-header",
-   "level": "info",
-   "standing": false,
-   "text": "ℹ TD-774: its Type line is below the header block — read anyway; move it up (cadence.md §2.12)"
-  },
-  {
    "field": "part of",
    "id": "TD-775",
    "kind": "below-header",
@@ -213,6 +213,22 @@
    "level": "info",
    "standing": false,
    "text": "ℹ TD-777: its Type line is below the header block — read anyway; move it up (cadence.md §2.12)"
+  },
+  {
+   "field": "priority",
+   "id": "TD-774",
+   "kind": "misplaced-name",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-774: a body section named Priority belongs in the header — set Priority first, then remove it with edit TD-774 --section Priority --remove"
+  },
+  {
+   "field": "type",
+   "id": "TD-774",
+   "kind": "misplaced-name",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-774: a body section named Type belongs in the header — set Type first, then remove it with edit TD-774 --section Type --remove"
   }
  ],
  "declared": {},
@@ -341,8 +357,7 @@
    "card_key": "4|0|000774",
    "cross_repo": [],
    "fields": {
-    "status": "Open",
-    "type": " "
+    "status": "Open"
    },
    "id": "TD-774",
    "key": "4|0|000774",
@@ -404,13 +419,6 @@
    "kind": "priority",
    "level": "info",
    "text": "ℹ TD-774: has no Priority — read after Low; write High, Medium or Low"
-  },
-  {
-   "field": "type",
-   "id": "TD-774",
-   "kind": "below-header",
-   "level": "info",
-   "text": "ℹ TD-774: its Type line is below the header block — read anyway; move it up (cadence.md §2.12)"
   },
   {
    "field": "part of",

@@ -44,10 +44,12 @@ feature), `Added`, `Status`, `Blocked by`, `Location` (a body section from v2.7:
 `Priority`, `Type`, `Blocked by` or `Part of` written below the header block, its name in any spelling the header
 takes (v4.0: before, only the exact one), is still read where the header lacks that field, and flagged
 (ℹ `below-header`). Such a line is one field on one line, read as a header line is: its whole value, a `Priority`
-by its first word as `first_word()` takes it. A blank `Priority` there takes no word from the text after it and is
-never the field: the entry has no priority, and the line is a misplaced section (ℹ `misplaced-name`), which no edit
-refuses (v4.0: before, a `Priority` there was only a leading run of word characters, which a blank line took from the
-next paragraph). A header line with an empty value (`**Blocked by:**` left blank, or holding only a comment) lacks
+by its first word as `first_word()` takes it. **A blank one of these four there**, one with an empty value, takes
+nothing from the text after it and is never the field: where the header lacks the field and no other line below says
+something, the entry has no such field, and the line is a misplaced section (ℹ `misplaced-name`), which no edit
+refuses (v4.0: before, a blank `Type`, `Blocked by` or `Part of` there was the field, empty, flagged `below-header`,
+and every edit refused the entry; a `Priority` there was only a leading run of word characters, which a blank line
+took from the next paragraph). A header line with an empty value (`**Blocked by:**` left blank, or holding only a comment) lacks
 its field wherever a line below says something (v4.0: before, the blank line won and hid it); where none does, the
 blank line is the field and one below is a misplaced section. **For `Priority`, `Type` and `Part of`** (v4.0), where one
 line of the name is read, a value of whitespace alone, a no-break space among it, is empty: below the header such a
@@ -70,6 +72,8 @@ after the first field, loses no field and no hold:
 - Where the first paragraph is one field line alone, the fields of the paragraph after it are read too, each flagged
   `below-header`, if that paragraph names a field of the header: one of the format's own (but `Location`, a body
   section), `Owner` or `Kind`. Else that paragraph is the body's, as a `Why` is.
+- A blank line in that second paragraph is read as a header line is, and flagged `below-header` as its other fields
+  are: the rule for a blank line below the header starts after the header block, here that paragraph.
 - A `Status` further down is read where none is read above, or only a blank one, and flagged the same.
 - Of several lines of one name read so, `Blocked by` is the items of every such line in the entry; `Status` is the one
   that holds what waits on the entry, whatever its spelling (the first Dropped, else the first word the reader does
@@ -3155,9 +3159,15 @@ before, and no item key, canonical form or Log line changes.
 **v4.0 passes over a `Priority`, `Type` or `Part of` of whitespace alone** (TD-339; *The ledger*): a `**Priority:**`
 below the header holding only a no-break space (or other whitespace past space, tab and CR) no longer hides a later
 line of its name, and likewise `Type` and `Part of`, where v3.5 read the later line. A header line holding one lacks
-its field wherever a line below says something. Where nothing else says anything, such a `Priority` below a header
-that lacks the field is a misplaced section, as a blank one is, and no edit refuses the entry. `Blocked by` reads as
-before. No item key, canonical form or Log line changes.
+its field wherever a line below says something. Where nothing else says anything, such a `Priority`, `Type` or `Part
+of` below a header that lacks the field is a misplaced section, as a blank one is (below), and no edit refuses the
+entry. `Blocked by` reads as before. No item key, canonical form or Log line changes.
+
+**v4.0 lifts no blank `Type`, `Blocked by` or `Part of` from below the header** (TD-340; *The ledger*): such a line
+under a header that lacks the field was read as the field, empty, flagged `below-header`, and `canonical()` and every
+edit refused the entry. It is now read as a blank `Priority` there is: no field, a misplaced section, and the entry
+stays editable. A `Type` or `Part of` of whitespace alone is blank here (TD-339, above); a `Blocked by` of a no-break
+space is not: it is still the field, an item that holds the entry. What an entry is blocked by, its Type, its parent, its pick order and its item key read as before.
 
 **v4.0 reads a `Priority` below the header on its own line** (TD-324; *The ledger*): a blank `**Priority:**` below
 the header block, as `Type`, `Blocked by` and `Part of` already were, is read on its line alone. v3.5 read on past
@@ -3167,7 +3177,7 @@ whether the header lacks the field or leaves it blank, and the blank line below 
 section (ℹ `misplaced-name`), and `canonical()` and every edit accept the entry. Where a field line, a list item or the
 entry's end followed it, v3.5 read the line so already, and nothing changes; where a word followed, the entry goes from
 `below-header` and refused to `misplaced-name` and editable. A blank `Type`, `Blocked by` or `Part of` below a header
-that lacks it reads as before: lifted, flagged `below-header`, and refused by every edit. A `Priority` below the header that says something is now read as a header line
+that lacks it reads the same way (TD-340, above). A `Priority` below the header that says something is now read as a header line
 is: its whole value is the field (`pickable()`'s `fields`), and its priority is that value's first word by
 `first_word()`. v3.5 read only a leading run of word characters, and a line whose value opened with none was no
 `Priority` line at all. So `**Priority:** High/Medium` (or `High-ish`), which read High, reads `High/medium`, flagged
