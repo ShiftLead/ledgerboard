@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-351",
+ "holder": null,
  "branch": "build-td-351",
  "pr": 707,
  "entered_at": "2026-12-22T21:12:23Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "ed86d2470ae0291ce3121f93ae68e675989f3b72",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "ed86d2470ae0291ce3121f93ae68e675989f3b72",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-22T21:12:23Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at ed86d247. board.py's stderr mode, board.py's stdout mode and ledger.py's stderr mode, each set to strict alone, fails exactly one of the new tests; ledger.py's stdout mode is held by an existing test. Unchanged, the suite (557), the fixtures (559) and ruff pass here, and the recorded precheck, which includes Python 3.10, passed on this head. The diff is tests plus the archive move; the archived entry keeps its Why and Fix with a Resolved line, and the head merges cleanly into main.",
+   "by": "ao-ledgerboard-protected-read-td-351",
+   "to": "merge",
+   "head": "ed86d2470ae0291ce3121f93ae68e675989f3b72",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-351",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.356 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-22T21:14:10Z",
+    "ended": "2026-12-22T21:21:19Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 116009,
+      "cache_write": 46052,
+      "input": 6,
+      "output": 2601,
+      "turns": 3,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.4437
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-22T21:21:19Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-351": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "ed86d2470ae0291ce3121f93ae68e675989f3b72",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
