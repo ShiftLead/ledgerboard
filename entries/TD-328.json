@@ -2,22 +2,29 @@
  "id": "TD-328",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-328",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-328",
  "pr": 682,
- "entered_at": "2026-12-18T20:36:26Z",
+ "entered_at": "2026-12-22T14:26:40Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "fa5339d8980f241a844abd8a474a24d39c448133",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "58586fed858ddbc42cc3933e769dbc4bf2ec7db820c7fb03230e85f6e71b2884"
    },
    "at": "2026-12-18T20:36:26Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at fa5339d8. In a clone, each of the three breaks the entry names (k += 1, >= for ==, no \\r in BLANK_LINE_RE), made alone, fails Relink.test_what_a_code_span_is, and only on its own new case. Unbroken, the suite (546), the fixtures (556) and ruff pass on this machine's python3. The new cases match SPEC's code span rule; the archived entry keeps its Why and findings, with its example links intact.",
+   "by": "ao-ledgerboard-review-td-328",
+   "to": "protected-read",
+   "head": "fa5339d8980f241a844abd8a474a24d39c448133",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-328",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.355 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-22T14:24:04Z",
+    "ended": "2026-12-22T14:26:40Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 190187,
+      "cache_write": 62286,
+      "input": 8,
+      "output": 2159,
+      "turns": 4,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.5795
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-22T14:26:40Z"
   }
  ],
  "intent": null,
