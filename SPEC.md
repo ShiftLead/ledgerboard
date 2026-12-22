@@ -49,7 +49,13 @@ never the field: the entry has no priority, and the line is a misplaced section 
 refuses (v4.0: before, a `Priority` there was only a leading run of word characters, which a blank line took from the
 next paragraph). A header line with an empty value (`**Blocked by:**` left blank, or holding only a comment) lacks
 its field wherever a line below says something (v4.0: before, the blank line won and hid it); where none does, the
-blank line is the field and one below is a misplaced section. **Where several such lines name one field** (v4.0), one
+blank line is the field and one below is a misplaced section. **For `Priority`, `Type` and `Part of`** (v4.0), where one
+line of the name is read, a value of whitespace alone, a no-break space among it, is empty: below the header such a
+line is passed over for a later one that says something, a header line holding one lacks its field wherever a line
+below says something, and it is otherwise read as a blank line is. That goes for both paragraphs of a header under a
+heading with no title (below); of two lines of one name in a titled entry's header block, only a blank one is passed
+over. `Blocked by` does not follow: every line's items are read, so none hides another, and such a value is an item
+no tool can read, which holds the entry. **Where several such lines name one field** (v4.0), one
 with an empty value is passed over for one that says something. `Blocked by` is then every line's items together, a
 value written twice read once, so each line's blocker holds the entry; `Priority`, `Type` and `Part of` are the first
 line in the spelling above, else the first line. Such a line is the entry's field, not a misplaced section: `check()`
@@ -3139,6 +3145,13 @@ them, flagged `below-header`: a blocker added on the header's second line releas
 `check()` gains `repeated-field` (ℹ, never an error), and `entries()` gives each entry's such names as `repeated`.
 `canonical()` and every edit refuse such an entry, as before. An entry whose header names each field once reads as
 before, and no item key, canonical form or Log line changes.
+
+**v4.0 passes over a `Priority`, `Type` or `Part of` of whitespace alone** (TD-339; *The ledger*): a `**Priority:**`
+below the header holding only a no-break space (or other whitespace past space, tab and CR) no longer hides a later
+line of its name, and likewise `Type` and `Part of`, where v3.5 read the later line. A header line holding one lacks
+its field wherever a line below says something. Where nothing else says anything, such a `Priority` below a header
+that lacks the field is a misplaced section, as a blank one is, and no edit refuses the entry. `Blocked by` reads as
+before. No item key, canonical form or Log line changes.
 
 **v4.0 reads a `Priority` below the header on its own line** (TD-324; *The ledger*): a blank `**Priority:**` below
 the header block, as `Type`, `Blocked by` and `Part of` already were, is read on its line alone. v3.5 read on past
