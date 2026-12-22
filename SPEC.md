@@ -1444,7 +1444,8 @@ suffix and its `by` alike:
   head's `Closed:` date and why) and then its links rewritten by `relink_item()` for the head file's path, since the
   close relinks the whole file and a code span runs across header lines, so a backtick in that line or in
   `Answers:` can keep a link in the `Decided:` as written; a `Decided:` whose links the close alone rewrote is so no
-  new or changed answer), or, decided already, is newly closed with the why `lifted` (`Closed: D — lifted`; on a v2
+  new or changed answer; the relink takes every item the diff moves, not the item's own alone, so a `Decided:`
+  whose link to another item the diff closes was repointed is none either, the item moved or not), or, decided already, is newly closed with the why `lifted` (`Closed: D — lifted`; on a v2
   line `— lifted.`) (the last part of a shared item an older
   writer decided; from v2.7 the last part's item is undecided at the base and gains its `Decided:` with its
   `Closed:`);
@@ -1688,7 +1689,13 @@ docs/user_attention/
   (`relink()`, *The ledger writer*: inline links and images, `](path)` or `](<path>)` with any title, and reference
   definitions; a URL, an absolute path, a plain anchor and a link in a code span or a fenced block left), a link to
   the item's own file following it (`relink_item(text, frm, to)`, `frm` and `to` the item's paths in the
-  directory, `item_path()`'s). A link to the item from another file is left.
+  directory, `item_path()`'s).
+- **A link to a closed item** (v4.0) from another file is pointed at its archived path by the writer's close, as the
+  ledger writer's move points a link to a moved entry: in the board's other Markdown files (`README.md`, the open
+  items and those under `archive/<YYYY-MM>/`) and in the files the caller passes as `--also`, each rewritten by
+  `relink()` with that one move, its anchor and title kept, in the same write. A file whose links do not change is
+  not written. No file the caller did not pass is read outside the board. A consumer that judges a board's changes
+  accepts a file that is what `relink()` makes of its base with the closed items' moves.
 - **No sections and no stored view.** What needs the person, and in what order, is `needs_you()`'s; a person reads
   the board through `board.py show`.
 
@@ -2212,7 +2219,10 @@ they are. Its actions:
   refused when no open item has it; `done --why` strips the why's trailing `.`, `?` and `!` before the edit
   (`edit_item()` collapses it); `done`, and a `decide` that closes the item, write its archived file, its
   relative links rewritten for there (`relink_item()`, v4.0, *The board as a directory*), and remove its open one
-  as one write; `reply` takes its `--by` from the caller;
+  as one write, and point each link to the item in the board's other files and in `--also <file>…`'s at the
+  archived file (v4.0, *The board as a directory*). `--also` is a `done`'s or a `decide`'s; a file of the board
+  given to it, or one that cannot be read, is a usage fault (exit 2), and a file the decide lift writes takes both
+  changes. `reply` takes its `--by` from the caller;
 - **who answered** (v2.3) — `decide`, and `add --decided`, write who gave the answer (`who_answered(board, by)`):
   on a board whose `People:` lists one name, `--by` defaults to it; on one that lists several, `--by` is
   required. A `--by` the list does not hold is refused, and one it holds is written as the list spells it. On a
@@ -3239,6 +3249,14 @@ item's head answer with its base answer as the close would have written it, the 
 `Closed:` added and relinked whole, so closing an item
 already decided, with a why other than `lifted`, is no new answer however its links were rewritten: a lift with no
 suffix that only closes it is still flagged (`tripwire-no-decided`).
+
+**v4.0 points links at a closed item** (TD-338; *The board as a directory*, *The board writer*, *The merge gate's
+verdicts*): a close rewrites, beside the item's own links, each link to the item in the board's other files and in
+`--also`'s (`done` and `decide` take it), where v3.x left them naming a file that was gone. A close that nothing
+links to writes what it wrote before. The verdicts' carve-outs are unchanged, each taking one item's change alone: a
+lift whose close rewrote another file takes ordinary review (`lift-board-diff`, `ledger-lift-board`, or for an
+`--also` file outside the board and the ledger `lift-files`, `ledger-lift-files`). `tripwire()` relinks a base
+answer with every move the diff makes.
 
 **v4.0 moves an Ask's rest beside a commented-out Context** (TD-262; *The body's shape*, *The ledger writer*):
 `migrate-body` no longer counts a `Context` whose lead lies inside an HTML comment (a commented-out template) when it
