@@ -9137,6 +9137,41 @@ def _answer_as_given(said: str, base: str, item: BoardItem, head: BoardItem, frm
     return relink(said, to.rpartition("/")[0], frm.rpartition("/")[0], {to: frm})
 
 
+def _diff_moves(base_tree: Mapping[str, str], head_tree: Mapping[str, str]) -> dict[str, str]:
+    """The items the diff closes (v4.0, SPEC *A repointed file*): each open file's path to its archived path, an
+    item file the base holds in the board's directory and the head does not, added under one month only."""
+    pre = BOARD_DIR + "/"
+    added: dict[str, list[str]] = {}
+    for p in head_tree:
+        if p.startswith(pre) and p not in base_tree:
+            seg = p[len(pre):].split("/")
+            if len(seg) == 3 and _board_file_place(p[len(pre):]):
+                added.setdefault(seg[2], []).append(p)
+    return {pre + n: at[0] for n, at in added.items()
+            if len(at) == 1 and pre + n in base_tree and pre + n not in head_tree}
+
+
+def _repoint(text: str, path: str, moves: Mapping[str, str]) -> str:
+    """The file at ``path``'s ``text`` with its links to the items ``moves`` closes pointed at their new paths."""
+    here = path.rpartition("/")[0]
+    return relink(text, here, here, moves) if moves else text
+
+
+def _repointed(base_tree: Mapping[str, str], head_tree: Mapping[str, str], moves: Mapping[str, str]) -> set[str]:
+    """The paths whose whole change is a close's repointing of links (v4.0, SPEC *A repointed file*)."""
+    return {p for p, text in head_tree.items() if p in base_tree and base_tree[p] != text
+            and _repoint(base_tree[p], p, moves) == text} if moves else set()
+
+
+def _lift_log(base: str | None, head: str, path: str, moves: Mapping[str, str]) -> list[dict]:
+    """_new_log() of a lifted entry's file, which a close may have repointed after the lift: the lines neither the
+    base nor the base repointed holds."""
+    new = _new_log(base, head)
+    if base is not None and moves:
+        new = min(new, _new_log(_repoint(base, path, moves), head), key=len)
+    return new
+
+
 def lift_pr_verdict(base_tree: Mapping[str, str], head_tree: Mapping[str, str], files: Sequence[str], subject: str,
                     commits: int, created_at: date | datetime | str, merged_at: date | datetime | str | None,
                     repo: str) -> dict:
@@ -9162,7 +9197,8 @@ def lift_pr_verdict(base_tree: Mapping[str, str], head_tree: Mapping[str, str], 
     and the answerer on `People:`; and the `Decided:` date D within ``created_at − 1`` and the merge (else
     ``created_at``) ``+ 1``. (d), a PR only, is the consumer's: this judges a PR. From v4.0 (TD-341) a base
     `Decided:` whose label the base board's `Not answers:` declares (board_not_answers()) was never answered,
-    unless the head's label is one of them too (``lift-reanswer``)."""
+    unless the head's label is one of them too (``lift-reanswer``). A repointed file (v4.0, SPEC *A repointed
+    file*: its whole change a close's repointing of links) is no part of the change judged."""
     flags = tripwire(base_tree, head_tree, subject, repo)
     created = _verdict_day(created_at, "created_at")
     merged = None if merged_at is None else _verdict_day(merged_at, "merged_at")
@@ -9180,13 +9216,15 @@ def lift_pr_verdict(base_tree: Mapping[str, str], head_tree: Mapping[str, str], 
     if b_board.form != "dir" or h_board.form != "dir":
         return review("lift-board-v2", "the PR's board is a v2 board at its base or head: a v3 writer writes none")
     pre = BOARD_DIR + "/"
-    for f in sorted(set(files)):
+    moves = _diff_moves(base_tree, head_tree)
+    repointed = _repointed(base_tree, head_tree, moves)
+    for f in sorted(set(files) - repointed):
         if not (f.startswith(pre) or f.startswith(LEDGER_DIR + "/") or f in (LEDGER_V1_PATH, LEDGER_V1_ARCHIVE_PATH)):
             return review("lift-files", f"the PR changes {f}, outside the board and the ledger")
         if f.startswith(pre) and not _board_file_place(f[len(pre):]):
             return review("lift-files", f"{f} is under {BOARD_DIR}/ but neither an item file in it nor one under "
                           f"{BOARD_ARCHIVE}/<YYYY-MM>/")
-    changed = {p for p in {*base_tree, *head_tree} if base_tree.get(p) != head_tree.get(p)}
+    changed = {p for p in {*base_tree, *head_tree} if base_tree.get(p) != head_tree.get(p)} - repointed
     board_changed = sorted(p[len(pre):] for p in changed if p.startswith(pre))
     rel = _one_items_change(board_changed, base_tree, head_tree)
     if rel is None:
@@ -9220,7 +9258,7 @@ def lift_pr_verdict(base_tree: Mapping[str, str], head_tree: Mapping[str, str], 
     label, d = h_item.decided
     if h_rel != b_rel:  # v4.0: the close relinked the answer with the rest of the file
         logged = [r["label"] for f in sorted(changed) if f.startswith(LEDGER_DIR + "/") and f in head_tree
-                  for r in _new_log(base_tree.get(f), head_tree[f]) if r.get("label") is not None]
+                  for r in _lift_log(base_tree.get(f), head_tree[f], f, moves) if r.get("label") is not None]
         label = _answer_as_given(label, base_tree[pre + b_rel], b_item, h_item, b_rel, h_rel,
                                  head_tree.get(pre + h_rel), logged)
     by = h_item.decided_by
@@ -9273,7 +9311,7 @@ def lift_pr_verdict(base_tree: Mapping[str, str], head_tree: Mapping[str, str], 
             if f.startswith(LEDGER_DIR + "/") and f in base_tree and f in head_tree:
                 body = head_tree[f]
                 if _entries(body):
-                    days |= {r["date"] for r in _new_log(base_tree[f], body) if r["date"]}
+                    days |= {r["date"] for r in _lift_log(base_tree[f], body, f, moves) if r["date"]}
         if len(days) > 1:
             return review("lift-log-date", f"the new Log lines carry more than one date: {sorted(days)}")
         day = days.pop() if days else None
@@ -9294,7 +9332,7 @@ def lift_pr_verdict(base_tree: Mapping[str, str], head_tree: Mapping[str, str], 
             if path is None or path.startswith(LEDGER_DIR + "/" + LEDGER_ARCHIVE + "/") \
                     or entry_path(LEDGER_DIR, tid, h_ls) != path:
                 return review("lift-files", f"{tid}'s file is not one open file at the base and head")
-            if head_tree.get(path) != text:
+            if head_tree.get(path) not in (text, _repoint(text, path, moves)):
                 return review("lift-ledger", f"{path} is not what decide_lift writes, byte for byte")
             want.add(path)
         if changed != want:
@@ -9374,7 +9412,8 @@ def ledger_lift_verdict(base_tree: Mapping[str, str], head_tree: Mapping[str, st
     person, on `People:`; a form that is not ``asked``; the head entry lift_gate()'s bytes with the form's suffix,
     and the board unchanged (``shared``, ``none``) or each item the form names closed ``— lifted`` by
     edit_item(), its base `Decided:` the gate's person's; the dates; and no flag. A ``Refused`` from tripwire(),
-    which runs first, or from the dates and ``commits``, escapes; past them an unreadable text is a reason."""
+    which runs first, or from the dates and ``commits``, escapes; past them an unreadable text is a reason. A repointed file
+    (v4.0, SPEC *A repointed file*) is no part of the change judged."""
     flags = tripwire(base_tree, head_tree, subject, repo)
     created = _verdict_day(created_at, "created_at")
     merged = None if merged_at is None else _verdict_day(merged_at, "merged_at")
@@ -9423,15 +9462,17 @@ def ledger_lift_verdict(base_tree: Mapping[str, str], head_tree: Mapping[str, st
         return review("ledger-lift-entry", f"the head does not hold {path} open")
     # 4. The files.
     pre = BOARD_DIR + "/"
-    for f in sorted(set(files)):
+    moves = _diff_moves(base_tree, head_tree)
+    repointed = _repointed(base_tree, head_tree, moves) - {path}  # the entry is judged by its bytes
+    for f in sorted(set(files) - repointed):
         if f != path and not (f.startswith(pre) and _board_file_place(f[len(pre):])):
             return review("ledger-lift-files", f"the PR changes {f}, neither {path} nor an item file of the board")
-    changed = {p for p in {*base_tree, *head_tree} if base_tree.get(p) != head_tree.get(p)}
+    changed = {p for p in {*base_tree, *head_tree} if base_tree.get(p) != head_tree.get(p)} - repointed
     for p in sorted(changed):
         if p != path and not p.startswith(pre):
             return review("ledger-lift-files", f"the PR changes {p}, neither {path} nor under {pre}")
     # 5. The Log line.
-    new = _new_log(btext, htext)
+    new = _lift_log(btext, htext, path, moves)
     rec = new[0] if len(new) == 1 else None
     if rec is None or rec["kind"] != "gate-lifted" or rec.get("via") != "answer" \
             or _gate_key(rec["gate"]) != _gate_key(gate):
@@ -9463,7 +9504,7 @@ def ledger_lift_verdict(base_tree: Mapping[str, str], head_tree: Mapping[str, st
         want = lift_gate(base_tree[path], gate, by, answer=label, suffix=LIFT_FORM_SUFFIX[case], today=t)
     except Refused as e:
         return review("ledger-lift-bytes", f"lift_gate refuses the lift: {e}")
-    if head_tree[path] != want:
+    if head_tree[path] not in (want, _repoint(want, path, moves)):
         return review("ledger-lift-bytes", f"{path} is not what lift_gate writes for the {case} form, byte for byte")
     board_changed = {p for p in changed if p.startswith(pre)}
     want_board: set[str] = set()
@@ -9482,6 +9523,8 @@ def ledger_lift_verdict(base_tree: Mapping[str, str], head_tree: Mapping[str, st
             want_path = pre + item_path(it.id, c.isoformat())
             text = relink_item(edit_item(base_tree[pre + it.path], "done", why="lifted", today=c), it.path,
                                want_path[len(pre):])
+            # each close repoints the items closed before it
+            text = _repoint(text, want_path, {k: v for k, v in moves.items() if k != pre + it.path})
         except (Refused, ValueError) as e:
             return review("ledger-lift-board", f"the done writer refuses the close of {it.id}: {e}")
         if heads[0] != want_path or head_tree[heads[0]] != text:
