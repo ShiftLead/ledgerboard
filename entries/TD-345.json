@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-345",
+ "holder": null,
  "branch": "build-td-345",
  "pr": 678,
  "entered_at": "2026-12-22T14:41:21Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "1e0c0c4df3bcd762afa45ff9186275f9101de363",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "1e0c0c4df3bcd762afa45ff9186275f9101de363",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-22T14:41:21Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 1e0c0c4d. The change does what Done when asks: covers() gives an item its own board declares not answered the state open or closed; lift_form() and every place sweep() reads an answer (re-ask window, owed lift, audit, close rule) go by that state, and SPEC says the same. At the head, 556 fixtures and 547 unit tests pass. Finding 1 (not blocking the work, but the PR cannot merge until it is done): the branch still conflicts with main in fixtures/run.py (rules_cases: docstring and the README head lines) and fixtures/sweep/cases.json. I tried the resolution in a scratch copy: main's answered_by/urls form, plus this branch's not_answers line, plus this branch's 8 rules cases after main's. It passes all 556 fixtures and the 550 unit tests (1 skipped), and undoing five of the code changes one at a time (the open and closed states, the audit, the close rule, the delegated check) each fails a fixture there. My copy left out the docstring's not_answers words, which the rebase should keep; rerun the precheck after it.",
+   "by": "ao-ledgerboard-protected-read-td-345",
+   "to": "merge",
+   "head": "1e0c0c4df3bcd762afa45ff9186275f9101de363",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-345",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.355 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-22T14:43:33Z",
+    "ended": "2026-12-22T14:48:27Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 206729,
+      "cache_write": 83786,
+      "input": 8,
+      "output": 3480,
+      "turns": 4,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.7813
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-22T14:48:27Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-345": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "1e0c0c4df3bcd762afa45ff9186275f9101de363",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
