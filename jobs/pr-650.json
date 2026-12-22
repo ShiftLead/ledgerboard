@@ -5,24 +5,25 @@
  "object": "650",
  "team": "lb-grind",
  "flow": null,
- "stage": "review",
- "holder": "ao-ledgerboard-review-job-pr-650",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "audit-lb-grind-tests-audit-filing",
  "pr": 650,
- "entered_at": "2026-12-22T14:51:10Z",
+ "entered_at": "2026-12-22T15:03:01Z",
  "counts": {
   "build:work-pushed": 2,
-  "review:changes-wanted": 1
+  "review:changes-wanted": 1,
+  "review:ship": 1
  },
- "moves": 3,
- "offers": 1,
+ "moves": 4,
+ "offers": 0,
  "waits": null,
  "person_line": null,
  "verdicts": {
   "review": {
-   "head": "116b565de0fdcdc239a60bd68051d57d2244f871",
+   "head": "0b5c1fe0944512280d71d14e32cbb6ef5c0e0541",
    "stage": "review",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -52,6 +53,15 @@
    "to": "review",
    "head": "0b5c1fe0944512280d71d14e32cbb6ef5c0e0541",
    "at": "2026-12-22T14:51:10Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 0b5c1fe0944512280d71d14e32cbb6ef5c0e0541. All three findings of the last review are fixed. Each filed mutation (TD-349 clause to False, TD-350 branch removed, TD-351 board.py stderr, board.py stdout, ledger.py stderr) leaves the 548 tests and 556 fixtures green, as filed; ledger.py's stdout mode does fail a Utf8Output test, as TD-351 says. TD-349: the order clause implies the slot clause, by reading respace(). TD-350: reachable through relink(), whose output changes under the mutation, so its Done when can be met. TD-352: with localedef off PATH the ISO-8859-1 case skips. ledger.py --check --since origin/main: 0 errors; merges cleanly with main at b7eb5f44, whose new Relink test does not cover TD-350.",
+   "by": "ao-ledgerboard-review-job-pr-650",
+   "to": "protected-read",
+   "head": "0b5c1fe0944512280d71d14e32cbb6ef5c0e0541",
+   "at": "2026-12-22T15:03:01Z"
   }
  ],
  "closed_at": null
