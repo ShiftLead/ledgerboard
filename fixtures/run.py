@@ -1744,6 +1744,11 @@ def cases(L, root: Path):
     yield root / "person_text" / "expected.json", person_text_cases(L, spec)  # v3.2
 
 
+def expected_text(got) -> str:
+    """An expected JSON file's text, as ``--write`` writes it."""
+    return json.dumps(got, indent=1, ensure_ascii=False, sort_keys=True) + "\n"
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     ap.add_argument("--module", type=Path, default=None,
@@ -1788,8 +1793,7 @@ def main(argv: list[str] | None = None) -> int:
                     (path / "after" / rel).write_bytes(text.encode("utf-8"))
                 if stdout is not None:
                     (path / STDOUT).write_bytes(stdout.encode("utf-8"))
-                (path / "expected.json").write_text(
-                    json.dumps(got, indent=1, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
+                (path / "expected.json").write_text(expected_text(got), encoding="utf-8")
                 continue
             want = (json.loads((path / "expected.json").read_text(encoding="utf-8"))
                     if (path / "expected.json").exists() else None)
@@ -1803,7 +1807,7 @@ def main(argv: list[str] | None = None) -> int:
             continue
         if a.write:
             if not twin:
-                path.write_text(json.dumps(got, indent=1, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
+                path.write_text(expected_text(got), encoding="utf-8")
             continue
         want = json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
         if twin:
