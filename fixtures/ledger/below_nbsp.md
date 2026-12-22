@@ -84,3 +84,15 @@
 **Type:** feature
 
 **Why:** a reason.
+
+## TD-778: Header lines holding only a no-break space, a second line of each in the header that says something
+
+**Priority:**  
+**Priority:** Low
+**Type:** 　
+**Type:** feature
+**Part of:**  
+**Part of:** TD-771
+**Status:** Open
+
+**Why:** a reason.

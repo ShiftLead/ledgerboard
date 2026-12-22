@@ -102,6 +102,30 @@
   },
   {
    "field": "priority",
+   "id": "TD-778",
+   "kind": "repeated-field",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-778: its header block names Priority more than once — one line's value is read; keep one line, by hand"
+  },
+  {
+   "field": "type",
+   "id": "TD-778",
+   "kind": "repeated-field",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-778: its header block names Type more than once — one line's value is read; keep one line, by hand"
+  },
+  {
+   "field": "part of",
+   "id": "TD-778",
+   "kind": "repeated-field",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-778: its header block names Part of more than once — one line's value is read; keep one line, by hand"
+  },
+  {
+   "field": "priority",
    "id": "TD-774",
    "kind": "misplaced-name",
    "level": "info",
@@ -216,6 +240,30 @@
   },
   {
    "field": "priority",
+   "id": "TD-778",
+   "kind": "repeated-field",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-778: its header block names Priority more than once — one line's value is read; keep one line, by hand"
+  },
+  {
+   "field": "type",
+   "id": "TD-778",
+   "kind": "repeated-field",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-778: its header block names Type more than once — one line's value is read; keep one line, by hand"
+  },
+  {
+   "field": "part of",
+   "id": "TD-778",
+   "kind": "repeated-field",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-778: its header block names Part of more than once — one line's value is read; keep one line, by hand"
+  },
+  {
+   "field": "priority",
    "id": "TD-774",
    "kind": "misplaced-name",
    "level": "info",
@@ -257,6 +305,26 @@
    "card_key": "1|0|000775",
    "cross_repo": [],
    "fields": {
+    "part of": "TD-771",
+    "priority": "Low",
+    "status": "Open",
+    "type": "feature"
+   },
+   "id": "TD-778",
+   "key": "3|1|000778",
+   "part_of": "TD-771",
+   "parts_gates": {},
+   "parts_open": [],
+   "pickable": true,
+   "priority": "Low",
+   "title": "Header lines holding only a no-break space, a second line of each in the header that says something",
+   "type": "feature"
+  },
+  {
+   "blocked_by": [],
+   "card_key": "1|0|000775",
+   "cross_repo": [],
+   "fields": {
     "priority": "Low",
     "status": "Open",
     "type": "feature"
@@ -266,7 +334,8 @@
    "part_of": null,
    "parts_gates": {},
    "parts_open": [
-    "TD-775"
+    "TD-775",
+    "TD-778"
    ],
    "pickable": false,
    "priority": "Low",
@@ -454,10 +523,32 @@
    "kind": "below-header",
    "level": "info",
    "text": "ℹ TD-777: its Type line is below the header block — read anyway; move it up (cadence.md §2.12)"
+  },
+  {
+   "field": "priority",
+   "id": "TD-778",
+   "kind": "repeated-field",
+   "level": "info",
+   "text": "ℹ TD-778: its header block names Priority more than once — one line's value is read; keep one line, by hand"
+  },
+  {
+   "field": "type",
+   "id": "TD-778",
+   "kind": "repeated-field",
+   "level": "info",
+   "text": "ℹ TD-778: its header block names Type more than once — one line's value is read; keep one line, by hand"
+  },
+  {
+   "field": "part of",
+   "id": "TD-778",
+   "kind": "repeated-field",
+   "level": "info",
+   "text": "ℹ TD-778: its header block names Part of more than once — one line's value is read; keep one line, by hand"
   }
  ],
  "pickable": [
   "TD-775",
+  "TD-778",
   "TD-772",
   "TD-773",
   "TD-777",
