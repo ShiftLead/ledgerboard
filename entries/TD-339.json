@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-339",
+ "holder": null,
  "branch": "build-td-339",
  "pr": 696,
  "entered_at": "2026-12-22T15:51:32Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "a035082d7794a93506e8ff258194d03381fac831",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "a035082d7794a93506e8ff258194d03381fac831",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-22T15:51:32Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at a035082d. Done when is met: a below-header Priority or Type holding only a no-break space is passed over for a later line, SPEC says so, and fixtures/ledger/below_nbsp.md holds it (it is the one fixture that fails with main's reader put back). Suite 554 OK, fixtures 558 passed, ruff clean, merges cleanly with main. I compared main, v3.5 and the head on nine placements of such a line for each of Priority, Type, Part of and Blocked by: no regression, and Blocked by is unchanged from main. Three minor findings, none blocking, all SPEC wording; the first two repeat the earlier review and I confirmed them by running the code. (1) The history paragraph's 'where v3.5 read the later line' covers Type and Part of too, but v3.5 did so only for Priority: Type gave none and Part of gave the NBSP. (2) 'every line's items are read, so none hides another' is too wide for Blocked by: a header line of only an NBSP leaves a Blocked by TD-2 below it unread. The entry is still held by the unreadable item. (3) New: such a value 'is otherwise read as a blank line is' is not so for a header line with nothing below it: canonical() refuses the entry ('would not read back') where it accepts a blank one, and a lone Part of gives part_of_raw as the NBSP, not None. Main and v3.5 do the same, so only the sentence is off.",
+   "by": "ao-ledgerboard-protected-read-td-339",
+   "to": "merge",
+   "head": "a035082d7794a93506e8ff258194d03381fac831",
+   "findings": {
+    "all": 3,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-339",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.355 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-22T15:52:06Z",
+    "ended": "2026-12-22T15:54:51Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 125871,
+      "cache_write": 51507,
+      "input": 6,
+      "output": 2427,
+      "turns": 3,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.4858
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-22T15:54:51Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-339": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "a035082d7794a93506e8ff258194d03381fac831",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
