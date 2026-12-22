@@ -2,22 +2,29 @@
  "id": "TD-368",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-368",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-368",
  "pr": 714,
- "entered_at": "2026-12-22T22:11:24Z",
+ "entered_at": "2026-12-22T22:15:18Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "679388e2e88a80aab8d2aa8a5ae06088d6d258b2",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-22T22:11:24Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 679388e2. header_block() now chooses by _says(); Priority, Type and Part of pass over a no-break-space line for a second header line that says something, and Blocked by, Status and Added read as before (checked old against new, both line orders). SPEC's exception is gone and its v4.0 note agrees. Suite (566 tests), fixtures and ruff pass at the head; fixtures also pass merged with main e2570416; below_nbsp fails on the old module. One finding, not blocking: the fixture list at the top of fixtures/run.py (below_nbsp.md, about line 114) does not mention the new TD-778 case, two header lines of one name in a titled entry, though it describes TD-777.",
+   "by": "ao-ledgerboard-review-td-368",
+   "to": "protected-read",
+   "head": "679388e2e88a80aab8d2aa8a5ae06088d6d258b2",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-368",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.356 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-22T22:12:28Z",
+    "ended": "2026-12-22T22:15:18Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 337181,
+      "cache_write": 59404,
+      "input": 12,
+      "output": 3828,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6193
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-22T22:15:18Z"
   }
  ],
  "intent": null,
