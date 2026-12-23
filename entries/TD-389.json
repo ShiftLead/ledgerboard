@@ -2,17 +2,17 @@
  "id": "TD-389",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-389",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-389",
  "pr": 734,
- "entered_at": "2026-12-23T16:07:57Z",
+ "entered_at": "2026-12-23T16:13:59Z",
  "counts": {
   "build:work-pushed": 2,
-  "review:changes-wanted": 1
+  "review:changes-wanted": 2
  },
- "moves": 3,
- "offers": 1,
+ "moves": 4,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -20,7 +20,7 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "4226922cc925b1cf8acb587c7b77b5ea5cb4384e",
+   "head": "d5d02ee174b3a8891f0bbfe2129b5bfe4cde1733",
    "stage": "review",
    "outcome": "changes-wanted"
   }
@@ -152,6 +152,59 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-23T16:07:57Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Read at d5d02ee174b3a8891f0bbfe2129b5bfe4cde1733. The suite (618) and the fixtures (570) pass here. All six findings of the first review are fixed at the places it named. One new fault must change. I found it by respelling every fixture from TD- to SL- and comparing the output, then reproduced it on the untouched head with a README holding `Ledgerboard: 4` and `Prefix: SL`. BLOCKING 1. check() and the ledger writer refuse an entry's own **Answers:** when the entry is spelled with the repo's prefix. Entry SL-001 with `**Answers:** Go \u2014 a session builds it | Not yet \u2014 it waits`: `ledger.py set SL-001 --blocked-by \"decision (pat)\" --ask FILE` exits 1, \"the gate sweep cannot offer its own answers (answers-unusable): ... a decide that lifts a gate names exactly one entry in its context\". The same entry as TD-001 exits 0, and sweep() does offer SL-001's answers, so the flag is false. On a standing entry `--check` prints it as information. Cause: entry_answers() (__init__.py:8615) calls item_file() with the Context \"<tid> decision (p)\" outside any prefixed() scope, and check() (line 1250) opens none. SPEC says functions given the ledger or its entries open the scope themselves. Open it in entry_answers() from the entry's heading, and test an SL entry with its own answers through check() and `set`. NOT BLOCKING 2. An unlisted prefix still finds an entry by number in two places, though SPEC says it finds nothing. With SL-003 `Part of: XY-2`, `archive SL-2` is refused as leaving SL-003 \"still Part of it\" (_left_with_open_parts). With SL-002 `Blocked by: XY-3` and TD-003 `Blocked by: SL-2`, check() reports a waits-on cycle between them. Both ledgers are already flagged for the prefix. 3. `ledger.py new --while XY-2` is accepted and writes `while XY-2` in the Log, where XY is not listed. --parts, --superseded-by and rank refuse such an id. 4. SPEC's grammar still has `lift-subject` and `ask-subject` with a literal \"TD-\" (SPEC.md:3865-3866), while the code reads and writes `SL-` there and entry-id and rank-entry were updated. 5. covers() given a TD part of an SL parent (TD-002, `Part of: SL-001`, an item with Context `SL-001 decision (pat)` and Parts TD-002) returns [] unless the caller opens prefixed(). SPEC does say a name no given text is spelled with is the caller's to open, but the PR body's list of calls that need the scope leaves covers() out, and every ledger that takes a name is mixed. Name it there, or let covers() take the prefixes.",
+   "by": "ao-ledgerboard-review-td-389",
+   "to": "build",
+   "head": "d5d02ee174b3a8891f0bbfe2129b5bfe4cde1733",
+   "findings": {
+    "all": 5,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-389",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.357 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-23T16:08:06Z",
+    "ended": "2026-12-23T16:13:59Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 1249463,
+      "cache_write": 171229,
+      "input": 22,
+      "output": 16623,
+      "turns": 11,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.9523
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-6": {
+      "input": 16,
+      "output": 11416,
+      "cache_read": 828503,
+      "cache_write": 137151,
+      "turns": 8,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.4913
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-23T16:13:59Z"
   }
  ],
  "intent": null,
