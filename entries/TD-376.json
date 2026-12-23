@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-376",
+ "holder": null,
  "branch": "build-td-376",
  "pr": 726,
  "entered_at": "2026-12-23T01:43:23Z",
@@ -14,7 +14,7 @@
  },
  "moves": 4,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -23,6 +23,11 @@
   "review": {
    "head": "a04b45319dfe6cd2e88ba46e3a3dbcbd37d87c83",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "a04b45319dfe6cd2e88ba46e3a3dbcbd37d87c83",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -206,6 +211,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-23T01:43:23Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at a04b45319dfe6cd2e88ba46e3a3dbcbd37d87c83. Ready: the Done when is met. 1. (minor, not blocking; the last review raised it too) tests/test_review_records.py, cells(): it drops the last character of a line without checking that it is a pipe, so a findings row missing its closing \"|\" passes all four tests, while review_stats.py (_cells) ends the table there. Tried on a copy, on TD-124 F50: the tests pass and the statistics read 49 of 104 rows with no problem reported. No row on this head has the fault; a check that every row line ends with \"|\" would close it. Checked: read_record() over every record reads 2650 of 2650 findings rows with no problem reported. In the five changed records every findings row is unchanged and in order but for the comment opener spelling, and F102, now a note; TD-119 does count it as its F80. The round notes are word for word and in order. The three new tests fail on the old records; on copies the tests catch a second header, a blank line in the table, a restored comment opener and an unknown review. At the head: suite (571), fixtures (566), ruff and the ledger check pass. Main has moved to 34f4e41e (TD-388, which touches no review record): the branch merges cleanly and the suite on the merged tree (580) passes.",
+   "by": "ao-ledgerboard-protected-read-td-376",
+   "to": "merge",
+   "head": "a04b45319dfe6cd2e88ba46e3a3dbcbd37d87c83",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-376",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.356 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-23T01:44:07Z",
+    "ended": "2026-12-23T01:47:31Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 289358,
+      "cache_write": 77416,
+      "input": 10,
+      "output": 4870,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.7746
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-23T01:47:31Z"
   }
  ],
  "intent": null,
@@ -240,5 +286,10 @@
   "ao-ledgerboard-protected-read-td-376": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "a04b45319dfe6cd2e88ba46e3a3dbcbd37d87c83",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
