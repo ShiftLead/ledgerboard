@@ -485,16 +485,28 @@ class Fixtures(unittest.TestCase):
         line = next(b for b in self.bullets if b.startswith("``sweep/"))
         self.assertEqual({s for s in sets if f"``{s}``" not in line and f"``{s}()``" not in line}, set())
 
-    def test_every_expected_file_is_as_write_leaves_it(self):  # TD-313: the runner compares parsed JSON, not bytes
-        spec = importlib.util.spec_from_file_location("_fixture_run", ROOT / "fixtures" / "run.py")
-        fixture_run = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(fixture_run)
+    def test_write_recreates_every_expected_file(self):  # TD-313, TD-366: the runner compares parsed JSON, not bytes
         inputs = {"cases.json", "case.json", "cmd.json", "resolved.json"}  # written by hand, as *.resolve.json is
-        expected = [p for p in sorted((ROOT / "fixtures").rglob("*.json"))
-                    if p.name not in inputs and not p.name.endswith(".resolve.json")]
-        self.assertIn(ROOT / "fixtures" / "ledger_edit" / "expected.json", expected)
-        differ = [str(p.relative_to(ROOT)) for p in expected
-                  if p.read_bytes() != fixture_run.expected_text(json.loads(p.read_bytes())).encode("utf-8")]
+        skip = shutil.ignore_patterns("__pycache__")
+
+        def files(root):
+            return {p.relative_to(root).as_posix(): p.read_bytes()
+                    for p in root.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
+
+        with tempfile.TemporaryDirectory() as tmp:  # a copy: --write writes beside the runner that is run
+            copy = Path(tmp) / "fixtures"
+            shutil.copytree(ROOT / "fixtures", copy, ignore=skip)
+            shutil.copytree(ROOT / "ledgerboard", Path(tmp) / "ledgerboard", ignore=skip)
+            expected = [p for p in copy.rglob("*.json")
+                        if p.name not in inputs and not p.name.endswith(".resolve.json")]
+            self.assertIn(copy / "ledger_edit" / "expected.json", expected)
+            for p in expected:  # so that each one compared below is one --write wrote
+                p.unlink()
+            r = subprocess.run([sys.executable, str(copy / "run.py"), "--write"],
+                               capture_output=True, text=True, encoding="utf-8", check=False)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            want, got = files(ROOT / "fixtures"), files(copy)
+        differ = sorted(n for n in want.keys() | got.keys() if want.get(n) != got.get(n))
         self.assertEqual(differ, [], "run fixtures/run.py --write")
 
     def test_fixtures_pass(self):
