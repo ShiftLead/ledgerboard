@@ -2,22 +2,29 @@
  "id": "TD-383",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-383",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-383",
  "pr": 722,
- "entered_at": "2026-12-23T00:50:29Z",
+ "entered_at": "2026-12-23T01:03:22Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "001c805aedfbb39de96e3c03cc88a8aa1a0276fd",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-23T00:50:29Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 001c805a. ask_gate() keeps the comments of Blocked by after its items, meeting the Done when. Suite (567) and fixtures (566) pass; the new fixture and unit test both fail on main's module. On thousands of random entries, uncommented fields gave the same text as main, and commented ones the same items plus their comments. TD-384's claim reproduces. Two minor findings, neither blocking. (1) A comment opened on the Blocked by line and closed further down in the body is newly refused by ask_gate(): main accepted it, cut the opening and exposed the hidden text. The new refusal is right, but the PR body says an unclosed comment was already refused (true only of one never closed), the SPEC v4.0 TD-383 note does not mention the change, and the refusal lists in ask_gate()'s docstring ('Every refusal is') and in SPEC's ask_gate paragraph omit it; SPEC covers it only by its pointer to 'Comments in the header'. (2) No ask_gate() test or fixture holds that refusal; the lift's and rename_ref's fixtures cover the shared helper only.",
+   "by": "ao-ledgerboard-review-td-383",
+   "to": "protected-read",
+   "head": "001c805aedfbb39de96e3c03cc88a8aa1a0276fd",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-383",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.356 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-23T00:50:53Z",
+    "ended": "2026-12-23T01:03:22Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 357057,
+      "cache_write": 77416,
+      "input": 12,
+      "output": 6140,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.8136
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-23T01:03:22Z"
   }
  ],
  "intent": null,
