@@ -429,20 +429,22 @@ def _find(board: Board, id: str) -> BoardItem:
 # -- the actions, each a Plan ---------------------------------------------------------------------------
 
 class BadToday(Refused):
-    """A ``--today`` that is not a YYYY-MM-DD date: exit 2, as the ledger writer gives it."""
+    """A ``--today``, or a snooze's or due's ``--to``, that is not a YYYY-MM-DD date: exit 2, as the ledger writer
+    gives a bad ``--today``."""
 
 
-def _today(today: str | date | None) -> date:
+def _today(today: str | date | None, option: str = "--today") -> date:
+    """``today``, else the local clock's date; a refusal names ``option``, the one the value came by."""
     if today is None:
         return date.today()  # noqa: DTZ011  # the board's dates are the local clock's (target design §1.1)
     if isinstance(today, date):
         return today
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", today):
-        raise BadToday(f"--today is YYYY-MM-DD, not {today!r}")
+        raise BadToday(f"{option} is YYYY-MM-DD, not {today!r}")
     try:
         return date.fromisoformat(today)
     except ValueError:
-        raise BadToday(f"--today {today} is not a date") from None
+        raise BadToday(f"{option} {today} is not a date") from None
 
 
 @_prefixed
@@ -680,7 +682,7 @@ def plan_edit(board: str, action: str, id: str, *, to: str | None = None,
     if action in ("snooze", "due"):
         if not to:
             raise Refused(f"a {action} needs --to")
-        when = _today(to)
+        when = _today(to, "--to")
     old = load_v3(board)
     it = _find(old, id)
     if action == "reply" and not (by and by.strip()):  # the edit's own refusals, after the id's (D7)
