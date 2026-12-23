@@ -2,22 +2,29 @@
  "id": "TD-365",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-365",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-365",
  "pr": 741,
- "entered_at": "2026-12-23T17:01:10Z",
+ "entered_at": "2026-12-23T17:04:31Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:changes-wanted": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "d36636ae46ab9272c6612d49545ce5751a882ab3",
+   "stage": "review",
+   "outcome": "changes-wanted"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-23T17:01:10Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Read at d36636ae46ab9272c6612d49545ce5751a882ab3. TD-365's own work is right; the new entry this PR files, TD-390, is false and should not merge. BLOCKING 1: docs/ledger/TD-390.md (and the last paragraph of the PR body, \"still unheld\"). It says no fixture or test has a lift dated the day before the PR's creation. One does: tests/test_ledgerboard.py, MergeGateVerdicts.test_aware_datetimes_are_their_utc_dates (line 1922) asserts carve_out for a lift logged 2026-01-15 on a PR created 2026-01-15 23:30 -07:00, which is 2026-01-16 in UTC. With `created - one <= t` tightened to `created <= t` in lift_pr_verdict(), the fixtures all pass (570), as the entry says, but that test fails: \"the Log date 2026-01-15 is outside 2026-01-15 .. 2026-01-16\". So TD-390's Done when is already met, and merging it hands a later session work that does not exist. The PR's mutation check evidently ran only fixtures/run.py, not the suite. Fix: delete docs/ledger/TD-390.md and drop the \"Files TD-390 ...\" paragraph from the PR body, and keep that claim out of the squash message (commit 2640b150's body repeats it). Verified: the two new cases do what TD-365 asks. Dropping `created - one <=` fails only \"a Log date five days before the PR opened\" (carved out); making the upper bound `created + one` fails only \"a Log date the day after the merge\" (carved out). At the head the suite (626 tests) and the fixtures (570) pass on this machine's Python; I did not run them on 3.10. The expected JSON matches SPEC.md's window, and the head merges into origin/main without conflict.",
+   "by": "ao-ledgerboard-review-td-365",
+   "to": "build",
+   "head": "d36636ae46ab9272c6612d49545ce5751a882ab3",
+   "findings": {
+    "all": 1,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-365",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.357 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-23T17:01:22Z",
+    "ended": "2026-12-23T17:04:31Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 258638,
+      "cache_write": 55015,
+      "input": 10,
+      "output": 3376,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.5594
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-23T17:04:31Z"
   }
  ],
  "intent": null,
