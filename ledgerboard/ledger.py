@@ -447,6 +447,9 @@ def plan_new(led: Ledger, tid: str, title: str, fields: Sequence[tuple[str, str]
         at = 2 if len(sections) > 1 and sections[1][0] == "Context" else 1
         sections = [*sections[:at], ("Location", str(loc[0]).strip()), *sections[at:]]
     if filed is not None and filed.get("while"):
+        typed = TYPED_ID_RE.match(filed["while"]) if filed["while"].isascii() else None
+        if typed and typed["repo"] is None:
+            tid_of(filed["while"], _names(led))  # v4.0: a prefix the ledger never had is refused, as elsewhere
         filed = dict(filed, **{"while": _respell(led, filed["while"])})
     entry = entry_text(tid, title, out, sections, filed=dict(filed, today=day) if filed is not None else None,
                        declared_fields=tuple(declared(text)[0]))  # v2.8: a section never named as a header field

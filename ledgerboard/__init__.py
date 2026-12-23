@@ -721,32 +721,34 @@ def _descendants(tid: str, parts: Mapping[str, list[str]]) -> list[str]:
     return out
 
 
-def _legacy_parts(ids: Iterable[str], tid: str, parts: Mapping[str, list[str]]) -> list[str]:
-    """The ids of ``tid``'s ``Blocked by`` that name an open part of it, or a part's part, matched by number."""
+def _legacy_parts(ids: Iterable[str], tid: str, parts: Mapping[str, list[str]], names: Sequence[str]) -> list[str]:
+    """The ids of ``tid``'s ``Blocked by`` that name an open part of it, or a part's part, matched by number; one
+    with a prefix outside ``names`` (the ledger's) names nothing."""
     below = {_num(d) for d in _descendants(tid, parts)}
-    return [b for b in ids if "#" not in b and _num(b) in below]
+    return [b for b in ids if "#" not in b and _num(b) in below and _prefix_of(b) in names]
 
 
 def _legacy_edges(ledger: str) -> set[tuple[int, int]]:
     """Each legacy edge of ``ledger`` as (the parent's number, its blocking part's number)."""
     live = entries(ledger)
+    names = prefixes(ledger)
     parts: dict[str, list[str]] = {}
-    for c, par in _parents(live)[0].items():
+    for c, par in _parents(live, names)[0].items():
         parts.setdefault(par, []).append(c)
     return {(_num(e["id"]), _num(b)) for e in live
-            for b in _legacy_parts(parse_gates(e["blocked_raw"] or "")["ids"], e["id"], parts)}
+            for b in _legacy_parts(parse_gates(e["blocked_raw"] or "")["ids"], e["id"], parts, names)}
 
 
-def _waits_on(live: list[dict], parent_of: dict[str, str]) -> dict[str, set[str]]:
+def _waits_on(live: list[dict], parent_of: dict[str, str], names: Sequence[str]) -> dict[str, set[str]]:
     """The live entries' waits-on edges (v2.1): X → Y when X is Blocked by Y, P → C when C is
-    Part of P (a parent waits on its parts); local ids only, matched by number."""
+    Part of P (a parent waits on its parts); local ids only, matched by number, with a prefix in ``names``."""
     num = {}
     for e in live:
         num.setdefault(_num(e["id"]), e["id"])
     out: dict[str, set[str]] = {e["id"]: set() for e in live}
     for e in live:
         for b in parse_blocked(e["blocked_raw"] or "")[0]:
-            if "#" not in b and _num(b) in num:
+            if "#" not in b and _num(b) in num and _prefix_of(b) in names:
                 out[e["id"]].add(num[_num(b)])
     for c, p in parent_of.items():
         out.setdefault(p, set()).add(c)
@@ -1080,7 +1082,7 @@ def pickable(ledger: str, archive: str, resolve: Resolve | None = None, undeclar
             else:
                 rec["blocked_by"] = open_ids + gates + kept
                 rec["pickable"] = False
-            legacy = _legacy_parts(ids, e["id"], parts_open)
+            legacy = _legacy_parts(ids, e["id"], parts_open, names)
             if legacy:
                 flags.add(f"ℹ {e['id']}: its Blocked by names {', '.join(legacy)}, Part of it — a parent's "
                           "parts keep it unpicked by their Part of line; drop them from Blocked by",
@@ -1091,7 +1093,7 @@ def pickable(ledger: str, archive: str, resolve: Resolve | None = None, undeclar
                       f"{'yes' if rec['pickable'] else 'no'} — the line is only a field (cadence.md §2.12)",
                       e["id"], "pickable", "pickable-disagrees")
         (pick if rec["pickable"] else blocked).append(rec)
-    for group in _on_cycles(_waits_on(live, parent_of)):
+    for group in _on_cycles(_waits_on(live, parent_of, names)):
         for t in group:
             on = f"on a waits-on cycle with {', '.join(x for x in group if x != t)}" if len(group) > 1 \
                 else "waits on itself"
@@ -1110,7 +1112,7 @@ def pickable(ledger: str, archive: str, resolve: Resolve | None = None, undeclar
                 if kid not in carriers:  # a gate written twice on one part is one carrier
                     carriers.append(kid)
         by_id[par]["parts_gates"] = pg
-    order = _card_order(live, keys, lined, parent_of)
+    order = _card_order(live, keys, lined, parent_of, names)
     for r in pick + blocked:
         r["card_key"] = order[r["id"]][1]
     for lst in (pick, blocked):
@@ -1398,6 +1400,7 @@ def _left_with_open_parts(old: str, ledger: str) -> list[dict]:
     """``archive-open-parts`` (v2.2): each id in ``old`` and not in ``ledger`` (by number) that an open
     entry of ``ledger`` is still Part of — the parent archived, or renumbered, ahead of its parts."""
     live = entries(ledger)
+    names = prefixes(ledger)
     now = {_num(e["id"]) for e in live}
     left = {}
     for e in entries(old):
@@ -1406,7 +1409,7 @@ def _left_with_open_parts(old: str, ledger: str) -> list[dict]:
     parts: dict[int, list[str]] = {}
     for e in live:
         par = parse_part_of(e["part_of_raw"])[0]
-        if par and _num(par) in left:
+        if par and _num(par) in left and _prefix_of(par) in names:
             parts.setdefault(_num(par), []).append(e["id"])
     return [{"level": "error", "id": left[n], "field": "part of", "kind": "archive-open-parts", "standing": False,
              "text": f"⚠ {left[n]}: left the ledger while {', '.join(ps)} {'is' if len(ps) == 1 else 'are'} still "
@@ -1710,12 +1713,13 @@ def respace(text: str, ledger: str, *, fixed: Iterable[str] = (), repo: str = ""
     return out, sorted(changed, key=_num)
 
 
-def components(ents: list[dict]) -> list[dict]:
+def components(ents: list[dict], names: Sequence[str] | None = None) -> list[dict]:
     """The connected components of ``ents`` (``entries()`` of a ledger or an archive) over their
     Blocked by ids and their Part of parent (v2.1), both directions: ``{ids, others, cross_repo}`` — the members in file order, the
     local ids they name that are not among ``ents`` (an archived or unknown entry: not a member,
     joins nothing), and the ``<repo>#TD-NNN`` ids they name, for a caller to join across repos.
-    Components are in the file order of their first member."""
+    Components are in the file order of their first member. With ``names`` (``prefixes()``, v4.0), a local id
+    with a prefix outside them joins nothing and is named nowhere."""
     order = [e["id"] for e in ents]
     present: dict[int, str] = {}  # by number, as pickable() reads a blocker: TD-7 is TD-007
     for t in order:
@@ -1734,6 +1738,8 @@ def components(ents: list[dict]) -> list[dict]:
         if par and all(_num(par) != _num(b) for b in ids if "#" not in b):
             ids = [*ids, par]  # another repo's entry is never a parent: parse_part_of() reads none
         others, xrepo = [], []
+        if names is not None:
+            ids = [b for b in ids if "#" in b or _prefix_of(b) in names]
         for b in ids:
             if "#" in b:
                 xrepo.append(b)
@@ -1755,7 +1761,8 @@ def components(ents: list[dict]) -> list[dict]:
 
 
 def _card_order(live: list[dict], keys: dict[str, str], lined: dict[int, str],
-                parent_of: Mapping[str, str] | None = None) -> dict[str, tuple[tuple, str]]:
+                parent_of: Mapping[str, str] | None = None,
+                names: Sequence[str] | None = None) -> dict[str, tuple[tuple, str]]:
     """Each live entry's (sort value, card key). The card key is the best lined key among the card's
     members when any has a line, else the best implicit key; the sort value is that key, the card's
     lowest id, then the entry's place in the card — after every member it is blocked by and every
@@ -1763,14 +1770,15 @@ def _card_order(live: list[dict], keys: dict[str, str], lined: dict[int, str],
     broken so among its own members."""
     out: dict[str, tuple[tuple, str]] = {}
     raw = {e["id"]: e["blocked_raw"] for e in live}
-    for comp in components(live):
+    for comp in components(live, names):
         ids = comp["ids"]
         card = min((keys[t] for t in ids if _num(t) in lined), key=key_order, default=None) \
             or min((keys[t] for t in ids), key=key_order)
         low = min(_num(t) for t in ids)
         num = {_num(t): t for t in ids}
         deps = {t: {num[_num(b)] for b in parse_blocked(raw[t] or "")[0]
-                    if "#" not in b and _num(b) in num and num[_num(b)] != t} for t in ids}
+                    if "#" not in b and _num(b) in num and num[_num(b)] != t
+                    and (names is None or _prefix_of(b) in names)} for t in ids}
         for c, par in (parent_of or {}).items():
             if par in deps and c in deps and c != par:
                 deps[par].add(c)
@@ -8669,9 +8677,10 @@ def entry_answers(entry_text: str) -> dict | None:
         labels.append(label)
     lifts = parse_answers_value(values["lifts"]) if values["lifts"] is not None else None
     try:
-        item_file("x", "2000-01-02", "2000-01-01", None, None, f"{tid} decision (p)", kind="decide",
-                  answers=answers, default=default, lifts=lifts,
-                  detail={"context": "x", "question": "x?", "recommended": "x"})
+        with prefixed({_prefix_of(tid)}):  # v4.0: the Context is prose, and names the entry as its heading does
+            item_file("x", "2000-01-02", "2000-01-01", None, None, f"{tid} decision (p)", kind="decide",
+                      answers=answers, default=default, lifts=lifts,
+                      detail={"context": "x", "question": "x?", "recommended": "x"})
     except Refused as e:
         raise Refused(f"as a decide's answers they are refused: {e}") from None
     folded = [" ".join(x.split()).casefold() for x in labels]

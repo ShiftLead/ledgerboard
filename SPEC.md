@@ -41,7 +41,8 @@ its own. **Where this text writes `TD-n` or `TD-NNN`, an entry's id is meant, wh
   `Blocked by` item keeps its block (`blocked-unknown`) and no archive rewrites it, a `Part of` names no parent
   (`part-of-item`), a successor is not followed (`wrong-prefix`, ⚠), a rank line is not read and hides no other line
   (`rank`; `rank(text, names)` given `prefixes()`, as `pickable()` and `respace()` read it), a `Parts:` id is a fault of `parts_problems()` that `decide_lift()` refuses, and the writers refuse one
-  typed (`--parts`, `rank --set` and `--drop`).
+  typed (`--parts`, `--while`, `rank --set` and `--drop`). It is no edge either: it joins no card, is on no waits-on
+  cycle and holds back no parent's archive.
 - **Prose** (a title, a body, a board's `Context`) reads a bare id only for `TD` and the ledger's own prefixes, in
   capitals, so `UTF-8` and `SHA-256` are words, and so is `LB-4` where the ledger does not list `LB`. A name other
   than `TD` is never read out of the tail of a longer capital word (`XSL-9`). `<repo>#<id>` is read by shape, the
@@ -51,7 +52,8 @@ its own. **Where this text writes `TD-n` or `TD-NNN`, an entry's id is meant, wh
   names too: a caller passes what `prefixes()` gave. The functions that are given the ledger or its entries open one
   themselves (the merge gate's verdicts from their trees; `sweep()`, `covers()`, `closes()`, `decide_lift()` and
   `parts_problems()` from the entry texts' headings, so a listed name none of them is spelled with is the caller's
-  to open), and the board writer opens one from `ledger/` beside the board, or
+  to open: `covers()` given a part spelled `TD` of an `SL` parent reads `SL-1` in a Context only inside one), and the
+  board writer opens one from `ledger/` beside the board, or
   `--ledger`. A consumer that calls `context_refs()`, `item_file()`, `edit_item()`, `board_problems()` or
   `title_problems()` itself opens it, and so does one of `edit_entry(…, "rename_ref")`, which rewrites `TD`, the old
   id's prefix, the new one's and the scope's.
@@ -3862,8 +3864,8 @@ log-lift-answer   ::= "gate lifted: " lift-gate " — by " log-token ( " for " l
                       char* '"' lift-suffix?
 lift-gate         ::= "decision (" person ")" | "event (" event-name ")"
 lift-suffix       ::= "; board " repo | "; no board item" | "; shared board item left open"
-lift-subject      ::= log-token ": lift decision (" person ") on TD-" digit+ " (session " log-token ")"
-ask-subject       ::= log-token ": ask " person " on TD-" digit+ " (session " log-token ")"
+lift-subject      ::= log-token ": lift decision (" person ") on " [A-Z] [A-Z] [A-Z]? [A-Z]? [A-Z]? [A-Z]? "-" digit+ " (session " log-token ")"
+ask-subject       ::= log-token ": ask " person " on " [A-Z] [A-Z] [A-Z]? [A-Z]? [A-Z]? [A-Z]? "-" digit+ " (session " log-token ")"
 log-lift-override ::= "gate lifted: decision (" person ") — by " log-token "; override: " nonspace char*
 log-lift-check    ::= "gate lifted: event (" event-name ") — by " log-token "; " [a-z0-9-]+ " passed; " nonspace+
 log-lift-date     ::= "gate lifted: until " date " — by " log-token "; date reached"

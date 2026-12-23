@@ -316,6 +316,60 @@ class Writers(unittest.TestCase):
         self.assertEqual(L.subject_kind(said), "lift")
 
 
+class Answers(unittest.TestCase):
+    OWN = "\n**Answers:** Go — a session builds it | Not yet — it waits\n"
+
+    def test_an_entrys_own_answers_are_offered_under_its_prefix(self):
+        for tid in ("TD-001", "SL-001"):
+            with self.subTest(tid=tid), tempfile.TemporaryDirectory() as tmp:
+                d = ledger(tmp, {f"{tid}.md": entry(tid) + self.OWN})
+                self.assertEqual(len(L.entry_answers(entry(tid) + self.OWN)["answers"]), 2)
+                ask = os.path.join(tmp, "ask.md")
+                Path(ask).write_text("Build it now?\n", encoding="utf-8")
+                code, _, err = run(W.main, "set", tid, "--blocked-by", "decision (pat)", "--ask", ask, "--ledger", d,
+                                   "--today", TODAY)
+                self.assertEqual(code, 0, err)
+                self.assertNotIn("answers-unusable", [r["kind"] for r in flags(d)])
+
+
+class NoEdge(unittest.TestCase):
+    def test_an_unlisted_part_holds_back_no_archive(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = ledger(tmp, {"SL-002.md": entry("SL-002"), "SL-003.md": entry("SL-003", "**Part of:** XY-2\n")})
+            code, _, err = run(W.main, "archive", "SL-2", "--why", "done", "--ledger", d, "--today", TODAY)
+            self.assertEqual(code, 0, err)
+
+    def test_an_unlisted_blocker_is_on_no_cycle_and_joins_no_card(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = ledger(tmp, {"SL-002.md": entry("SL-002", "**Blocked by:** XY-3\n"),
+                             "TD-003.md": entry("TD-003", "**Blocked by:** SL-2\n")})
+            text, arch = W.Ledger.open(d).texts()
+            got = L.pickable(text, arch, today=TODAY)
+            self.assertEqual([r for r in got["flag_recs"] if r["kind"] == "cycle"], [])
+            self.assertEqual([e["id"] for e in got["entries"]], ["SL-002", "TD-003"])
+            d2 = L.components(L.entries(text)[:1] + L.entries(entry("TD-003")), L.prefixes(text))
+            self.assertEqual([g["ids"] for g in d2], [["SL-002"], ["TD-003"]])
+
+    def test_an_unlisted_blocker_is_no_legacy_part(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = ledger(tmp, {"SL-001.md": entry("SL-001", "**Blocked by:** XY-2\n"),
+                             "SL-002.md": entry("SL-002", "**Part of:** SL-1\n")})
+            self.assertNotIn("legacy-part", [r["kind"] for r in flags(d)])
+
+    def test_new_refuses_an_unlisted_while(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = mixed(tmp)
+            why = os.path.join(tmp, "why.md")
+            Path(why).write_text("because.\n", encoding="utf-8")
+            before = files(d)
+            code, _, err = run(W.main, "new", "--id", "SL-009", "--take", NONCE, "--title", "The sum is wrong",
+                               "--priority", "Low", "--why", why, "--by", "t", "--session", "s", "--words", "w",
+                               "--while", "XY-2", "--ledger", d, "--today", TODAY)
+            self.assertEqual(code, 2, err)
+            self.assertIn("XY is no prefix of this ledger, which has SL, TD", err)
+            self.assertEqual(files(d), before)
+
+
 class Takes(unittest.TestCase):
     def take(self, subject: str) -> dict:
         return dict(L.parse_take(subject, f"take: {NONCE}\n"), sha="abc1234", date=TODAY)
