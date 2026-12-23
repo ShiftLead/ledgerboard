@@ -2,22 +2,29 @@
  "id": "TD-367",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-367",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-367",
  "pr": 745,
- "entered_at": "2026-12-23T17:32:08Z",
+ "entered_at": "2026-12-23T17:35:04Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "34d3c88bd74a47373d66fcc659735b9bb3c0d413",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-23T17:32:08Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 34d3c88b. The new sweep case moves the filed item from alpha to beta when the runner ignores urls. Checked in copies: the fixtures fail with urls ignored, with that plus the own-board rule dropped, and with the own-board rule dropped alone; without the new case the first two breaks together still pass. The suite, the 570 fixtures and ruff pass at the head, and its cadence/precheck status is success.",
+   "by": "ao-ledgerboard-review-td-367",
+   "to": "protected-read",
+   "head": "34d3c88bd74a47373d66fcc659735b9bb3c0d413",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-367",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.357 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-23T17:32:55Z",
+    "ended": "2026-12-23T17:35:04Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 114480,
+      "cache_write": 51395,
+      "input": 6,
+      "output": 2285,
+      "turns": 3,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.4798
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-23T17:35:04Z"
   }
  ],
  "intent": null,
