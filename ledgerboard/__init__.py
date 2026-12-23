@@ -5958,6 +5958,30 @@ def _with(header: list[tuple[str, str]], name: str, value: str | None) -> list[t
     return out if done or value is None else [*out, (name, value)]
 
 
+def _as_read(value: str) -> str:
+    """A header value as the reader reads it: the HTML comments closed on its own line dropped. One that runs
+    on stays, so a writer that compares with this refuses it: it would hide what is written after it."""
+    return COMMENT_RE.sub("", value).strip(" \t")
+
+
+def _fields_as_read(header: list[tuple[str, str]], was_written: Mapping[str, str],
+                    rewritten: tuple[str, ...]) -> dict[str, str]:
+    """``header``'s fields as ``entries()`` should read them after a write (TD-370, TD-375, TD-377): a field left
+    as written, or one of ``rewritten`` (a writer that kept its comments), with those dropped; any other new or
+    changed value as given, so one that holds a comment does not read back."""
+    out = {field_key(n): v for n, v in header}
+    return {k: _as_read(v) if k in rewritten or v == was_written.get(k) else v for k, v in out.items()}
+
+
+def _field_comments(name: str, value: str | None) -> list[str]:
+    """The HTML comments of the header field ``name``'s ``value``, which a rewrite of it keeps; Refused for one
+    not closed on its line."""
+    if "<!--" in COMMENT_RE.sub("", value or ""):
+        raise Refused(f"{name} holds an HTML comment that does not close on its line, so a rewrite of the field "
+                      "would cut it — close it on that line, or move it below the header, by hand")
+    return COMMENT_RE.findall(value or "")
+
+
 def _keyed(sections: list[tuple[str | None, str]], key: str) -> list[int]:
     return [i for i, (lead, _) in enumerate(sections) if lead is not None and _section_key(lead) == key]
 
@@ -5992,6 +6016,12 @@ def _rename(value: str, old: str, new: str) -> str:
         repo, tid = XREPO_ITEM_RE.match(old).groups()
         rx = re.compile(rf"(?<![\w/.-]){re.escape(repo)}#TD-0*{_num(tid)}(?!\d)", re.IGNORECASE)
     return rx.sub(new, value)
+
+
+def _rename_outside_comments(value: str, old: str, new: str) -> str:
+    """``_rename()`` of ``value`` but for its HTML comments, which stay as written: an id there is no reference."""
+    parts = re.split(f"({COMMENT_RE.pattern})", value)  # the comments are the odd parts
+    return "".join(x if i % 2 else _rename(x, old, new) for i, x in enumerate(parts))
 
 
 def dependents(ledger: str, tid: str) -> list[str]:
@@ -6803,13 +6833,18 @@ def edit_entry(text: str, action: str, *, today: date | str | None = None, field
         for x in (old, new):
             if not _is_id(x, other_repo=True):
                 raise Refused(f"rename_ref names entry ids (TD-n or <repo>#TD-n), not {x!r}")
-        for key in ("blocked by", "part of"):
+        for key, name in (("blocked by", "Blocked by"), ("part of", "Part of")):
             v = _value(header, key)
-            if v is not None:
-                header = [(n, _rename(x, old, new) if field_key(n) == key else x) for n, x in header]
-        v = _value(header, "blocked by")
-        if v is not None:  # a dependent that already named the new id keeps one copy (v2.4)
-            header = [(n, _one_copy(x) if field_key(n) == "blocked by" else x) for n, x in header]
+            if v is None:
+                continue
+            said = _rename_outside_comments(v, old, new)
+            if key == "blocked by":  # a dependent that already named the new id keeps one copy (v2.4)
+                read_as = _as_read(said)
+                if _one_copy(read_as) != read_as:
+                    said = " ".join([_one_copy(read_as), *COMMENT_RE.findall(said)])
+                if said != v:
+                    _field_comments(name, v)  # refused for one not closed on its line
+            header = [(n, said if field_key(n) == key else x) for n, x in header]
         at = _log_section(sections)
         if at is not None:  # the one Log token rewritten: a filed line's `while`, never other prose
             first, _, rest = sections[at][1].partition("\n")
@@ -6828,12 +6863,8 @@ def edit_entry(text: str, action: str, *, today: date | str | None = None, field
                       "it — edit by hand")
     new_body = "\n\n".join(t for _, t in sections) if body_changed else body
     out = canonical(_render(tid, heading, header, new_body))
-    want_fields = {field_key(n): v for n, v in header}
-    for key, value in want_fields.items():
-        if value == was_written.get(key):  # TD-370, TD-375: a field left as written reads with its comments dropped;
-            # only those closed on its own line: one that runs on would hide what the edit writes after it
-            want_fields[key] = COMMENT_RE.sub("", value).strip(" \t")
-    want = (tid, title_read, want_fields,
+    renamed = ("blocked by", "part of") if action == "rename_ref" else ()  # v4.0 (TD-377): their comments are kept
+    want = (tid, title_read, _fields_as_read(header, was_written, renamed),
             [(_section_key(lead) if lead is not None else None, t) for lead, t in sections])
     e = entries(out)[0]
     got = (e["id"], e["title"], e["fields"],
@@ -7079,19 +7110,23 @@ def _carried(text: str | None, gate: str) -> str | None:
 
 
 def _logged(text: str, what: str, value: str | None, lines: list[str], day: str) -> str:
-    """The entry with its Blocked by set to ``value`` (None or "" removes the field) and ``lines`` appended to
-    its Log, all dated ``day``; refused unless it reads back as exactly that."""
+    """The entry with its Blocked by set to ``value`` (None or "" removes it; its comments are kept, after the
+    items) and ``lines`` appended to its Log, all dated ``day``; refused unless it reads back as exactly that. A
+    ``value`` equal to the Blocked by as read leaves the field as written."""
     m, header, body = _entry_parts(canonical(text))
     tid, title = m.group(1), m.group(3).strip()
-    title_read = entries(canonical(text))[0]["title"]
-    header = _with(header, "Blocked by", value or None)
+    read = entries(canonical(text))[0]
+    title_read, was_written = read["title"], {field_key(n): v for n, v in header}
+    if value != read["blocked_raw"]:  # v4.0 (TD-377): a line that only logs leaves the field as written
+        comments = _field_comments("Blocked by", was_written.get("blocked by"))
+        header = _with(header, "Blocked by", " ".join(x for x in (value, *comments) if x) or None)
     sections = _log_insert(_entry_sections(body), [(day, w) for w in lines], by_date=False)
     if any(re.search(r"\n[ \t]*\n", c.group(0)) for c in COMMENT_RE.finditer(body)):
         raise Refused("an HTML comment in the body spans paragraphs, so the Log line could land inside it — edit by hand")
     for w in lines:
         _log_words(what, w)
     out = canonical(_render(tid, title, header, "\n\n".join(t for _, t in sections)))
-    want = (tid, title_read, {field_key(n): v for n, v in header},
+    want = (tid, title_read, _fields_as_read(header, was_written, ("blocked by",)),
             [(_section_key(lead) if lead is not None else None, t) for lead, t in sections])
     e = entries(out)[0]
     got = (e["id"], e["title"], e["fields"],
