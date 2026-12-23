@@ -450,7 +450,15 @@ class Relink(unittest.TestCase):
                      "- - -\n\n    ```\n\n[b](../go.md)\n",  # a break, no item
                      "- x\n___\n\n    ```\n\n[b](../go.md)\n",  # a break ends the item
                      "- x\n> q\n\n    ```\n\n[b](../go.md)\n",  # as a quote does
-                     "    - x\n\n      ```\n\n[b](../go.md)\n"):  # an indented block, no item
+                     "    - x\n\n      ```\n\n[b](../go.md)\n",  # an indented block, no item
+                     "+ x" + fenced,
+                     "10. x" + fenced,  # a number of two or more digits
+                     "1234567890. x\n\n              ```\n\n[b](../go.md)\n",  # ten digits make no item
+                     "-\n    ```\n[a](../stay.md)\n",  # a marker alone on its line
+                     "- - - x\n\n    ```\n[a](../stay.md)\n",  # words after it: items, not a break
+                     "   -\n    ```\n\n[b](../go.md)\n",  # no text: the column is one after the marker's space
+                     "   - x" + fenced,  # a marker indented three
+                     " - - x\n\n    ```\n[a](../stay.md)\n"):  # a nested marker keeps the outer item's column
             with self.subTest(text):
                 self.moves(text)
 
