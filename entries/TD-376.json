@@ -2,17 +2,18 @@
  "id": "TD-376",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-376",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-376",
  "pr": 726,
- "entered_at": "2026-12-23T01:40:53Z",
+ "entered_at": "2026-12-23T01:43:23Z",
  "counts": {
   "build:work-pushed": 2,
-  "review:changes-wanted": 1
+  "review:changes-wanted": 1,
+  "review:ship": 1
  },
- "moves": 3,
- "offers": 1,
+ "moves": 4,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -20,9 +21,9 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "1f077668b36e211ccc422324fea010d382211f3c",
+   "head": "a04b45319dfe6cd2e88ba46e3a3dbcbd37d87c83",
    "stage": "review",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -152,6 +153,59 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-23T01:40:53Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at a04b45319dfe6cd2e88ba46e3a3dbcbd37d87c83. Ready: both findings of the last review are fixed and the Done when is met. 1. (minor, not blocking) tests/test_review_records.py: cells() drops the last character of a line without checking that it is a pipe, so a findings row missing its closing \"|\" passes all four tests, while review_stats.py (_cells) ends the table there. Tried on a copy: with the closing pipe taken off TD-124 F50, the tests pass and the statistics read 49 of 104 rows with no problem reported. No row on this head has the fault. A check that every row line ends with \"|\" would close it. Checked: review_stats.py read_record() over every record reads 2650 of 2650 findings rows, no problem reported (origin/main: 2547 of 2651). Every findings row of the five changed records is the same and in the same order but for the comment opener spelling, and F102, now a note; TD-119 does count it as its F80. The round notes are kept word for word. The three new tests fail on the old records, and on a copy they catch a restored comment opener and an unknown review; the existing columns test catches a row split off by a blank line. Suite (571), fixtures (566), ruff and the ledger check pass; the branch merges cleanly into main.",
+   "by": "ao-ledgerboard-review-td-376",
+   "to": "protected-read",
+   "head": "a04b45319dfe6cd2e88ba46e3a3dbcbd37d87c83",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-376",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.356 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-23T01:40:59Z",
+    "ended": "2026-12-23T01:43:23Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 118542,
+      "cache_write": 31747,
+      "input": 6,
+      "output": 2087,
+      "turns": 3,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.3194
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-6": {
+      "input": 18,
+      "output": 7129,
+      "cache_read": 668861,
+      "cache_write": 85717,
+      "turns": 9,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.9622
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-23T01:43:23Z"
   }
  ],
  "intent": null,
