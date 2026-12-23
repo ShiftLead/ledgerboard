@@ -1748,6 +1748,16 @@
     ]
    ]
   },
+  "a Log date five days before the PR opened": {
+   "carve_out": false,
+   "flags": [],
+   "review": [
+    [
+     "lift-log-date",
+     "the Log date 2026-01-10 is outside 2026-01-14 .. 2026-01-15"
+    ]
+   ]
+  },
   "a Log date that is no day of the calendar": {
    "carve_out": false,
    "flags": [],
@@ -1755,6 +1765,16 @@
     [
      "lift-log-date",
      "the Log date 2026-02-30 is no day of the calendar"
+    ]
+   ]
+  },
+  "a Log date the day after the merge": {
+   "carve_out": false,
+   "flags": [],
+   "review": [
+    [
+     "lift-log-date",
+     "the Log date 2026-01-16 is outside 2026-01-14 .. 2026-01-15"
     ]
    ]
   },
