@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-369",
+ "holder": null,
  "branch": "build-td-369",
  "pr": 715,
  "entered_at": "2026-12-22T22:36:25Z",
@@ -14,7 +14,7 @@
  },
  "moves": 4,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -23,6 +23,11 @@
   "review": {
    "head": "03f539d2a7ec0009044209abcd87f6ba9efd9f45",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "03f539d2a7ec0009044209abcd87f6ba9efd9f45",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -206,6 +211,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-22T22:36:25Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Head read: 03f539d2. Ready. Done when is met: SPEC states what a blank Status below a header that lacks one reads as, and below_blank.md TD-756 to TD-758 hold it; that fixture and the changed Retitle test both fail against main's module. Run side by side on main and on the head merged with current main (#716 included, merge clean): under a heading with no title, a blank, tab, comment-only or no-break-space Status below is no field, is flagged misplaced-name, and canonical() and set work, where main refuses; a later Status that says something is still read, a Dropped one included; LF and CRLF agree. 566 tests and the fixtures pass at the head and on the trial merge. 1 (not blocking) The PR also changes a titled entry, which its body does not say, SPEC's Versions notes do not list, and no test holds: of two header Status lines, a no-break-space one first and 'Dropped 2026-01-02' second, main and v3.5 read the no-break space and the head reads Dropped. The new reading is right and is what SPEC's The header block now says, but the v4.0 Versions paragraph (TD-339) still names only Priority, Type and Part of, and with header_block()'s old rule put back for Status all 566 tests and the fixtures still pass. Worth a follow-up: one fixture entry and Status in that paragraph. 2 (not blocking, older than this PR, raised last round) In a titled entry a header Status holding only a no-break space keeps that value and canonical() refuses the entry, while a truly blank one is accepted, though SPEC says it is read as a blank line is.",
+   "by": "ao-ledgerboard-protected-read-td-369",
+   "to": "merge",
+   "head": "03f539d2a7ec0009044209abcd87f6ba9efd9f45",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-369",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.356 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-22T22:36:47Z",
+    "ended": "2026-12-23T00:02:22Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 348167,
+      "cache_write": 155567,
+      "input": 14,
+      "output": 5333,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.4209
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-23T00:02:22Z"
   }
  ],
  "intent": null,
@@ -240,5 +286,10 @@
   "ao-ledgerboard-protected-read-td-369": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "03f539d2a7ec0009044209abcd87f6ba9efd9f45",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
