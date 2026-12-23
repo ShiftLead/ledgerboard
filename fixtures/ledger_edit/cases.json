@@ -620,6 +620,93 @@
    ]
   },
   {
+   "name": "note_priority_comment",
+   "text": "## TD-064: A field holding a comment\n\n**Priority:** Low <!-- x -->\n**Added:** 2026-01-03\n**Status:** Open\n\n**Why:** a reason.\n",
+   "steps": [
+    {
+     "action": "note",
+     "args": {
+      "words": "looked again"
+     }
+    }
+   ]
+  },
+  {
+   "name": "note_repo_field_comment",
+   "text": "## TD-064: A field holding a comment\n\n**Priority:** Low\n**Added:** 2026-01-03\n**Status:** Open\n**Tracker:** a <!-- x --> b\n\n**Why:** a reason.\n",
+   "steps": [
+    {
+     "action": "note",
+     "args": {
+      "words": "looked again"
+     }
+    }
+   ]
+  },
+  {
+   "name": "note_comment_before_value",
+   "text": "## TD-064: A field holding a comment\n\n**Priority:** <!-- x --> Low\n**Added:** 2026-01-03\n**Status:** Open\n\n**Why:** a reason.\n",
+   "steps": [
+    {
+     "action": "note",
+     "args": {
+      "words": "looked again"
+     }
+    }
+   ]
+  },
+  {
+   "name": "note_comment_only_value",
+   "text": "## TD-064: A field holding a comment\n\n**Priority:** Low\n**Added:** 2026-01-03\n**Status:** Open\n**Blocked by:** <!-- x -->\n\n**Why:** a reason.\n",
+   "steps": [
+    {
+     "action": "note",
+     "args": {
+      "words": "looked again"
+     }
+    }
+   ]
+  },
+  {
+   "name": "note_blocked_by_comment",
+   "text": "## TD-064: A field holding a comment\n\n**Priority:** Low\n**Added:** 2026-01-03\n**Status:** Open\n**Blocked by:** TD-4 <!-- x -->\n\n**Why:** a reason.\n",
+   "steps": [
+    {
+     "action": "note",
+     "args": {
+      "words": "looked again"
+     }
+    }
+   ]
+  },
+  {
+   "name": "set_refused_new_comment",
+   "text": "## TD-064: A field holding a comment\n\n**Priority:** Low\n**Added:** 2026-01-03\n**Status:** Open\n\n**Why:** a reason.\n",
+   "steps": [
+    {
+     "action": "set",
+     "args": {
+      "fields": {
+       "Tracker": "a <!-- x -->"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "edit_refused_status_comment_runs_on",
+   "text": "## TD-064: A field holding a comment\n\n**Priority:** Low\n**Added:** 2026-01-03\n**Status:** Open <!--\n\n**Why:** a reason.\n\n**Fix:** a fix -->\n",
+   "steps": [
+    {
+     "action": "edit",
+     "args": {
+      "section": "Done when",
+      "words": "done"
+     }
+    }
+   ]
+  },
+  {
    "name": "note_refused_two_lines",
    "file": "reordered.md",
    "steps": [

@@ -792,9 +792,10 @@ them — nothing before or after, one space between parts, a real date.
 **Edits** (`edit_entry(text, action, *, today, …)`, one of `ENTRY_ACTIONS`) take one entry's text
 and return it in canonical form. Each is refused for an entry `canonical()` refuses (a v1 ledger:
 *split first*). It is also refused unless the result reads back exactly the change meant, and
-nothing else: the same id, title, fields and sections but for the change. A Status the edit leaves as
-written is compared as the reader reads it, comments dropped, so an HTML comment in it refuses no edit
-(v4.0, TD-370). An edit that rewrites
+nothing else: the same id, title, fields and sections but for the change. A header field the edit leaves
+as written is compared as the reader reads it, comments dropped, so an HTML comment closed on its line
+refuses no edit (v4.0, TD-370, TD-375); an edit that keeps a field whose comment is closed further down is
+refused. An edit that rewrites
 the body joins its sections with one blank line, and is refused when an HTML comment there spans
 paragraphs. The date is the caller's (`today`, a date, `YYYY-MM-DD` or an aware datetime, written as its UTC date; a time is never written, and a naive datetime is refused), and
 an argument the action does not take is refused (`today` is taken by `note`, `archive` and `reopen`, which
@@ -3468,6 +3469,12 @@ write. With no Ask the refusal, still a usage error, now says `give it with --fi
 compares it as `entries()` reads it, comments dropped, so `note` on `Open <!-- x -->`, or on a Status it cannot lift
 (`Open — moved <!-- x --> on`), appends its Log line and keeps the Status byte for byte, where v3.5 refused it as not
 reading back as meant; `set` of another field, `edit`, `renumber` and `rename_ref` likewise. No parse changes.
+
+**v4.0 edits an entry whose other header fields hold a comment** (TD-375; *Edits*): TD-370's comparison holds for
+every header field the edit leaves as written, the format's own and a repo's, so `note` on `**Priority:** Low
+<!-- x -->` appends its Log line and keeps the field byte for byte. A new or changed value that holds a comment is
+still refused. A comment opened on a header line and closed further down is now refused on a Status too, where
+TD-370's comparison accepted it and `edit` could write a section inside the comment. No parse changes.
 
 ## Appendix: grammar
 
