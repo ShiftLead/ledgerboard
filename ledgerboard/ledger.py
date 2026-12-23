@@ -99,6 +99,7 @@ from . import (
     load,
     log_line,
     migrate_body,
+    one_run,
     parse_gates,
     pickable,
     rank,
@@ -320,9 +321,10 @@ def gate(led: Ledger, changes: Mapping[str, str | None], *, base: Ledger | None 
     are returned, those on entries the write did not change among them (v4.0): ``check()`` marks such a flag
     standing, by its entry, though the write made it."""
     day = _today(today)
-    old = (base or led).texts()[0]
-    before = {_same(r) for r in _flags(led, old, resolve, day)}
-    after = _flags(led.overlay(changes), old, resolve, day)
+    with one_run():  # the two judgements read mostly the same entries
+        old = (base or led).texts()[0]
+        before = {_same(r) for r in _flags(led, old, resolve, day)}
+        after = _flags(led.overlay(changes), old, resolve, day)
     new = [r for r in after if _same(r) not in before]
     refuse = [r for r in new if r["level"] == "error" and r["kind"] != "cross-repo"]
     if refuse:

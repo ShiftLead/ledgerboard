@@ -20,7 +20,8 @@ TEXT = {"__future__": ANY, "collections": ANY, "collections.abc": ANY, "dataclas
 CLI = {"argparse": ANY, "json": ANY, "os.path": ANY, "sys": {"argv", "exit", "stderr", "stdin", "stdout"}}
 ALLOWED = {
     # hashlib (v3.0): key_id()'s SHA-256, a function of the text alone
-    "__init__.py": {**TEXT, "hashlib": {"sha256"}, "logging": {"getLogger"}, "typing": ANY},
+    "__init__.py": {**TEXT, "hashlib": {"sha256"}, "logging": {"getLogger"}, "typing": ANY,
+                    "contextlib": {"contextmanager"}, "contextvars": {"ContextVar"}},  # TD-388: one_run()
     "board.py": {**TEXT, **CLI, "secrets": ANY, "tempfile": {"mkstemp"}, "ledgerboard": ANY, "ledgerboard.ledger": ANY,
                  "os": {"chmod", "fdopen", "listdir", "mkdir", "replace", "rmdir", "sep", "stat", "umask", "unlink"}},
     "ledger.py": {**TEXT, **CLI, "ledgerboard": ANY, "ledgerboard.board": ANY, "os": {"listdir", "sep"}},

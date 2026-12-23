@@ -29,6 +29,14 @@ reordering the header's lines, respelling a name (`blocked-by`), adding a line t
 below the header where it is still read changes no field, and a line below the header that is not read (the header
 already says that field) changes none either.
 
+**A run** (TD-388) is one command, or in a long-running process one write. Inside one (`one_run()`) `entries()`
+parses each different text once, handing every caller records of its own, and `check()` judges once each state it is
+given: the same ledger, archive, `old`, rank text, day and resolver (the same object, not an equal one). Nothing kept
+outlives the run, since a resolver's answers may change between runs while every text stays the same; within a run
+they must not. `check()` and the ledger writer's `gate()` each open a run of their own, so a caller that judges a
+write itself, beside the writer, opens one around both to judge each state once. It changes no flag, note, refusal or
+written file.
+
 **The header block** is the entry's fields: the lines after the heading's blank lines, up to the
 next blank line. Each `**Name:** value` line there is one field, on one line. **A repeated field**
 (v4.0: before, its first line won, blank or not): a line with an empty value is passed over for one that says
