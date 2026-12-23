@@ -1596,6 +1596,21 @@ From v3.6 (TD-152) two flags name their items: `tripwire-no-board-item`'s text e
 "; no board item", or "; board <repo>" for an answer on another repo's board)` when none covers it at either. An item with no id is left
 out, and when every covering item lacks one the text is as before v3.6.
 
+From v4.0 (TD-391) `tripwire-no-board-item`'s words after `<id> lifts <gate> with no board item, but ` follow the
+state of the covering items, so the flag asks for an answer only where an item is there to take one. The kind, when
+it is flagged and the ids are unchanged. Where several items cover the gate, the first case that fits any of them is
+used. An answer here is one the tripwire counts, and *gained* is as under **no suffix** above, a changed answer
+among them:
+
+| The covering item | The words | The cure |
+|---|---|---|
+| covers at the head, unanswered | `an open item on this repo's board asks it — answer that item` | answer it |
+| covered at the base and gained its answer in this diff, closed or still open | `an item on this repo's board that asks it already holds an answer, and a later question on the same gate takes an item of its own — …` | take back the lift (remove its Log line and put the gate back in `Blocked by`), add an item for the new question, then decide it, which logs the lift with no suffix |
+| covered at the base unanswered and was closed in this diff with no answer | `an item on this repo's board that asks it was closed in this diff with no answer — …` | undo the close, take back the lift, then decide that item |
+| covered at the base with its answer | `an item on this repo's board that asks it already held its answer at the base — …` | take back the lift, and merge an item for the new question to the board first; the pull request that then decides that item lifts the gate, since an answer counts only on an item the base holds |
+| any other that covered at the base, such as one the diff deleted or whose Context it changed | `an item on this repo's board asked it at the base` | none named |
+| any other, such as an answered item the diff adds | `an item on this repo's board covers it` | none named |
+
 `lift_pr_verdict(base_tree, head_tree, files, subject, commits, created_at, merged_at, repo)` returns `{carve_out,
 flags, review}` for a PR whose one changed board item gains a `Decided:` and whose Context names a gate:
 `carve_out` says the person's answer is its review; otherwise `review` names the first condition that sends it to
@@ -3580,6 +3595,11 @@ with nothing said, so the declaration is what keeps it from dropping entries. A 
 as before. What is read differently: a `## XY-4:` heading or an `XY-4.md` file, two to six capitals, is now an entry
 (and a fault where `XY` is not listed), and such an item in `Blocked by` is named as another prefix rather than as an
 item that cannot be read.
+
+**v4.0 no longer asks for an answer an item already has** (TD-391; *The merge gate's verdicts*):
+`tripwire-no-board-item`'s text says to answer an item only where one covers the gate unanswered at the head, and
+otherwise says what became of the item and, where there is one, the way out, where v3.6 always said to answer it.
+No kind, pass or fail, id or other flag changes; a consumer that reads the flag by kind reads as before.
 
 ## Appendix: grammar
 

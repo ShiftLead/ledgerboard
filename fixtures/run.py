@@ -141,6 +141,10 @@ Fixtures, each an invented input and its expected JSON:
   and on another's, and the rerun files each with ``item_file()``.
   ``sweep/``'s TD-289 and TD-290 (TD-262) hold a ``Context`` inside a comment: never the detail's context, and
   ``ledger_writer/body_migrate``'s TD-029 moves an Ask's rest beside one.
+- ``verdict/``'s ``tripwire`` cases named ``no board item, …`` (v4.0, TD-391): ``tripwire-no-board-item``'s words
+  by the state of the covering items at the head, and which win where two differ; ``an answered item's second
+  question takes its own item``, ``an item closed with no answer is reopened and decided`` and ``an item answered
+  before the diff, its second question's item merged first`` are the heads the words' cures give, which pass.
 - ``verdict/``'s ``ask-commented`` (v4.0, TD-383): a question about an entry whose ``Blocked by`` holds a comment
   keeps it, after the items.
 - ``ledger_edit/``'s ``note_refused_comment``, ``note_refused_comment_only``, ``archive_refused_comment``,

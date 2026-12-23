@@ -1890,7 +1890,7 @@ class MergeGateVerdicts(unittest.TestCase):  # v2.4: what the fixtures do not ca
         base, head = self.trees("no board item, but the base had one (read the head alone and it passes)")
         v3 = L.tripwire(base, head, subj, "acme/widgets")
         self.assertEqual([k for k, _ in v3], ["tripwire-no-board-item"])
-        self.assertTrue(v3[0][1].endswith("answer that item (2026-01-06-54236abb)"), v3[0][1])
+        self.assertTrue(v3[0][1].endswith(" (2026-01-06-54236abb)"), v3[0][1])
         line = ("- [ ] decide 2026-01-06 (session `w-1`) — Make the search fuzzy? Context: TD-150 decision (pat). "
                 "Due: 2026-01-20. Answers: Go | Not yet.\n")
         board = "# Needs the user\n\nKinds: decide | act | look | watch | fyi\nPeople: pat, sam\n\n" + line
