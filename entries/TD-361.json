@@ -2,22 +2,29 @@
  "id": "TD-361",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-361",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-361",
  "pr": 737,
- "entered_at": "2026-12-23T16:32:24Z",
+ "entered_at": "2026-12-23T16:34:40Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "74f0405e91f21597dc2036e49c7af303aba9b6de",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-23T16:32:24Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 74f0405e. A bad --to on due and snooze is refused naming --to, exit 2, for a badly shaped date and for one that does not exist; a bad --today is still named --today. The suite (583) and fixtures (566) pass at the head, and the new test fails in all 4 cases with main's board.py. One finding, not blocking: SPEC.md:2290 now says a --to that is not a YYYY-MM-DD date exits 2, but an empty one (--to '') exits 1 with 'a due needs --to' (ledgerboard/board.py:616-617). That behaviour predates this PR and its message already names --to, so only the exit code differs from the new sentence.",
+   "by": "ao-ledgerboard-review-td-361",
+   "to": "protected-read",
+   "head": "74f0405e91f21597dc2036e49c7af303aba9b6de",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-361",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.357 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-23T16:32:45Z",
+    "ended": "2026-12-23T16:34:40Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 62513,
+      "cache_write": 34467,
+      "input": 4,
+      "output": 1581,
+      "turns": 2,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.3199
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-23T16:34:40Z"
   }
  ],
  "intent": null,
