@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-383",
+ "holder": null,
  "branch": "build-td-383",
  "pr": 722,
  "entered_at": "2026-12-23T01:03:22Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "001c805aedfbb39de96e3c03cc88a8aa1a0276fd",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "001c805aedfbb39de96e3c03cc88a8aa1a0276fd",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-23T01:03:22Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 001c805a. ask_gate() now keeps the comments of Blocked by, after its items, which meets the Done when. The suite (567) and fixtures (566) pass at the head; with main's module the new unit test and the verdict fixture both fail. About 7,600 random entries compared with main's module: every accepted commented field kept all its comments, and otherwise differed only in no longer re-logging a gate it already carried. TD-384's claim reproduces. Three minor findings, none blocking; the first two are the earlier review's, confirmed. (1) A comment opened on the Blocked by line and closed further down is newly refused, where main accepted it, cut the opening and exposed the hidden text. The refusal is right, but the PR body says an unclosed comment was already refused (true only of one never closed), and the SPEC v4.0 TD-383 note, SPEC's ask_gate refusal list and the docstring's 'Every refusal is' list omit it. (2) No ask_gate() test or fixture holds that refusal. (3) A malformed uncommented value, one with an empty item and doubled spaces ('a , , junk'), keeps its double space where main collapsed it: whitespace only, on a value check() flags anyway.",
+   "by": "ao-ledgerboard-protected-read-td-383",
+   "to": "merge",
+   "head": "001c805aedfbb39de96e3c03cc88a8aa1a0276fd",
+   "findings": {
+    "all": 3,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-383",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.356 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-23T01:04:08Z",
+    "ended": "2026-12-23T01:09:19Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 382598,
+      "cache_write": 81134,
+      "input": 12,
+      "output": 5997,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.8456
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-23T01:09:19Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-383": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "001c805aedfbb39de96e3c03cc88a8aa1a0276fd",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
