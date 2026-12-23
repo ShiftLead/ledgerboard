@@ -1045,12 +1045,15 @@ between two fixed points has no room for shorter keys of the form a respace writ
 as given (v4.0), places a new line at its key's place, and keeps
 every other line byte for byte (a new line takes the file's own line ending); it refuses one entry set under two
 spellings of its id (v4.0), and a result that does not read back with those ids so set or removed. A line for an archived entry is ignored — only open members carry a
-card's key — and harmless until its card is wholly archived.
+card's key — and harmless, whether or not its card is wholly archived: an entry reopened while its line stands
+takes its old place back.
 
 **Rank writes** are made by a tool, each in a commit (and PR) that changes the rank file alone,
 under a subject `queue: <action> TD-a, TD-b (<tool>)` (`queue_subject()`, ids in id order):
 `rank` sets a moved card's members' lines, `join` gives a card's newcomer the card's key, `prune`
-removes the lines of a card whose members are all archived, and (v2.3) `respace` rewrites the keys it
+removes the lines of a card whose members are all archived (and, v4.0, a `rank` or `join` may take such lines out
+in its own commit, its subject naming the moved or joined entries alone, so that no commit need be made only to
+tidy the file), and (v2.3) `respace` rewrites the keys it
 shortens (and a short key beside them, below). `subject_kind()` reads every one as `queue`.
 
 **A respace** (`respace(text, ledger, *, fixed, repo)`, v2.3) shortens the file's keys without moving any
@@ -1755,6 +1758,34 @@ from `lift_gate()` is `ledger-lift-bytes`. The Log line stays forgeable, and not
 re-reads the lift once it merges (the sweep's audit reads `; board <repo>` lifts alone): the consumer's own
 audit is its backstop, and a direct commit of this shape is the consumer's to refuse, as for the decide lift.
 
+`sweep_lifts_verdict(base_tree, head_tree, files, subject, commits, created_at, merged_at, repo)` (v4.0) returns
+`{carve_out, flags, review, events}` for a PR that lifts finished `until` and `event` gates on any number of
+entries, its arguments and `flags` as `ledger_lift_verdict()`'s. `carve_out` says the diff is exactly the writers'
+lifts that a sweep's own checks decide; otherwise `review` names the first condition that fails, in this order
+(entries in id order, each one's new Log lines in the head's order):
+- the subject is a gate sweep's (`sweep_subject_parts()`), and the PR is one commit (`sweep-subject`,
+  `sweep-commits`);
+- the base ledger is v2 (`sweep-v1`);
+- every path in `files`, and every path the trees change, is the file, directly in `LEDGER_DIR`, of an entry open
+  at the base and the head, and `files` names just what the trees change, at least one (`sweep-files`): a board,
+  rank or archive file, an entry archived or added, and any file outside the ledger take review. Nothing is
+  exempt as repointed, a sweep closing no item;
+- each changed entry's Log gains at least one line, and only `gate lifted` lines (`sweep-log`); none lifts a
+  decision (`sweep-decision`) and none is an answer's, so an `event` a person lifted, which has no evidence, takes
+  review (`sweep-answer`);
+- each new line's date `T` is a day, within a day of `created_at` and not after the merge (else
+  `created_at + 1`), the ledger lift's bound (`sweep-log-date`);
+- an `until`'s own day is not after `created_at`'s day, whatever its line is dated (`sweep-until`);
+- the head file is, byte for byte, `lift_gate()` of the base file applied once for each new line in turn, with
+  that line's gate, `by`, evidence and date, any refusal from `lift_gate()` failing too (`sweep-bytes`);
+- the subject's `<n>` is the number of new lines over all the entries (`sweep-count`). The subject's date is not
+  compared with the Log's.
+`events` is, on a pass, each `event` gate lifted as `{id, gate, evidence}`, the evidence as the Log line writes
+it, and `[]` otherwise. The verdict runs no check, so a line's evidence is only well formed (`lift_gate()`):
+that the gate passes on it is the caller's to run again while the PR is open. It reads no board but through
+`tripwire()`, and the diff, being forgeable, is one the caller's own checks must stand behind. A `Refused` from
+`tripwire()`, which runs first, or from the dates and `commits` escapes.
+
 `ask_pr_verdict(base_tree, head_tree, files, subject, commits, created_at, merged_at, repo)` (v3.6) returns
 `{carve_out, flags, review}` for a PR that asks a person about one entry, its arguments and `flags` as
 `ledger_lift_verdict()`'s. `carve_out` says the diff is exactly one `ask_gate()` write and the one `decide` the sweep
@@ -2314,6 +2345,13 @@ not a bare `TD-n`, a gate that is no decision, and a tool or session that is not
 written (`n/a` too), or None.
 `edit_action()` and `subject_id()` read board writes alone, and are None for it.
 
+**The commit subject of a gate sweep's lifts** (v4.0) is one line, `ledger: gate sweep <date> — <n> gates
+lifted`, `1 gate lifted` for one: `<date>` the pass's UTC date, `<n>` the number of gates lifted (not of
+entries). `sweep_subject(day, n)` writes it, refusing a count that is not 1 to 999999999; `sweep_subject_parts(line)`
+reads it back as `{day, n}`, `n` a number, or None, a date that is no calendar day or a count in another form
+(`1 gates`, `2 gate`, `02 gates`) included. `subject_kind()` does not name it, so a consumer that passes a named
+kind does not pass this one: only `sweep_lifts_verdict()` does.
+
 **The commit subject of a tool's question** (v3.6) is one line, `<tool>: ask <p> on TD-n (session <name>)`.
 `ask_subject_parts(line)` reads it back as `{tool, person, id, session}`, each part as written, or None.
 `subject_kind()` does not name it, so a consumer that passes a named kind does not pass this one.
@@ -2432,7 +2470,10 @@ they are. Its actions:
   archive left in place` (`warnings` in `--json`, each `{"path", "line", "text", "why"}`, the last with `line`
   null and `text` `""`, beside `files` and `removed`). It prints no subject;
 - **`rank`** — `set_rank()` of the rank file (created when missing), `--set TD-n=<key>` and `--drop TD-n`,
-  under `--action rank|join|prune`; or (v2.3) `--action respace --ledger <ledger> [--fixed <key>]… [--repo
+  under `--action rank|join|prune`: a `prune` only drops; a `rank` or `join` sets at least one line and (v4.0)
+  may drop others in the same write, which its subject does not name. `plan_rank()` works out no cards: that a
+  dropped line's card is wholly archived is the caller's to check, as for a `prune`. A write whose sets change
+  nothing writes nothing, its drops included, and one that only drops under `rank` or `join` is refused; or (v2.3) `--action respace --ledger <ledger> [--fixed <key>]… [--repo
   <name>]`, `respace()` of the rank file against that ledger (a file or a v2 directory), which sets and drops
   nothing itself.
 
@@ -3607,6 +3648,14 @@ No kind, pass or fail, id or other flag changes; a consumer that reads the flag 
 **v4.0 takes the lift back before an open item is answered** (TD-392; *The merge gate's verdicts*): the same flag's
 text for an unanswered item no longer says only to answer it, which left the flag standing. No kind, pass or fail,
 id or other flag changes.
+
+**v4.0 passes a gate sweep's lifts together** (TD-401; *The merge gate's verdicts*, *Edits*): `sweep_lifts_verdict()`,
+`sweep_subject()` and `sweep_subject_parts()`. `subject_kind()` does not name the subject, so an older or
+unchanged consumer passes nothing new.
+
+**v4.0 lets a move or a join take out done cards' rank lines** (TD-401; *The rank*, *The board writer*): no reader
+changes, and `prune` subjects read as before. `plan_rank()` (and `board.py rank`) under `rank` or `join` now takes
+removals beside at least one line set, where it refused any, and names the set ids alone in the subject.
 
 ## Appendix: grammar
 

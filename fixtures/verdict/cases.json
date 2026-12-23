@@ -3701,5 +3701,420 @@
    "created_at": "2026-01-15",
    "merged_at": "2026-01-15"
   }
- ]
+ ],
+ "sweep_lifts": [
+  {
+   "name": "sweep-until",
+   "files": [
+    "docs/ledger/TD-180.md"
+   ],
+   "subject": "ledger: gate sweep 2026-01-15 — 1 gate lifted",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": "2026-01-15"
+  },
+  {
+   "name": "sweep-event",
+   "files": [
+    "docs/ledger/TD-181.md"
+   ],
+   "subject": "ledger: gate sweep 2026-01-15 — 1 gate lifted",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": "2026-01-15"
+  },
+  {
+   "name": "sweep-several entries",
+   "files": [
+    "docs/ledger/TD-180.md",
+    "docs/ledger/TD-181.md"
+   ],
+   "subject": "ledger: gate sweep 2026-01-15 — 2 gates lifted",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": "2026-01-15"
+  },
+  {
+   "name": "sweep-two gates of one entry",
+   "files": [
+    "docs/ledger/TD-182.md"
+   ],
+   "subject": "ledger: gate sweep 2026-01-15 — 2 gates lifted",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": "2026-01-15"
+  },
+  {
+   "name": "sweep-host-log",
+   "files": [
+    "docs/ledger/TD-183.md"
+   ],
+   "subject": "ledger: gate sweep 2026-01-15 — 1 gate lifted",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": "2026-01-15"
+  },
+  {
+   "name": "sweep-still open",
+   "files": [
+    "docs/ledger/TD-180.md"
+   ],
+   "subject": "ledger: gate sweep 2026-01-15 — 1 gate lifted",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": null
+  },
+  {
+   "name": "sweep-a day either side of the opening",
+   "files": [
+    "docs/ledger/TD-180.md",
+    "docs/ledger/TD-181.md"
+   ],
+   "subject": "ledger: gate sweep 2026-01-15 — 2 gates lifted",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": null
+  },
+  {
+   "name": "sweep-two commits",
+   "files": [
+    "docs/ledger/TD-180.md"
+   ],
+   "subject": "ledger: gate sweep 2026-01-15 — 1 gate lifted",
+   "commits": 2,
+   "created_at": "2026-01-15",
+   "merged_at": "2026-01-15"
+  },
+  {
+   "name": "sweep-another subject",
+   "files": [
+    "docs/ledger/TD-180.md"
+   ],
+   "subject": "ledger: sweep the gates",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": "2026-01-15"
+  },
+  {
+   "name": "sweep-a file that is no entry's",
+   "files": [
+    "docs/ledger/README.md",
+    "docs/ledger/TD-180.md"
+   ],
+   "subject": "ledger: gate sweep 2026-01-15 — 1 gate lifted",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": "2026-01-15"
+  },
+  {
+   "name": "sweep-a board file",
+   "files": [
+    "docs/ledger/TD-180.md",
+    "docs/user_attention/README.md"
+   ],
+   "subject": "ledger: gate sweep 2026-01-15 — 1 gate lifted",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": "2026-01-15"
+  },
+  {
+   "name": "sweep-a rank file",
+   "files": [
+    "docs/ledger/TD-180.md",
+    "docs/ledger/rank.yml"
+   ],
+   "subject": "ledger: gate sweep 2026-01-15 — 1 gate lifted",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": "2026-01-15"
+  },
+  {
+   "name": "sweep-a file outside the ledger",
+   "files": [
+    "docs/ledger/TD-180.md",
+    "src/thing.py"
+   ],
+   "subject": "ledger: gate sweep 2026-01-15 — 1 gate lifted",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": "2026-01-15"
+  },
+  {
+   "name": "sweep-files the trees do not change",
+   "files": [
+    "docs/ledger/TD-180.md",
+    "docs/ledger/TD-181.md"
+   ],
+   "subject": "ledger: gate sweep 2026-01-15 — 1 gate lifted",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": "2026-01-15"
+  },
+  {
+   "name": "sweep-a changed file the list omits",
+   "files": [
+    "docs/ledger/TD-180.md"
+   ],
+   "subject": "ledger: gate sweep 2026-01-15 — 2 gates lifted",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": "2026-01-15"
+  },
+  {
+   "name": "sweep-no change",
+   "files": [],
+   "subject": "ledger: gate sweep 2026-01-15 — 1 gate lifted",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": "2026-01-15"
+  },
+  {
+   "name": "sweep-an entry archived",
+   "files": [
+    "docs/ledger/TD-180.md",
+    "docs/ledger/archive/TD-180.md"
+   ],
+   "subject": "ledger: gate sweep 2026-01-15 — 1 gate lifted",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": "2026-01-15",
+   "delete": [
+    "docs/ledger/TD-180.md"
+   ]
+  },
+  {
+   "name": "sweep-an entry added",
+   "files": [
+    "docs/ledger/TD-180.md",
+    "docs/ledger/TD-184.md"
+   ],
+   "subject": "ledger: gate sweep 2026-01-15 — 1 gate lifted",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": "2026-01-15"
+  },
+  {
+   "name": "sweep-a changed byte",
+   "files": [
+    "docs/ledger/TD-180.md"
+   ],
+   "subject": "ledger: gate sweep 2026-01-15 — 1 gate lifted",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": "2026-01-15"
+  },
+  {
+   "name": "sweep-a gate dropped beyond the Log's",
+   "files": [
+    "docs/ledger/TD-182.md"
+   ],
+   "subject": "ledger: gate sweep 2026-01-15 — 1 gate lifted",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": "2026-01-15"
+  },
+  {
+   "name": "sweep-no Log line",
+   "files": [
+    "docs/ledger/TD-180.md"
+   ],
+   "subject": "ledger: gate sweep 2026-01-15 — 1 gate lifted",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": "2026-01-15"
+  },
+  {
+   "name": "sweep-a Log line that is no lift",
+   "files": [
+    "docs/ledger/TD-180.md"
+   ],
+   "subject": "ledger: gate sweep 2026-01-15 — 1 gate lifted",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": "2026-01-15"
+  },
+  {
+   "name": "sweep-a decision lifted",
+   "files": [
+    "docs/ledger/TD-185.md"
+   ],
+   "subject": "ledger: gate sweep 2026-01-15 — 1 gate lifted",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": "2026-01-15"
+  },
+  {
+   "name": "sweep-a decision overridden",
+   "files": [
+    "docs/ledger/TD-185.md"
+   ],
+   "subject": "ledger: gate sweep 2026-01-15 — 1 gate lifted",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": "2026-01-15"
+  },
+  {
+   "name": "sweep-an event lifted by an answer",
+   "files": [
+    "docs/ledger/TD-181.md"
+   ],
+   "subject": "ledger: gate sweep 2026-01-15 — 1 gate lifted",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": "2026-01-15"
+  },
+  {
+   "name": "sweep-a Log line two days before the opening",
+   "files": [
+    "docs/ledger/TD-180.md"
+   ],
+   "subject": "ledger: gate sweep 2026-01-15 — 1 gate lifted",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": null
+  },
+  {
+   "name": "sweep-a Log line two days after the opening",
+   "files": [
+    "docs/ledger/TD-180.md"
+   ],
+   "subject": "ledger: gate sweep 2026-01-15 — 1 gate lifted",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": null
+  },
+  {
+   "name": "sweep-a Log line after the merge",
+   "files": [
+    "docs/ledger/TD-180.md"
+   ],
+   "subject": "ledger: gate sweep 2026-01-15 — 1 gate lifted",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": "2026-01-15"
+  },
+  {
+   "name": "sweep-a Log date that is no day",
+   "files": [
+    "docs/ledger/TD-180.md"
+   ],
+   "subject": "ledger: gate sweep 2026-01-15 — 1 gate lifted",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": "2026-01-15"
+  },
+  {
+   "name": "sweep-until the day after the opening",
+   "files": [
+    "docs/ledger/TD-186.md"
+   ],
+   "subject": "ledger: gate sweep 2026-01-15 — 1 gate lifted",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": null
+  },
+  {
+   "name": "sweep-until the opening's own day",
+   "files": [
+    "docs/ledger/TD-187.md"
+   ],
+   "subject": "ledger: gate sweep 2026-01-15 — 1 gate lifted",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": "2026-01-15"
+  },
+  {
+   "name": "sweep-evidence of another PR",
+   "files": [
+    "docs/ledger/TD-181.md"
+   ],
+   "subject": "ledger: gate sweep 2026-01-15 — 1 gate lifted",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": "2026-01-15"
+  },
+  {
+   "name": "sweep-a count that does not match",
+   "files": [
+    "docs/ledger/TD-180.md",
+    "docs/ledger/TD-181.md"
+   ],
+   "subject": "ledger: gate sweep 2026-01-15 — 1 gate lifted",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": "2026-01-15"
+  },
+  {
+   "name": "sweep-a count of entries, not gates",
+   "files": [
+    "docs/ledger/TD-182.md"
+   ],
+   "subject": "ledger: gate sweep 2026-01-15 — 1 gate lifted",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": "2026-01-15"
+  }
+ ],
+ "sweep_subjects": {
+  "writer": [
+   {
+    "day": "2026-01-15",
+    "n": 1
+   },
+   {
+    "day": "2026-01-15",
+    "n": 2
+   },
+   {
+    "day": "2026-01-15",
+    "n": 10
+   },
+   {
+    "day": "2026-01-15",
+    "n": 0
+   },
+   {
+    "day": "2026-01-15",
+    "n": -1
+   },
+   {
+    "day": "2026-01-15",
+    "n": 1000000000
+   },
+   {
+    "day": "2026-01-15",
+    "n": true
+   },
+   {
+    "day": "2026-01-15",
+    "n": "2"
+   },
+   {
+    "day": "2026-02-30",
+    "n": 1
+   },
+   {
+    "day": "15 January",
+    "n": 1
+   }
+  ],
+  "reader": [
+   "ledger: gate sweep 2026-01-15 — 2 gates lifted",
+   "ledger: gate sweep 2026-01-15 — 1 gate lifted",
+   "ledger: gate sweep 2026-01-15 — 10 gates lifted",
+   "ledger: gate sweep 2026-01-15 — 1 gates lifted",
+   "ledger: gate sweep 2026-01-15 — 2 gate lifted",
+   "ledger: gate sweep 2026-01-15 — 02 gates lifted",
+   "ledger: gate sweep 2026-01-15 — 0 gates lifted",
+   "ledger: gate sweep 2026-02-30 — 2 gates lifted",
+   "ledger: gate sweep 2026-01-15 - 2 gates lifted",
+   "ledger: gate sweep 2026-01-15 — 2 gates lifted ",
+   " ledger: gate sweep 2026-01-15 — 2 gates lifted",
+   "ledger: gate sweep 2026-01-15 — 2 gates lifted\n",
+   "ledger: gate sweep 2026-01-15 — 2 gates lifted (#12)",
+   "Ledger: gate sweep 2026-01-15 — 2 gates lifted",
+   "ledger: gate sweep — 2 gates lifted",
+   "ledger: gate sweep 2026-01-15 — ٢ gates lifted"
+  ]
+ }
 }
