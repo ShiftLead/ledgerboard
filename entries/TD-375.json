@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-375",
+ "holder": null,
  "branch": "build-td-375",
  "pr": 719,
  "entered_at": "2026-12-23T00:17:10Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "96ee00c0832e6660d52b0c97c670a77e30da9ef1",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "96ee00c0832e6660d52b0c97c670a77e30da9ef1",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-23T00:17:10Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 96ee00c0. Done when is met: note succeeds on a header field holding a comment and keeps the field as written, and fixtures hold it. Suite and fixtures pass (566 each), ruff is clean. The five new note fixtures and the run-on Status fixture give a different result on the old module; set_refused_new_comment passes on both and only guards the kept refusal. Compared old and new edit_entry on about 4000 combinations of field, comment placement, body and edit: every newly accepted edit kept the untouched header lines byte for byte and they read back the same. In a second small set, the only new refusals were edits that keep a Status whose comment closes further down, as the PR and SPEC say. Finding 1 (not blocking, already raised by the first review, still open): docs/ledger/TD-377.md names rename_ref only on a commented Blocked by, but a commented Part of naming the renamed id is refused the same way (reproduced); add Part of to its Why, Fix and Done when.",
+   "by": "ao-ledgerboard-protected-read-td-375",
+   "to": "merge",
+   "head": "96ee00c0832e6660d52b0c97c670a77e30da9ef1",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-375",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.356 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-23T00:17:56Z",
+    "ended": "2026-12-23T00:20:35Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 121806,
+      "cache_write": 56241,
+      "input": 6,
+      "output": 3143,
+      "turns": 3,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.5372
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-23T00:20:35Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-375": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "96ee00c0832e6660d52b0c97c670a77e30da9ef1",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
