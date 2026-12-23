@@ -8,6 +8,8 @@ import re
 import unittest
 from pathlib import Path
 
+from ledgerboard import COMMENT_RE
+
 RECORDS = Path(__file__).resolve().parent.parent / "docs" / "reviews"
 COLUMNS = ["id", "round", "by", "topic", "finding", "class", "status"]
 CLASSES = {"build-changing", "minor", "unlabelled"}
@@ -27,6 +29,17 @@ class FindingsTables(unittest.TestCase):
             headers = [n for n, line in enumerate(lines, 1) if line.startswith("|") and cells(line)[0] == "id"]
             if len(headers) > 1:
                 wrong.append(f"{path.name}: findings tables at lines {headers} (add the rows to the first)")
+        self.assertEqual(wrong, [])
+
+    def test_no_comment_hides_a_row(self):
+        wrong = []
+        for path in sorted(RECORDS.glob("TD-*.md")):
+            text = path.read_text(encoding="utf-8")
+            read = set(COMMENT_RE.sub("", text).split("\n"))
+            wrong += [f"{path.name}:{n}: the statistics lose or cut this row (a cell spells a comment opener ＜!--)"
+                      for n, line in enumerate(text.split("\n"), 1) if line.startswith("|") and line not in read]
+            wrong += [f"{path.name}:{n}: a comment opener in a row (spelt ＜!--)"
+                      for n, line in enumerate(text.split("\n"), 1) if line.startswith("|") and "<!--" in line]
         self.assertEqual(wrong, [])
 
     def test_each_finding_names_a_review_of_its_record(self):
