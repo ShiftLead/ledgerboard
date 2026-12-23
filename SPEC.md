@@ -812,7 +812,8 @@ vocabulary, a `Blocked by` item, a cycle) is `check()`'s, which the caller runs 
   dated `today`, making the Log at the end of the body if there is none (a Log that is not last is
   refused, as for `note`; the Status's notes are not lifted). A gate it keeps is not logged again, and a gate the value names twice is
   logged once, as first written. **The
-  gates the entry carried** are its `gate_items()`, compared by `_gate_key` (a person's name in any case), so
+  gates the entry carried** are the `gate_items()` of its `Blocked by` as read, HTML comments dropped (a comment
+  beside a gate hides none, and a gate inside a comment is not carried), compared by `_gate_key` (a person's name in any case), so
   `Decision (kim)` rewritten `decision (Kim)` is kept.
   From v2.8 `set` takes `title`, which replaces the heading's title, and `fields` may then be empty. The new title
   is stripped and refused when empty, more than one line, or holding `\r` or `<!--`. One equal to the entry's title
