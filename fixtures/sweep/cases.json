@@ -3539,6 +3539,28 @@
    ]
   },
   {
+   "name": "ask: a case's urls sets a board's pick key",
+   "entries": {
+    "TD-1": {
+     "blocked": "decision (pat)"
+    }
+   },
+   "boards": {
+    "widgets": {},
+    "alpha": {},
+    "beta": {}
+   },
+   "people": {
+    "widgets": "sam"
+   },
+   "urls": {
+    "alpha": "git@a.example:acme/alpha.git"
+   },
+   "days": [
+    "2026-11-03"
+   ]
+  },
+  {
    "name": "file: an open item of another kind in the broken-check act's words does not stop the act",
    "entries": {
     "TD-1": {
