@@ -29,6 +29,7 @@
                                           [--superseded-by ID | --dropped] [--also FILE...]
     python3 -m ledgerboard.ledger reopen TD-n --why W [--also FILE...]
     python3 -m ledgerboard.ledger renumber TD-n --id TD-m [--take NONCE] [--also FILE...]
+    python3 -m ledgerboard.ledger prefix NAME
         every command: [--ledger PATH] [--resolved FILE] [--today D] [--json]; every write: [--plan];
         a gated write (every write but fmt, migrate-body, split and relink): [--base PATH]
 
@@ -46,6 +47,9 @@ as the caller reads it from its default branch), else the ledger as it stands. S
 never blocks an unrelated write. ``cross-repo`` and every ℹ the write brings, on an entry it changed or on
 another, are notes, never refusals.
 ``fmt``, ``migrate-body``, ``split`` and ``relink`` run no ``gate()``, so they take no ``--base``.
+
+An id is ``<PREFIX>-<n>`` (v4.0, SPEC *An entry's id*), written ``TD-n`` here: typed in any case, with any prefix
+the ledger lists, and written as its entry's heading spells it.
 
 It never runs git, the network or anything of a consumer's. The caller passes what lies outside the
 files: the entry's id (``new --id``, taken from its counter), who filed it (``--by``, ``--session``), the
@@ -76,6 +80,10 @@ from . import (
     ENTRY_FILE_RE,
     ID_ITEM_RE,
     LEDGER_ARCHIVE,
+    LEDGER_README,
+    PREFIX_SHAPE,
+    REFUSED_PREFIXES,
+    TD_PREFIX,
     XREPO_ITEM_RE,
     Refused,
     Resolve,
@@ -83,6 +91,8 @@ from . import (
     _entry_sections,
     _keyed,
     _left_with_open_parts,
+    _num,
+    _prefix_line,
     archive_path,
     archive_plan,
     canonical,
@@ -94,6 +104,7 @@ from . import (
     entry_text,
     field_key,
     first_word,
+    format_major,
     heading_nums,
     lift_gate,
     load,
@@ -102,6 +113,7 @@ from . import (
     one_run,
     parse_gates,
     pickable,
+    prefixes,
     rank,
     rank_path,
     reassign_gate,
@@ -117,7 +129,7 @@ from .board import Plan, write
 
 LEDGER_DIR, LEDGER_FILE = "docs/ledger", "docs/technical_debt.md"  # the defaults, relative to the working directory
 ALIASES = ("type", "owner", "kind")  # --type X is --where type=X, and so on
-WRITES = ("fmt", "migrate-body", "new", "set", "note", "edit", "archive", "reopen", "renumber", "lift", "split", "relink")
+WRITES = ("fmt", "migrate-body", "new", "set", "note", "edit", "archive", "reopen", "renumber", "lift", "split", "relink", "prefix")
 # `new`'s and `set`'s header flags, in the canonical order: (option dest, field name)
 FIELDS = (("priority", "Priority"), ("type", "Type"), ("added", "Added"), ("owner", "Owner"), ("kind", "Kind"),
           ("status", "Status"), ("blocked_by", "Blocked by"), ("part_of", "Part of"), ("location", "Location"))
@@ -228,6 +240,7 @@ class Ledger:
 
     def entry_file(self, tid: str) -> tuple[str, bool]:
         """(the file holding ``tid``, whether it is archived); Unusable when it is in neither directory."""
+        tid = tid_of(tid, prefixes(self.texts()[0]))  # typed: any case, this ledger's prefix (v4.0)
         found = entry_path(self.path, tid, self.ls)
         if found is None:
             raise Unusable(f"{tid} is in neither {self.path} nor its archive")
@@ -245,11 +258,64 @@ def _today(today: str | date | datetime | None) -> str:
         raise Unusable(str(e)) from None
 
 
-def tid_of(tid: str) -> str:
-    """An id at the ledger's width, ``TD-`` and at least three digits (``TD-3`` is ``TD-003``)."""
-    if not ID_ITEM_RE.match(tid or "") or int(tid[3:]) < 1:
+def tid_of(tid: str, names: Sequence[str] = (TD_PREFIX,)) -> str:
+    """A typed id (any case, v4.0) at the ledger's width: its prefix, one of ``names`` (``prefixes()``), and at
+    least three digits (``td-3`` is ``TD-003``)."""
+    got = str(tid or "").upper() if str(tid or "").isascii() else ""
+    if not ID_ITEM_RE.match(got) or _num(got) < 1:
         raise Unusable(f"an entry's id is TD-n, n from 1, not {tid!r}")
-    return f"TD-{int(tid[3:]):03d}"
+    name = got.split("-", 1)[0]
+    if name not in names:
+        raise Unusable(f"{tid}: {name} is no prefix of this ledger, which has {', '.join(names)}")
+    return f"{name}-{_num(got):03d}"
+
+
+def _names(led: Ledger) -> tuple[str, ...]:
+    return prefixes(led.texts()[0])
+
+
+def _spelled(led: Ledger) -> dict[int, str]:
+    """Each number's id as its entry's heading spells it, open before archived."""
+    out: dict[int, str] = {}
+    for text in led.texts():
+        for e in entries(text):
+            out.setdefault(_num(e["id"]), e["id"])
+    return out
+
+
+TYPED_ID_RE = re.compile(r"^(?P<repo>.*#)?(?P<prefix>[A-Za-z]{2,6})-(?P<num>\d+)$")
+
+
+def _respell(led: Ledger, ref: str, spelled: Mapping[int, str] | None = None) -> str:
+    """A typed id as a writer writes it (v4.0): a local one whose case or prefix differs from its entry's heading
+    takes the heading's spelling, one the ledger holds no entry of its capitals; another repo's its capitals; and
+    anything else, an id spelled with its heading's prefix among it, as given."""
+    m = TYPED_ID_RE.match(ref) if ref.isascii() else None
+    if not m:
+        return ref
+    name, num = m["prefix"].upper(), int(m["num"])
+    if name not in _names(led):
+        return ref if m["repo"] is None else f"{m['repo']}{name}-{m['num']}"
+    held = None if m["repo"] else (spelled if spelled is not None else _spelled(led)).get(num)
+    if held is not None and held.split("-", 1)[0] != m["prefix"]:
+        return held
+    return f"{m['repo'] or ''}{name}-{m['num']}"
+
+
+def _respell_fields(led: Ledger, fields: Sequence[tuple[str, str]]) -> list[tuple[str, str]]:
+    """``fields`` with each id a Blocked by or a Part of names spelled by ``_respell()``."""
+    spelled = _spelled(led)
+    out = []
+    for name, value in fields:
+        key = field_key(name)
+        if key == "blocked by" and value:
+            parts = re.split(r"(,)", value)
+            value = "".join(x.replace(x.strip(), _respell(led, x.strip(), spelled)) if x.strip() else x
+                            for x in parts)
+        elif key == "part of" and value:
+            value = re.sub(r"^(\s*)([^\s,;.:]+)", lambda m: m[1] + _respell(led, m[2], spelled), value)
+        out.append((name, value))
+    return out
 
 
 # -- links ---------------------------------------------------------------------------------------------
@@ -348,16 +414,17 @@ def plan_new(led: Ledger, tid: str, title: str, fields: Sequence[tuple[str, str]
     defaults to today, Status to Open. A ``Location`` among ``fields`` is written as the ``**Location:**``
     body section after the Why (v2.7), never as a header field."""
     _writable(led)
-    tid = tid_of(tid)
     text, arch = led.texts()
+    tid = tid_of(tid, prefixes(text))
     files = {int(m.group(1)) for p in led.files if (m := ENTRY_FILE_RE.match(os.path.basename(p)))}
-    if int(tid[3:]) in heading_nums(text) | heading_nums(arch) | files:
+    if _num(tid) in heading_nums(text) | heading_nums(arch) | files:
         raise Unusable(f"{tid} is in the ledger or its archive already")
     day = _today(today)
     if sum(field_key(n) == "location" for n, _ in fields) > 1:
         raise Unusable("a field is given twice: location")
     loc = [v for n, v in fields if field_key(n) == "location" and str(v or "").strip()]
     fields = [(n, v) for n, v in fields if field_key(n) != "location"]  # v2.7: a body section, not a header field
+    fields = _respell_fields(led, fields)
     given = {field_key(n) for n, _ in fields}
     out = list(fields)
     if "added" not in given:
@@ -378,6 +445,8 @@ def plan_new(led: Ledger, tid: str, title: str, fields: Sequence[tuple[str, str]
         # section (v4.0: a header Ask's) was added so too, and the Location after it
         at = 2 if len(sections) > 1 and sections[1][0] == "Context" else 1
         sections = [*sections[:at], ("Location", str(loc[0]).strip()), *sections[at:]]
+    if filed is not None and filed.get("while"):
+        filed = dict(filed, **{"while": _respell(led, filed["while"])})
     entry = entry_text(tid, title, out, sections, filed=dict(filed, today=day) if filed is not None else None,
                        declared_fields=tuple(declared(text)[0]))  # v2.8: a section never named as a header field
     path = _join(led.path, f"{tid}.md")
@@ -388,6 +457,7 @@ def plan_new(led: Ledger, tid: str, title: str, fields: Sequence[tuple[str, str]
 def _open_entry(led: Ledger, tid: str, why: str = "it is edited only once reopened") -> tuple[str, str]:
     """(path, raw text) of open entry ``tid``; Unusable for one archived or in neither directory."""
     _writable(led)
+    tid = tid_of(tid, _names(led))
     path, archived = led.entry_file(tid)
     if archived:
         raise Unusable(f"{tid} is archived ({path}): {why}")
@@ -399,6 +469,7 @@ def _noted_entry(led: Ledger, tid: str) -> tuple[str, str]:
     the closed set, written where it is in ``archive/``; Refused for an archived one whose Status is not, whose
     notes ``note`` would lift into the Log (*The closed Status set*'s cure); Unusable for one in neither directory."""
     _writable(led)
+    tid = tid_of(tid, _names(led))
     path, archived = led.entry_file(tid)
     text = led.files[path]
     if archived and (problem := status_problem(text, archived=True)):
@@ -498,6 +569,7 @@ def plan_edit(led: Ledger, action: str, tid: str, *, fields: Mapping[str, str] |
     if action != "set" and (ask is not None or context is not None):
         raise Unusable(f"{action} takes no ask or context: --ask and --context are set's")
     if action == "set":
+        fields = dict(_respell_fields(led, list((fields or {}).items())))
         lifted = _gate_route(text, dict(fields or {}), day, **route)
         if ask is not None:  # v3.1: the Ask written in the same write as its gate
             tid_ = entries(text)[0]["id"]
@@ -612,8 +684,10 @@ def plan_archive(led: Ledger, tid: str, why: str, *, pr: int | None = None, poin
     tid = entries(text)[0]["id"] if entries(text) else tid
     also = _also(also, led)
     day = _today(today)
+    if superseded_by is not None:
+        superseded_by = _respell(led, superseded_by)
     if superseded_by is not None and ID_ITEM_RE.match(superseded_by):
-        superseded_by = tid_of(superseded_by)  # a local successor at the ledger's width
+        superseded_by = tid_of(superseded_by, _names(led))  # a local successor at the ledger's width
     ledger_text, arch = led.texts()
     plan = archive_plan(ledger_text, arch, tid, superseded_by=superseded_by, dropped=dropped, resolve=resolve)
     kw = {k: v for k, v in (("pr", pr), ("pointer", pointer), ("as_is", as_is or None),
@@ -639,6 +713,7 @@ def plan_reopen(led: Ledger, tid: str, why: str, *, also: Mapping[str, str] | No
     """Archived entry ``tid`` reopened (``edit_entry()``'s reopened form) and moved back into the ledger, its
     links rewritten as ``plan_archive()`` rewrites them."""
     _writable(led)
+    tid = tid_of(tid, _names(led))
     path, archived = led.entry_file(tid)
     if not archived:
         raise Unusable(f"{tid} is open ({path}): only an archived entry is reopened")
@@ -654,9 +729,9 @@ def plan_reopen(led: Ledger, tid: str, why: str, *, also: Mapping[str, str] | No
     return Plan("reopen", None, changes, {"id": tid, "moved": {"from": path, "to": dst}, "notes": notes})
 
 
-def _mentions(tid: str, files: Mapping[str, str | None]) -> list[str]:
+def _mentions(tid: str, names: Sequence[str], files: Mapping[str, str | None]) -> list[str]:
     """Each line of ``files`` that names ``tid`` in prose (``TD-7`` is ``TD-007``), as ``path:line: text``."""
-    rx = re.compile(rf"(?<![A-Za-z0-9_#/.-])TD-0*{int(tid[3:])}(?!\d)")
+    rx = re.compile(rf"(?<![A-Za-z0-9_#/.-])(?:{'|'.join(names)})-0*{_num(tid)}(?!\d)")
     return [f"{p}:{n}: {ln.strip()[:200]}" for p, t in sorted(files.items()) if t
             for n, ln in enumerate(t.splitlines(), 1) if rx.search(ln)]
 
@@ -670,12 +745,12 @@ def plan_renumber(led: Ledger, tid: str, new: str, *, take: str | None = None, a
     prose are listed (``mentions``), for the caller to judge; prose is never rewritten."""
     path, text = _open_entry(led, tid, "an archived entry is not renumbered")
     old = entries(text)[0]["id"] if entries(text) else tid
-    new = tid_of(new)
+    new = tid_of(new, _names(led))
     also = _also(also, led)
     day = _today(today)
     ledger_text, arch = led.texts()
     files = {int(m.group(1)) for p in led.files if (m := ENTRY_FILE_RE.match(os.path.basename(p)))}
-    if int(new[3:]) in heading_nums(ledger_text) | heading_nums(arch) | files:
+    if _num(new) in heading_nums(ledger_text) | heading_nums(arch) | files:
         raise Unusable(f"{new} is in the ledger or its archive already")
     out = edit_entry(text, "renumber", new=new)
     if take is not None:
@@ -683,7 +758,7 @@ def plan_renumber(led: Ledger, tid: str, new: str, *, take: str | None = None, a
     dst = _join(os.path.dirname(path), f"{new}.md")
     out = relink(out, os.path.dirname(path), os.path.dirname(dst), {path: dst})
     changes: dict[str, str | None] = {path: None, dst: out}
-    rx = re.compile(rf"TD-0*{int(old[3:])}(?!\d)")
+    rx = re.compile(rf"(?:{'|'.join(_names(led))})-0*{_num(old)}(?!\d)")
     for p, t in sorted(led.files.items()):
         if p == path or not ENTRY_FILE_RE.match(os.path.basename(p)) or not rx.search(t):
             continue
@@ -703,7 +778,7 @@ def plan_renumber(led: Ledger, tid: str, new: str, *, take: str | None = None, a
             changes[p] = got
     rank_file = rank_path(led.path)
     rank_text = led.read(rank_file)
-    key = next((k for t, k in rank(rank_text or "")[0].items() if int(t[3:]) == int(old[3:])), None)
+    key = next((k for t, k in rank(rank_text or "")[0].items() if _num(t) == _num(old)), None)
     if key is not None:
         changes[rank_file] = set_rank(led.files.get(rank_file, rank_text), {old: None, new: key})
     changes = _relinked(led, changes, also, {path: dst})
@@ -711,7 +786,7 @@ def plan_renumber(led: Ledger, tid: str, new: str, *, take: str | None = None, a
     notes = _gated(led, changes, also, base=base, resolve=resolve, today=day)
     after = {**{p: t for p, t in led.files.items() if p != path}, **also, **changes}
     return Plan("renumber", None, changes, {"id": new, "was": old, "moved": {"from": path, "to": dst},
-                                            "mentions": _mentions(old, after), "notes": notes})
+                                            "mentions": _mentions(old, _names(led), after), "notes": notes})
 
 
 def _split_targets(out: str, rels) -> dict[int, str]:
@@ -790,7 +865,7 @@ def plan_fmt(led: Ledger, ids: Sequence[str] = ()) -> Plan:
     refuses is reported with why and left alone. A format pass has no commit subject: the caller names it."""
     _writable(led)
     if ids:
-        paths = [led.entry_file(tid_of(t))[0] for t in ids]
+        paths = [led.entry_file(t)[0] for t in ids]
     else:
         paths = [p for d in (led.path, _join(led.path, LEDGER_ARCHIVE)) for p in sorted(
             (p for p in led.files if os.path.normpath(os.path.dirname(p)) == os.path.normpath(d)
@@ -818,7 +893,7 @@ def plan_migrate_body(led: Ledger, ids: Sequence[str] = ()) -> Plan:
     with why and left alone, and one with no declared rewrite is already migrated, left as it is. No ``gate()`` runs:
     its PR's ``--check --base`` reads it. The caller names the commit."""
     _writable(led)
-    paths = [led.entry_file(tid_of(t))[0] for t in ids] if ids else [p for p, _ in _entry_paths(led)]
+    paths = [led.entry_file(t)[0] for t in ids] if ids else [p for p, _ in _entry_paths(led)]
     fields = tuple(declared(led.texts()[0])[0])
     changes: dict[str, str] = {}
     refused = []
@@ -842,6 +917,42 @@ def _entry_paths(led: Ledger) -> list[tuple[str, bool]]:
         (p for p in led.files if os.path.normpath(os.path.dirname(p)) == os.path.normpath(d)
          and ENTRY_FILE_RE.match(os.path.basename(p))),
         key=lambda p: int(ENTRY_FILE_RE.match(os.path.basename(p)).group(1)))]
+
+
+def plan_prefix(led: Ledger, name: str, *, base: Ledger | None = None, resolve: Resolve | None = None, today: str | None = None) -> Plan:
+    """The ledger's `Prefix:` line written with ``name`` first and the names it had after it (v4.0, SPEC *An entry's
+    id*), and nothing else: never the version, which a ledger declares first — one below 4 is refused."""
+    _writable(led)
+    path = _join(led.path, LEDGER_README)
+    text = led.files.get(path, "")
+    if format_major(led.texts()[0]) < 4:
+        raise Refused(f"{path} does not declare `Ledgerboard: 4`, which a ledger with a `Prefix:` line must: move "
+                      "the ledger to 4 first, in a change of its own, then name it")
+    if not re.fullmatch(PREFIX_SHAPE, name) or name == TD_PREFIX or name in REFUSED_PREFIXES:
+        raise Refused(f"a prefix is two to six capital letters, not `TD` and not one of "
+                      f"{' '.join(sorted(REFUSED_PREFIXES))} — not {name!r}")
+    names, bad, written = _prefix_line(led.texts()[0])
+    if bad:
+        raise Refused(f"{path}: its `Prefix:` line cannot be read ({'; '.join(bad)}) — mend it by hand")
+    if names[:1] == (name,):
+        return Plan("prefix", None, {}, {"prefixes": list(names), "notes": []})
+    line = f"Prefix: {', '.join([name, *[x for x in names if x != name]])}"
+    nl = "\r\n" if "\r\n" in text else "\n"
+    hidden = [m.span() for m in COMMENT_RE.finditer(text)]
+
+    def shown(rx: str) -> re.Match | None:
+        return next((m for m in re.finditer(rx, text, re.MULTILINE)
+                     if not any(a <= m.start() < b for a, b in hidden)), None)
+
+    at = shown(r"^Prefix:[^\r\n]*" if written else r"^Ledgerboard:[ \t]*\d+[ \t]*")
+    if at is None:
+        raise Refused(f"{path}: the line to write beside is not in the README — write the `Prefix:` line by hand")
+    out = text[: at.start()] + line + text[at.end():] if written else \
+        f"{text[: at.end()]}{nl}{nl}{line}{text[at.end():]}"
+    if prefixes(out) != (name, *[x for x in names if x != name], TD_PREFIX):
+        raise Refused(f"{path}: the line would not read back as written — write it by hand")
+    notes = gate(led, {path: out}, base=base, resolve=resolve, today=_today(today))
+    return Plan("prefix", None, {path: out}, {"prefixes": [name, *[x for x in names if x != name]], "notes": notes})
 
 
 def apply(plan: Plan) -> list[str]:
@@ -895,7 +1006,8 @@ def archive_loss(led: Ledger, base: Ledger) -> list[dict]:
         return []
     now, live = heading_nums(arch), heading_nums(text)
     lost, back = sorted(was - now - live), sorted((was - now) & live)
-    ids = lambda ns: ", ".join(f"TD-{n:03d}" for n in ns)  # noqa: E731
+    spelled = {_num(e["id"]): e["id"] for e in entries(base.texts()[1])}
+    ids = lambda ns: ", ".join(f"{spelled[n].split('-')[0]}-{n:03d}" for n in ns)  # noqa: E731
     out = []
     if lost:
         out.append({"level": "error", "id": None, "field": None, "kind": "archive-loss", "standing": False,
@@ -1010,7 +1122,8 @@ def _write_parser(cmd: str) -> argparse.ArgumentParser:
         "renumber": "give an open entry the id the caller took: its file, heading, the fields naming it, its rank line",
         "lift": "lift one gate from an open entry and log it in one of the fixed gate lifted shapes",
         "split": "split a v1 ledger file into its v2 directory, its links rewritten",
-        "relink": "point the given files' links into a split v1 ledger at its entry files"}[cmd])
+        "relink": "point the given files' links into a split v1 ledger at its entry files",
+        "prefix": "give the ledger's entries a short name of the repo's own, on a ledger at Ledgerboard: 4 (v4.0)"}[cmd])
     if cmd in ("fmt", "migrate-body"):
         ap.add_argument("ids", nargs="*", metavar="TD-n", help="the entries to rewrite; default: every entry")
         ap.add_argument("--check", action="store_true", help="list the entries that would change; write nothing")
@@ -1023,6 +1136,8 @@ def _write_parser(cmd: str) -> argparse.ArgumentParser:
         ap.add_argument("files", nargs="+", metavar="FILE", help="the files whose links into the v1 ledger are rewritten")
         ap.add_argument("--was", metavar="FILE", help="the v1 ledger file it was split from; default: "
                                                       "technical_debt.md beside the directory")
+    elif cmd == "prefix":
+        ap.add_argument("name", metavar="NAME", help="two to six capital letters; the names the line had are kept")
     elif cmd == "new":
         ap.add_argument("--id", required=True, metavar="TD-n", help="the entry's id, taken by the caller")
         ap.add_argument("--title", required=True)
@@ -1131,6 +1246,8 @@ def _build(cmd: str, a: argparse.Namespace, resolve: Resolved) -> Plan:
     if cmd == "migrate-body":
         return plan_migrate_body(led, a.ids)
     base = Ledger.open(a.base) if a.base else None
+    if cmd == "prefix":
+        return plan_prefix(led, a.name, base=base, resolve=resolve, today=a.today)
     if cmd in ("new", "set"):
         loc = [f for f in a.field if field_key(f.partition("=")[0]) == "location"]
         if cmd == "new" and loc:
@@ -1178,38 +1295,38 @@ def _build(cmd: str, a: argparse.Namespace, resolve: Resolved) -> Plan:
             raise Unusable("only one section can come from stdin")
         ask = _read_src("--ask", a.ask) if a.ask is not None else None
         context = _read_src("--context", a.context) if a.context is not None else None
-        return plan_edit(led, "set", tid_of(a.id), fields=fields, by=a.by, answer=a.answer, suffix=_suffix(a),
+        return plan_edit(led, "set", a.id, fields=fields, by=a.by, answer=a.answer, suffix=_suffix(a),
                          override=a.override, why=a.why, base=base, resolve=resolve, today=a.today, title=a.title,
                          ask=ask, context=context, delegate=a.delegate, scope=a.scope)
     if cmd == "lift":
         people = [x.strip() for x in a.people.split(",") if x.strip()] if a.people is not None else None
-        return plan_lift(led, tid_of(a.id), a.gate, a.by, answer=a.answer, evidence=a.evidence, suffix=_suffix(a),
+        return plan_lift(led, a.id, a.gate, a.by, answer=a.answer, evidence=a.evidence, suffix=_suffix(a),
                          people=people, answered_by=a.answered_by, base=base, resolve=resolve, today=a.today)
     if cmd == "note":
-        return plan_edit(led, "note", tid_of(a.id), words=a.words, base=base, resolve=resolve, today=a.today)
+        return plan_edit(led, "note", a.id, words=a.words, base=base, resolve=resolve, today=a.today)
     if cmd in ("archive", "reopen", "renumber"):
         also = {p: _read_raw(p) for p in dict.fromkeys(a.also)}
         kw = {"also": also, "base": base, "resolve": resolve, "today": a.today}
         if cmd == "renumber":
-            return plan_renumber(led, tid_of(a.id), a.new, take=a.take, **kw)
+            return plan_renumber(led, a.id, a.new, take=a.take, **kw)
         if cmd == "reopen":
-            return plan_reopen(led, tid_of(a.id), a.why, **kw)
+            return plan_reopen(led, a.id, a.why, **kw)
         if (a.superseded_by or a.dropped) and (a.pr is not None or a.pointer is not None or a.as_is):
             raise Unusable("--pr, --pointer and --as-is are a Resolved archive's: a superseded or dropped entry "
                            "keeps its Why and Fix")
-        return plan_archive(led, tid_of(a.id), a.why, pr=a.pr, pointer=a.pointer, as_is=a.as_is,
+        return plan_archive(led, a.id, a.why, pr=a.pr, pointer=a.pointer, as_is=a.as_is,
                             superseded_by=a.superseded_by, dropped=a.dropped, **kw)
     if a.remove and a.src is not None:
         raise Unusable("--remove takes no --from: it removes the section")
     if a.remove:
-        return plan_edit(led, "edit", tid_of(a.id), section=a.section, remove=True, base=base, resolve=resolve,
+        return plan_edit(led, "edit", a.id, section=a.section, remove=True, base=base, resolve=resolve,
                          today=a.today)
     if a.src is None:
         raise Unusable("give --from FILE|- with the section's text, or --remove")
     words = _read_src("--from", a.src).strip()
     if not words:
         raise Unusable("--from is empty: a section is never emptied by edit")
-    return plan_edit(led, "edit", tid_of(a.id), section=a.section, words=words, base=base, resolve=resolve,
+    return plan_edit(led, "edit", a.id, section=a.section, words=words, base=base, resolve=resolve,
                      today=a.today)
 
 

@@ -43,6 +43,18 @@
   {
    "subject": "TD-1234567890 [skip ci]",
    "body": ""
+  },
+  {
+   "subject": "SL-140 [skip ci]",
+   "body": "by: kim\ntake: 7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c\n"
+  },
+  {
+   "subject": "SL-141..SL-142 [skip ci]",
+   "body": "by: kim\ntake: 7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c\n"
+  },
+  {
+   "subject": "SL-141..TD-142 [skip ci]",
+   "body": "by: kim\ntake: 7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c\n"
   }
  ],
  "next_id": [
@@ -1268,6 +1280,93 @@
      "take": "9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c"
     }
    ]
+  },
+  {
+   "name": "spelled_as_its_take",
+   "new": [
+    7
+   ],
+   "takes": [
+    {
+     "ids": [
+      7
+     ],
+     "prefix": "SL",
+     "sha": "abc1234",
+     "date": "2026-01-15",
+     "by": "kim",
+     "take": "7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c"
+    }
+   ],
+   "entries": [
+    "# L\n\nLedgerboard: 4\nPrefix: SL\n\n## SL-007: x\n\n**Priority:** Medium\n**Added:** 2026-01-02\n**Status:** Open\n**Id take:** 7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c\n\n**Why:** an invented reason.\n"
+   ],
+   "branch": null
+  },
+  {
+   "name": "taken_before_the_name",
+   "new": [
+    7
+   ],
+   "takes": [
+    {
+     "ids": [
+      7
+     ],
+     "sha": "abc1234",
+     "date": "2026-01-15",
+     "by": "kim",
+     "take": "7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c"
+    }
+   ],
+   "entries": [
+    "# L\n\nLedgerboard: 4\nPrefix: SL\n\n## TD-007: x\n\n**Priority:** Medium\n**Added:** 2026-01-02\n**Status:** Open\n**Id take:** 7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c\n\n**Why:** an invented reason.\n"
+   ],
+   "branch": null
+  },
+  {
+   "name": "spelled_unlike_its_take",
+   "new": [
+    7
+   ],
+   "takes": [
+    {
+     "ids": [
+      7
+     ],
+     "prefix": "SL",
+     "sha": "abc1234",
+     "date": "2026-01-15",
+     "by": "kim",
+     "take": "7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c"
+    }
+   ],
+   "entries": [
+    "# L\n\nLedgerboard: 4\nPrefix: SL\n\n## TD-007: x\n\n**Priority:** Medium\n**Added:** 2026-01-02\n**Status:** Open\n**Id take:** 7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c\n\n**Why:** an invented reason.\n"
+   ],
+   "branch": null
+  },
+  {
+   "name": "no_take_and_not_the_current_prefix",
+   "new": [
+    7
+   ],
+   "takes": [
+    {
+     "ids": [
+      9
+     ],
+     "prefix": "SL",
+     "sha": "abc1234",
+     "date": "2026-01-15",
+     "by": "kim",
+     "take": "7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c"
+    }
+   ],
+   "entries": [
+    "# L\n\nLedgerboard: 4\nPrefix: SL\n\n## TD-007: x\n\n**Priority:** Medium\n**Added:** 2026-01-02\n**Status:** Open\n**Id take:** 7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c\n\n**Why:** an invented reason.\n"
+   ],
+   "branch": null
   }
  ]
 }

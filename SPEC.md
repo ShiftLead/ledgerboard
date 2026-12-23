@@ -12,6 +12,47 @@ A ledger is a Markdown file (by convention `docs/technical_debt.md`) with an arc
 (`docs/technical_debt_archive.md`). HTML comments are not read: a seed's commented-out example
 entry is not an entry.
 
+**An entry's id** (v4.0, TD-389) is `<PREFIX>-<n>`: `TD-160`, or `SL-161` in a repo that has taken a short name of
+its own. **Where this text writes `TD-n` or `TD-NNN`, an entry's id is meant, whatever its prefix.**
+
+- **The line.** A preamble line in the ledger's `README.md`, `Prefix: SL`, or `Prefix: SHL, SL` with the current name
+  first and every name the repo has had after it. A name is two to six capital letters, `[A-Z]{2,6}`. `TD` is never
+  written on the line, since every ledger reads it. These are refused, being words that stand before a number in
+  ordinary text (`REFUSED_PREFIXES`): `AES BASE CP CVE CWE EC GMT GPT HTTP IEEE IPV ISO MD PEP PR RFC RSA SHA SSL
+  TLS USB UTC UTF`. `prefixes(ledger)` gives a ledger's, the current one first and `TD` last: `("TD",)` with no line.
+- **The version.** A ledger with the line declares `Ledgerboard: 4` (*Versions*). One that declares 4 with no line is
+  valid and is on `TD`. A ledger with no line reads and writes as before.
+- **The faults**, each an error of `check()`, never standing and never a skip: `prefix-line` (a second line, or a name
+  that is empty, not `[A-Z]{2,6}`, `TD`, refused or listed twice); `prefix-version` (a line under a major below 4);
+  `prefix-unlisted` (an entry, open or archived, spelled with a prefix the line does not list: it is read all the
+  same); `prefix-dropped`, in its place where the ledger before the edit (`old`) listed it, so a name leaves the line
+  only where no entry is spelled with it. A file whose heading's prefix is not its name's is `v2_problems()`'s, as a
+  number that is not its name's is.
+- **The number alone tells two entries of a repo apart.** Ids match by number, as `TD-7` and `TD-007` do, so one
+  ledger holds one entry per number whatever its prefix. The prefix is the entry's own spelling, the one its heading
+  and its file name carry.
+- **Where a field or a name can hold only an id** (a heading, a file name, `Blocked by`, `Part of`, `Parts:`, a rank
+  line, a take's subject, a queue, lift or question subject, a Log line's ids) it is read by its shape. A listed
+  prefix that is not its entry's finds that entry and is flagged, `wrong-prefix` (ℹ, an error on an entry the edit
+  changed; on a rank line an ℹ of kind `rank`). A prefix the ledger never had finds nothing: a `Blocked by` item
+  keeps its block (`blocked-unknown`), a `Part of` names no parent (`part-of-item`) and a rank line is not read
+  (`rank`), each naming the prefixes there are.
+- **Prose** (a title, a body, a board's `Context`) reads a bare id only for `TD` and the ledger's own prefixes, in
+  capitals, so `UTF-8` and `SHA-256` are words, and so is `LB-4` where the ledger does not list `LB`. A name other
+  than `TD` is never read out of the tail of a longer capital word (`XSL-9`). `<repo>#<id>` is read by shape, the
+  repo saying what it is. The resolver answers one whose prefix that repo does not have as `unresolved`, naming the
+  ones it has; or its mapping gives that repo's `prefixes`, and the module does so for it.
+- **A board and an archive read alone** carry no line. `prefixed(names)` is a scope inside which prose reads those
+  names too: a caller passes what `prefixes()` gave. The functions that are given the ledger or its entries open one
+  themselves (the merge gate's verdicts from their trees; `sweep()`, `covers()`, `closes()`, `decide_lift()` and
+  `parts_problems()` from the entry texts), and the board writer opens one from `ledger/` beside the board, or
+  `--ledger`. A consumer that calls `context_refs()`, `item_file()`, `edit_item()`, `board_problems()` or
+  `title_problems()` itself opens it.
+- **Writing.** A writer spells an entry's id as its heading does. An id typed as an argument (`ledger.py`'s entry and
+  its `--blocked-by`, `--part-of`, `--superseded-by` and `--while`; the board writer's `--parts` and `rank --set`)
+  takes any case, and one typed with another of the ledger's prefixes is written with the entry's own. An id spelled
+  with its heading's prefix is written as given, its padding too.
+
 **Entries.** An entry starts at a `## TD-NNN: title` heading and runs to the next `## ` heading of
 any kind. `TD-` plus a number (zero-padded to three digits by convention), assigned in order, never
 reused. The title is the rest of the heading's own line: one that is empty, or only an HTML comment, reads as an
@@ -508,7 +549,7 @@ directory** (by convention `docs/ledger/`) with one file per entry, and no store
 
 ```
 docs/ledger/
-  README.md        # the opening prose, then the preamble lines: Ledgerboard: 2, Fields: …
+  README.md        # the opening prose, then the preamble lines: Ledgerboard: 2 (or 4), Fields: …, Prefix: …
   TD-160.md        # one entry: its `## TD-160: title` heading to the end of its text
   rank.yml         # the rank file (rank_path() of the directory)
   archive/
@@ -516,7 +557,8 @@ docs/ledger/
 ```
 
 - **An entry file** is named `TD-NNN.md`, the id spelled as its heading spells it (`TD-24.md`); the
-  title lives only in the heading, so a retitle never renames a file. An entry is a `TD-*.md` file
+  title lives only in the heading, so a retitle never renames a file. (From v4.0 the name may carry another prefix,
+  `SL-161.md`: *An entry's id*.) An entry is a `TD-*.md` file
   directly in the directory or in `archive/`; any other file there is not an entry.
 - **`README.md`** holds what a v1 ledger holds before its first `## ` heading, and declares
   `Ledgerboard: 2` on a preamble line.
@@ -564,7 +606,8 @@ A ledger's ids are handed out by **a counter**: the branch `cadence/ledger-ids` 
 merged and never checked out. Its tip's tree holds one file, `LAST`, the last id given as a number. **A take**
 is one commit whose parent is the tip it read, pushed as a fast-forward, so the server takes it only if nobody
 moved the tip. Its subject is the id, or the range it gives, then `[skip ci]`: `TD-125 [skip ci]`,
-`TD-126..TD-127 [skip ci]`. Its body is `name: value` lines: `by` (who took it: a name, or a hash of a session's
+`TD-126..TD-127 [skip ci]`, spelled with the prefix that was current (v4.0: `SL-128 [skip ci]`; a range's two ends
+carry one prefix). Its body is `name: value` lines: `by` (who took it: a name, or a hash of a session's
 id — the counter is public with its repo, so never the id or an address itself), `branch` (the branch the ids
 are for, left out when there is none), `host` (optional), and `take`, a 32-hex nonce, so no two takes are one
 commit. An entry carries its take's nonce as `**Id take:**`. Probing, fetching, pushing and retrying a refused
@@ -575,7 +618,8 @@ push are the consumer's; what the text means is the module's:
 - `next_id(last, ids, floor)` is `(n, warnings)`: one above the highest of `LAST` (absent or not a number is
   ignored, with a warning, as is one of more than 18 digits), the ids (the default branch's, and any the caller adds, such as open PRs' on a first
   take) and the floor (a front end's own last-given id).
-- `parse_take(subject, body)` reads one counter commit: `{ids, by, branch, host, take}`, the fields it has, or
+- `parse_take(subject, body)` reads one counter commit: `{ids, by, branch, host, take}`, the fields it has, and
+  from v4.0 `prefix` where it is not `TD`, or
   None for a commit that is not a take (another subject, a range that runs backwards, or one wider than 100 ids —
   the writers take at most 10; an id of more than nine digits is not read). A field's name is read as written,
   lower-case, the first of a name wins, and a `take` that is not 32 lower-case hex digits is left out.
@@ -590,6 +634,9 @@ push are the consumer's; what the text means is the module's:
     take, naming both ids, or of no take.
   - No `Id take` is `id-no-take` (fail). An entry's nonce is compared exactly.
   - An id whose entry is in none of `entries` is judged only as `id-untaken` or `id-before-counter`.
+  - `id-spelling` (fail, v4.0): a new entry is spelled as its take is, so an id taken as `TD-9` before a repo took a
+    name stays `TD-9`; one with no take carries the current prefix, read from whichever of `entries` holds a
+    `Prefix:` line.
   - `id-branch` (warn): the take names a branch that is neither `default` nor `branch`. `id-by-unhashed` (warn):
     its `by` is a bare session id or an email address.
   - A text names a take by its `by`, date and short sha, never its nonce.
@@ -2403,7 +2450,7 @@ A note never changes the exit code.
 `ledger.py`, beside the module and `board.py` in the `ledgerboard/` package, is the ledger writer over files:
 an importable library (`Ledger.open(path)`, then `plan_new`, `plan_edit`, `plan_archive`, `plan_reopen`,
 `plan_renumber`, `plan_lift`, `plan_split`, `plan_relink`, `plan_fmt`, `plan_migrate_body` (v3.3), each returning a `Plan`, and
-`apply(plan)`) and a command line (`python3 -m ledgerboard.ledger …`, a consumer's wrapper being the
+`apply(plan)`; from v4.0 `plan_prefix` too) and a command line (`python3 -m ledgerboard.ledger …`, a consumer's wrapper being the
 command people run). It reads the files it is given, applies the module's edit, and writes the files back; it
 never runs git, the network or anything of a consumer's. A report reads a v1 file or a v2 directory (*The
 ledger as a directory*); a write takes a v2 directory, and a v1 file is refused (*split first*). Run as a command, it
@@ -2417,6 +2464,10 @@ bytes of the file it names.
   error for an archived entry the base holds and the ledger has lost (`archive-loss`; one back in the ledger is
   `archive-reopened`, ℹ) and for each entry file that differs from the base's and is not in canonical form
   (`not-canonical`);
+- **`prefix NAME`** (v4.0, `plan_prefix`) writes the `Prefix:` line with `NAME` first and the names it had after it,
+  and nothing else, never the version: it refuses a ledger that does not declare `Ledgerboard: 4`, naming the move to
+  it, since that move is a change of its own, and a name that is none (*An entry's id*) or a line it cannot read.
+  Naming the current one changes nothing. A new line goes below the `Ledgerboard:` line;
 - **`new`** — one entry (`entry_text()`) at `<ledger>/TD-NNN.md`, its id `--id`'s, taken by the caller and written
   at three digits or more (`TD-3` as `TD-003`), refused when the ledger or its archive holds it. A flag per field
   (`--priority`, required, `--type`, `--added` (default today), `--owner`, `--kind`, `--status` (default `Open`),
@@ -2743,7 +2794,9 @@ This package's own command lines do not run it: the writer that holds the caller
 ## Versions
 
 A ledger or board may declare its major version on a preamble line, `Ledgerboard: 1`; none means 1 for a ledger,
-and 2 for a board file (v3.0: a board's v1 and v2 are one format).
+and 2 for a board file (v3.0: a board's v1 and v2 are one format). A ledger's majors are 1, 2 and, from v4.0, 4
+(`FORMAT_MAJOR`), and a board's newest is 3 (`BOARD_MAJOR`): **no ledger declares 3**, which `version_problem()` and
+`ids_held()` refuse, as releases before v4.0 did for its being newer than they read.
 A v2 ledger declares it in its `README.md`, which `load()` puts first.
 A v3 board declares it in its `README.md`, on any line outside an HTML comment (`board_major()`); a README that
 declares none reads as 3, and is named (*Reading a board*).
@@ -3509,6 +3562,15 @@ changes.
 after the items, the new decision among them, where v3.6 deleted it. `ask_pr_verdict()` compares with that write, so
 a question's PR that drops the comment is no longer carved out. No parse changes.
 
+**v4.0 lets a repo give its entries a short name of its own** (TD-389; *An entry's id*): a `Prefix:` line in the
+ledger's preamble, ids of either form, `prefixes()` and `prefixed()`, the faults `prefix-line`, `prefix-version`,
+`prefix-unlisted`, `prefix-dropped`, `wrong-prefix` and `id-spelling`, and `ledger.py prefix`. A ledger with the line
+declares `Ledgerboard: 4`, which an older release refuses whole; an older release skips a file not named `TD-*.md`
+with nothing said, so the declaration is what keeps it from dropping entries. A ledger with no line reads and writes
+as before. What is read differently: a `## XY-4:` heading or an `XY-4.md` file, two to six capitals, is now an entry
+(and a fault where `XY` is not listed), and such an item in `Blocked by` is named as another prefix rather than as an
+item that cannot be read.
+
 ## Appendix: grammar
 
 The grammars below are informative (v2.3: the open item line, a person's name and the rank file; v2.4: `Blocked by` and an Event section; v2.7: the entry header and the Log; v3.0: the item file; v3.3: the ledger lift's commit subject; later releases add the rest).
@@ -3551,7 +3613,8 @@ digit          ::= [0-9]
 text           ::= ( [^#x20#x9] words )? [.?!]
 context        ::= " Context: " ( [^.#x20#x9] | "."+ [^.] ) words "."
 parts          ::= " Parts: " entry-id ( ", " entry-id )* "."
-entry-id       ::= ( repo "#" )? "TD-" digit+
+entry-id       ::= ( repo "#" )? prefix "-" digit+
+prefix         ::= [A-Z] [A-Z] [A-Z]? [A-Z]? [A-Z]? [A-Z]?
 repo           ::= repo-part ( "/" repo-part )*
 repo-part      ::= [A-Za-z0-9_] [A-Za-z0-9_.-]* | "." [A-Za-z0-9_-] [A-Za-z0-9_.-]* | ".." [A-Za-z0-9_.-]+
 doer           ::= " Doer: " ( doer-repo | "team " person ) "."
@@ -3751,7 +3814,7 @@ rank-file      ::= comment-line* ( comment | rank-line* rank-entry? )
 comment-line   ::= comment eol
 comment        ::= "#" line-char*
 rank-line      ::= rank-entry eol
-rank-entry     ::= "TD-" [0-9]+ ":" [#x20#x9]+ key [#x20#x9]*
+rank-entry     ::= prefix "-" [0-9]+ ":" [#x20#x9]+ key [#x20#x9]*
 key            ::= [0-9A-Za-z] [0-9A-Za-z_|./-]*
 eol            ::= #xD #xA | [#xA-#xD#x1C-#x1E#x85#x2028#x2029]
 line-char      ::= [^#xA-#xD#x1C-#x1E#x85#x2028#x2029]
