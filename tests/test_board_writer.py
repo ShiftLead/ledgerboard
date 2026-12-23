@@ -682,6 +682,18 @@ class Usage(unittest.TestCase):
             self.assertEqual(code, 2)
             self.assertIn("--today", err)
 
+    def test_a_bad_to_is_refused_naming_to(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            board = make_board(tmp)
+            for action in ("due", "snooze"):
+                for to, said in (("soon", "--to is YYYY-MM-DD, not 'soon'"),
+                                 ("2026-13-01", "--to 2026-13-01 is not a date")):
+                    with self.subTest(action=action, to=to):
+                        code, _, err = run(action, "--board", board, "--id", ID, "--to", to, "--today", "2026-01-15")
+                        self.assertEqual(code, 2)
+                        self.assertIn(said, err)
+                        self.assertNotIn("--today", err)
+
     def test_plain_output_is_the_subject_then_the_paths(self):
         with tempfile.TemporaryDirectory() as tmp:
             board = make_board(tmp)

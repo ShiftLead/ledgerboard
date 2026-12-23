@@ -2287,7 +2287,8 @@ they are. Its actions:
   board declaring a newer major; a write to no v3 board; `--id`'s, or the draw's; the item's own and `--said`'s;
   the ledger's; then `board_problems()`;
 - **`snooze`, `due`, `done`, `decide`, `reply`** — the five edits (`edit_item()`) of the open item `--id` names,
-  refused when no open item has it; `done --why` strips the why's trailing `.`, `?` and `!` before the edit
+  refused when no open item has it; a `snooze`'s or `due`'s `--to` that is not a YYYY-MM-DD date is refused naming
+  `--to` (exit 2); `done --why` strips the why's trailing `.`, `?` and `!` before the edit
   (`edit_item()` collapses it); `done`, and a `decide` that closes the item, write its archived file, its
   relative links rewritten for there (`relink_item()`, v4.0, *The board as a directory*), and remove its open one
   as one write, and point each link to the item in the board's other files and in `--also <file>…`'s at the
@@ -2388,7 +2389,7 @@ gate faults read `<board>: <path>: <problem>`, `<path>` relative to the board's 
 lies outside the files: the date (`--today`, else the local clock), who replies or answered (`--by`), and the
 tool and session the subject names (`--tool`, `--session`). A file that declares a newer major is refused
 unread. Exit (v2.4), the ledger writer's table: 0 written (or nothing to change), 1 refused, 2 usage (a bad
-`--today` among it) or, for `decide` and `add --parts`, a ledger that cannot be used as asked,
+`--today` or `--to` among it) or, for `decide` and `add --parts`, a ledger that cannot be used as asked,
 4 a write failed (every file restored); it never exits 3, which is the ledger writer's `needs`.
 
 From v2.4, a write that leaves an open item also reports that item's notes, as the write leaves it
