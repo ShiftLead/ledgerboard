@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-367",
+ "holder": null,
  "branch": "build-td-367",
  "pr": 745,
  "entered_at": "2026-12-23T17:35:04Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "34d3c88bd74a47373d66fcc659735b9bb3c0d413",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "34d3c88bd74a47373d66fcc659735b9bb3c0d413",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-23T17:35:04Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 34d3c88b. In clones at the head the fixtures fail with urls ignored, with that plus the own-board rule dropped, and with the own-board rule dropped alone; at the base 652391bc the first two breaks pass all 570, so the new case is what catches them. Its expected board (alpha, by the lower origin key a.example) follows SPEC's pick-key rule. Suite (626), fixtures (570) and ruff pass at the head; it merges cleanly with main.",
+   "by": "ao-ledgerboard-protected-read-td-367",
+   "to": "merge",
+   "head": "34d3c88bd74a47373d66fcc659735b9bb3c0d413",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-367",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.357 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-23T17:36:03Z",
+    "ended": "2026-12-23T17:41:21Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 115729,
+      "cache_write": 40189,
+      "input": 6,
+      "output": 1668,
+      "turns": 3,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.378
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-23T17:41:21Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-367": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "34d3c88bd74a47373d66fcc659735b9bb3c0d413",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
