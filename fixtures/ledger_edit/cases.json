@@ -3053,6 +3053,71 @@
      }
     }
    ]
+  },
+  {
+   "name": "rename_blocked_comment",
+   "text": "## TD-064: A comment on a reference\n\n**Priority:** Low\n**Added:** 2026-01-03\n**Status:** Open\n**Blocked by:** TD-1, TD-3 <!-- after TD-1 lands -->\n\n**Why:** a reason.\n",
+   "steps": [
+    {
+     "action": "rename_ref",
+     "args": {
+      "old": "TD-1",
+      "new": "TD-2"
+     }
+    }
+   ]
+  },
+  {
+   "name": "rename_part_of_comment",
+   "text": "## TD-064: A comment on a reference\n\n**Priority:** Low\n**Added:** 2026-01-03\n**Status:** Open\n**Part of:** TD-1 <!-- once TD-1 -->\n\n**Why:** a reason.\n",
+   "steps": [
+    {
+     "action": "rename_ref",
+     "args": {
+      "old": "TD-1",
+      "new": "TD-2"
+     }
+    }
+   ]
+  },
+  {
+   "name": "rename_blocked_comment_second_copy",
+   "text": "## TD-064: A comment on a reference\n\n**Priority:** Low\n**Added:** 2026-01-03\n**Status:** Open\n**Blocked by:** TD-1 <!-- x -->, TD-2\n\n**Why:** a reason.\n",
+   "steps": [
+    {
+     "action": "rename_ref",
+     "args": {
+      "old": "TD-1",
+      "new": "TD-2"
+     }
+    }
+   ]
+  },
+  {
+   "name": "rename_blocked_comment_no_match",
+   "text": "## TD-064: A comment on a reference\n\n**Priority:** Low\n**Added:** 2026-01-03\n**Status:** Open\n**Blocked by:** TD-3 <!-- TD-1 -->\n\n**Why:** a reason.\n",
+   "steps": [
+    {
+     "action": "rename_ref",
+     "args": {
+      "old": "TD-1",
+      "new": "TD-2"
+     }
+    }
+   ]
+  },
+  {
+   "name": "rename_blocked_comment_runs_on_refused",
+   "text": "## TD-064: A comment on a reference\n\n**Priority:** Low\n**Added:** 2026-01-03\n**Status:** Open\n**Blocked by:** TD-1 <!-- x\n\nhidden -->\n\n**Why:** a reason.\n",
+   "steps": [
+    {
+     "action": "rename_ref",
+     "args": {
+      "old": "TD-1",
+      "new": "TD-2"
+     }
+    }
+   ]
   }
  ],
  "check": [

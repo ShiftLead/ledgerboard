@@ -795,7 +795,10 @@ and return it in canonical form. Each is refused for an entry `canonical()` refu
 nothing else: the same id, title, fields and sections but for the change. A header field the edit leaves
 as written is compared as the reader reads it, comments dropped, so an HTML comment closed on its line
 refuses no edit (v4.0, TD-370, TD-375); an edit that keeps a field whose comment is closed further down is
-refused. An edit that rewrites
+refused. A `rename_ref` keeps the comments of the `Blocked by` and `Part of` it rewrites (v4.0, TD-377): an id
+inside a comment is no reference and is left as written, the values are compared with their comments dropped, and
+a `Blocked by` that loses a second copy of an id is written with its comments after its items. A `rename_ref` of
+a `Blocked by` that holds a comment not closed on its line is refused, naming the field. An edit that rewrites
 the body joins its sections with one blank line, and is refused when an HTML comment there spans
 paragraphs. The date is the caller's (`today`, a date, `YYYY-MM-DD` or an aware datetime, written as its UTC date; a time is never written, and a naive datetime is refused), and
 an argument the action does not take is refused (`today` is taken by `note`, `archive` and `reopen`, which
@@ -894,6 +897,12 @@ answer "<label>"`; every comparison they make is of `by`, the person. `lift_gate
 override, check and date shapes and with the `board <repo>` suffix, a delegate outside the person grammar or equal
 to `by`, and a delegate without a scope or a scope without a delegate; `decide_lift()` refuses the same on the
 `kept waiting` line it writes.
+
+**Comments in the header** (v4.0, TD-377). A lift and a reassign compare the header fields they do not rewrite
+as *Edits* does, comments dropped, and keep them as written. A `Blocked by` they rewrite keeps its HTML comments,
+after its items in the order written (a comment alone when the last item goes), and one that holds a comment not
+closed on its line is refused, naming the field. A line that only logs (`kept waiting`, `gate lift skipped`)
+leaves `Blocked by` as written.
 
 A waiting-only answer (*The board*) is refused, as is a gate the entry does not carry and an archived entry.
 **The reassign** (`reassign_gate(text, frm, to, *, by,
@@ -3475,6 +3484,12 @@ every header field the edit leaves as written, the format's own and a repo's, so
 <!-- x -->` appends its Log line and keeps the field byte for byte. A new or changed value that holds a comment is
 still refused. A comment opened on a header line and closed further down is now refused on a Status too, where
 TD-370's comparison accepted it and `edit` could write a section inside the comment. No parse changes.
+
+**v4.0 lifts a gate on an entry whose header holds a comment** (TD-377; *Edits*, *Lifting a gate*): TD-375's
+comparison holds for the lift, the reassign and the answer lines, where each was refused as not reading back as
+meant. A rewrite of `Blocked by` keeps its comments, where a lift dropped them and `rename_ref` was refused; one
+that runs past its line is refused, where a lift removed its opening and so showed the text it hid. No parse
+changes.
 
 ## Appendix: grammar
 

@@ -31,7 +31,8 @@
   "gate_gone": "## Go on the widget?\n\n**Kind:** decide\n**Added:** 2026-01-06\n**Session:** w-1\n**Context:** TD-520 decision (pat)\n**Due:** 2026-01-20\n**Answers:** Go (default) | Not yet | One more round\n",
   "tail_part_carries": "## Go on the widget?\n\n**Kind:** decide\n**Added:** 2026-01-06\n**Session:** w-1\n**Context:** TD-520 decision (pat) — design ready\n**Parts:** TD-521\n**Due:** 2026-01-20\n**Answers:** Go (default) | Not yet | One more round\n",
   "tail_part_archived": "## Go on the widget?\n\n**Kind:** decide\n**Added:** 2026-01-06\n**Session:** w-1\n**Context:** TD-520 decision (pat) — design ready\n**Parts:** TD-506\n**Due:** 2026-01-20\n**Answers:** Go (default) | Not yet | One more round\n",
-  "event_go": "## Go on the widget?\n\n**Kind:** decide\n**Added:** 2026-01-06\n**Session:** w-1\n**Context:** TD-530 event (vendor-ships)\n**Due:** 2026-01-20\n**Answers:** Go (default) | Rewrite the check\n"
+  "event_go": "## Go on the widget?\n\n**Kind:** decide\n**Added:** 2026-01-06\n**Session:** w-1\n**Context:** TD-530 event (vendor-ships)\n**Due:** 2026-01-20\n**Answers:** Go (default) | Rewrite the check\n",
+  "commented_gate": "## Go?\n\n**Kind:** decide\n**Added:** 2026-01-06\n**Session:** w-1\n**Context:** TD-583 decision (pat)\n**Due:** 2026-01-20\n**Answers:** Go | Not yet\n"
  },
  "decide_lift": [
   {
@@ -956,6 +957,19 @@
    "archived": [
     "TD-506"
    ]
+  },
+  {
+   "name": "kept_waiting_on_commented_gate",
+   "line": "commented_gate",
+   "entries": [
+    "TD-583"
+   ],
+   "label": "Not yet",
+   "by": "pat",
+   "people": [
+    "pat"
+   ],
+   "answered_by": null
   }
  ],
  "lift_gate": [
@@ -1397,7 +1411,7 @@
    "scope": "merge-line"
   },
   {
-   "name": "header_comment_refused",
+   "name": "header_comment_kept",
    "file": "TD-581",
    "gate": "until 2026-01-12",
    "by": "host-a"
@@ -1414,6 +1428,27 @@
    "gate": "decision (pat)",
    "by": "sam",
    "override": "pat is away <!-- a month --> for now"
+  },
+  {
+   "name": "blocked_comment_kept",
+   "file": "TD-583",
+   "gate": "decision (pat)",
+   "by": "pat",
+   "answer": "Go"
+  },
+  {
+   "name": "blocked_comment_only_left",
+   "file": "TD-584",
+   "gate": "decision (pat)",
+   "by": "pat",
+   "answer": "Go"
+  },
+  {
+   "name": "blocked_comment_runs_on_refused",
+   "file": "TD-585",
+   "gate": "decision (pat)",
+   "by": "pat",
+   "answer": "Go"
   }
  ],
  "same_text": [
@@ -1502,6 +1537,14 @@
    "to": "sam",
    "by": "pat",
    "why": "pat is away --> for now"
+  },
+  {
+   "name": "blocked_comment_kept",
+   "file": "TD-583",
+   "frm": "pat",
+   "to": "sam",
+   "by": "pat",
+   "why": "pat is away"
   }
  ],
  "reassigns": [

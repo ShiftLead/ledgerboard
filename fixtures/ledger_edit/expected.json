@@ -2823,6 +2823,21 @@
   "remove_question_whole": {
    "ok": "## TD-850: A whole question cleared\n\n**Priority:** Low\n**Status:** Open\n\n**Why:** w\n"
   },
+  "rename_blocked_comment": {
+   "ok": "## TD-064: A comment on a reference\n\n**Priority:** Low\n**Added:** 2026-01-03\n**Status:** Open\n**Blocked by:** TD-2, TD-3 <!-- after TD-1 lands -->\n\n**Why:** a reason.\n"
+  },
+  "rename_blocked_comment_no_match": {
+   "ok": "## TD-064: A comment on a reference\n\n**Priority:** Low\n**Added:** 2026-01-03\n**Status:** Open\n**Blocked by:** TD-3 <!-- TD-1 -->\n\n**Why:** a reason.\n"
+  },
+  "rename_blocked_comment_runs_on_refused": {
+   "refused": "Blocked by holds an HTML comment that does not close on its line, so a rewrite of the field would cut it — close it on that line, or move it below the header, by hand"
+  },
+  "rename_blocked_comment_second_copy": {
+   "ok": "## TD-064: A comment on a reference\n\n**Priority:** Low\n**Added:** 2026-01-03\n**Status:** Open\n**Blocked by:** TD-2 <!-- x -->\n\n**Why:** a reason.\n"
+  },
+  "rename_part_of_comment": {
+   "ok": "## TD-064: A comment on a reference\n\n**Priority:** Low\n**Added:** 2026-01-03\n**Status:** Open\n**Part of:** TD-2 <!-- once TD-1 -->\n\n**Why:** a reason.\n"
+  },
   "rename_ref_by_number": {
    "ok": "## TD-065: Two sections of one name\n\n**Priority:** Low\n**Status:** Open\n**Blocked by:** TD-107, other-repo#TD-007, decision (the owner)\n**Part of:** TD-030 (its build)\n\n**Note:** the first.\n\n**Note:** the second.\n"
   },
