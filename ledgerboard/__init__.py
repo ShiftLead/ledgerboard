@@ -3479,8 +3479,8 @@ def subject(tool: str, action: str, text: str, *, id: str, to: date | str | None
 
 def queue_subject(tool: str, action: str, ids: list[str]) -> str:
     """The one-line commit subject of a rank file write by `tool`: ``queue: rank|join|prune|respace TD-a, TD-b
-    (<tool>)``, the ids in id order. A rank sets a moved card's lines, a join a newcomer's, a prune removes a done
-    card's, and a respace rewrites the keys it shortens (``respace()``), naming the ids whose keys changed."""
+    (<tool>)``, the ids in id order. A rank sets a moved card's lines, a join a newcomer's (v4.0: either may also
+    remove done cards' lines, which its subject does not name), a prune removes a done card's, and a respace rewrites the keys it shortens (``respace()``), naming the ids whose keys changed."""
     if action not in QUEUE_ACTIONS:
         raise Refused(f"unknown queue action {action}")
     if not ids or not all(ID_ITEM_RE.match(t) for t in ids):
@@ -3532,6 +3532,25 @@ def lift_subject_parts(line: str) -> dict | None:
     (``n/a`` too), or None for any other line."""
     m = LIFT_SUBJECT_RE.fullmatch(line) if isinstance(line, str) else None
     return None if m is None else {k: m.group(k) for k in ("tool", "gate", "id", "session")}
+
+
+def sweep_subject(day: date | datetime | str, n: int) -> str:
+    """The one-line commit subject of a gate sweep's lifts (v4.0, SPEC *The commit subject of a gate sweep's
+    lifts*): ``ledger: gate sweep <day> — <n> gates lifted``, ``1 gate lifted`` for one. ``day`` is the pass's
+    UTC date (``utc_day()``'s), ``n`` the number of gates lifted, 1 to 999999999."""
+    d = utc_day(day, "a sweep's subject")
+    if isinstance(n, bool) or not isinstance(n, int) or not 0 < n < 10 ** 9:
+        raise Refused(f"a sweep's subject counts the gates lifted, 1 to 999999999, not {n!r}")
+    return f"ledger: gate sweep {d} — {n} gate{'' if n == 1 else 's'} lifted"
+
+
+def sweep_subject_parts(line: str) -> dict | None:
+    """A gate sweep's commit subject read back (v4.0): ``{day, n}``, the day as written and ``n`` an int, or
+    None for any other line, a day that is none of the calendar included."""
+    m = SWEEP_SUBJECT_RE.fullmatch(line) if isinstance(line, str) else None
+    if m is None or not _real_day(m.group("day")):
+        return None
+    return {"day": m.group("day"), "n": int(m.group("n") or 1)}
 
 
 def ask_subject_parts(line: str) -> dict | None:
@@ -7368,6 +7387,10 @@ LOG_TOKEN_RE = re.compile(LOG_TOKEN)
 LIFT_SUBJECT_RE = re.compile(rf"(?P<tool>{LOG_TOKEN}): lift (?P<gate>decision \({PERSON}\)) on "
                              rf"(?P<id>[A-Z]{{2,6}}-[0-9]{{1,18}}) \(session (?P<session>{LOG_TOKEN})\)")
 LIFT_TID_RE = re.compile(rf"{PREFIX_SHAPE}-[0-9]{{1,18}}")
+# The commit subject of a gate sweep's lifts (v4.0, SPEC *Edits*), matched whole. subject_kind() does not name it,
+# as it does not name a question's: only sweep_lifts_verdict() passes one.
+SWEEP_SUBJECT_RE = re.compile(r"ledger: gate sweep (?P<day>[0-9]{4}-[0-9]{2}-[0-9]{2}) — "
+                              r"(?:1 gate|(?P<n>[2-9]|[1-9][0-9]{1,8}) gates) lifted")
 # The commit subject of a tool's question (v3.6, SPEC *Edits*): `<tool>: ask <p> on TD-n (session <name>)`, matched
 # whole. subject_kind() does not name it, so a consumer that passes a named kind does not pass this one.
 ASK_SUBJECT_RE = re.compile(rf"(?P<tool>{LOG_TOKEN}): ask (?P<person>{PERSON}) on "
@@ -9980,6 +10003,102 @@ def ledger_lift_verdict(base_tree: Mapping[str, str], head_tree: Mapping[str, st
     if flags:
         return review("ledger-lift-flagged", "the tripwire flags the PR")
     return {"carve_out": True, "flags": flags, "review": []}
+
+
+@_tree_scoped
+def sweep_lifts_verdict(base_tree: Mapping[str, str], head_tree: Mapping[str, str], files: Sequence[str],
+                        subject: str, commits: int, created_at: date | datetime | str,
+                        merged_at: date | datetime | str | None, repo: str) -> dict:
+    """The verdict of a gate sweep's lifts (v4.0, SPEC *The merge gate's verdicts*): ``{carve_out, flags, review,
+    events}`` for a PR that lifts finished ``until`` and ``event`` gates, its arguments and ``flags`` as
+    ledger_lift_verdict()'s. ``carve_out`` says every file the PR changes is an open entry's and is, byte for byte,
+    lift_gate()'s of the base's file for the gates its new Log lines name; otherwise ``review`` names the first
+    condition that fails. ``events`` is, for a PR that passes, each ``event`` gate lifted as ``{id, gate,
+    evidence}``, in id order and then Log order, and ``[]`` otherwise: this runs no check, so the caller runs them
+    again while the PR is open. No board is read but by tripwire(). A ``Refused`` from tripwire(), which runs
+    first, or from the dates and ``commits``, escapes; past them an unreadable text is a reason."""
+    flags = tripwire(base_tree, head_tree, subject, repo)
+    created = _verdict_day(created_at, "created_at")
+    merged = None if merged_at is None else _verdict_day(merged_at, "merged_at")
+    if merged is not None and merged < created:
+        raise Refused(f"merged_at {merged} is before created_at {created}")
+    if isinstance(commits, bool) or not isinstance(commits, int) or commits < 0:
+        raise Refused(f"commits is the PR's commit count, not {commits!r}")
+    one = timedelta(days=1)
+    first, last = created - one, min(created + one, merged or created + one)
+
+    def review(kind: str, text: str) -> dict:
+        return {"carve_out": False, "flags": flags, "review": [(kind, text)], "events": []}
+    # 1. The subject.
+    parts = sweep_subject_parts(subject or "")
+    if parts is None:
+        return review("sweep-subject", f"the commit's subject is not a gate sweep's: {subject!r}")
+    if commits != 1:
+        return review("sweep-commits", f"a sweep's PR is one commit, squash-merged; this has {commits}")
+    # 2. The files.
+    if _tree_ls(base_tree)(LEDGER_DIR) is None:
+        return review("sweep-v1", "a v1 ledger's lifts are not recomputed — they take ordinary review")
+
+    def open_files(tree: Mapping[str, str]) -> dict[str, str]:
+        """Each open entry's file directly in LEDGER_DIR, to its id."""
+        ls = _tree_ls(tree)
+        out: dict[str, str] = {}
+        for body in _tree_ledger(tree)[0].values():
+            tid = _entries(body)[0]["id"]
+            path = entry_path(LEDGER_DIR, tid, ls)
+            if path is not None and "/" not in path[len(LEDGER_DIR) + 1:] and path in tree:
+                out[path] = tid
+        return out
+    b_files, h_files = open_files(base_tree), open_files(head_tree)
+    changed = {p for p in {*base_tree, *head_tree} if base_tree.get(p) != head_tree.get(p)}
+    for f in sorted(changed | set(files)):
+        if f not in b_files or b_files[f] != h_files.get(f):
+            return review("sweep-files", f"the PR changes {f}, which is no file of an entry open at the base and "
+                          "the head")
+    if not changed or set(files) != changed:
+        return review("sweep-files", f"the PR's files {sorted(set(files))} are not what its trees change "
+                      f"{sorted(changed)}")
+    # 3. Each entry's lifts.
+    events: list[dict] = []
+    lifted = 0
+    for path in sorted(changed, key=lambda p: _num(b_files[p])):
+        tid = b_files[path]
+        try:
+            new = _new_log(base_tree[path], head_tree[path])
+        except Refused as e:
+            return review("sweep-log", f"{tid}'s Log cannot be read: {e}")
+        if not new:
+            return review("sweep-log", f"{path} changes and {tid}'s Log gains no gate lifted line")
+        text = base_tree[path]
+        for rec in new:
+            if rec["kind"] != "gate-lifted":
+                return review("sweep-log", f"{tid}'s Log gains a line that is no gate lifted: {rec['text']}")
+            gate, via = rec["gate"], rec["via"]
+            if GATE_DECISION_RE.match(gate):
+                return review("sweep-decision", f"{tid} lifts {gate}: a decision is its person's, never a sweep's")
+            if via == "answer":
+                return review("sweep-answer", f"{tid} lifts {gate} by a person's answer, which has no evidence to "
+                              "check again")
+            if not _real_day(rec["date"]):
+                return review("sweep-log-date", f"{tid}'s Log date {rec['date']} is no day of the calendar")
+            t = date.fromisoformat(rec["date"])
+            if not first <= t <= last:
+                return review("sweep-log-date", f"{tid}'s Log date {t} is outside {first} .. {last}")
+            if via == "date" and gate[len("until "):] > created.isoformat():
+                return review("sweep-until", f"{tid} lifts {gate}, a day after the PR's opening day {created}")
+            try:
+                text = lift_gate(text, gate, rec["by"], evidence=rec.get("evidence"), today=t)
+            except Refused as e:
+                return review("sweep-bytes", f"lift_gate refuses {tid}'s lift of {gate}: {e}")
+            lifted += 1
+            if via == "check":
+                events.append({"id": tid, "gate": gate, "evidence": rec["evidence"]})
+        if head_tree[path] != text:
+            return review("sweep-bytes", f"{path} is not what lift_gate writes for its new Log lines, byte for byte")
+    # 4. The count.
+    if parts["n"] != lifted:
+        return review("sweep-count", f"the subject counts {parts['n']} and the PR lifts {lifted}")
+    return {"carve_out": True, "flags": flags, "review": [], "events": events}
 
 
 @_tree_scoped

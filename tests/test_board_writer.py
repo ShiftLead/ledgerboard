@@ -500,7 +500,7 @@ class Review(unittest.TestCase):
             rank = os.path.join(tmp, "rank.yml")
             with self.assertRaisesRegex(B.Refused, "prune removes"):
                 B.plan_rank(rank, "prune", {"TD-1": "5"})
-            with self.assertRaisesRegex(B.Refused, "join sets"):
+            with self.assertRaisesRegex(B.Refused, "join sets a line"):
                 B.plan_rank(rank, "join", {"TD-1": None})
             with self.assertRaisesRegex(B.Refused, "set twice"):
                 B._pairs(["TD-1=5", "TD-1=6"], [])

@@ -203,6 +203,8 @@ Fixtures, each an invented input and its expected JSON:
   ``ledger_lift_verdict()`` of each ``ledger_lift`` case, and ``lift_form()``'s ``[case, item ids]`` of each
   ``lift_form`` case, read from the base of the ``ledger_lift`` case it names (``case``), else its own overlay.
   ``ask_pr_verdict()`` of each ``ask`` case (v3.6), its trees laid out as ``ledger_lift``'s.
+  ``sweep_lifts_verdict()`` of each ``sweep_lifts`` case (v4.0), the same, and ``sweep_subjects``: what
+  ``sweep_subject()`` writes, and ``[sweep_subject_parts(), subject_kind()]`` of each line.
 - ``board_writer/<case>/`` (v2.3): the board writer, ``board.py`` — ``before/`` (the files a command
   starts from; from v3.0 the board a directory of item files, ``board/`` with its ``README.md``, or a v2 file
   for the reads and the refusals), ``cmd.json`` (``{"argv": [...]}``, run in a copy of ``before/``), ``after/``
@@ -1528,6 +1530,12 @@ def verdict_cases(L, spec: dict, root: Path = HERE) -> dict:
                                c["merged_at"], spec["repo"])
         return {"carve_out": got["carve_out"], "flags": [list(x) for x in got["flags"]],
                 "review": [list(x) for x in got["review"]]}
+    def sweep_lifts(c):  # v4.0: the verdict of a gate sweep's lifts
+        base, head = trees(c)
+        got = L.sweep_lifts_verdict(base, head, c["files"], c["subject"], c["commits"], c["created_at"],
+                                    c["merged_at"], spec["repo"])
+        return {"carve_out": got["carve_out"], "flags": [list(x) for x in got["flags"]],
+                "review": [list(x) for x in got["review"]], "events": got["events"]}
     lifts = {c["name"]: c for c in spec.get("ledger_lift", [])}
 
     def form(c):  # v3.3: the base a named ledger_lift case reads, else the form case's own overlay
@@ -1546,6 +1554,16 @@ def verdict_cases(L, spec: dict, root: Path = HERE) -> dict:
                       {"missing": "the module has no lift_form — older than v3.3"}),
         "ask": ({c["name"]: ask(c) for c in spec.get("ask", [])} if hasattr(L, "ask_pr_verdict") else
                 {"missing": "the module has no ask_pr_verdict — older than v3.6"}),
+        "sweep_lifts": ({c["name"]: sweep_lifts(c) for c in spec.get("sweep_lifts", [])}
+                        if hasattr(L, "sweep_lifts_verdict") else
+                        {"missing": "the module has no sweep_lifts_verdict — older than v4.0"}),
+        "sweep_subjects": ({
+            "writer": [_refused(lambda c=c: L.sweep_subject(c["day"], c["n"]))
+                       for c in spec.get("sweep_subjects", {}).get("writer", [])],
+            "reader": {s: [L.sweep_subject_parts(s), L.subject_kind(s)]
+                       for s in spec.get("sweep_subjects", {}).get("reader", [])}}
+            if hasattr(L, "sweep_subject") else
+            {"missing": "the module has no sweep_subject — older than v4.0"}),
     }
 
 

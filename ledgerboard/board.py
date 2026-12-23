@@ -1004,7 +1004,10 @@ def plan_respace(rank_file: str, ledger: str, *, fixed: Sequence[str] = (), repo
 
 
 def plan_rank(rank_file: str, action: str, lines: Mapping[str, str | None], *, tool: str = TOOL) -> Plan:
-    """The rank file with `lines` set (a key) or removed (None) (``set_rank()``), under its queue subject."""
+    """The rank file with `lines` set (a key) or removed (None) (``set_rank()``), under its queue subject. From
+    v4.0 a ``rank`` or ``join`` also removes lines beside the ones it sets, its subject naming the set ids
+    alone, and writes nothing when no set changes the file; that a removed line's card is wholly archived is the
+    caller's to know."""
     if action == "respace":
         raise Refused("a respace sets no lines of its own: use plan_respace()")
     if action not in QUEUE_ACTIONS:
@@ -1014,8 +1017,8 @@ def plan_rank(rank_file: str, action: str, lines: Mapping[str, str | None], *, t
     sets = [t for t, k in lines.items() if k is not None]
     if action == "prune" and sets:
         raise Refused(f"a prune removes lines and sets none: {', '.join(sets)}")
-    if action != "prune" and len(sets) != len(lines):
-        raise Refused(f"a {action} sets lines and removes none: {', '.join(t for t in lines if t not in sets)}")
+    if action != "prune" and not sets:
+        raise Refused(f"a {action} sets a line: it removes none alone ({', '.join(lines)})")
     spelled = _ids_beside(rank_file)
     names = _names_of_rank(rank_file)
     given = {_as_spelled(t, spelled, names): k for t, k in lines.items()}
@@ -1024,9 +1027,11 @@ def plan_rank(rank_file: str, action: str, lines: Mapping[str, str | None], *, t
     lines = given
     old = read(rank_file, missing_ok=True)
     new = set_rank(old, lines)
-    if new == old:
-        return Plan("rank", None)  # every line already says so: nothing to write, nothing to commit
-    return Plan("rank", queue_subject(tool, action, list(lines)), {rank_file: new})
+    named = list(lines) if action == "prune" else [t for t, k in lines.items() if k is not None]
+    # v4.0: a removal goes out only with a set that changes the file, so no commit is made to tidy it
+    if new == old or (action != "prune" and set_rank(old, {t: lines[t] for t in named}) == old):
+        return Plan("rank", None)  # nothing to write, nothing to commit
+    return Plan("rank", queue_subject(tool, action, named), {rank_file: new})
 
 
 def apply(plan: Plan) -> list[str]:
