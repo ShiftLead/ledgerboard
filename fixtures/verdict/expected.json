@@ -1374,7 +1374,10 @@
     "TD-150 drops decision (pat) with no answer logged — a gate is lifted by its person's answer, reassigned (gate reassigned) or overridden (override:)"
    ]
   ],
+  "an answered item's second question takes its own item": [],
   "an entry the diff archives": [],
+  "an item answered before the diff, its second question's item merged first": [],
+  "an item closed with no answer is reopened and decided": [],
   "an item marked not clear": [],
   "an item marked not clear again": [],
   "an override": [],
@@ -1399,7 +1402,7 @@
   "no board item, but the base had one (read the head alone and it passes)": [
    [
     "tripwire-no-board-item",
-    "TD-150 lifts decision (pat) with no board item, but an open item on this repo's board asks it — answer that item (2026-01-06-54236abb)"
+    "TD-150 lifts decision (pat) with no board item, but an item on this repo's board that asks it was closed in this diff with no answer — undo the close, take back the lift (remove its Log line and put the gate back in Blocked by), then decide that item (2026-01-06-54236abb)"
    ]
   ],
   "no board item, but the head files one": [
@@ -1409,6 +1412,36 @@
    ]
   ],
   "no board item, on a board with no People": [],
+  "no board item, one item answered in the diff and another closed with no answer": [
+   [
+    "tripwire-no-board-item",
+    "TD-150 lifts decision (pat) with no board item, but an item on this repo's board that asks it already holds an answer, and a later question on the same gate takes an item of its own — take back the lift (remove its Log line and put the gate back in Blocked by), add an item for the new question, then decide it, which logs the lift with no suffix (2026-01-06-54236abb, 2026-01-10-91aa0004)"
+   ]
+  ],
+  "no board item, one item answered in the diff and another still unanswered": [
+   [
+    "tripwire-no-board-item",
+    "TD-150 lifts decision (pat) with no board item, but an open item on this repo's board asks it — answer that item (2026-01-06-54236abb, 2026-01-10-91aa0004)"
+   ]
+  ],
+  "no board item, one item closed with no answer and another answered at the base": [
+   [
+    "tripwire-no-board-item",
+    "TD-150 lifts decision (pat) with no board item, but an item on this repo's board that asks it was closed in this diff with no answer — undo the close, take back the lift (remove its Log line and put the gate back in Blocked by), then decide that item (2026-01-06-54236abb, 2026-01-10-91aa0004)"
+   ]
+  ],
+  "no board item, the diff deletes the item that asked": [
+   [
+    "tripwire-no-board-item",
+    "TD-150 lifts decision (pat) with no board item, but an item on this repo's board asked it at the base (2026-01-06-54236abb)"
+   ]
+  ],
+  "no board item, the diff moves the item's Context to another entry": [
+   [
+    "tripwire-no-board-item",
+    "TD-150 lifts decision (pat) with no board item, but an item on this repo's board asked it at the base (2026-01-06-54236abb)"
+   ]
+  ],
   "no board item, the entry's Part of added in the same diff": [
    [
     "tripwire-no-board-item",
@@ -1418,7 +1451,37 @@
   "no board item, the entry's Part of removed in the same diff": [
    [
     "tripwire-no-board-item",
-    "TD-111 lifts decision (pat) with no board item, but an open item on this repo's board asks it — answer that item (2026-01-06-d6f09cf2)"
+    "TD-111 lifts decision (pat) with no board item, but an item on this repo's board asked it at the base (2026-01-06-d6f09cf2)"
+   ]
+  ],
+  "no board item, the item answered and closed in the diff": [
+   [
+    "tripwire-no-board-item",
+    "TD-150 lifts decision (pat) with no board item, but an item on this repo's board that asks it already holds an answer, and a later question on the same gate takes an item of its own — take back the lift (remove its Log line and put the gate back in Blocked by), add an item for the new question, then decide it, which logs the lift with no suffix (2026-01-06-54236abb)"
+   ]
+  ],
+  "no board item, the item answered in the diff and left open": [
+   [
+    "tripwire-no-board-item",
+    "TD-150 lifts decision (pat) with no board item, but an item on this repo's board that asks it already holds an answer, and a later question on the same gate takes an item of its own — take back the lift (remove its Log line and put the gate back in Blocked by), add an item for the new question, then decide it, which logs the lift with no suffix (2026-01-06-54236abb)"
+   ]
+  ],
+  "no board item, the item closed in the diff with no answer": [
+   [
+    "tripwire-no-board-item",
+    "TD-150 lifts decision (pat) with no board item, but an item on this repo's board that asks it was closed in this diff with no answer — undo the close, take back the lift (remove its Log line and put the gate back in Blocked by), then decide that item (2026-01-06-54236abb)"
+   ]
+  ],
+  "no board item, the item held its answer at the base": [
+   [
+    "tripwire-no-board-item",
+    "TD-150 lifts decision (pat) with no board item, but an item on this repo's board that asks it already held its answer at the base — take back the lift (remove its Log line and put the gate back in Blocked by), and merge an item for the new question to the board first: the pull request that then decides that item lifts the gate (2026-01-06-54236abb)"
+   ]
+  ],
+  "no board item, the only item that covers it added already answered": [
+   [
+    "tripwire-no-board-item",
+    "TD-150 lifts decision (pat) with no board item, but an item on this repo's board covers it (2026-01-10-91aa0004)"
    ]
   ],
   "no board item, the only one that asked closed before the diff": [],

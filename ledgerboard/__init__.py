@@ -9304,6 +9304,34 @@ def _covering_ids(*covering: Sequence[tuple[BoardItem, str]]) -> str:
     return ", ".join(sorted(ids, key=lambda i: i.encode("utf-8")))
 
 
+def _no_board_item_words(cov_b: Sequence[tuple[BoardItem, str]], cov_h: Sequence[tuple[BoardItem, str]],
+                         h_by: Mapping[tuple[str, str], Sequence[BoardItem]], gained: bool,
+                         not_answers: Sequence[str] | None) -> str:
+    """What ``tripwire-no-board-item`` says after ``with no board item, but `` (v4.0, TD-391, SPEC *The merge gate's
+    verdicts*), chosen by the covering items' state at the head, the first case that fits any item: the advice to
+    answer an item is given only while one is there to answer. ``gained`` is whether an item covering at the base
+    gained its answer in the diff."""
+    take_back = "take back the lift (remove its Log line and put the gate back in Blocked by)"
+    if any(_answer_of(it, not_answers) is None for it, _ in cov_h):
+        return "an open item on this repo's board asks it — answer that item"
+    if gained:
+        return ("an item on this repo's board that asks it already holds an answer, and a later question on the same "
+                f"gate takes an item of its own — {take_back}, add an item for the new question, then decide it, "
+                "which logs the lift with no suffix")
+    if any(_answer_of(it, not_answers) is None
+           and any(hit.closed is not None and _answer_of(hit, not_answers) is None for hit in h_by.get(_ident(it), []))
+           for it, _ in cov_b):
+        return ("an item on this repo's board that asks it was closed in this diff with no answer — undo the close, "
+                f"{take_back}, then decide that item")
+    if any(_answer_of(it, not_answers) is not None for it, _ in cov_b):
+        return (f"an item on this repo's board that asks it already held its answer at the base — {take_back}, and "
+                "merge an item for the new question to the board first: the pull request that then decides that item "
+                "lifts the gate")
+    if cov_b:
+        return "an item on this repo's board asked it at the base"
+    return "an item on this repo's board covers it"
+
+
 @_tree_scoped
 def tripwire(base_tree: Mapping[str, str], head_tree: Mapping[str, str], subject: str, repo: str) -> list[tuple[str, str]]:
     """The tripwire on a `decision (<p>)` removed (v2.4, SPEC *The merge gate's verdicts*): ``[(kind, text)]``,
@@ -9320,7 +9348,8 @@ def tripwire(base_tree: Mapping[str, str], head_tree: Mapping[str, str], subject
       ``lifted`` (``Closed: D — lifted``; on a v2 line ``— lifted.``) (the
       last part of a shared item an older writer decided; from v2.7 the last part's item is undecided at the base
       and gains its `Decided:` with its `Closed:`);
-    - ``; no board item``: nothing covers it at the base nor at the head;
+    - ``; no board item``: nothing covers it at the base nor at the head (the flag's words follow the covering
+      items' state at the head, v4.0, _no_board_item_words());
     - ``; shared board item left open``: an item covering it at the base still covers it at the head, and
       another entry it lists (its Context entry or a `Parts:` id) still carries the gate; and (v2.7) no such item
       gains a new or changed `Decided:` at the head while it stays open, since that answer would speak for the
@@ -9376,12 +9405,14 @@ def tripwire(base_tree: Mapping[str, str], head_tree: Mapping[str, str], subject
             cov_b = [(it, s) for _, it, s in covers(btext, gate, [b_board], repo) if s in COVERING]
             cov_h = [(it, s) for _, it, s in covers(htext, gate, [h_board], repo) if s in COVERING]
             answered_here = []  # the covering items the head answers: (base item, head item)
+            gained_any = False  # one of them gained its answer in this diff (v4.0, TD-391)
             for it, s in cov_b:
                 for hit in h_by.get(_ident(it), []):
                     gained = (_answer_of(hit, nots) is not None
                               and not _answer_unchanged(it, hit, base_tree, head_tree, moved, nots))
                     newly_lifted = (_answer_of(it, nots) is not None and it.closed is None and hit.closed is not None
                                     and hit.closed[1] == "lifted" and _answer_of(hit, nots) is not None)
+                    gained_any = gained_any or gained
                     if gained or newly_lifted:
                         answered_here.append((it, hit))
             if suffix.startswith("; board "):
@@ -9392,8 +9423,8 @@ def tripwire(base_tree: Mapping[str, str], head_tree: Mapping[str, str], subject
             elif suffix == "; no board item":
                 if cov_b or cov_h:
                     ids = _covering_ids(cov_b, cov_h)
-                    flags.append(("tripwire-no-board-item", f"{tid} lifts {gate} with no board item, but an open "
-                                  "item on this repo's board asks it — answer that item"
+                    words = _no_board_item_words(cov_b, cov_h, h_by, gained_any, nots)
+                    flags.append(("tripwire-no-board-item", f"{tid} lifts {gate} with no board item, but {words}"
                                   + (f" ({ids})" if ids else "")))
             elif suffix == "; shared board item left open":
                 still = {_ident(it) for it, _ in cov_b} & {_ident(it) for it, _ in cov_h}
