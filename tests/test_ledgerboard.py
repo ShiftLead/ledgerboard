@@ -2104,6 +2104,17 @@ class AskGate(unittest.TestCase):  # v3.6 (TD-161, TD-165): what the ask fixture
     def blocked(self, raw):
         return self.ENTRY.replace("**Status:** Open\n", f"**Status:** Open\n**Blocked by:** {raw}\n")
 
+    def test_a_commented_blocked_by_keeps_its_comments(self):  # TD-383
+        for raw, written in (("TD-3 <!-- x -->", "TD-3, decision (pat) <!-- x -->"),
+                             ("<!-- x -->", "decision (pat) <!-- x -->"),
+                             ("<!-- a --> TD-3, <!-- b --> until 2026-02-01",
+                              "TD-3, decision (pat), until 2026-02-01 <!-- a --> <!-- b -->")):
+            with self.subTest(raw=raw):
+                out = self.ask(self.blocked(raw))
+                self.assertIn(f"\n**Blocked by:** {written}\n", out)
+                added = [ln for ln in out.splitlines() if "gate added:" in ln]
+                self.assertEqual(added, ["- 2026-01-15: gate added: decision (pat)"])  # none for a gate it carried
+
     def test_it_is_the_sequence_of_edits_it_replaces(self):
         for raw in (None, "until 2026-02-01", "TD-3, until 2026-02-01", "acme/other#TD-9"):
             text = self.ENTRY if raw is None else self.blocked(raw)

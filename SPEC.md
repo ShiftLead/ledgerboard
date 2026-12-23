@@ -921,6 +921,8 @@ when it takes that release.
 `ask_gate(text, person, ask, context, answers, lifts, nonce, today, declared_fields=())` (v3.6) is one entry after a
 tool asks a person about it: `decision (<person>)` added to its Blocked by with every earlier item kept, its Ask,
 Context, Lifts and Answers written (replacing earlier ones), and the Log note `asked by the stage record: <nonce>`.
+The Blocked by keeps its HTML comments, after its items in the order written, as a lift keeps them (v4.0, TD-383,
+*Comments in the header*).
 It refuses an archived entry, an `ask` or `context` that is not a string, `answers` or `lifts` that is not a list of
 strings, `declared_fields` that is not a tuple, list, set or dict of strings (a dict's keys), an entry whose Blocked by holds any decision (`decision (<p>)`, a retired item, or an unreadable item
 matching `decision\b` at its start in any case), one whose text already contains that note, a person that is not a
@@ -3490,6 +3492,10 @@ comparison holds for the lift, the reassign and the answer lines, where each was
 meant. A rewrite of `Blocked by` keeps its comments, where a lift dropped them and `rename_ref` was refused; one
 that runs past its line is refused, where a lift removed its opening and so showed the text it hid. No parse
 changes.
+
+**v4.0 asks about an entry whose Blocked by holds a comment** (TD-383; *Edits*): `ask_gate()` writes the comment
+after the items, the new decision among them, where v3.6 deleted it. `ask_pr_verdict()` compares with that write, so
+a question's PR that drops the comment is no longer carved out. No parse changes.
 
 ## Appendix: grammar
 

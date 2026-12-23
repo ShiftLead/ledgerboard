@@ -7281,7 +7281,8 @@ def ask_gate(text: str, person: str, ask: str, context: str, answers: list[str],
     """One open entry's text after a tool asks ``person`` about it (v3.6, SPEC *Ledger entries and their edits*):
     ``decision (<person>)`` added to its Blocked by with every earlier item kept, its Ask, Context, Lifts and Answers
     written in that order (replacing earlier ones, ``answers`` and ``lifts`` joined with `` | ``), and the Log note
-    ``asked by the stage record: <nonce>``, each through edit_entry(). ``declared_fields`` are the ledger's
+    ``asked by the stage record: <nonce>``. The Blocked by keeps its HTML comments, after its items (v4.0, TD-383),
+    as the lift does; the rest is written through edit_entry(). ``declared_fields`` are the ledger's
     ``Fields:`` names. Every refusal is ``Refused``: an archived entry; an argument of the wrong type; a Blocked by
     holding any decision (a readable one, a retired item, or an unreadable item opening with the word ``decision``);
     a text already holding the note; an Ask in the header or declared; a person that is no name or a retired role;
@@ -7322,8 +7323,9 @@ def ask_gate(text: str, person: str, ask: str, context: str, answers: list[str],
         raise Refused(f"{e['id']}'s Ask is a header field here, so a question's Ask section is not written")
     names = tuple(declared_fields)
     raw = (e["blocked_raw"] or "").strip()
-    out = edit_entry(text, "set", fields={"Blocked by": f"{raw}, decision ({person})" if raw else f"decision ({person})"},
-                     today=day)
+    gate = f"decision ({person})"
+    value = _written_blocked(f"{raw}, {gate}" if raw else gate)
+    out = _logged(text, "ask", value, [f"gate added: {gate}"], day)  # keeps the field's comments, where set drops them
     for name, words in (("Ask", ask), ("Context", context), ("Lifts", " | ".join(lifts)), ("Answers", " | ".join(answers))):
         out = edit_entry(out, "edit", section=name, words=words, today=day, declared_fields=names)
     return edit_entry(out, "note", words=note, today=day)

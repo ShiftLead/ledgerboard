@@ -20,6 +20,11 @@
     ]
    ]
   },
+  "ask-commented": {
+   "carve_out": true,
+   "flags": [],
+   "review": []
+  },
   "ask-decision-standing": {
    "carve_out": false,
    "flags": [],
