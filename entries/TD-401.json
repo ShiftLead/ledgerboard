@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-401",
+ "holder": null,
  "branch": "build-td-401",
  "pr": 752,
  "entered_at": "2026-12-23T22:40:14Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "3d82f35780faf0eef59e97faa049a7117d020d0b",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "3d82f35780faf0eef59e97faa049a7117d020d0b",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-23T22:40:14Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 3d82f357. Ready: the verdict, the subject pair and the rank writer do what TD-401's Done when asks and follow the design passage at ShiftLead c7c8c08d. Checked on the head: 629 tests, 574 fixtures, ruff and the ledger check pass. Hand-made cases: an until dated the day after the opening goes to review however the entry spells the gate; a forged Log line, an edited Event section and a gate the entry does not carry go to review; a file-contains lift, two gates lifted in the other order, one gate of two, CRLF, and an opening given with a time zone pass as they should. 2 findings, both minor, neither blocking. (1) ledgerboard/board.py plan_rank: a rank or join given one entry to set and to drop under two spellings (--set TD-1=8 --drop TD-01) is accepted and the set wins silently, while the same spelling twice is refused ('set or dropped twice') and set_rank refuses two sets of one entry; before this change any drop beside a set was refused. The line written is the set's, so nothing is lost. (2) SPEC.md, Appendix: grammar, has productions for lift-subject and ask-subject (lines 3944-3945) but none for the gate sweep's subject, as the earlier review also said; the appendix is informative and the prose under Edits gives the form in full.",
+   "by": "ao-ledgerboard-protected-read-td-401",
+   "to": "merge",
+   "head": "3d82f35780faf0eef59e97faa049a7117d020d0b",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-401",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.357 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-23T22:40:23Z",
+    "ended": "2026-12-23T22:43:56Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 244187,
+      "cache_write": 74210,
+      "input": 10,
+      "output": 5358,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.7497
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-23T22:43:56Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-401": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "3d82f35780faf0eef59e97faa049a7117d020d0b",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
