@@ -436,7 +436,10 @@ class Relink(unittest.TestCase):
                      "- x\n# Head\n\n    ~~~\n\n[b](../go.md)\n",
                      "* * *\n\n    ~~~\n\n[b](../go.md)\n",  # a break, no item
                      "100. x\n    ~~~\n\n[b](../go.md)\n",  # the item's paragraph running on
-                     "    - x\n\n    ~~~\n\n[b](../go.md)\n"):  # an indented block, no item
+                     "    - x\n\n    ~~~\n\n[b](../go.md)\n",  # an indented block, no item
+                     "  1.\n   ~~~\n~~~\n\n     ~~~\n\n[b](../go.md)\n",  # a fence the text runs on to ends the item
+                     "- x\n  ~~~\n  ~~~\ny\n\n    ~~~\n\n[b](../go.md)\n",  # nothing runs on from a fence line
+                     "- x\n  # Head\ny\n\n    ~~~\n\n[b](../go.md)\n"):  # nor from a heading
             with self.subTest(text):
                 self.moves(text)
 
