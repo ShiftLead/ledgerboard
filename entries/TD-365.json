@@ -2,17 +2,18 @@
  "id": "TD-365",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-365",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-365",
  "pr": 741,
- "entered_at": "2026-12-23T17:17:53Z",
+ "entered_at": "2026-12-23T17:22:23Z",
  "counts": {
   "build:work-pushed": 2,
-  "review:changes-wanted": 1
+  "review:changes-wanted": 1,
+  "review:ship": 1
  },
- "moves": 3,
- "offers": 1,
+ "moves": 4,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -20,9 +21,9 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "d36636ae46ab9272c6612d49545ce5751a882ab3",
+   "head": "a4bbfaaebb749a8463fa2cd549157fdf88308319",
    "stage": "review",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -152,6 +153,59 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-23T17:17:53Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at a4bbfaaebb749a8463fa2cd549157fdf88308319. TD-365's Done when is met: dropping 'created - one <=' in lift_pr_verdict(), and making its upper bound 'created + one', each fail fixtures/run.py (verdict/expected.json) and the suite (two tests). The two expected verdicts match SPEC.md's window. The previous review's blocker is fixed: TD-390 and its claim are gone from the PR, its body and the commit message. The suite (626) and fixtures (570) pass at the head and on the tree merged with origin/main 652391bc; not run by me on Python 3.10 (cadence/precheck is green on the PR).",
+   "by": "ao-ledgerboard-review-td-365",
+   "to": "protected-read",
+   "head": "a4bbfaaebb749a8463fa2cd549157fdf88308319",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-365",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.357 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-23T17:18:46Z",
+    "ended": "2026-12-23T17:22:23Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 188677,
+      "cache_write": 43205,
+      "input": 8,
+      "output": 3029,
+      "turns": 4,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.444
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-6": {
+      "input": 14,
+      "output": 4650,
+      "cache_read": 408773,
+      "cache_write": 57964,
+      "turns": 7,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6385
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-23T17:22:23Z"
   }
  ],
  "intent": null,
