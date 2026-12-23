@@ -461,7 +461,9 @@ class Relink(unittest.TestCase):
                      "```a``` b [b](../go.md)\n\n[b](../go.md)\n",
                      "`[a](../stay.md)` [b](../go.md) `[a](../stay.md)`",  # a run that closed a span opens none
                      "a ` b [b](../go.md) `` c",  # a longer run closes nothing
-                     "a ` b\r\n\r\n[b](../go.md) ` c"):  # a blank line of a CRLF file ends it too
+                     "a ` b\r\n\r\n[b](../go.md) ` c",  # a blank line of a CRLF file ends it too
+                     "a ` b\n   \n[b](../go.md) ` c",  # as does a line of spaces
+                     "a ` b\n\t\n[b](../go.md) ` c"):  # or of tabs
             with self.subTest(text):
                 self.moves(text)
 
