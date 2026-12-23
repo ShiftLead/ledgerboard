@@ -6,6 +6,22 @@
  ],
  "check": [
   {
+   "field": "rank",
+   "id": null,
+   "kind": "rank",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ rank line TD-006: the entry is SHL-006 — write it so"
+  },
+  {
+   "field": "rank",
+   "id": null,
+   "kind": "rank",
+   "level": "error",
+   "standing": false,
+   "text": "⚠ rank line XY-1: XY is no prefix of this ledger, which has SHL, SL, TD — its line is not read"
+  },
+  {
    "field": "blocked by",
    "id": "SHL-005",
    "kind": "wrong-prefix",
@@ -92,7 +108,7 @@
  "entries": [
   {
    "blocked_by": [],
-   "card_key": "2|0|000001",
+   "card_key": "1",
    "cross_repo": [],
    "fields": {
     "added": "2026-01-02",
@@ -113,7 +129,7 @@
    "blocked_by": [
     "TD-001"
    ],
-   "card_key": "2|0|000001",
+   "card_key": "1",
    "cross_repo": [],
    "fields": {
     "added": "2026-01-02",
@@ -122,7 +138,7 @@
     "status": "Open"
    },
    "id": "SL-002",
-   "key": "2|0|000002",
+   "key": "1",
    "part_of": null,
    "parts_gates": {},
    "parts_open": [],
@@ -137,7 +153,7 @@
     "XY-1",
     "acme/tools#LB-9"
    ],
-   "card_key": "2|0|000001",
+   "card_key": "1",
    "cross_repo": [
     {
      "item": "acme/tools#LB-9",
@@ -153,7 +169,7 @@
     "status": "Open"
    },
    "id": "SHL-005",
-   "key": "2|0|000005",
+   "key": "2",
    "part_of": "SHL-006",
    "parts_gates": {},
    "parts_open": [],
@@ -166,7 +182,7 @@
    "blocked_by": [
     "SL-004"
    ],
-   "card_key": "2|0|000001",
+   "card_key": "1",
    "cross_repo": [],
    "fields": {
     "added": "2026-01-02",
@@ -175,7 +191,7 @@
     "status": "Open"
    },
    "id": "SHL-006",
-   "key": "2|0|000006",
+   "key": "3",
    "part_of": null,
    "parts_gates": {},
    "parts_open": [
@@ -207,6 +223,20 @@
   }
  ],
  "flags": [
+  {
+   "field": "rank",
+   "id": null,
+   "kind": "rank",
+   "level": "info",
+   "text": "ℹ rank line TD-006: the entry is SHL-006 — write it so"
+  },
+  {
+   "field": "rank",
+   "id": null,
+   "kind": "rank",
+   "level": "error",
+   "text": "⚠ rank line XY-1: XY is no prefix of this ledger, which has SHL, SL, TD — its line is not read"
+  },
   {
    "field": "blocked by",
    "id": "SHL-005",

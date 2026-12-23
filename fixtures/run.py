@@ -26,7 +26,8 @@ Fixtures, each an invented input and its expected JSON:
   ``<repo>#TD-NNN`` item to ``[state, why]``, optional ``<case>.rank.yml``, its rank file) →
   ``<case>.json``: ``pickable()`` and ``check()``. Its optional v2 twin, the directory
   ``<case>.v2/`` (``README.md``, ``TD-NNN.md``, ``archive/``, ``rank.yml``), is what ``split()``
-  writes from the v1 texts, and ``load()`` of it gives the same ``<case>.json`` (v2.0).
+  writes from the v1 texts, and ``load()`` of it gives the same ``<case>.json`` (v2.0). ``prefix`` (v4.0, TD-389):
+  a ledger at 4 with ``Prefix: SHL, SL``, ids of each prefix, one the line does not list, and wrong prefixes.
 - ``board/<case>.md`` → ``<case>.json``: the board read through ``load_board()`` (v3.0; a case directory,
   ``board/<case>/``, holds ``board.md`` and its archive ``board_archive.md`` beside it, and its ``expected.json``):
   every open and closed item's ``item_record()`` at ``TODAY``, each with its ``fields`` (``item_fields()``), the
@@ -219,7 +220,8 @@ Fixtures, each an invented input and its expected JSON:
   ``renumber_refused_log_while`` (v4.0, TD-282): an entry the writer cannot rewrite names the old id in a Log
   ``while``, so the renumber is refused.
   ``archive_resolved`` and the other archives of TD-001, the only blocker of TD-002, print TD-002's
-  ``blockers-archived`` among their ``notes`` (v4.0, TD-255).
+  ``blockers-archived`` among their ``notes`` (v4.0, TD-255). ``prefix_*`` (v4.0, TD-389): the ``Prefix:`` line
+  written first, its name changed with the old one kept, and refused on a ledger below 4.
 - ``status/cases.json`` → ``status/expected.json`` (v2.7; ``migrate/``'s ``status_problem`` group until v3.0, which
   removed ``migrate_entry()``): ``status_problem()`` of each form, in its place and out of it.
 - ``person_text/cases.json`` → ``person_text/expected.json`` (v3.2): *Text a person reads* — each case a call
@@ -269,7 +271,8 @@ Fixtures, each an invented input and its expected JSON:
   item an item file where v2.x took a line).
 - ``ids/cases.json`` → ``ids/expected.json`` (v2.4): the next id — ``parse_take()`` of takes, a range and commits
   that are not takes, ``next_id()`` over ``LAST``, ids and a floor, ``ids_held()`` of each layout, and
-  ``judge_takes()`` of each id's ``Id take`` against a counter's takes (v3.0: a ``Taken by`` is no take).
+  ``judge_takes()`` of each id's ``Id take`` against a counter's takes (v3.0: a ``Taken by`` is no take); from
+  v4.0 takes of a repo's own prefix, and an entry spelled unlike its take.
 - ``ledger/escaped.md`` (v2.2): ``Escaped from`` is the format's own field — a ledger with a
   ``Fields:`` line flags an undeclared field beside it, never it.
 - ``ledger/fields_flagged.md`` (TD-200): a ``Fields:`` line's unreadable parts (no ``=``, no name, no values) and the
