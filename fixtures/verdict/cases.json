@@ -1784,6 +1784,10 @@
    "subject": "ledger: set TD-191 (session w-1)"
   },
   {
+   "name": "following no board item: the entry's Part of merged first, then decided",
+   "subject": "ledger: set TD-111 (session w-1)"
+  },
+  {
    "name": "following no board item: the new item merged first, then decided",
    "subject": "ledger: set TD-150 (session w-1)",
    "delete_base": [

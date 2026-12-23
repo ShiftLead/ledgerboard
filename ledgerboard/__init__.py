@@ -9319,8 +9319,9 @@ def _no_board_item_words(cov_b: Sequence[tuple[BoardItem, str]], cov_h: Sequence
         if unanswered & {_ident(it) for it, _ in cov_b if _answer_of(it, not_answers) is None}:
             return (f"{asks} — {take_back}, then decide the item the base holds unanswered, which logs the lift "
                     "with no suffix")
-        return (f"{asks}, and the base holds none unanswered that does — {take_back}, and merge that item to the "
-                "board first: the pull request that then decides it lifts the gate")
+        return (f"{asks}, and no item the base holds unanswered still does — {take_back}, and first merge what "
+                "makes that item cover the gate (the item, or a change to it, to this entry or to People:): the pull "
+                "request that then decides the item lifts the gate")
     if gained:
         return ("an item on this repo's board that asks it already holds an answer, and a later question on the same "
                 f"gate takes an item of its own — {take_back}, add an item for the new question, then decide it, "

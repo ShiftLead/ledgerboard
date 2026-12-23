@@ -1398,6 +1398,7 @@
    ]
   ],
   "delegated: a change of the delegate alone, seen by the tripwire": [],
+  "following no board item: the entry's Part of merged first, then decided": [],
   "following no board item: the item the base holds is decided": [],
   "following no board item: the new item merged first, then decided": [],
   "no board item, and none at base or head": [],
@@ -1410,7 +1411,7 @@
   "no board item, but the head files one": [
    [
     "tripwire-no-board-item",
-    "TD-150 lifts decision (pat) with no board item, but an open item on this repo's board asks it, and the base holds none unanswered that does — take back the lift (remove its Log line and put the gate back in Blocked by), and merge that item to the board first: the pull request that then decides it lifts the gate (2026-01-15-91aa0003)"
+    "TD-150 lifts decision (pat) with no board item, but an open item on this repo's board asks it, and no item the base holds unanswered still does — take back the lift (remove its Log line and put the gate back in Blocked by), and first merge what makes that item cover the gate (the item, or a change to it, to this entry or to People:): the pull request that then decides the item lifts the gate (2026-01-15-91aa0003)"
    ]
   ],
   "no board item, on a board with no People": [],
@@ -1423,7 +1424,7 @@
   "no board item, one item answered in the diff and another still unanswered": [
    [
     "tripwire-no-board-item",
-    "TD-150 lifts decision (pat) with no board item, but an open item on this repo's board asks it, and the base holds none unanswered that does — take back the lift (remove its Log line and put the gate back in Blocked by), and merge that item to the board first: the pull request that then decides it lifts the gate (2026-01-06-54236abb, 2026-01-10-91aa0004)"
+    "TD-150 lifts decision (pat) with no board item, but an open item on this repo's board asks it, and no item the base holds unanswered still does — take back the lift (remove its Log line and put the gate back in Blocked by), and first merge what makes that item cover the gate (the item, or a change to it, to this entry or to People:): the pull request that then decides the item lifts the gate (2026-01-06-54236abb, 2026-01-10-91aa0004)"
    ]
   ],
   "no board item, one item closed with no answer and another answered at the base": [
@@ -1447,7 +1448,7 @@
   "no board item, the entry's Part of added in the same diff": [
    [
     "tripwire-no-board-item",
-    "TD-111 lifts decision (pat) with no board item, but an open item on this repo's board asks it, and the base holds none unanswered that does — take back the lift (remove its Log line and put the gate back in Blocked by), and merge that item to the board first: the pull request that then decides it lifts the gate (2026-01-06-d6f09cf2)"
+    "TD-111 lifts decision (pat) with no board item, but an open item on this repo's board asks it, and no item the base holds unanswered still does — take back the lift (remove its Log line and put the gate back in Blocked by), and first merge what makes that item cover the gate (the item, or a change to it, to this entry or to People:): the pull request that then decides the item lifts the gate (2026-01-06-d6f09cf2)"
    ]
   ],
   "no board item, the entry's Part of removed in the same diff": [
