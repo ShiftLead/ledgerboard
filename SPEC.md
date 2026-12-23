@@ -829,7 +829,10 @@ vocabulary, a `Blocked by` item, a cycle) is `check()`'s, which the caller runs 
   was "<old title>"`, dated `today`, which it then requires, ahead of any `gate added` line; the Log is made and
   refused as above. The file keeps its name. `set` refuses a non-empty value for a field named `Title` or `Log`.
   From v3.1 it refuses a non-empty `Ask` field it adds or changes when the `Blocked by` it leaves names no decision
-  (*The ledger*, `decision-missing`): an Ask is what a decision waits on, so the gate comes first.
+  (*The ledger*, `decision-missing`): an Ask is what a decision waits on, so the gate comes first. Every check `set`
+  or `edit` makes of the entry's `Blocked by` (the Ask's refusals and removals, and the `host-log` new wait below)
+  reads it with its HTML comments dropped, as *The gates the entry carried* does (v4.0, TD-387): a comment beside a
+  gate hides none, and a gate inside a comment is none.
 - **note** (`words`): lifts the Status's notes (above), then appends `- YYYY-MM-DD: words` to the
   Log, making it at the end of the body if there is none. It is refused if the words begin with a
   writer's prefix or are more than one line. (Before v2.4 it appended ` YYYY-MM-DD: words` to Status.)

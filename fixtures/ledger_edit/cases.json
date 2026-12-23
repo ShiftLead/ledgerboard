@@ -1645,6 +1645,120 @@
    ]
   },
   {
+   "name": "set_ask_on_a_decision_behind_a_comment",
+   "text": "## TD-121: An entry with a gate\n\n**Priority:** Medium\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** <!-- h --> decision (kim)\n\n**Why:** w\n",
+   "today": "2026-01-20",
+   "steps": [
+    {
+     "action": "set",
+     "args": {
+      "fields": {
+       "Ask": "Go?"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "set_ask_refused_decision_only_in_a_comment",
+   "text": "## TD-121: An entry with a gate\n\n**Priority:** Medium\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** TD-3 <!-- was, decision (kim), once -->\n\n**Why:** w\n",
+   "today": "2026-01-20",
+   "steps": [
+    {
+     "action": "set",
+     "args": {
+      "fields": {
+       "Ask": "Go?"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "edit_ask_on_a_decision_behind_a_comment",
+   "text": "## TD-121: An entry with a gate\n\n**Priority:** Medium\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** <!-- h --> decision (kim)\n\n**Why:** w\n",
+   "today": "2026-01-20",
+   "steps": [
+    {
+     "action": "edit",
+     "args": {
+      "section": "Ask",
+      "words": "Go?"
+     }
+    }
+   ]
+  },
+  {
+   "name": "edit_ask_refused_decision_only_in_a_comment",
+   "text": "## TD-121: An entry with a gate\n\n**Priority:** Medium\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** TD-3 <!-- was, decision (kim), once -->\n\n**Why:** w\n",
+   "today": "2026-01-20",
+   "steps": [
+    {
+     "action": "edit",
+     "args": {
+      "section": "Ask",
+      "words": "Go?"
+     }
+    }
+   ]
+  },
+  {
+   "name": "edit_remove_refused_ask_of_a_decision_behind_a_comment",
+   "text": "## TD-121: An entry with a gate\n\n**Priority:** Medium\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** <!-- h --> decision (kim)\n\n**Why:** w\n\n**Ask:** Go?\n",
+   "today": "2026-01-20",
+   "steps": [
+    {
+     "action": "edit",
+     "args": {
+      "section": "Ask",
+      "remove": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "edit_remove_ask_of_a_decision_only_in_a_comment",
+   "text": "## TD-121: An entry with a gate\n\n**Priority:** Medium\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** TD-3 <!-- was, decision (kim), once -->\n\n**Why:** w\n\n**Ask:** Go?\n",
+   "today": "2026-01-20",
+   "steps": [
+    {
+     "action": "edit",
+     "args": {
+      "section": "Ask",
+      "remove": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "edit_host_log_change_behind_a_comment_is_a_new_wait",
+   "text": "## TD-121: An entry with a gate\n\n**Priority:** Medium\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** <!-- h --> event (ships)\n\n**Why:** w\n\n**Event (ships):** It ships.\ncheck: host-log app \"a\"\n\n**Log:**\n- 2026-01-02: gate added: event (ships)\n",
+   "today": "2026-01-20",
+   "steps": [
+    {
+     "action": "edit",
+     "args": {
+      "section": "Event (ships)",
+      "words": "It ships.\ncheck: host-log app \"b\""
+     }
+    }
+   ]
+  },
+  {
+   "name": "edit_host_log_change_of_a_gate_only_in_a_comment",
+   "text": "## TD-121: An entry with a gate\n\n**Priority:** Medium\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** TD-3 <!-- was, event (ships), once -->\n\n**Why:** w\n\n**Event (ships):** It ships.\ncheck: host-log app \"a\"\n\n**Log:**\n- 2026-01-02: gate added: event (ships)\n",
+   "today": "2026-01-20",
+   "steps": [
+    {
+     "action": "edit",
+     "args": {
+      "section": "Event (ships)",
+      "words": "It ships.\ncheck: host-log app \"b\""
+     }
+    }
+   ]
+  },
+  {
    "name": "set_logs_each_gate_it_adds",
    "text": "## TD-121: An entry with a gate\n\n**Priority:** Medium\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** TD-3, Decision (kim)\n\n**Why:** w\n\n**Log:**\n- 2026-01-02: gate added: decision (kim)\n",
    "today": "2026-01-20",
