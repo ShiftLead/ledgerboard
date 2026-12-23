@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-366",
+ "holder": null,
  "branch": "build-td-366",
  "pr": 742,
  "entered_at": "2026-12-23T17:11:03Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "ac3b489fc85581d9cc4c89ae6de91ec80bdcc677",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "ac3b489fc85581d9cc4c89ae6de91ec80bdcc677",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-23T17:11:03Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at ac3b489f. The Done when holds: in separate clones I removed sort_keys=True from expected_text(), and changed each of the two --write calls to json.dumps(got); each break fails Fixtures.test_write_recreates_every_expected_file and the unbroken control passes. At this head the suite (626 tests), the fixtures (570) and ruff pass. The test works on a temporary copy and leaves the tree clean. One finding, not blocking, the same one the earlier review raised: docs/ledger/archive/TD-313.md:13 (Resolved) still names Fixtures.test_every_expected_file_is_as_write_leaves_it, which this pull request removes; its replacement is Fixtures.test_write_recreates_every_expected_file.",
+   "by": "ao-ledgerboard-protected-read-td-366",
+   "to": "merge",
+   "head": "ac3b489fc85581d9cc4c89ae6de91ec80bdcc677",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-366",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.357 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-23T17:11:39Z",
+    "ended": "2026-12-23T17:14:55Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 117002,
+      "cache_write": 40184,
+      "input": 6,
+      "output": 2079,
+      "turns": 3,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.3865
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-23T17:14:55Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-366": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "ac3b489fc85581d9cc4c89ae6de91ec80bdcc677",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
