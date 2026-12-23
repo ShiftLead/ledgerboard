@@ -241,6 +241,81 @@ DECIDE_ENTRY = ("## TD-001: The export\n\n**Priority:** Medium\n**Added:** 2026-
                 "**Blocked by:** decision (robin)\n\n**Why:** it is wanted.\n\n**Ask:** say go.\n")
 
 
+class OfferedAnswers(unittest.TestCase):
+    """A decide's answer is one the item offers, unless ``--own-words`` says it is the answerer's own (v4.0,
+    TD-374)."""
+
+    OFFERED = ["Yes, design it", "Not now \u2014 you wait", "Hold: <note>"]
+
+    def decide(self, answer, *more, answers=OFFERED, readme=DECIDE_README, kind="decide", context="PR #12"):
+        with tempfile.TemporaryDirectory() as tmp:
+            given = ({"answers": answers, "default": 0, "detail": {"context": "It waits.", "question": "Go?",
+                                                                  "recommended": "ready"}} if answers else {})
+            item = L.item_file("Design it?", "2026-01-20", "2026-01-12", None, None, context, kind=kind, **given)
+            board = make_board(tmp, {f"{DECIDE_ID}.md": item}, readme)
+            before = snapshot(board)
+            code, _, err = run("decide", "--board", board, "--id", DECIDE_ID, "--answer", answer,
+                               "--today", "2026-01-15", *more)
+            after = snapshot(board)
+            return code, err, after[f"{DECIDE_ID}.md"], before == after
+
+    def written(self, answer, said, *more, **kw):
+        code, err, item, _ = self.decide(answer, *more, **kw)
+        self.assertEqual(code, 0, err)
+        self.assertIn(f"**Decided:** 2026-01-15 by robin \u2014 {said}\n", item)
+
+    def test_an_unoffered_answer_is_refused_naming_the_offered_ones_and_the_option(self):
+        for answer in ("Go", "Yes, design it.", "Yes", "Not now \u2014 you wait"):
+            with self.subTest(answer):
+                code, err, _, same = self.decide(answer)
+                self.assertEqual((code, same), (1, True), err)
+                self.assertIn("is none of the item's answers (Yes, design it | Not now | Hold: <note>)", err)
+                self.assertIn("--own-words", err)
+
+    def test_the_option_writes_it(self):
+        self.written("Go", "Go", "--own-words")
+
+    def test_an_offered_label_in_any_case_and_a_filled_form_pass(self):
+        self.written("yes,  DESIGN it", "yes, DESIGN it")
+        self.written("Not now", "Not now")
+        self.written("hold: after the freeze", "Hold: after the freeze")
+
+    def test_a_waiting_only_answer_passes_offered_or_not(self):
+        self.written("Keep waiting", "Keep waiting")
+        self.written("not yet.", "not yet.")
+
+    def test_an_item_with_no_answers_takes_any(self):
+        self.written("Go", "Go", answers=None, kind="act")
+
+    def test_a_text_the_board_declares_no_answer_passes(self):
+        readme = "# Board\n\nLedgerboard: 3\nPeople: robin\nNot answers: Not clear: say it again\n"
+        self.written("Not clear: say it again", "Not clear: say it again", readme=readme)
+
+    def test_a_refusal_leaves_the_ledger_too(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            board = make_board(tmp, {f"{DECIDE_ID}.md": DECIDE_ITEM}, DECIDE_README)
+            led = os.path.join(tmp, "ledger")
+            os.makedirs(led)
+            Path(led, "README.md").write_text("# Ledger\n\nLedgerboard: 2\n", encoding="utf-8")
+            Path(led, "TD-001.md").write_text(DECIDE_ENTRY, encoding="utf-8")
+            before = snapshot(tmp)
+            with self.assertRaisesRegex(L.Refused, "--own-words"):
+                B.plan_edit(board, "decide", DECIDE_ID, answer="Do it", ledger=led, today="2026-01-15")
+            self.assertEqual(snapshot(tmp), before)
+            plan = B.plan_edit(board, "decide", DECIDE_ID, answer="Do it", ledger=led, today="2026-01-15",
+                               own_words=True)
+            self.assertIn(os.path.join(led, "TD-001.md"), plan.changes)
+
+    def test_the_option_is_a_decides(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            board = make_board(tmp)
+            with self.assertRaisesRegex(L.Refused, "--own-words is a decide's"):
+                B.plan_edit(board, "done", ID, own_words=True, today="2026-01-15")
+            code, _, err = run("done", "--board", board, "--id", ID, "--own-words")
+            self.assertEqual(code, 2)
+            self.assertIn("done does not take --own-words", err)
+
+
 class DecideLift(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

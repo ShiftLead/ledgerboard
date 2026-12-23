@@ -1373,6 +1373,16 @@
     "text": "⚠ TD-316: an open entry's Status is Open alone — it has none — v3.0 reads no other form: on an open entry write Open with set, on an archived one by hand, then ledger.py fmt TD-n"
    }
   ],
+  "legacy_edge_made_from_the_part_is_an_error": [
+   {
+    "field": "blocked by",
+    "id": "TD-023",
+    "kind": "legacy-part",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-023: its Blocked by names TD-24, Part of it — a parent's parts keep it unpicked by their Part of line; drop them from Blocked by"
+   }
+  ],
   "location_no_old": [
    {
     "field": "location",
@@ -2483,6 +2493,9 @@
   "archive_qualified_fix_only_no_status": {
    "ok": "## TD-061: No Status, and only a qualified Fix\n\n**Priority:** Low\n**Added:** 2026-01-03\n**Status:** Resolved 2026-01-20\n\n**Why:** a reason.\n\n**Fix (to design):** the shape first.\n\n**Resolved:** 2026-01-20 (PR #15)\n\n**Log:**\n- 2026-01-20: archived: Resolved — designed\n"
   },
+  "archive_refused_comment": {
+   "refused": "the archive's words hold an HTML comment, which the Log does not read, so its line would not read back as written — give the words without it"
+  },
   "archive_refused_pointer_hash": {
    "refused": "with no PR, the pointer may not hold #<digits>: a reader would take it for the PR"
   },
@@ -2534,8 +2547,14 @@
   "edit_ask_hold": {
    "ok": "## TD-809: An Ask held by hold\n\n**Priority:** Low\n**Status:** Open\n**Blocked by:** hold\n\n**Why:** w\n\n**Ask:** someone says which way.\n"
   },
+  "edit_ask_on_a_decision_behind_a_comment": {
+   "ok": "## TD-121: An entry with a gate\n\n**Priority:** Medium\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** <!-- h --> decision (kim)\n\n**Why:** w\n\n**Ask:** Go?\n"
+  },
   "edit_ask_refused_answered": {
    "refused": "TD-807 names no decision (<person>): an Ask is what a decision waits on — if it waits on a person, write them together with set --blocked-by \"…, decision (<person>)\" --ask FILE; if it waits on no one, remove the Ask with edit --section Ask --remove"
+  },
+  "edit_ask_refused_decision_only_in_a_comment": {
+   "refused": "TD-121 names no decision (<person>): an Ask is what a decision waits on — if it waits on a person, write them together with set --blocked-by \"…, decision (<person>)\" --ask FILE; if it waits on no one, remove the Ask with edit --section Ask --remove"
   },
   "edit_ask_refused_ungated_add": {
    "refused": "TD-805 names no decision (<person>): an Ask is what a decision waits on — if it waits on a person, write them together with set --blocked-by \"…, decision (<person>)\" --ask FILE; if it waits on no one, remove the Ask with edit --section Ask --remove"
@@ -2560,6 +2579,12 @@
   },
   "edit_fix_after_reopen": {
    "ok": "## TD-062: An archived entry\n\n**Priority:** Low\n**Status:** Open\n\n**Why:** a reason.\n\n**Fix:** fix it again.\n\n**Resolved:** 2026-01-05 (PR #7) — `docs/thing.md`\n\n**Log:**\n- 2026-01-05: built\n- 2026-01-20: reopened — it broke\n"
+  },
+  "edit_host_log_change_behind_a_comment_is_a_new_wait": {
+   "ok": "## TD-121: An entry with a gate\n\n**Priority:** Medium\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** <!-- h --> event (ships)\n\n**Why:** w\n\n**Event (ships):** It ships.\ncheck: host-log app \"b\"\n\n**Log:**\n- 2026-01-02: gate added: event (ships)\n- 2026-01-20: gate added: event (ships)\n"
+  },
+  "edit_host_log_change_of_a_gate_only_in_a_comment": {
+   "ok": "## TD-121: An entry with a gate\n\n**Priority:** Medium\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** TD-3 <!-- was, event (ships), once -->\n\n**Why:** w\n\n**Event (ships):** It ships.\ncheck: host-log app \"b\"\n\n**Log:**\n- 2026-01-02: gate added: event (ships)\n"
   },
   "edit_location": {
    "ok": "## TD-061: No Status, and only a qualified Fix\n\n**Priority:** Low\n**Added:** 2026-01-03\n\n**Why:** a reason.\n\n**Location:** `src/x.py`\n\n**Fix (to design):** the shape first.\n"
@@ -2591,6 +2616,9 @@
   "edit_refused_status": {
    "refused": "Status is a header field: use set"
   },
+  "edit_refused_status_comment_runs_on": {
+   "refused": "after the edit the entry would not read back as meant, with the rest unchanged — rephrase it, or edit by hand"
+  },
   "edit_refused_the_log": {
    "refused": "the Log is written by its writers (note, archive, reopen), never replaced by edit"
   },
@@ -2603,11 +2631,17 @@
   "edit_refused_two_named": {
    "refused": "the body has 2 sections named 'Note' — edit it by hand"
   },
+  "edit_remove_ask_of_a_decision_only_in_a_comment": {
+   "ok": "## TD-121: An entry with a gate\n\n**Priority:** Medium\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** TD-3 <!-- was, decision (kim), once -->\n\n**Why:** w\n"
+  },
   "edit_remove_blank_header_blank_below": {
    "ok": "## TD-048: A blank blocked-by in the header\n\n**Priority:** Low\n**Status:** Open\n**Blocked by:**\n\n**Why:** w\n"
   },
   "edit_remove_refused_absent": {
    "refused": "the body has no section named 'Title' to remove"
+  },
+  "edit_remove_refused_ask_of_a_decision_behind_a_comment": {
+   "refused": "TD-121's Blocked by names a decision (or a retired item standing for one): its Ask is what the decision waits on (ask-missing would follow) — lift or remove the decision first"
   },
   "edit_remove_refused_lifted_spelled": {
    "refused": "its Blocked by line is below the header block, where the reader still lifts it — move it into the header block, by hand"
@@ -2660,6 +2694,18 @@
   "note": {
    "ok": "## TD-040: An entry written by hand, its fields out of order\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Open 2026-01-12\n**Blocked by:** TD-012\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Pickable:** no\n\nSome words before the first lead, kept as they are.\n\n**Why:** the reason, in two paragraphs.\n\nThe second paragraph of the Why.\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Fix:** the steps:\n- one\n- two\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when:** the steps are done.\n\n**Related:** TD-012.\n\n**Log:**\n- 2026-01-12: half built\n- 2026-01-20: the second half built\n"
   },
+  "note_blocked_by_comment": {
+   "ok": "## TD-064: A field holding a comment\n\n**Priority:** Low\n**Added:** 2026-01-03\n**Status:** Open\n**Blocked by:** TD-4 <!-- x -->\n\n**Why:** a reason.\n\n**Log:**\n- 2026-01-20: looked again\n"
+  },
+  "note_comment_before_value": {
+   "ok": "## TD-064: A field holding a comment\n\n**Priority:** <!-- x --> Low\n**Added:** 2026-01-03\n**Status:** Open\n\n**Why:** a reason.\n\n**Log:**\n- 2026-01-20: looked again\n"
+  },
+  "note_comment_end_alone": {
+   "ok": "## TD-040: An entry written by hand, its fields out of order\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Open 2026-01-12\n**Blocked by:** TD-012\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Pickable:** no\n\nSome words before the first lead, kept as they are.\n\n**Why:** the reason, in two paragraphs.\n\nThe second paragraph of the Why.\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Fix:** the steps:\n- one\n- two\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when:** the steps are done.\n\n**Related:** TD-012.\n\n**Log:**\n- 2026-01-12: half built\n- 2026-01-20: A --> B\n"
+  },
+  "note_comment_only_value": {
+   "ok": "## TD-064: A field holding a comment\n\n**Priority:** Low\n**Added:** 2026-01-03\n**Status:** Open\n**Blocked by:** <!-- x -->\n\n**Why:** a reason.\n\n**Log:**\n- 2026-01-20: looked again\n"
+  },
   "note_empty_title": {
    "ok": "## TD-077:\n\n**Status:** Open\n**Blocked by:** decision (pat)\n\n**Why:** w\n\n**Ask:** go?\n\n**Log:**\n- 2026-01-20: the gate stays\n"
   },
@@ -2678,6 +2724,15 @@
   "note_no_status": {
    "ok": "## TD-061: No Status, and only a qualified Fix\n\n**Priority:** Low\n**Added:** 2026-01-03\n\n**Why:** a reason.\n\n**Fix (to design):** the shape first.\n\n**Log:**\n- 2026-01-20: first words\n"
   },
+  "note_priority_comment": {
+   "ok": "## TD-064: A field holding a comment\n\n**Priority:** Low <!-- x -->\n**Added:** 2026-01-03\n**Status:** Open\n\n**Why:** a reason.\n\n**Log:**\n- 2026-01-20: looked again\n"
+  },
+  "note_refused_comment": {
+   "refused": "the note's words hold an HTML comment, which the Log does not read, so its line would not read back as written — give the words without it"
+  },
+  "note_refused_comment_only": {
+   "refused": "the note's words hold an HTML comment, which the Log does not read, so its line would not read back as written — give the words without it"
+  },
   "note_refused_log_not_last": {
    "refused": "a section follows the entry's Log, which is the body's last — move it above the Log, by hand"
   },
@@ -2689,6 +2744,18 @@
   },
   "note_refused_writer_prefix": {
    "refused": "a note may not begin with a Log writer's prefix ('filed by', 'gate added:', 'gate lifted:', 'gate reassigned:', 'kept waiting:', 'gate lift skipped:', 'was:', 'archived:', 'reopened —', 'retitled:') — say it in other words"
+  },
+  "note_repo_field_comment": {
+   "ok": "## TD-064: A field holding a comment\n\n**Priority:** Low\n**Added:** 2026-01-03\n**Status:** Open\n**Tracker:** a <!-- x --> b\n\n**Why:** a reason.\n\n**Log:**\n- 2026-01-20: looked again\n"
+  },
+  "note_status_comma_comment": {
+   "ok": "## TD-064: A Status holding a comment\n\n**Priority:** Low\n**Added:** 2026-01-03\n**Status:** Open, 2026-01-02: moved <!-- x --> on\n\n**Why:** a reason.\n\n**Log:**\n- 2026-01-20: looked again\n"
+  },
+  "note_status_comment": {
+   "ok": "## TD-064: A Status holding a comment\n\n**Priority:** Low\n**Added:** 2026-01-03\n**Status:** Open <!-- x -->\n\n**Why:** a reason.\n\n**Log:**\n- 2026-01-20: looked again\n"
+  },
+  "note_status_dash_comment": {
+   "ok": "## TD-064: A Status holding a comment\n\n**Priority:** Low\n**Added:** 2026-01-03\n**Status:** Open — moved <!-- x --> on\n\n**Why:** a reason.\n\n**Log:**\n- 2026-01-20: looked again\n"
   },
   "note_title_with_comment": {
    "ok": "## TD-069: A title <!-- with a comment -->\n\n**Priority:** Low\n**Status:** Open\n\n**Log:**\n- 2026-01-20: read past the comment\n"
@@ -2774,6 +2841,21 @@
   "remove_question_whole": {
    "ok": "## TD-850: A whole question cleared\n\n**Priority:** Low\n**Status:** Open\n\n**Why:** w\n"
   },
+  "rename_blocked_comment": {
+   "ok": "## TD-064: A comment on a reference\n\n**Priority:** Low\n**Added:** 2026-01-03\n**Status:** Open\n**Blocked by:** TD-2, TD-3 <!-- after TD-1 lands -->\n\n**Why:** a reason.\n"
+  },
+  "rename_blocked_comment_no_match": {
+   "ok": "## TD-064: A comment on a reference\n\n**Priority:** Low\n**Added:** 2026-01-03\n**Status:** Open\n**Blocked by:** TD-3 <!-- TD-1 -->\n\n**Why:** a reason.\n"
+  },
+  "rename_blocked_comment_runs_on_refused": {
+   "refused": "Blocked by holds an HTML comment that does not close on its line, so a rewrite of the field would cut it — close it on that line, or move it below the header, by hand"
+  },
+  "rename_blocked_comment_second_copy": {
+   "ok": "## TD-064: A comment on a reference\n\n**Priority:** Low\n**Added:** 2026-01-03\n**Status:** Open\n**Blocked by:** TD-2 <!-- x -->\n\n**Why:** a reason.\n"
+  },
+  "rename_part_of_comment": {
+   "ok": "## TD-064: A comment on a reference\n\n**Priority:** Low\n**Added:** 2026-01-03\n**Status:** Open\n**Part of:** TD-2 <!-- once TD-1 -->\n\n**Why:** a reason.\n"
+  },
   "rename_ref_by_number": {
    "ok": "## TD-065: Two sections of one name\n\n**Priority:** Low\n**Status:** Open\n**Blocked by:** TD-107, other-repo#TD-007, decision (the owner)\n**Part of:** TD-030 (its build)\n\n**Note:** the first.\n\n**Note:** the second.\n"
   },
@@ -2816,6 +2898,9 @@
   "reopen_refused_both_resolved": {
    "ok": "## TD-064: A Resolved field and a Resolved section both\n\n**Priority:** Low\n**Status:** Open\n**Resolved:** 2026-01-07 (PR #9)\n\n**Why:** a reason.\n\n**Resolved:** 2026-01-07 (PR #9) — `src/new.py`\n\n**Log:**\n- 2026-01-07: built\n- 2026-01-20: reopened — it broke\n"
   },
+  "reopen_refused_comment": {
+   "refused": "the reopen's words hold an HTML comment, which the Log does not read, so its line would not read back as written — give the words without it"
+  },
   "reopen_undated_status_takes_the_resolved_date": {
    "ok": "## TD-083: An archived Status with no date of its own\n\n**Priority:** Low\n**Added:** 2026-01-02\n**Status:** Open\n\n**Why:** a reason.\n\n**Resolved:** 2026-01-09 (PR #5)\n\n**Log:**\n- 2026-01-09: built in the first pass\n- 2026-01-20: reopened — not done\n"
   },
@@ -2827,6 +2912,15 @@
   },
   "set_ask_field_with_gate": {
    "ok": "## TD-813: No Ask, no decision\n\n**Priority:** Low\n**Status:** Open\n**Blocked by:** decision (pat)\n**Ask:** pat says which way.\n\n**Why:** w\n\n**Fix:** f\n\n**Log:**\n- 2026-01-15: gate added: decision (pat)\n"
+  },
+  "set_ask_on_a_decision_behind_a_comment": {
+   "ok": "## TD-121: An entry with a gate\n\n**Priority:** Medium\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** <!-- h --> decision (kim)\n**Ask:** Go?\n\n**Why:** w\n"
+  },
+  "set_ask_refused_decision_only_in_a_comment": {
+   "refused": "TD-121 names no decision (<person>): an Ask is what a decision waits on, so the gate comes first — set it beside the gate: set --blocked-by \"…, decision (<person>)\" --field 'Ask=…'"
+  },
+  "set_beside_status_comment": {
+   "ok": "## TD-064: A Status holding a comment\n\n**Priority:** High\n**Added:** 2026-01-03\n**Status:** Open — moved <!-- x --> on\n\n**Why:** a reason.\n"
   },
   "set_blocked_by_canonical_order": {
    "ok": "## TD-040: An entry written by hand, its fields out of order\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Open 2026-01-12: half built\n**Blocked by:** TD-4, decision (kim), until 2026-02-01\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Pickable:** no\n\nSome words before the first lead, kept as they are.\n\n**Why:** the reason, in two paragraphs.\n\nThe second paragraph of the Why.\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Fix:** the steps:\n- one\n- two\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when:** the steps are done.\n\n**Related:** TD-012.\n\n**Log:**\n- 2026-01-20: gate added: decision (kim)\n- 2026-01-20: gate added: until 2026-02-01\n"
@@ -2840,14 +2934,23 @@
   "set_fields": {
    "ok": "## TD-040: An entry written by hand, its fields out of order\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Open 2026-01-12: half built\n**Blocked by:** TD-012\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Waits:** the next run\n\nSome words before the first lead, kept as they are.\n\n**Why:** the reason, in two paragraphs.\n\nThe second paragraph of the Why.\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Fix:** the steps:\n- one\n- two\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when:** the steps are done.\n\n**Related:** TD-012.\n"
   },
+  "set_keeps_a_gate_behind_a_comment": {
+   "ok": "## TD-121: An entry with a gate\n\n**Priority:** Medium\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** until 2026-02-01\n\n**Why:** w\n\n**Log:**\n- 2026-01-02: gate added: until 2026-02-01\n"
+  },
   "set_keeps_a_gate_without_today": {
    "ok": "## TD-121: An entry with a gate\n\n**Priority:** Medium\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** decision (Kim)\n\n**Why:** w\n\n**Log:**\n- 2026-01-02: gate added: decision (kim)\n"
+  },
+  "set_logs_a_gate_that_was_only_in_a_comment": {
+   "ok": "## TD-121: An entry with a gate\n\n**Priority:** Medium\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** TD-3, until 2026-02-01\n\n**Why:** w\n\n**Log:**\n- 2026-01-02: gate added: until 2026-02-01\n- 2026-01-20: gate added: until 2026-02-01\n"
   },
   "set_logs_a_repeated_gate_once": {
    "ok": "## TD-121: An entry with a gate\n\n**Priority:** Medium\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** TD-3, decision (kim), decision (Lee), decision (LEE)\n\n**Why:** w\n\n**Log:**\n- 2026-01-02: gate added: decision (kim)\n- 2026-01-20: gate added: decision (Lee)\n"
   },
   "set_logs_each_gate_it_adds": {
    "ok": "## TD-121: An entry with a gate\n\n**Priority:** Medium\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** TD-3, decision (Kim), until 2026-02-01, event (ships)\n\n**Why:** w\n\n**Log:**\n- 2026-01-02: gate added: decision (kim)\n- 2026-01-20: gate added: until 2026-02-01\n- 2026-01-20: gate added: event (ships)\n"
+  },
+  "set_logs_only_the_new_gate_beside_a_comment": {
+   "ok": "## TD-121: An entry with a gate\n\n**Priority:** Medium\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** TD-3, until 2026-02-01, event (ships)\n\n**Why:** w\n\n**Log:**\n- 2026-01-02: gate added: until 2026-02-01\n- 2026-01-20: gate added: event (ships)\n"
   },
   "set_makes_the_log_for_a_gate": {
    "ok": "## TD-040: An entry written by hand, its fields out of order\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Open 2026-01-12: half built\n**Blocked by:** TD-012, decision (kim)\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Pickable:** no\n\nSome words before the first lead, kept as they are.\n\n**Why:** the reason, in two paragraphs.\n\nThe second paragraph of the Why.\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Fix:** the steps:\n- one\n- two\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when:** the steps are done.\n\n**Related:** TD-012.\n\n**Log:**\n- 2026-01-20: gate added: decision (kim)\n"
@@ -2890,6 +2993,9 @@
   },
   "set_refused_log_field": {
    "refused": "the Log is a section its writers write, never a header field"
+  },
+  "set_refused_new_comment": {
+   "refused": "after the set the entry would not read back as meant, with the rest unchanged — rephrase it, or edit by hand"
   },
   "set_refused_old_form": {
    "ok": "## TD-040: An entry written by hand, its fields out of order\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Open 2026-01-12: half built\n**Blocked by:** decision (kim) — after the review\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Pickable:** no\n\nSome words before the first lead, kept as they are.\n\n**Why:** the reason, in two paragraphs.\n\nThe second paragraph of the Why.\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Fix:** the steps:\n- one\n- two\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when:** the steps are done.\n\n**Related:** TD-012.\n"
@@ -2964,6 +3070,9 @@
   },
   "filed_refused_who_with_a_space": {
    "refused": "filed: who is a token with no spaces, commas, colons or quotes, not 'Kim Lee'"
+  },
+  "filed_refused_words_comment": {
+   "refused": "the filed entry's words hold an HTML comment, which the Log does not read, so its line would not read back as written — give the words without it"
   },
   "mapping": {
    "ok": "## TD-051: Sections as a mapping\n\n**Priority:** Low\n\n**Why:** a reason.\n\n**Related:** TD-050.\n"

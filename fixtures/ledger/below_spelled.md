@@ -198,3 +198,40 @@ Ledgerboard: 2
 **PRIORITY:** Medium
 
 **priority:** Low
+
+## TD-727: A dotless i or a dotted I below the header makes another name
+
+**Status:** Open
+
+**Why:** a reason.
+
+**Prıority:** High
+
+**Prİority:** High
+
+## TD-728: The same names in the header are other fields there too
+
+**Status:** Open
+**Prıority:** High
+**Prİority:** High
+
+**Why:** a reason.
+
+
+## TD-729: The Kelvin sign below the header is a k
+
+**Priority:** Low
+**Status:** Open
+
+**Why:** a reason.
+
+**BlocKed by:** TD-711
+
+## TD-730: The Kelvin sign in the header is a k
+
+**Priority:** Low
+**Status:** Open
+**BlocKed by:** TD-711
+
+**Why:** a reason.
+
