@@ -7,10 +7,12 @@
   "reason": "Filed TD-385 (cause #720) and TD-386 (cause #698); fact-checked on the pull request."
  },
  "filing": 724,
- "filing_head": "355555268e2bc9322e721bdb528e49347d93b253",
- "filing_merge": {
-  "since": "2026-12-23T01:18:07Z"
+ "filing_gate": {
+  "at": "2026-12-23T02:18:50Z",
+  "outcome": "unread",
+  "reason": "no reading for an hour: the merge gate gave no reading"
  },
+ "filing_head": "355555268e2bc9322e721bdb528e49347d93b253",
  "handed": [
   {
    "pr": 694,
