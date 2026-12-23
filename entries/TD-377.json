@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-377",
+ "holder": null,
  "branch": "build-td-377",
  "pr": 720,
  "entered_at": "2026-12-23T00:35:36Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "394071851324aeae5e477bcb11188797909a933c",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "394071851324aeae5e477bcb11188797909a933c",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-23T00:35:36Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read PR #720 at 394071851324aeae5e477bcb11188797909a933c. Done when is met. Checked by running it: the suite (566), the fixtures and ruff pass at the head; with main's module the new ledger_edit and lift fixtures fail; my own old-against-new probes (comments first, mid-list, several, in a retired item, cross-repo ids, second copies, comment-only fields) keep every closed comment, and an entry left with a comment-only Blocked by can still be set and archived. Three nits, none blocking. (1) SPEC.md Edits says a rename_ref of a Blocked by holding an unclosed comment is refused naming the field, but when the old id is not in it (and for an unclosed Part of comment) the refusal is the generic 'would not read back as meant'. (2) SPEC.md Lifting a gate still says 'an emptied field is removed', and lift_gate()'s docstring 'An emptied Blocked by is removed', without the exception that a comment alone is kept. (3) SPEC.md says a line that only logs (kept waiting) leaves Blocked by as written; with an unclosed comment there it is refused instead, with the generic message, which the text does not say. The refusal itself is right: the old code exposed the hidden text.",
+   "by": "ao-ledgerboard-protected-read-td-377",
+   "to": "merge",
+   "head": "394071851324aeae5e477bcb11188797909a933c",
+   "findings": {
+    "all": 3,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-377",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.356 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-23T00:36:23Z",
+    "ended": "2026-12-23T00:39:37Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 361669,
+      "cache_write": 71424,
+      "input": 12,
+      "output": 5144,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.7467
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-23T00:39:37Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-377": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "394071851324aeae5e477bcb11188797909a933c",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
