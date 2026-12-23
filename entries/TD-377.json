@@ -2,22 +2,29 @@
  "id": "TD-377",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-377",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-377",
  "pr": 720,
- "entered_at": "2026-12-23T00:31:09Z",
+ "entered_at": "2026-12-23T00:35:36Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "394071851324aeae5e477bcb11188797909a933c",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-23T00:31:09Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read PR #720 at 394071851324aeae5e477bcb11188797909a933c. Done when is met: a lift, reassign and kept-waiting line work with comments in other header fields and keep them as written; rename_ref on a commented Blocked by succeeds, or is refused naming the comment. Checked by running it: suite (566) and fixtures pass at the head; with the old module the new fixtures fail (ledger_edit, lift); the old code did silently drop Blocked by comments and expose text hidden by a run-on one, as the PR says; an entry left with a comment-only Blocked by checks clean, is pickable and takes later edits. Two nits, neither blocking: (1) SPEC.md Edits says a rename_ref of a Blocked by holding a comment not closed on its line is refused naming the field, but where the rename changes nothing in that field (old id not in it) the refusal is the generic 'would not read back as meant' one, because edit_entry calls _field_comments() only if said != v; an unclosed Part of comment is likewise refused generically. (2) SPEC.md Lifting a gate still says 'an emptied field is removed', and lift_gate()'s docstring 'An emptied Blocked by is removed', without the new exception that a comment alone is kept.",
+   "by": "ao-ledgerboard-review-td-377",
+   "to": "protected-read",
+   "head": "394071851324aeae5e477bcb11188797909a933c",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-377",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.356 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-23T00:32:25Z",
+    "ended": "2026-12-23T00:35:36Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 370851,
+      "cache_write": 85487,
+      "input": 12,
+      "output": 6435,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.8868
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-23T00:35:36Z"
   }
  ],
  "intent": null,
