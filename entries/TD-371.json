@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-371",
+ "holder": null,
  "branch": "build-td-371",
  "pr": 717,
  "entered_at": "2026-12-23T01:06:39Z",
@@ -14,7 +14,7 @@
  },
  "moves": 6,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -23,6 +23,11 @@
   "review": {
    "head": "a8fcc955810ab6a60ad82e17ff55463b3acf7c5d",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "a8fcc955810ab6a60ad82e17ff55463b3acf7c5d",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -308,6 +313,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-23T01:06:39Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at head a8fcc955, against its merge base 5d1ebef3, and merged locally with current main 540c0fdb (no conflict). Ready; one finding, not blocking. 1. Minor, there before this PR: TD-376 and the PR body leave out a second way findings go uncounted. docs/reviews/TD-148.md has one findings table of 74 rows, but the pinned review_stats.py reads 61, with no warning. It strips `<!-- ... -->` before splitting rows, and F19's text holds `<!--` in backticks (line 45) with the next `-->` in F32 (line 58), so F20-F32 (13 findings, 7 build-changing) vanish. The same 13 are lost on main. TD-376 names only TD-111 and TD-124. TD-124 will meet it too: its F67-to-F82 region holds such a pair, and joining its 105 rows into one table, as TD-376's Fix says, gives 92 read. TD-376's Done when (one table per record, no row reported unread) would pass with those rows lost. Suggested: add to TD-376 that the reader must return as many rows as the record has `| F<n> |` lines, and either respell `<!--` and `-->` in cells or have agent-cadence ignore comments inside code spans. Checked: 2553 findings rows are exact folds of mechanism into topic (one, TD-045 F118, also has its bare in-cell pipe rewritten) and 1 is a pipe rewrite only; no other row or prose line changed, beyond the 35 headers with their separators and TD-124's 4 new headers. TD-372's notes are present in TD-070, TD-078 and TD-119. The pinned read_record() reports 2450 unknown classes on main and 0 at head, with no other problem, so the Done when is met. No `mechanism` header is left. The new test fails on main's records and passes at head. At head: 567 tests, 566 fixtures and ruff pass; merged with 540c0fdb: 568 tests, 566 fixtures and ruff pass. The head's cadence/precheck status is success.",
+   "by": "ao-ledgerboard-protected-read-td-371",
+   "to": "merge",
+   "head": "a8fcc955810ab6a60ad82e17ff55463b3acf7c5d",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-371",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.356 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-23T01:10:15Z",
+    "ended": "2026-12-23T01:14:35Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 389732,
+      "cache_write": 96466,
+      "input": 12,
+      "output": 5459,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.9589
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-23T01:14:35Z"
   }
  ],
  "intent": null,
@@ -342,5 +388,10 @@
   "ao-ledgerboard-protected-read-td-371": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "a8fcc955810ab6a60ad82e17ff55463b3acf7c5d",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
