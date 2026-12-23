@@ -2,17 +2,18 @@
  "id": "TD-371",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-371",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-371",
  "pr": 717,
- "entered_at": "2026-12-23T00:56:37Z",
+ "entered_at": "2026-12-23T01:06:39Z",
  "counts": {
   "build:work-pushed": 3,
-  "review:changes-wanted": 2
+  "review:changes-wanted": 2,
+  "review:ship": 1
  },
- "moves": 5,
- "offers": 1,
+ "moves": 6,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -20,9 +21,9 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "3ee13341ab093d6e21d8ceafecddb227844c760a",
+   "head": "a8fcc955810ab6a60ad82e17ff55463b3acf7c5d",
    "stage": "review",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -254,6 +255,59 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-23T00:56:37Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at head a8fcc955, against main 5d1ebef3 (its merge base, so no conflict). No findings. Both earlier BLOCKs are fixed: TD-124's 54 headerless rows are folded and headed, and TD-372's notes are back in TD-070, TD-078 and TD-119. Row by row against main: 2553 findings rows are exact folds of mechanism into topic, 1 is a pipe rewrite only, 97 are unchanged; non-table lines are identical except 4 blank lines before TD-124's new headers. Pinned review_stats read_record(): 2450 unknown classes on main, 0 at head, no row unread. TD-376's counts (25 in TD-111, 66 in TD-124) are right. The new test fails on main's records and passes at head; 567 tests, 566 fixtures and ruff pass. Side effect of this review: running review_stats.py --repo . rewrote this machine's ~/.config/agent-cadence/review-stats from this repo alone; I then ran its normal roster-wide rebuild.",
+   "by": "ao-ledgerboard-review-td-371",
+   "to": "protected-read",
+   "head": "a8fcc955810ab6a60ad82e17ff55463b3acf7c5d",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-371",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.356 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-23T01:04:02Z",
+    "ended": "2026-12-23T01:06:39Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 120027,
+      "cache_write": 47891,
+      "input": 6,
+      "output": 2415,
+      "turns": 3,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.4554
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-6": {
+      "input": 36,
+      "output": 14715,
+      "cache_read": 1202891,
+      "cache_write": 141919,
+      "turns": 18,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.6704
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-23T01:06:39Z"
   }
  ],
  "intent": null,
