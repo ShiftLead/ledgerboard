@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-358",
+ "holder": null,
  "branch": "build-td-358",
  "pr": 735,
  "entered_at": "2026-12-23T15:54:53Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "ef2ffef5600c7898ca2514441f3ab4e745a46e0b",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "ef2ffef5600c7898ca2514441f3ab4e745a46e0b",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-23T15:54:53Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at ef2ffef5. SPEC's refusal sentence matches midpoint() in the code: a against a| refused, a against a|| gives a|, nothing against 0 refused; Done when is met. My own search of 195,625 in-order pairs (keys up to 4 characters from 0,1,a,z,|, either end open) found no other refusal and every answer strictly between its ends. Suite (581) and fixtures (566) pass in a clean clone; cadence/precheck is green. No code changes; the new test and fixture pin behaviour that already held, which fits a wording fix.",
+   "by": "ao-ledgerboard-protected-read-td-358",
+   "to": "merge",
+   "head": "ef2ffef5600c7898ca2514441f3ab4e745a46e0b",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-358",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.357 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-23T15:55:58Z",
+    "ended": "2026-12-23T15:58:06Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 115339,
+      "cache_write": 42506,
+      "input": 6,
+      "output": 1756,
+      "turns": 3,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.3983
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-23T15:58:06Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-358": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "ef2ffef5600c7898ca2514441f3ab4e745a46e0b",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
