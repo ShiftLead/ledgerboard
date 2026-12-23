@@ -3112,6 +3112,17 @@
    "merged_at": "2026-01-15"
   },
   {
+   "name": "ask-commented",
+   "files": [
+    "docs/ledger/TD-170.md",
+    "docs/user_attention/2026-01-15-e25ec330.md"
+   ],
+   "subject": "shiftlead: ask pat on TD-170 (session n/a)",
+   "commits": 1,
+   "created_at": "2026-01-15",
+   "merged_at": "2026-01-15"
+  },
+  {
    "name": "ask-xrepo-blocker",
    "files": [
     "docs/ledger/TD-170.md",

@@ -140,6 +140,8 @@ Fixtures, each an invented input and its expected JSON:
   and on another's, and the rerun files each with ``item_file()``.
   ``sweep/``'s TD-289 and TD-290 (TD-262) hold a ``Context`` inside a comment: never the detail's context, and
   ``ledger_writer/body_migrate``'s TD-029 moves an Ask's rest beside one.
+- ``verdict/``'s ``ask-commented`` (v4.0, TD-383): a question about an entry whose ``Blocked by`` holds a comment
+  keeps it, after the items.
 - ``ledger_edit/``'s ``note_refused_comment``, ``note_refused_comment_only``, ``archive_refused_comment``,
   ``reopen_refused_comment`` and ``filed_refused_words_comment`` (v4.0, TD-344): no writer of a Log line takes words
   holding a whole HTML comment, as ``lift/`` holds of the lift; ``note_comment_end_alone``, a ``-->`` alone is words.
