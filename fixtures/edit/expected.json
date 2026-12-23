@@ -908,7 +908,7 @@
   },
   {
    "major": 3,
-   "problem": "this file declares Ledgerboard: 3, newer than this ledgerboard.py reads (2) — vendor a newer release; nothing was read"
+   "problem": "this file declares Ledgerboard: 3, a board's version that no ledger has (a ledger is 1, 2 or 4) — nothing was read"
   }
  ]
 }

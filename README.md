@@ -2,7 +2,7 @@
 
 The ledger and board formats, defined once.
 
-A **ledger** (`docs/ledger/`, one file per entry) holds a repo's deferred work as `TD-NNN` entries; a **board**
+A **ledger** (`docs/ledger/`, one file per entry) holds a repo's deferred work as `TD-NNN` entries (or under a short name of the repo's own, `SL-NNN`); a **board**
 (`docs/user_attention/`, one file per item) holds what is waiting on a person. This repo is their single definition:
 
 - `SPEC.md` — the formats, in prose.

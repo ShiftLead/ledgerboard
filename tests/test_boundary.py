@@ -21,8 +21,9 @@ CLI = {"argparse": ANY, "json": ANY, "os.path": ANY, "sys": {"argv", "exit", "st
 ALLOWED = {
     # hashlib (v3.0): key_id()'s SHA-256, a function of the text alone
     "__init__.py": {**TEXT, "hashlib": {"sha256"}, "logging": {"getLogger"}, "typing": ANY,
-                    "contextlib": {"contextmanager"}, "contextvars": {"ContextVar"}},  # TD-388: one_run()
-    "board.py": {**TEXT, **CLI, "secrets": ANY, "tempfile": {"mkstemp"}, "ledgerboard": ANY, "ledgerboard.ledger": ANY,
+                    "contextlib": {"contextmanager"}, "contextvars": {"ContextVar"},  # TD-388: one_run()
+                    "functools": {"lru_cache", "wraps"}},  # TD-389: the prefix scope's decorators
+    "board.py": {**TEXT, **CLI, "secrets": ANY, "functools": {"wraps"}, "tempfile": {"mkstemp"}, "ledgerboard": ANY, "ledgerboard.ledger": ANY,
                  "os": {"chmod", "fdopen", "listdir", "mkdir", "replace", "rmdir", "sep", "stat", "umask", "unlink"}},
     "ledger.py": {**TEXT, **CLI, "ledgerboard": ANY, "ledgerboard.board": ANY, "os": {"listdir", "sep"}},
 }

@@ -60,6 +60,7 @@ Exit, the package's one table (``ledger.py`` shares it): 0 written (or nothing t
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import os
 import re
@@ -74,6 +75,9 @@ from . import (
     BOARD_ARCHIVE,
     BOARD_MAJOR,
     BOARD_README,
+    ENTRY_FILE_RE,
+    LEDGER_ARCHIVE,
+    LEDGER_README,
     QUEUE_ACTIONS,
     Board,
     BoardItem,
@@ -113,6 +117,8 @@ from . import (
     parse_item,
     parts_problems,
     people_problems,
+    prefixed,
+    prefixes,
     queue_subject,
     relink_item,
     respace,
@@ -266,6 +272,59 @@ def board_dir(board: str) -> str:
     return path if os.path.isdir(path) or not path.endswith(".md") else path[:-3]
 
 
+def _prefixed(fn):
+    """``fn(board, …)`` run with the prefixes of the ledger it is given (``ledger=``), else of ``ledger/`` beside the
+    board, so its items' ``Context`` reads the repo's own ids (v4.0, SPEC *An entry's id*)."""
+    @functools.wraps(fn)
+    def run(board, *args, **kwargs):
+        path = kwargs.get("ledger") or _ledger_beside(board)
+        if path and os.path.isdir(path):
+            path = os.path.join(path, LEDGER_README)
+        with prefixed(prefixes((fs_read(path) if path else None) or "")):
+            return fn(board, *args, **kwargs)
+    return run
+
+
+def _ids_beside(rank_file: str) -> dict[int, str]:
+    """Each number's id as the entry file beside ``rank_file`` is named, open before archived."""
+    d = os.path.dirname(rank_file) or "."
+    out: dict[int, str] = {}
+    for sub in (d, os.path.join(d, LEDGER_ARCHIVE)):
+        for n in fs_ls(sub) or []:
+            m = ENTRY_FILE_RE.match(n)
+            if m:
+                out.setdefault(int(m.group(1)), n[:-3])
+    return out
+
+
+def _names_of_rank(rank_file: str) -> tuple[str, ...]:
+    """The prefixes of the ledger ``rank_file`` ranks: of ``README.md`` beside a v2 ledger's ``rank.yml``, of the
+    ``.md`` file a v1 ledger's ``<stem>_rank.yml`` stands beside; ``("TD",)`` with neither."""
+    d, name = os.path.split(rank_file)
+    ledger = name[: -len("_rank.yml")] + ".md" if name.endswith("_rank.yml") else LEDGER_README
+    return prefixes(fs_read(os.path.join(d or ".", ledger)) or "")
+
+
+def _listed(tid: str, names: Sequence[str]) -> None:
+    """Refused where ``tid``'s prefix is none of the ledger's ``names``: it is no id of that ledger (v4.0)."""
+    name, sep, num = tid.partition("-")
+    if sep and name.isascii() and name.isalpha() and num.isascii() and num.isdigit() and name.upper() not in names:
+        raise Refused(f"{tid}: {name.upper()} is no prefix of this ledger, which has {', '.join(names)}")
+
+
+def _as_spelled(tid: str, spelled: Mapping[int, str], names: Sequence[str]) -> str:
+    """A typed id (any case) as a writer writes it (v4.0): its prefix, one of ``names``, in capitals, and where that
+    is not the prefix its entry's file is named with, the file's spelling."""
+    name, sep, num = tid.partition("-")
+    if not (sep and name.isascii() and name.isalpha() and num.isascii() and num.isdigit()):
+        return tid
+    _listed(tid, names)
+    held = spelled.get(int(num))
+    if held is not None and held.split("-", 1)[0] != name:
+        return held
+    return f"{name.upper()}-{num}"
+
+
 def _load(board: str, ls=fs_ls, rd=fs_read) -> Board:
     """The board at ``board`` read whole (``load_board()``), Refused when it declares a newer major."""
     path = _norm(board)
@@ -386,12 +445,14 @@ def _today(today: str | date | None) -> date:
         raise BadToday(f"--today {today} is not a date") from None
 
 
+@_prefixed
 def items(board: str, today: str | date | None = None) -> list[dict]:
     """Every open item's record (``item_record()``) at `today`, in the board's order: a v3 board or a v2 one."""
     day = _today(today)
     return [item_record(i, day) for i in read_board(board).items]
 
 
+@_prefixed
 def show(board: str, today: str | date | None = None, hidden: bool = False) -> str:
     """The board for a person (``show_board()``): a v3 board or a v2 one."""
     day = _today(today)
@@ -463,6 +524,7 @@ def _one_line(value: str) -> bool:
     return not value or value.splitlines() == [value]
 
 
+@_prefixed
 def plan_add(board: str, text: str, *, due: str | None = None, context: str | None = None,
              kind: str | None = None, answers: Sequence[str] | None = None, default: int | None = None,
              detail: Mapping | None = None, session: str | None = None, host: str | None = None,
@@ -479,6 +541,10 @@ def plan_add(board: str, text: str, *, due: str | None = None, context: str | No
     directory) by ``parts_problems()`` before the board's gate. With `doer` (v2.8), an act's `Doer:`; with `scope`
     (v3.4), a decide's `Scope`."""
     day = _today(today).isoformat()
+    if parts is not None and (beside := ledger or _ledger_beside(board)) and os.path.isdir(beside):
+        rank_file = os.path.join(beside, "rank.yml")
+        spelled, names = _ids_beside(rank_file), _names_of_rank(rank_file)
+        parts = [_as_spelled(x, spelled, names) for x in parts]
     if ledger is not None and parts is None:
         raise Refused("--ledger on an add is the ledger a --parts snapshot is checked against: give --parts too")
     if decided is not None:
@@ -553,11 +619,11 @@ def _check_parts(board_path: str, new: str, ledger: str | None) -> None:
         if x is None:
             continue
         try:
-            p, archived = led.entry_file(L.tid_of(x))
+            p, archived = led.entry_file(x)
         except Refused:
             continue  # in neither directory, or no id the ledger holds (TD-0): parts_problems() says missing
         got = entries(led.files[p])
-        tid = got[0]["id"] if got else L.tid_of(x)
+        tid = got[0]["id"] if got else os.path.basename(p)[:-3]
         texts.setdefault(tid, led.files[p])
         if archived:
             gone.append(tid)
@@ -587,6 +653,7 @@ def _offered(board: Board, item: BoardItem, answer: str) -> None:
                   "--own-words when these are the answerer's own words")
 
 
+@_prefixed
 def plan_edit(board: str, action: str, id: str, *, to: str | None = None,
               why: str | None = None, answer: str | None = None, text: str | None = None,
               by: str | None = None, today: str | date | None = None, tool: str = TOOL,
@@ -650,14 +717,16 @@ def plan_edit(board: str, action: str, id: str, *, to: str | None = None,
         _offered(old, it, answer)
     changes: dict[str, str | None] = {}
     info: dict = {"id": id}
+    flagged: list[dict] = []  # v4.0: a `Parts:` id with another of the ledger's prefixes
     close = False
     if action == "decide":
         close, changes, extra = _decide_ledger(board, old, it, answer, by, day, ledger, board_only, today,
                                                delegate=delegate, scope=scope)
+        flagged = [{"id": id, "note": n} for n in extra.pop("wrong_prefix", [])]
         info = {"id": id, **extra}
         if "left_open" in info:  # v2.7: a --board-only lift that does not close the item writes nothing
             gate_ = info.pop("gate")
-            info["item_notes"] = _id_notes(old, id, day)
+            info["item_notes"] = flagged + _id_notes(old, id, day)
             return Plan("decide", None, {}, info,
                         [f"left open: {', '.join(info['left_open'])} still carry {gate_}"])
     new = edit_item(it.raw, action, to=when, answer=answer, why=why or None, reply=text, by=by, today=day,
@@ -681,6 +750,8 @@ def plan_edit(board: str, action: str, id: str, *, to: str | None = None,
     _gate(board, old, changes)
     if action != "done":  # a done leaves no open item; a decide that closes reports [] (D7)
         info["item_notes"] = _id_notes(load_board(old.path, *_overlay(changes)), id, day)
+    if flagged:
+        info["item_notes"] = flagged + info.get("item_notes", [])
     msg = subject(tool, action, it.words, to=when, answer=answer, session=session or it.session, id=id)
     return Plan(action, msg, changes, info)
 
@@ -780,11 +851,13 @@ def _decide_ledger(board_path: str, board: Board, item: BoardItem, label: str | 
         led = L.Ledger.open(path)
         L._writable(led)
         ids = [ref, *[x for x in item.parts if "#" not in x]]
+        for x in ids:  # v4.0: an unlisted prefix names no entry, whatever its number
+            _listed(x, L._names(led))
         found = {}
         gone = []  # each listed id only the archive holds, as its heading spells it: an id, never a text (v2.6)
         for x in ids:
             try:
-                p, archived = led.entry_file(L.tid_of(x))
+                p, archived = led.entry_file(x)
             except Refused:
                 continue
             tid = entries(led.files[p])[0]["id"]
@@ -792,14 +865,19 @@ def _decide_ledger(board_path: str, board: Board, item: BoardItem, label: str | 
                 gone.append(tid)
             else:
                 found[tid] = p
+        held = {int(t.partition("-")[2]): t for t in [*found, *gone]}
+        wrong = [f"Parts: {x}, but the entry is {held[n]} — write it so" for x in item.parts
+                 if "#" not in x and (n := int(x.partition("-")[2])) in held
+                 and held[n].partition("-")[0] != x.partition("-")[0]]
         base = {tid: led.files[p] for tid, p in found.items()}
         if board_only:
             shut = closes(file, label or "", base)
             if not shut and _lifting(label or "", item.lifts, item.answers):  # v2.7: write it only when it closes
                 by_num = {_num(t): x for t, x in base.items()}
                 left = [x for x in ids if _carried(by_num.get(_num(x)), gate_) is not None]
-                return False, {}, {"entries": [], "board_only": True, "left_open": left, "gate": gate_}
-            return shut, {}, {"entries": [], "board_only": True}
+                return False, {}, {"entries": [], "board_only": True, "left_open": left, "gate": gate_,
+                                   "wrong_prefix": wrong}
+            return shut, {}, {"entries": [], "board_only": True, "wrong_prefix": wrong}
         ledger_day = L._today(today)
         got = decide_lift(file, base, label or "", by, ledger_day, board_people(board), answered_by(board),
                           archived=gone, delegate=delegate, scope=scope)
@@ -810,9 +888,11 @@ def _decide_ledger(board_path: str, board: Board, item: BoardItem, label: str | 
     except Refused as e:
         raise Refused(f"the ledger half: {e}") from None
     after = {**base, **got}
-    return closes(file, label or "", after), changes, {"entries": sorted(got), "notes": notes}
+    return closes(file, label or "", after), changes, {"entries": sorted(got), "notes": notes,
+                                                        "wrong_prefix": wrong}
 
 
+@_prefixed
 def plan_fmt(board: str) -> Plan:
     """Every open item file (each ``*.md`` directly in the board's directory but `README.md`) rewritten into the
     writers' form (``canonical_item_file()``); a file it cannot, and an ``*.md`` whose name is no id, reported
@@ -851,6 +931,7 @@ def _title(text: str, path: str) -> str:
     return os.path.basename(path).removesuffix(".md")
 
 
+@_prefixed
 def plan_split(board_path: str, archive_path_: str | None = None, read=fs_read, exists=os.path.exists) -> Plan:
     """A v2 board split into its directory (v3.0, SPEC *The board writer*, ``split``): every file
     ``split_board()`` gives written into the directory beside the board, named the board's name less `.md`, the
@@ -933,6 +1014,12 @@ def plan_rank(rank_file: str, action: str, lines: Mapping[str, str | None], *, t
         raise Refused(f"a prune removes lines and sets none: {', '.join(sets)}")
     if action != "prune" and len(sets) != len(lines):
         raise Refused(f"a {action} sets lines and removes none: {', '.join(t for t in lines if t not in sets)}")
+    spelled = _ids_beside(rank_file)
+    names = _names_of_rank(rank_file)
+    given = {_as_spelled(t, spelled, names): k for t, k in lines.items()}
+    if len(given) != len(lines):
+        raise Refused(f"two of {', '.join(lines)} are one entry: set it once")
+    lines = given
     old = read(rank_file, missing_ok=True)
     new = set_rank(old, lines)
     if new == old:
