@@ -163,6 +163,13 @@ class Ids(unittest.TestCase):
             self.assertIn("the entry is SL-002", wrong[0]["text"])
             self.assertEqual({r["level"] for r in flags(d) if r["kind"] == "wrong-prefix"}, {"info"})
 
+    def test_a_wrong_prefix_on_a_successor_is_flagged(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = mixed(tmp)
+            Path(d, "archive", "SL-004.md").write_text(entry("SL-004", status="Superseded 2026-01-04 by TD-2"),
+                                                       encoding="utf-8")
+            self.assertEqual([r["id"] for r in flags(d) if r["kind"] == "wrong-prefix"], ["SL-004"])
+
     def test_a_prefix_the_ledger_never_had_finds_nothing(self):
         with tempfile.TemporaryDirectory() as tmp:
             d = ledger(tmp, {"SL-001.md": entry("SL-001"), "SL-002.md": entry("SL-002", "**Blocked by:** XY-1\n")})

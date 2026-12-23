@@ -949,6 +949,11 @@ def pickable(ledger: str, archive: str, resolve: Resolve | None = None, undeclar
     flags = _Flags()
     for text in decl_flags:
         flags.add(text, None, "fields", "fields-decl")
+    for st in gone.values():  # v4.0
+        to = st["successor"]
+        if to and "#" not in to and _wrong_prefix(to, spelled):
+            flags.add(f"ℹ {st['id']}: Superseded by {to}, but the entry is {spelled[_num(to)]} — write it so",
+                      st["id"], "status", "wrong-prefix")
     lines, rank_flags = rank(rank_text or "")
     lined = {_num(t): k for t, k in lines.items()}  # by number: a line for TD-7 is TD-007's
     for text in rank_flags:

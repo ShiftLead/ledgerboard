@@ -33,8 +33,8 @@ its own. **Where this text writes `TD-n` or `TD-NNN`, an entry's id is meant, wh
   and its file name carry.
 - **Where a field or a name can hold only an id** (a heading, a file name, `Blocked by`, `Part of`, `Parts:`, a rank
   line, a take's subject, a queue, lift or question subject, a Log line's ids) it is read by its shape. A listed
-  prefix that is not its entry's finds that entry and is flagged, `wrong-prefix` (ℹ, an error on an entry the edit
-  changed; on a rank line an ℹ of kind `rank`). A prefix the ledger never had finds nothing: a `Blocked by` item
+  prefix that is not its entry's finds that entry. `check()` flags it in `Blocked by`, `Part of` and a `Status`'s
+  successor, `wrong-prefix` (ℹ, an error on an entry the edit changed), and on a rank line (ℹ, kind `rank`). A prefix the ledger never had finds nothing: a `Blocked by` item
   keeps its block (`blocked-unknown`), a `Part of` names no parent (`part-of-item`) and a rank line is not read
   (`rank`), each naming the prefixes there are.
 - **Prose** (a title, a body, a board's `Context`) reads a bare id only for `TD` and the ledger's own prefixes, in
