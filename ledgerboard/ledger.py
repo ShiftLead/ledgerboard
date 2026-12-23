@@ -113,6 +113,7 @@ from . import (
     one_run,
     parse_gates,
     pickable,
+    prefixed,
     prefixes,
     rank,
     rank_path,
@@ -700,7 +701,8 @@ def plan_archive(led: Ledger, tid: str, why: str, *, pr: int | None = None, poin
     changes: dict[str, str | None] = {path: None, dst: out}
     for dep in plan["rewire"]:
         p, _ = led.entry_file(dep)
-        changes[p] = edit_entry(led.files[p], "rename_ref", old=tid, new=plan["successor"])
+        with prefixed(_names(led)):  # v4.0: only this ledger's prefixes name the entry
+            changes[p] = edit_entry(led.files[p], "rename_ref", old=tid, new=plan["successor"])
     changes = _relinked(led, changes, also, {path: dst})
     _parts_left(led, changes)
     notes = _gated(led, changes, also, base=base, resolve=resolve, today=day)
@@ -763,7 +765,8 @@ def plan_renumber(led: Ledger, tid: str, new: str, *, take: str | None = None, a
         if p == path or not ENTRY_FILE_RE.match(os.path.basename(p)) or not rx.search(t):
             continue
         try:
-            got = edit_entry(t, "rename_ref", old=old, new=new)
+            with prefixed(_names(led)):  # v4.0
+                got = edit_entry(t, "rename_ref", old=old, new=new)
             same = got == canonical(t)
         except Refused as e:
             fields = entries(t)[0]["fields"] if entries(t) else {}
@@ -778,7 +781,7 @@ def plan_renumber(led: Ledger, tid: str, new: str, *, take: str | None = None, a
             changes[p] = got
     rank_file = rank_path(led.path)
     rank_text = led.read(rank_file)
-    key = next((k for t, k in rank(rank_text or "")[0].items() if _num(t) == _num(old)), None)
+    key = next((k for t, k in rank(rank_text or "", _names(led))[0].items() if _num(t) == _num(old)), None)
     if key is not None:
         changes[rank_file] = set_rank(led.files.get(rank_file, rank_text), {old: None, new: key})
     changes = _relinked(led, changes, also, {path: dst})

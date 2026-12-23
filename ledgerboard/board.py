@@ -297,12 +297,28 @@ def _ids_beside(rank_file: str) -> dict[int, str]:
     return out
 
 
-def _as_spelled(tid: str, spelled: Mapping[int, str]) -> str:
-    """A typed id (any case) as a writer writes it (v4.0): its prefix in capitals, and where that is not the prefix
-    its entry's file is named with, the file's spelling."""
+def _names_of_rank(rank_file: str) -> tuple[str, ...]:
+    """The prefixes of the ledger ``rank_file`` ranks: of ``README.md`` beside a v2 ledger's ``rank.yml``, of the
+    ``.md`` file a v1 ledger's ``<stem>_rank.yml`` stands beside; ``("TD",)`` with neither."""
+    d, name = os.path.split(rank_file)
+    ledger = name[: -len("_rank.yml")] + ".md" if name.endswith("_rank.yml") else LEDGER_README
+    return prefixes(fs_read(os.path.join(d or ".", ledger)) or "")
+
+
+def _listed(tid: str, names: Sequence[str]) -> None:
+    """Refused where ``tid``'s prefix is none of the ledger's ``names``: it is no id of that ledger (v4.0)."""
+    name, sep, num = tid.partition("-")
+    if sep and name.isascii() and name.isalpha() and num.isascii() and num.isdigit() and name.upper() not in names:
+        raise Refused(f"{tid}: {name.upper()} is no prefix of this ledger, which has {', '.join(names)}")
+
+
+def _as_spelled(tid: str, spelled: Mapping[int, str], names: Sequence[str]) -> str:
+    """A typed id (any case) as a writer writes it (v4.0): its prefix, one of ``names``, in capitals, and where that
+    is not the prefix its entry's file is named with, the file's spelling."""
     name, sep, num = tid.partition("-")
     if not (sep and name.isascii() and name.isalpha() and num.isascii() and num.isdigit()):
         return tid
+    _listed(tid, names)
     held = spelled.get(int(num))
     if held is not None and held.split("-", 1)[0] != name:
         return held
@@ -526,8 +542,9 @@ def plan_add(board: str, text: str, *, due: str | None = None, context: str | No
     (v3.4), a decide's `Scope`."""
     day = _today(today).isoformat()
     if parts is not None and (beside := ledger or _ledger_beside(board)) and os.path.isdir(beside):
-        spelled = _ids_beside(os.path.join(beside, "rank.yml"))
-        parts = [_as_spelled(x, spelled) for x in parts]
+        rank_file = os.path.join(beside, "rank.yml")
+        spelled, names = _ids_beside(rank_file), _names_of_rank(rank_file)
+        parts = [_as_spelled(x, spelled, names) for x in parts]
     if ledger is not None and parts is None:
         raise Refused("--ledger on an add is the ledger a --parts snapshot is checked against: give --parts too")
     if decided is not None:
@@ -700,14 +717,16 @@ def plan_edit(board: str, action: str, id: str, *, to: str | None = None,
         _offered(old, it, answer)
     changes: dict[str, str | None] = {}
     info: dict = {"id": id}
+    flagged: list[dict] = []  # v4.0: a `Parts:` id with another of the ledger's prefixes
     close = False
     if action == "decide":
         close, changes, extra = _decide_ledger(board, old, it, answer, by, day, ledger, board_only, today,
                                                delegate=delegate, scope=scope)
+        flagged = [{"id": id, "note": n} for n in extra.pop("wrong_prefix", [])]
         info = {"id": id, **extra}
         if "left_open" in info:  # v2.7: a --board-only lift that does not close the item writes nothing
             gate_ = info.pop("gate")
-            info["item_notes"] = _id_notes(old, id, day)
+            info["item_notes"] = flagged + _id_notes(old, id, day)
             return Plan("decide", None, {}, info,
                         [f"left open: {', '.join(info['left_open'])} still carry {gate_}"])
     new = edit_item(it.raw, action, to=when, answer=answer, why=why or None, reply=text, by=by, today=day,
@@ -731,6 +750,8 @@ def plan_edit(board: str, action: str, id: str, *, to: str | None = None,
     _gate(board, old, changes)
     if action != "done":  # a done leaves no open item; a decide that closes reports [] (D7)
         info["item_notes"] = _id_notes(load_board(old.path, *_overlay(changes)), id, day)
+    if flagged:
+        info["item_notes"] = flagged + info.get("item_notes", [])
     msg = subject(tool, action, it.words, to=when, answer=answer, session=session or it.session, id=id)
     return Plan(action, msg, changes, info)
 
@@ -830,6 +851,8 @@ def _decide_ledger(board_path: str, board: Board, item: BoardItem, label: str | 
         led = L.Ledger.open(path)
         L._writable(led)
         ids = [ref, *[x for x in item.parts if "#" not in x]]
+        for x in ids:  # v4.0: an unlisted prefix names no entry, whatever its number
+            _listed(x, L._names(led))
         found = {}
         gone = []  # each listed id only the archive holds, as its heading spells it: an id, never a text (v2.6)
         for x in ids:
@@ -842,14 +865,19 @@ def _decide_ledger(board_path: str, board: Board, item: BoardItem, label: str | 
                 gone.append(tid)
             else:
                 found[tid] = p
+        held = {int(t.partition("-")[2]): t for t in [*found, *gone]}
+        wrong = [f"Parts: {x}, but the entry is {held[n]} — write it so" for x in item.parts
+                 if "#" not in x and (n := int(x.partition("-")[2])) in held
+                 and held[n].partition("-")[0] != x.partition("-")[0]]
         base = {tid: led.files[p] for tid, p in found.items()}
         if board_only:
             shut = closes(file, label or "", base)
             if not shut and _lifting(label or "", item.lifts, item.answers):  # v2.7: write it only when it closes
                 by_num = {_num(t): x for t, x in base.items()}
                 left = [x for x in ids if _carried(by_num.get(_num(x)), gate_) is not None]
-                return False, {}, {"entries": [], "board_only": True, "left_open": left, "gate": gate_}
-            return shut, {}, {"entries": [], "board_only": True}
+                return False, {}, {"entries": [], "board_only": True, "left_open": left, "gate": gate_,
+                                   "wrong_prefix": wrong}
+            return shut, {}, {"entries": [], "board_only": True, "wrong_prefix": wrong}
         ledger_day = L._today(today)
         got = decide_lift(file, base, label or "", by, ledger_day, board_people(board), answered_by(board),
                           archived=gone, delegate=delegate, scope=scope)
@@ -860,7 +888,8 @@ def _decide_ledger(board_path: str, board: Board, item: BoardItem, label: str | 
     except Refused as e:
         raise Refused(f"the ledger half: {e}") from None
     after = {**base, **got}
-    return closes(file, label or "", after), changes, {"entries": sorted(got), "notes": notes}
+    return closes(file, label or "", after), changes, {"entries": sorted(got), "notes": notes,
+                                                        "wrong_prefix": wrong}
 
 
 @_prefixed
@@ -986,7 +1015,8 @@ def plan_rank(rank_file: str, action: str, lines: Mapping[str, str | None], *, t
     if action != "prune" and len(sets) != len(lines):
         raise Refused(f"a {action} sets lines and removes none: {', '.join(t for t in lines if t not in sets)}")
     spelled = _ids_beside(rank_file)
-    given = {_as_spelled(t, spelled): k for t, k in lines.items()}
+    names = _names_of_rank(rank_file)
+    given = {_as_spelled(t, spelled, names): k for t, k in lines.items()}
     if len(given) != len(lines):
         raise Refused(f"two of {', '.join(lines)} are one entry: set it once")
     lines = given

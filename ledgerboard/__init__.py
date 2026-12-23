@@ -172,14 +172,9 @@ def _bare_id() -> str:
 
 
 def _spelled_names(texts: Iterable[str]) -> set[str]:
-    """The prefixes the given entry texts are spelled with: their headings', Blocked by's and Part of's."""
-    out: set[str] = set()
-    for text in texts:
-        for e in entries(str(text or "")):
-            out.add(_prefix_of(e["id"]))
-            for value in (e["blocked_raw"], e["part_of_raw"]):
-                out.update(re.findall(rf"(?<![\w#/.-])({PREFIX_SHAPE})-\d", value or ""))
-    return out
+    """The prefixes the given entry texts are spelled with, by their headings alone: a ``Blocked by`` or a
+    ``Part of`` may name one the ledger never had."""
+    return {_prefix_of(e["id"]) for text in texts for e in entries(str(text or ""))}
 
 
 def _tree_scoped(fn):
@@ -938,9 +933,7 @@ def pickable(ledger: str, archive: str, resolve: Resolve | None = None, undeclar
     spelled: dict[int, str] = {}  # each number's id as its heading spells it, open before archived
     for e in [*live, *entries(archive)]:
         spelled.setdefault(_num(e["id"]), e["id"])
-    for st in gone.values():
-        if st["successor"] and "#" not in st["successor"] and _prefix_of(st["successor"]) not in names:
-            st["successor"] = None  # v4.0: no id of this ledger, so the chain cannot be followed
+    strange = _forget_unlisted(gone, names)  # v4.0
     parts_open: dict[str, list[str]] = {}
     for c, par in parent_of.items():
         parts_open.setdefault(par, []).append(c)
@@ -949,21 +942,19 @@ def pickable(ledger: str, archive: str, resolve: Resolve | None = None, undeclar
     flags = _Flags()
     for text in decl_flags:
         flags.add(text, None, "fields", "fields-decl")
+    for tid, to in strange:
+        flags.add(f"⚠ {tid}: Superseded by {to}: {_no_prefix(to, names)}", tid, "status", "wrong-prefix")
     for st in gone.values():  # v4.0
         to = st["successor"]
         if to and "#" not in to and _wrong_prefix(to, spelled):
             flags.add(f"ℹ {st['id']}: Superseded by {to}, but the entry is {spelled[_num(to)]} — write it so",
                       st["id"], "status", "wrong-prefix")
-    lines, rank_flags = rank(rank_text or "")
+    lines, rank_flags = rank(rank_text or "", names)
     lined = {_num(t): k for t, k in lines.items()}  # by number: a line for TD-7 is TD-007's
     for text in rank_flags:
         flags.add(text, None, "rank", "rank")
-    for t in list(lines):
-        if _prefix_of(t) not in names:  # v4.0
-            flags.add(f"⚠ rank line {t}: {_no_prefix(t, names)} — its line is not read", None, "rank", "rank")
-            del lines[t]
-            lined = {_num(x): k for x, k in lines.items()}
-        elif _wrong_prefix(t, spelled):
+    for t in lines:
+        if _wrong_prefix(t, spelled):  # v4.0
             flags.add(f"ℹ rank line {t}: the entry is {spelled[_num(t)]} — write it so", None, "rank", "rank")
     keys: dict[str, str] = {}
     pick, blocked = [], []
@@ -1129,6 +1120,18 @@ def pickable(ledger: str, archive: str, resolve: Resolve | None = None, undeclar
             "flag_recs": flags.recs, "declared": {k: list(v) for k, v in vocab.items()}}
 
 
+def _forget_unlisted(gone: Mapping[int, dict], names: Sequence[str]) -> list[tuple[str, str]]:
+    """Each archived entry's local successor with a prefix not among ``names`` taken off its record, since it is no
+    id of this ledger and its chain cannot be followed (v4.0): the (entry, successor) pairs taken."""
+    out = []
+    for st in gone.values():
+        to = st["successor"]
+        if to and "#" not in to and _prefix_of(to) not in names:
+            out.append((st["id"], to))
+            st["successor"] = None
+    return out
+
+
 def _no_prefix(tid: str, names: Sequence[str]) -> str:
     return f"{_prefix_of(tid)} is no prefix of this ledger, which has {', '.join(names)}"
 
@@ -1269,9 +1272,12 @@ def _judge(ledger: str, archive: str, old: str | None, resolve: Resolve | None, 
                  if t not in was or _after_id(old_texts[was[t]], was[t]) != _after_id(x, t)}
     decl_changed = declarations(old) != declarations(ledger)
     made = {parent for parent, _ in _legacy_edges(ledger) - _legacy_edges(old)}  # v4.0, from either end (TD-343)
+    archived_now = {_num(t) for t in old_texts} - {_num(t) for t in texts}
     for r in recs:
         counts = True if r["kind"] == "rank" else decl_changed if r["id"] is None else \
             r["id"] in (rewritten if r["kind"] in TEXT_KINDS else changed)
+        if r["kind"] == "wrong-prefix" and r["field"] == "status" and _num(r["id"]) in archived_now:
+            counts = True  # v4.0: this edit archived it, so the Status is this edit's
         if r["kind"] == "legacy-part" and _num(r["id"]) in made:
             counts = True
         if not counts:
@@ -1493,10 +1499,11 @@ def midpoint(a: str | None, b: str | None) -> str:
         i += 1
 
 
-def rank(text: str) -> tuple[dict[str, str], list[str]]:
+def rank(text: str, names: Sequence[str] | None = None) -> tuple[dict[str, str], list[str]]:
     """A rank file's ``{id: key}`` and flags: ⚠ for a line it cannot read or a repeated id (by
     number, v4.0: TD-7 is TD-007; the first wins, its id as written), ℹ for a blank line, a comment below
-    the first entry, lines out of key order, or (v2.3) a key longer than KEY_NOTE_AT characters."""
+    the first entry, lines out of key order, or (v2.3) a key longer than KEY_NOTE_AT characters. With ``names``
+    (v4.0: ``prefixes()``), a line whose prefix is none of them is not read, ⚠, so it hides no other line."""
     keys: dict[str, str] = {}
     flags: list[str] = []
     first: dict[int, str] = {}  # each number's id as its first line writes it
@@ -1515,6 +1522,9 @@ def rank(text: str) -> tuple[dict[str, str], list[str]]:
             continue
         seen_entry = True
         tid, key = m.groups()
+        if names is not None and _prefix_of(tid) not in names:
+            flags.append(f"⚠ rank line {tid}: {_no_prefix(tid, names)} — its line is not read")
+            continue
         held = first.setdefault(_num(tid), tid)
         if held in keys:
             again = f"{tid} again" if held == tid else f"{tid} is {held} again"
@@ -1633,7 +1643,7 @@ def respace(text: str, ledger: str, *, fixed: Iterable[str] = (), repo: str = ""
     equal keys staying equal: the shortest keys of ``_spread()``'s form that fit, and only where they are shorter than
     the gap's longest key (v4.0). Every other line is kept byte for byte (``set_rank()``). Refused for a rank file
     the reader flags ⚠."""
-    lines, flags = rank(text)
+    lines, flags = rank(text, prefixes(ledger))
     bad = [f for f in flags if f.startswith("⚠")]
     if bad:
         raise Refused("the rank file has lines the reader cannot use: " + "; ".join(bad))
@@ -6278,10 +6288,12 @@ def _one_copy(value: str) -> str:
 
 
 def _rename(value: str, old: str, new: str) -> str:
-    """``value`` with each id item ``old`` written ``new``; a local id matches by number (``TD-7`` is ``TD-007``)."""
+    """``value`` with each id item ``old`` written ``new``; a local id matches by number (``TD-7`` is ``TD-007``),
+    spelled with ``TD``, ``old``'s or ``new``'s prefix, or one of the scope's names (v4.0, ``prefixed()``)."""
     m = ID_ITEM_RE.match(old)
     if m:
-        rx = re.compile(rf"(?<![\w#/.-]){PREFIX_SHAPE}-0*{int(m.group(1))}(?!\d)")
+        names = {TD_PREFIX, _prefix_of(old), _prefix_of(new.rpartition("#")[2]), *_NAMES.get()}
+        rx = re.compile(rf"(?<![\w#/.-])(?:{'|'.join(sorted(names))})-0*{int(m.group(1))}(?!\d)")
     else:
         repo, tid = XREPO_ITEM_RE.match(old).groups()
         rx = re.compile(rf"(?<![\w/.-])(?i:{re.escape(repo)})#{PREFIX_SHAPE}-0*{_num(tid)}(?!\d)")
@@ -6295,9 +6307,12 @@ def _rename_outside_comments(value: str, old: str, new: str) -> str:
 
 
 def dependents(ledger: str, tid: str) -> list[str]:
-    """The open entries of ``ledger`` whose Blocked by names ``tid`` (a local id, matched by number), in file order."""
+    """The open entries of ``ledger`` whose Blocked by names ``tid`` (a local id, matched by number), in file order.
+    An item with a prefix the ledger does not list names nothing (v4.0)."""
+    names = prefixes(ledger)
     return [e["id"] for e in entries(ledger) if _num(e["id"]) != _num(tid)
-            and any("#" not in x and _num(x) == _num(tid) for x in parse_gates(e["blocked_raw"])["ids"])]
+            and any("#" not in x and _num(x) == _num(tid) and _prefix_of(x) in names
+                    for x in parse_gates(e["blocked_raw"])["ids"])]
 
 
 def archive_plan(ledger: str, archive: str, tid: str, *, superseded_by: str | None = None, dropped: bool = False,
@@ -6330,6 +6345,7 @@ def archive_plan(ledger: str, archive: str, tid: str, *, superseded_by: str | No
         raise Refused(f"superseded by another entry's TD-n or <repo>#TD-n, not {superseded_by!r}")
     live_nums = {_num(e["id"]) for e in entries(ledger)} - {_num(tid)}
     gone = dict(_archived_status(archive))
+    _forget_unlisted(gone, prefixes(ledger))
     gone[_num(tid)] = {"id": tid, "word": "superseded", "successor": superseded_by,
                        "status_word": ""}  # as the archive will read it
     path, state, word = _chain(superseded_by, live_nums, gone, resolve)
@@ -7261,22 +7277,28 @@ def judge_takes(new_ids: Iterable[int], takes: Iterable[Mapping], entries: Itera
             by_nonce.setdefault(str(t["take"]).strip(), []).append(t)
     first = min(gave)
     new = sorted({int(n) for n in new_ids})
-    nobody = [n for n in new if n not in gave and n >= first]
-    before = [n for n in new if n not in gave and n < first]
-    if nobody:
-        fails.append(("id-untaken", f"{', '.join(map(_tid, nobody))} handed out by nobody: the counter gave no such "
-                      "id — take ids from the counter, and an id its fallback printed with its claim"))
-    if before:
-        warns.append(("id-before-counter", f"{', '.join(map(_tid, before))} below the counter's first take "
-                      f"({_tid(first)}): older than the counter, not judged against it"))
+    texts = [t or "" for t in entries]
     fields: dict[int, dict] = {}
     spelled: dict[int, str] = {}
-    texts = [t or "" for t in entries]
     for t in texts:
         for e in _entries(t):
             fields.setdefault(_num(e["id"]), e["fields"])
             spelled.setdefault(_num(e["id"]), e["id"])
     current = next((p[0] for p in map(prefixes, texts) if p[0] != TD_PREFIX), TD_PREFIX)
+
+    def named(n: int) -> str:
+        """``n``'s id with its entry's prefix, else its take's, else the current one (v4.0)."""
+        taken = gave[n][0].get("prefix", TD_PREFIX) if n in gave else current
+        return f"{_prefix_of(spelled[n]) if n in spelled else taken}-{n:03d}"
+
+    nobody = [n for n in new if n not in gave and n >= first]
+    before = [n for n in new if n not in gave and n < first]
+    if nobody:
+        fails.append(("id-untaken", f"{', '.join(map(named, nobody))} handed out by nobody: the counter gave no such "
+                      "id — take ids from the counter, and an id its fallback printed with its claim"))
+    if before:
+        warns.append(("id-before-counter", f"{', '.join(map(named, before))} below the counter's first take "
+                      f"({named(first)}): older than the counter, not judged against it"))
     respelled = []  # v4.0: a new entry is spelled as its take is, one with no take with the current prefix
     for n in (n for n in new if n in spelled):
         taken = {t.get("prefix", TD_PREFIX) for t in gave.get(n, ())}
@@ -7300,18 +7322,18 @@ def judge_takes(new_ids: Iterable[int], takes: Iterable[Mapping], entries: Itera
                 other = by_nonce.get(nonce, [])
                 if other:
                     ids = sorted({int(x) for t in other for x in t["ids"]})
-                    wrong.append(f"{_tid(n)}'s Id take is the take of {', '.join(map(_tid, ids))} "
-                                 f"({_take_named(other[0])}), not one of {_tid(n)}'s ({'; '.join(map(_take_named, mine))})")
+                    wrong.append(f"{named(n)}'s Id take is the take of {', '.join(map(named, ids))} "
+                                 f"({_take_named(other[0])}), not one of {named(n)}'s ({'; '.join(map(_take_named, mine))})")
                 else:
-                    wrong.append(f"{_tid(n)}'s Id take names no take the counter holds — {_tid(n)} was handed out "
+                    wrong.append(f"{named(n)}'s Id take names no take the counter holds — {named(n)} was handed out "
                                  f"by {'; '.join(map(_take_named, mine))}")
         else:
-            missing.append(f"{_tid(n)} (handed out by {'; '.join(map(_take_named, mine))})")
+            missing.append(f"{named(n)} (handed out by {'; '.join(map(_take_named, mine))})")
         if any((t.get("branch") or "").strip() and (t.get("branch") or "").strip() not in (default, branch or "")
                for t in used):
-            elsewhere.append(f"{_tid(n)} ({', '.join(dict.fromkeys(str(t.get('branch')).strip() for t in used))})")
+            elsewhere.append(f"{named(n)} ({', '.join(dict.fromkeys(str(t.get('branch')).strip() for t in used))})")
         if any(UNHASHED_RE.search(str(t.get("by") or "")) for t in used):
-            unhashed.append(_tid(n))
+            unhashed.append(named(n))
     if wrong:
         fails.append(("id-take", "; ".join(wrong) + " — write the Id take of the take that gave this id"))
     if missing:
@@ -7673,6 +7695,13 @@ def reassigns(text: str, gate: str) -> int:
     return n
 
 
+def _unlisted(tid: str) -> str | None:
+    """Why a `Parts:` id names nothing (v4.0): its prefix is neither ``TD`` nor one of the scope's names, which are
+    the given entries' headings' and what the caller opened ``prefixed()`` with. None when it is one."""
+    names = sorted(_NAMES.get() - {TD_PREFIX}) + [TD_PREFIX]
+    return None if _prefix_of(tid) in names else _no_prefix(tid, names)
+
+
 @_entries_scoped
 def decide_lift(item: BoardItem | str, entries: Mapping[str, str], label: str, by: str, today: date | str,
                 board_people: list[str] | None, answered_by: str | None,
@@ -7753,6 +7782,9 @@ def decide_lift(item: BoardItem | str, entries: Mapping[str, str], label: str, b
     for p in item.parts:
         if "#" in p:
             raise Refused(f"{p} is another repo's entry — a part is Part of its parent, in the same ledger")
+        why = _unlisted(p)
+        if why:
+            raise Refused(f"{p}, a part the item lists: {why}")
         if _num(p) not in by_num and _num(p) in gone:
             parts.append((gone[_num(p)], None))  # archived: carries nothing, and its Part of is not read
             continue
@@ -7856,6 +7888,10 @@ def parts_problems(item: BoardItem | str, entries: Mapping[str, str], archived: 
     if state:
         out.append(f"{ref}: {state}")
     for p in item.parts:
+        why = _unlisted(p)
+        if why:
+            out.append(f"{p}: {why}")
+            continue
         state, e = where(p)
         if state:
             out.append(f"{p}: {state}")
@@ -8269,9 +8305,9 @@ def _ours(ref: str | None, own: bool, repo: str) -> int | None:
     if not ref:
         return None
     other, sep, tid = ref.rpartition("#")
-    if not sep:
-        return _num(ref) if own and _is_id(ref) else None
-    return _num(tid) if other.lower() == repo.lower() and _is_id(tid) else None
+    if not _is_id(tid) or _unlisted(tid):  # v4.0: a `Parts:` id with a prefix the ledger never had names nothing
+        return None
+    return _num(tid) if (other.lower() == repo.lower() if sep else own) else None
 
 
 def _sweep_context(item: BoardItem, own: bool, repo: str) -> tuple[int, str, str] | None:

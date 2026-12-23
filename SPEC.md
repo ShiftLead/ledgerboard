@@ -34,9 +34,14 @@ its own. **Where this text writes `TD-n` or `TD-NNN`, an entry's id is meant, wh
 - **Where a field or a name can hold only an id** (a heading, a file name, `Blocked by`, `Part of`, `Parts:`, a rank
   line, a take's subject, a queue, lift or question subject, a Log line's ids) it is read by its shape. A listed
   prefix that is not its entry's finds that entry. `check()` flags it in `Blocked by`, `Part of` and a `Status`'s
-  successor, `wrong-prefix` (ℹ, an error on an entry the edit changed), and on a rank line (ℹ, kind `rank`). A prefix the ledger never had finds nothing: a `Blocked by` item
-  keeps its block (`blocked-unknown`), a `Part of` names no parent (`part-of-item`) and a rank line is not read
-  (`rank`), each naming the prefixes there are.
+  successor, `wrong-prefix` (ℹ, an error on an entry the edit changed, and on one the edit archived), and on a rank
+  line (ℹ, kind `rank`). **A board's `Parts:`** is not `check()`'s to read: the board writer flags it as it decides
+  the item (an item note, `ℹ`), and lifts the entry it finds.
+- **A prefix the ledger never had finds nothing**, whatever its number, and is named with the prefixes there are: a
+  `Blocked by` item keeps its block (`blocked-unknown`) and no archive rewrites it, a `Part of` names no parent
+  (`part-of-item`), a successor is not followed (`wrong-prefix`, ⚠), a rank line is not read and hides no other line
+  (`rank`; `rank(text, names)` given `prefixes()`, as `pickable()` and `respace()` read it), a `Parts:` id is a fault of `parts_problems()` that `decide_lift()` refuses, and the writers refuse one
+  typed (`--parts`, `rank --set` and `--drop`).
 - **Prose** (a title, a body, a board's `Context`) reads a bare id only for `TD` and the ledger's own prefixes, in
   capitals, so `UTF-8` and `SHA-256` are words, and so is `LB-4` where the ledger does not list `LB`. A name other
   than `TD` is never read out of the tail of a longer capital word (`XSL-9`). `<repo>#<id>` is read by shape, the
@@ -45,9 +50,11 @@ its own. **Where this text writes `TD-n` or `TD-NNN`, an entry's id is meant, wh
 - **A board and an archive read alone** carry no line. `prefixed(names)` is a scope inside which prose reads those
   names too: a caller passes what `prefixes()` gave. The functions that are given the ledger or its entries open one
   themselves (the merge gate's verdicts from their trees; `sweep()`, `covers()`, `closes()`, `decide_lift()` and
-  `parts_problems()` from the entry texts), and the board writer opens one from `ledger/` beside the board, or
+  `parts_problems()` from the entry texts' headings, so a listed name none of them is spelled with is the caller's
+  to open), and the board writer opens one from `ledger/` beside the board, or
   `--ledger`. A consumer that calls `context_refs()`, `item_file()`, `edit_item()`, `board_problems()` or
-  `title_problems()` itself opens it.
+  `title_problems()` itself opens it, and so does one of `edit_entry(…, "rename_ref")`, which rewrites `TD`, the old
+  id's prefix, the new one's and the scope's.
 - **Writing.** A writer spells an entry's id as its heading does. An id typed as an argument (`ledger.py`'s entry and
   its `--blocked-by`, `--part-of`, `--superseded-by` and `--while`; the board writer's `--parts` and `rank --set`)
   takes any case, and one typed with another of the ledger's prefixes is written with the entry's own. An id spelled

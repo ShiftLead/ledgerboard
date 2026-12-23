@@ -9,17 +9,17 @@
    "field": "rank",
    "id": null,
    "kind": "rank",
-   "level": "info",
+   "level": "error",
    "standing": false,
-   "text": "ℹ rank line TD-006: the entry is SHL-006 — write it so"
+   "text": "⚠ rank line XY-1: XY is no prefix of this ledger, which has SHL, SL, TD — its line is not read"
   },
   {
    "field": "rank",
    "id": null,
    "kind": "rank",
-   "level": "error",
+   "level": "info",
    "standing": false,
-   "text": "⚠ rank line XY-1: XY is no prefix of this ledger, which has SHL, SL, TD — its line is not read"
+   "text": "ℹ rank line TD-006: the entry is SHL-006 — write it so"
   },
   {
    "field": "blocked by",
@@ -227,15 +227,15 @@
    "field": "rank",
    "id": null,
    "kind": "rank",
-   "level": "info",
-   "text": "ℹ rank line TD-006: the entry is SHL-006 — write it so"
+   "level": "error",
+   "text": "⚠ rank line XY-1: XY is no prefix of this ledger, which has SHL, SL, TD — its line is not read"
   },
   {
    "field": "rank",
    "id": null,
    "kind": "rank",
-   "level": "error",
-   "text": "⚠ rank line XY-1: XY is no prefix of this ledger, which has SHL, SL, TD — its line is not read"
+   "level": "info",
+   "text": "ℹ rank line TD-006: the entry is SHL-006 — write it so"
   },
   {
    "field": "blocked by",
