@@ -1600,6 +1600,51 @@
    ]
   },
   {
+   "name": "set_keeps_a_gate_behind_a_comment",
+   "text": "## TD-121: An entry with a gate\n\n**Priority:** Medium\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** <!-- h --> until 2026-02-01\n\n**Why:** w\n\n**Log:**\n- 2026-01-02: gate added: until 2026-02-01\n",
+   "today": "2026-01-20",
+   "steps": [
+    {
+     "action": "set",
+     "args": {
+      "fields": {
+       "Blocked by": "until 2026-02-01"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "set_logs_only_the_new_gate_beside_a_comment",
+   "text": "## TD-121: An entry with a gate\n\n**Priority:** Medium\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** TD-3, <!-- h --> until 2026-02-01\n\n**Why:** w\n\n**Log:**\n- 2026-01-02: gate added: until 2026-02-01\n",
+   "today": "2026-01-20",
+   "steps": [
+    {
+     "action": "set",
+     "args": {
+      "fields": {
+       "Blocked by": "TD-3, until 2026-02-01, event (ships)"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "set_logs_a_gate_that_was_only_in_a_comment",
+   "text": "## TD-121: An entry with a gate\n\n**Priority:** Medium\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** TD-3 <!-- was, until 2026-02-01, once -->\n\n**Why:** w\n\n**Log:**\n- 2026-01-02: gate added: until 2026-02-01\n",
+   "today": "2026-01-20",
+   "steps": [
+    {
+     "action": "set",
+     "args": {
+      "fields": {
+       "Blocked by": "TD-3, until 2026-02-01"
+      }
+     }
+    }
+   ]
+  },
+  {
    "name": "set_logs_each_gate_it_adds",
    "text": "## TD-121: An entry with a gate\n\n**Priority:** Medium\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** TD-3, Decision (kim)\n\n**Why:** w\n\n**Log:**\n- 2026-01-02: gate added: decision (kim)\n",
    "today": "2026-01-20",

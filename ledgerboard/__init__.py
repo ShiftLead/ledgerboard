@@ -6684,9 +6684,9 @@ def edit_entry(text: str, action: str, *, today: date | str | None = None, field
             if field_key(name) in MISPLACED_FIELDS:  # v2.8: a removal (above) is the cure, never a value
                 raise Refused(_misplaced_field_refusal(name))
             if field_key(name) == "blocked by":
-                current = _value(header, "blocked by")
                 value = _written_blocked(value)
-                had = {_gate_key(x) for x in gate_items(parse_gates(current))}
+                # as read, comments dropped: a comment before a gate hides none (TD-384)
+                had = {_gate_key(x) for x in gate_items(parse_gates(read["blocked_raw"]))}
                 added = []
                 for x in gate_items(parse_gates(value)):  # a gate named twice is logged once, as first written
                     if _gate_key(x) not in had:
