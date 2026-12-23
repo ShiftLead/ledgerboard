@@ -303,6 +303,12 @@ class Rank(unittest.TestCase):
                 self.assertLess(L.key_order(m), L.key_order(top))
             top = m
 
+    def test_a_midpoint_refuses_one_separator_more_and_not_two(self):  # TD-358: SPEC, The rank
+        for a in ("a", "1", "a|"):
+            with self.assertRaises(L.Refused):
+                L.midpoint(a, a + "|")
+            self.assertEqual(L.midpoint(a, a + "||"), a + "|")
+
     def test_a_midpoint_ends_in_zero_only_as_a_prefix_of_the_upper_key(self):  # TD-246
         self.assertEqual(L.midpoint("1", "10|"), "10")
         keys = ["".join(p) for n in (1, 2, 3) for p in itertools.product("01z|", repeat=n) if p[0] != "|"]
