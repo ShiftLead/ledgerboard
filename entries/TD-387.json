@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-387",
+ "holder": null,
  "branch": "build-td-387",
  "pr": 728,
  "entered_at": "2026-12-23T01:53:40Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "e9d118120ad69222c5292eadfcdeb70ec6c5d023",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "e9d118120ad69222c5292eadfcdeb70ec6c5d023",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-23T01:53:40Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at e9d11812. All four Blocked by checks in edit_entry() (set Ask, edit Ask, remove Ask/Answers/Lifts/Context, host-log new wait) read it with comments dropped, as SPEC now says. Old and new code compared over 14 Blocked by values: results change only where a comment sits beside or inside the value. Exactly the 8 new fixtures differ on the old code. Suite (568) and fixtures (566) pass at the head; both also pass on a trial merge with current main, which holds TD-388. The Python 3.10 run and ruff are taken from the green cadence/precheck status, not re-run.",
+   "by": "ao-ledgerboard-protected-read-td-387",
+   "to": "merge",
+   "head": "e9d118120ad69222c5292eadfcdeb70ec6c5d023",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-387",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.356 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-23T01:54:21Z",
+    "ended": "2026-12-23T01:58:05Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 439748,
+      "cache_write": 73897,
+      "input": 14,
+      "output": 6048,
+      "turns": 7,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.8001
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-23T01:58:05Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-387": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "e9d118120ad69222c5292eadfcdeb70ec6c5d023",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
