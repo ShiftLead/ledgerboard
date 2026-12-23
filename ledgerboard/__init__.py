@@ -33,6 +33,8 @@ import logging
 import re
 from collections import Counter
 from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from dataclasses import replace as _dc_replace
 from datetime import date, datetime, timedelta, timezone
@@ -282,6 +284,34 @@ def _below_header(text: str, key: str, rx: re.Pattern) -> str | None:
     return next((m for m in said if m.group(0).startswith(f"**{key.capitalize()}:**")), said[0]).group(1)
 
 
+class _Run:
+    """What one run (``one_run()``) has read: each text's entries, and each state ``check()`` has judged."""
+
+    def __init__(self) -> None:
+        self.parsed: dict[str, list[dict]] = {}
+        self.judged: dict[tuple, tuple[Resolve | None, list[dict]]] = {}
+
+
+_RUN: ContextVar[_Run | None] = ContextVar("ledgerboard_run", default=None)
+
+
+@contextmanager
+def one_run():
+    """One run (SPEC *A run*): one command, or in a long-running process one write. Inside it ``entries()`` parses
+    each different text once, and ``check()`` judges once each state it is given: the same ``ledger``, ``archive``,
+    ``old``, ``rank_text``, ``today`` and ``resolve`` (the same object, which must answer one item the same way
+    throughout the run). What is kept is dropped when the outermost run ends; a run opened inside one is that one.
+    ``check()`` and ``gate()`` each run in one of their own, so a caller opens one only to share their work."""
+    if _RUN.get() is not None:
+        yield
+        return
+    token = _RUN.set(_Run())
+    try:
+        yield
+    finally:
+        _RUN.reset(token)
+
+
 def entries(text: str) -> list[dict]:
     """The ledger's entry bodies, in file order: id, title, priority, blocked (raw or None), fields.
 
@@ -291,7 +321,20 @@ def entries(text: str) -> list[dict]:
     the header takes (v4.0), is still read (the safe direction) and flagged. Where one of several header Blocked by lines
     is blank, the lines below are read with the header's (v4.0). Under a heading with no title a Status is
     read so too, and ``_untitled_header()`` reads the header (v4.0). ``repeated`` names the fields the header block
-    gives on more than one line (v4.0)."""
+    gives on more than one line (v4.0).
+
+    Inside a run (``one_run()``) a text is parsed once; each call's records are the caller's own to change."""
+    run = _RUN.get()
+    if run is None:
+        return _parse_entries(text)
+    found = run.parsed.get(text)
+    if found is None:
+        found = run.parsed[text] = _parse_entries(text)
+    return [dict(e, fields=dict(e["fields"]), below=list(e["below"]), repeated=list(e["repeated"])) for e in found]
+
+
+def _parse_entries(text: str) -> list[dict]:
+    """``entries()``, read from the text."""
     text = COMMENT_RE.sub("", text)
     out = []
     for m in HEADING_RE.finditer(text):
@@ -993,7 +1036,21 @@ def check(ledger: str, archive: str, old: str | None = None, resolve: Resolve | 
     per key against ``old``'s, its own scoping — a fault ``old`` has of a key is ℹ and standing, the rest errors.
     Also from v3.3, ``answers-unusable``: an open entry whose Blocked by names a decision and whose own answers
     ``entry_answers()`` refuses, scoped by the entry's whole text, an error on a rewritten one.
-    ``today`` is ``pickable()``'s (v2.4): the UTC date, required."""
+    ``today`` is ``pickable()``'s (v2.4): the UTC date, required.
+
+    Inside a run (``one_run()``) a state already judged is not judged again."""
+    with one_run():
+        run = _RUN.get()
+        state = (ledger, archive, old, id(resolve), rank_text, today)
+        kept = run.judged.get(state)
+        if kept is None:  # the resolver is kept with its flags, so no other object takes its id during the run
+            kept = run.judged[state] = (resolve, _judge(ledger, archive, old, resolve, rank_text, today))
+        return [dict(r) for r in kept[1]]
+
+
+def _judge(ledger: str, archive: str, old: str | None, resolve: Resolve | None, rank_text: str | None,
+           today: date | str) -> list[dict]:
+    """``check()``, worked out."""
     recs = [dict(r, standing=False)
             for r in pickable(ledger, archive, resolve, undeclared=True, rank_text=rank_text,
                               today=today)["flag_recs"]]
