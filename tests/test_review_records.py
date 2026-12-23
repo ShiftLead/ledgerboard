@@ -1,8 +1,8 @@
 """The findings tables under docs/reviews/ keep the columns of cadence.md §4.8's record (TD-371).
 
 The review statistics read a row's cells by position and split on every pipe, escaped or not, so an
-extra column or a pipe inside a cell hides the finding's class from them. A finding under no header
-is not seen at all."""
+extra column or a pipe inside a cell hides the finding's class from them. They read a record's first
+findings table only, so a finding under no header, or in a later table, is not seen at all (TD-376)."""
 
 import re
 import unittest
@@ -18,6 +18,26 @@ def cells(line):
 
 
 class FindingsTables(unittest.TestCase):
+    def test_one_findings_table_per_record(self):
+        records = sorted(RECORDS.glob("TD-*.md"))
+        self.assertTrue(records)
+        wrong = []
+        for path in records:
+            lines = path.read_text(encoding="utf-8").split("\n")
+            headers = [n for n, line in enumerate(lines, 1) if line.startswith("|") and cells(line)[0] == "id"]
+            if len(headers) > 1:
+                wrong.append(f"{path.name}: findings tables at lines {headers} (add the rows to the first)")
+        self.assertEqual(wrong, [])
+
+    def test_each_finding_names_a_review_of_its_record(self):
+        wrong = []
+        for path in sorted(RECORDS.glob("TD-*.md")):
+            rows = [cells(line) for line in path.read_text(encoding="utf-8").split("\n") if line.startswith("|")]
+            reviews = {row[0] for row in rows if re.fullmatch(r"R\d+", row[0])}
+            wrong += [f"{path.name}: {row[0]} names review {row[2]!r}, which the Reviews table has not"
+                      for row in rows if re.fullmatch(r"F\d+", row[0]) and row[2] not in reviews]
+        self.assertEqual(wrong, [])
+
     def test_columns_and_classes(self):
         records = sorted(RECORDS.glob("TD-*.md"))
         self.assertTrue(records)
