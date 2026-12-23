@@ -15,10 +15,6 @@
  "filing_head": "97523b7838dcf804f83d8319d09a557c62ee8ad0",
  "handed": [
   {
-   "pr": 695,
-   "read_from": "b3347ab0b5a76df0e41d8d1eb3b7d6fff3f19123"
-  },
-  {
    "pr": 721,
    "read_from": "326d9c706d03d541b34e7182f1fdf4586eec4cee"
   }
