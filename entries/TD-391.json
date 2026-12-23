@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-391",
+ "holder": null,
  "branch": "build-td-391",
  "pr": 747,
  "entered_at": "2026-12-23T20:06:10Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "a81f75d9d7401941b79fe097e9c785ef9b3ab218",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "a81f75d9d7401941b79fe097e9c785ef9b3ab218",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-23T20:06:10Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at a81f75d9. The words follow the entry's five cases in its order; fixtures hold each state, the two-item precedence and the three cure heads. Kind, ids and when the flag fires are unchanged. Suite (626), fixtures (570), ruff and the ledger check pass; extra states run by hand (answer removed, answer changed, Context moved with the close, closed as lifted) match the SPEC table. Two findings, neither blocking, both in the unanswered case, whose words the entry kept on purpose: (1) SPEC.md:1607 gives the cure as 'answer it', which does not clear a lift already logged; TD-392 covers it. (2) Where the unanswered item is one the diff itself adds, TD-392's planned cure (take back the lift, then decide the item) does not pass either: run by hand, tripwire() gives tripwire-no-decided, since an answer counts only on an item the base holds. TD-392's Fix should also say that such an item is merged to the board first.",
+   "by": "ao-ledgerboard-protected-read-td-391",
+   "to": "merge",
+   "head": "a81f75d9d7401941b79fe097e9c785ef9b3ab218",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-391",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.357 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-23T20:06:26Z",
+    "ended": "2026-12-23T20:09:18Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 62905,
+      "cache_write": 40092,
+      "input": 4,
+      "output": 1286,
+      "turns": 2,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.3591
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-23T20:09:18Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-391": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "a81f75d9d7401941b79fe097e9c785ef9b3ab218",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
