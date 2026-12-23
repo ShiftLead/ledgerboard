@@ -1016,8 +1016,8 @@ a caller orders entries of several repos together, the repo's name — joined by
 and lower-case letters after a shared prefix (a `|` only where nothing else fits), and a key it
 writes past the prefix never ends in `0`, so there is room again (one that only follows `b`'s own
 characters may). It refuses keys out of order and a pair with no key between
-them — `a` against `a` followed by `|`s alone, or nothing against `0` (a key starts with a letter or
-digit, so none sorts below `0`).
+them — `a` against `a|`, one separator more (against `a||` it returns `a|`), or nothing against `0`
+(a key starts with a letter or digit, so none sorts below `0`).
 
 **A card's key** is the best (lowest) key among its members that have a line, when any has one,
 else the best implicit key among them. So a card the person placed keeps its place: a Priority edit
