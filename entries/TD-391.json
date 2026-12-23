@@ -2,22 +2,29 @@
  "id": "TD-391",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-391",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-391",
  "pr": 747,
- "entered_at": "2026-12-23T20:02:51Z",
+ "entered_at": "2026-12-23T20:06:10Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "a81f75d9d7401941b79fe097e9c785ef9b3ab218",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-23T20:02:51Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at a81f75d9. All five states, the winning case where two items differ, and the three cure heads have fixtures that hold; the flag's kind, ids and when it fires are unchanged. Suite (626), fixtures (570) and ruff pass; seven extra states run by hand gave the right words. One finding, not blocking: the new table at SPEC.md:1607 gives the unanswered case's cure as 'answer it', which alone does not clear the flag, since the lift is already logged. The entry's Fix kept those words on purpose and TD-392, filed in this pull request, covers it, SPEC included.",
+   "by": "ao-ledgerboard-review-td-391",
+   "to": "protected-read",
+   "head": "a81f75d9d7401941b79fe097e9c785ef9b3ab218",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-391",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.357 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-23T20:03:21Z",
+    "ended": "2026-12-23T20:06:10Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 120283,
+      "cache_write": 49695,
+      "input": 6,
+      "output": 1686,
+      "turns": 3,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.4554
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-23T20:06:10Z"
   }
  ],
  "intent": null,
