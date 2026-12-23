@@ -134,7 +134,7 @@ def _status_read(status: str) -> str:
 def _holding_status(values: Sequence[str]) -> str:
     """Of several Status values under a heading with no title (v4.0), the one that holds what waits on the entry: the
     first Dropped, else the first unknown word, else the first Superseded, else the first that says something."""
-    said = [v for v in values if v]
+    said = [v for v in values if v.strip()]  # v4.0: whitespace alone, a no-break space among it, says nothing
     rank = ("dropped", "unknown-status", "superseded", "resolved")
     return min(said, key=lambda v: rank.index(_status_read(v)), default="")  # min() keeps the first of equals
 
@@ -261,7 +261,7 @@ def declarations(text: str) -> list[str]:
 def _says(key: str, value: str) -> bool:
     """A line of this field says something (v4.0, SPEC *The ledger*). For a field one line of which is read, a value of
     whitespace alone, a no-break space among it, says nothing; of ``Blocked by`` it is an item that holds the entry."""
-    one_line = key in ("priority", "type", "part of")
+    one_line = key in ("priority", "type", "part of", "status")
     return bool(value.strip() if one_line else value.strip(" \t\r"))  # a CRLF file's line ending is no value
 
 
@@ -302,12 +302,12 @@ def entries(text: str) -> list[dict]:
         rest = _below_paragraphs(body, n)
         for key, rx in (("priority", PRIORITY_RE), ("type", TYPE_RE), ("blocked by", BLOCKED_RE),
                         ("part of", PART_OF_RE), ("status", STATUS_RE)):
-            blank = key in fields  # v4.0: a header line left blank hides no line below it that says something
+            # v4.0: a header line left blank hides no line below it that says something
             if not _says(key, fields.get(key) or "") and (key != "status" or not title):
                 value = _below_header(rest, key, rx)
-                # v4.0: a blank line below lifts nothing (TD-324, TD-340): it is a misplaced section, and the entry stays
-                # editable. A Status lacked above is the exception, read blank.
-                if value is not None and (_says(key, value) or (key == "status" and not blank)):
+                # v4.0: a blank line below lifts nothing (TD-324, TD-340, TD-369): it is a misplaced section, and the
+                # entry stays editable
+                if value is not None and _says(key, value):
                     fields[key] = value
                     if key not in below:
                         below.append(key)
@@ -6621,7 +6621,7 @@ def edit_entry(text: str, action: str, *, today: date | str | None = None, field
     m, header, body = _entry_parts(canonical(text))
     tid, heading = m.group(1), m.group(3).strip()
     read = entries(canonical(text))[0]  # as the reader reads it: an HTML comment dropped
-    title_read, status_was = read["title"], _value(header, "status")
+    title_read, was_written = read["title"], {field_key(n): v for n, v in header}
     sections = _entry_sections(body)
     body_changed = False
 
@@ -6829,8 +6829,10 @@ def edit_entry(text: str, action: str, *, today: date | str | None = None, field
     new_body = "\n\n".join(t for _, t in sections) if body_changed else body
     out = canonical(_render(tid, heading, header, new_body))
     want_fields = {field_key(n): v for n, v in header}
-    if status_was is not None and want_fields.get("status") == status_was:
-        want_fields["status"] = read["fields"].get("status")  # TD-370: a Status left as it is reads as before
+    for key, value in want_fields.items():
+        if value == was_written.get(key):  # TD-370, TD-375: a field left as written reads with its comments dropped;
+            # only those closed on its own line: one that runs on would hide what the edit writes after it
+            want_fields[key] = COMMENT_RE.sub("", value).strip(" \t")
     want = (tid, title_read, want_fields,
             [(_section_key(lead) if lead is not None else None, t) for lead, t in sections])
     e = entries(out)[0]

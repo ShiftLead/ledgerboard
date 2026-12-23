@@ -2604,6 +2604,9 @@
   "edit_refused_status": {
    "refused": "Status is a header field: use set"
   },
+  "edit_refused_status_comment_runs_on": {
+   "refused": "after the edit the entry would not read back as meant, with the rest unchanged — rephrase it, or edit by hand"
+  },
   "edit_refused_the_log": {
    "refused": "the Log is written by its writers (note, archive, reopen), never replaced by edit"
   },
@@ -2673,8 +2676,17 @@
   "note": {
    "ok": "## TD-040: An entry written by hand, its fields out of order\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Open 2026-01-12\n**Blocked by:** TD-012\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Pickable:** no\n\nSome words before the first lead, kept as they are.\n\n**Why:** the reason, in two paragraphs.\n\nThe second paragraph of the Why.\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Fix:** the steps:\n- one\n- two\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when:** the steps are done.\n\n**Related:** TD-012.\n\n**Log:**\n- 2026-01-12: half built\n- 2026-01-20: the second half built\n"
   },
+  "note_blocked_by_comment": {
+   "ok": "## TD-064: A field holding a comment\n\n**Priority:** Low\n**Added:** 2026-01-03\n**Status:** Open\n**Blocked by:** TD-4 <!-- x -->\n\n**Why:** a reason.\n\n**Log:**\n- 2026-01-20: looked again\n"
+  },
+  "note_comment_before_value": {
+   "ok": "## TD-064: A field holding a comment\n\n**Priority:** <!-- x --> Low\n**Added:** 2026-01-03\n**Status:** Open\n\n**Why:** a reason.\n\n**Log:**\n- 2026-01-20: looked again\n"
+  },
   "note_comment_end_alone": {
    "ok": "## TD-040: An entry written by hand, its fields out of order\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Open 2026-01-12\n**Blocked by:** TD-012\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Pickable:** no\n\nSome words before the first lead, kept as they are.\n\n**Why:** the reason, in two paragraphs.\n\nThe second paragraph of the Why.\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Fix:** the steps:\n- one\n- two\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when:** the steps are done.\n\n**Related:** TD-012.\n\n**Log:**\n- 2026-01-12: half built\n- 2026-01-20: A --> B\n"
+  },
+  "note_comment_only_value": {
+   "ok": "## TD-064: A field holding a comment\n\n**Priority:** Low\n**Added:** 2026-01-03\n**Status:** Open\n**Blocked by:** <!-- x -->\n\n**Why:** a reason.\n\n**Log:**\n- 2026-01-20: looked again\n"
   },
   "note_empty_title": {
    "ok": "## TD-077:\n\n**Status:** Open\n**Blocked by:** decision (pat)\n\n**Why:** w\n\n**Ask:** go?\n\n**Log:**\n- 2026-01-20: the gate stays\n"
@@ -2694,6 +2706,9 @@
   "note_no_status": {
    "ok": "## TD-061: No Status, and only a qualified Fix\n\n**Priority:** Low\n**Added:** 2026-01-03\n\n**Why:** a reason.\n\n**Fix (to design):** the shape first.\n\n**Log:**\n- 2026-01-20: first words\n"
   },
+  "note_priority_comment": {
+   "ok": "## TD-064: A field holding a comment\n\n**Priority:** Low <!-- x -->\n**Added:** 2026-01-03\n**Status:** Open\n\n**Why:** a reason.\n\n**Log:**\n- 2026-01-20: looked again\n"
+  },
   "note_refused_comment": {
    "refused": "the note's words hold an HTML comment, which the Log does not read, so its line would not read back as written — give the words without it"
   },
@@ -2711,6 +2726,9 @@
   },
   "note_refused_writer_prefix": {
    "refused": "a note may not begin with a Log writer's prefix ('filed by', 'gate added:', 'gate lifted:', 'gate reassigned:', 'kept waiting:', 'gate lift skipped:', 'was:', 'archived:', 'reopened —', 'retitled:') — say it in other words"
+  },
+  "note_repo_field_comment": {
+   "ok": "## TD-064: A field holding a comment\n\n**Priority:** Low\n**Added:** 2026-01-03\n**Status:** Open\n**Tracker:** a <!-- x --> b\n\n**Why:** a reason.\n\n**Log:**\n- 2026-01-20: looked again\n"
   },
   "note_status_comma_comment": {
    "ok": "## TD-064: A Status holding a comment\n\n**Priority:** Low\n**Added:** 2026-01-03\n**Status:** Open, 2026-01-02: moved <!-- x --> on\n\n**Why:** a reason.\n\n**Log:**\n- 2026-01-20: looked again\n"
@@ -2927,6 +2945,9 @@
   },
   "set_refused_log_field": {
    "refused": "the Log is a section its writers write, never a header field"
+  },
+  "set_refused_new_comment": {
+   "refused": "after the set the entry would not read back as meant, with the rest unchanged — rephrase it, or edit by hand"
   },
   "set_refused_old_form": {
    "ok": "## TD-040: An entry written by hand, its fields out of order\n\n**Priority:** Medium\n**Type:** feature\n**Added:** 2026-01-10\n**Owner:** builder\n**Status:** Open 2026-01-12: half built\n**Blocked by:** decision (kim) — after the review\n**Location:** `src/thing.py`\n**Tracker:** ABC-123\n**Pickable:** no\n\nSome words before the first lead, kept as they are.\n\n**Why:** the reason, in two paragraphs.\n\nThe second paragraph of the Why.\n\n**Fix (to design):** a qualified lead is its own section.\n\n**Fix:** the steps:\n- one\n- two\n\n**Location:** a body lead named like a field is a body section.\n\n```\n**Done when:** inside a fence, not a lead\n```\n\n**Done when:** the steps are done.\n\n**Related:** TD-012.\n"

@@ -45,14 +45,15 @@ feature), `Added`, `Status`, `Blocked by`, `Location` (a body section from v2.7:
 `Priority`, `Type`, `Blocked by` or `Part of` written below the header block, its name in any spelling the header
 takes (v4.0: before, only the exact one), is still read where the header lacks that field, and flagged
 (ℹ `below-header`). Such a line is one field on one line, read as a header line is: its whole value, a `Priority`
-by its first word as `first_word()` takes it. **A blank one of these four there**, one with an empty value, takes
+by its first word as `first_word()` takes it. A `Status` is read there only under a heading with no title (below).
+**A blank one of these four there, or a blank `Status` under such a heading**, one with an empty value, takes
 nothing from the text after it and is never the field: where the header lacks the field and no other line below says
 something, the entry has no such field, and the line is a misplaced section (ℹ `misplaced-name`), which no edit
-refuses (v4.0: before, a blank `Type`, `Blocked by` or `Part of` there was the field, empty, flagged `below-header`,
-and every edit refused the entry; a `Priority` there was only a leading run of word characters, which a blank line
+refuses (v4.0: before, a blank `Type`, `Blocked by` or `Part of` there was the field, empty, flagged
+`below-header`, and every edit refused the entry; a `Priority` there was only a leading run of word characters, which a blank line
 took from the next paragraph). A header line with an empty value (`**Blocked by:**` left blank, or holding only a comment) lacks
 its field wherever a line below says something (v4.0: before, the blank line won and hid it); where none does, the
-blank line is the field and one below is a misplaced section. **For `Priority`, `Type` and `Part of`** (v4.0), where one
+blank line is the field and one below is a misplaced section. **For `Priority`, `Type`, `Part of` and `Status`** (v4.0), where one
 line of the name is read, a value of whitespace alone, a no-break space among it, is empty: below the header such a
 line is passed over for a later one that says something, a header line holding one lacks its field wherever a line
 below says something, and it is otherwise read as a blank line is. That goes for both paragraphs of a header under a
@@ -75,7 +76,8 @@ after the first field, loses no field and no hold:
   section), `Owner` or `Kind`. Else that paragraph is the body's, as a `Why` is.
 - A blank line in that second paragraph is read as a header line is, and flagged `below-header` as its other fields
   are: the rule for a blank line below the header starts after the header block, here that paragraph.
-- A `Status` further down is read where none is read above, or only a blank one, and flagged the same.
+- A `Status` further down that says something is read where none is read above, or only a blank one, and flagged
+  the same. A blank one there is never the field, as above.
 - Of several lines of one name read so, `Blocked by` is the items of every such line in the entry; `Status` is the one
   that holds what waits on the entry, whatever its spelling (the first Dropped, else the first word the reader does
   not know, else the first Superseded, else the first that says something); any other field is the first that says
@@ -790,9 +792,10 @@ them — nothing before or after, one space between parts, a real date.
 **Edits** (`edit_entry(text, action, *, today, …)`, one of `ENTRY_ACTIONS`) take one entry's text
 and return it in canonical form. Each is refused for an entry `canonical()` refuses (a v1 ledger:
 *split first*). It is also refused unless the result reads back exactly the change meant, and
-nothing else: the same id, title, fields and sections but for the change. A Status the edit leaves as
-written is compared as the reader reads it, comments dropped, so an HTML comment in it refuses no edit
-(v4.0, TD-370). An edit that rewrites
+nothing else: the same id, title, fields and sections but for the change. A header field the edit leaves
+as written is compared as the reader reads it, comments dropped, so an HTML comment closed on its line
+refuses no edit (v4.0, TD-370, TD-375); an edit that keeps a field whose comment is closed further down is
+refused. An edit that rewrites
 the body joins its sections with one blank line, and is refused when an HTML comment there spans
 paragraphs. The date is the caller's (`today`, a date, `YYYY-MM-DD` or an aware datetime, written as its UTC date; a time is never written, and a naive datetime is refused), and
 an argument the action does not take is refused (`today` is taken by `note`, `archive` and `reopen`, which
@@ -3466,6 +3469,12 @@ write. With no Ask the refusal, still a usage error, now says `give it with --fi
 compares it as `entries()` reads it, comments dropped, so `note` on `Open <!-- x -->`, or on a Status it cannot lift
 (`Open — moved <!-- x --> on`), appends its Log line and keeps the Status byte for byte, where v3.5 refused it as not
 reading back as meant; `set` of another field, `edit`, `renumber` and `rename_ref` likewise. No parse changes.
+
+**v4.0 edits an entry whose other header fields hold a comment** (TD-375; *Edits*): TD-370's comparison holds for
+every header field the edit leaves as written, the format's own and a repo's, so `note` on `**Priority:** Low
+<!-- x -->` appends its Log line and keeps the field byte for byte. A new or changed value that holds a comment is
+still refused. A comment opened on a header line and closed further down is now refused on a Status too, where
+TD-370's comparison accepted it and `edit` could write a section inside the comment. No parse changes.
 
 ## Appendix: grammar
 

@@ -1619,7 +1619,8 @@ class Retitle(unittest.TestCase):  # v2.8 (TD-068 B1): what the fixtures do not 
         order = ("Dropped 2026-01-02", "Xyzzy 2026-01-02", "Superseded 2026-01-02 by TD-2", "Resolved 2026-01-01", "")
         shapes = {"header": "**Status:** {a}\n**Status:** {b}\n\n**Why:** w\n",
                   "below": "**Priority:** Low\n\n**Why:** w\n\n**Status:** {a}\n\n**Status:** {b}\n"}
-        for (winner, loser), (where, shape), nl in itertools.product(zip(order, order[1:]), shapes.items(), ("\n", "\r\n")):
+        pairs = [*zip(order, order[1:]), (order[-2], "\u00a0")]  # TD-369: a no-break space alone says nothing either
+        for (winner, loser), (where, shape), nl in itertools.product(pairs, shapes.items(), ("\n", "\r\n")):
             for a, b in ((winner, loser), (loser, winner)):
                 text = ("## TD-9:\n\n" + shape.format(a=a, b=b)).replace("\n", nl)
                 with self.subTest(where=where, a=a, b=b, nl=nl):
