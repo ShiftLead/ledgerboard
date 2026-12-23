@@ -2547,8 +2547,14 @@
   "edit_ask_hold": {
    "ok": "## TD-809: An Ask held by hold\n\n**Priority:** Low\n**Status:** Open\n**Blocked by:** hold\n\n**Why:** w\n\n**Ask:** someone says which way.\n"
   },
+  "edit_ask_on_a_decision_behind_a_comment": {
+   "ok": "## TD-121: An entry with a gate\n\n**Priority:** Medium\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** <!-- h --> decision (kim)\n\n**Why:** w\n\n**Ask:** Go?\n"
+  },
   "edit_ask_refused_answered": {
    "refused": "TD-807 names no decision (<person>): an Ask is what a decision waits on — if it waits on a person, write them together with set --blocked-by \"…, decision (<person>)\" --ask FILE; if it waits on no one, remove the Ask with edit --section Ask --remove"
+  },
+  "edit_ask_refused_decision_only_in_a_comment": {
+   "refused": "TD-121 names no decision (<person>): an Ask is what a decision waits on — if it waits on a person, write them together with set --blocked-by \"…, decision (<person>)\" --ask FILE; if it waits on no one, remove the Ask with edit --section Ask --remove"
   },
   "edit_ask_refused_ungated_add": {
    "refused": "TD-805 names no decision (<person>): an Ask is what a decision waits on — if it waits on a person, write them together with set --blocked-by \"…, decision (<person>)\" --ask FILE; if it waits on no one, remove the Ask with edit --section Ask --remove"
@@ -2573,6 +2579,12 @@
   },
   "edit_fix_after_reopen": {
    "ok": "## TD-062: An archived entry\n\n**Priority:** Low\n**Status:** Open\n\n**Why:** a reason.\n\n**Fix:** fix it again.\n\n**Resolved:** 2026-01-05 (PR #7) — `docs/thing.md`\n\n**Log:**\n- 2026-01-05: built\n- 2026-01-20: reopened — it broke\n"
+  },
+  "edit_host_log_change_behind_a_comment_is_a_new_wait": {
+   "ok": "## TD-121: An entry with a gate\n\n**Priority:** Medium\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** <!-- h --> event (ships)\n\n**Why:** w\n\n**Event (ships):** It ships.\ncheck: host-log app \"b\"\n\n**Log:**\n- 2026-01-02: gate added: event (ships)\n- 2026-01-20: gate added: event (ships)\n"
+  },
+  "edit_host_log_change_of_a_gate_only_in_a_comment": {
+   "ok": "## TD-121: An entry with a gate\n\n**Priority:** Medium\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** TD-3 <!-- was, event (ships), once -->\n\n**Why:** w\n\n**Event (ships):** It ships.\ncheck: host-log app \"b\"\n\n**Log:**\n- 2026-01-02: gate added: event (ships)\n"
   },
   "edit_location": {
    "ok": "## TD-061: No Status, and only a qualified Fix\n\n**Priority:** Low\n**Added:** 2026-01-03\n\n**Why:** a reason.\n\n**Location:** `src/x.py`\n\n**Fix (to design):** the shape first.\n"
@@ -2619,11 +2631,17 @@
   "edit_refused_two_named": {
    "refused": "the body has 2 sections named 'Note' — edit it by hand"
   },
+  "edit_remove_ask_of_a_decision_only_in_a_comment": {
+   "ok": "## TD-121: An entry with a gate\n\n**Priority:** Medium\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** TD-3 <!-- was, decision (kim), once -->\n\n**Why:** w\n"
+  },
   "edit_remove_blank_header_blank_below": {
    "ok": "## TD-048: A blank blocked-by in the header\n\n**Priority:** Low\n**Status:** Open\n**Blocked by:**\n\n**Why:** w\n"
   },
   "edit_remove_refused_absent": {
    "refused": "the body has no section named 'Title' to remove"
+  },
+  "edit_remove_refused_ask_of_a_decision_behind_a_comment": {
+   "refused": "TD-121's Blocked by names a decision (or a retired item standing for one): its Ask is what the decision waits on (ask-missing would follow) — lift or remove the decision first"
   },
   "edit_remove_refused_lifted_spelled": {
    "refused": "its Blocked by line is below the header block, where the reader still lifts it — move it into the header block, by hand"
@@ -2894,6 +2912,12 @@
   },
   "set_ask_field_with_gate": {
    "ok": "## TD-813: No Ask, no decision\n\n**Priority:** Low\n**Status:** Open\n**Blocked by:** decision (pat)\n**Ask:** pat says which way.\n\n**Why:** w\n\n**Fix:** f\n\n**Log:**\n- 2026-01-15: gate added: decision (pat)\n"
+  },
+  "set_ask_on_a_decision_behind_a_comment": {
+   "ok": "## TD-121: An entry with a gate\n\n**Priority:** Medium\n**Added:** 2026-01-02\n**Status:** Open\n**Blocked by:** <!-- h --> decision (kim)\n**Ask:** Go?\n\n**Why:** w\n"
+  },
+  "set_ask_refused_decision_only_in_a_comment": {
+   "refused": "TD-121 names no decision (<person>): an Ask is what a decision waits on, so the gate comes first — set it beside the gate: set --blocked-by \"…, decision (<person>)\" --field 'Ask=…'"
   },
   "set_beside_status_comment": {
    "ok": "## TD-064: A Status holding a comment\n\n**Priority:** High\n**Added:** 2026-01-03\n**Status:** Open — moved <!-- x --> on\n\n**Why:** a reason.\n"

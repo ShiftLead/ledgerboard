@@ -6703,7 +6703,7 @@ def edit_entry(text: str, action: str, *, today: date | str | None = None, field
             header = _with(header, name, value)
         asked = [str(v).strip() for n, v in fields.items() if field_key(str(n).strip()) == "ask" and v and str(v).strip()]
         if asked and asked[0] != (_value(was_header, "ask") or "").strip() \
-                and not _names_decision(_value(header, "blocked by")):  # v3.1: never an Ask alone
+                and not _names_decision(_as_read(_value(header, "blocked by") or "")):  # v3.1: never an Ask alone
             raise Refused(f"{tid} names no decision (<person>): an Ask is what a decision waits on, so the gate "
                           "comes first — set it beside the gate: set --blocked-by \"…, decision (<person>)\" "
                           "--field 'Ask=…'")
@@ -6737,7 +6737,7 @@ def edit_entry(text: str, action: str, *, today: date | str | None = None, field
                 if key != "title" and key not in {field_key(n) for n, _ in header}:
                     raise Refused(f"set {name} first: removing it would lose its only words")
             elif key in ("ask", "answers", "lifts", "context"):  # v3.1 the Ask, v3.6 the rest of its question
-                if _names_decision(_value(header, "blocked by")):
+                if _names_decision(read["blocked_raw"]):  # v4.0 (TD-387): as read, here and below
                     raise Refused(f"{tid}'s Blocked by names a decision (or a retired item standing for one): its "
                                   + ("Ask is what the decision waits on (ask-missing would follow)" if key == "ask"
                                      else f"{name} belongs to the question the decision waits on")
@@ -6753,7 +6753,7 @@ def edit_entry(text: str, action: str, *, today: date | str | None = None, field
                              for ln in str(words or "").replace("\r\n", "\n").split("\n")).strip("\n")
             if not at and _misplaced_section(key, declared):  # v2.8: a replace is allowed, an add is not
                 raise Refused(_misplaced_refusal(name, key))
-            if key == "ask" and not _names_decision(_value(header, "blocked by")):  # v3.1: never an Ask alone
+            if key == "ask" and not _names_decision(read["blocked_raw"]):  # v3.1: never an Ask alone
                 raise Refused(_ask_ungated_refusal(tid, "ask" in declared))
             before = parse_event_section(sections[at[0]][1]) if at else None
             if at:
@@ -6763,7 +6763,7 @@ def edit_entry(text: str, action: str, *, today: date | str | None = None, field
                 pos = asks[0] + 1 if asks else _section_place(sections)
                 sections.insert(pos, (f"{name}:", f"**{name}:** {said}"))
             after = parse_event_section(sections[at[0] if at else pos][1])
-            carried = parse_gates(_value(header, "blocked by"))["events"]
+            carried = parse_gates(read["blocked_raw"])["events"]
             if after["name"] in carried and not after["problem"] and after["check"]["type"] == "host-log" and (
                     before is None or before["problem"] or before["check"]["type"] != "host-log"
                     or _host_log_key(before["check"]) != _host_log_key(after["check"])):  # a changed question: a new wait
