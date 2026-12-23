@@ -1176,6 +1176,12 @@ class EntryWriters(unittest.TestCase):  # v2.2: one entry's canonical form (ledg
         names = [p.split("=")[0].strip() for p in sig.split(",") if p.strip() != "*"]
         self.assertEqual(names, list(inspect.signature(L.entry_text).parameters))
 
+    def test_the_spec_names_the_parameters_edit_item_takes(self):  # TD-359
+        spec = (ROOT / "SPEC.md").read_text(encoding="utf-8")
+        sig = re.search(r"\(`edit_item\(([^`]*)\)`, v3\.0", spec).group(1)
+        names = [p.strip() for p in sig.split(",") if p.strip() != "*"]
+        self.assertEqual(names, list(inspect.signature(L.edit_item).parameters))
+
     def test_the_spec_names_every_kind_subject_kind_returns(self):  # TD-183
         spec = (ROOT / "SPEC.md").read_text(encoding="utf-8")
         sentence = re.search(r"`subject_kind\(\)` names a subject (.*?)\.\n", spec, re.S).group(1)

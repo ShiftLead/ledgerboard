@@ -2098,8 +2098,8 @@ Every edit rewrites one open item file, by one header line set or one Log line a
 two exceptions the actions below name: a **decide** with `close` sets two header lines, `Decided:` then `Closed:`,
 and a **reply** to an item with no Log opens the `**Log:**` section (a blank line and its lead) before its line.
 An edit is refused unless the reader reads back exactly what was meant (`edit_item(text, action, *, to, answer, why, reply,
-by, today, close)`, v3.0). A field it adds goes right after the last known field that precedes it in the header
-order (any unknown field between them stays where it is), or first in the header block when none does; a field it
+by, today, close, delegate)`, v3.0; `delegate` v3.4). A field it adds goes right after the last known field that precedes it in
+the header order (any unknown field between them stays where it is), or first in the header block when none does; a field it
 sets that is there is rewritten in place. A line it adds or rewrites ends as the file's first line does (`\r\n` or
 `\n`); every other byte is kept. An edit of a closed item is refused.
 - **snooze** hides the item: it sets its `Hide until:` and leaves its `Due:` alone;
