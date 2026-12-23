@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-389",
+ "holder": null,
  "branch": "build-td-389",
  "pr": 734,
  "entered_at": "2026-12-23T16:30:29Z",
@@ -14,7 +14,7 @@
  },
  "moves": 6,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -23,6 +23,11 @@
   "review": {
    "head": "d8c4e172032efd3f1af25b669325580cdfaeadfb",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "d8c4e172032efd3f1af25b669325580cdfaeadfb",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -308,6 +313,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-23T16:30:29Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at d8c4e172032efd3f1af25b669325580cdfaeadfb, against the entry's Done when and the section in ShiftLead's docs/design/4.4-host-agent.md. The suite (624) and the fixtures (570) pass here, and the head merges cleanly with main. I respelled the edit, item, delegates, writer, lift, sweep, verdict, grammar, events, status and person_text fixtures from TD- to SL- and compared the output, with prefixes() made to answer SL: the only differences are item ids hashed from the text, and links by anchor in split and relink, which act on v1 ledgers and those can have no Prefix line. The board-only functions need the caller's prefixed() scope, as SPEC says. I also ran the writers on mixed ledgers, and a decide with the tripwire, coverage and lift verdicts for a TD parent with an SL part, the reverse, and SL with SL: all clean. The Done when is met. NOT BLOCKING 1. The earlier review's finding still stands: REF_TD_RE is gone from the module and neither SPEC's v4.0 note nor the PR body says so. agent-cadence main imports it (files/scripts/nudge_user_attention.py:155). Name the removal in the 4.0 release notes and drop the import in the vendor PR. 2. decide_lift() and parts_problems() ignore the `archived` ids they are given when they work out the ledger's prefixes. With TD-001 and TD-002 as the entries and archived=[\"SL-004\"], a Parts of TD-002, SL-004 is refused with \"SL is no prefix of this ledger, which has TD\", which is false. The board writer is not affected, since it opens the scope from the README, and SPEC leaves a name no given text is spelled with to the caller. Reading the archived ids' prefixes too would close it. 3. PARTS_REF_RE lost the guard REF_TD_RE had, so a v2 line's malformed `Parts: TD-1#TD-2` now reads as another repo's id, `TD-1#TD-2`, where main reads TD-1. It is a small exception to \"a ledger with no line reads as before\", on malformed text alone.",
+   "by": "ao-ledgerboard-protected-read-td-389",
+   "to": "merge",
+   "head": "d8c4e172032efd3f1af25b669325580cdfaeadfb",
+   "findings": {
+    "all": 3,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-389",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.357 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-23T16:30:42Z",
+    "ended": "2026-12-23T16:37:14Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 1345707,
+      "cache_write": 178585,
+      "input": 24,
+      "output": 14089,
+      "turns": 11,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.9797
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-23T16:37:14Z"
   }
  ],
  "intent": null,
@@ -342,5 +388,10 @@
   "ao-ledgerboard-protected-read-td-389": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "d8c4e172032efd3f1af25b669325580cdfaeadfb",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
