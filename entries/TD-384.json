@@ -2,22 +2,29 @@
  "id": "TD-384",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-384",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-384",
  "pr": 723,
- "entered_at": "2026-12-23T01:19:31Z",
+ "entered_at": "2026-12-23T01:23:54Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "1a06bee8b3044c0fa7e6fea935574370ee5acfd4",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-23T01:19:31Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 1a06bee8. Done when is met: set compares gates against Blocked by as read (comments dropped). The suite (567) and fixtures (566) pass; each of the three new cases fails on the old comparison and passes on the new. Also probed: a trailing comment, one inside a gate, and a kept gate with no today: all right. TD-387's host-log and set/edit Ask claims reproduce. Two findings, neither blocking: 1. SPEC.md:814-817: the new rule has no \"(v4.0, TD-384)\" mark and no \"**v4.0 ...**\" paragraph at the end of the version history, as the sibling changes TD-370, TD-375, TD-377 and TD-383 have. It sits under \"From v2.5\", so it reads as if released versions did this; v3.5 logs the gate again, and refuses such a set given no today. Add both before the v4.0 release. 2. docs/ledger/TD-387.md, Fix: read[\"blocked_raw\"] is the value before the edit. That suits the edit checks, but set's Ask check must judge the Blocked by that the set leaves (header after the writes, comments dropped). Taken literally, the Fix would refuse a set that adds a decision and its Ask together, which works today. Say so in the Fix.",
+   "by": "ao-ledgerboard-review-td-384",
+   "to": "protected-read",
+   "head": "1a06bee8b3044c0fa7e6fea935574370ee5acfd4",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-384",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.356 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-23T01:20:27Z",
+    "ended": "2026-12-23T01:23:54Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 254685,
+      "cache_write": 68268,
+      "input": 10,
+      "output": 4777,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6927
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-23T01:23:54Z"
   }
  ],
  "intent": null,
