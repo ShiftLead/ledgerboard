@@ -6621,7 +6621,7 @@ def edit_entry(text: str, action: str, *, today: date | str | None = None, field
     m, header, body = _entry_parts(canonical(text))
     tid, heading = m.group(1), m.group(3).strip()
     read = entries(canonical(text))[0]  # as the reader reads it: an HTML comment dropped
-    title_read, status_was = read["title"], _value(header, "status")
+    title_read, was_written = read["title"], {field_key(n): v for n, v in header}
     sections = _entry_sections(body)
     body_changed = False
 
@@ -6829,8 +6829,10 @@ def edit_entry(text: str, action: str, *, today: date | str | None = None, field
     new_body = "\n\n".join(t for _, t in sections) if body_changed else body
     out = canonical(_render(tid, heading, header, new_body))
     want_fields = {field_key(n): v for n, v in header}
-    if status_was is not None and want_fields.get("status") == status_was:
-        want_fields["status"] = read["fields"].get("status")  # TD-370: a Status left as it is reads as before
+    for key, value in want_fields.items():
+        if value == was_written.get(key):  # TD-370, TD-375: a field left as written reads with its comments dropped;
+            # only those closed on its own line: one that runs on would hide what the edit writes after it
+            want_fields[key] = COMMENT_RE.sub("", value).strip(" \t")
     want = (tid, title_read, want_fields,
             [(_section_key(lead) if lead is not None else None, t) for lead, t in sections])
     e = entries(out)[0]
