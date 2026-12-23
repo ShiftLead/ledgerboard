@@ -5,19 +5,26 @@
  "object": "694",
  "team": "lb-grind",
  "flow": null,
- "stage": "review",
- "holder": "ao-ledgerboard-review-job-pr-694",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "audit-lb-grind-docs-audit-filing",
  "pr": 694,
- "entered_at": "2026-12-23T15:39:38Z",
+ "entered_at": "2026-12-23T15:41:35Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "person_line": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "9a9e88769a3bc13976ca815ace89391cf2ebe393",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -27,6 +34,15 @@
    "to": "review",
    "head": "9a9e88769a3bc13976ca815ace89391cf2ebe393",
    "at": "2026-12-23T15:39:38Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 9a9e8876: four ledger files only. Each claim re-derived: midpoint('a','a|') is refused while 'a||', 'a|||' and 'a||||' return keys; SPEC's edit_item() signature lacks delegate; AGENTS.md names three procedures, the pinned tree has four; board.py due and snooze --to soon are refused naming --today. Cited lines are right at the audited commit 869b665b. The ids and their take nonce match origin's cadence/ledger-ids; no other entry or open PR covers them; cadence/precheck is green on this head.",
+   "by": "ao-ledgerboard-review-job-pr-694",
+   "to": "protected-read",
+   "head": "9a9e88769a3bc13976ca815ace89391cf2ebe393",
+   "at": "2026-12-23T15:41:35Z"
   }
  ],
  "closed_at": null
