@@ -1,8 +1,10 @@
 """The findings tables under docs/reviews/ keep the columns of cadence.md §4.8's record (TD-371).
 
 The review statistics read a row's cells by position and split on every pipe, escaped or not, so an
-extra column or a pipe inside a cell hides the finding's class from them."""
+extra column or a pipe inside a cell hides the finding's class from them. A finding under no header
+is not seen at all."""
 
+import re
 import unittest
 from pathlib import Path
 
@@ -30,7 +32,10 @@ class FindingsTables(unittest.TestCase):
                     inside = True
                     if cells(line) != COLUMNS:
                         wrong.append(f"{where}: columns {cells(line)}")
-                elif inside and not set(line) <= set("|-: "):
+                elif not inside:
+                    if re.match(r"\|\s*F\d+\s*\|", line):
+                        wrong.append(f"{where}: a finding outside a table with an id header")
+                elif not set(line) <= set("|-: "):
                     row = cells(line)
                     if len(row) != len(COLUMNS):
                         wrong.append(f"{where}: {len(row)} cells (a pipe inside a cell is written ｜)")
