@@ -2,17 +2,17 @@
  "id": "TD-371",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-371",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-371",
  "pr": 717,
- "entered_at": "2026-12-23T00:39:28Z",
+ "entered_at": "2026-12-23T00:43:26Z",
  "counts": {
   "build:work-pushed": 2,
-  "review:changes-wanted": 1
+  "review:changes-wanted": 2
  },
- "moves": 3,
- "offers": 1,
+ "moves": 4,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -20,7 +20,7 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "9cf057b501bf3605e961659013972c45fa0534ae",
+   "head": "3ee13341ab093d6e21d8ceafecddb227844c760a",
    "stage": "review",
    "outcome": "changes-wanted"
   }
@@ -152,6 +152,59 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-23T00:39:28Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Read at head 3ee13341, against 45b7e802 (the main commit it merged). 1. BLOCKING: the merge of main (8b32c238) dropped the provenance notes TD-372 (#718) added below the Reviews tables of three records. Merging this PR would delete them from main: - docs/reviews/TD-070.md: the paragraph \"R26\u2013R29 were added later (TD-372), so their numbers are not the order run. Their findings' `by` first read: ...\" (4 lines; it also says why R27 is listed as a fact-check and where its tokens are) - docs/reviews/TD-078.md: \"R48 and R49 were added later (TD-372) ...\" (2 lines) - docs/reviews/TD-119.md: \"R21 was added later (TD-372) ... F36's `by` first read \\\"TD-115 R18\\\" ...\" (2 lines) The added Reviews rows and the new `by` values did survive; only the notes are gone. `git show <ref>:docs/reviews/TD-070.md | grep -c TD-372` gives 1 at 45b7e802 and 0 at the head, and the same for TD-078 and TD-119. The entry's Fix says no words lost, and the PR body says the only words removed are the `mechanism` headers; against main that is false. Fix: restore the three paragraphs verbatim from 45b7e802, each with its blank line, between the Reviews table and the findings table. Then rerun the word comparison against current origin/main, not the pre-merge base, and compare the non-table lines too. The new test cannot see this loss. Checked and sound: the pinned review_stats.py's read_record() over docs/reviews gives 2450 problems on the base and 0 at the head (672 build-changing, 1875 minor, 0 unlabelled), so the Done when is met. Every changed findings row is an exact fold of mechanism into topic, or a pipe rewrite, with class and status unmoved. The new test fails on the base's records and passes at the head. TD-376's counts (25 in TD-111, 66 in TD-124) are right. The suite (567 tests), the fixtures (566) and ruff pass, and the head merges with current main without conflict.",
+   "by": "ao-ledgerboard-review-td-371",
+   "to": "build",
+   "head": "3ee13341ab093d6e21d8ceafecddb227844c760a",
+   "findings": {
+    "all": 1,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-371",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.356 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-23T00:40:28Z",
+    "ended": "2026-12-23T00:43:26Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 285550,
+      "cache_write": 65325,
+      "input": 10,
+      "output": 4507,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6699
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-6": {
+      "input": 22,
+      "output": 8497,
+      "cache_read": 734195,
+      "cache_write": 71089,
+      "turns": 11,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.8856
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-23T00:43:26Z"
   }
  ],
  "intent": null,
