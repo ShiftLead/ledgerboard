@@ -2,22 +2,29 @@
  "id": "TD-376",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-376",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-376",
  "pr": 726,
- "entered_at": "2026-12-23T01:25:16Z",
+ "entered_at": "2026-12-23T01:28:31Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:changes-wanted": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "1f077668b36e211ccc422324fea010d382211f3c",
+   "stage": "review",
+   "outcome": "changes-wanted"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-23T01:25:16Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Read at 1f077668. The statistics still miss 26 findings, silently, so \"the review statistics read every finding in every record\" is not yet true. 1. (blocking) An HTML comment opener inside a cell hides rows. review_stats.py's table_rows() drops every `<!--.*?-->` span (across lines) before it reads a table. - docs/reviews/TD-124.md: the `<!--` in F69 (line 95) runs to the `-->` in F82 (line 108). F70-F82 are not read, and F69, build-changing, is read as minor because its row is joined to F82's tail. read_record() counts 91 of the 104 rows; R7 comes out as 1 build-changing and 1 minor instead of 3 and 8. - docs/reviews/TD-148.md: the same from F19 (line 45) to F32 (line 58). F20-F32 are not read: 61 of 74 rows. This file is untouched by the PR, but the entry covers every row under docs/reviews/. The script reports no problem for either, so its clean output does not show the rows were read. Every other record reads in full. Fix: spell the opener in those cells so it is no comment, as the pipe already is. Tried in memory: replacing `<!--` with `&lt;!--` in the two files reads 104 of 104 and 74 of 74, 7 cells each (inside a code span that entity shows literally, so another spelling may read better). 2. (blocking) tests/test_review_records.py passes with those 26 findings hidden: it reads raw lines, while the statistics read the text with comments dropped. Add a check that no findings row holds `<!--` (or that the rows left after dropping comment spans are all the rows), and say so in the docstring beside the pipe rule. Checked and sound: TD-111 reads 140 of 140; no row changed or reordered in either file, only F102 became a note, and TD-119 does count it as its F80; the round notes are kept word for word; the two new tests fail on the old records; the suite (570), the fixtures (566), ruff and the ledger check pass.",
+   "by": "ao-ledgerboard-review-td-376",
+   "to": "build",
+   "head": "1f077668b36e211ccc422324fea010d382211f3c",
+   "findings": {
+    "all": 2,
+    "blocking": 2
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-376",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.356 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-23T01:25:36Z",
+    "ended": "2026-12-23T01:28:31Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 190107,
+      "cache_write": 59101,
+      "input": 8,
+      "output": 2595,
+      "turns": 4,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.5628
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-23T01:28:31Z"
   }
  ],
  "intent": null,
