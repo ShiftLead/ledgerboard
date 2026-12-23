@@ -1902,7 +1902,7 @@ class MergeGateVerdicts(unittest.TestCase):  # v2.4: what the fixtures do not ca
         self.assertEqual([k for k, _ in v2], ["tripwire-no-board-item"])
         item_id = L._tree_load(as_v2(base)).items[0].id  # a dated v2 line's id is derived from the line
         self.assertIsNotNone(item_id)
-        self.assertTrue(v2[0][1].endswith(f"answer that item ({item_id})"), v2[0][1])
+        self.assertTrue(v2[0][1].endswith(f"logs the lift with no suffix ({item_id})"), v2[0][1])
 
     def test_the_tripwire_reads_the_repo_it_is_given_in_any_case(self):  # TD-217
         base, head = self.trees("an answer said to be on this repo's own board")

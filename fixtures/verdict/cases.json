@@ -1780,6 +1780,17 @@
    ]
   },
   {
+   "name": "following no board item: the item the base holds is decided",
+   "subject": "ledger: set TD-191 (session w-1)"
+  },
+  {
+   "name": "following no board item: the new item merged first, then decided",
+   "subject": "ledger: set TD-150 (session w-1)",
+   "delete_base": [
+    "docs/user_attention/2026-01-06-54236abb.md"
+   ]
+  },
+  {
    "name": "no board item, the item answered and closed in the diff",
    "subject": "ledger: set TD-150 (session w-1)",
    "delete": [

@@ -1597,14 +1597,17 @@ From v3.6 (TD-152) two flags name their items: `tripwire-no-board-item`'s text e
 out, and when every covering item lacks one the text is as before v3.6.
 
 From v4.0 (TD-391) `tripwire-no-board-item`'s words after `<id> lifts <gate> with no board item, but ` follow the
-state of the covering items, so the flag asks for an answer only where an item is there to take one. The kind, when
+state of the covering items, so the flag asks for an answer only where an item is there to take one. Where it does,
+the lift already logged is taken back first (TD-392): answering with the gate gone writes no new lift line, so the
+last one would still end `; no board item`. The kind, when
 it is flagged and the ids are unchanged. Where several items cover the gate, the first case that fits any of them is
 used. An answer here is one the tripwire counts, and *gained* is as under **no suffix** above, a changed answer
 among them:
 
 | The covering item | The words | The cure |
 |---|---|---|
-| covers at the head, unanswered | `an open item on this repo's board asks it — answer that item` | answer it |
+| covers at the head unanswered, and covered at the base unanswered | `an open item on this repo's board asks it — …` | take back the lift, then decide that item, which logs the lift with no suffix |
+| any other that covers at the head unanswered, such as one the diff adds | `an open item on this repo's board asks it, and the base holds none unanswered that does — …` | take back the lift, and merge that item to the board first; the pull request that then decides it lifts the gate |
 | covered at the base and gained its answer in this diff, closed or still open | `an item on this repo's board that asks it already holds an answer, and a later question on the same gate takes an item of its own — …` | take back the lift (remove its Log line and put the gate back in `Blocked by`), add an item for the new question, then decide it, which logs the lift with no suffix |
 | covered at the base unanswered and was closed in this diff with no answer | `an item on this repo's board that asks it was closed in this diff with no answer — …` | undo the close, take back the lift, then decide that item |
 | covered at the base with its answer | `an item on this repo's board that asks it already held its answer at the base — …` | take back the lift, and merge an item for the new question to the board first; the pull request that then decides that item lifts the gate, since an answer counts only on an item the base holds |
@@ -3600,6 +3603,10 @@ item that cannot be read.
 `tripwire-no-board-item`'s text says to answer an item only where one covers the gate unanswered at the head, and
 otherwise says what became of the item and, where there is one, the way out, where v3.6 always said to answer it.
 No kind, pass or fail, id or other flag changes; a consumer that reads the flag by kind reads as before.
+
+**v4.0 takes the lift back before an open item is answered** (TD-392; *The merge gate's verdicts*): the same flag's
+text for an unanswered item no longer says only to answer it, which left the flag standing. No kind, pass or fail,
+id or other flag changes.
 
 ## Appendix: grammar
 
