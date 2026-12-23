@@ -2,22 +2,29 @@
  "id": "TD-392",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-392",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-392",
  "pr": 748,
- "entered_at": "2026-12-23T20:27:08Z",
+ "entered_at": "2026-12-23T20:32:01Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:changes-wanted": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "51105aea17134ef321493bdc43d32406eedca9ba",
+   "stage": "review",
+   "outcome": "changes-wanted"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-23T20:27:08Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Read at 51105aea. Fixtures pass (570); no kind, id or pass/fail changes; the two new \"following\" fixtures pass tripwire(). Two findings, both in the \"base holds none unanswered\" branch of _no_board_item_words() and its SPEC.md row. 1. BLOCKING: the second cure fails when the item is already on the base board. Fixture \"no board item, the entry's Part of added in the same diff\": item 2026-01-06-d6f09cf2 is on the base board, unchanged by the diff, and covers TD-111 only because the diff adds `Part of: TD-110`. The flag says \"merge that item to the board first\", but it is already there. Taking the lift back, keeping Part of and deciding the item in this PR (run against tripwire()) gives tripwire-no-decided, so the Done when (\"a head made by following them passes\") fails for a state this PR's own expected.json holds. It passes once the Part of change is merged first. The words and the SPEC row should say to merge what makes the item cover the gate (the item, or the entry's or item's change), with a following fixture for this case. 2. Non-blocking: the words can be false. Fixture \"no board item, one item answered in the diff and another still unanswered\": the flag says \"the base holds none unanswered that does\", but the base holds 2026-01-06-54236abb, open, unanswered and covering TD-150; this diff answers it. The code only intersects items unanswered at both base and head. There the short cure is to log the lift again with no suffix, which passes tripwire() with nothing merged first. Say it truly (none still unanswered), or give this case that cure.",
+   "by": "ao-ledgerboard-review-td-392",
+   "to": "build",
+   "head": "51105aea17134ef321493bdc43d32406eedca9ba",
+   "findings": {
+    "all": 2,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-392",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.357 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-23T20:28:01Z",
+    "ended": "2026-12-23T20:32:01Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 198424,
+      "cache_write": 63853,
+      "input": 8,
+      "output": 2799,
+      "turns": 4,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6065
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-23T20:32:01Z"
   }
  ],
  "intent": null,
