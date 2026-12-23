@@ -221,3 +221,66 @@ See the notes.
 **Priority:** — High
 
 **Priority:** Low
+
+## TD-753: A blank Type below a header that lacks one is a misplaced section
+
+**Priority:** Low
+**Status:** Open
+
+**Why:** a reason.
+
+**Type:**
+
+feature words open this paragraph.
+
+## TD-754: A blank Blocked by below a header that lacks one is a misplaced section
+
+**Priority:** Low
+**Status:** Open
+
+**Why:** a reason.
+
+**Blocked by:**
+
+TD-731 is named in this paragraph.
+
+## TD-755: A blank Part of below a header that lacks one is a misplaced section
+
+**Priority:** Low
+**Status:** Open
+
+**Why:** a reason.
+
+**Part of:**
+
+TD-731 is named in this paragraph.
+
+## TD-756:
+
+**Priority:** Low
+
+**Why:** a heading with no title, the header lacking a Status and a blank one below.
+
+**Status:**
+
+See the notes.
+
+## TD-757:
+
+**Priority:** Low
+
+**Why:** the same, the one below holding only a no-break space.
+
+**Status:**  
+
+See the notes.
+
+## TD-758:
+
+**Priority:** Low
+
+**Why:** a blank Status below is passed over for a later one that says something.
+
+**Status:**
+
+**Status:** Open

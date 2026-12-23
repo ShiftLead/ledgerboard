@@ -15,9 +15,10 @@
                                          [--scope NAME]                           (a decide's scope, v3.4)
     python3 -m ledgerboard.board snooze  --board PATH --id ID --to D   (hide until D)
     python3 -m ledgerboard.board due     --board PATH --id ID --to D   (move Due: to D)
-    python3 -m ledgerboard.board done    --board PATH --id ID [--why TEXT]
+    python3 -m ledgerboard.board done    --board PATH --id ID [--why TEXT] [--also FILE...]
     python3 -m ledgerboard.board decide  --board PATH --id ID --answer TEXT [--by NAME] [--ledger DIR | --board-only]
-                                         [--delegate NAME]   (a delegated answer for --by, v3.4)
+                                         [--also FILE...] [--delegate NAME]   (a delegated answer for --by, v3.4)
+                                         [--own-words]   (an answer the item does not offer, v4.0)
     python3 -m ledgerboard.board reply   --board PATH --id ID --text TEXT --by NAME
     python3 -m ledgerboard.board fmt     --board PATH
     python3 -m ledgerboard.board split   --board PATH.md [--archive PATH]   (a v2 board into its directory)
@@ -33,7 +34,8 @@ also read a v2 board file, and every write but ``split`` refuses one. A board wr
 ``fmt``) reads the board (``load_board()``), applies the module's edit (``item_file``, ``decided_file``,
 ``edit_item``, ``canonical_item_file``), and writes the files back, all or none: ``done``, and a ``decide`` that
 closes, write the item's archived file (``archive/<YYYY-MM>/<id>.md``), its relative links rewritten for there
-(``relink_item``, v4.0), and remove its open one. ``rank`` reads no board and takes no ``--board``: it reads the
+(``relink_item``, v4.0), remove its open one, and point each link to it in the board's other files and in
+``--also``'s at the archived file. ``rank`` reads no board and takes no ``--board``: it reads the
 rank file (and, for a ``respace``, the ledger), applies ``set_rank`` or ``respace``, and writes the rank file back.
 ``add``, the five edits and ``rank`` print the commit subject the module gives and the paths they changed; ``fmt``
 and ``split`` have no subject of their own and print only the paths, and a write that changes nothing prints no
@@ -78,12 +80,15 @@ from . import (
     Refused,
     _carried,
     _declared_major,
+    _form_filled,
     _item_gate,
+    _labels,
     _lifting,
     _num,
     answered_by,
     archive_path,
     board_delegates,
+    board_not_answers,
     board_people,
     board_problems,
     board_stub,
@@ -104,6 +109,7 @@ from . import (
     item_record,
     load,
     load_board,
+    not_an_answer,
     parse_item,
     parts_problems,
     people_problems,
@@ -116,6 +122,7 @@ from . import (
     split_board_notes,
     subject,
     version_problem,
+    waiting_only,
 )
 
 ACTIONS = ("list", "show", "add", "snooze", "due", "done", "decide", "reply", "fmt", "split", "rank")
@@ -422,6 +429,7 @@ DOER_DECIDED = "--doer is an act's, who does its step: a decided item is a decid
 SCOPE_DECIDED = "--scope is an asked decide's, the kind of decision it is: an item raised already answered takes none"
 DELEGATE_NOT_DECIDE = "--delegate is a decide's"
 DELEGATE_BOARD_ONLY = "--delegate writes its own ledger half, never --board-only"
+OWN_WORDS_DECIDE = "--own-words is a decide's"
 DRAWS = 8  # an add draws a nonce at most this many times in all (D3)
 
 
@@ -565,17 +573,34 @@ def _id_notes(board: Board, id: str, today: date) -> list[dict]:
     return [{"id": id, "note": n} for n in item_notes(got, today)] if got else []
 
 
+def _offered(board: Board, item: BoardItem, answer: str) -> None:
+    """Refused when the item offers answers and ``answer`` (a form's fill written already) is none of them (v4.0,
+    TD-374): an offered label, compared as `Lifts:` are, or a fill of an offered form. A waiting-only answer and a
+    text the board's `Not answers:` declares pass. The writer's rule alone: ``edit_item()`` does not make it."""
+    if not item.answers or waiting_only(answer) or not_an_answer(answer, board_not_answers(board)):
+        return
+    said = " ".join(answer.split())
+    labels = _labels(item.answers)
+    if said.lower() in {x.lower() for x in labels} or _form_filled(said, item.answers) is not None:
+        return
+    raise Refused(f"{said!r} is none of the item's answers ({' | '.join(labels)}): give one of them, or pass "
+                  "--own-words when these are the answerer's own words")
+
+
 def plan_edit(board: str, action: str, id: str, *, to: str | None = None,
               why: str | None = None, answer: str | None = None, text: str | None = None,
               by: str | None = None, today: str | date | None = None, tool: str = TOOL,
               session: str | None = None, ledger: str | None = None, board_only: bool = False,
-              delegate: str | None = None) -> Plan:
+              delegate: str | None = None, also: Sequence[str] = (), own_words: bool = False) -> Plan:
     """One of the five edits (``edit_item()``) of the open item ``id``; a decide's `by`, who answered, as
-    ``who_answered()`` resolves it. A decide on an item naming one entry and one gate is the two-file decide lift
+    ``who_answered()`` resolves it, and its `answer` one the item offers unless ``own_words`` says it is the
+    answerer's own (``_offered()``, v4.0). A decide on an item naming one entry and one gate is the two-file decide lift
     (``_decide_ledger()``): the item file, closed per ``closes()``, and the entries ``decide_lift()`` changes in
     ``ledger``, both or neither; ``board_only`` writes the board half alone. ``done``, and a decide that closes,
     write the archived file (``item_path(id, closed)``, its links rewritten by ``relink_item()``, v4.0) and remove
-    the open one in one write. With ``delegate``
+    the open one in one write, and point each link to the item, in the board's other files and in ``also`` (the
+    caller's other files, a ``done``'s or a decide's; one of the board's is Unusable), at the archived file
+    (``_relinked()``, v4.0). With ``delegate``
     (v3.4), a delegated answer for ``by``: refused with ``board_only`` and on any action but a decide, then, once
     ``by`` is resolved, with ``delegate_problem()``'s message; written in the delegated form, the delegate as the
     grant spells it, its ledger half by the decide lift in the delegated Log form. An edit that leaves the item file
@@ -599,6 +624,11 @@ def plan_edit(board: str, action: str, id: str, *, to: str | None = None,
         raise Refused(DELEGATE_NOT_DECIDE)
     if delegate is not None and board_only:
         raise Refused(DELEGATE_BOARD_ONLY)
+    if own_words and action != "decide":
+        raise Refused(OWN_WORDS_DECIDE)
+    if also and action not in ("done", "decide"):
+        raise Refused("--also is a done's or a decide's: the edits that can close an item")
+    others = _also(board_dir(old.path), also)
     if action == "done" and why is not None:
         why = re.sub(r"[\s.?!]+\Z", "", " ".join(why.split()))  # collapsed, then stripped, as v2.x's edit_line() did (D7)
     if action == "decide" and isinstance(answer, str) and answer.strip():
@@ -616,6 +646,8 @@ def plan_edit(board: str, action: str, id: str, *, to: str | None = None,
         scope = it.scope
     edit_item(it.raw, action, to=when, answer=answer, why=why or None, reply=text, by=by, today=day,
               delegate=delegate)  # its refusals first
+    if action == "decide" and not own_words:
+        _offered(old, it, answer)
     changes: dict[str, str | None] = {}
     info: dict = {"id": id}
     close = False
@@ -643,14 +675,59 @@ def plan_edit(board: str, action: str, id: str, *, to: str | None = None,
             raise Refused(f"{_norm(board)}: {moved} exists")
         new = relink_item(new, it.path, moved)  # v4.0: its relative links name the same paths from archive/
         files: dict[str, str | None] = {there: new, here: None}  # the archived file first, then the removal
+        changes = {**files, **changes, **_relinked(d, changes, others, here, there)}
     else:
-        files = {here: new}
-    changes = {**files, **changes}
+        changes = {here: new, **changes}
     _gate(board, old, changes)
     if action != "done":  # a done leaves no open item; a decide that closes reports [] (D7)
         info["item_notes"] = _id_notes(load_board(old.path, *_overlay(changes)), id, day)
     msg = subject(tool, action, it.words, to=when, answer=answer, session=session or it.session, id=id)
     return Plan(action, msg, changes, info)
+
+
+def _board_files(d: str) -> list[str]:
+    """The Markdown files of the board at ``d``: those directly in it (`README.md` and the open items) and those
+    under each ``archive/<YYYY-MM>/``."""
+    dirs = [d] + [os.path.join(d, BOARD_ARCHIVE, m[:-1]) for m in fs_ls(os.path.join(d, BOARD_ARCHIVE)) or []
+                  if m.endswith("/")]
+    return [os.path.join(x, n) for x in dirs for n in fs_ls(x) or [] if n.endswith(".md")]
+
+
+def _also(d: str, also: Sequence[str]) -> dict[str, str]:
+    """The caller's other files (``--also``), each path and its text; one of the board's is refused, as the
+    ledger writer refuses one of the ledger's."""
+    if not also:
+        return {}
+    from . import ledger as L  # the ledger writer imports this module, so it is loaded here, when needed
+    mine = {os.path.realpath(p) for p in _board_files(d)}
+    for p in also:
+        if os.path.realpath(p) in mine:
+            raise L.Unusable(f"{p}: a file of the board, which the writer reads already — name only files outside it")
+    return {p: L._read_raw(p) for p in dict.fromkeys(also)}
+
+
+def _relinked(d: str, changes: Mapping[str, str | None], also: Mapping[str, str], here: str,
+              there: str) -> dict[str, str]:
+    """The files whose links to the item closed from ``here`` to ``there`` are pointed at ``there``, each with its
+    new text: the board's other files and ``also``, each as ``changes`` (the lift's entries) leaves it (v4.0, SPEC
+    *The board as a directory*). A file whose links do not change is left out."""
+    from . import ledger as L  # as in _also()
+    texts = {p: fs_read(p) for p in _board_files(d) if p != here}
+    real = os.path.realpath  # one file may be spelled in more than one way, in --also and in the lift's ledger
+    keys = {real(p): p for p in changes}  # a file the lift writes is written under the lift's path
+    files: dict[str, tuple[str, str | None]] = {}
+    for p, text in [*texts.items(), *also.items()]:
+        files.setdefault(real(p), (p, text))
+    out: dict[str, str] = {}
+    for name, (p, text) in files.items():
+        key = keys.get(name, p)
+        cur = changes.get(key, text)
+        if cur is None:  # unreadable: nothing to rewrite
+            continue
+        new = L.relink(cur, os.path.dirname(key), os.path.dirname(key), {here: there})
+        if new != cur:
+            out[key] = new
+    return out
 
 
 def _may_answer(board: Board, gate_: str, by: str) -> None:
@@ -927,7 +1004,8 @@ def build(a: argparse.Namespace) -> Plan:
         answer = a.answer[0] if a.action == "decide" else None
         return plan_edit(a.board, a.action, a.id, to=a.to, why=a.why, answer=answer,
                          text=a.text, by=a.by, today=a.today, tool=a.tool, session=a.session,
-                         ledger=a.ledger, board_only=a.board_only or False, delegate=a.delegate)
+                         ledger=a.ledger, board_only=a.board_only or False, delegate=a.delegate, also=a.also,
+                         own_words=a.own_words)
     if a.action == "fmt":
         return plan_fmt(a.board)
     if a.action == "split":
@@ -952,8 +1030,9 @@ TAKES = {
             "doer", "scope"},
     "snooze": {"board", "id", "to", "today", "tool", "session"},
     "due": {"board", "id", "to", "today", "tool", "session"},
-    "done": {"board", "id", "why", "today", "tool", "session"},
-    "decide": {"board", "id", "answer", "by", "today", "tool", "session", "ledger", "board_only", "delegate"},
+    "done": {"board", "id", "why", "today", "tool", "session", "also"},
+    "decide": {"board", "id", "answer", "by", "today", "tool", "session", "ledger", "board_only", "delegate",
+               "also", "own_words"},
     "reply": {"board", "id", "text", "by", "today", "tool", "session"},
     "fmt": {"board"},
     "split": {"board", "archive"},
@@ -966,7 +1045,8 @@ NEEDS_OPT = {
     "fmt": ("board",), "split": ("board",), "rank": ("rank", "queue"),
 }
 DEFAULTS = {"tool": TOOL, "hidden": False, "answer": [], "lift": [], "parts": [], "set": [], "drop": [],
-            "fixed": [], "board_only": False}
+            "fixed": [], "board_only": False, "also": [],
+            "own_words": False}
 
 
 def parser() -> argparse.ArgumentParser:
@@ -980,6 +1060,8 @@ def parser() -> argparse.ArgumentParser:
     ap.add_argument("--action", dest="queue", help="rank: rank, join, prune or respace")
     ap.add_argument("--set", action="append", default=[], help="rank: TD-n=KEY, a line to set")
     ap.add_argument("--drop", action="append", default=[], help="rank: TD-n, a line to remove")
+    ap.add_argument("--also", nargs="+", action="extend", default=[], metavar="FILE",
+                    help="done, decide: other files whose links to a closed item are pointed at its archived file")
     ap.add_argument("--ledger", help="rank --action respace: the ledger (a file or a v2 directory); decide: the v2 "
                                      "ledger the lift writes; add --parts: the v2 ledger the snapshot is checked "
                                      "against (decide and add: default ledger/ beside the board, when it is a directory)")
@@ -992,6 +1074,8 @@ def parser() -> argparse.ArgumentParser:
     ap.add_argument("--why", help="done: why, for the Closed: field")
     ap.add_argument("--answer", action="append", default=[],
                     help="decide: the person's answer; add: one of the item's answers (repeat)")
+    ap.add_argument("--own-words", dest="own_words", action="store_true",
+                    help="decide: the answer is the answerer's own words, none of the item's answers")
     ap.add_argument("--lift", action="append", default=[],
                     help="add: a decide's answer that lifts its gate (repeat; none means Go)")
     ap.add_argument("--parts", action="append", default=[],

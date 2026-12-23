@@ -482,6 +482,7 @@ class Relink(unittest.TestCase):
         self.assertEqual(L.relink("[a](../x.md)", "a/./b//", "a/b/c/../d"), "[a](../../x.md)")
         self.assertEqual(L.relink("[a](../../../x.md) [b](./)", "d", "d/e"), "[a](../../../../x.md) [b](../)")
         self.assertEqual(L.relink("[a](x.md)", "/r/d", "/r/d/e"), "[a](../x.md)")
+        self.assertEqual(L.relink("[a](../../../x.md)", "/r", "/r/e"), "[a](../../x.md)")  # no .. above the root
         text = "[a](x.md) [b](../y.md)"
         self.assertEqual(L.relink(text, "d", "/r/d"), text)  # one path rooted, the other not
         self.assertEqual(L.relink(text, "../d", "../e"), "[a](../d/x.md) [b](../y.md)")
@@ -802,6 +803,26 @@ class Utf8Output(unittest.TestCase):  # TD-261: each command line writes UTF-8 w
             printed = r.stdout.decode("utf-8").splitlines()
             self.assertEqual(printed, [os.path.join(d, "TD-001.md")])
             self.assertTrue(Path(printed[0]).is_file())
+
+    def test_an_error_prints_a_path_that_is_not_utf8_as_its_escape(self):  # a surrogate on stderr
+        for module, flag in (("board", "--board"), ("ledger", "--ledger")):
+            with self.subTest(module=module), tempfile.TemporaryDirectory() as tmp:
+                missing = os.path.join(tmp, "no\udcff")
+                r = self.cmd(module, *(["list"] if module == "board" else ["--summary"]), flag, missing)
+                self.assertIn(os.fsencode(tmp) + b"/no\\udcff: no such " + module.encode(), r.stderr)
+                self.assertNotIn(b"Traceback", r.stderr)
+
+    def test_a_board_write_prints_a_path_that_is_not_utf8_as_its_bytes(self):  # a surrogate on stdout
+        with tempfile.TemporaryDirectory() as tmp:
+            board = os.path.join(tmp, "b\udcff")
+            os.mkdir(board)
+            Path(board, "README.md").write_text("# Board\n\nLedgerboard: 3\nPeople: pat\n", encoding="utf-8")
+            r = self.cmd("board", "add", "--board", board, "--kind", "act", "--text", "Look at it", "--due",
+                         "2026-02-01", "--today", "2026-01-15")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            printed = r.stdout.splitlines()[-1]
+            self.assertTrue(printed.startswith(os.fsencode(board) + b"/"), printed)
+            self.assertTrue(os.path.isfile(printed))
 
     def closed(self, redirect: str, module: str, *argv: str) -> subprocess.CompletedProcess:
         return subprocess.run(["sh", "-c", f'"$0" -m ledgerboard.{module} "$@" {redirect}', sys.executable, *argv],
