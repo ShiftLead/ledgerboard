@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-361",
+ "holder": null,
  "branch": "build-td-361",
  "pr": 737,
  "entered_at": "2026-12-23T16:34:40Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "74f0405e91f21597dc2036e49c7af303aba9b6de",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "74f0405e91f21597dc2036e49c7af303aba9b6de",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-23T16:34:40Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 74f0405e. A bad --to on due and snooze is refused naming --to, exit 2, for a badly shaped date and for one that does not exist; a bad --today is still named --today, also when both are bad. The suite (583) and fixtures (566) pass at the head; the new test fails in all 4 cases with the base commit's board.py. The branch merges cleanly with current main (TD-389, which also changes board.py), and tests/test_board_writer.py (77) passes on the merged tree; the full suite was not run there. One finding, not blocking, the same one the first review raised: SPEC.md:2290 says a --to that is not a YYYY-MM-DD date exits 2, but an empty one (--to '') exits 1 with 'a due needs --to' (ledgerboard/board.py:616-617). It predates this PR and the message already names --to.",
+   "by": "ao-ledgerboard-protected-read-td-361",
+   "to": "merge",
+   "head": "74f0405e91f21597dc2036e49c7af303aba9b6de",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-361",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.357 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-23T16:37:52Z",
+    "ended": "2026-12-23T16:40:27Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 62775,
+      "cache_write": 29601,
+      "input": 4,
+      "output": 1153,
+      "turns": 2,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.2724
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-23T16:40:27Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-361": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "74f0405e91f21597dc2036e49c7af303aba9b6de",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
