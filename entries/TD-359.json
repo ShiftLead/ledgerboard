@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-359",
+ "holder": null,
  "branch": "build-td-359",
  "pr": 736,
  "entered_at": "2026-12-23T16:16:14Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "fae0d7a608429c67db1e7d8d67c95b3ed58bc36e",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "fae0d7a608429c67db1e7d8d67c95b3ed58bc36e",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-23T16:16:14Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at fae0d7a6. SPEC's edit_item() signature names every keyword the code takes, in order, which is the entry's Done when; the tags confirm delegate arrived in v3.4 (absent in v3.3). With the old SPEC.md put back, the new test fails on the missing delegate; at the head the suite (582) and fixtures (566) pass. The archive move keeps the Why and Done when. No findings.",
+   "by": "ao-ledgerboard-protected-read-td-359",
+   "to": "merge",
+   "head": "fae0d7a608429c67db1e7d8d67c95b3ed58bc36e",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-359",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.357 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-23T16:16:20Z",
+    "ended": "2026-12-23T16:18:19Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 116417,
+      "cache_write": 51506,
+      "input": 6,
+      "output": 2043,
+      "turns": 3,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.4762
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-23T16:18:19Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-359": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "fae0d7a608429c67db1e7d8d67c95b3ed58bc36e",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
