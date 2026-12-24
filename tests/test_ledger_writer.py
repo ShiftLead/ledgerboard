@@ -780,6 +780,24 @@ class Utf8Output(unittest.TestCase):  # TD-261: each command line writes UTF-8 w
         self.assertEqual((r.returncode, r.stderr), (0, b""))
         self.assertIn("\u2014", r.stdout.decode("utf-8"))
 
+    def help_text(self, module: str, *argv: str) -> str:  # one line: argparse wraps at the width, and at hyphens
+        r = subprocess.run([sys.executable, "-m", f"ledgerboard.{module}", *argv, "--help"],
+                           env={**ASCII_ENV, "COLUMNS": "10000"}, capture_output=True, check=False, cwd=ROOT)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return " ".join(r.stdout.decode("utf-8").split())
+
+    def test_edit_help_says_the_log_is_refused_and_how_to_correct_a_note(self):  # TD-405
+        out = self.help_text("ledger", "edit")
+        for said in ("The Log is not one: edit refuses it, with or without --remove",
+                     "put the entry's file back to a copy from just before the note", "not main's copy",
+                     "make again any later change to the entry that this undid, then run note again",
+                     "an entry never committed before the note has no copy to go back to"):
+            self.assertIn(said, out)
+
+    def test_board_help_gives_the_form_of_an_added_id(self):  # TD-405
+        self.assertIn("add: the new item's id, YYYY-MM-DD-<8 hex>, its date the item's Added",
+                      self.help_text("board"))
+
     def test_ledger_pickable_with_a_blocked_entry(self):
         with tempfile.TemporaryDirectory() as tmp:
             d = ledger(tmp, **{"TD-002.md": BLOCKED})

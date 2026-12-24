@@ -1148,7 +1148,8 @@ def parser() -> argparse.ArgumentParser:
     ap.add_argument("action", choices=ACTIONS)
     ap.add_argument("--board", help="the board: a v3 directory, or the stub beside it (list and show: a v2 file too)")
     ap.add_argument("--archive", help="split: the v2 board's archive (default: <board>_archive.md beside it)")
-    ap.add_argument("--id", help="an edit: the open item's id; add: the new item's id (default: drawn at random)")
+    ap.add_argument("--id", help="an edit: the open item's id; add: the new item's id, YYYY-MM-DD-<8 hex>, its date "
+                    "the item's Added (default: drawn at random)")
     ap.add_argument("--hidden", action="store_true", help="show: the hidden open items too, after the rest")
     ap.add_argument("--rank", help="rank: the rank file (created when missing)")
     ap.add_argument("--action", dest="queue", help="rank: rank, join, prune or respace")
