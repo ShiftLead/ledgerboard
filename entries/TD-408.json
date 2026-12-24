@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-408",
+ "holder": null,
  "branch": "build-td-408",
  "pr": 776,
  "entered_at": "2026-12-24T07:23:07Z",
@@ -14,7 +14,7 @@
  },
  "moves": 4,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -23,6 +23,11 @@
   "review": {
    "head": "0c861f18680e020031175a569571722bf1c09b3a",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "0c861f18680e020031175a569571722bf1c09b3a",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -206,6 +211,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T07:23:07Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 0c861f18680e020031175a569571722bf1c09b3a against TD-408 and design 4.4b at b1d0232a4. The answer table, ask/step over another gate, applied, new --step/--last-step/--question, a delegate's answer, the left-behind answer and the board's add do what the section says. Checked by reading the code and by about 35 hand-made cases beside the fixtures. All 20 test files pass, fixtures/run.py 591 passed, ruff clean; cadence/precheck is green on this head. 2 findings, neither blocking. 1. ask keeps a Covers section left from an earlier question that has ended. _write_gate() (ledgerboard/__init__.py) drops Covers only for a step, also where the entry carried no gate and the question is new. The section says a gate's sections, the Covers among them, are read by nothing once it goes, until the next gate's writer replaces them. Reproduced: TD-1's covering question was lifted, its Covers: TD-2 still written, and TD-2 (Part of TD-1) carries a decision (Pat) with an Ask of its own. person_needs() gives TD-2's question; after ask on TD-1 it gives TD-1 alone, covers TD-2, so TD-2's question is hidden from the person and nothing is flagged. Not blocking: no writer writes a Covers until TD-412, and release 4.0 waits for TD-412. But TD-412's note says only that ask keeps the section, so add this case to TD-412: Covers stands only where the same gate is asked again. 2. The earlier review's finding stands: set --due (and --field Due=) writes a Due on an entry with no person's gate, where nothing reads it and --check says nothing (reproduced at 4). Refuse it there or fold it into TD-419.",
+   "by": "ao-ledgerboard-protected-read-td-408",
+   "to": "merge",
+   "head": "0c861f18680e020031175a569571722bf1c09b3a",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-408",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T07:23:30Z",
+    "ended": "2026-12-24T07:26:50Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 380143,
+      "cache_write": 121029,
+      "input": 12,
+      "output": 10007,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.2444
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T07:26:50Z"
   }
  ],
  "intent": null,
@@ -240,5 +286,10 @@
   "ao-ledgerboard-protected-read-td-408": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "0c861f18680e020031175a569571722bf1c09b3a",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
