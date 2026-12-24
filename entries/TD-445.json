@@ -2,17 +2,18 @@
  "id": "TD-445",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-445",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-445",
  "pr": 796,
- "entered_at": "2026-12-24T20:58:12Z",
+ "entered_at": "2026-12-24T21:05:04Z",
  "counts": {
   "build:work-pushed": 2,
-  "review:changes-wanted": 1
+  "review:changes-wanted": 1,
+  "review:ship": 1
  },
- "moves": 3,
- "offers": 1,
+ "moves": 4,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -20,9 +21,9 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "6c85dbbdfd37d4c79a6c6d1164731d41596205b8",
+   "head": "76be0a6e7efc07931826fada41bf7065e0073dd4",
    "stage": "review",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -152,6 +153,59 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T20:58:12Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 76be0a6e against TD-445 and ShiftLead's section 4.4b on its main. The three findings of the last review are fixed, and their new tests fail on the earlier commit's code. The suite (699) and fixtures (630) pass. About 1,500 random moves, each changed on the default branch, put back and taken again, were compared with a fresh move from the new commit. The few differences were the Owner chosen for a filed entry, and two items a second take-board run files where one run lists them; put-back caused neither. One minor finding, not blocking: --put-back run without --board in a repo that has a board is refused only where an entry's Log names a board item. In a repo whose board held no open items, a changed People: line on the default branch's board is then missed: differs is empty, exit 0, and Moved from: goes past the change. It needs the flag left out by mistake. A fix would be to refuse also where the default docs/user_attention, or a board README, is in --then or --now.",
+   "by": "ao-ledgerboard-review-td-445",
+   "to": "protected-read",
+   "head": "76be0a6e7efc07931826fada41bf7065e0073dd4",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-445",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T20:58:25Z",
+    "ended": "2026-12-24T21:05:04Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 669009,
+      "cache_write": 124694,
+      "input": 16,
+      "output": 12420,
+      "turns": 8,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.3798
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-6": {
+      "input": 20,
+      "output": 13624,
+      "cache_read": 874738,
+      "cache_write": 122922,
+      "turns": 10,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.4309
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T21:05:04Z"
   }
  ],
  "intent": null,
