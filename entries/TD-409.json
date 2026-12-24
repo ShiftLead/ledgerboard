@@ -2,17 +2,17 @@
  "id": "TD-409",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-409",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-409",
  "pr": 778,
- "entered_at": "2026-12-24T08:15:51Z",
+ "entered_at": "2026-12-24T08:21:28Z",
  "counts": {
   "build:work-pushed": 2,
-  "review:changes-wanted": 1
+  "review:changes-wanted": 2
  },
- "moves": 3,
- "offers": 1,
+ "moves": 4,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -20,7 +20,7 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "0959dca5185f3d879442c73676112a0749b37fd9",
+   "head": "f69292e51f5e9cfec5e0186e433f470d4ff123a2",
    "stage": "review",
    "outcome": "changes-wanted"
   }
@@ -152,6 +152,59 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T08:15:51Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Read at f69292e5. The suite (645), fixtures (611) and ruff pass on a clone (Python 3.10 not run by me; the PR's precheck status is green). The four findings of the first review are fixed in the code, and three of them were tried again with the CLI or are held by the new fixtures. Two new things must change, both reproduced with the CLI. BLOCKING 1. The person's Done on a last step is refused while an unnumbered entry is Part of the entry. SPEC (The person's answer) says a last step's lifting answer archives the entry \"unless an open entry is still Part of it: then the gate comes off alone\", and this PR says an unnumbered entry \"is an open part all the same\". plan_answer (ledgerboard/ledger.py) works out `parted` with entries(led.texts()[0]), which passes unnumbered files by, so it goes on to archive, and _parts_left refuses the whole write. Repro in a ledger at 4: TD-2 filed with --last-step; `new --unnumbered --part-of TD-2 ...`; `answer TD-2 Done --by pat` gives \"refused: TD-002: left the ledger while unnumbered/... is still Part of it\", and nothing is written. With a numbered part the same answer writes outcome lifted, archived false. So a file from a fork or a bot stops the person's press until it is numbered. Wanted: `parted` counts unnumbered parts, with a fixture. BLOCKING 2. A line `Ledgerboard: 9` in an unnumbered entry's body makes the whole ledger unreadable. Ledger.open() runs version_problem() on each raw file; in a TD-n.md the id heading ends the preamble, but in an unnumbered file there is no id heading, so any body line `Ledgerboard: <n above 4>` is taken as the file's declaration. Repro: `new --unnumbered --why why.md ...` where why.md holds that line on its own is written with exit 0; then `--check` and `number` both answer \"not read - this file declares Ledgerboard: 9\", so it cannot be numbered either and needs a hand edit. The same Why in a numbered entry checks clean. load() guards against this with _numbered_part(); the per-file check does not. The trigger is rare, but the package's own writer makes the file and every command then stops. Wanted: no version is read from an unnumbered file, with a fixture. NOT BLOCKING 3. waiting_on(), which `step --last-step` prints, leaves out an unnumbered entry Blocked by the entry (or by its parent): SPEC says it prints \"the open entries Blocked by it\". With one numbered and one unnumbered dependent it lists only the numbered one. Name the file, or say in SPEC that such entries are left out. The cause is the same as 1: a search of ledger.py for entries(led.texts()[0]) and entries(text) over the whole ledger finds both.",
+   "by": "ao-ledgerboard-review-td-409",
+   "to": "build",
+   "head": "f69292e51f5e9cfec5e0186e433f470d4ff123a2",
+   "findings": {
+    "all": 3,
+    "blocking": 2
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-409",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T08:16:51Z",
+    "ended": "2026-12-24T08:21:28Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 467402,
+      "cache_write": 80489,
+      "input": 14,
+      "output": 7409,
+      "turns": 7,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.8857
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-6": {
+      "input": 22,
+      "output": 12385,
+      "cache_read": 1016247,
+      "cache_write": 108374,
+      "turns": 11,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.318
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T08:21:28Z"
   }
  ],
  "intent": null,
