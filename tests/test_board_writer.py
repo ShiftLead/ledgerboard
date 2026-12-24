@@ -241,6 +241,68 @@ DECIDE_ENTRY = ("## TD-001: The export\n\n**Priority:** Medium\n**Added:** 2026-
                 "**Blocked by:** decision (robin)\n\n**Why:** it is wanted.\n\n**Ask:** say go.\n")
 
 
+class AlsoAndBoardFiles(unittest.TestCase):
+    """What a close rewrites (v4.0): the board's Markdown files and the caller's ``--also`` ones, and no other."""
+
+    LINK = f"[the item]({ID}.md)\n"
+
+    def test_an_edit_that_cannot_close_refuses_also(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            board = make_board(tmp)
+            other = Path(tmp, "notes.md")
+            other.write_text(f"[the item](board/{ID}.md)\n", encoding="utf-8")
+            for action, kw in (("snooze", {"to": "2026-01-29"}), ("due", {"to": "2026-01-29"}),
+                               ("reply", {"text": "seen", "by": "pat"})):
+                with self.subTest(action), self.assertRaises(L.Refused) as e:
+                    B.plan_edit(board, action, ID, also=[str(other)], today="2026-01-15", **kw)
+                self.assertIn("--also is a done's or a decide's", str(e.exception))
+
+    def test_an_also_file_that_cannot_be_read_is_a_usage_fault(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            board = make_board(tmp)
+            before = snapshot(board)
+            missing = os.path.join(tmp, "no-such.md")
+            code, _, err = run("done", "--board", board, "--id", ID, "--also", missing, "--today", "2026-01-15")
+            self.assertEqual(code, 2, err)
+            self.assertIn(f"{missing}: cannot be read", err)
+            self.assertEqual(snapshot(board), before)
+
+    def test_a_repeated_also_adds_to_the_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            board = make_board(tmp)
+            others = [Path(tmp, n) for n in ("one.md", "two.md")]
+            for p in others:
+                p.write_text(f"[the item](board/{ID}.md)\n", encoding="utf-8")
+            code, _, err = run("done", "--board", board, "--id", ID, "--also", str(others[0]), "--also",
+                               str(others[1]), "--today", "2026-01-15")
+            self.assertEqual(code, 0, err)
+            for p in others:
+                self.assertEqual(p.read_text(encoding="utf-8"), f"[the item](board/{Path(ARCHIVED).as_posix()})\n")
+
+    def test_a_close_rewrites_the_boards_markdown_files_alone(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            old = os.path.join("archive", "2026-01", "old.txt")
+            board = make_board(tmp, {f"{ID}.md": ITEM, "notes.txt": self.LINK, old: f"[the item](../../{ID}.md)\n"})
+            Path(board, "README.md").write_text(README + "\n" + self.LINK, encoding="utf-8")
+            before = snapshot(board)
+            code, _, err = run("done", "--board", board, "--id", ID, "--today", "2026-01-15")
+            self.assertEqual(code, 0, err)
+            after = snapshot(board)
+            self.assertEqual(after["README.md"], README + f"\n[the item]({Path(ARCHIVED).as_posix()})\n")
+            self.assertEqual({p: after[p] for p in ("notes.txt", old)}, {p: before[p] for p in ("notes.txt", old)})
+
+    def test_a_close_skips_a_board_file_that_cannot_be_read(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            board = make_board(tmp)
+            dangling = Path(board, "archive", "2025-12", "gone.md")
+            dangling.parent.mkdir(parents=True)
+            dangling.symlink_to("no-such.md")
+            code, _, err = run("done", "--board", board, "--id", ID, "--today", "2026-01-15")
+            self.assertEqual(code, 0, err)
+            self.assertTrue(Path(board, ARCHIVED).is_file())
+            self.assertTrue(dangling.is_symlink())
+
+
 class OfferedAnswers(unittest.TestCase):
     """A decide's answer is one the item offers, unless ``--own-words`` says it is the answerer's own (v4.0,
     TD-374)."""
