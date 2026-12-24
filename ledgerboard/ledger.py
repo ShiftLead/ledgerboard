@@ -30,6 +30,16 @@
     python3 -m ledgerboard.ledger reopen TD-n --why W [--also FILE...]
     python3 -m ledgerboard.ledger renumber TD-n --id TD-m [--take NONCE] [--also FILE...]
     python3 -m ledgerboard.ledger prefix NAME
+  In a moved ledger (SPEC *Asking, stepping and answering*):
+    python3 -m ledgerboard.ledger ask  TD-n --file FILE|- [--person P] [--scope S] [--due D] [--session S]
+    python3 -m ledgerboard.ledger step TD-n (--step S | --last-step S) [--look] [--context FILE|-] [--due D]
+                                       [--doer D] [--person P] [--session S]
+    python3 -m ledgerboard.ledger answer TD-n "words" [--by P] [--gate G] [--until D] [--delegate D] [--also FILE...]
+    python3 -m ledgerboard.ledger applied TD-n --why W --session S [--gate G]
+    python3 -m ledgerboard.ledger left-answer --person P --file FILE|- --answer "words" [--about TD-n]
+                                       [--id TD-m --title T [--take NONCE] [--owner O]]
+    python3 -m ledgerboard.ledger new  --id TD-n --title T --why FILE|- (--last-step S [--look] | --step S |
+                                       --question FILE|-) [--person P] [--due D] [--doer D] [--scope S] ...
         every command: [--ledger PATH] [--resolved FILE] [--today D] [--json]; every write: [--plan];
         a gated write (every write but fmt, migrate-body, split and relink): [--base PATH]
 
@@ -81,6 +91,7 @@ from . import (
     ID_ITEM_RE,
     LEDGER_ARCHIVE,
     LEDGER_README,
+    MOVED_MAJOR,
     PREFIX_SHAPE,
     REFUSED_PREFIXES,
     TD_PREFIX,
@@ -89,49 +100,66 @@ from . import (
     Resolve,
     _entry_parts,
     _entry_sections,
+    _fold_words,
     _keep_blocked_comments,
     _keyed,
     _left_with_open_parts,
+    _line_of,
     _num,
     _prefix_line,
+    _real_day,
+    _sections_of,
+    answer_entry,
+    applied_gate,
     archive_path,
     archive_plan,
+    ask_entry,
     canonical,
     check,
     declared,
     edit_entry,
     entries,
+    entry_answers,
     entry_path,
     entry_text,
     field_key,
     first_word,
     format_major,
     heading_nums,
+    is_form,
+    ledger_people,
     lift_gate,
     load,
     log_line,
     migrate_body,
     one_run,
+    parse_answers_value,
     parse_gates,
+    parse_part_of,
     pickable,
     prefixed,
     prefixes,
+    question_sections,
     rank,
     rank_path,
     reassign_gate,
     set_rank,
     split,
+    split_answer,
     status_problem,
+    step_entry,
     utc_day,
     v2_problems,
     version_problem,
+    waiting_only,
 )
 from . import relink as _relink
 from .board import Plan, write
 
 LEDGER_DIR, LEDGER_FILE = "docs/ledger", "docs/technical_debt.md"  # the defaults, relative to the working directory
 ALIASES = ("type", "owner", "kind")  # --type X is --where type=X, and so on
-WRITES = ("fmt", "migrate-body", "new", "set", "note", "edit", "archive", "reopen", "renumber", "lift", "split", "relink", "prefix")
+WRITES = ("fmt", "migrate-body", "new", "set", "note", "edit", "archive", "reopen", "renumber", "lift", "split", "relink", "prefix",
+          "ask", "step", "answer", "applied", "left-answer")
 # `new`'s and `set`'s header flags, in the canonical order: (option dest, field name)
 FIELDS = (("priority", "Priority"), ("type", "Type"), ("added", "Added"), ("owner", "Owner"), ("kind", "Kind"),
           ("status", "Status"), ("blocked_by", "Blocked by"), ("part_of", "Part of"), ("location", "Location"))
@@ -409,12 +437,17 @@ def _writable(led: Ledger) -> None:
 
 def plan_new(led: Ledger, tid: str, title: str, fields: Sequence[tuple[str, str]],
              sections: Sequence[tuple[str, str]], *, take: str | None = None, filed: Mapping | None = None,
+             step: Mapping | None = None, question: Mapping | None = None, person: str | None = None,
              base: Ledger | None = None, resolve: Resolve | None = None, today: str | None = None) -> Plan:
     """A new entry, ``<ledger>/TD-NNN.md`` (``entry_text()``): ``fields`` as (name, value) pairs, ``take`` the
     counter take's nonce (``Id take``), ``filed`` the Log's first line ({who, session, words, while}). The
     id is the caller's, from its counter, and is refused when the ledger or its archive holds it. Added
     defaults to today, Status to Open. A ``Location`` among ``fields`` is written as the ``**Location:**``
-    body section after the Why (v2.7), never as a header field."""
+    body section after the Why (v2.7), never as a header field.
+
+    In a moved ledger (v4.0) ``step`` ({sentence, last, look, context, due, doer}) files a step of ``person``'s with
+    the entry, and ``question`` ({sections, scope, due}) a question: ``step_entry()`` and ``ask_entry()`` over the new
+    entry. An entry with work (all but a last step) then needs its Fix and Done when."""
     _writable(led)
     text, arch = led.texts()
     tid = tid_of(tid, prefixes(text))
@@ -427,6 +460,19 @@ def plan_new(led: Ledger, tid: str, title: str, fields: Sequence[tuple[str, str]
     loc = [v for n, v in fields if field_key(n) == "location" and str(v or "").strip()]
     fields = [(n, v) for n, v in fields if field_key(n) != "location"]  # v2.7: a body section, not a header field
     fields = _respell_fields(led, fields)
+    if step is not None and question is not None:
+        raise Unusable("an entry is filed with a step or a question, one of them")
+    if step is not None or question is not None:
+        blocked = next((v for n, v in fields if field_key(n) == "blocked by"), None)
+        g = parse_gates(blocked, moved=True)
+        if g["decisions"] or g["steps"]:
+            raise Unusable("the step or question writes its own gate: leave it out of --blocked-by")
+        named = {n for n, words in sections if str(words or "").strip()}
+        if (question is not None or not step.get("last")) and not {"Fix", "Done when"} <= named:
+            raise Refused("an entry with work needs its Fix and its Done when (a last step alone needs neither)")
+        if step is not None and step.get("last"):
+            have = {field_key(n) for n, _ in fields}
+            fields = [*fields, *((n, v) for n, v in (("Priority", "Medium"), ("Type", "debt")) if n.lower() not in have)]
     given = {field_key(n) for n, _ in fields}
     out = list(fields)
     if "added" not in given:
@@ -454,6 +500,13 @@ def plan_new(led: Ledger, tid: str, title: str, fields: Sequence[tuple[str, str]
         filed = dict(filed, **{"while": _respell(led, filed["while"])})
     entry = entry_text(tid, title, out, sections, filed=dict(filed, today=day) if filed is not None else None,
                        declared_fields=tuple(declared(text)[0]))  # v2.8: a section never named as a header field
+    if step is not None:
+        entry = step_entry(entry, text, _person(led, person), step.get("sentence"), today=day,
+                           **{k: step.get(k) for k in ("context", "due", "doer")},
+                           last=bool(step.get("last")), look=bool(step.get("look")))
+    if question is not None:
+        entry = ask_entry(entry, text, _person(led, person), question["sections"], today=day,
+                          scope=question.get("scope"), due=question.get("due"))
     path = _join(led.path, f"{tid}.md")
     notes = gate(led, {path: entry}, base=base, resolve=resolve, today=day)
     return Plan("new", None, {path: entry}, {"id": tid, "notes": notes})
@@ -576,6 +629,7 @@ def plan_edit(led: Ledger, action: str, tid: str, *, fields: Mapping[str, str] |
         raise Unusable(f"{action} takes no ask or context: --ask and --context are set's")
     if action == "set":
         fields = dict(_respell_fields(led, list((fields or {}).items())))
+        _moved_set(led, text, fields, suffix)
         lifted = _gate_route(text, dict(fields or {}), day, **route)
         if ask is not None:  # v3.1: the Ask written in the same write as its gate
             tid_ = entries(text)[0]["id"]
@@ -629,11 +683,210 @@ def plan_lift(led: Ledger, tid: str, gate_: str, by: str, *, answer: str | None 
     host's ``evidence``, or ``until`` with none of them. Its inputs match one shape exactly; the override and the
     reassign are ``set``'s."""
     path, text = _open_entry(led, tid)
+    _moved_set(led, text, {}, suffix)
     day = _today(today)
     out = lift_gate(text, gate_, by, answer=answer, evidence=evidence, suffix=suffix, today=day,
                     people=list(people) if people is not None else None, answered_by=answered_by)
     notes = gate(led, {path: out}, base=base, resolve=resolve, today=day)
     return Plan("lift", None, {path: out}, {"id": entries(out)[0]["id"], "notes": notes})
+
+
+def _moved_set(led: Ledger, text: str, fields: Mapping[str, str], suffix: str | None) -> None:
+    """What ``set`` and ``lift`` no longer do in a moved ledger (v4.0): write a board's ending, or drop a step."""
+    if format_major(led.texts()[0]) < MOVED_MAJOR:
+        return
+    if suffix is not None:
+        raise Unusable("--board, --no-board-item and --shared-item are not written in a ledger at "
+                       f"{MOVED_MAJOR}: there is no board item to name")
+    value = next((v for k, v in fields.items() if field_key(k) == "blocked by"), None)
+    if value is None:
+        return
+    now = {p.lower() for p in parse_gates(value, moved=True)["steps"]}
+    gone = [p for p in parse_gates(entries(text)[0]["blocked_raw"], moved=True)["steps"] if p.lower() not in now]
+    if gone:
+        raise Refused(f"set does not drop step ({gone[0]}): it comes off by answer, or by applied once its answer "
+                      "was acted on")
+
+
+# -- asking, stepping and answering (v4.0), each one write to one entry ------------------------------------
+
+def _person(led: Ledger, given: str | None) -> str:
+    """``given``, else the one name of a ``People:`` that lists one; Unusable otherwise."""
+    if given:
+        return given
+    people = ledger_people(led.texts()[0]) or []
+    if len(people) != 1:
+        raise Unusable("say who (--person, or --by): the ledger's People: does not list just one name")
+    return people[0]
+
+
+def _one_write(led: Ledger, action: str, tid: str, path: str, text: str, out: str, *, base: Ledger | None,
+               resolve: Resolve | None, day: str, **info) -> Plan:
+    notes = gate(led, {path: out}, base=base, resolve=resolve, today=day)
+    return Plan(action, None, {path: out}, {"id": entries(out)[0]["id"], "notes": notes, **info})
+
+
+def waiting_on(led: Ledger, tid: str) -> dict:
+    """What waits on an entry: the open entries ``Blocked by`` it, the entry it is ``Part of``, and the open entries
+    ``Blocked by`` that one — what a session reads before it writes a last step."""
+    text = led.texts()[0]
+    num = _num(tid)
+
+    def blocked_by(n: int) -> list[str]:
+        return [e["id"] for e in entries(text) if _num(e["id"]) != n
+                and any("#" not in x and _num(x) == n for x in parse_gates(e["blocked_raw"], moved=True)["ids"])]
+    mine = next((e for e in entries(text) if _num(e["id"]) == num), None)
+    parent = parse_part_of(mine["part_of_raw"])[0] if mine else None
+    return {"blocked": blocked_by(num), "parent": parent,
+            "parent_blocked": blocked_by(_num(parent)) if parent else []}
+
+
+def plan_ask(led: Ledger, tid: str, question: str, *, person: str | None = None, scope: str | None = None,
+             due: str | None = None, session: str | None = None, base: Ledger | None = None,
+             resolve: Resolve | None = None, today: str | None = None) -> Plan:
+    """A question written on open entry ``tid`` (``ask_entry()``), ``question`` the question file's text."""
+    path, text = _open_entry(led, tid)
+    day = _today(today)
+    out = ask_entry(text, led.texts()[0], _person(led, person), question_sections(question), today=day,
+                    scope=scope, due=due, by=session)
+    return _one_write(led, "ask", tid, path, text, out, base=base, resolve=resolve, day=day)
+
+
+def plan_step(led: Ledger, tid: str, sentence: str, *, person: str | None = None, last: bool = False,
+              look: bool = False, context: str | None = None, due: str | None = None, doer: str | None = None,
+              session: str | None = None, base: Ledger | None = None, resolve: Resolve | None = None,
+              today: str | None = None) -> Plan:
+    """A step written on open entry ``tid`` (``step_entry()``); a last step's Plan also says ``waiting_on``."""
+    path, text = _open_entry(led, tid)
+    day = _today(today)
+    out = step_entry(text, led.texts()[0], _person(led, person), sentence, today=day, last=last, look=look,
+                     context=context, due=due, doer=doer, by=session)
+    info = {"waiting_on": waiting_on(led, tid)} if last else {}
+    return _one_write(led, "step", tid, path, text, out, base=base, resolve=resolve, day=day, **info)
+
+
+def plan_answer(led: Ledger, tid: str, words: str, by: str | None = None, *, gate_: str | None = None,
+                until: str | None = None, delegate: str | None = None, also: Mapping[str, str] | None = None,
+                base: Ledger | None = None, resolve: Resolve | None = None, today: str | None = None) -> Plan:
+    """The person's answer on open entry ``tid`` (``answer_entry()``), one write to that entry; a last step's lifting
+    answer archives it in the same write (``plan_archive()``, its Fix kept), unless an open entry is Part of it.
+    ``Plan.info`` holds ``outcome`` (``lifted``, ``waiting``, ``answered``), ``gate`` and ``archived``."""
+    path, text = _open_entry(led, tid, "archived already")
+    day = _today(today)
+    by = _person(led, by)
+    out, got = answer_entry(text, led.texts()[0], words, by, today=day, gate=gate_, until=until, delegate=delegate)
+    tid = entries(out)[0]["id"]
+    parted = any(p and "#" not in p and _num(p) == _num(tid)
+                 for p in (parse_part_of(e["part_of_raw"])[0] for e in entries(led.texts()[0])))
+    info = {"outcome": got["outcome"], "gate": got["gate"], "archived": got["last"] and not parted}
+    if not info["archived"]:
+        return _one_write(led, "answer", tid, path, text, out, base=base, resolve=resolve, day=day, **info)
+    also = _also(also, led)
+    moved = plan_archive(led.overlay({path: out}), tid, f"last step done — by {by}", as_is=True, also=also,
+                         base=base or led, resolve=resolve, today=day)
+    changes = {path: None, **moved.changes}
+    notes = _gated(led, changes, also, base=base, resolve=resolve, today=day)
+    return Plan("answer", None, changes, {"id": tid, "moved": moved.info["moved"], "notes": notes, **info})
+
+
+def plan_applied(led: Ledger, tid: str, why: str, session: str, *, gate_: str | None = None,
+                 base: Ledger | None = None, resolve: Resolve | None = None, today: str | None = None) -> Plan:
+    """An answered gate taken off open entry ``tid``, its answer acted on (``applied_gate()``)."""
+    path, text = _open_entry(led, tid)
+    day = _today(today)
+    out = applied_gate(text, led.texts()[0], session, why, today=day, gate=gate_)
+    return _one_write(led, "applied", tid, path, text, out, base=base, resolve=resolve, day=day)
+
+
+LEFT_FIX = ("Do what the person answered: the answer is in the Log, and what it means is in the Answers.")
+LEFT_DONE = "What the answer asks for is done, or it asks for nothing."
+LEFT_WHY = "The person answered a question after whoever asked it had gone."
+
+
+def _build_owner(led: Ledger) -> str | None:
+    """The Owner most of the ledger's ``build`` entries have, open and archived."""
+    seen = Counter((e["fields"].get("owner") or "").strip() for t in led.texts() for e in entries(t)
+                   if first_word(e["fields"].get("kind")) == "build")
+    seen.pop("", None)
+    return seen.most_common(1)[0][0] if seen else None
+
+
+def _offerable(sections: Mapping[str, str], tid: str) -> dict[str, str]:
+    """The question as it is written for an answer whose asker is gone: with no ``Lifts``, one of every answer but a
+    form and a waiting-only label; and without answers that still cannot be offered, since the person's words are
+    never refused over them."""
+    out = dict(sections)
+    if "answers" in out and "lifts" not in out:
+        labels = [split_answer(x.strip())[0] for x in parse_answers_value(out["answers"])]
+        if lifts := " | ".join(x for x in labels if x and not is_form(x) and not waiting_only(x)):
+            out["lifts"] = lifts
+    if "answers" in out or "lifts" in out:
+        probe = f"## {tid}: x\n\n**Priority:** Low\n\n" + "\n\n".join(
+            f"**{k.capitalize()}:** {out[k]}" for k in ("lifts", "answers") if k in out) + "\n"
+        try:
+            entry_answers(probe)
+        except Refused:
+            out.pop("answers", None)
+            out.pop("lifts", None)
+    return out
+
+
+def plan_left_answer(led: Ledger, person: str, question: str, words: str, *, about: str | None = None,
+                     tid: str | None = None, title: str | None = None, take: str | None = None,
+                     owner: str | None = None, session: str | None = None, base: Ledger | None = None,
+                     resolve: Resolve | None = None, today: str | None = None) -> Plan:
+    """The person's answer to a question whose asker is gone (v4.0, SPEC *Asking, stepping and answering*): the
+    question written already answered on entry ``about``, else, where there is none (none given, or one the ledger
+    does not hold), it is archived, or it asks something else already, on a new entry ``tid`` (the caller's id,
+    ``title`` its title)."""
+    _writable(led)
+    day = _today(today)
+    ledger_text = led.texts()[0]
+    person = _person(led, person)
+    sections = question_sections(question)
+
+    def answered(entry: str, ask: bool, asked: Mapping[str, str]) -> str:
+        if ask:
+            entry = ask_entry(entry, ledger_text, person, asked, today=day, by=session)
+        return answer_entry(entry, ledger_text, words, person, today=day, gate=f"decision ({person})",
+                            lift=False)[0]
+    why_new, found = "it is about no entry", None
+    about = " ".join(str(about or "").split()) or None
+    if about is not None:
+        try:
+            about = tid_of(about, _names(led))
+            found = led.entry_file(about)
+        except Unusable:  # no entry of this ledger (another repo's among them): the words are still written
+            why_new = f"{about} is no entry of this ledger"
+    if found is not None:
+        path, archived = found
+        text = led.files[path]
+        about = entries(text)[0]["id"]
+        g = parse_gates(entries(text)[0]["blocked_raw"], moved=True)
+        holds = [("decision", p.lower()) for p in g["decisions"]] + [("step", p.lower()) for p in g["steps"]]
+        asks = next((w for w in _sections_of(text).get("ask", [])), None)
+        asks = _line_of(asks) if asks is not None else (entries(text)[0]["fields"].get("ask") or "")
+        same = holds == [("decision", person.lower())] and _fold_words(asks) == _fold_words(sections["ask"])
+        why_new = f"{about} is archived" if archived else f"{about} asks something else already"
+        if not archived and (same or not holds):
+            out = answered(text, not holds, _offerable(sections, about))
+            return _one_write(led, "left-answer", about, path, text, out, base=base, resolve=resolve, day=day,
+                              filed=False)
+    if tid is None or not title:
+        raise Unusable(f"{why_new}: the question takes an entry of its own — give --id, taken from the counter, "
+                       "and --title")
+    tid = tid_of(tid, prefixes(ledger_text))
+    asked = _offerable(sections, tid)
+    fields = [("Priority", "Medium"), ("Type", "debt"), ("Kind", "build")]
+    if owner or (owner := _build_owner(led)):
+        fields.append(("Owner", owner))
+    why = LEFT_WHY if about is None else f"{LEFT_WHY} It was about {about}."
+    new = plan_new(led, tid, title, fields, [("Why", why), ("Fix", LEFT_FIX), ("Done when", LEFT_DONE)],
+                   take=take, base=base, resolve=resolve, today=day)
+    path, entry = next(iter(new.changes.items()))
+    out = answered(entry, True, asked)
+    notes = gate(led, {path: out}, base=base, resolve=resolve, today=day)
+    return Plan("left-answer", None, {path: out}, {"id": new.info["id"], "notes": notes, "filed": True})
 
 
 def _why(why: str | None) -> str:
@@ -1134,6 +1387,11 @@ def _write_parser(cmd: str) -> argparse.ArgumentParser:
         "lift": "lift one gate from an open entry and log it in one of the fixed gate lifted shapes",
         "split": "split a v1 ledger file into its v2 directory, its links rewritten",
         "relink": "point the given files' links into a split v1 ledger at its entry files",
+        "ask": "ask a person a question on an open entry, in one write (a moved ledger)",
+        "step": "give a person a step on an open entry, in one write (a moved ledger)",
+        "answer": "the person's own answer on an entry's gate (a moved ledger)",
+        "applied": "take off an answered gate whose answer was acted on (a moved ledger)",
+        "left-answer": "write an answer whose asker is gone on its entry, or on one of its own (a moved ledger)",
         "prefix": "give the ledger's entries a short name of the repo's own, on a ledger at Ledgerboard: 4 (v4.0)"}[cmd])
     if cmd in ("fmt", "migrate-body"):
         ap.add_argument("ids", nargs="*", metavar="TD-n", help="the entries to rewrite; default: every entry")
@@ -1149,6 +1407,16 @@ def _write_parser(cmd: str) -> argparse.ArgumentParser:
                                                       "technical_debt.md beside the directory")
     elif cmd == "prefix":
         ap.add_argument("name", metavar="NAME", help="two to six capital letters; the names the line had are kept")
+    elif cmd == "left-answer":
+        ap.add_argument("--person", help="who was asked and answered")
+        ap.add_argument("--file", required=True, metavar="FILE", help="the question file, or - for stdin")
+        ap.add_argument("--answer", required=True, help="the person's words")
+        ap.add_argument("--about", metavar="TD-n", help="the entry the question was about")
+        ap.add_argument("--id", metavar="TD-n", help="the id of the entry to file, where it takes one of its own")
+        ap.add_argument("--title", help="that entry's title")
+        ap.add_argument("--take", metavar="NONCE", help="the counter take's nonce, written as Id take")
+        ap.add_argument("--owner", help="its Owner; default: the one most build entries have")
+        ap.add_argument("--session", help="the session writing it")
     elif cmd == "new":
         ap.add_argument("--id", required=True, metavar="TD-n", help="the entry's id, taken by the caller")
         ap.add_argument("--title", required=True)
@@ -1167,12 +1435,23 @@ def _write_parser(cmd: str) -> argparse.ArgumentParser:
         ap.add_argument("--session", help="the session that filed it")
         ap.add_argument("--words", help="the filed by line's words")
         ap.add_argument("--while", dest="while_", metavar="ID", help="the entry being worked on when this one was found")
+        kinds = ap.add_mutually_exclusive_group()
+        kinds.add_argument("--step", help="a step of a person's, with work left after it (a moved ledger)")
+        kinds.add_argument("--last-step", help="a step after which nothing is left (a moved ledger)")
+        kinds.add_argument("--question", metavar="FILE", help="a question file, or - for stdin (a moved ledger)")
+        ap.add_argument("--look", action="store_true", help="the step is a look: Works | Not right: <what>")
+        for flag, said in (("person", "who the step or question is for"), ("due", "the day it is wanted by"),
+                           ("doer", "who could do the step instead: a repo, or `team <team>`"),
+                           ("scope", "the scope a delegate may answer the question under")):
+            ap.add_argument(f"--{flag}", help=said)
     else:
         ap.add_argument("id", metavar="TD-n")
         if cmd == "set":
             _field_flags(ap, {"location": "empty only: removes a header Location (v2.7: write the body section with "
                                           "edit --section Location)"})
             ap.add_argument("--title", help="the heading's title, logged retitled: was \"<old>\" (v2.8)")
+            ap.add_argument("--due", help="the Due header field, the day a person's answer or step is wanted by "
+                            "(a moved ledger); empty removes it")
             ap.add_argument("--by", help="who lifts or reassigns a decision the new Blocked by drops (the caller has "
                                          "checked who ran it)")
             ap.add_argument("--answer", help="the lifting answer's label (default Go)")
@@ -1196,6 +1475,35 @@ def _write_parser(cmd: str) -> argparse.ArgumentParser:
             _board_flags(ap)
             ap.add_argument("--people", help="the board's People:, comma-separated")
             ap.add_argument("--answered-by", choices=("owner", "any"), help="the board's Answered by:")
+        elif cmd == "ask":
+            ap.add_argument("--file", required=True, metavar="FILE", help="the question file, or - for stdin: **Ask:**, "
+                            "and optionally **Context:**, **Recommended:**, **Caveats:**, **Lifts:**, **Answers:**")
+            ap.add_argument("--person", help="who is asked")
+            ap.add_argument("--scope", help="the scope a delegate may answer it under")
+            ap.add_argument("--due", help="the day the answer is wanted by")
+            ap.add_argument("--session", help="the session asking, needed to take another gate's place")
+        elif cmd == "step":
+            what = ap.add_mutually_exclusive_group(required=True)
+            what.add_argument("--step", help="the step, one sentence; work is left after it")
+            what.add_argument("--last-step", help="the step, one sentence; nothing is left after it")
+            ap.add_argument("--look", action="store_true", help="a look: Works | Not right: <what>")
+            ap.add_argument("--context", metavar="FILE", help="the Context from a file, or - for stdin")
+            ap.add_argument("--due", help="the day the step is wanted by")
+            ap.add_argument("--doer", help="who could do it instead: a repo, or `team <team>`")
+            ap.add_argument("--person", help="whose step it is")
+            ap.add_argument("--session", help="the session writing it, needed to take another gate's place")
+        elif cmd == "answer":
+            ap.add_argument("words", help="the answer's words: a label, a form filled, or the person's own")
+            ap.add_argument("--by", help="who answered (the caller has checked it is them)")
+            ap.add_argument("--gate", help='the gate, where the entry carries two: "decision (<person>)"')
+            ap.add_argument("--until", help="a Not yet's day")
+            ap.add_argument("--delegate", help="the delegate who answered for --by")
+            ap.add_argument("--also", nargs="+", action="extend", default=[], metavar="FILE",
+                            help="other files whose links are rewritten where the answer archives the entry")
+        elif cmd == "applied":
+            ap.add_argument("--why", required=True, help="one line: what was done with the answer")
+            ap.add_argument("--session", required=True, help="the session that did it")
+            ap.add_argument("--gate", help="the gate, where the entry carries two")
         elif cmd == "note":
             ap.add_argument("words", help="the note, one line")
         elif cmd == "edit":
@@ -1274,20 +1582,51 @@ def _build(cmd: str, a: argparse.Namespace, resolve: Resolved) -> Plan:
         if cmd == "set" and ((a.location or "").strip() or any(f.partition("=")[2].strip() for f in loc)):
             raise Unusable(f"Location is not a header field from v2.7: write the body section with edit {a.id} "
                            "--section Location (an empty --location still removes the header field)")
+    if cmd == "ask":
+        return plan_ask(led, a.id, _read_src("--file", a.file), person=a.person, scope=a.scope, due=a.due,
+                        session=a.session, base=base, resolve=resolve, today=a.today)
+    if cmd == "step":
+        context = _read_src("--context", a.context) if a.context is not None else None
+        return plan_step(led, a.id, a.step or a.last_step, person=a.person, last=a.last_step is not None, look=a.look,
+                         context=context, due=a.due, doer=a.doer, session=a.session, base=base, resolve=resolve,
+                         today=a.today)
+    if cmd == "answer":
+        return plan_answer(led, a.id, a.words, a.by, gate_=a.gate, until=a.until, delegate=a.delegate,
+                           also={p: _read_raw(p) for p in dict.fromkeys(a.also)}, base=base, resolve=resolve,
+                           today=a.today)
+    if cmd == "applied":
+        return plan_applied(led, a.id, a.why, a.session, gate_=a.gate, base=base, resolve=resolve, today=a.today)
+    if cmd == "left-answer":
+        return plan_left_answer(led, a.person, _read_src("--file", a.file), a.answer, about=a.about, tid=a.id,
+                                title=a.title, take=a.take, owner=a.owner, session=a.session, base=base,
+                                resolve=resolve, today=a.today)
     if cmd == "new":
-        if not a.priority:
+        stepped = a.step is not None or a.last_step is not None
+        if a.look and not stepped:
+            raise Unusable("--look is a step's: give --step or --last-step")
+        if a.doer is not None and not stepped:
+            raise Unusable("--doer is a step's: give --step or --last-step")
+        if a.scope is not None and a.question is None:
+            raise Unusable("--scope is a question's: give --question")
+        if (a.due is not None or a.person is not None) and not stepped and a.question is None:
+            raise Unusable("--due and --person go with --step, --last-step or --question")
+        if a.question is not None and (a.ask is not None or a.context is not None):
+            raise Unusable("the question file holds the Ask and the Context: give no --ask or --context")
+        if stepped and a.ask is not None:
+            raise Unusable("a step has no Ask")
+        if not a.priority and a.last_step is None:
             raise Unusable("--priority is required (High, Medium or Low)")
         if not a.why:
             raise Unusable("--why is required: the Why is the point of an entry")
         if [a.why, a.ask, a.context, a.fix, a.done_when].count("-") > 1:
             raise Unusable("only one section can come from stdin")
-        if a.context is not None and a.ask is None and not any(  # v4.0: a header Ask is an Ask too
+        if a.context is not None and a.ask is None and not stepped and not any(  # v4.0: a header Ask is an Ask too
                 field_key(n) == "ask" and str(v or "").strip() for n, v in _fields_given(a)):
             raise Unusable("--context is an Ask's context (v3.3): give it with "
                            + ("--field Ask=…" if "ask" in {field_key(str(k)) for k in declared(led.texts()[0])[0]}
                               else "--ask"))
         sections = []
-        for name, src in (("Why", a.why), ("Ask", a.ask), ("Context", a.context), ("Fix", a.fix),
+        for name, src in (("Why", a.why), ("Ask", a.ask), ("Context", None if stepped else a.context), ("Fix", a.fix),
                           ("Done when", a.done_when)):
             body = _read_src(f"--{name.lower().replace(' ', '-')}", src).strip() if src is not None else ""
             if name == "Ask" and src is not None and not body:  # v3.1: never skipped as the others are
@@ -1301,10 +1640,24 @@ def _build(cmd: str, a: argparse.Namespace, resolve: Resolved) -> Plan:
             if missing:
                 raise Unusable(f"the filed by line needs --by, --session and --words: {', '.join(missing)} missing")
             filed = dict(parts, **({"while": a.while_} if a.while_ else {}))
-        return plan_new(led, a.id, a.title, _fields_given(a), sections, take=a.take, filed=filed, base=base,
-                        resolve=resolve, today=a.today)
+        step = question = None
+        if stepped:
+            step = {"sentence": a.step or a.last_step, "last": a.last_step is not None, "look": a.look,
+                    "due": a.due, "doer": a.doer,
+                    "context": _read_src("--context", a.context) if a.context is not None else None}
+        if a.question is not None:
+            question = {"sections": question_sections(_read_src("--question", a.question)), "scope": a.scope,
+                        "due": a.due}
+        return plan_new(led, a.id, a.title, _fields_given(a), sections, take=a.take, filed=filed, step=step,
+                        question=question, person=a.person, base=base, resolve=resolve, today=a.today)
     if cmd == "set":
         fields = dict(_fields_given(a))
+        if a.due is not None:
+            if any(field_key(n) == "due" for n in fields):
+                raise Unusable("a field is given twice: due")
+            if a.due.strip() and not _real_day(a.due.strip()):
+                raise Refused(f"--due is a date, YYYY-MM-DD, or empty, not {a.due!r}")
+            fields["Due"] = a.due.strip()
         if a.title is not None and not a.title.strip():
             raise Unusable("--title is empty: an entry keeps a title")
         if not fields and a.title is None and a.context is None:
@@ -1397,6 +1750,11 @@ def run_write(cmd: str, argv: list[str]) -> int:
             print(p)
         for n in plan.info.get("notes", []):
             print(f"note — {n}", file=sys.stderr)
+        if on := plan.info.get("waiting_on"):
+            for what, got in (("waits on it", on["blocked"]), ("it is Part of", [on["parent"]] if on["parent"] else []),
+                              ("waits on that one", on["parent_blocked"])):
+                if got:
+                    print(f"check — {what}: {', '.join(got)}", file=sys.stderr)
         for w in plan.info.get("warnings", []):
             print(f"note — a link left as it was: {w}", file=sys.stderr)
         for m in plan.info.get("mentions", []):

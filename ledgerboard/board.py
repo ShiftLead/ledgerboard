@@ -78,6 +78,7 @@ from . import (
     ENTRY_FILE_RE,
     LEDGER_ARCHIVE,
     LEDGER_README,
+    MOVED_MAJOR,
     QUEUE_ACTIONS,
     Board,
     BoardItem,
@@ -104,6 +105,7 @@ from . import (
     edit_item,
     entries,
     fill_form,
+    format_major,
     is_item_id,
     is_person,
     item_file,
@@ -543,6 +545,7 @@ def plan_add(board: str, text: str, *, due: str | None = None, context: str | No
     directory) by ``parts_problems()`` before the board's gate. With `doer` (v2.8), an act's `Doer:`; with `scope`
     (v3.4), a decide's `Scope`."""
     day = _today(today).isoformat()
+    _notes_alone(ledger or _ledger_beside(board), kind, due, said, decided)
     if parts is not None and (beside := ledger or _ledger_beside(board)) and os.path.isdir(beside):
         rank_file = os.path.join(beside, "rank.yml")
         spelled, names = _ids_beside(rank_file), _names_of_rank(rank_file)
@@ -598,6 +601,19 @@ def _ledger_beside(board_path: str) -> str | None:
     ``..``, so a board named ``.`` or ``..`` has one (TD-284)."""
     beside = os.path.normpath(os.path.join(_norm(board_path), "..", "ledger"))
     return beside if os.path.isdir(beside) else None
+
+
+def _notes_alone(ledger: str | None, kind: str | None, due: str | None, said: str | None,
+                 decided: str | None) -> None:
+    """In a moved repo (v4.0, SPEC *The board writer*) the board holds notes alone: what a person has to do or decide
+    is on a ledger entry. ``ledger`` is the ledger's directory, or None."""
+    readme = os.path.join(ledger, LEDGER_README) if ledger and os.path.isdir(ledger) else None
+    if readme is None or format_major(read(readme, missing_ok=True)) < MOVED_MAJOR:
+        return
+    if kind != "fyi" or due is not None or said is not None or decided is not None:
+        raise Refused(f"the ledger declares Ledgerboard: {MOVED_MAJOR}, so the board holds notes alone (--kind fyi, "
+                      "with no --due, --said or --decided) — put a question or a step on its entry: ledger.py ask or "
+                      "step, or ledger.py new --question or --last-step")
 
 
 def _check_parts(board_path: str, new: str, ledger: str | None) -> None:

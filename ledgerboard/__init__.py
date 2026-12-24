@@ -3383,13 +3383,18 @@ def _delegate_context_rule(ctx: str) -> int | None:
     return 5 if ref is None or gate is None else None
 
 
-def delegate_problem(board: Board, item: BoardItem | str, delegate: str, person: str) -> str | None:
+def delegate_problem(board: Board | str, item: BoardItem | str, delegate: str, person: str) -> str | None:
     """The first rule (v3.4, SPEC *Edits*) a delegated answer by ``delegate`` for ``person`` on ``item`` fails, as
     its fixed message, or None: 1, the item has a `Scope`; 2, ``delegation_covers()`` for that scope; 3, the person
     may answer the item as an undelegated answer is judged (a decision gate's person, or any of `People:` under
     `Answered by: any`; any of `People:` on an event gate or with no gate); 4, a gated Context names no entry with
     `#`; 5, a gated Context names one entry and one gate; 6, the item is a `decide` (v4.0, TD-279: a grant covers
-    questions only). The board writer and ``lift_pr_verdict()`` share it."""
+    questions only). The board writer and ``lift_pr_verdict()`` share it.
+
+    From v4.0 ``board`` may be a moved ledger's text and ``item`` one entry's (SPEC *Edits*): ``not a decision``,
+    ``no Scope``, rule 2 or rule 3."""
+    if isinstance(board, str):
+        return _entry_delegate_problem(board, str(item), delegate, person)
     board = _a_board(board, "delegate_problem()")
     it = _as_item(item)
     if it.scope is None:
@@ -11107,3 +11112,393 @@ def _moved_need(record: dict, text: str, e: Mapping, gate: str, day: date,
         record["state"], record["asks_again"] = "waiting", got["asks_again"]
     elif record["answered"]:
         record["state"] = "returned"
+
+
+# ---------------------------------------------------------------------------------------------
+# Asking, stepping and answering (v4.0, SPEC *Asking, stepping and answering*): one write, one entry
+# ---------------------------------------------------------------------------------------------
+
+# the sections a person's gate is written in, in the order a writer writes them
+GATE_SECTIONS = (("ask", "Ask"), ("step", "Step"), ("last step", "Last step"), ("context", "Context"),
+                 ("recommended", "Recommended"), ("caveats", "Caveats"), ("lifts", "Lifts"), ("answers", "Answers"))
+QUESTION_SECTIONS = ("ask", "context", "recommended", "caveats", "lifts", "answers")  # a question file's
+ONE_LINE_SECTIONS = ("ask", "step", "last step", "lifts", "answers")  # read from the lead's line alone
+NOT_YET_DAYS = 30  # how long a *Not yet* with no day puts a gate off
+LIFT_THE_HOLD = "lift the hold"  # the press that lifts any decision
+STEP_DONE, LOOK_DONE = "done", "works"  # the answer that lifts a step with no answers, and a look
+
+
+def _moved_scoped(fn):
+    """``fn(text, ledger, …)`` run with the prefixes the entry and the ledger are spelled with."""
+    @functools.wraps(fn)
+    def run(text, ledger, *args, **kwargs):
+        names = _spelled_names([t for t in (text,) if isinstance(t, str)])
+        if isinstance(ledger, str):
+            names |= set(prefixes(ledger))
+        with prefixed(names):
+            return fn(text, ledger, *args, **kwargs)
+    return run
+
+
+def _moved_entry(text: object, ledger: object) -> dict:
+    """The one open entry of a moved ledger a writer of this section writes, or Refused."""
+    if not isinstance(text, str) or not isinstance(ledger, str):
+        raise Refused("this writer takes one entry's text and the ledger's")
+    if format_major(ledger) < MOVED_MAJOR:
+        raise Refused(f"the ledger does not declare Ledgerboard: {MOVED_MAJOR} — a person's question, step and answer "
+                      "are written on an entry only in a moved ledger")
+    found = entries(text)
+    if len(found) != 1:
+        raise Refused("this writer takes one entry's text")
+    if first_word(found[0]["fields"].get("status")) in ARCHIVED_WORDS:
+        raise Refused(f"{found[0]['id']} is archived — only an open entry is written")
+    return found[0]
+
+
+def _person_gates(e: Mapping) -> list[tuple[str, str, str]]:
+    """``(kind, person, gate)`` for each person's gate of an entry, one of each; Refused for a ``Blocked by`` item
+    that opens as one and cannot be read, which a writer would otherwise leave beside what it writes."""
+    g = parse_gates(e["blocked_raw"], moved=True)
+    odd = [r["item"] for r in g["retired"]] + g["bad"]
+    odd = [x for x in odd if re.match(r"(?:decision|step)\b", x, re.IGNORECASE)]
+    if odd:
+        raise Refused(f"{e['id']}'s Blocked by holds {odd[0]!r}, which is read as no gate — fix it by hand first")
+    out, seen = [], set()
+    for kind, who in [("decision", w) for w in g["decisions"]] + [("step", w) for w in g["steps"]]:
+        gate = f"{kind} ({who})"
+        if _gate_key(gate) not in seen:
+            seen.add(_gate_key(gate))
+            out.append((kind, who, gate))
+    return out
+
+
+def _listed_person(ledger: str, name: object) -> str:
+    """``name`` as the ledger's ``People:`` spells it, or Refused."""
+    people = ledger_people(ledger)
+    if people is None:
+        raise Refused("the ledger's README has no `People:` line, which says who may be asked and may answer")
+    who = " ".join(str(name or "").split())
+    got = next((p for p in people if p.lower() == who.lower()), None)
+    if got is None or not is_person(got):
+        raise Refused(f"{who!r} is not on the ledger's `People:` ({', '.join(people)})")
+    return got
+
+
+def _blocked_without(e: Mapping, gates: Sequence[str]) -> list[str]:
+    """The entry's Blocked by items but those that are one of ``gates``."""
+    keys = {_gate_key(x) for x in gates}
+
+    def key(item: str) -> str | None:
+        got = gate_items(parse_gates(item, moved=True))
+        return _gate_key(got[0]) if len(got) == 1 else None
+    return [x for x in _blocked_items(e["blocked_raw"]) if key(x) not in keys]
+
+
+def _rewritten(text: str, what: str, fields: Mapping[str, str | None], change, lines: list[str], day: str) -> str:
+    """The entry with ``fields`` set (None removes one; a ``Blocked by`` keeps its comments, after its items),
+    its sections ``change()``d and ``lines`` appended to its Log, all dated ``day``; refused unless it reads back
+    as exactly that."""
+    m, header, body = _entry_parts(canonical(text))
+    tid, title = m.group(1), m.group(3).strip()
+    read = entries(canonical(text))[0]
+    was_written = {field_key(n): v for n, v in header}
+    changed = []
+    for name, value in fields.items():
+        key = field_key(name)
+        if key == "blocked by":
+            if value == (read["blocked_raw"] or None):  # unchanged: left as written
+                continue
+            comments = _field_comments("Blocked by", was_written.get("blocked by"))
+            value = " ".join(x for x in (value, *comments) if x) or None
+        elif value is not None:
+            value = _one_line(f"the {name} field", value)
+        changed.append(key)
+        header = _with(header, name, value)
+    sections = _entry_sections(body)
+    if change is not None:
+        sections = change(sections)
+    if lines:
+        sections = _log_insert(sections, [(day, w) for w in lines], by_date=False)
+    if any(re.search(r"\n[ \t]*\n", c.group(0)) for c in COMMENT_RE.finditer(body)):
+        raise Refused("an HTML comment in the body spans paragraphs, so the write could land inside it — edit by hand")
+    for w in lines:
+        _log_words(what, w)
+    out = canonical(_render(tid, title, header, "\n\n".join(t for _, t in sections)))
+    want = (tid, read["title"], _fields_as_read(header, was_written, tuple(changed)),
+            [(_section_key(lead) if lead is not None else None, t) for lead, t in sections])
+    e = entries(out)[0]
+    got = (e["id"], e["title"], e["fields"],
+           [(_section_key(lead) if lead is not None else None, t) for lead, t in _entry_sections(_entry_parts(out)[2])])
+    tail = log_lines(out)[-len(lines):] if lines else []
+    if got != want or [r["text"] for r in tail] != lines or any(r["kind"] in ("note", "malformed") for r in tail):
+        raise Refused(f"after the {what} the entry would not read back as meant — a section's paragraph that opens "
+                      "with **Name:** starts a section of its own; rephrase it, or edit by hand")
+    return out
+
+
+def _section_words(name: str, key: str, words: object) -> str:
+    """One gate section's words as written: trailing blank lines dropped, one line for a data field."""
+    said = "\n".join(ln.rstrip() for ln in str(words or "").replace("\r\n", "\n").split("\n")).strip("\n")
+    if not said.strip():
+        raise Refused(f"the {name} is empty")
+    if COMMENT_RE.search(said):
+        raise Refused(f"the {name}'s words hold an HTML comment, which no reader reads")
+    if key in ONE_LINE_SECTIONS:
+        return _one_line(f"the {name}", said)
+    return said
+
+
+def question_sections(text: str) -> dict[str, str]:
+    """A question file read (v4.0): ``{key: words}`` for its ``**Ask:**`` (required) and, where given, its
+    ``**Context:**``, ``**Recommended:**``, ``**Caveats:**``, ``**Lifts:**`` and ``**Answers:**``. Refused for any
+    other section, a second of one, and text before the first lead."""
+    body = str(text or "").replace("\r\n", "\n").replace("\r", "\n").strip("\n")
+    names = dict(GATE_SECTIONS)
+    out: dict[str, str] = {}
+    for lead, section in _entry_sections(body):
+        if lead is None:
+            raise Refused("a question file holds sections alone, and opens with **Ask:** or another of them")
+        key = _section_key(lead)
+        if key not in QUESTION_SECTIONS:
+            raise Refused(f"a question file takes {', '.join(names[k] for k in QUESTION_SECTIONS)}, not "
+                          f"**{lead}**")
+        if key in out:
+            raise Refused(f"the question file has two {names[key]} sections")
+        out[key] = _section_words(names[key], key, section[len(lead) + 4:].strip())
+    if "ask" not in out:
+        raise Refused("a question needs its **Ask:**")
+    return out
+
+
+def _write_gate(text: str, ledger: str, kind: str, person: str, written: Mapping[str, str],
+                header: Mapping[str, str | None], today: date | str, by: str | None) -> str:
+    """The one write of ``ask_entry()`` and ``step_entry()`` (SPEC *Asking, stepping and answering*): the gate
+    ``<kind> (<person>)`` written whole, ``written`` its sections by key and ``header`` its ``Due``, ``Doer`` and
+    ``Scope``."""
+    e = _moved_entry(text, ledger)
+    day = utc_day(today, "a gate writer's today")
+    who = _listed_person(ledger, person)
+    gate = f"{kind} ({who})"
+    gates = _person_gates(e)
+    same = next((g for _, _, g in gates if _gate_key(g) == _gate_key(gate)), None)
+    declared_off = ledger_not_answers(ledger)
+    listed = {p.lower() for p in ledger_people(ledger) or []}
+    replaced = []
+    for _, holder, old in gates:
+        if _gate_key(old) == _gate_key(gate):
+            continue
+        got = answer_standing(text, old, declared_off)
+        if holder.lower() in listed and (got is None or _answers_nothing(got["words"], declared_off)):
+            raise Refused(f"{e['id']} waits on {old}, on which no answer stands — one person's gate at a time: give "
+                          "what comes second an entry of its own")
+        replaced.append(old)
+    session = None
+    if replaced:
+        session = " ".join(str(by or "").split())
+        if not LOG_TOKEN_RE.fullmatch(session):
+            raise Refused(f"{gate} takes the place of {', '.join(replaced)}, which the Log records by a session — "
+                          "give its name")
+    now = same or gate
+    lines = [f"gate applied: {old} — by {session}; replaced by {now}" for old in replaced]
+    lines.append(f"asked again: {same}" if same else f"gate added: {gate}")
+    items = _blocked_without(e, replaced)
+    if same is None:
+        items.append(gate)
+    fields: dict[str, str | None] = {"Blocked by": _written_blocked(", ".join(items))}
+    fields.update(header)
+    if same is None or replaced or answer_standing(text, same, declared_off) is not None:
+        fields["Asks again"] = None
+    drop = [k for k, _ in GATE_SECTIONS] + (["covers"] if kind == "step" else [])
+    names = dict(GATE_SECTIONS)
+    new = [(f"{names[k]}:", f"**{names[k]}:** {written[k]}") for k, _ in GATE_SECTIONS if k in written]
+
+    def change(sections):
+        gone = [i for i, (lead, _) in enumerate(sections) if lead is not None and _section_key(lead) in drop]
+        kept = [s for i, s in enumerate(sections) if i not in gone]
+        at = gone[0] if gone else _section_place(kept)
+        return kept[:at] + new + kept[at:]
+    return _rewritten(text, "question" if kind == "decision" else "step", fields, change, lines, day)
+
+
+def _day_value(name: str, value: str | None) -> str | None:
+    if value is None:
+        return None
+    if not _real_day(value):
+        raise Refused(f"{name} is a date, YYYY-MM-DD, not {value!r}")
+    return value
+
+
+@_moved_scoped
+def ask_entry(text: str, ledger: str, person: str, question: Mapping[str, str], *, today: date | str,
+              scope: str | None = None, due: str | None = None, by: str | None = None) -> str:
+    """One open entry's text after ``person`` is asked ``question`` (``question_sections()``'s result or a mapping of
+    its keys), written whole in one write (v4.0, SPEC *Asking, stepping and answering*). ``by`` is the session, needed
+    where the question takes another gate's place."""
+    e = _moved_entry(text, ledger)
+    names = dict(GATE_SECTIONS)
+    if not isinstance(question, Mapping) or set(question) - set(QUESTION_SECTIONS) or "ask" not in question:
+        raise Refused("a question is a mapping with its ask, and context, recommended, caveats, lifts, answers")
+    written = {k: _section_words(names[k], k, v) for k, v in question.items()}
+    if scope is not None and not is_person(scope):
+        raise Refused(f"a scope is one name, not {scope!r}")
+    header: dict[str, str | None] = {"Due": _day_value("Due", due), "Scope": scope, "Doer": None}
+    if "ask" in e["fields"] or "ask" in _declared_keys(declared(ledger)[0]):
+        header["Ask"] = written.pop("ask")
+    out = _write_gate(text, ledger, "decision", person, written, header, today, by)
+    if "answers" in written or "lifts" in written:
+        entry_answers(out)  # refused when they cannot be offered
+    return out
+
+
+@_moved_scoped
+def step_entry(text: str, ledger: str, person: str, sentence: str, *, today: date | str, last: bool = False,
+               look: bool = False, context: str | None = None, due: str | None = None, doer: str | None = None,
+               by: str | None = None) -> str:
+    """One open entry's text after ``person`` is given the step ``sentence`` (v4.0): a ``**Last step:**`` with
+    ``last``, and a look's ``**Answers:**`` and ``**Lifts:**`` with ``look``."""
+    e = _moved_entry(text, ledger)
+    written = {"last step" if last else "step": _section_words("step", "step", sentence)}
+    if context is not None:
+        written["context"] = _section_words("Context", "context", context)
+    if look:
+        written["lifts"] = "Works"
+        written["answers"] = " | ".join(LIVE_LOOK_ANSWERS)
+    if doer is not None and doer_value(doer) is None:
+        raise Refused(f"a Doer is a repo's name, or `team <team>`, not {doer!r}")
+    header: dict[str, str | None] = {"Due": _day_value("Due", due), "Doer": doer, "Scope": None}
+    if "ask" in e["fields"]:
+        header["Ask"] = None
+    return _write_gate(text, ledger, "step", person, written, header, today, by)
+
+
+def _fold_words(words: str) -> str:
+    return " ".join(words.split()).rstrip(".").casefold()
+
+
+def _chosen_gate(e: Mapping, gate: str | None) -> tuple[str, str, str]:
+    """The person's gate of ``e`` that ``gate`` names, or its one."""
+    gates = _person_gates(e)
+    if gate is None:
+        if len(gates) != 1:
+            raise Refused(f"{e['id']} carries {len(gates) or 'no'} person's gate{'s' if gates else ''}"
+                          + (" — say which" if gates else ""))
+        return gates[0]
+    got = next((g for g in gates if _gate_key(g[2]) == _gate_key(gate)), None)
+    if got is None:
+        raise Refused(f"{e['id']} does not carry {gate}")
+    return got
+
+
+@_moved_scoped
+def answer_entry(text: str, ledger: str, words: str, by: str, *, today: date | str, gate: str | None = None,
+                 until: str | None = None, delegate: str | None = None, lift: bool = True) -> tuple[str, dict]:
+    """The person ``by`` answers ``words`` on one open entry (v4.0, SPEC *Asking, stepping and answering*):
+    ``(new_text, {"outcome", "gate", "last"})``, ``outcome`` one of ``lifted``, ``waiting`` and ``answered``, ``last``
+    whether a lifting answer finished a last step, so the caller archives the entry. ``until`` is a *Not yet*'s day,
+    ``delegate`` who answered for ``by``. With ``lift`` False a lifting answer is written ``answered`` too (an answer
+    whose asker is gone)."""
+    e = _moved_entry(text, ledger)
+    day = utc_day(today, "answer_entry()'s today")
+    kind, holder, gate = _chosen_gate(e, gate)
+    said = _log_words("answer", _one_line("the answer", words))
+    by = _listed_person(ledger, by)
+    if by.lower() != holder.lower() and (ledger_answered_by(ledger) or "owner").lower() != "any":
+        raise Refused(f"only {holder} answers {gate} where the ledger's `Answered by:` is owner, not {by}")
+    written = _gate_written(text, e, kind)
+    offered = written["answers"] or {"answers": [], "lifts": None}
+    who = by
+    if delegate is not None:
+        if kind != "decision":
+            raise Refused("not a decision")
+        if answer_standing(text, gate, ledger_not_answers(ledger)) is not None:
+            raise Refused("you answered")
+        if written["asks_again"] is not None and written["asks_again"] > day:
+            raise Refused(f"waiting until {written['asks_again']}: the person said not yet")
+        delegate = " ".join(str(delegate).split())
+        fault = delegate_problem(ledger, text, delegate, by)
+        if fault is not None:
+            raise Refused(fault)
+        if waiting_only(said):
+            raise Refused(f"{said!r} is the person's alone: a delegate never gives it")
+        labels = [split_answer(a)[0] for a in offered["answers"]]
+        fold = " ".join(said.split()).casefold()
+        if not any(" ".join(x.split()).casefold() == fold and not is_form(x) for x in labels):
+            raise Refused(f"a delegate answers with one of the entry's own answers, word for word, never a form"
+                          f"{' (' + ' | '.join(labels) + ')' if labels else ': it has none'}, not {said!r}")
+        spelled = next(d for d, p, _ in ledger_delegates(ledger) if d.lower() == delegate.lower())
+        who = _delegated_by(by, spelled, written["scope"])
+    fields: dict[str, str | None] = {"Asks again": None}
+    if waiting_only(said):
+        back = until or (date.fromisoformat(day) + timedelta(days=NOT_YET_DAYS)).isoformat()
+        if not _real_day(back) or back <= day:
+            raise Refused(f"a Not yet's day is a date after today ({day}), not {back!r}")
+        fields["Asks again"] = back
+        outcome, line = "waiting", f"kept waiting: {gate} — by {who}; answer \"{said}\"; asks again {back}"
+    else:
+        if until is not None:
+            raise Refused("only a Not yet takes a day")
+        if kind == "decision":
+            lifting = _fold_words(said) == LIFT_THE_HOLD or _lifting(said, offered["lifts"], offered["answers"])
+        else:
+            lifting = _fold_words(said) == (LOOK_DONE if written["look"] else STEP_DONE)
+        if lifting and lift:
+            items = _blocked_without(e, [gate])
+            fields = {"Blocked by": _written_blocked(", ".join(items)) or None}
+            if len(_person_gates(e)) == 1:
+                fields.update({"Due": None, "Asks again": None, "Doer": None, "Scope": None})
+            outcome, line = "lifted", f"gate lifted: {gate} — by {who}; answer \"{said}\""
+        else:
+            outcome, line = "answered", f"answered: {gate} — by {who}; answer \"{said}\""
+    out = _rewritten(text, "answer", fields, None, [line], day)
+    return out, {"outcome": outcome, "gate": gate, "last": outcome == "lifted" and written["last"]}
+
+
+@_moved_scoped
+def applied_gate(text: str, ledger: str, by: str, why: str, *, today: date | str, gate: str | None = None) -> str:
+    """One open entry's text with a gate on which an answer stands taken off, the work its answer asked for done
+    (v4.0): ``gate applied: <gate> — by <by>; <why>``. Refused where none stands, or it is **Not clear**."""
+    e = _moved_entry(text, ledger)
+    day = utc_day(today, "applied_gate()'s today")
+    _, _, gate = _chosen_gate(e, gate)
+    declared_off = ledger_not_answers(ledger)
+    got = answer_standing(text, gate, declared_off)
+    if got is None:
+        raise Refused(f"no answer stands on {gate} — a gate with no word of the person's is not applied")
+    if _answers_nothing(got["words"], declared_off):
+        raise Refused(f"the answer on {gate} is {got['words']!r}, which answers nothing — ask again")
+    session = " ".join(str(by or "").split())
+    if not LOG_TOKEN_RE.fullmatch(session):
+        raise Refused(f"who applied it, {session!r}, is a session's name of [A-Za-z0-9_.@/-]")
+    said = _one_line("why", why)
+    if said.startswith("covered by "):
+        raise Refused("a why may not begin `covered by `, which names a covering entry — say it in other words")
+    fields: dict[str, str | None] = {"Blocked by": _written_blocked(", ".join(_blocked_without(e, [gate]))) or None}
+    if len(_person_gates(e)) == 1:
+        fields.update({"Due": None, "Asks again": None, "Doer": None, "Scope": None})
+    return _rewritten(text, "applied", fields, None, [f"gate applied: {gate} — by {session}; {said}"], day)
+
+
+def _entry_delegate_problem(ledger: str, entry: str, delegate: str, person: str) -> str | None:
+    """``delegate_problem()`` over a moved ledger's entry (v4.0): the rules that have something to test."""
+    with prefixed(_spelled_names([entry]) | set(prefixes(ledger))):
+        found = entries(COMMENT_RE.sub("", str(entry)))
+        g = parse_gates(found[0]["blocked_raw"], moved=True) if found else None
+        if not g or not g["decisions"]:
+            return "not a decision"
+        holder = g["decisions"][0]
+        scope = _gate_written(entry, found[0], "decision")["scope"]
+    if scope is None:
+        return "no Scope"
+    people = ledger_people(ledger)
+    grants = ledger_delegates(ledger)
+    faulty = any(not why.startswith("ℹ") for _, why in _delegates_problems(_ledger_preamble(ledger), False, people))
+    granted = not faulty and any(
+        d.lower() == str(delegate).lower() and str(p).lower() == str(person).lower()
+        and scope.lower() in {s.lower() for s in scopes or []} for d, p, scopes in grants or [])
+    if not granted:
+        return DELEGATE_RULES[2].format(delegate=delegate, person=person, scope=scope)
+    on = {p.lower() for p in people or []}
+    anyone = (ledger_answered_by(ledger) or "owner").lower() == "any"
+    if person.lower() not in on or not (anyone or person.lower() == holder.lower()):
+        return DELEGATE_RULES[3].format(person=person)
+    return None

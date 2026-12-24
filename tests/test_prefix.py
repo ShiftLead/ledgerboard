@@ -438,6 +438,19 @@ class Command(unittest.TestCase):
                 self.assertEqual(read(d, "README.md"), "# Ledger\n\nLedgerboard: 4\n")
 
 
+@contextlib.contextmanager
+def before_the_move(d: str):
+    """A moved ledger's board takes no new `decide`, so an item asked there was added before the move."""
+    readme = Path(d, "README.md")
+    was = readme.read_text(encoding="utf-8")
+    assert "Ledgerboard: 4" in was, was
+    readme.write_text(was.replace("Ledgerboard: 4", "Ledgerboard: 2"), encoding="utf-8")
+    try:
+        yield
+    finally:
+        readme.write_text(was, encoding="utf-8")
+
+
 class Board(unittest.TestCase):
     ID = "2026-01-15-0a1b2c3d"
     DETAIL = ("--detail", json.dumps({"context": ["A test."], "question": "Go?", "recommended": "it is small."}))
@@ -454,9 +467,10 @@ class Board(unittest.TestCase):
     def test_a_snapshot_decided_with_a_lift(self):
         with tempfile.TemporaryDirectory() as tmp:
             d, board = self.make(tmp)
-            code, _, err = run(B.main, "add", "--board", board, "--id", self.ID, "--kind", "decide", "--text",
-                               "Go?", "--context", "SL-1 decision (pat)", "--parts", "td-2", "--due", "2026-02-01",
-                               "--answer", "Go", "--answer", "Hold", *self.DETAIL, "--today", TODAY)
+            with before_the_move(d):
+                code, _, err = run(B.main, "add", "--board", board, "--id", self.ID, "--kind", "decide", "--text",
+                                   "Go?", "--context", "SL-1 decision (pat)", "--parts", "td-2", "--due", "2026-02-01",
+                                   "--answer", "Go", "--answer", "Hold", *self.DETAIL, "--today", TODAY)
             self.assertEqual(code, 0, err)
             self.assertIn("Parts:** SL-002", read(board, f"{self.ID}.md"))
             code, out, err = run(B.main, "decide", "--board", board, "--id", self.ID, "--answer", "Go", "--by", "pat",
@@ -475,10 +489,11 @@ class Board(unittest.TestCase):
     def test_an_unlisted_part_is_refused_on_add_and_on_decide(self):
         with tempfile.TemporaryDirectory() as tmp:
             d, board = self.make(tmp)
-            code, _, err = self.add(board, "--parts", "XY-2")
-            self.assertEqual(code, 1, err)
-            self.assertIn("XY is no prefix of this ledger, which has SL, TD", err)
-            self.assertEqual(self.add(board, "--parts", "SL-002")[0], 0)
+            with before_the_move(d):
+                code, _, err = self.add(board, "--parts", "XY-2")
+                self.assertEqual(code, 1, err)
+                self.assertIn("XY is no prefix of this ledger, which has SL, TD", err)
+                self.assertEqual(self.add(board, "--parts", "SL-002")[0], 0)
             item = Path(board, f"{self.ID}.md")
             item.write_text(item.read_text(encoding="utf-8").replace("SL-002", "XY-002"), encoding="utf-8")
             entries = {t: read(d, f"{t}.md") for t in ("SL-001", "SL-002")}
@@ -499,7 +514,8 @@ class Board(unittest.TestCase):
     def test_a_part_with_another_of_the_ledgers_prefixes_lifts_and_is_flagged(self):
         with tempfile.TemporaryDirectory() as tmp:
             d, board = self.make(tmp)
-            self.assertEqual(self.add(board, "--parts", "SL-002")[0], 0)
+            with before_the_move(d):
+                self.assertEqual(self.add(board, "--parts", "SL-002")[0], 0)
             item = Path(board, f"{self.ID}.md")
             item.write_text(item.read_text(encoding="utf-8").replace("SL-002", "TD-002"), encoding="utf-8")
             code, _, err = run(B.main, "decide", "--board", board, "--id", self.ID, "--answer", "Go", "--by", "pat",
@@ -511,9 +527,10 @@ class Board(unittest.TestCase):
     def test_the_tree_verdicts_read_the_ledgers_prefixes(self):
         with tempfile.TemporaryDirectory() as tmp:
             d, board = self.make(tmp)
-            code, _, err = run(B.main, "add", "--board", board, "--id", self.ID, "--kind", "decide", "--text", "Go?",
-                               "--context", "SL-1 decision (pat)", "--due", "2026-02-01", "--answer", "Go",
-                               "--answer", "Hold", *self.DETAIL, "--today", TODAY)
+            with before_the_move(d):
+                code, _, err = run(B.main, "add", "--board", board, "--id", self.ID, "--kind", "decide", "--text",
+                                   "Go?", "--context", "SL-1 decision (pat)", "--due", "2026-02-01", "--answer", "Go",
+                                   "--answer", "Hold", *self.DETAIL, "--today", TODAY)
             self.assertEqual(code, 0, err)
             tree = {f"docs/{k}": v for k, v in files(os.path.join(tmp, "docs")).items()}
             form, items = L.lift_form(tree, "SL-001", "decision (pat)", "acme/tools")
