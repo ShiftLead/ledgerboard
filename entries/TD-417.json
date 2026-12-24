@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-417",
+ "holder": null,
  "branch": "build-td-417",
  "pr": 781,
  "entered_at": "2026-12-24T10:19:40Z",
@@ -14,7 +14,7 @@
  },
  "moves": 4,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -23,6 +23,11 @@
   "review": {
    "head": "450001656517687651dd143347b659fde832051b",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "450001656517687651dd143347b659fde832051b",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -206,6 +211,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T10:19:40Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 450001656517687651dd143347b659fde832051b against the Done when and ShiftLead's section 4.4b at b1d0232a4. The work is ready. At 4 a question files nothing, an until and a passed event lift, a broken check is filed once and not again while its entry is open, the 30-day wait and the 30-day note work, and no existing sweep expectation below 4 changed. I ran check-build and the sweep over a ledger of my own: a two-file write, a second one refused, evidence holding a heading and a section name kept on one line, and the filed entry resolved, dropped or superseded by the waiting one. Suite (651), fixtures (614) and ruff pass on the default Python; 3.10 is by the recorded precheck, not run again here. Two minor findings, both raised by the stage before and both confirmed here, neither blocking. 1. Once an entry about a closed lift is done, closed_lifts is ignored for that gate for good, so a second lift pull request closed unmerged files nothing and the gate is lifted again (_moved_sweep; reproduced). SPEC states it, and ShiftLead's TD-3632 is to replace 4.4b's \"closed unmerged\" words, so TD-420, which asks whether closed_lifts stays, is the place to settle it. 2. SPEC (A moved ledger's sweep) says a record's evidence is what the caller gave, but check_build() joins its whitespace and writes \"<!--\" as \"<! --\"; SPEC should say so.",
+   "by": "ao-ledgerboard-protected-read-td-417",
+   "to": "merge",
+   "head": "450001656517687651dd143347b659fde832051b",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-417",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T10:20:10Z",
+    "ended": "2026-12-24T10:23:55Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 535135,
+      "cache_write": 103754,
+      "input": 14,
+      "output": 6906,
+      "turns": 7,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.0752
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T10:23:55Z"
   }
  ],
  "intent": null,
@@ -240,5 +286,10 @@
   "ao-ledgerboard-protected-read-td-417": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "450001656517687651dd143347b659fde832051b",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
