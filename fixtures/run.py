@@ -68,6 +68,9 @@ Fixtures, each an invented input and its expected JSON:
   ``delegates_problems()`` and ``board_problems()`` (each with an ``old`` board, where the case gives one),
   ``delegation_covers()``, ``delegates_changed()`` and ``delegate_problem()``; or ``parse_decided_delegation()`` of a
   ``Decided`` value. A ``Refused`` is recorded as ``{"refused": why}``.
+- ``needs/cases.json`` → ``needs/expected.json`` (v4.0): ``person_needs()`` over ``needs/``'s ``ledger.md`` and
+  ``archive.md`` — a *Not yet* at its 29th and 30th day, a work order's line alone and after one, *Later*, a gate added
+  or reassigned after one, each kind of deferred gate, a gate with no sentence, and the gates that name no person.
 - ``sweep/cases.json`` → ``sweep/expected.json`` (v2.4): ``sweep()`` (``runs``, each on its own dates) and
   ``covers()`` over ``sweep/``'s ledger and boards, each read whole through ``load_board()`` (v3.0: a board
   names its file, its archive beside it as ``<stem>_archive.md``, or a ``dir``; ``to_close`` lists ids, ``covers()``
@@ -1289,6 +1292,21 @@ def in_flight_cases(L, spec: dict, files: dict[str, str]) -> dict:
     return out
 
 
+def needs_cases(L, spec: dict, root: Path = HERE) -> dict:
+    """``person_needs()`` (v4.0) over ``needs/``'s ledger and archive, once per ``days`` date with the case's
+    ``resolve``, once on the first with no resolver, and why each of ``refused``'s dates is refused."""
+    if not hasattr(L, "person_needs"):
+        return {"missing": "the module has no person_needs — older than v4.0"}
+    texts = [(root / "needs" / name).read_text(encoding="utf-8") for name in ("ledger.md", "archive.md")]
+    answers = spec["resolve"]
+
+    def resolve(item):
+        return tuple(answers[item])
+    return {"days": {day: L.person_needs(texts, day, resolve) for day in spec["days"]},
+            "no_resolver": L.person_needs(texts, spec["days"][0]),
+            "refused": {day: _refused(lambda day=day: L.person_needs(texts, day)) for day in spec["refused"]}}
+
+
 def near_cases(L, spec: dict, files: dict[str, str]) -> dict:
     """The near items (v3.6, TD-152): ``sweep()`` over each ``near`` case's own ``ledger.md`` and v3 board ``board/``,
     given under the first top-level board's ``url`` and ``basename``, and its ``other/`` board under the case's
@@ -1796,6 +1814,8 @@ def cases(L, root: Path):
     yield root / "verdict" / "expected.json", verdict_cases(L, spec, root)
     spec = json.loads((root / "status" / "cases.json").read_text(encoding="utf-8"))
     yield root / "status" / "expected.json", status_cases(L, spec)
+    spec = json.loads((root / "needs" / "cases.json").read_text(encoding="utf-8"))
+    yield root / "needs" / "expected.json", needs_cases(L, spec, root)  # v4.0
     spec = json.loads((root / "person_text" / "cases.json").read_text(encoding="utf-8"))
     yield root / "person_text" / "expected.json", person_text_cases(L, spec)  # v3.2
     spec = json.loads((root / "moved" / "cases.json").read_text(encoding="utf-8"))
