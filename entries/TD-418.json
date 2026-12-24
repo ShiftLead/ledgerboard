@@ -2,17 +2,18 @@
  "id": "TD-418",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-418",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-418",
  "pr": 795,
- "entered_at": "2026-12-24T20:35:28Z",
+ "entered_at": "2026-12-24T20:41:00Z",
  "counts": {
   "build:work-pushed": 2,
-  "review:changes-wanted": 1
+  "review:changes-wanted": 1,
+  "review:ship": 1
  },
- "moves": 3,
- "offers": 1,
+ "moves": 4,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -20,9 +21,9 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "3b393c890d0da01b90aedef0ea9d60a1ff5ee6e5",
+   "head": "7bf288a82add2d0361c6adda0ff1203bb9a6d6c0",
    "stage": "review",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -152,6 +153,59 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T20:35:28Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 7bf288a8 against the entry's Done when and ShiftLead's design 4.4b. The suite (675 tests), the 631 fixtures and ruff pass here. The four findings on 3b393c89 are fixed, each with its fixture. About 45 further heads, nearly all made by the real writers (presses, Done\u2026, looks, last steps with live checks, covered parts asked again, released, lifted and archived, moves through take-board), were judged as the design says, but for the first finding below. Neither finding blocks: the first errs towards refusing, the second is a file the board reader already reports. 1. Minor. ledgerboard/__init__.py, _account(): an entry that leaves its number AND loses its gate in one pull request is always flagged tripwire-unanswered. SPEC says such an entry \"is read at the new one\", but the code looks at the new number only to see whether the gate is still held; if not, it goes on with no head text, so no Log line is read. Reproduced with the writers: `number` then `found` on a plain step; `number` then `answer Go`; `number` then `ask` of a listed person in place of an unlisted one; `applied` on an answered gate, then `renumber`. Each road passes without the new number. The flag says \"no answer logged\", which is false. Likewise a covered part renumbered in the pull request that lifts its covering question flags both entries. Fix: judge the gate from the twin's text, or say in SPEC that a number is given in a pull request of its own, and have the flag say so. 2. Minor. uncovered_decisions(), the move: a board file the reader cannot parse as an item (its heading missing, say) is in the board's problems and not its items, so a move that leaves it on the board is not refused, though SPEC's aim is a board holding notes alone. Fix: refuse each of the board's problems too, or say in SPEC that they are the board check's.",
+   "by": "ao-ledgerboard-review-td-418",
+   "to": "protected-read",
+   "head": "7bf288a82add2d0361c6adda0ff1203bb9a6d6c0",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-418",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T20:35:44Z",
+    "ended": "2026-12-24T20:41:00Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 931241,
+      "cache_write": 117928,
+      "input": 20,
+      "output": 15371,
+      "turns": 10,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.4371
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-6": {
+      "input": 24,
+      "output": 18677,
+      "cache_read": 1259369,
+      "cache_write": 140595,
+      "turns": 12,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.7503
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T20:41:00Z"
   }
  ],
  "intent": null,
