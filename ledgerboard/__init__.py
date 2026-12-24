@@ -6729,7 +6729,7 @@ LOG_SHAPES = (
     # `<who>` may be `the person's session <name>`, and with no words the line ends after it
     ("sent-back", re.compile(r"sent back to design — by (?P<by>[^;\s](?:[^;]*[^;\s])?)(?:; (?P<why>\S.*))?")),
     ("check-filed", re.compile(rf"check filed: (?P<gate>until \d{{4}}-\d{{2}}-\d{{2}}|event \([a-z0-9-]+\)) — by "
-                               rf"(?P<by>{LOG_TOKEN}); (?P<entry>{ID_SHAPE})(?P<lift_closed>, lift closed)?")),
+                               rf"(?P<by>{LOG_TOKEN}); (?P<entry>{ID_SHAPE})")),
 )
 # The Status words, in two roles: the head words status_notes_to_log() reads (SPEC *The Log*), the four
 # of the target table and the reserved ones v2.5's migrate maps away; and the words an archived blocker's
@@ -6765,7 +6765,7 @@ def log_line(line: str, moved: bool = False) -> dict | None:
 
     v4.0 adds ``answered`` (delegated as above), ``asked-again``, ``gate-applied`` (``covered``, the covering
     entry, where the line says so), ``gate-found-done``, ``sent-back`` and ``check-filed`` (``entry``, the one the
-    gate sweep filed; ``lift_closed`` where the line ends so), and a ``kept-waiting`` line's
+    gate sweep filed), and a ``kept-waiting`` line's
     ``asks_again``; each is read in any ledger. With ``moved`` their prefixes make a line out of shape
     ``malformed``, as the earlier prefixes always do."""
     m = LOG_LINE_RE.match(line.rstrip("\r"))
@@ -7466,8 +7466,7 @@ def edit_entry(text: str, action: str, *, today: date | str | None = None, field
                 if rec and rec["kind"] == "filed" and rec.get("while") and _rename(rec["while"], old, new) != rec["while"]:
                     ln = ln.replace(f", while {rec['while']}: ", f", while {_rename(rec['while'], old, new)}: ", 1)
                 elif rec and rec["kind"] == "check-filed" and _rename(rec["entry"], old, new) != rec["entry"]:
-                    head, _, tail = ln.rpartition(rec["entry"])  # `, lift closed` may follow it
-                    ln = head + _rename(rec["entry"], old, new) + tail
+                    ln = ln.removesuffix(rec["entry"]) + _rename(rec["entry"], old, new)
                 lines.append(ln)
             if lines != rest.split("\n"):
                 sections[at] = (sections[at][0], "\n".join([first, *lines]))
@@ -9233,8 +9232,7 @@ def _read_entry_texts(entries: Sequence[str]) -> tuple[dict[int, str], dict[int,
 @_texts_scoped
 def sweep(entries: Iterable[str], boards: Sequence[Sequence], results: Mapping, today_utc: date | str,
           today_local: date | str, reask_days: int = SWEEP_REASK_DAYS, event_age_days: int = SWEEP_EVENT_AGE_DAYS,
-          repo: str = "", *, resolve: Resolve | None = None,
-          closed_lifts: Mapping[tuple[str, str], str] | None = None) -> dict:
+          repo: str = "", *, resolve: Resolve | None = None) -> dict:
     """What one sweep of this repo's ledger does (v2.4, SPEC *The gate sweep*): ``{to_file: {board: [item]},
     to_close: {board: [item id]}, lifts: [{id, gate, kind, evidence}], near: [{id, gate, board, items}]}``, each
     board named as ``covers()`` names it, and ``near`` (v3.6) one record per decide filed whose context names the
@@ -9256,8 +9254,7 @@ def sweep(entries: Iterable[str], boards: Sequence[Sequence], results: Mapping, 
     (``_deferred()``). One that raises propagates.
 
     A ledger that declares ``MOVED_MAJOR`` is swept otherwise (v4.0, SPEC *A moved ledger's sweep*,
-    ``_moved_sweep()``): ``closed_lifts`` is read there alone, ``{(TD-n, gate): evidence}`` for each gate whose
-    lift pull request was closed unmerged."""
+    ``_moved_sweep()``)."""
     today_u = date.fromisoformat(utc_day(today_utc, "today_utc"))
     if isinstance(today_local, datetime):
         today_local = today_local.date()  # the caller's own civil date: its zone is the caller's
@@ -9270,7 +9267,7 @@ def sweep(entries: Iterable[str], boards: Sequence[Sequence], results: Mapping, 
         raise Refused(f"repo is this repo's origin path (owner/name) or its basename, not {repo!r}")
     own = _own_board(boards, repo)
     if any(format_major(t) >= MOVED_MAJOR for t in entries):
-        return _moved_sweep(entries, own, results, today_u, today_l, event_age_days, closed_lifts or {}, resolve)
+        return _moved_sweep(entries, own, results, today_u, today_l, event_age_days, resolve)
     if own is None:
         raise Refused(f"boards holds no board of {repo}: its own board is where event items go")
     own_name = _board_name(own)
@@ -9453,12 +9450,14 @@ CHECK_WRONG = {
     "broken": ("A check that another entry waits on is broken", "its check is broken"),
     "impossible": ("A check that another entry waits on can no longer pass", "its check can no longer pass"),
     "waited": ("A check has held another entry for a long time", "its check has still not passed"),
-    "closed": ("Lifting a finished wait was closed without merging",
-               "the pull request that would have lifted it was closed unmerged"),
+    "unwritten": ("A finished wait could not be lifted", "lifting it could not be written"),
 }
 NOTE_DAYS = 30  # a moved board's note is archived from this many days after it was added
 CHECK_DONE = "{tid} waits on a check that can pass, on the person, or on neither."
 CHECK_FIX = "Repair the check, drop the gate, or ask the person on {tid}."
+# `unwritten`: the check passed already, so what is left to do is the lift
+UNWRITTEN_DONE = "{tid} no longer waits on `{gate}`, or waits on the person."
+UNWRITTEN_FIX = "Mend what refused the lift and lift the gate, or ask the person on {tid}."
 
 
 def check_build(entry_text: str, gate: str, wrong: str, *, evidence: str | None = None) -> dict:
@@ -9475,8 +9474,9 @@ def check_build(entry_text: str, gate: str, wrong: str, *, evidence: str | None 
     why = f"{e['id']}{named} waits on `{gate}`, and {said}."
     if evidence:
         why += f" What the sweep read: {evidence}"
+    fix, done = (UNWRITTEN_FIX, UNWRITTEN_DONE) if wrong == "unwritten" else (CHECK_FIX, CHECK_DONE)
     return {"id": e["id"], "gate": gate, "wrong": wrong, "evidence": evidence, "title": title, "why": why,
-            "fix": CHECK_FIX.format(tid=e["id"]), "done_when": CHECK_DONE.format(tid=e["id"])}
+            "fix": fix.format(tid=e["id"]), "done_when": done.format(tid=e["id"], gate=gate)}
 
 
 def check_filed(entry_text: str, gate: str) -> list[str]:
@@ -9485,12 +9485,10 @@ def check_filed(entry_text: str, gate: str) -> list[str]:
     return [r["entry"] for r in _log(entry_text) if r["kind"] == "check-filed" and _gate_key(r["gate"]) == key]
 
 
-def log_check_filed(entry_text: str, gate: str, filed: str, by: str, today: date | str, *,
-                    lift_closed: bool = False) -> str:
-    """The waiting entry with ``check filed: <gate> — by <by>; <filed>`` appended to its Log, ending
-    ``, lift closed`` where the entry was filed about a lift closed unmerged."""
+def log_check_filed(entry_text: str, gate: str, filed: str, by: str, today: date | str) -> str:
+    """The waiting entry with ``check filed: <gate> — by <by>; <filed>`` appended to its Log."""
     day = utc_day(today, "today")
-    line = f"check filed: {gate} — by {by}; {filed}" + (", lift closed" if lift_closed else "")
+    line = f"check filed: {gate} — by {by}; {filed}"
     return _rewritten(entry_text, "check filed", {}, None, [line], day)
 
 
@@ -9515,7 +9513,7 @@ def open_check_entry(entries: Iterable[str], entry_text: str, gate: str) -> str 
 
 
 def _moved_sweep(entries: Sequence[str], own: Sequence | None, results: Mapping, today_u: date, today_l: date,
-                 event_age_days: int, closed_lifts: Mapping, resolve: Resolve | None) -> dict:
+                 event_age_days: int, resolve: Resolve | None) -> dict:
     """``sweep()`` of a ledger that declares ``MOVED_MAJOR`` (v4.0, SPEC *A moved ledger's sweep*): ``{to_file,
     to_close, lifts, near, builds, unnumbered}``. No item is filed and no decision is looked at: ``to_close`` holds
     this repo's board's old notes, ``builds`` the ``check_build()`` records of the gates a session has to see to,
@@ -9528,7 +9526,6 @@ def _moved_sweep(entries: Sequence[str], own: Sequence | None, results: Mapping,
     texts, _, open_texts = _read_entry_texts(held)
     stand_ins = {_num(s): f for s, f in files.items()}
     gone = _archived_status("\n\n".join(texts[n] for n in sorted(texts) if n not in open_texts))
-    closed = {(_num(tid), _gate_key(g)): str(ev or "") for (tid, g), ev in closed_lifts.items()}
     lifts: list[dict] = []
     builds: list[dict] = []
     for num in sorted(n for n in open_texts if n not in stand_ins):
@@ -9543,38 +9540,26 @@ def _moved_sweep(entries: Sequence[str], own: Sequence | None, results: Mapping,
             if key in seen or not (gate.startswith("until ") or gate.startswith("event (")):
                 continue
             seen.add(key)
-            wrong, evidence = None, closed.get((num, key))
-            # a closed lift is work for a session once: with that work done, the gate is read as any other
-            if evidence is not None and any(
-                    r["kind"] == "check-filed" and r.get("lift_closed") and _gate_key(r["gate"]) == key
-                    and not _filed_standing(r["entry"], num, set(open_texts), gone, resolve) for r in _log(text)):
-                evidence = None
             if gate.startswith("until "):
-                if date.fromisoformat(gate[len("until "):]) > today_u:
-                    continue
-                if evidence is None:
+                if date.fromisoformat(gate[len("until "):]) <= today_u:
                     lifts.append({"id": tid, "gate": gate, "kind": "until", "evidence": "date reached"})
+                continue
+            got, read = _outcome(results, tid, gate[len("event ("): -1])
+            if got == "passed":
+                lifts.append({"id": tid, "gate": gate, "kind": "event", "evidence": read})
+                continue
+            if got in ("error", "impossible"):
+                wrong, evidence = {"error": "broken"}.get(got, got), read
+            else:  # `not yet`, or no outcome, which nothing else would ever say
+                try:
+                    since = gate_age(text, gate)
+                except Refused:
+                    since = None
+                # the wait is counted anew from the day an entry was last filed about it
+                last = _log_dates(text, "check-filed", key)
+                if since is None or (today_u - max([since, *last])).days < event_age_days:
                     continue
-                wrong = "closed"
-            else:
-                got, read = _outcome(results, tid, gate[len("event ("): -1])
-                if evidence is not None:
-                    wrong = "closed"
-                elif got == "passed":
-                    lifts.append({"id": tid, "gate": gate, "kind": "event", "evidence": read})
-                    continue
-                elif got in ("error", "impossible"):
-                    wrong, evidence = {"error": "broken"}.get(got, got), read
-                else:  # `not yet`, or no outcome, which nothing else would ever say
-                    try:
-                        since = gate_age(text, gate)
-                    except Refused:
-                        since = None
-                    # the wait is counted anew from the day an entry was last filed about it
-                    last = _log_dates(text, "check-filed", key)
-                    if since is None or (today_u - max([since, *last])).days < event_age_days:
-                        continue
-                    wrong, evidence = "waited", read
+                wrong, evidence = "waited", read
             if asked:
                 continue
             if any(_filed_standing(f, num, set(open_texts), gone, resolve) for f in check_filed(text, gate)):

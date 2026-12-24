@@ -93,7 +93,7 @@ Fixtures, each an invented input and its expected JSON:
   when a question is asked again, which board it is asked on, when an item already open stops one being filed, which
   answer owes a lift, and each condition of the close rule.
   ``moved`` (v4.0, TD-417): ``sweep()`` over ``sweep/moved/``'s ledger at 4, archive and board: a question with no
-  item, each kind of lift, each thing wrong with a gate, a filed entry open, archived and superseded, a note at 29 and
+  item, each kind of lift, each thing wrong with a gate, a lift filed as unwritten, a filed entry open, archived and superseded, a note at 29 and
   30 days and a file with no number; ``filed`` and ``rerun``, what the writer's two halves log and the sweep after.
   ``refused``: ``sweep()`` of the same ledger and boards given a bad ``repo``, a ``repo`` none of the boards is, or a
   negative ``reask_days``, and why it refuses each. ``answers`` (v3.3): ``sweep()`` over a ledger and a v3 board of
@@ -1256,31 +1256,34 @@ def sweep_cases(L, spec: dict, root: Path = HERE) -> dict:
 
 
 def moved_sweep_case(L, c: dict, files: dict[str, str]) -> dict:
-    """A moved ledger's sweep (v4.0): ``sweep()`` over ``c``'s ledger at 4, archive and board, with its
-    ``closed_lifts``. ``filed`` is each ``builds`` record filed as the writer does, ``check_build()``'s words and the
-    waiting entry's ``check filed`` line, under ids from ``first_id``; ``rerun`` is the sweep after that and after
+    """A moved ledger's sweep (v4.0): ``sweep()`` over ``c``'s ledger at 4, archive and board.
+    ``filed`` is each ``builds`` record filed as the writer does, ``check_build()``'s words and the waiting entry's
+    ``check filed`` line, under ids from ``first_id``, and after them one for each lift of ``c``'s ``unwritten``, as
+    a caller files one it could not write, with the words ``check_build()`` gives it; ``rerun`` is the sweep after that and after
     the old notes are closed, and ``bare`` the same ledger swept with no board."""
-    if "closed_lifts" not in inspect.signature(L.sweep).parameters:
-        return {"missing": "the module's sweep takes no closed_lifts — older than v4.0"}
+    if "unwritten" not in getattr(L, "CHECK_WRONG", {}):
+        return {"missing": "the module has no check_build for an unwritten lift — older than v4.0"}
     ledger, archive = files[c["ledger"]], files[c["archive"]]
     results = {(r[0], r[1]): (r[2], r[3]) if len(r) > 3 else r[2] for r in c["results"]}
-    closed = {(t, g): ev for t, g, ev in c["closed_lifts"]}
 
     def run(text, fs, boards=True):
         bs = [(c["url"], c["basename"], L.load_board(c["board"], dict_ls(fs), fs.get))] if boards else []
-        return L.sweep([text, archive], bs, results, c["today_utc"], c["today_local"], repo=c["repo"],
-                       closed_lifts=closed)
+        return L.sweep([text, archive], bs, results, c["today_utc"], c["today_local"], repo=c["repo"])
     got = run(ledger, files)
     after, filed, added = ledger, [], ""
-    for n, b in enumerate(got["builds"], c["first_id"]):
-        new, at = f"TD-{n}", after.index(f"## {b['id']}:")
+    for n, b in enumerate([*got["builds"], *c["unwritten"]], c["first_id"]):
+        owed = isinstance(b, list)  # a lift the caller could not write: [TD-n, gate, evidence]
+        tid = b[0] if owed else b["id"]
+        new, at = f"TD-{n}", after.index(f"## {tid}:")
         nxt = after.find("\n## ", at)
         entry = after[at: nxt if nxt >= 0 else len(after)].rstrip("\n") + "\n"
-        logged = L.log_check_filed(entry, b["gate"], new, c["by"], c["today_utc"], lift_closed=b["wrong"] == "closed")
+        if owed:
+            b = L.check_build(entry, b[1], "unwritten", evidence=b[2])
+        logged = L.log_check_filed(entry, b["gate"], new, c["by"], c["today_utc"])
         after = after[:at] + logged + after[at + len(entry):]
         added += (f"\n## {new}: {b['title']}\n\n**Priority:** Medium\n**Added:** {c['today_utc']}\n**Status:** Open\n"
                   f"**Kind:** build\n\n**Why:** {b['why']}\n\n**Fix:** {b['fix']}\n\n**Done when:** {b['done_when']}\n")
-        filed.append({"id": new, "waiting": logged.rstrip("\n").split("\n")[-1]})
+        filed.append({"id": new, "waiting": logged.rstrip("\n").split("\n")[-1], **({"record": b} if owed else {})})
     first = after.index("\n## TD-") + 1
     after = after[:first] + added.lstrip("\n") + "\n" + after[first:]
     moved = dict(files)
