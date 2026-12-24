@@ -3295,6 +3295,61 @@ with `ledger.py ask` and closes with `board.py done`, or files with `--own`; one
 mend; or a `.md` file in the board's directory that the read skipped (no header fields, no `## ` line, unreadable, or
 not named `<id>.md`), listed by its file name. So it exits 0 only when the board holds notes alone.
 
+### A person's write, judged (v4.0)
+
+A tool that presses for a person, or sweeps, lands its write as a pull request it merges at once. In a moved ledger
+`person_pr_verdict(base_tree, head_tree, subject, created_at=None, merged_at=None, *, resolve=None)`, in
+`ledger.py` beside the planners it runs, proves that the diff is exactly what the writers make of that write: it
+reads the parameters from the head, **makes the write again from the base, and compares every file byte for byte**.
+It returns `{carve_out, flags, review, events}` as the other verdicts do, `flags` always empty. It takes the place,
+in a moved repo, of the board edit, decide lift, ledger lift and question verdicts (*The merge gate's verdicts*),
+which judge a repo that has not moved as before. It proves the shape of a write, never who pressed: whose pull
+request it is, is the consumer's to check.
+
+The trees map paths to texts and hold **the whole ledger**, `archive/` and `unnumbered/` included, **and every other
+path the pull request changes**. A file they leave out is not judged, and to the writers is not there: with a waiting
+live check missing from both, an archive that leaves it ungated passes. `created_at` is the pull request's opening day,
+the UTC clock's when not given, and `merged_at` its merge's. The new Log lines carry one date, and it and a note's
+`Closed:` are no more than a day before the first and a day after it, and no later than the second. A line an entry
+already had is not new, under the file name a number takes from it or with its relative links rewritten by a move.
+`resolve` is `pickable()`'s.
+
+**The commit subject of a person's write** is written by `person_subject(tool, action, args, session=None)` and
+read by `person_subject_parts()`: `<tool>: person <action> <args> (session <name>)`, `session` else `n/a`. One
+subject is one write. A gate sweep's lifts keep their own subject (`sweep_subject()`).
+
+| `action` | `args` | The write made again |
+|---|---|---|
+| `answer` | the entry's id | `answer` (*Asking, stepping and answering*): a lifting answer, *Done*, *Works*, **Lift the hold**, a *Not yet* with its day, any other words, a delegate's answer |
+| `ask`, `step` | the entry's id | `ask`, `step` |
+| `done`, `design` | the entry's id | **Done…** and **Back to design…** (*Closing by hand and sending back to design*) |
+| `archive` | the entry's id | `archive`, Resolved or Dropped, as the tool makes it for a person's answer or a design's last part |
+| `number` | `TD-n=<file name without .md>`, one each | `number` |
+| `check-build` | the waiting entry's id, the new entry's | the sweep's `check-build` |
+| `notes` | the items' ids | each a `Kind: fyi` item added 30 days (`NOTE_DAYS`) or more before the day it is closed, closed by the board's `done` edit, its why any words, and moved under `archive/` |
+
+Each passes with the other files the same write changes and no more: the covered parts', the files a move repoints,
+and at an archive the live checks that waited, gated by the base's `Live ref:` line.
+
+**What takes ordinary review**, though a writer could make it:
+- **a delegate's answer** no grant of the base ledger covers, over the base entry's `Scope:`;
+- **a question that stands under a `Scope:`** at the head: only a reviewed pull request gives an entry one;
+- **a release**: an `ask` or a `step` that lets a covered part go is a session's work;
+- **an `archive` with no ground**: the base entry holds no answer of the person's to a question (one standing on
+  each `decision` it carries, with no `step` beside; or, with no gate left, a `decision` lifted by an answer as the
+  newest of its gates' Log lines), and is no `Kind: design-first` entry whose parts, one at least, are all archived;
+- a step found done, `applied`, and every write the table does not name.
+
+**An `archive`'s ground is coarser than the answer.** Which answer asks for an archive is in the home's record, not in
+the ledger, so any lifting answer to a `decision` that is still the newest of its gates' Log lines is ground, whatever
+it said and however old: after a *Go* that sent the work to be built, an archive as Resolved passes with nothing built.
+Whether to archive is the caller's to have right.
+
+`review` names the first of these that holds, or `person-not-moved` (the base ledger declares less than 4),
+`person-subject`, `person-date`, `person-log` (the head's Log or files hold no such write), `person-refused` (a
+writer refuses it) or `person-bytes`, which names the files that differ; `person-files`, `person-note` and
+`person-unread` say a file the write names is missing or cannot be read; a sweep's lifts give their own kinds.
+
 ## Text a person reads (v3.2)
 
 Text that waits on a person — a board item's question and its answers, an entry's Ask and Answers, a title — is
@@ -4328,6 +4383,9 @@ the Log line's `, lift closed`, built for TD-417 and in no release, are gone.
 **v4.0 files an entry with no number** (TD-409; *A moved ledger*): `unnumbered/` in a ledger at 4, which `load()`,
 `person_needs()`, `check()`, `pickable()` and `v2_problems()` read; `ledger.py new --unnumbered` and `number`; the flag
 `names-unnumbered`. A ledger below 4 is read and written as before: its `unnumbered/` is not read.
+
+**v4.0 judges a person's write** (TD-415; *A person's write, judged*): `person_pr_verdict()` in `ledger.py`,
+`person_subject()` and `person_subject_parts()`. The other verdicts are unchanged.
 
 ## Appendix: grammar
 

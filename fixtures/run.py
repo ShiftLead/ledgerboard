@@ -111,6 +111,11 @@ Fixtures, each an invented input and its expected JSON:
   ``decision`` with a ``Scope``, each kind of ``step``, a look, a question with ``Covers``, a covered part with no Ask,
   an Ask left behind by ``gate applied`` and by a step, and each flag. ``ledger/unmoved.md`` is its like below 4,
   whose expected JSON is what the reader before this format wrote.
+- ``person_verdict/cases.json`` → ``person_verdict/expected.json`` (v4.0, TD-415): ``person_pr_verdict()`` of each
+  case's base tree and head (the base with the case's ``head`` files written, a null one removed): each press and
+  sweep write as the writers make it, and the heads that take review. For each case that passes, the head is judged
+  again with a byte of each file changed, a file beside them, each live check it gates left out or gated on another
+  ref, and a ``Live ref:`` line only the head has; each must give a review's kind.
 - ``moved/cases.json`` → ``moved/expected.json`` (v4.0, TD-407): ``person_gate()`` and ``answer_standing()`` of
   ``ledger/moved.md``'s entries (an answer that stands, one after **Not clear**, one with a ``kept waiting`` after
   it), the new Log lines as ``log_line()`` reads them, and the preamble readers with their faults.
@@ -1925,6 +1930,54 @@ def cases(L, root: Path):
     yield root / "person_text" / "expected.json", person_text_cases(L, spec)  # v3.2
     spec = json.loads((root / "moved" / "cases.json").read_text(encoding="utf-8"))
     yield root / "moved" / "expected.json", moved_cases(L, spec, root)  # v4.0
+    spec = json.loads((root / "person_verdict" / "cases.json").read_text(encoding="utf-8"))
+    yield root / "person_verdict" / "expected.json", person_verdict_cases(L, spec)  # v4.0
+
+
+def person_verdict_cases(L, spec: dict) -> dict:
+    """``person_pr_verdict()`` (v4.0) of each case's base tree and head (the base with ``head``'s files written, a null
+    one removed), and, for each that passes, of the head changed in every way that must send it to review: a byte of
+    each file it writes, each live check it gates left as it was, that check gated on another ref, a file beside
+    them, and, where it gates one, a ``Live ref:`` line that only the head has."""
+    if not hasattr(L, "person_subject"):
+        return {"missing": "the module has no person_subject — older than v4.0"}
+    verdict = importlib.import_module(f"{L.__name__}.ledger").person_pr_verdict
+    out = {}
+    for c in spec["cases"]:
+        base = c["base"]
+        head = dict(base)
+        for path, text in c["head"].items():
+            if text is None:
+                del head[path]
+            else:
+                head[path] = text
+
+        def judged(h, b=base, c=c):
+            got = verdict(b, h, c["subject"], c.get("created_at", spec["created_at"]), c.get("merged_at"))
+            return {**got, "review": [list(r) for r in got["review"]]}
+
+        def sent(h, b=base, judged=judged):  # the kind alone: the words name what differs
+            got = judged(h, b)
+            return "passed" if got["carve_out"] else got["review"][0][0]
+        first = judged(head)
+        record = {"verdict": first}
+        if first["carve_out"]:
+            written = [p for p in c["head"] if p in head]
+            record["a byte changed"] = {p: sent({**head, p: head[p].replace("e", "E", 1)}) for p in written}
+            record["a file beside them"] = sent({**head, "docs/ledger/TD-900.md": "## TD-900: Extra\n"})
+            record["a file outside the ledger"] = sent({**head, "tool.py": "pass\n"})
+            gated = [p for p in written if p in base and "gate added: event (live" in head[p]
+                     and head[p] != base[p]]
+            for p in gated:
+                record[f"{p} left out"] = sent({**head, p: base[p]})
+                record[f"{p} gated on another ref"] = sent(
+                    {**head, p: head[p].replace("@promote/live", "@main")})
+            readme = "docs/ledger/README.md"
+            if gated:
+                bare = "".join(x for x in base[readme].splitlines(True) if not x.startswith("Live ref:"))
+                record["a Live ref: line only the head has"] = sent(head, {**base, readme: bare})
+        out[c["name"]] = record
+    return out
 
 
 def moved_cases(L, spec: dict, root: Path) -> dict:
