@@ -1562,9 +1562,10 @@ def plan_renumber(led: Ledger, tid: str, new: str, *, take: str | None = None, a
     changes: dict[str, str | None] = {path: None, dst: out}
     rx = re.compile(rf"(?:{'|'.join(_names(led))})-0*{_num(old)}(?!\d)")
     for p in _referrers(led):
-        if p == path or not rx.search(led.files[p]):
-            continue
         t = _as_entry(p, led.files[p])
+        # a Covers item counts by its number alone (v4.0), so under a prefix ``rx`` does not know too
+        if p == path or not (rx.search(t) or _num(old) in _listed_parts(t)):
+            continue
         try:
             with prefixed(_names(led)):  # v4.0
                 got = edit_entry(t, "rename_ref", old=old, new=new, same_entry=True)

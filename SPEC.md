@@ -1092,8 +1092,10 @@ vocabulary, a `Blocked by` item, a cycle) is `check()`'s, which the caller runs 
 - **renumber** (`new`) rewrites the heading's id to another number; Log lines are history, and keep
   theirs. **rename_ref** (`old`, `new`) rewrites that id in `Blocked by`, `Part of` and a `filed by`
   line's `while`, never other Log prose. With `same_entry` (v4.0: the two ids are one entry's, as a renumber's
-  are) it rewrites it in `**Covers:**` too: each item of the lead's line that is that id, comments and other
-  words left as written. An archive as Superseded passes no `same_entry`: a successor is another entry, which a
+  are) it rewrites it in `**Covers:**` too, reading the list as covering does: comments dropped, then the first
+  line with words after the lead, split at its commas. Each item there with `old`'s number, under any prefix, is
+  written `new`; comments and other words are left as written. It is refused where the list would still read the old
+  number (a comment inside the id, say). An archive as Superseded passes no `same_entry`: a successor is another entry, which a
   question covers only once `ask` names it. A local id matches by number; another repo's id matches as
   `<repo>#TD-n`. A `Blocked by` that then names an id twice keeps its first copy (v2.4).
 
