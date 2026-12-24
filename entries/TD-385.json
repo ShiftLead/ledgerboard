@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-385",
+ "holder": null,
  "branch": "build-td-385",
  "pr": 763,
  "entered_at": "2026-12-24T02:43:51Z",
@@ -14,7 +14,7 @@
  },
  "moves": 4,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -23,6 +23,11 @@
   "review": {
    "head": "b9f5d850f730624194d0f37c3a30feb31344795d",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "b9f5d850f730624194d0f37c3a30feb31344795d",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -206,6 +211,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T02:43:51Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at b9f5d850. 634 unit tests and 584 fixtures pass on the machine python and on 3.10.22, ruff passes, cadence/precheck is green, and it merges cleanly with main at 24701fac. The entry Fix is met: SPEC.md and lift_gate() say when an emptied field stays, and set keeps the comments on a lift, an override and a reassign, with fixtures. Also run by hand, all correct: an emptied field with a retitle and another field in the same set, two comments, a comment written twice in the old field, a comment before the items, a reassign with --ask, a Blocked by not last in the header, and a set that drops no decision. 1. Minor, not blocking (the last review raised it too, and I confirmed it): SPEC.md \"Comments in the header\" says set writes those old comments the value does not already hold, but a value repeating only one of two comments (`event (ships) <!-- c1 -->` on `decision (Robin), event (ships) <!-- c1 --> <!-- c2 -->`) is refused, nothing written. Nothing is lost; a later wording change could say a value holding a comment is taken only when it matches the field as the lift or reassign leaves it.",
+   "by": "ao-ledgerboard-protected-read-td-385",
+   "to": "merge",
+   "head": "b9f5d850f730624194d0f37c3a30feb31344795d",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-385",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.357 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T02:44:25Z",
+    "ended": "2026-12-24T02:50:24Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 337955,
+      "cache_write": 58679,
+      "input": 12,
+      "output": 3926,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6156
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T02:50:24Z"
   }
  ],
  "intent": null,
@@ -240,5 +286,10 @@
   "ao-ledgerboard-protected-read-td-385": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "b9f5d850f730624194d0f37c3a30feb31344795d",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
