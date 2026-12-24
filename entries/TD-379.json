@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-379",
+ "holder": null,
  "branch": "build-td-379",
  "pr": 760,
  "entered_at": "2026-12-24T01:57:50Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "5b5691c03d942be5d6f3901fa9a3588bbd17936f",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "5b5691c03d942be5d6f3901fa9a3588bbd17936f",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T01:57:50Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 5b5691c0. Suite (629) and fixtures (574) pass at the head. With (own, moved) cut to (moved,), the new tripwire case is the only verdict that changes: its flag is lost, so the lift passes. Of the accepted forms only the own-move one equals the head's answer, so the case holds what the entry's Fix asks for, and keeping the form is right. SPEC already states both forms; no behaviour changes. Finding 1 (nit, not blocking, same as the earlier read's): the case's directory name is 169 characters, so repo paths reach 256 (198 on main); a shorter name would do.",
+   "by": "ao-ledgerboard-protected-read-td-379",
+   "to": "merge",
+   "head": "5b5691c03d942be5d6f3901fa9a3588bbd17936f",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-379",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.357 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T01:58:16Z",
+    "ended": "2026-12-24T02:01:21Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 257839,
+      "cache_write": 58052,
+      "input": 10,
+      "output": 3636,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.5887
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T02:01:21Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-379": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "5b5691c03d942be5d6f3901fa9a3588bbd17936f",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
