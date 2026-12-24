@@ -52,9 +52,9 @@ file of cases, or both — and its expected JSON; the list at the top of `fixtur
   sweeps, sessions, or logic that knows either consumer. The module reads no file; the writers read
   and write only the files they are given. `tests/test_boundary.py` refuses a file read in
   the module, and a process call or a network import in any of the three files; it does not check
-  which files the writers touch. What a caller needs from outside the text is passed in (the cross-repo resolver of `pickable()`). Two named exceptions: the release header's
+  which files the writers touch. What a caller needs from outside the text is passed in (the cross-repo resolver of `pickable()`). Three named exceptions: the release header's
   SYNCED FILE line names agent-cadence as the vendoring repo, and the subject parser still reads the
-  three `shiftlead: …` insert subjects written before ledgerboard existed.
+  three `shiftlead: …` insert subjects written before ledgerboard existed; and `take-board` (v4.0, *Moving a repo*) knows by their words the two lines a home wrote on a board about a stopped seat or audit.
 - **Public repo:** fixtures are invented, never copied from a real repo's ledger or board; no
   person's or machine's name, and no private repo's contents or internal paths, in code, comments
   or fixtures.

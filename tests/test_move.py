@@ -1,0 +1,150 @@
+"""*Moving a repo* (SPEC): what one fixture command cannot show of ``take-board`` and ``migrate-body`` — a second run,
+what ``person_needs()`` reads of the moved entries, and that what was filed is finished by the person's answer."""
+
+import contextlib
+import io
+import json
+import os
+import tempfile
+import unittest
+from pathlib import Path
+
+import ledgerboard as L
+from ledgerboard import ledger
+
+ROOT = Path(__file__).resolve().parents[1]
+CASES = {c["name"]: c for c in json.loads((ROOT / "fixtures" / "move" / "cases.json").read_text("utf-8"))["cases"]}
+
+
+class Moved(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        here = os.getcwd()
+        self.addCleanup(os.chdir, here)
+        os.chdir(tmp.name)
+
+    def run_case(self, name):
+        case = CASES[name]
+        for rel, text in case["files"].items():
+            Path(rel).parent.mkdir(parents=True, exist_ok=True)
+            Path(rel).write_text(text, "utf-8")
+        return self.run_writer(*case["argv"])
+
+    def run_writer(self, *argv):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            code = ledger.main(list(argv))
+        return code, json.loads(out.getvalue() or "null")
+
+    def files(self):
+        return {str(p): p.read_text("utf-8") for p in sorted(Path().rglob("*.md"))}
+
+    def needs(self, today):
+        return L.person_needs(L.load("ledger", ledger.Ledger.open("ledger").ls, ledger.Ledger.open("ledger").read),
+                              today)
+
+    def picked(self, tid, today="2026-01-16"):
+        text, arch = ledger.Ledger.open("ledger").texts()
+        got = L.pickable(text, arch, today=today)
+        return next(r["pickable"] for r in got["entries"] if r["id"] == tid)
+
+    def test_a_second_run_changes_nothing(self):
+        for name in ("two_steps_one_entry", "own_question_decided", "watch_until", "lifted_question"):
+            with self.subTest(name), tempfile.TemporaryDirectory() as d:
+                os.chdir(d)
+                self.assertEqual(self.run_case(name)[0], 0)
+                before = self.files()
+                argv = CASES[name]["argv"]
+                code, got = self.run_writer(*(argv[: argv.index("--id")] if "--id" in argv else argv))
+                self.assertEqual((code, got["rows"], got["listed"]), (0, [r for r in got["rows"] if r["row"] == "note"], []))
+                self.assertEqual(self.files(), before)
+                os.chdir("/")
+
+    def test_a_listed_item_stays_and_the_rest_moves(self):
+        case = CASES["other_words_listed"]
+        files = dict(case["files"])
+        files["user_attention/2026-01-05-00000009.md"] = (
+            "## Deploy the worker.\n\n**Kind:** act\n**Added:** 2026-01-05\n**Due:** 2026-01-20\n")
+        for rel, text in files.items():
+            Path(rel).parent.mkdir(parents=True, exist_ok=True)
+            Path(rel).write_text(text, "utf-8")
+        code, got = self.run_writer(*case["argv"])
+        self.assertEqual(code, 1)
+        self.assertEqual([x["item"] for x in got["listed"]], ["2026-01-05-00000001"])
+        self.assertTrue(Path("user_attention/2026-01-05-00000001.md").exists())
+        self.assertFalse(Path("user_attention/2026-01-05-00000009.md").exists())
+        again = case["argv"][: case["argv"].index("--id")]
+        code, got = self.run_writer(*again, "--own", "2026-01-05-00000001", "--id", "TD-20")
+        self.assertEqual((code, got["listed"]), (0, []))
+        self.assertEqual([p.name for p in Path("user_attention").glob("*.md")], ["README.md"])
+
+    def test_a_work_order_is_returned_from_the_third_day_and_never_waiting(self):
+        self.run_case("work_order_line")
+        self.run_writer("migrate-body", "--ledger", "ledger", "--today", "2026-01-15", "--json")
+        self.assertNotIn("Asks again", self.files()["ledger/TD-001.md"])
+        states = [self.needs(day)[0]["state"] for day in ("2026-01-08", "2026-01-09", "2026-03-01")]
+        self.assertEqual(states, ["answered", "returned", "returned"])
+
+    def test_a_waiting_only_decision_waits_until_its_day(self):
+        self.run_case("decision_waiting_only")
+        self.assertNotIn("answered:", self.files()["ledger/TD-001.md"])
+        self.assertEqual([self.needs(d)[0]["state"] for d in ("2026-02-04", "2026-02-05")], ["waiting", "now"])
+
+    def test_a_hidden_step_is_not_waiting(self):
+        self.run_case("step_hidden")
+        text = self.files()["ledger/TD-011.md"]
+        self.assertIn("the board hid this until 2026-03-01", text)
+        self.assertNotIn("Asks again", text)
+        self.assertEqual(self.needs("2026-01-15")[0]["state"], "now")
+
+    def test_a_migrated_not_yet(self):
+        for name, day in (("migrate_not_yet", "2026-02-04"), ("migrate_work_order", None), ("migrate_later", None),
+                          ("migrate_work_order_after_not_yet", None), ("migrate_added_again", None),
+                          ("migrate_not_yet_below_4", None)):
+            with self.subTest(name), tempfile.TemporaryDirectory() as d:
+                os.chdir(d)
+                self.assertEqual(self.run_case(name)[0], 0)
+                text = self.files()["ledger/TD-001.md"]
+                if day:
+                    self.assertIn(f"**Asks again:** {day}\n", text)
+                else:
+                    self.assertNotIn("Asks again", text)
+                os.chdir("/")
+
+    def test_what_was_filed_is_finished_by_the_answer(self):
+        # a step filed on its own carries a Last step, so Done (a look's Works) archives it
+        for name, word in (("step_no_entry", "Done"), ("look_own", "Works")):
+            with self.subTest(name), tempfile.TemporaryDirectory() as d:
+                os.chdir(d)
+                self.run_case(name)
+                text = self.files()["ledger/TD-011.md"]
+                self.assertIn("**Last step:**", text)
+                self.assertNotIn("**Step:**", text)
+                code, got = self.run_writer("answer", "TD-11", word, "--by", "Pat", "--ledger", "ledger", "--json")
+                self.assertEqual((code, got["archived"]), (0, True), got)
+                os.chdir("/")
+
+    def test_a_question_filed_or_parted_is_pickable_once_lifted(self):
+        for name, who, word in (("decide_own_undecided", "Pat", "Blue"), ("migrate_parts_two_people", "Robin", "Go")):
+            with self.subTest(name), tempfile.TemporaryDirectory() as d:
+                os.chdir(d)
+                self.assertEqual(self.run_case(name)[0], 0)
+                self.assertFalse(self.picked("TD-011"))
+                code, got = self.run_writer("answer", "TD-11", word, "--by", who, "--ledger", "ledger",
+                                            "--today", "2026-01-16", "--json")
+                self.assertEqual((code, got["outcome"]), (0, "lifted"), got)
+                self.assertTrue(self.picked("TD-011"))
+                os.chdir("/")
+
+    def test_the_moved_ledger_stands_without_an_error(self):
+        for name, case in CASES.items():
+            with self.subTest(name), tempfile.TemporaryDirectory() as d:
+                os.chdir(d)
+                if self.run_case(name)[0] == 0 and case["argv"][0] == "take-board":
+                    self.assertEqual(self.run_writer("--check", "--ledger", "ledger", "--json")[0], 0)
+                os.chdir("/")
+
+
+if __name__ == "__main__":
+    unittest.main()
