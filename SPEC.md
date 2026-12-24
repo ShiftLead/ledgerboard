@@ -650,7 +650,7 @@ drawn for it.
   the entry. Every other reader reads headings with ids and passes it by: it is not ranked, and the gate sweep
   lifts none of its gates, naming its file alone (*A moved ledger's sweep*).
 - **What it names follows.** `renumber` and an archive as Superseded rewrite its `Blocked by`, `Part of` and Log
-  `while` as they rewrite a numbered entry's, and an archive as Dropped is refused while it is `Blocked by` the
+  `while` as they rewrite a numbered entry's (`renumber` its `**Covers:**` too), and an archive as Dropped is refused while it is `Blocked by` the
   entry. `archive_plan()` names it, in `rewire` and in a refusal, by its file, and so does `step --last-step`
   where it says what waits.
 - **Nothing may name it**, since its name goes when its number is given: `check()` flags an open entry that writes
@@ -1091,7 +1091,12 @@ vocabulary, a `Blocked by` item, a cycle) is `check()`'s, which the caller runs 
   why — was: <old Status>`.)
 - **renumber** (`new`) rewrites the heading's id to another number; Log lines are history, and keep
   theirs. **rename_ref** (`old`, `new`) rewrites that id in `Blocked by`, `Part of` and a `filed by`
-  line's `while`, never other Log prose. A local id matches by number; another repo's id matches as
+  line's `while`, never other Log prose. With `same_entry` (v4.0: the two ids are one entry's, as a renumber's
+  are) it rewrites it in `**Covers:**` too, reading the list as covering does: comments dropped, then the first
+  line with words after the lead, split at its commas. Each item there with `old`'s number, under any prefix, is
+  written `new`; comments and other words are left as written. It is refused where the list would still read the old
+  number (a comment inside the id, say). An archive as Superseded passes no `same_entry`: a successor is another entry, which a
+  question covers only once `ask` names it. A local id matches by number; another repo's id matches as
   `<repo>#TD-n`. A `Blocked by` that then names an id twice keeps its first copy (v2.4).
 
 **Lifting a gate** (v2.4) is one text edit, `lift_gate(text, gate, by, *, answer, evidence, suffix, override,
@@ -2902,9 +2907,11 @@ bytes of the file it names.
 - **`reopen TD-n --why "<words>"`** — an archived entry reopened (`edit_entry()`'s reopened form) and its file moved
   back into the ledger;
 - **`renumber TD-n --id TD-m`** — an open entry given the id the caller took (`--take`, its nonce, written as `Id
-  take`): its file and heading, every entry's Blocked by, Part of and Log `while` naming it, and its rank line.
+  take`): its file and heading, every entry's Blocked by, Part of, `**Covers:**` and Log `while` naming it, and
+  its rank line, so a covered part stays covered under its new id (v4.0).
   Refused for an archived entry, for `TD-0`, for an id the ledger or its archive holds, and when an entry names
-  the old id in its `Blocked by`, its `Part of` or a `filed by` Log line's `while` but `edit_entry()` refuses it
+  the old id in its `Blocked by`, its `Part of`, its `**Covers:**` or a `filed by` Log line's `while` but
+  `edit_entry()` refuses it
   (a header field given twice, say), so none of those is left naming the old id (v4.0). The lines that still name the old
   id in prose, in the ledger and in `--also`'s files, are listed (`mentions`) for the caller to judge; prose is
   never rewritten.
@@ -4164,6 +4171,11 @@ that `edit_entry()` refuses, and whose `filed by` Log line names the renumbered 
 `renumber`, as one naming it in `Blocked by` or `Part of` always did. v3.5 skipped such an entry as naming the id
 in prose only and wrote the renumber, its `while` left on the old id and listed under `mentions`. An entry that
 names the id only in other prose is still skipped and listed; nothing that is read changes.
+
+**v4.0 renumbers a covered part** (TD-437; *The ledger writer*, *Edits*): `renumber` rewrites the old id in every
+`**Covers:**` that lists it, by `rename_ref`'s `same_entry`, and refuses where an entry listing it cannot be
+rewritten. Before, a covered part with no `**Ask:**` was refused a new id, and one with its own was renumbered and
+covered no more. Nothing that is read changes.
 
 **v4.0 writes nothing for an edit that changes nothing** (TD-283; *The board writer*): `plan_edit()` compares the
 item's new text with its file, so a `due` or `snooze` to the date the item already carries returns a plan with no
