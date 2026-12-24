@@ -88,6 +88,21 @@
   "refused": [],
   "tripwire": []
  },
+ "a covering question moved off a person People does not list, its parts kept": {
+  "flags": [],
+  "refused": [],
+  "tripwire": []
+ },
+ "a covering question moved off an unlisted person, a part left with no gate": {
+  "flags": [],
+  "refused": [],
+  "tripwire": [
+   [
+    "tripwire-covered",
+    "TD-002 drops decision (pat), which TD-001's question covers, and no answer of the person's stood on TD-001's at the base"
+   ]
+  ]
+ },
  "a decision found done": {
   "flags": [],
   "refused": [],
@@ -353,7 +368,7 @@
   "tripwire": [
    [
     "tripwire-unanswered",
-    "TD-202601020169552957 drops decision (pat) with no answer logged — a person's gate goes by their own answer, by gate applied once they have answered, or a plain step by gate found done"
+    "unnumbered/2026-01-02-0a1b2c3d.md drops decision (pat) with no answer logged — a person's gate goes by their own answer, by gate applied once they have answered, or a plain step by gate found done"
    ]
   ]
  },
@@ -446,6 +461,11 @@
    ]
   ]
  },
+ "an answer that lifts, then a new question on the covering entry": {
+  "flags": [],
+  "refused": [],
+  "tripwire": []
+ },
  "an answer that lifts, then the entry edited further": {
   "flags": [],
   "refused": [],
@@ -497,6 +517,25 @@
   ]
  },
  "an entry with a question, renumbered": {
+  "flags": [],
+  "refused": [],
+  "tripwire": []
+ },
+ "covered parts applied, a new question that still names them": {
+  "flags": [],
+  "refused": [],
+  "tripwire": [
+   [
+    "tripwire-covered",
+    "TD-002 drops decision (pat), which TD-001's question covers, while TD-001's question still stands and was not asked again without it"
+   ],
+   [
+    "tripwire-covered",
+    "TD-003 drops decision (pat), which TD-001's question covers, while TD-001's question still stands and was not asked again without it"
+   ]
+  ]
+ },
+ "covered parts applied, then a new question on the covering entry": {
   "flags": [],
   "refused": [],
   "tripwire": []

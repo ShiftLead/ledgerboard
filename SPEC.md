@@ -3407,7 +3407,7 @@ the gate among `gate applied`, `gate found done` and `gate lifted`:
 | none of them | — | `tripwire-unanswered` |
 
 An entry that left its number (a number given, a renumber) is read at the new one, with its title and every Log
-line of its gates.
+line of its gates. A flag or a refusal names an entry with no number yet by its file.
 
 **The person's own road** is a press (**Done…** among them), `ledger.py answer`, or a delegate's answer under the
 base's grant. The write is **made again from the base entry by the writer of that act** (`answer_entry()`, or
@@ -3424,9 +3424,13 @@ Log line or a section may be written as an archive's move rewrites it.
 **A covered part** (the base's covering entry names it in **Covers:**) is read through that entry:
 
 - `gate applied` passes where an answer other than **Not clear** stood on the covering entry's gate at the base,
-  and at the head that gate is gone, or was `asked again` with the part no longer named;
+  and at the head that gate is gone, or the covering entry logs it `asked again` or `gate applied` (another question
+  asked after it) and names the part no longer;
+- `gate applied` also passes where the base's `People:` did not list the gate's person and the part, at the head,
+  carries a gate of one its `People:` lists, as in the table above;
 - `gate lifted` passes where the covering entry, at the head, takes an answer that lifts, and that answer, written
-  again from the covering entry at the base, takes the part's gate off;
+  again from the covering entry at the base, takes the part's gate off, whether or not the head then asks a new
+  question on the covering entry;
 - anything else is flagged (`tripwire-covered`). A part whose cover the same pull request added is not covered at
   the base, so it goes by the table above, with no answer of its own.
 

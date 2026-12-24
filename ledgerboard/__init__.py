@@ -9936,6 +9936,7 @@ class _Tree(NamedTuple):
     readme: str
     live: dict[int, str]
     closed: dict[int, str]
+    files: dict[str, str]  # {stand-in id: its file}, what a flag names such an entry by
 
 
 def _moved_tree(tree: Mapping[str, str]) -> _Tree:
@@ -9946,10 +9947,20 @@ def _moved_tree(tree: Mapping[str, str]) -> _Tree:
     closed_t: dict[int, str] = {}
     for tid, body in _entry_texts(arch).items():
         closed_t.setdefault(_num(tid), body)
-    for tid, body in _entry_texts(_placeheld(led)[0]).items():
+    led_held, files = _placeheld(led)
+    for tid, body in _entry_texts(led_held).items():
         e = _entries(body)[0]
         (closed_t if first_word(e["fields"].get("status")) in ARCHIVED_WORDS else open_t).setdefault(_num(tid), body)
-    return _Tree(format_major(readme if v2 else led), readme, open_t, closed_t)
+    return _Tree(format_major(readme if v2 else led), readme, open_t, closed_t, files)
+
+
+def _by_file(found: Sequence[tuple[str, str]], *trees: _Tree) -> list[tuple[str, str]]:
+    """``found`` with each entry with no number yet named by its file: nobody can look a stand-in id up."""
+    out = list(found)
+    for tree in trees:
+        for stand_in, file in tree.files.items():
+            out = [(kind, words.replace(stand_in, file)) for kind, words in out]
+    return out
 
 
 def _record(text: str) -> dict:
@@ -10111,6 +10122,14 @@ def _person_road(base: _Tree, head: _Tree, num: int, gate: str, rec: Mapping,
     return None
 
 
+def _replaced_unlisted(base: _Tree, head: _Tree, num: int, person: str) -> bool:
+    """Whether ``person``, whom the base's ``People:`` does not list, gave way on entry ``num`` to one the head's
+    lists."""
+    was = {p.lower() for p in ledger_people(base.readme) or []}
+    now = {p.lower() for p in ledger_people(head.readme) or []}
+    return person.lower() not in was and any(who.lower() in now for _, who, _ in _gates_of(head.live.get(num)))
+
+
 def _account(base: _Tree, head: _Tree, num: int, kind: str, person: str, gate: str) -> tuple[str, str] | None:
     """Why the person's gate that entry ``num`` loses in the head is not accounted for, as ``(kind, sentence)``,
     or None (SPEC *A gate that goes away*)."""
@@ -10121,7 +10140,7 @@ def _account(base: _Tree, head: _Tree, num: int, kind: str, person: str, gate: s
         if (there := _twin(num, text, {**head.closed, **head.live}, base)) is not None and _holds(there, gate):
             return None
     elif (above := _cover_of(base, text, person) if kind == "decision" else None) is not None:
-        return _covered_account(base, head, num, gate, above)
+        return _covered_account(base, head, num, person, gate, above)
     new = _new_log(text, head_text) if head_text else []
     key = _gate_key(gate)
     took = next((r for r in reversed(new) if _gate_key(r.get("gate", "")) == key and r["kind"] in
@@ -10133,10 +10152,7 @@ def _account(base: _Tree, head: _Tree, num: int, kind: str, person: str, gate: s
     if answered and head_text is not None and num not in head.live:
         return None  # the archive ends a gate the person has answered
     if took_kind == "gate-applied":
-        was = {p.lower() for p in ledger_people(base.readme) or []}
-        now = {p.lower() for p in ledger_people(head.readme) or []}
-        if answered or (person.lower() not in was
-                        and any(who.lower() in now for _, who, _ in _gates_of(head.live.get(num)))):
+        if answered or _replaced_unlisted(base, head, num, person):
             return None
         return ("tripwire-applied", f"{tid} takes {gate} off as gate applied, and no answer of the person's stood on "
                 "it at the base" + ("" if said is None else f" but {said['words']!r}, which answers nothing"))
@@ -10156,7 +10172,7 @@ def _account(base: _Tree, head: _Tree, num: int, kind: str, person: str, gate: s
             "answer, by gate applied once they have answered, or a plain step by gate found done")
 
 
-def _covered_account(base: _Tree, head: _Tree, num: int, gate: str, above: str) -> tuple[str, str] | None:
+def _covered_account(base: _Tree, head: _Tree, num: int, person: str, gate: str, above: str) -> tuple[str, str] | None:
     """``_account()`` for a covered part, read through the entry ``above`` that covers it at the base."""
     text = base.live[num]
     tid = _record(text)["id"]
@@ -10177,17 +10193,21 @@ def _covered_account(base: _Tree, head: _Tree, num: int, gate: str, above: str) 
     if took["kind"] == "gate-lifted":
         lifted = next((r for r in reversed(_new_log(above, there) if there else []) if r["kind"] == "gate-lifted"
                        and r.get("via") == "answer" and _gate_key(r["gate"]) == key), None)
-        if lifted is None or _holds(now, gate):
+        if lifted is None:
             return refused(f"and {top} takes no answer that lifts it")
         why = _person_road(base, head, n, lifted["gate"], lifted, only=num)
         return None if why is None else refused(f"and {top}'s answer does not stand: {why}")
+    if _replaced_unlisted(base, head, num, person):
+        return None
     declared_off = ledger_not_answers(base.readme)
     said = answer_standing(above, gate, declared_off)
     if said is None or _answers_nothing(said["words"], declared_off):
         return refused(f"and no answer of the person's stood on {top}'s at the base")
     if now is None or not _holds(now, gate):
         return None
-    again = any(r["kind"] == "asked-again" and _gate_key(r["gate"]) == key for r in _new_log(above, now))
+    # asked again, or applied and then another question asked
+    again = any(r["kind"] in ("asked-again", "gate-applied") and _gate_key(r["gate"]) == key
+                for r in _new_log(above, now))
     if again and _num(tid) not in _listed_parts(now):
         return None
     return refused(f"while {top}'s question still stands and was not asked again without it")
@@ -10201,7 +10221,7 @@ def _moved_tripwire(base: _Tree, head: _Tree) -> list[tuple[str, str]]:
         for kind, person, gate in _gates_of(base.live[num]):
             if not _holds(here, gate) and (flag := _account(base, head, num, kind, person, gate)):
                 flags.append(flag)
-    return flags
+    return _by_file(flags, base, head)
 
 
 def _parted(head: _Tree, base: _Tree, num: int, tid: str, gate: str) -> bool:
@@ -10250,7 +10270,7 @@ def _moved_additions(base: _Tree, head: _Tree) -> list[tuple[str, str]]:
             if who.lower() not in listed:
                 out.append(("gate-person-unknown", f"{tid} gains {gate}, and the ledger's `People:` does not list "
                             f"{who}"))
-    return out
+    return _by_file(out, head)
 
 
 @_tree_scoped

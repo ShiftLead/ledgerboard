@@ -573,6 +573,66 @@
    }
   },
   {
+   "name": "a covering question moved off a person People does not list, its parts kept",
+   "subject": "build: work (session s-1)",
+   "base": {
+    "docs/ledger/README.md": "# Ledger\n\nLedgerboard: 4\n\nPeople: robin\n",
+    "docs/ledger/TD-001.md": "## TD-001: Warm the cache\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (pat)\n\n**Why:** It is wanted.\n\n**Fix:** Do the work.\n\n**Done when:** It is done.\n\n**Ask:** Should the cache warm every night?\n\n**Context:** Mornings are slow.\n\n**Lifts:** Go\n\n**Answers:** Go — I'll build it | Archive the entry — I'll close it | Not yet — nobody does anything\n\n**Covers:** TD-002, TD-003\n\n**Log:**\n- 2026-01-02: gate added: decision (pat)\n",
+    "docs/ledger/TD-002.md": "## TD-002: Part 2\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Part of:** TD-001\n**Blocked by:** decision (pat)\n\n**Why:** It is wanted.\n\n**Fix:** Do the work.\n\n**Done when:** It is done.\n\n**Log:**\n- 2026-01-02: gate added: decision (pat)\n",
+    "docs/ledger/TD-003.md": "## TD-003: Part 3\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Part of:** TD-001\n**Blocked by:** decision (pat)\n\n**Why:** It is wanted.\n\n**Fix:** Do the work.\n\n**Done when:** It is done.\n\n**Log:**\n- 2026-01-02: gate added: decision (pat)\n"
+   },
+   "head": {
+    "docs/ledger/TD-001.md": "## TD-001: Warm the cache\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (robin)\n\n**Why:** It is wanted.\n\n**Fix:** Do the work.\n\n**Done when:** It is done.\n\n**Ask:** Should the cache also warm at noon?\n\n**Context:** Noon is slow.\n\n**Covers:** TD-002, TD-003\n\n**Lifts:** Go\n\n**Answers:** Go — I'll build it | Not yet — nobody does anything\n\n**Log:**\n- 2026-01-02: gate added: decision (pat)\n- 2026-01-15: gate applied: decision (pat) — by s-1; replaced by decision (robin)\n- 2026-01-15: gate added: decision (robin)\n",
+    "docs/ledger/TD-002.md": "## TD-002: Part 2\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (robin)\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Fix:** Do the work.\n\n**Done when:** It is done.\n\n**Log:**\n- 2026-01-02: gate added: decision (pat)\n- 2026-01-15: gate applied: decision (pat) — by s-1; covered by TD-001; replaced by decision (robin)\n- 2026-01-15: gate added: decision (robin)\n",
+    "docs/ledger/TD-003.md": "## TD-003: Part 3\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (robin)\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Fix:** Do the work.\n\n**Done when:** It is done.\n\n**Log:**\n- 2026-01-02: gate added: decision (pat)\n- 2026-01-15: gate applied: decision (pat) — by s-1; covered by TD-001; replaced by decision (robin)\n- 2026-01-15: gate added: decision (robin)\n"
+   }
+  },
+  {
+   "name": "a covering question moved off an unlisted person, a part left with no gate",
+   "subject": "build: work (session s-1)",
+   "base": {
+    "docs/ledger/README.md": "# Ledger\n\nLedgerboard: 4\n\nPeople: robin\n",
+    "docs/ledger/TD-001.md": "## TD-001: Warm the cache\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (pat)\n\n**Why:** It is wanted.\n\n**Fix:** Do the work.\n\n**Done when:** It is done.\n\n**Ask:** Should the cache warm every night?\n\n**Context:** Mornings are slow.\n\n**Lifts:** Go\n\n**Answers:** Go — I'll build it | Archive the entry — I'll close it | Not yet — nobody does anything\n\n**Covers:** TD-002, TD-003\n\n**Log:**\n- 2026-01-02: gate added: decision (pat)\n",
+    "docs/ledger/TD-002.md": "## TD-002: Part 2\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Part of:** TD-001\n**Blocked by:** decision (pat)\n\n**Why:** It is wanted.\n\n**Fix:** Do the work.\n\n**Done when:** It is done.\n\n**Log:**\n- 2026-01-02: gate added: decision (pat)\n",
+    "docs/ledger/TD-003.md": "## TD-003: Part 3\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Part of:** TD-001\n**Blocked by:** decision (pat)\n\n**Why:** It is wanted.\n\n**Fix:** Do the work.\n\n**Done when:** It is done.\n\n**Log:**\n- 2026-01-02: gate added: decision (pat)\n"
+   },
+   "head": {
+    "docs/ledger/TD-001.md": "## TD-001: Warm the cache\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (robin)\n\n**Why:** It is wanted.\n\n**Fix:** Do the work.\n\n**Done when:** It is done.\n\n**Ask:** Should the cache also warm at noon?\n\n**Context:** Noon is slow.\n\n**Covers:** TD-002, TD-003\n\n**Lifts:** Go\n\n**Answers:** Go — I'll build it | Not yet — nobody does anything\n\n**Log:**\n- 2026-01-02: gate added: decision (pat)\n- 2026-01-15: gate applied: decision (pat) — by s-1; replaced by decision (robin)\n- 2026-01-15: gate added: decision (robin)\n",
+    "docs/ledger/TD-002.md": "## TD-002: Part 2\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Fix:** Do the work.\n\n**Done when:** It is done.\n\n**Log:**\n- 2026-01-02: gate added: decision (pat)\n- 2026-01-15: gate applied: decision (pat) — by s-1; covered by TD-001; replaced by decision (robin)\n- 2026-01-15: gate added: decision (robin)\n",
+    "docs/ledger/TD-003.md": "## TD-003: Part 3\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (robin)\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Fix:** Do the work.\n\n**Done when:** It is done.\n\n**Log:**\n- 2026-01-02: gate added: decision (pat)\n- 2026-01-15: gate applied: decision (pat) — by s-1; covered by TD-001; replaced by decision (robin)\n- 2026-01-15: gate added: decision (robin)\n"
+   }
+  },
+  {
+   "name": "covered parts applied, then a new question on the covering entry",
+   "subject": "build: work (session s-1)",
+   "base": {
+    "docs/ledger/README.md": "# Ledger\n\nLedgerboard: 4\n\nPeople: pat, robin\nDelegates: lead for pat (wording)\n",
+    "docs/ledger/TD-001.md": "## TD-001: Warm the cache\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (pat)\n\n**Why:** It is wanted.\n\n**Fix:** Do the work.\n\n**Done when:** It is done.\n\n**Ask:** Should the cache warm every night?\n\n**Context:** Mornings are slow.\n\n**Lifts:** Go\n\n**Answers:** Go — I'll build it | Archive the entry — I'll close it | Not yet — nobody does anything\n\n**Covers:** TD-002, TD-003\n\n**Log:**\n- 2026-01-02: gate added: decision (pat)\n- 2026-01-03: answered: decision (pat) — by pat; answer \"Hold: ask again\"\n",
+    "docs/ledger/TD-002.md": "## TD-002: Part 2\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Part of:** TD-001\n**Blocked by:** decision (pat)\n\n**Why:** It is wanted.\n\n**Fix:** Do the work.\n\n**Done when:** It is done.\n\n**Log:**\n- 2026-01-02: gate added: decision (pat)\n",
+    "docs/ledger/TD-003.md": "## TD-003: Part 3\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Part of:** TD-001\n**Blocked by:** decision (pat)\n\n**Why:** It is wanted.\n\n**Fix:** Do the work.\n\n**Done when:** It is done.\n\n**Log:**\n- 2026-01-02: gate added: decision (pat)\n"
+   },
+   "head": {
+    "docs/ledger/TD-001.md": "## TD-001: Warm the cache\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (pat)\n\n**Why:** It is wanted.\n\n**Fix:** Do the work.\n\n**Done when:** It is done.\n\n**Ask:** Should the cache also warm at noon?\n\n**Context:** Noon is slow.\n\n**Lifts:** Go\n\n**Answers:** Go — I'll build it | Not yet — nobody does anything\n\n**Log:**\n- 2026-01-02: gate added: decision (pat)\n- 2026-01-03: answered: decision (pat) — by pat; answer \"Hold: ask again\"\n- 2026-01-15: gate applied: decision (pat) — by s-1; did it\n- 2026-01-15: gate added: decision (pat)\n",
+    "docs/ledger/TD-002.md": "## TD-002: Part 2\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Fix:** Do the work.\n\n**Done when:** It is done.\n\n**Log:**\n- 2026-01-02: gate added: decision (pat)\n- 2026-01-15: gate applied: decision (pat) — by s-1; covered by TD-001; did it\n",
+    "docs/ledger/TD-003.md": "## TD-003: Part 3\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Fix:** Do the work.\n\n**Done when:** It is done.\n\n**Log:**\n- 2026-01-02: gate added: decision (pat)\n- 2026-01-15: gate applied: decision (pat) — by s-1; covered by TD-001; did it\n"
+   }
+  },
+  {
+   "name": "covered parts applied, a new question that still names them",
+   "subject": "build: work (session s-1)",
+   "base": {
+    "docs/ledger/README.md": "# Ledger\n\nLedgerboard: 4\n\nPeople: pat, robin\nDelegates: lead for pat (wording)\n",
+    "docs/ledger/TD-001.md": "## TD-001: Warm the cache\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (pat)\n\n**Why:** It is wanted.\n\n**Fix:** Do the work.\n\n**Done when:** It is done.\n\n**Ask:** Should the cache warm every night?\n\n**Context:** Mornings are slow.\n\n**Lifts:** Go\n\n**Answers:** Go — I'll build it | Archive the entry — I'll close it | Not yet — nobody does anything\n\n**Covers:** TD-002, TD-003\n\n**Log:**\n- 2026-01-02: gate added: decision (pat)\n- 2026-01-03: answered: decision (pat) — by pat; answer \"Hold: ask again\"\n",
+    "docs/ledger/TD-002.md": "## TD-002: Part 2\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Part of:** TD-001\n**Blocked by:** decision (pat)\n\n**Why:** It is wanted.\n\n**Fix:** Do the work.\n\n**Done when:** It is done.\n\n**Log:**\n- 2026-01-02: gate added: decision (pat)\n",
+    "docs/ledger/TD-003.md": "## TD-003: Part 3\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Part of:** TD-001\n**Blocked by:** decision (pat)\n\n**Why:** It is wanted.\n\n**Fix:** Do the work.\n\n**Done when:** It is done.\n\n**Log:**\n- 2026-01-02: gate added: decision (pat)\n"
+   },
+   "head": {
+    "docs/ledger/TD-001.md": "## TD-001: Warm the cache\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (pat)\n\n**Why:** It is wanted.\n\n**Fix:** Do the work.\n\n**Done when:** It is done.\n\n**Ask:** Should the cache also warm at noon?\n\n**Context:** Noon is slow.\n\n**Covers:** TD-002, TD-003\n\n**Lifts:** Go\n\n**Answers:** Go — I'll build it | Not yet — nobody does anything\n\n**Log:**\n- 2026-01-02: gate added: decision (pat)\n- 2026-01-03: answered: decision (pat) — by pat; answer \"Hold: ask again\"\n- 2026-01-15: gate applied: decision (pat) — by s-1; did it\n- 2026-01-15: gate added: decision (pat)\n",
+    "docs/ledger/TD-002.md": "## TD-002: Part 2\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Fix:** Do the work.\n\n**Done when:** It is done.\n\n**Log:**\n- 2026-01-02: gate added: decision (pat)\n- 2026-01-15: gate applied: decision (pat) — by s-1; covered by TD-001; did it\n",
+    "docs/ledger/TD-003.md": "## TD-003: Part 3\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Fix:** Do the work.\n\n**Done when:** It is done.\n\n**Log:**\n- 2026-01-02: gate added: decision (pat)\n- 2026-01-15: gate applied: decision (pat) — by s-1; covered by TD-001; did it\n"
+   }
+  },
+  {
    "name": "a covered part applied where no answer stood",
    "subject": "build: work (session s-1)",
    "base": {
@@ -668,6 +728,21 @@
    "head": {
     "docs/ledger/TD-001.md": "## TD-001: Warm the cache\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n\n**Why:** It is wanted.\n\n**Fix:** Do the work.\n\n**Done when:** It is done.\n\n**Ask:** Should the cache warm every night?\n\n**Context:** Mornings are slow.\n\n**Lifts:** Go\n\n**Answers:** Go — I'll build it | Archive the entry — I'll close it | Not yet — nobody does anything\n\n**Covers:** TD-002, TD-003\n\n**Log:**\n- 2026-01-02: gate added: decision (pat)\n- 2026-01-15: gate lifted: decision (pat) — by pat; answer \"Go\"\n",
     "docs/ledger/TD-002.md": "## TD-002: Part 2\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Fix:** Do the work.\n\n**Done when:** It is done.\n\n**Log:**\n- 2026-01-02: gate added: decision (pat)\n- 2026-01-15: gate lifted: decision (pat) — by pat; answer \"Go.\"\n",
+    "docs/ledger/TD-003.md": "## TD-003: Part 3\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Fix:** Do the work.\n\n**Done when:** It is done.\n\n**Log:**\n- 2026-01-02: gate added: decision (pat)\n- 2026-01-15: gate lifted: decision (pat) — by pat; answer \"Go\"\n"
+   }
+  },
+  {
+   "name": "an answer that lifts, then a new question on the covering entry",
+   "subject": "build: work (session s-1)",
+   "base": {
+    "docs/ledger/README.md": "# Ledger\n\nLedgerboard: 4\n\nPeople: pat, robin\nDelegates: lead for pat (wording)\n",
+    "docs/ledger/TD-001.md": "## TD-001: Warm the cache\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (pat)\n\n**Why:** It is wanted.\n\n**Fix:** Do the work.\n\n**Done when:** It is done.\n\n**Ask:** Should the cache warm every night?\n\n**Context:** Mornings are slow.\n\n**Lifts:** Go\n\n**Answers:** Go — I'll build it | Archive the entry — I'll close it | Not yet — nobody does anything\n\n**Covers:** TD-002, TD-003\n\n**Log:**\n- 2026-01-02: gate added: decision (pat)\n",
+    "docs/ledger/TD-002.md": "## TD-002: Part 2\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Part of:** TD-001\n**Blocked by:** decision (pat)\n\n**Why:** It is wanted.\n\n**Fix:** Do the work.\n\n**Done when:** It is done.\n\n**Log:**\n- 2026-01-02: gate added: decision (pat)\n",
+    "docs/ledger/TD-003.md": "## TD-003: Part 3\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Part of:** TD-001\n**Blocked by:** decision (pat)\n\n**Why:** It is wanted.\n\n**Fix:** Do the work.\n\n**Done when:** It is done.\n\n**Log:**\n- 2026-01-02: gate added: decision (pat)\n"
+   },
+   "head": {
+    "docs/ledger/TD-001.md": "## TD-001: Warm the cache\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (pat)\n\n**Why:** It is wanted.\n\n**Fix:** Do the work.\n\n**Done when:** It is done.\n\n**Ask:** Should the cache also warm at noon?\n\n**Context:** Noon is slow.\n\n**Lifts:** Go\n\n**Answers:** Go — I'll build it | Not yet — nobody does anything\n\n**Log:**\n- 2026-01-02: gate added: decision (pat)\n- 2026-01-15: gate lifted: decision (pat) — by pat; answer \"Go\"\n- 2026-01-15: gate added: decision (pat)\n",
+    "docs/ledger/TD-002.md": "## TD-002: Part 2\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Fix:** Do the work.\n\n**Done when:** It is done.\n\n**Log:**\n- 2026-01-02: gate added: decision (pat)\n- 2026-01-15: gate lifted: decision (pat) — by pat; answer \"Go\"\n",
     "docs/ledger/TD-003.md": "## TD-003: Part 3\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Fix:** Do the work.\n\n**Done when:** It is done.\n\n**Log:**\n- 2026-01-02: gate added: decision (pat)\n- 2026-01-15: gate lifted: decision (pat) — by pat; answer \"Go\"\n"
    }
   },
