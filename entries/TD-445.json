@@ -2,19 +2,19 @@
  "id": "TD-445",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-445",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-445",
  "pr": 796,
- "entered_at": "2026-12-24T21:40:43Z",
+ "entered_at": "2026-12-24T21:46:00Z",
  "counts": {
   "build:work-pushed": 3,
   "review:changes-wanted": 1,
-  "review:ship": 1,
+  "review:ship": 2,
   "protected-read:changes-wanted": 1
  },
- "moves": 6,
- "offers": 1,
+ "moves": 7,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -22,7 +22,7 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "76be0a6e7efc07931826fada41bf7065e0073dd4",
+   "head": "1ab8054d61cf5e34957204b0feccc65ed8f0b7ce",
    "stage": "review",
    "outcome": "ship"
   },
@@ -302,6 +302,59 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T21:40:43Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 1ab8054d against TD-445 and ShiftLead's section 4.4b on its main. No findings. Both findings of the last review are fixed: put_back() counts only the Log lines the default branch's copy lacks, and --put-back without --board is refused where --then or --now holds a user_attention directory beside the ledger's. Undoing either fix in a scratch copy makes its new test fail. SPEC states each of the later parts (the preamble move, Moved from:, the Log line on every entry, --put-back), and fixtures hold them. The suite (701 tests), the fixtures (631) and ruff pass at this head, and it merges into main without a conflict. In the take-board fixtures that exit 0, migrate-body has nothing left to do after the move. The gap in the design's own sentence is noted on TD-447.",
+   "by": "ao-ledgerboard-review-td-445",
+   "to": "protected-read",
+   "head": "1ab8054d61cf5e34957204b0feccc65ed8f0b7ce",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-445",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T21:41:29Z",
+    "ended": "2026-12-24T21:46:00Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 634239,
+      "cache_write": 99152,
+      "input": 16,
+      "output": 7425,
+      "turns": 8,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.0686
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-6": {
+      "input": 42,
+      "output": 28429,
+      "cache_read": 2002003,
+      "cache_write": 254228,
+      "turns": 21,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 3.003
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T21:46:00Z"
   }
  ],
  "intent": null,
