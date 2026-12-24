@@ -209,6 +209,25 @@ class Migrate(unittest.TestCase):
         self.assertEqual(once, entry(f"**Ask:** Go?\n\n**Context:**\n\n{hidden}\n\nMore."))
         self.assertEqual((L.migrate_body(once), L.body_problems(once)), (once, []))
 
+    def test_only_a_label_is_respelled(self):  # TD-404
+        for para, want in (("**Done when** x", "**Done when:** x"), ("**Name.** x", "**Name:** x"),
+                           ("**Name**: x", "**Name:** x"), ("**Name**", "**Name:**"),
+                           ("**Name** <!-- c -->", "**Name:** <!-- c -->"), ("**Team** x", "**Team:** x")):
+            self.assertEqual(L.migrate_body(entry(f"**Why:** a.\n\n{para}"), ("Team",)),
+                             entry(f"**Why:** a.\n\n{want}"), para)
+
+    def test_a_run_on_bold_opening_is_refused(self):  # TD-404
+        for para in ("**12 open orders** wait.", "**Related work**\nThe other build.", "**Why ship?** Because."):
+            with self.assertRaisesRegex(L.Refused, "runs on into its paragraph", msg=para):
+                L.migrate_body(entry(f"**Why:** a.\n\n{para}"))
+
+    def test_a_closer_that_opens_bold_is_refused(self):  # TD-404
+        for para in ("**Step 2 (90%, **14** tests).** Merged.", "**Measured: **14** tests.** Then more.",
+                     "**Step (**14** of 20).** x", "**Sum (of **all**).**",
+                     "**Measured: **14\ntests** done."):
+            with self.assertRaisesRegex(L.Refused, "opens another bold run", msg=para):
+                L.migrate_body(entry(f"**Why:** a.\n\n{para}"))
+
     def test_a_comment_in_a_label_is_refused(self):
         with self.assertRaises(Refused):
             L.migrate_body(entry("**Why:** a.\n\n**Done <!-- c --> when** b."))

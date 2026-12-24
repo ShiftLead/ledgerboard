@@ -54,7 +54,7 @@
    "kind": "lead-form",
    "level": "info",
    "standing": false,
-   "text": "ℹ TD-005: the 1st `**ask**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**ask:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
+   "text": "ℹ TD-005: the 1st `**ask**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**ask:**` to make it one (ledger.py migrate-body respells it, or refuses and says why), or reword the paragraph to open with words"
   }
  ],
  "check_since_empty": [
@@ -104,7 +104,7 @@
    "kind": "lead-form",
    "level": "error",
    "standing": false,
-   "text": "⚠ TD-005: the 1st `**ask**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**ask:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
+   "text": "⚠ TD-005: the 1st `**ask**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**ask:**` to make it one (ledger.py migrate-body respells it, or refuses and says why), or reword the paragraph to open with words"
   }
  ],
  "declared": {},

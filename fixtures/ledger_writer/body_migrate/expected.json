@@ -8,7 +8,6 @@
    "ledger/TD-002.md",
    "ledger/TD-006.md",
    "ledger/TD-010.md",
-   "ledger/TD-011.md",
    "ledger/TD-013.md",
    "ledger/TD-020.md",
    "ledger/TD-021.md",
@@ -25,7 +24,6 @@
    "ledger/TD-002.md",
    "ledger/TD-006.md",
    "ledger/TD-010.md",
-   "ledger/TD-011.md",
    "ledger/TD-013.md",
    "ledger/TD-020.md",
    "ledger/TD-021.md",
@@ -61,6 +59,10 @@
    {
     "path": "ledger/TD-009.md",
     "why": "TD-009: an indented or quoted **Ask:** is not a rewrite this writer guesses — remove the indent or the quote by hand"
+   },
+   {
+    "path": "ledger/TD-011.md",
+    "why": "TD-011: the bold opening '**Why?**' runs on into its paragraph, so it may be no label — write **Why?:** if it is a section, else open the paragraph with words or drop the bold, by hand"
    },
    {
     "path": "ledger/TD-012.md",

@@ -206,7 +206,7 @@
     "kind": "lead-form",
     "level": "info",
     "standing": true,
-    "text": "ℹ TD-851: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
+    "text": "ℹ TD-851: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it, or refuses and says why), or reword the paragraph to open with words"
    },
    {
     "field": "done when",
@@ -214,7 +214,7 @@
     "kind": "lead-form",
     "level": "info",
     "standing": true,
-    "text": "ℹ TD-852: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
+    "text": "ℹ TD-852: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it, or refuses and says why), or reword the paragraph to open with words"
    },
    {
     "field": "done when",
@@ -222,7 +222,7 @@
     "kind": "lead-form",
     "level": "error",
     "standing": false,
-    "text": "⚠ TD-852: the 2nd `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
+    "text": "⚠ TD-852: the 2nd `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it, or refuses and says why), or reword the paragraph to open with words"
    },
    {
     "field": "fix",
@@ -238,7 +238,7 @@
     "kind": "lead-form",
     "level": "error",
     "standing": false,
-    "text": "⚠ TD-854: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
+    "text": "⚠ TD-854: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it, or refuses and says why), or reword the paragraph to open with words"
    },
    {
     "field": "done when",
@@ -246,7 +246,7 @@
     "kind": "lead-form",
     "level": "error",
     "standing": false,
-    "text": "⚠ TD-856: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
+    "text": "⚠ TD-856: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it, or refuses and says why), or reword the paragraph to open with words"
    },
    {
     "field": "done when",
@@ -254,7 +254,7 @@
     "kind": "lead-form",
     "level": "info",
     "standing": true,
-    "text": "ℹ TD-857: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
+    "text": "ℹ TD-857: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it, or refuses and says why), or reword the paragraph to open with words"
    },
    {
     "field": "note",
@@ -296,7 +296,7 @@
     "kind": "lead-form",
     "level": "info",
     "standing": false,
-    "text": "ℹ TD-801: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
+    "text": "ℹ TD-801: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it, or refuses and says why), or reword the paragraph to open with words"
    },
    {
     "field": "done when",
@@ -304,7 +304,7 @@
     "kind": "lead-form",
     "level": "info",
     "standing": false,
-    "text": "ℹ TD-802: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
+    "text": "ℹ TD-802: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it, or refuses and says why), or reword the paragraph to open with words"
    },
    {
     "field": "fix",
@@ -408,7 +408,7 @@
     "kind": "lead-form",
     "level": "info",
     "standing": false,
-    "text": "ℹ TD-817: the 1st `**why**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**why:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
+    "text": "ℹ TD-817: the 1st `**why**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**why:**` to make it one (ledger.py migrate-body respells it, or refuses and says why), or reword the paragraph to open with words"
    },
    {
     "field": "fix",
@@ -472,7 +472,7 @@
     "kind": "lead-form",
     "level": "info",
     "standing": false,
-    "text": "ℹ TD-828: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
+    "text": "ℹ TD-828: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it, or refuses and says why), or reword the paragraph to open with words"
    },
    {
     "field": "done when",
@@ -480,7 +480,7 @@
     "kind": "lead-form",
     "level": "info",
     "standing": false,
-    "text": "ℹ TD-828: the 2nd `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
+    "text": "ℹ TD-828: the 2nd `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it, or refuses and says why), or reword the paragraph to open with words"
    },
    {
     "field": "body",
@@ -488,7 +488,7 @@
     "kind": "lead-form",
     "level": "info",
     "standing": false,
-    "text": "ℹ TD-829: the 1st nameless lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**Name:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
+    "text": "ℹ TD-829: the 1st nameless lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**Name:**` to make it one (ledger.py migrate-body respells it, or refuses and says why), or reword the paragraph to open with words"
    },
    {
     "field": "ask",
@@ -504,7 +504,7 @@
     "kind": "lead-form",
     "level": "info",
     "standing": false,
-    "text": "ℹ TD-834: the 1st `**ask**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**ask:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
+    "text": "ℹ TD-834: the 1st `**ask**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**ask:**` to make it one (ledger.py migrate-body respells it, or refuses and says why), or reword the paragraph to open with words"
    },
    {
     "field": "ask",
@@ -520,7 +520,7 @@
     "kind": "lead-form",
     "level": "info",
     "standing": false,
-    "text": "ℹ TD-835: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
+    "text": "ℹ TD-835: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it, or refuses and says why), or reword the paragraph to open with words"
    },
    {
     "field": "ask",
@@ -538,7 +538,7 @@
     "kind": "lead-form",
     "level": "info",
     "standing": false,
-    "text": "ℹ TD-851: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
+    "text": "ℹ TD-851: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it, or refuses and says why), or reword the paragraph to open with words"
    },
    {
     "field": "done when",
@@ -546,7 +546,7 @@
     "kind": "lead-form",
     "level": "info",
     "standing": false,
-    "text": "ℹ TD-852: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
+    "text": "ℹ TD-852: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it, or refuses and says why), or reword the paragraph to open with words"
    },
    {
     "field": "done when",
@@ -554,7 +554,7 @@
     "kind": "lead-form",
     "level": "info",
     "standing": false,
-    "text": "ℹ TD-852: the 2nd `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
+    "text": "ℹ TD-852: the 2nd `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it, or refuses and says why), or reword the paragraph to open with words"
    },
    {
     "field": "fix",
@@ -570,7 +570,7 @@
     "kind": "lead-form",
     "level": "info",
     "standing": false,
-    "text": "ℹ TD-854: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
+    "text": "ℹ TD-854: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it, or refuses and says why), or reword the paragraph to open with words"
    },
    {
     "field": "done when",
@@ -578,7 +578,7 @@
     "kind": "lead-form",
     "level": "info",
     "standing": false,
-    "text": "ℹ TD-856: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
+    "text": "ℹ TD-856: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it, or refuses and says why), or reword the paragraph to open with words"
    },
    {
     "field": "done when",
@@ -586,7 +586,7 @@
     "kind": "lead-form",
     "level": "info",
     "standing": false,
-    "text": "ℹ TD-857: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
+    "text": "ℹ TD-857: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it, or refuses and says why), or reword the paragraph to open with words"
    },
    {
     "field": "note",
@@ -628,7 +628,7 @@
     "kind": "lead-form",
     "level": "info",
     "standing": true,
-    "text": "ℹ TD-801: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
+    "text": "ℹ TD-801: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it, or refuses and says why), or reword the paragraph to open with words"
    },
    {
     "field": "done when",
@@ -636,7 +636,7 @@
     "kind": "lead-form",
     "level": "info",
     "standing": true,
-    "text": "ℹ TD-802: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
+    "text": "ℹ TD-802: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it, or refuses and says why), or reword the paragraph to open with words"
    },
    {
     "field": "fix",
@@ -740,7 +740,7 @@
     "kind": "lead-form",
     "level": "info",
     "standing": true,
-    "text": "ℹ TD-817: the 1st `**why**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**why:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
+    "text": "ℹ TD-817: the 1st `**why**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**why:**` to make it one (ledger.py migrate-body respells it, or refuses and says why), or reword the paragraph to open with words"
    },
    {
     "field": "fix",
@@ -804,7 +804,7 @@
     "kind": "lead-form",
     "level": "info",
     "standing": true,
-    "text": "ℹ TD-828: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
+    "text": "ℹ TD-828: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it, or refuses and says why), or reword the paragraph to open with words"
    },
    {
     "field": "done when",
@@ -812,7 +812,7 @@
     "kind": "lead-form",
     "level": "info",
     "standing": true,
-    "text": "ℹ TD-828: the 2nd `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
+    "text": "ℹ TD-828: the 2nd `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it, or refuses and says why), or reword the paragraph to open with words"
    },
    {
     "field": "body",
@@ -820,7 +820,7 @@
     "kind": "lead-form",
     "level": "info",
     "standing": true,
-    "text": "ℹ TD-829: the 1st nameless lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**Name:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
+    "text": "ℹ TD-829: the 1st nameless lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**Name:**` to make it one (ledger.py migrate-body respells it, or refuses and says why), or reword the paragraph to open with words"
    },
    {
     "field": "ask",
@@ -836,7 +836,7 @@
     "kind": "lead-form",
     "level": "info",
     "standing": true,
-    "text": "ℹ TD-834: the 1st `**ask**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**ask:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
+    "text": "ℹ TD-834: the 1st `**ask**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**ask:**` to make it one (ledger.py migrate-body respells it, or refuses and says why), or reword the paragraph to open with words"
    },
    {
     "field": "ask",
@@ -852,7 +852,7 @@
     "kind": "lead-form",
     "level": "info",
     "standing": true,
-    "text": "ℹ TD-835: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
+    "text": "ℹ TD-835: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it, or refuses and says why), or reword the paragraph to open with words"
    },
    {
     "field": "ask",
@@ -1777,7 +1777,7 @@
     "kind": "lead-form",
     "level": "info",
     "standing": true,
-    "text": "ℹ TD-015: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it), or reword the paragraph to open with words"
+    "text": "ℹ TD-015: the 1st `**done when**` lead is not a strict `**Name:**` (lead-form), so it opens no section: write it `**done when:**` to make it one (ledger.py migrate-body respells it, or refuses and says why), or reword the paragraph to open with words"
    }
   ],
   "resolved_header_untouched": [
