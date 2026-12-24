@@ -58,6 +58,67 @@ class CoveredWrites(unittest.TestCase):
             L.covered_writes(top, ledger, top, [part], today=TODAY, release=["TD-2"])
 
 
+class WriterRefusals(unittest.TestCase):
+    """What the writers of a question, a step and an answer must not write (TD-424)."""
+
+    ASK = {"ask": "Build it?"}
+    ASKED = "\n**Ask:** Build it?\n"
+
+    def writers(self):
+        """Each writer of a gate or an answer, as ``fn(text, ledger)``."""
+        return {
+            "ask_entry": lambda t, led: L.ask_entry(t, led, "pat", self.ASK, today=TODAY),
+            "step_entry": lambda t, led: L.step_entry(t, led, "pat", "Send it.", today=TODAY),
+            "answer_entry": lambda t, led: L.answer_entry(t, led, "yes", "pat", today=TODAY),
+            "applied_gate": lambda t, led: L.applied_gate(t, led, "s", "done", today=TODAY),
+            "found_gate": lambda t, led: L.found_gate(t, led, "s", "done", today=TODAY),
+            "done_entry": lambda t, led: L.done_entry(t, led, by="pat", today=TODAY),
+            "design_entry": lambda t, led: L.design_entry(t, led, by="pat", pickable=True, waits=False, today=TODAY),
+            "live_gate_entry": lambda t, led: L.live_gate_entry(t, led, "TD-002", "r@main", "x.md", today=TODAY),
+            "covered_parts": lambda t, led: L.covered_parts(t, led, []),
+        }
+
+    def refused(self, text, led, message: str):
+        for name, write in self.writers().items():
+            with self.subTest(writer=name, text=text), self.assertRaisesRegex(L.Refused, message):
+                write(text, led)
+
+    def test_an_archived_entry_is_not_written(self):
+        for status in L.ARCHIVED_WORDS:
+            text = entry(1, "**Blocked by:** decision (pat)\n", self.ASKED).replace("Open", status.title())
+            self.refused(text, ledger(), "TD-001 is archived — only an open entry is written")
+
+    def test_a_text_that_is_no_string_is_refused(self):
+        for text, led in ((None, ledger()), (entry(1).encode(), ledger()), (entry(1), None)):
+            self.refused(text, led, "this writer takes one entry's text and the ledger's")
+
+    def test_a_text_that_is_not_one_entry_is_refused(self):
+        for text in ("", "No heading here.\n", entry(1) + "\n" + entry(2)):
+            self.refused(text, ledger(), "this writer takes one entry's text$")
+
+    def test_an_item_that_reads_as_no_gate_is_not_left_beside_one(self):
+        for item in ("decision pat", "step pat", "Decision: pat"):
+            text = entry(1, f"**Blocked by:** {item}\n")
+            for name in ("ask_entry", "step_entry"):
+                with self.subTest(item=item, writer=name), self.assertRaisesRegex(L.Refused, "which is read as no gate"):
+                    self.writers()[name](text, ledger())
+
+    def test_a_gate_written_twice_is_one_gate(self):
+        for twice in ("decision (pat), decision (pat)", "decision (pat), decision (Pat)"):
+            with self.subTest(twice=twice):
+                text = entry(1, f"**Blocked by:** {twice}\n", self.ASKED)
+                out, got = L.answer_entry(text, ledger(), "not now, say more", "pat", today=TODAY)
+                self.assertEqual((got["outcome"], got["gate"]), ("answered", "decision (pat)"))
+                self.assertIn('- 2026-01-15: answered: decision (pat) — by pat', out)
+
+    def test_a_ledger_with_no_people_line_is_refused(self):
+        led = "# Ledger\n\nLedgerboard: 4\n"
+        text = entry(1, "**Blocked by:** decision (pat)\n", self.ASKED)
+        for name in ("ask_entry", "step_entry", "answer_entry", "done_entry", "design_entry"):
+            with self.subTest(writer=name), self.assertRaisesRegex(L.Refused, "has no `People:` line"):
+                self.writers()[name](entry(1) if name == "design_entry" else text, led)
+
+
 class Writers(unittest.TestCase):
     def test_a_step_gate_is_ordered_and_logged_as_a_gate(self):
         text = L.entry_text("TD-1", "x", {"Blocked by": "until 2026-02-01, step (pat)"}, {"Step": "Send it."},
