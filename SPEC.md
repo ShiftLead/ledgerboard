@@ -2710,7 +2710,8 @@ A note never changes the exit code.
 `ledger.py`, beside the module and `board.py` in the `ledgerboard/` package, is the ledger writer over files:
 an importable library (`Ledger.open(path)`, then `plan_new`, `plan_edit`, `plan_archive`, `plan_reopen`,
 `plan_renumber`, `plan_lift`, `plan_split`, `plan_relink`, `plan_fmt`, `plan_migrate_body` (v3.3), each returning a `Plan`, and
-`apply(plan)`; from v4.0 `plan_prefix`, and the writers of *Asking, stepping and answering*, too) and a command line (`python3 -m ledgerboard.ledger …`, a consumer's wrapper being the
+`apply(plan)`; from v4.0 `plan_prefix`, the writers of *Asking, stepping and answering* and those of *Closing by
+hand and sending back to design*, too) and a command line (`python3 -m ledgerboard.ledger …`, a consumer's wrapper being the
 command people run). It reads the files it is given, applies the module's edit, and writes the files back; it
 never runs git, the network or anything of a consumer's. A report reads a v1 file or a v2 directory (*The
 ledger as a directory*); a write takes a v2 directory, and a v1 file is refused (*split first*). Run as a command, it
@@ -3014,6 +3015,54 @@ about (or none), the person, the question and the answer's words, and writes the
 **The endings `; no board item`, `; board <repo>` and `; shared board item left open` are written no more** in a
 moved ledger: `lift` and `set` refuse `--board`, `--no-board-item` and `--shared-item` there. Old lines are still
 read. In a moved ledger `set` also refuses to drop a `step`: it comes off by `answer` or `applied`.
+
+### Closing by hand and sending back to design (v4.0)
+
+The two presses that answer nothing (ShiftLead's design §4.4b, **Done…** and **Back to design…**) each write the
+entry, in **one write**, with no session between. Both are refused on a ledger below 4 and on an archived entry. The
+module holds each edit as a pure function (`done_entry()`, `design_entry()`), and `ledger.py` the files
+(`plan_done`, `plan_design`; `done TD-n` and `design TD-n`). Whether a stage of a team takes the entry, and telling
+its sessions and its pull request's reader, are the caller's.
+
+**Who pressed** is one of two, and exactly one is given: `--by <name>`, a person on the ledger's `People:`, written as
+the ledger spells them; or `--session <name>`, a person's own session, written `the person's session <name>`. Whether a
+session is a person's own is the caller's to check.
+
+**The words** (`--words`) are one line and optional. With none, each line below ends before them.
+
+**Either is refused on a covered part** (*A moved ledger*), naming the entry that covers it. Each names its entry by its id, so neither
+is made on an entry with no number yet.
+
+**`done TD-n`** archives the entry, `Resolved`, its `Fix` kept (as `--as-is`), and moves its file as `archive` does
+(`--also` for the caller's other files):
+- `**Resolved:** <date> — closed by <who> — <words>`, and the Log line `archived: Resolved — closed by <who> —
+  <words>`;
+- a `decision` on it goes with it (under `Answered by: owner` only the person it names presses), with `Due`, `Asks again` and `Scope`, logged before that line as `gate lifted:
+  decision (<person>) — by <who>; answer "done — <words>"` (`answer "done"` with no words). Its other blockers stay in
+  the header.
+
+It is refused, beside what `archive` refuses (an open part among them):
+- on an entry with a `step`, whose own **Done** answers it;
+- for `--by`, on an entry with a `decision` of another person's, unless the ledger's `Answered by:` is `any`: closing
+  it lifts that decision, so who may press is who may answer it (*The person's answer*). With two people's decisions
+  on one entry, only `any` lets either press;
+- for a person's session, on an entry with any gate of the person's, a retired item standing for a decision among
+  them: the question is theirs to answer;
+- where the words hold `#<digits>`, which a reader of the `Resolved` line would take for its pull request.
+
+**`design TD-n`** sends the entry back to its design: `Kind: design-first`, `Owner: designer` and the Log line `sent
+back to design — by <who>; <words>; open pull request #<n>`, the last part where `--pr <n>` gives the entry's open
+pull request, which stays open. Everything else stays, its `Part of` and its other blockers among it. The entry it is
+`Part of` gains the Log line `TD-n sent back to design — by <who>; <words>`, in the same write, open or archived; a
+`Part of` that names no entry of this ledger gains none.
+
+It takes an entry that waits on an entry that is still open, whatever its `Kind`: one `Blocked by` it, this ledger's
+or another repo's (which `--resolved` answers, as for `archive`), or one `Part of` this entry. Open parts keep naming
+it and stay open. It takes, too, a live check (`Kind: live-check`), and a pickable entry of `Kind: build` or none. It
+is refused on any other: one that waits on a date or an event alone, one already at its design (`Kind: design-first`)
+that nothing open holds, any other `Kind` that nothing open holds, and one with a gate of a person's on it. A ledger whose
+`Fields:` gives `Kind` or `Owner` a vocabulary must list `design-first` and `designer`, or the write is refused as any
+gated write is.
 
 ## Text a person reads (v3.2)
 

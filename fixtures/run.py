@@ -237,6 +237,8 @@ Fixtures, each an invented input and its expected JSON:
   archiving the entry), ``ask_moved_*``, ``step_*``, ``applied_*``, ``new_last_step*``, ``new_step*``,
   ``new_question*``, ``left_answer_*``, ``set_moved_drop_step_refused``, ``lift_moved_board_flag_refused`` and the
   board's ``add_moved_*``. ``delegates/``'s ``delegate_problem`` cases over a ledger and an entry go with it.
+  ``done_*`` and ``design_*`` (TD-410), *Closing by hand and sending back to design*: each press, who may make it
+  and what it is refused on.
 - ``ledger_writer/<case>/`` (v2.4): the ledger writer, ``ledger.py`` — laid out as ``board_writer/``'s cases, each
   ``argv`` carrying ``--json`` so what it prints is one object: a report, the paths written, the plan, why it
   refused, or the ids it ``needs`` — except ``report_*_plain*``, each report's plain text in
