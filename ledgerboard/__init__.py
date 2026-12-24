@@ -7481,8 +7481,8 @@ def _logged(text: str, what: str, value: str | None, lines: list[str], day: str)
 
 
 def _keep_blocked_comments(text: str, before: str) -> str:
-    """The entry ``text`` with the HTML comments of ``before``'s Blocked by after its Blocked by's items, alone
-    where it has none (v4.0, TD-385, SPEC *Lifting a gate*): what a writer calls when it writes a new value over
+    """The entry ``text`` with the HTML comments of ``before``'s Blocked by that its own does not hold, after its
+    Blocked by's items, alone where it has none (v4.0, TD-385, SPEC *Lifting a gate*): what a writer calls when it writes a new value over
     a Blocked by that a lift or a reassign rewrote."""
     comments = _field_comments("Blocked by", {field_key(n): v for n, v in _entry_parts(canonical(before))[1]}
                                .get("blocked by"))
@@ -7490,6 +7490,12 @@ def _keep_blocked_comments(text: str, before: str) -> str:
         return text
     m, header, body = _entry_parts(canonical(text))
     value = {field_key(n): v for n, v in header}.get("blocked by")
+    held = COMMENT_RE.findall(value or "")  # a value the caller repeated a comment in already says it
+    for c in held:
+        if c in comments:
+            comments.remove(c)
+    if not comments:
+        return text
     header = _with(header, "Blocked by", " ".join(x for x in (value, *comments) if x))
     return canonical(_render(m.group(1), m.group(3).strip(), header, body))
 

@@ -970,8 +970,9 @@ to `by`, and a delegate without a scope or a scope without a delegate; `decide_l
 as *Edits* does, comments dropped, and keep them as written. A `Blocked by` they rewrite keeps its HTML comments,
 after its items in the order written (a comment alone when the last item goes), and one that holds a comment not
 closed on its line is refused, naming the field. The `set` route keeps them the same way (v4.0, TD-385): a `set`
-that lifts or reassigns writes the value it was given and then the old field's comments, which stay alone where
-the value is empty. A `set` that drops no decision replaces the field, its comments included, as it does any
+that lifts or reassigns writes the value it was given and then those of the old field's comments that the value
+does not already hold, so a comment the caller repeats is written once; where the value is empty they stay alone.
+A `set` that drops no decision replaces the field, its comments included, as it does any
 field. A line that only logs (`kept waiting`, `gate lift skipped`)
 leaves `Blocked by` as written.
 
@@ -2554,7 +2555,8 @@ bytes of the file it names.
   Log's `filed by` line and a `gate added` line per gate it is filed with;
 - **`set`, `note`, `edit`** — one edit of an open entry, or for `note` (v2.8) of an archived one too
   (`edit_entry()`): `set TD-n` takes `new`'s field flags (an
-  empty value removes the field; not a non-empty `--location` or `--field Location=…`, from v2.7: `edit
+  empty value removes the field, but a `set` that lifts or reassigns keeps the `Blocked by`'s comments, *Lifting
+  a gate*; not a non-empty `--location` or `--field Location=…`, from v2.7: `edit
   --section Location`; an empty one still removes the header field) and (v2.8) `--title "<title>"`, the heading's
   title, where `--title ""` is a usage error. From v3.1 `set` also takes `--ask FILE|-` (`plan_edit(…, ask=)`):
   the words of the entry's `Ask` section, written (replacing it or adding it) after the fields, in the same
@@ -3631,7 +3633,8 @@ that runs past its line is refused, where a lift removed its opening and so show
 changes.
 
 **v4.0 keeps a Blocked by's comments on the `set` route** (TD-385; *Lifting a gate*): a `set` that lifts or reassigns
-writes the old field's comments after the value it was given, where v3.6 and TD-377 wrote the value over them.
+keeps the old field's comments, after the value it was given unless that already holds them, where v3.6 and TD-377
+wrote the value over them.
 No parse changes.
 
 **v4.0 asks about an entry whose Blocked by holds a comment** (TD-383; *Edits*): `ask_gate()` writes the comment
