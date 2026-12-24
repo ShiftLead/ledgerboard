@@ -2,18 +2,19 @@
  "id": "TD-412",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-412",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-412",
  "pr": 785,
- "entered_at": "2026-12-24T15:39:26Z",
+ "entered_at": "2026-12-24T15:45:56Z",
  "counts": {
   "build:work-pushed": 2,
   "review:changes-wanted": 1,
-  "review:ship": 1
+  "review:ship": 1,
+  "protected-read:changes-wanted": 1
  },
- "moves": 4,
- "offers": 1,
+ "moves": 5,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -24,6 +25,11 @@
    "head": "cac33473894a9e230486ff2030460ea0015e499b",
    "stage": "review",
    "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "cac33473894a9e230486ff2030460ea0015e499b",
+   "stage": "protected-read",
+   "outcome": "changes-wanted"
   }
  },
  "history": [
@@ -206,6 +212,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T15:39:26Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "changes-wanted",
+   "reason": "Read at cac33473894a9e230486ff2030460ea0015e499b. The suite (654 tests) and the 626 fixtures pass there, and the design's table rows do what they say, but for the archive row, which SPEC and the pull request's body say is left out. One finding blocks; two are minor. 1. BLOCKING (build-changing): `edit --section Covers` can ADD a part, with none of the checks `ask` makes, and the person's old answer then frees a part they were never asked about. SPEC says \"a covered part is released by the person's words alone\"; `_parts_kept()` (ledgerboard/ledger.py) refuses only an edit that drops a part. Reproduced on the cover_applied fixture (TD-001 already answered \"Hold: ask finance first\"), with TD-001's Covers cut to TD-002 and an unanswered **Ask:** of its own on TD-003: - `applied TD-3` is refused: no answer stands on its gate. - `edit TD-1 --section Covers` to \"TD-002, TD-003\" succeeds, and then `applied TD-1` takes the gate off TD-003 too, logged \"covered by TD-001\". Pat never answered TD-003's question, and TD-001's answer came before TD-003 was covered. The same edit also takes a part with its own answer standing (`ask` refuses it: \"on which an answer stands\"), and an id that is no entry (TD-099). The entry's Fix and Done when refuse those ids without limiting it to `ask`. The design has the merge check refuse a cover added in the same pull request, but an edit merged first and `applied` in a later one passes that rule. A `set` does the same where the list already names TD-003: `set TD-3 --field \"Part of=TD-001\"` on a part held on its own question, or `set TD-3 --field \"Blocked by=decision (Pat)\"`, each followed by `applied TD-1`, frees it. Fix: refuse an `edit` or `set` after which a part is covered that was not before, saying to use `ask`, and an edit of Covers that adds an id `ask` would refuse. Add a fixture for each that fails without the check. 2. Minor, still open from the last review: TD-437 says renumbering a covered part is refused. That is so only for a part with no Ask of its own. With one, `renumber TD-2 --id TD-50` succeeds and TD-001's Covers still names TD-002, so TD-050 is covered no more. Name that case in TD-437's Why, and in its fixture. 3. Minor, taken from the last review and not run again here: no fixture reaches covered_writes()'s refusal \"--release goes with a question asked again\"; only a direct call can. Not counted: the branch conflicts with main since TD-419 (#786), so it needs a push in any case. In a scratch copy I merged main at 25c78699, keeping both lines in plan_lift (_parts_kept, then _gate_fields_gone) and both sides' cases in fixtures/asking/cases.json. The suite, the fixtures and ruff pass on it. Python 3.10 was not run on the merge.",
+   "by": "ao-ledgerboard-protected-read-td-412",
+   "to": "build",
+   "head": "cac33473894a9e230486ff2030460ea0015e499b",
+   "findings": {
+    "all": 3,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-412",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T15:40:14Z",
+    "ended": "2026-12-24T15:45:56Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 591774,
+      "cache_write": 99186,
+      "input": 16,
+      "output": 9614,
+      "turns": 8,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.1042
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T15:45:56Z"
   }
  ],
  "intent": null,
