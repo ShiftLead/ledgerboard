@@ -2,22 +2,29 @@
  "id": "TD-417",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-417",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-417",
  "pr": 781,
- "entered_at": "2026-12-24T09:38:10Z",
+ "entered_at": "2026-12-24T09:42:59Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:changes-wanted": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "d773da4c4fc28f8bcae20ff0ee8fb2c2e0bb362a",
+   "stage": "review",
+   "outcome": "changes-wanted"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T09:38:10Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Read at d773da4c. The rest of the Done when holds: no copy filed for a question, each kind of lift, build entries filed once, the 30-day wait, the note archived, and a ledger below 4 unchanged. I ran the suite (649), the fixtures (614) and ruff on the default Python; all pass. One finding blocks. 1. BLOCKING. A gate named in `closed_lifts` never gets out (ledgerboard/__init__.py, `_moved_sweep`, the two `closed` branches; SPEC *A moved ledger's sweep*, `closed`). A pull request that was closed unmerged stays closed, so a caller that follows SPEC names the gate on every pass. Once the session has done the build entry and archived it, the next sweep files another, and so on each day. The gate is not lifted even though its check passes. Reproduced: `event (feed)` with outcome `passed`, a `check filed` line of 2026-02-01 naming TD-2, TD-2 Resolved 2026-02-10, the gate in `closed_lifts`. Sweeps on 02-11, 02-12 and 04-01 each give `lifts: []` and one `closed` build. So \"Repair the check\" can never satisfy the gate, against 4.4b's \"it lifts ... an event whose check passes\". SPEC tells the caller nothing about when to stop naming a gate, and no fixture covers a closed lift whose filed entry was archived (`waited` has that case, TD-18 and TD-20). Fix, either: (a) let a closed lift count only until an entry filed about it is archived, then lift the gate as usual, with a fixture; or (b) drop `closed_lifts` and `closed`, as the pull request's comment suggests. (b) follows section 4.4's \"A closed one holds nothing\" and agent-cadence#TD-396, which will pass none; but 4.4b still says \"closed unmerged\" on ShiftLead's main and TD-417 says 4.4b wins, so (b) needs that settled first. (a) needs no one's answer. 2. Minor. `check-build --wrong` has no word for a lift that could not be written. agent-cadence#TD-396 needs one and says so. 4.4b as written does not ask for it, so it can be an entry of its own under TD-373, before 4.0 is cut. 3. Minor. SPEC says a gate in `closed_lifts` gives a record \"whatever its day\", but the code skips an `until` whose day is still ahead before it looks at `closed`. Reproduced with `until 2026-04-01` swept on 2026-03-01: no record. Correct the SPEC words or the order. 4. Minor. `check-build --evidence` with an unclosed `<!--` is refused (\"an HTML comment is not closed in the entry\"), and one with a closed comment is written but hidden from readers. Evidence is free text from a failed check, such as an HTML error page, so a broken check can go unfiled every day because of its own error text. `check_build()` could neutralise `<!--`. 5. Minor. If the filed entry is archived as Superseded by the waiting entry itself, `_chain()` ends on the waiting entry, which is open, so the gate counts as already filed about and is never reported again while broken. Reproduced. A successor that is the waiting entry should not count.",
+   "by": "ao-ledgerboard-review-td-417",
+   "to": "build",
+   "head": "d773da4c4fc28f8bcae20ff0ee8fb2c2e0bb362a",
+   "findings": {
+    "all": 5,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-417",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T09:39:11Z",
+    "ended": "2026-12-24T09:42:59Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 375263,
+      "cache_write": 108078,
+      "input": 12,
+      "output": 6142,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.0626
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T09:42:59Z"
   }
  ],
  "intent": null,
