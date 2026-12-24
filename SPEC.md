@@ -1826,6 +1826,9 @@ the consumer puts the path the file list names into both trees; one it leaves ou
 (`lift-files`, `ledger-lift-files`). Nothing asks that every link be repointed: which files a writer rewrites
 beyond the board's is its caller's choice (`--also`).
 
+What follows judges a repo that has not moved; *The merge check of a moved ledger* says what `tripwire()` and
+`uncovered_decisions()` ask of one that has.
+
 `tripwire(base_tree, head_tree, subject, repo)` runs on every PR, the `set by=` route included, and returns its
 flags: each `decision (<p>)` that an entry open at the base and at the head loses, unless the diff accounts for
 it. It reads this repo's own board alone, at the base and at the head, never another repo's, so its verdict is
@@ -3323,7 +3326,8 @@ A tool that presses for a person, or sweeps, lands its write as a pull request i
 reads the parameters from the head, **makes the write again from the base, and compares every file byte for byte**.
 It returns `{carve_out, flags, review, events}` as the other verdicts do, `flags` always empty. It takes the place,
 in a moved repo, of the board edit, decide lift, ledger lift and question verdicts (*The merge gate's verdicts*),
-which judge a repo that has not moved as before. It proves the shape of a write, never who pressed: whose pull
+which judge a repo that has not moved as before; `tripwire()` and `uncovered_decisions()` judge a moved one too
+(*The merge check of a moved ledger*). It proves the shape of a write, never who pressed: whose pull
 request it is, is the consumer's to check.
 
 The trees map paths to texts and hold **the whole ledger**, `archive/` and `unnumbered/` included, **and every other
@@ -3382,6 +3386,73 @@ Whether to archive is the caller's to have right.
 `person-subject`, `person-date`, `person-log` (the head's Log or files hold no such write), `person-refused` (a
 writer refuses it) or `person-bytes`, which names the files that differ; `person-files`, `person-note` and
 `person-unread` say a file the write names is missing or cannot be read; a sweep's lifts give their own kinds.
+
+### The merge check of a moved ledger (v4.0)
+
+Where the **base** declares 4, `tripwire()` and `uncovered_decisions()` read the ledger alone: no board item is
+asked for, and nothing says the sweep files one. `tripwire()` returns a flag for each person's gate, a `decision`
+or a `step`, that an entry open at the base no longer holds at the head; an entry archived, or gone, holds none,
+whatever its `Blocked by` says. `uncovered_decisions()` returns the refusals on what the diff adds, its `flags`
+empty. Both are called as before, and `subject` and `boards` are read by nothing.
+
+**A gate that goes away** is accounted for by one of these, read from the entry's new Log lines, the last one for
+the gate among `gate applied`, `gate found done` and `gate lifted`:
+
+| What accounts for it | It passes where | Flagged otherwise |
+|---|---|---|
+| `gate applied` | an answer of the person's stood on the gate at the base, and not **Not clear** or a `Not answers:` text; or the base's `People:` did not list the gate's person and the head's entry carries a gate of one its `People:` lists | `tripwire-applied` |
+| `gate found done`, with its why | the base's gate is a `step`, and no look | `tripwire-found` |
+| `gate lifted … answer` | it is the person's own write (below) | `tripwire-road` |
+| the entry archived | an answer of the person's stood on the gate at the base, not **Not clear**: the archive ends it | — |
+| none of them | — | `tripwire-unanswered` |
+
+An entry that left its number (a number given, a renumber) is read at the new one, with its title and every Log
+line of its gates. A flag or a refusal names an entry with no number yet by its file.
+
+**The person's own road** is a press (**Done…** among them), `ledger.py answer`, or a delegate's answer under the
+base's grant. The write is **made again from the base entry by the writer of that act** (`answer_entry()`, or
+`done_entry()` where the head archives the entry `closed by …` on a `done` answer; with `covered_writes()` and, for
+a last step, the archive), from the words, the person, the delegate and the date of the head's Log line, so a
+refusal of the writer's refuses it. These are the writers *A person's write, judged* runs. Unlike that verdict,
+which compares whole files, this compares **what the act writes**: each Log line it adds, each header field and
+section it writes or takes off (`Blocked by` aside, the gate's removal being what is judged), and where it
+archives the entry, that the entry is archived; and the same of each covered part it writes. The rest of the entry,
+and every other file, is left to the pull request's review, so an answer may be followed in one pull request by the
+work and the archive. A gate field or section the head writes anew for a gate it adds is that gate's. A link of a
+Log line or a section may be written as an archive's move rewrites it.
+
+**A covered part** (the base's covering entry names it in **Covers:**) is read through that entry:
+
+- `gate applied` passes where an answer other than **Not clear** stood on the covering entry's gate at the base,
+  and at the head that gate is gone, or the covering entry logs it `asked again` or `gate applied` (another question
+  asked after it) and names the part no longer;
+- `gate applied` also passes where the base's `People:` did not list the gate's person and the part, at the head,
+  carries a gate of one its `People:` lists, as in the table above;
+- `gate lifted` passes where the covering entry, at the head, takes an answer that lifts, and that answer, written
+  again from the covering entry at the base, takes the part's gate off, whether or not the head then asks a new
+  question on the covering entry;
+- anything else is flagged (`tripwire-covered`). A part whose cover the same pull request added is not covered at
+  the base, so it goes by the table above, with no answer of its own.
+
+**A gate a pull request adds** is each person's gate an entry holds at the head and did not at the base. Unless the
+entry is covered at the head (its parent carries the same `decision` and names it in **Covers:**, the sentence, the
+answers and the person then being the parent's), it is refused:
+
+| Kind | Where |
+|---|---|
+| `gate-no-sentence` | it has no **Ask:**, or for a step not exactly one of **Step:** and **Last step:** |
+| `gate-no-lift` | a `decision` with no answer that lifts it |
+| `gate-person-unknown` | the head's `People:` does not list its person |
+
+and `gate-second` refuses an entry that gains a gate and would hold two, of one person or of two. Two that stood at
+the base are `check()`'s to flag.
+
+**The pull request that moves a repo** has a base below 4 and a head at 4. A gate it adds is judged as above, and
+`uncovered_decisions()` also refuses each open item of the head's board that is no `fyi` (`move-board`). Each
+`decision` the base had is still on its entry, or on an entry `migrate-body` parted from it (new at the head,
+`Part of` it, its Why opening *parted from TD-n, which carried two people's gates*), or goes by the rules for a
+repo that has not moved. No commit subject exempts a move, the migrate commit's included. Whether each board item
+was carried over rightly is the review's to compare.
 
 ## Text a person reads (v3.2)
 
