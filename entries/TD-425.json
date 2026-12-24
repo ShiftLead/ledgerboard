@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-425",
+ "holder": null,
  "branch": "build-td-425",
  "pr": 801,
  "entered_at": "2026-12-24T22:37:40Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "317576349883668b569738f7994278df66cea32f",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "317576349883668b569738f7994278df66cea32f",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T22:37:40Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 317576349883. All five gaps TD-425 lists are held: with each listed guard removed in a scratch copy, the matching new test failed (paragraph-spanning comment, read-back, comment in section words, one-line sections, text before the first lead, second section, extra section or no ask, scope, Lifts without Answers). The suite run by file, the fixtures and ruff pass. No code changed. One finding, not blocking: in tests/test_asking.py, test_a_question_takes_its_own_sections_alone passes a plain string as the question, and still passes with ask_entry()'s isinstance(question, Mapping) check removed, since the key check refuses a string too. A list such as ['ask'] would hold it: without the check it raises AttributeError, not Refused. So the pull request text's 'each guarded condition was broken, and the new tests failed every time' is slightly too wide.",
+   "by": "ao-ledgerboard-protected-read-td-425",
+   "to": "merge",
+   "head": "317576349883668b569738f7994278df66cea32f",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-425",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T22:38:05Z",
+    "ended": "2026-12-24T22:53:15Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 310327,
+      "cache_write": 57992,
+      "input": 12,
+      "output": 5139,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6288
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T22:53:15Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-425": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "317576349883668b569738f7994278df66cea32f",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
