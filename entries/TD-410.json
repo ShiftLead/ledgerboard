@@ -2,17 +2,17 @@
  "id": "TD-410",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-410",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-410",
  "pr": 779,
- "entered_at": "2026-12-24T08:28:32Z",
+ "entered_at": "2026-12-24T08:35:25Z",
  "counts": {
   "build:work-pushed": 2,
-  "review:changes-wanted": 1
+  "review:changes-wanted": 2
  },
- "moves": 3,
- "offers": 1,
+ "moves": 4,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -20,7 +20,7 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "06ceb959b8d7c48431590030b1031c95855efc1d",
+   "head": "e595d316c37f8e697466de7238ae149e744684dd",
    "stage": "review",
    "outcome": "changes-wanted"
   }
@@ -152,6 +152,59 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T08:28:32Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Read at e595d316c37f8e697466de7238ae149e744684dd. Both findings of the review at 06ceb959 are fixed. Three new findings: one blocks, two are minor. 1. (blocking) Back to design\u2026 is refused on an entry with open parts, which takes it today. plan_design() (ledgerboard/ledger.py) passes `rec[\"pickable\"] or waits`; pickable() is false while an open entry is Part of this one, and `waits` reads only `Blocked by:` ids and cross-repo blockers, never the record's `parts_open`. Reproduced: a build TD-1 with an open TD-2 `Part of: TD-1`, `design TD-1 --by Pat` exits 1, \"TD-1 is not pickable, a live check or blocked by an open entry\". The fixture design_open_parts_refused pins that. Design 4.4b's table says \"pickable, a live check or blocked by an open id, as today\", and the entry says the section wins. Today an open part counts as such a blocker: ShiftLead's ledger road (src/sessionorc/agent_inbox.py, `or e.get(\"parts_open\")`, TD-1130) takes it, and tests/test_row_controls.py::test_a_parents_open_parts_keep_done_off_and_back_to_design_on pins it. Section 4.5 screen 12 at b1d0232a4 says of a sent-back entry that \"parts it already has keep naming it and stay open\". The table excludes an open part for Done\u2026 only. As built, a press the person has now would be refused once a repo moves. Neither the SPEC section nor the PR's list of choices mentions it. Wanted: count `parts_open` in `waits`, turn the fixture into one that is taken with its parts unchanged, and say so in SPEC. If the refusal is meant, the design must change first. 2. (minor) An unblocked `Kind: design-first` entry is taken: the write changes nothing but adds another `sent back to design` line. \"As today\", the pickable page kind is a build or an entry with no Kind (ShiftLead's kind_of()), so today's press is refused there. ShiftLead closes a stage record on a new such line, so a stray press would restart a design stage. Refuse it, or say in SPEC that it is taken, with a fixture either way. 3. (minor) `done --also` has no fixture. With `also` no longer passed to plan_archive() in plan_done(), every fixture still passes, so nothing holds SPEC's \"`--also` for the caller's other files\". Checked and found right: every case in Done when has a fixture with the outcome it names; the `Answered by:` rule and its shared check; two-line words; comments and other blockers kept; an SL prefix; an answer already standing on the decision. The suite (645 tests) and the fixtures (591) pass at this head on this machine's Python. Eight of nine deliberate breaks of the new code failed the fixtures; the ninth is finding 3. I did not run the Python 3.10 pass; the recorded cadence/precheck status is success.",
+   "by": "ao-ledgerboard-review-td-410",
+   "to": "build",
+   "head": "e595d316c37f8e697466de7238ae149e744684dd",
+   "findings": {
+    "all": 3,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-410",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T08:29:16Z",
+    "ended": "2026-12-24T08:35:25Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 753759,
+      "cache_write": 107309,
+      "input": 18,
+      "output": 11092,
+      "turns": 9,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.2311
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-6": {
+      "input": 16,
+      "output": 9874,
+      "cache_read": 661740,
+      "cache_write": 112965,
+      "turns": 8,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.2336
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T08:35:25Z"
   }
  ],
  "intent": null,
