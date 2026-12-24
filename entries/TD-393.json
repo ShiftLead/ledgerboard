@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-393",
+ "holder": null,
  "branch": "build-td-393",
  "pr": 799,
  "entered_at": "2026-12-24T21:55:44Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "80679d9521f6868345494f43f58530771ce79c25",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "80679d9521f6868345494f43f58530771ce79c25",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T21:55:44Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read #799 at 80679d95: tests only, plus the archive move. Each of the seven breaks TD-393 names was applied alone in a clone at that head: each fails at least one new test, for the reason the finding gives. Unbroken, all 681 tests and 631 fixtures pass, ruff is clean, the ledger check has 0 errors, and the recorded precheck passed on this head.",
+   "by": "ao-ledgerboard-protected-read-td-393",
+   "to": "merge",
+   "head": "80679d9521f6868345494f43f58530771ce79c25",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-393",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T21:56:02Z",
+    "ended": "2026-12-24T22:02:27Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 551418,
+      "cache_write": 59461,
+      "input": 20,
+      "output": 5041,
+      "turns": 9,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6869
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T22:02:27Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-393": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "80679d9521f6868345494f43f58530771ce79c25",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
