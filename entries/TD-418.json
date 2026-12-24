@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-418",
+ "holder": null,
  "branch": "build-td-418",
  "pr": 795,
  "entered_at": "2026-12-24T20:41:00Z",
@@ -14,7 +14,7 @@
  },
  "moves": 4,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -23,6 +23,11 @@
   "review": {
    "head": "7bf288a82add2d0361c6adda0ff1203bb9a6d6c0",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "7bf288a82add2d0361c6adda0ff1203bb9a6d6c0",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -206,6 +211,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T20:41:00Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 7bf288a8 against the entry's Done when and ShiftLead's design 4.4b. The whole suite (22 modules), the 631 fixtures and ruff pass here. The new code follows the design's merge-check section, its covered-part table and the move's rules, and each case the Done when names has a fixture. About 25 further heads, most made by the module's writers, were judged as the design says, but for findings 1 and 2: a last step's Done with an open part, Done\u2026 with links in its words, two lifts on one day, a lift followed by a new question or step, and 1500 entries in 1.4 s. No finding blocks. 1. Minor, still there from the last read. ledgerboard/__init__.py, _account(): an entry that is renumbered (or given its number) and properly loses its gate in one pull request is flagged tripwire-unanswered, \"no answer logged\", which is false. Reproduced for found, applied and an answer that lifts. SPEC says such an entry \"is read at the new one\". It errs towards refusing. Judge the gate from the twin's text, or say in SPEC that a number is given in a pull request of its own. 2. Minor, still there from the last read. uncovered_decisions(), the move: a board file with no heading is not in the board's items, so a move that leaves it passes with no refusal, though SPEC's aim is a board holding notes alone. Refuse the board's problems too, or say they are the board check's. 3. Minor, tests. Several clauses the new SPEC section states have no fixture: with each taken out of the code in turn, every case in fixtures/gates still passes. They are: Done\u2026 refused on an entry with an open part; a last step's Done that takes the gate off alone where a part is open; the parted entry's Why and its Part of, in _parted(); the gate's Log lines a renumbered entry must keep, in _twin(); a gate field the head writes anew for a new gate; and a link rewritten by the archive's move. The code did the right thing in those I ran (both open-part cases, the new gate's Due, the rewritten link), so this is only about a later change breaking them unseen.",
+   "by": "ao-ledgerboard-protected-read-td-418",
+   "to": "merge",
+   "head": "7bf288a82add2d0361c6adda0ff1203bb9a6d6c0",
+   "findings": {
+    "all": 3,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-418",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T20:41:56Z",
+    "ended": "2026-12-24T20:47:49Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 384188,
+      "cache_write": 104789,
+      "input": 12,
+      "output": 9974,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.1147
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T20:47:49Z"
   }
  ],
  "intent": null,
@@ -240,5 +286,10 @@
   "ao-ledgerboard-protected-read-td-418": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "7bf288a82add2d0361c6adda0ff1203bb9a6d6c0",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
