@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-405",
+ "holder": null,
  "branch": "build-td-405",
  "pr": 768,
  "entered_at": "2026-12-24T04:26:22Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "9dfd9971033644a251d3b784a3fd0dad0a78a030",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "9dfd9971033644a251d3b784a3fd0dad0a78a030",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T04:26:22Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 9dfd9971. Both help texts say what Done when asks and the code bears them out: edit refuses the Log with and without --remove (tried); set and edit do log some lines (gate added, retitled); board add --id refuses a bad form, and a date that is not the item's Added (read in _new_id). Both new tests fail against main's sources. Suite 639 OK, fixtures 586 passed, ruff clean, cadence/precheck green. One minor finding, not blocking: the PR description's backticks are backslash-escaped, so its code spans show as literal backticks; cosmetic, nothing in the files.",
+   "by": "ao-ledgerboard-protected-read-td-405",
+   "to": "merge",
+   "head": "9dfd9971033644a251d3b784a3fd0dad0a78a030",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-405",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T04:26:36Z",
+    "ended": "2026-12-24T04:29:25Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 62744,
+      "cache_write": 35896,
+      "input": 4,
+      "output": 1131,
+      "turns": 2,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.3224
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T04:29:25Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-405": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "9dfd9971033644a251d3b784a3fd0dad0a78a030",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
