@@ -941,8 +941,8 @@ vocabulary, a `Blocked by` item, a cycle) is `check()`'s, which the caller runs 
 **Lifting a gate** (v2.4) is one text edit, `lift_gate(text, gate, by, *, answer, evidence, suffix, override,
 today, people, answered_by)`, which every route writes: a person's answer through the `set` route, a host's
 event and `until` lifts, the cross-repo decision lift, and the decide lift (*The board*), which composes it.
-It removes the gate from the open entry's `Blocked by` (an emptied field is removed; the other items keep their
-order, canonical when all are readable) and appends the matching `gate lifted` line, dated `today` (the UTC
+It removes the gate from the open entry's `Blocked by` (an emptied field is removed unless it holds an HTML
+comment, *Comments in the header*; the other items keep their order, canonical when all are readable) and appends the matching `gate lifted` line, dated `today` (the UTC
 date), with the gate as the entry writes it (its person's spelling) and `by` as given. Its inputs match one
 shape exactly, and anything else is refused:
 - **a decision:** `answer`, and at most one `suffix`: `board <repo>` (the item is on another repo's board),
@@ -969,7 +969,10 @@ to `by`, and a delegate without a scope or a scope without a delegate; `decide_l
 **Comments in the header** (v4.0, TD-377). A lift and a reassign compare the header fields they do not rewrite
 as *Edits* does, comments dropped, and keep them as written. A `Blocked by` they rewrite keeps its HTML comments,
 after its items in the order written (a comment alone when the last item goes), and one that holds a comment not
-closed on its line is refused, naming the field. A line that only logs (`kept waiting`, `gate lift skipped`)
+closed on its line is refused, naming the field. The `set` route keeps them the same way (v4.0, TD-385): a `set`
+that lifts or reassigns writes the value it was given and then the old field's comments, which stay alone where
+the value is empty. A `set` that drops no decision replaces the field, its comments included, as it does any
+field. A line that only logs (`kept waiting`, `gate lift skipped`)
 leaves `Blocked by` as written.
 
 A waiting-only answer (*The board*) is refused, as is a gate the entry does not carry and an archived entry.
@@ -3626,6 +3629,10 @@ comparison holds for the lift, the reassign and the answer lines, where each was
 meant. A rewrite of `Blocked by` keeps its comments, where a lift dropped them and `rename_ref` was refused; one
 that runs past its line is refused, where a lift removed its opening and so showed the text it hid. No parse
 changes.
+
+**v4.0 keeps a Blocked by's comments on the `set` route** (TD-385; *Lifting a gate*): a `set` that lifts or reassigns
+writes the old field's comments after the value it was given, where v3.6 and TD-377 wrote the value over them.
+No parse changes.
 
 **v4.0 asks about an entry whose Blocked by holds a comment** (TD-383; *Edits*): `ask_gate()` writes the comment
 after the items, the new decision among them, where v3.6 deleted it. `ask_pr_verdict()` compares with that write, so

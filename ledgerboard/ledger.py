@@ -89,6 +89,7 @@ from . import (
     Resolve,
     _entry_parts,
     _entry_sections,
+    _keep_blocked_comments,
     _keyed,
     _left_with_open_parts,
     _num,
@@ -589,6 +590,8 @@ def plan_edit(led: Ledger, action: str, tid: str, *, fields: Mapping[str, str] |
         out = lifted if not fields and title is None and context is not None else edit_entry(  # v3.3: a Context alone
             lifted, "set", fields=dict(fields or {}), today=day,  # v2.5: dates a gate it adds
             **({"title": title} if title is not None else {}))  # v2.8: and a retitle
+        if lifted is not text:  # v4.0 (TD-385): a lift or a reassign; set wrote the value over the comments it kept
+            out = _keep_blocked_comments(out, text)
         if ask is not None:
             out = edit_entry(out, "edit", section="Ask", words=ask, today=day,
                              declared_fields=tuple(declared(led.texts()[0])[0]))

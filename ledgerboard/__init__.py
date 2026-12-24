@@ -7480,6 +7480,20 @@ def _logged(text: str, what: str, value: str | None, lines: list[str], day: str)
     return out
 
 
+def _keep_blocked_comments(text: str, before: str) -> str:
+    """The entry ``text`` with the HTML comments of ``before``'s Blocked by after its Blocked by's items, alone
+    where it has none (v4.0, TD-385, SPEC *Lifting a gate*): what a writer calls when it writes a new value over
+    a Blocked by that a lift or a reassign rewrote."""
+    comments = _field_comments("Blocked by", {field_key(n): v for n, v in _entry_parts(canonical(before))[1]}
+                               .get("blocked by"))
+    if not comments:
+        return text
+    m, header, body = _entry_parts(canonical(text))
+    value = {field_key(n): v for n, v in header}.get("blocked by")
+    header = _with(header, "Blocked by", " ".join(x for x in (value, *comments) if x))
+    return canonical(_render(m.group(1), m.group(3).strip(), header, body))
+
+
 def _without(text: str, gate: str) -> tuple[str, str | None]:
     """(the gate as the entry writes it, its Blocked by without that gate), or Refused when it does not carry
     it; the other items keep their order and spelling (canonical when every one is readable)."""
@@ -7517,7 +7531,8 @@ def lift_gate(text: str, gate: str, by: str, *, answer: str | None = None, evide
       section; ``by`` is the host's token;
     - ``until D``: none of them; ``today`` (the UTC date) must have reached D.
 
-    An emptied Blocked by is removed; the Log line carries the gate as the entry wrote it and ``by`` as given.
+    An emptied Blocked by is removed, unless it holds an HTML comment (v4.0): then it stays, holding the comment
+    alone. The Log line carries the gate as the entry wrote it and ``by`` as given.
     ``delegate`` and ``scope`` (v3.4), both or neither, only write a person's answer line in the delegated form,
     `by <delegate> for <by> (<scope>)`; every comparison is of ``by``, the person. They are refused on the
     override, check and date shapes, with the `board <repo>` suffix, and for a delegate that is no name or is
