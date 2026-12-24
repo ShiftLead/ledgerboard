@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-386",
+ "holder": null,
  "branch": "build-td-386",
  "pr": 765,
  "entered_at": "2026-12-24T02:31:41Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "ba611a96f9ee37a44db6ce74a5c5cbbbf8332433",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "ba611a96f9ee37a44db6ce74a5c5cbbbf8332433",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -91,6 +96,35 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T02:31:41Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at ba611a96. The amended v4.0 cycle note agrees with _judge(): cycle counts only on a new entry or one with changed fields, legacy-part also where _legacy_edges() differs from the old ledger's. It also agrees with the TD-343 note after it and with The ledger. Text only; the entry is archived Resolved with its PR; precheck status is green on this head. No findings.",
+   "by": "ao-ledgerboard-protected-read-td-386",
+   "to": "merge",
+   "head": "ba611a96f9ee37a44db6ce74a5c5cbbbf8332433",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-386",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.357 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T02:32:12Z",
+    "ended": "2026-12-24T02:32:44Z",
+    "models": {},
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T02:32:44Z"
   }
  ],
  "intent": null,
@@ -101,5 +135,10 @@
   "ao-ledgerboard-protected-read-td-386": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "ba611a96f9ee37a44db6ce74a5c5cbbbf8332433",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
