@@ -132,6 +132,7 @@ from . import (
     field_key,
     first_word,
     format_major,
+    found_gate,
     heading_nums,
     is_form,
     ledger_people,
@@ -167,7 +168,7 @@ from .board import Plan, write
 LEDGER_DIR, LEDGER_FILE = "docs/ledger", "docs/technical_debt.md"  # the defaults, relative to the working directory
 ALIASES = ("type", "owner", "kind")  # --type X is --where type=X, and so on
 WRITES = ("fmt", "migrate-body", "new", "set", "note", "edit", "archive", "reopen", "renumber", "lift", "split", "relink", "prefix",
-          "ask", "step", "answer", "applied", "left-answer", "number")
+          "ask", "step", "answer", "applied", "found", "left-answer", "number")
 # `new`'s and `set`'s header flags, in the canonical order: (option dest, field name)
 FIELDS = (("priority", "Priority"), ("type", "Type"), ("added", "Added"), ("owner", "Owner"), ("kind", "Kind"),
           ("status", "Status"), ("blocked_by", "Blocked by"), ("part_of", "Part of"), ("location", "Location"))
@@ -703,14 +704,15 @@ def _decisions(value: str | None) -> list[str]:
 
 def _gate_route(text: str, fields: Mapping[str, str], day: str, *, by: str | None, answer: str | None,
                 suffix: str | None, override: str | None, why: str | None, delegate: str | None = None,
-                scope: str | None = None) -> str:
+                scope: str | None = None, moved: bool = False) -> str:
     """``text`` with the decisions ``set``'s Blocked by drops or swaps written as the module writes them, before
     the fields are set (SPEC *The ledger writer*, the set route): a decision removed is lifted (``lift_gate()``,
     ``by`` the gate's person and ``answer``, default ``Go``; or with ``override``, ``by`` anyone), and one
     decision replaced by another is reassigned (``reassign_gate()``, ``by`` and ``why``). Who may do either is
     the caller's to check; the writer records ``by``. ``delegate`` and ``scope`` (v3.4), both or neither, write
     the lift's Log line in the delegated form (``lift_gate(delegate=, scope=)``), only with ``by`` and an explicit
-    ``answer`` on a lift; the writer reads no board, so such a ``set`` is reviewed."""
+    ``answer`` on a lift; the writer reads no board, so such a ``set`` is reviewed. In a ``moved`` ledger (v4.0)
+    ``override`` and the reassign are refused."""
     given = {k for k, v in (("--by", by), ("--answer", answer), ("a board flag", suffix), ("--override", override),
                             ("--why", why), ("--delegate", delegate), ("--scope", scope)) if v is not None}
     if (delegate is None) != (scope is None):
@@ -732,6 +734,10 @@ def _gate_route(text: str, fields: Mapping[str, str], day: str, *, by: str | Non
         if given:
             raise Unusable(f"{', '.join(sorted(given))}: this Blocked by drops no decision")
         return text
+    if moved and (override is not None or added):
+        raise Refused(f"set does not {'override' if override is not None else 'reassign'} a decision in a ledger at "
+                      f"{MOVED_MAJOR}: the person answers it, or lifts the hold, or says in their own words who should "
+                      "be asked, and the session that takes those words asks that person")
     if by is None:
         raise Refused(f"removing {', '.join(gone)} through set needs --by <person>: the gate's person, who answered "
                       "(or --override with its why)")
@@ -791,7 +797,8 @@ def plan_edit(led: Ledger, action: str, tid: str, *, fields: Mapping[str, str] |
     if action == "set":
         fields = dict(_respell_fields(led, list((fields or {}).items())))
         _moved_set(led, text, fields, suffix)
-        lifted = _gate_route(text, dict(fields or {}), day, **route)
+        lifted = _gate_route(text, dict(fields or {}), day, **route,
+                             moved=format_major(led.texts()[0]) >= MOVED_MAJOR)
         if ask is not None:  # v3.1: the Ask written in the same write as its gate
             tid_ = entries(text)[0]["id"]
             if not str(ask).strip():
@@ -933,28 +940,64 @@ def plan_step(led: Ledger, tid: str, sentence: str, *, person: str | None = None
     return _one_write(led, "step", tid, path, text, out, base=base, resolve=resolve, day=day, **info)
 
 
+def _part_open(led: Ledger, tid: str) -> bool:
+    return any(p and "#" not in p and _num(p) == _num(tid)
+               for p in (parse_part_of(e["part_of_raw"])[0] for e in _every_entry(led)[0]))
+
+
+def _archived_by_step(led: Ledger, action: str, tid: str, path: str, out: str, why: str, *,
+                      also: Mapping[str, str] | None, base: Ledger | None, resolve: Resolve | None, day: str,
+                      **info) -> Plan:
+    """``out``, open entry ``tid`` with its last step's gate off, archived in the same write, ``Resolved`` with its
+    ``Fix`` kept."""
+    also = _also(also, led)
+    moved = plan_archive(led.overlay({path: out}), tid, why, as_is=True, also=also, base=base or led,
+                         resolve=resolve, today=day)
+    changes = {path: None, **moved.changes}
+    notes = _gated(led, changes, also, base=base, resolve=resolve, today=day)
+    return Plan(action, None, changes, {"id": tid, "moved": moved.info["moved"], "notes": notes, **info})
+
+
 def plan_answer(led: Ledger, tid: str, words: str, by: str | None = None, *, gate_: str | None = None,
                 until: str | None = None, delegate: str | None = None, also: Mapping[str, str] | None = None,
                 base: Ledger | None = None, resolve: Resolve | None = None, today: str | None = None) -> Plan:
     """The person's answer on open entry ``tid`` (``answer_entry()``), one write to that entry; a last step's lifting
-    answer archives it in the same write (``plan_archive()``, its Fix kept), unless an open entry is Part of it.
+    answer archives it in the same write (``plan_archive()``, its Fix kept), unless an open entry is Part of it or
+    another person's gate is left on it.
     ``Plan.info`` holds ``outcome`` (``lifted``, ``waiting``, ``answered``), ``gate`` and ``archived``."""
     path, text = _open_entry(led, tid, "archived already")
     day = _today(today)
     by = _person(led, by)
     out, got = answer_entry(text, led.texts()[0], words, by, today=day, gate=gate_, until=until, delegate=delegate)
     tid = entries(out)[0]["id"]
-    parted = any(p and "#" not in p and _num(p) == _num(tid)
-                 for p in (parse_part_of(e["part_of_raw"])[0] for e in _every_entry(led)[0]))
-    info = {"outcome": got["outcome"], "gate": got["gate"], "archived": got["last"] and not parted}
+    info = {"outcome": got["outcome"], "gate": got["gate"],
+            "archived": got["last"] and not _part_open(led, tid) and not _gate_left(out)}
     if not info["archived"]:
         return _one_write(led, "answer", tid, path, text, out, base=base, resolve=resolve, day=day, **info)
-    also = _also(also, led)
-    moved = plan_archive(led.overlay({path: out}), tid, f"last step done — by {by}", as_is=True, also=also,
-                         base=base or led, resolve=resolve, today=day)
-    changes = {path: None, **moved.changes}
-    notes = _gated(led, changes, also, base=base, resolve=resolve, today=day)
-    return Plan("answer", None, changes, {"id": tid, "moved": moved.info["moved"], "notes": notes, **info})
+    return _archived_by_step(led, "answer", tid, path, out, f"last step done — by {by}", also=also, base=base,
+                             resolve=resolve, day=day, **info)
+
+
+def _gate_left(text: str) -> bool:
+    """Whether the entry still carries a person's gate."""
+    g = parse_gates(entries(text)[0]["blocked_raw"], moved=True)
+    return bool(g["decisions"] or g["steps"])
+
+
+def plan_found(led: Ledger, tid: str, why: str, session: str, *, gate_: str | None = None,
+               also: Mapping[str, str] | None = None, base: Ledger | None = None, resolve: Resolve | None = None,
+               today: str | None = None) -> Plan:
+    """A step a session found done, taken off open entry ``tid`` (``found_gate()``); a last step archives the entry
+    in the same write as ``plan_answer()``'s does. ``Plan.info`` holds ``gate`` and ``archived``."""
+    path, text = _open_entry(led, tid, "archived already")
+    day = _today(today)
+    out, got = found_gate(text, led.texts()[0], session, why, today=day, gate=gate_)
+    tid = entries(out)[0]["id"]
+    info = {"gate": got["gate"], "archived": got["last"] and not _part_open(led, tid) and not _gate_left(out)}
+    if not info["archived"]:
+        return _one_write(led, "found", tid, path, text, out, base=base, resolve=resolve, day=day, **info)
+    return _archived_by_step(led, "found", tid, path, out, f"last step found done — by {session.strip()}", also=also,
+                             base=base, resolve=resolve, day=day, **info)
 
 
 def plan_applied(led: Ledger, tid: str, why: str, session: str, *, gate_: str | None = None,
@@ -1564,6 +1607,7 @@ def _write_parser(cmd: str) -> argparse.ArgumentParser:
         "step": "give a person a step on an open entry, in one write (a moved ledger)",
         "answer": "the person's own answer on an entry's gate (a moved ledger)",
         "applied": "take off an answered gate whose answer was acted on (a moved ledger)",
+        "found": "take off a step a session has found done; a last step archives the entry (a moved ledger)",
         "left-answer": "write an answer whose asker is gone on its entry, or on one of its own (a moved ledger)",
         "number": "give entries with no number the ids the caller took, all in one write (a moved ledger)",
         "prefix": "give the ledger's entries a short name of the repo's own, on a ledger at Ledgerboard: 4 (v4.0)"}[cmd])
@@ -1689,6 +1733,12 @@ def _write_parser(cmd: str) -> argparse.ArgumentParser:
             ap.add_argument("--why", required=True, help="one line: what was done with the answer")
             ap.add_argument("--session", required=True, help="the session that did it")
             ap.add_argument("--gate", help="the gate, where the entry carries two")
+        elif cmd == "found":
+            ap.add_argument("--why", required=True, help="one line: what was done, where, and what was read to see it")
+            ap.add_argument("--session", required=True, help="the session that found it done")
+            ap.add_argument("--gate", help="the gate, where the entry carries two")
+            ap.add_argument("--also", nargs="+", action="extend", default=[], metavar="FILE",
+                            help="other files whose links are rewritten where the entry is archived")
         elif cmd == "note":
             ap.add_argument("words", help="the note, one line")
         elif cmd == "edit":
@@ -1781,6 +1831,10 @@ def _build(cmd: str, a: argparse.Namespace, resolve: Resolved) -> Plan:
                            today=a.today)
     if cmd == "applied":
         return plan_applied(led, a.id, a.why, a.session, gate_=a.gate, base=base, resolve=resolve, today=a.today)
+    if cmd == "found":
+        return plan_found(led, a.id, a.why, a.session, gate_=a.gate,
+                          also={p: _read_raw(p) for p in dict.fromkeys(a.also)}, base=base, resolve=resolve,
+                          today=a.today)
     if cmd == "left-answer":
         return plan_left_answer(led, a.person, _read_src("--file", a.file), a.answer, about=a.about, tid=a.id,
                                 title=a.title, take=a.take, owner=a.owner, session=a.session, base=base,

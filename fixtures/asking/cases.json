@@ -536,6 +536,28 @@
    }
   },
   {
+   "name": "answer_last_step_other_gate_left",
+   "writer": "ledger",
+   "argv": [
+    "answer",
+    "TD-1",
+    "Done",
+    "--by",
+    "Pat",
+    "--gate",
+    "step (Pat)",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person; Kind = build | live-check\n",
+    "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Robin), step (Pat)\n\n**Why:** It is wanted.\n\n**Last step:** Turn the switch on.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Robin)\n- 2026-01-10: gate added: step (Pat)\n"
+   }
+  },
+  {
    "name": "answer_last_step_part_open",
    "writer": "ledger",
    "argv": [
@@ -1152,6 +1174,105 @@
    }
   },
   {
+   "name": "archive_moved_answered",
+   "writer": "ledger",
+   "argv": [
+    "archive",
+    "TD-1",
+    "--why",
+    "no longer wanted",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person; Kind = build | live-check\n",
+    "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Lifts:** Go\n\n**Answers:** Go (default) — I ship it | Hold: <why> — I wait\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n- 2026-01-10: answered: decision (Pat) — by Pat; answer \"Hold: drop it\"\n"
+   }
+  },
+  {
+   "name": "archive_moved_decision_dropped_refused",
+   "writer": "ledger",
+   "argv": [
+    "archive",
+    "TD-1",
+    "--why",
+    "no longer wanted",
+    "--dropped",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person; Kind = build | live-check\n",
+    "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Lifts:** Go\n\n**Answers:** Go (default) — I ship it | Hold: <why> — I wait\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n"
+   }
+  },
+  {
+   "name": "archive_moved_not_clear_refused",
+   "writer": "ledger",
+   "argv": [
+    "archive",
+    "TD-1",
+    "--why",
+    "no longer wanted",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person; Kind = build | live-check\n",
+    "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** step (Pat)\n\n**Why:** It is wanted.\n\n**Step:** Turn the switch on.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: step (Pat)\n- 2026-01-10: answered: step (Pat) — by Pat; answer \"Not clear\"\n"
+   }
+  },
+  {
+   "name": "archive_moved_step_refused",
+   "writer": "ledger",
+   "argv": [
+    "archive",
+    "TD-1",
+    "--why",
+    "no longer wanted",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person; Kind = build | live-check\n",
+    "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** step (Pat)\n\n**Why:** It is wanted.\n\n**Last step:** Turn the switch on.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: step (Pat)\n"
+   }
+  },
+  {
+   "name": "archive_moved_superseded_refused",
+   "writer": "ledger",
+   "argv": [
+    "archive",
+    "TD-1",
+    "--why",
+    "no longer wanted",
+    "--superseded-by",
+    "TD-3",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person; Kind = build | live-check\n",
+    "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Lifts:** Go\n\n**Answers:** Go (default) — I ship it | Hold: <why> — I wait\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n",
+    "ledger/TD-003.md": "## TD-003: Its successor\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n"
+   }
+  },
+  {
    "name": "ask_moved",
    "writer": "ledger",
    "argv": [
@@ -1532,6 +1653,255 @@
     "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person; Kind = build | live-check\n",
     "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n",
     "q.md": "**Ask:** Should it ship?\n\n**Covers:** TD-002\n"
+   }
+  },
+  {
+   "name": "check_moved_old_override_reassign_lines",
+   "writer": "ledger",
+   "argv": [
+    "--check",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person; Kind = build | live-check\n",
+    "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Robin)\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Lifts:** Go\n\n**Answers:** Go (default) — I ship it | Hold: <why> — I wait\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n- 2026-01-10: gate lifted: decision (Pat) — by Robin; override: it was moot\n- 2026-01-10: gate added: decision (Pat)\n- 2026-01-10: gate reassigned: decision (Pat) → decision (Robin) — by Pat; theirs to say\n"
+   }
+  },
+  {
+   "name": "found_answered_refused",
+   "writer": "ledger",
+   "argv": [
+    "found",
+    "TD-1",
+    "--why",
+    "the switch reads on in the settings page",
+    "--session",
+    "s1",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person; Kind = build | live-check\n",
+    "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** step (Pat)\n\n**Why:** It is wanted.\n\n**Step:** Turn the switch on.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: step (Pat)\n- 2026-01-10: answered: step (Pat) — by Pat; answer \"have a session do it\"\n"
+   }
+  },
+  {
+   "name": "found_below_4_refused",
+   "writer": "ledger",
+   "argv": [
+    "found",
+    "TD-1",
+    "--why",
+    "the switch reads on in the settings page",
+    "--session",
+    "s1",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 2\nPeople: Pat, Robin\nFields: Owner = grinder | person; Kind = build | live-check\n",
+    "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** step (Pat)\n\n**Why:** It is wanted.\n\n**Step:** Turn the switch on.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: step (Pat)\n"
+   }
+  },
+  {
+   "name": "found_decision_refused",
+   "writer": "ledger",
+   "argv": [
+    "found",
+    "TD-1",
+    "--why",
+    "the switch reads on in the settings page",
+    "--session",
+    "s1",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person; Kind = build | live-check\n",
+    "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Lifts:** Go\n\n**Answers:** Go (default) — I ship it | Hold: <why> — I wait\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n"
+   }
+  },
+  {
+   "name": "found_gone_person",
+   "writer": "ledger",
+   "argv": [
+    "found",
+    "TD-1",
+    "--why",
+    "the switch reads on in the settings page",
+    "--session",
+    "s1",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person; Kind = build | live-check\n",
+    "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** step (Sam)\n\n**Why:** It is wanted.\n\n**Step:** Turn the switch on.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: step (Sam)\n"
+   }
+  },
+  {
+   "name": "found_last_step",
+   "writer": "ledger",
+   "argv": [
+    "found",
+    "TD-1",
+    "--why",
+    "the switch reads on in the settings page",
+    "--session",
+    "s1",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person; Kind = build | live-check\n",
+    "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** step (Pat)\n\n**Why:** It is wanted.\n\n**Last step:** Turn the switch on.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: step (Pat)\n",
+    "ledger/TD-003.md": "## TD-003: The follow-up\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** TD-001\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n"
+   }
+  },
+  {
+   "name": "found_last_step_part_open",
+   "writer": "ledger",
+   "argv": [
+    "found",
+    "TD-1",
+    "--why",
+    "the switch reads on in the settings page",
+    "--session",
+    "s1",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person; Kind = build | live-check\n",
+    "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** step (Pat)\n\n**Why:** It is wanted.\n\n**Last step:** Turn the switch on.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: step (Pat)\n",
+    "ledger/TD-002.md": "## TD-002: A part\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n"
+   }
+  },
+  {
+   "name": "found_look_refused",
+   "writer": "ledger",
+   "argv": [
+    "found",
+    "TD-1",
+    "--why",
+    "the switch reads on in the settings page",
+    "--session",
+    "s1",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person; Kind = build | live-check\n",
+    "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** step (Pat)\n\n**Why:** It is wanted.\n\n**Step:** Look at the page.\n\n**Lifts:** Works\n\n**Answers:** Works | Not right: <what>\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: step (Pat)\n"
+   }
+  },
+  {
+   "name": "found_not_clear",
+   "writer": "ledger",
+   "argv": [
+    "found",
+    "TD-1",
+    "--why",
+    "the switch reads on in the settings page",
+    "--session",
+    "s1",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person; Kind = build | live-check\n",
+    "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** step (Pat)\n\n**Why:** It is wanted.\n\n**Step:** Turn the switch on.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: step (Pat)\n- 2026-01-10: answered: step (Pat) — by Pat; answer \"Not clear\"\n"
+   }
+  },
+  {
+   "name": "found_only_you",
+   "writer": "ledger",
+   "argv": [
+    "found",
+    "TD-1",
+    "--why",
+    "the switch reads on in the settings page",
+    "--session",
+    "s1",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person; Kind = build | live-check\n",
+    "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** step (Pat)\n\n**Why:** It is wanted.\n\n**Step:** Sign the form; only you can do this.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: step (Pat)\n"
+   }
+  },
+  {
+   "name": "found_step",
+   "writer": "ledger",
+   "argv": [
+    "found",
+    "TD-1",
+    "--why",
+    "the switch reads on in the settings page",
+    "--session",
+    "s1",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person; Kind = build | live-check\n",
+    "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** step (Pat)\n**Due:** 2026-01-20\n**Doer:** infra\n\n**Why:** It is wanted.\n\n**Step:** Turn the switch on.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: step (Pat)\n"
+   }
+  },
+  {
+   "name": "found_waiting",
+   "writer": "ledger",
+   "argv": [
+    "found",
+    "TD-1",
+    "--why",
+    "the switch reads on in the settings page",
+    "--session",
+    "s1",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person; Kind = build | live-check\n",
+    "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** step (Pat)\n**Asks again:** 2026-02-01\n\n**Why:** It is wanted.\n\n**Step:** Turn the switch on.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: step (Pat)\n- 2026-01-10: kept waiting: step (Pat) — by Pat; answer \"Not yet\"; asks again 2026-02-01\n"
    }
   },
   {
@@ -2124,6 +2494,52 @@
    "files": {
     "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person; Kind = build | live-check\n",
     "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n**Scope:** copy\n**Asks again:** 2026-02-11\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Context:** It is built and tested.\n\n**Recommended:** It is ready.\n\n**Lifts:** Go\n\n**Answers:** Go (default) — I ship it | Hold: <why> — I wait\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n- 2026-01-12: kept waiting: decision (Pat) — by Pat; answer \"Not yet\"; asks again 2026-02-11\n"
+   }
+  },
+  {
+   "name": "set_moved_override_refused",
+   "writer": "ledger",
+   "argv": [
+    "set",
+    "TD-1",
+    "--blocked-by",
+    "",
+    "--by",
+    "Robin",
+    "--override",
+    "the question is moot",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person; Kind = build | live-check\n",
+    "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Lifts:** Go\n\n**Answers:** Go (default) — I ship it | Hold: <why> — I wait\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n"
+   }
+  },
+  {
+   "name": "set_moved_reassign_refused",
+   "writer": "ledger",
+   "argv": [
+    "set",
+    "TD-1",
+    "--blocked-by",
+    "decision (Robin)",
+    "--by",
+    "Pat",
+    "--why",
+    "theirs to say",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person; Kind = build | live-check\n",
+    "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Lifts:** Go\n\n**Answers:** Go (default) — I ship it | Hold: <why> — I wait\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n"
    }
   },
   {

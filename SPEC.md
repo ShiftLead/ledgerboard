@@ -654,6 +654,18 @@ drawn for it.
   step on it is drawn and answered once it has one.
 - **Giving the number** is *The ledger writer*'s `number`.
 
+**An entry is not archived from under the person** (v4.0). Every way of archiving an entry, `dropped` and
+`superseded_by` among them, is refused by `archive_plan()` while the entry carries a person's gate on which no answer
+stands, or only **Not clear** (or a `Not answers:` text). A step a session has found done is taken off first by
+`found` (*Asking, stepping and answering*); a gate with an answer on it may be archived, the answer having been acted
+on; and the person's own road lifts the gate before it archives.
+
+**3.x's two other roads end** (v4.0). `ledger.py set` refuses `--override` and the reassign of a decision to another
+person: the person answers or lifts the hold, or says in their own words who should be asked, and the session that
+takes those words asks that person in the question's place. A gate that names someone `People:` no longer lists is
+asked of one it does list, by `ask` or `step`. Old override and `gate reassigned` lines are still read. The pure
+`lift_gate()` and `reassign_gate()` read one entry's text and no ledger's version, so the refusal is the writer's.
+
 **No sentence is left behind.** An Ask with no decision is no `decision-missing` where a `step` holds the entry, or
 where the last of the Log's lines about a person's gate takes one off (`gate lifted`, `gate applied`, `gate found
 done`): it is the record of what was asked.
@@ -2781,7 +2793,8 @@ bytes of the file it names.
   an override or a reassign), else a usage error (exit 2). A `set` that drops a decision without `--by`, whether a
   lift, an override or a reassign, delegated or not, is refused (exit 1): that comes before the checks an override
   or a reassign makes of its flags, `--delegate` among them, and after both-or-neither and the explicit
-  `--answer`. The writer reads no board: such a `set` is reviewed;
+  `--answer`. The writer reads no board: such a `set` is reviewed. In a ledger at 4 (v4.0) an override and a reassign
+  are refused (*A moved ledger*);
 - **`lift TD-n --gate "<gate>" --by <who>`** — one gate lifted (`lift_gate()`, *Lifting a gate*), its inputs one
   shape exactly: a decision with `--answer` and at most one board flag (with `--people P,…` and `--answered-by
   any`, anyone listed may answer); an event with `--answer` and `--people`, or with a host's `--evidence`; `until`
@@ -2800,7 +2813,8 @@ bytes of the file it names.
   first) and its file moved to `archive/`: Resolved (`--pr N`, `--pointer P`, `--as-is`), `--superseded-by ID`
   (`TD-n` or `<repo>#TD-n`, followed to the end of its chain; each entry Blocked by it rewired to the successor
   in the same write) or `--dropped` (refused while an entry is Blocked by it). Refused while an open entry is
-  still Part of it;
+  still Part of it, and (v4.0) in a moved ledger while the entry carries a person's gate with no answer standing
+  (*A moved ledger*);
 - **`reopen TD-n --why "<words>"`** — an archived entry reopened (`edit_entry()`'s reopened form) and its file moved
   back into the ledger;
 - **`renumber TD-n --id TD-m`** — an open entry given the id the caller took (`--take`, its nonce, written as `Id
@@ -2904,11 +2918,11 @@ writer ran.
 
 In a moved ledger (*A moved ledger*) a person's gate, what is written with it and the person's answer are each
 written in **one write to one entry**. Every writer here is refused on a ledger below 4 and on an archived entry.
-None writes a covered part (*A moved ledger*), so an `answer` that lifts, an `applied` or a `step` on the entry that covers
+None writes a covered part (*A moved ledger*), so an `answer` that lifts, an `applied`, a `found` or a `step` on the entry that covers
 a part with no Ask of its own is refused by the gate and writes nothing, until those writes carry the parts (TD-412).
 The module holds each edit as a pure function of one entry's text and
-the ledger's preamble (`ask_entry()`, `step_entry()`, `answer_entry()`, `applied_gate()`), and `ledger.py` the files
-(`plan_ask`, `plan_step`, `plan_answer`, `plan_applied`, `plan_new(question=…)`, `plan_new(step=…)`,
+the ledger's preamble (`ask_entry()`, `step_entry()`, `answer_entry()`, `applied_gate()`, `found_gate()`), and `ledger.py` the files
+(`plan_ask`, `plan_step`, `plan_answer`, `plan_applied`, `plan_found`, `plan_new(question=…)`, `plan_new(step=…)`,
 `plan_left_answer`). Words a writer is given are one line each, but for a section's.
 
 **The two gate writers.** `ask TD-n --file FILE|-` writes `decision (<person>)`, `step TD-n (--step S |
@@ -2948,7 +2962,7 @@ and always a name `People:` lists. The words decide what is written, the first t
 
 `--until` with any other answer is refused. **A last step's lifting answer archives the entry** in the same write,
 `Resolved` with its `Fix` kept and `archived: Resolved — last step done — by <who>`, unless an open entry is still
-`Part of` it: then the gate comes off alone.
+`Part of` it, or the entry still carries another person's gate: then the gate comes off alone.
 
 **A delegate's answer** (`--delegate <name>`) is written `by <delegate> for <person> (<scope>)`, the scope the
 entry's `Scope:`, the delegate as the grant spells it. It answers a decision in the state `now` or `early` alone, by
@@ -2960,6 +2974,17 @@ a waiting-only answer, a form, or words that are none of the entry's answers.
 **`applied TD-n --why "…" --session <name>`** takes off a gate on which an answer stands, with its header fields,
 logged `gate applied: <gate> — by <session>; <why>`. It is refused where none stands, or the one that stands is
 **Not clear** or a `Not answers:` text.
+
+**A step found done** (v4.0): `found TD-n --why "…" --session <name>` is what a session that has verified a step
+was done runs, whoever did it and wherever. It takes off a `step` gate (`--gate` where the entry carries two) as
+**Done** does, with its header fields, logged `gate found done: step (<person>) — by <session>; <why>`, in any state
+of the gate, `waiting` among them, whatever its sentence says, and whether or not `People:` still lists its person. A
+**last step** archives the entry in the same write as an answer's does, `archived: Resolved — last step found done —
+by <session>`, unless an open entry is still `Part of` it or another person's gate is on it. It is **refused** on a
+`decision`, the question being the person's alone; on a look (a step with `Answers:` or `Lifts:`), since whether it
+is right is the person's to say; and where an answer other than **Not clear** (or a `Not answers:` text) stands,
+which `applied` ends. Its pull request is the one that does the step, or one of its own, and takes ordinary review,
+which reads the evidence the why names; the writer reads none.
 
 **A new entry** (`new`) takes each writer's twin, its Log's `gate added` after any `filed by`:
 - `new --last-step "…"` (with `--look`) files an entry that is only a step: it needs no `--fix`, `--done-when`,
@@ -3989,6 +4014,11 @@ a ledger at 4, all that is written with the gate; nothing a reader reads changes
 answer whose asker is gone, each on a ledger at 4 alone; `delegate_problem()` judges an entry as it does an item; at
 4 the board's `add` refuses any kind but `fyi`, `lift` and `set` refuse the board flags, and `set` refuses to drop a
 `step`; `set --due` writes the `Due` header field. No reader reads anything new, and a ledger below 4 is written as before.
+
+**v4.0 closes a step found done, and holds what still waits on the person** (TD-414; *Asking, stepping and
+answering*, *A moved ledger*): `found_gate()` and `ledger.py found`; in a ledger at 4, `archive_plan()` refuses an
+entry carrying a person's gate with no answer standing, and `set` refuses `--override` and a reassign. No reader
+reads anything new, and a ledger below 4 is written as before.
 
 **v4.0 leaves a bold opening that is no label** (TD-404; *The ledger writer*): `migrate-body` refuses an entry
 whose bold opening runs on into its paragraph or whose closing `**` opens another bold run, where v3.5 respelled
