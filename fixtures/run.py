@@ -92,6 +92,9 @@ Fixtures, each an invented input and its expected JSON:
   swept once per ``days`` date, so a window's last day and the day after it stand side by side: when a date lifts,
   when a question is asked again, which board it is asked on, when an item already open stops one being filed, which
   answer owes a lift, and each condition of the close rule.
+  ``moved`` (v4.0, TD-417): ``sweep()`` over ``sweep/moved/``'s ledger at 4, archive and board: a question with no
+  item, each kind of lift, each thing wrong with a gate, a filed entry open, archived and superseded, a note at 29 and
+  30 days and a file with no number; ``filed`` and ``rerun``, what the writer's two halves log and the sweep after.
   ``refused``: ``sweep()`` of the same ledger and boards given a bad ``repo``, a ``repo`` none of the boards is, or a
   negative ``reask_days``, and why it refuses each. ``answers`` (v3.3): ``sweep()`` over a ledger and a v3 board of
   its own, ``sweep/answers/``, whose entries carry their own ``Answers`` and ``Lifts``: the decide filed for each
@@ -1231,6 +1234,7 @@ def sweep_cases(L, spec: dict, root: Path = HERE) -> dict:
            if "delegated" in spec and hasattr(L, "board_delegates") else {}),
         **({"in_flight": in_flight_cases(L, spec, files)} if "in_flight" in spec else {}),  # v3.5
         **({"near": near_cases(L, spec, files)} if "near" in spec else {}),  # v3.6
+        **({"moved": moved_sweep_case(L, spec["moved"], files)} if "moved" in spec else {}),  # v4.0
         **({"rules": rules_cases(L, spec)} if "rules" in spec else {}),
         **({"entry_answers": entry_answers_cases(L, spec["entry_answers"])} if "entry_answers" in spec else {}),
         "runs": runs,
@@ -1243,6 +1247,42 @@ def sweep_cases(L, spec: dict, root: Path = HERE) -> dict:
         "sets": {c["name"]: sets(c) for c in spec.get("sets", [])},
         **({"split": split(spec["split"])} if "split" in spec else {}),
     }
+
+
+def moved_sweep_case(L, c: dict, files: dict[str, str]) -> dict:
+    """A moved ledger's sweep (v4.0): ``sweep()`` over ``c``'s ledger at 4, archive and board, with its
+    ``closed_lifts``. ``filed`` is each ``builds`` record filed as the writer does, ``check_build()``'s words and the
+    waiting entry's ``check filed`` line, under ids from ``first_id``; ``rerun`` is the sweep after that and after
+    the old notes are closed, and ``bare`` the same ledger swept with no board."""
+    if "closed_lifts" not in inspect.signature(L.sweep).parameters:
+        return {"missing": "the module's sweep takes no closed_lifts — older than v4.0"}
+    ledger, archive = files[c["ledger"]], files[c["archive"]]
+    results = {(r[0], r[1]): (r[2], r[3]) if len(r) > 3 else r[2] for r in c["results"]}
+    closed = {(t, g): ev for t, g, ev in c["closed_lifts"]}
+
+    def run(text, fs, boards=True):
+        bs = [(c["url"], c["basename"], L.load_board(c["board"], dict_ls(fs), fs.get))] if boards else []
+        return L.sweep([text, archive], bs, results, c["today_utc"], c["today_local"], repo=c["repo"],
+                       closed_lifts=closed)
+    got = run(ledger, files)
+    after, filed, added = ledger, [], ""
+    for n, b in enumerate(got["builds"], c["first_id"]):
+        new, at = f"TD-{n}", after.index(f"## {b['id']}:")
+        nxt = after.find("\n## ", at)
+        entry = after[at: nxt if nxt >= 0 else len(after)].rstrip("\n") + "\n"
+        logged = L.log_check_filed(entry, b["gate"], new, c["by"], c["today_utc"], lift_closed=b["wrong"] == "closed")
+        after = after[:at] + logged + after[at + len(entry):]
+        added += (f"\n## {new}: {b['title']}\n\n**Priority:** Medium\n**Added:** {c['today_utc']}\n**Status:** Open\n"
+                  f"**Kind:** build\n\n**Why:** {b['why']}\n\n**Fix:** {b['fix']}\n\n**Done when:** {b['done_when']}\n")
+        filed.append({"id": new, "waiting": logged.rstrip("\n").split("\n")[-1]})
+    first = after.index("\n## TD-") + 1
+    after = after[:first] + added.lstrip("\n") + "\n" + after[first:]
+    moved = dict(files)
+    for i in next(iter(got["to_close"].values()), []):
+        src = moved.pop(f"{c['board']}/{i}.md")
+        moved[f"{c['board']}/{L.item_path(i, c['today_local'])}"] = L.edit_item(
+            src, "done", why="30 days old", today=date.fromisoformat(c["today_local"]))
+    return {"first": got, "filed": filed, "rerun": run(after, moved), "bare": run(ledger, files, False)}
 
 
 def answers_case(L, c: dict, files: dict[str, str]) -> dict:

@@ -42,6 +42,8 @@
     python3 -m ledgerboard.ledger design TD-n (--by P | --session S) [--words W] [--pr N]
     python3 -m ledgerboard.ledger new  --id TD-n --title T --why FILE|- (--last-step S [--look] | --step S |
                                        --question FILE|-) [--person P] [--due D] [--doer D] [--scope S] ...
+    python3 -m ledgerboard.ledger check-build TD-n --gate "event (x)" --wrong broken|impossible|waited|closed
+                                       --by HOST --id TD-m [--evidence E] [--take NONCE] [--owner O]
         every command: [--ledger PATH] [--resolved FILE] [--today D] [--json]; every write: [--plan];
         a gated write (every write but fmt, migrate-body, split and relink): [--base PATH]
 
@@ -89,6 +91,7 @@ from datetime import date, datetime, timezone
 
 from . import (
     CADENCE_FIELDS,
+    CHECK_WRONG,
     COMMENT_RE,
     ENTRY_FILE_RE,
     FIELD_RE,
@@ -125,6 +128,7 @@ from . import (
     ask_entry,
     canonical,
     check,
+    check_build,
     declared,
     design_entry,
     done_entry,
@@ -137,14 +141,17 @@ from . import (
     first_word,
     format_major,
     found_gate,
+    gate_items,
     heading_nums,
     is_form,
     ledger_people,
     lift_gate,
     load,
+    log_check_filed,
     log_line,
     migrate_body,
     one_run,
+    open_check_entry,
     parse_answers_value,
     parse_gates,
     parse_part_of,
@@ -173,7 +180,7 @@ LEDGER_DIR, LEDGER_FILE = "docs/ledger", "docs/technical_debt.md"  # the default
 ALIASES = ("type", "owner", "kind")  # --type X is --where type=X, and so on
 WRITES = ("fmt", "migrate-body", "new", "set", "note", "edit", "archive", "reopen", "renumber", "lift", "split", "relink", "prefix",
           "ask", "step", "answer", "applied", "found", "left-answer", "number",
-          "done", "design")
+          "done", "design", "check-build")
 # `new`'s and `set`'s header flags, in the canonical order: (option dest, field name)
 FIELDS = (("priority", "Priority"), ("type", "Type"), ("added", "Added"), ("owner", "Owner"), ("kind", "Kind"),
           ("status", "Status"), ("blocked_by", "Blocked by"), ("part_of", "Part of"), ("location", "Location"))
@@ -1168,6 +1175,39 @@ def plan_left_answer(led: Ledger, person: str, question: str, words: str, *, abo
     return Plan("left-answer", None, {path: out}, {"id": new.info["id"], "notes": notes, "filed": True})
 
 
+def plan_check_build(led: Ledger, waiting: str, gate_: str, wrong: str, by: str, tid: str, *,
+                     take: str | None = None, evidence: str | None = None, owner: str | None = None,
+                     base: Ledger | None = None, resolve: Resolve | None = None, today: str | None = None) -> Plan:
+    """The gate sweep's entry about a gate a session has to see to (v4.0, SPEC *A moved ledger's sweep*): the new
+    ``Kind: build`` entry ``tid`` (the caller's id, ``check_build()``'s words) and the ``check filed`` line on
+    entry ``waiting``, in one write. Refused where ``waiting`` does not carry ``gate_`` or an entry filed about it
+    is still open."""
+    _writable(led)
+    text, arch = led.texts()
+    if format_major(text) < MOVED_MAJOR:
+        raise Unusable(f"the ledger does not declare Ledgerboard: {MOVED_MAJOR}: its sweep files board items")
+    path, entry = _open_entry(led, waiting)
+    g = parse_gates(entries(entry)[0]["blocked_raw"], moved=True)
+    held = next((x for x in gate_items(g) if x.lower() == " ".join(gate_.split()).lower()), None)
+    if held is None or not (held.startswith("until ") or held.startswith("event (")):
+        raise Refused(f"{waiting} is not Blocked by {gate_}: an until or an event it carries")
+    if standing := open_check_entry((text, arch), entry, held):
+        raise Refused(f"{standing} was filed about {held} and is still open")
+    spec = check_build(entry, held, wrong, evidence=evidence)
+    day = _today(today)
+    tid = tid_of(tid, prefixes(text))
+    fields = [("Priority", "Medium"), ("Type", "debt"), ("Kind", "build")]
+    if owner or (owner := _build_owner(led)):
+        fields.append(("Owner", owner))
+    new = plan_new(led, tid, spec["title"], fields,
+                   [("Why", spec["why"]), ("Fix", spec["fix"]), ("Done when", spec["done_when"])],
+                   take=take, base=base, resolve=resolve, today=day)
+    changes = {**new.changes, path: log_check_filed(entry, held, new.info["id"], by, day,
+                                                     lift_closed=wrong == "closed")}
+    notes = gate(led, changes, base=base, resolve=resolve, today=day)
+    return Plan("check-build", None, changes, {"id": new.info["id"], "waiting": spec["id"], "notes": notes})
+
+
 def _why(why: str | None) -> str:
     if not why or not why.strip():
         raise Unusable("--why is required: one line, why it moves")
@@ -1316,7 +1356,8 @@ def plan_renumber(led: Ledger, tid: str, new: str, *, take: str | None = None, a
             fields = entries(t)[0]["fields"] if entries(t) else {}
             # its Log read line by line, as log_lines() refuses an entry it cannot split
             recs = (log_line(ln) for ln in COMMENT_RE.sub("", t).splitlines())
-            whiles = (r.get("while") or "" for r in recs if r and r["kind"] == "filed")
+            whiles = (r.get("while") or r.get("entry") or "" for r in recs
+                      if r and r["kind"] in ("filed", "check-filed"))
             if not (any(rx.search(fields.get(k) or "") for k in ("blocked by", "part of"))
                     or any(rx.fullmatch(w) for w in whiles)):
                 continue  # names it in prose only, which is listed below
@@ -1680,6 +1721,7 @@ def _write_parser(cmd: str) -> argparse.ArgumentParser:
         "number": "give entries with no number the ids the caller took, all in one write (a moved ledger)",
         "done": "Done…: close an open entry by hand and archive it (a moved ledger)",
         "design": "Back to design…: send an open entry back to its design (a moved ledger)",
+        "check-build": "file the gate sweep's entry about a gate a session has to see to (a moved ledger)",
         "prefix": "give the ledger's entries a short name of the repo's own, on a ledger at Ledgerboard: 4 (v4.0)"}[cmd])
     if cmd in ("fmt", "migrate-body"):
         ap.add_argument("ids", nargs="*", metavar="TD-n", help="the entries to rewrite; default: every entry")
@@ -1743,6 +1785,15 @@ def _write_parser(cmd: str) -> argparse.ArgumentParser:
                            ("doer", "who could do the step instead: a repo, or `team <team>`"),
                            ("scope", "the scope a delegate may answer the question under")):
             ap.add_argument(f"--{flag}", help=said)
+    elif cmd == "check-build":
+        ap.add_argument("waiting", metavar="TD-n", help="the entry that waits on the gate")
+        ap.add_argument("--gate", required=True, help='the gate: "event (<name>)" or "until D"')
+        ap.add_argument("--wrong", required=True, choices=tuple(CHECK_WRONG), help="what is wrong with it")
+        ap.add_argument("--evidence", help="what the sweep read, one line")
+        ap.add_argument("--by", required=True, help="the host's token")
+        ap.add_argument("--id", required=True, metavar="TD-m", help="the new entry's id, taken by the caller")
+        ap.add_argument("--take", metavar="NONCE", help="the counter take's nonce, written as Id take")
+        ap.add_argument("--owner", help="its Owner; default: the one most build entries have")
     else:
         ap.add_argument("id", metavar="TD-n")
         if cmd == "set":
@@ -1926,6 +1977,9 @@ def _build(cmd: str, a: argparse.Namespace, resolve: Resolved) -> Plan:
         return plan_left_answer(led, a.person, _read_src("--file", a.file), a.answer, about=a.about, tid=a.id,
                                 title=a.title, take=a.take, owner=a.owner, session=a.session, base=base,
                                 resolve=resolve, today=a.today)
+    if cmd == "check-build":
+        return plan_check_build(led, a.waiting, a.gate, a.wrong, a.by, a.id, take=a.take, evidence=a.evidence,
+                                owner=a.owner, base=base, resolve=resolve, today=a.today)
     if cmd == "number":
         if bad := [g for g in a.give if len(g) not in (2, 3)]:
             raise Unusable(f"--give takes FILE TD-n [NONCE], not {' '.join(bad[0])!r}")

@@ -1620,6 +1620,36 @@
     "why": "malformed"
    }
   ],
+  "log-check-filed": [
+   {
+    "accepted": true,
+    "why": null
+   },
+   {
+    "accepted": true,
+    "why": null
+   },
+   {
+    "accepted": true,
+    "why": null
+   },
+   {
+    "accepted": false,
+    "why": "malformed"
+   },
+   {
+    "accepted": false,
+    "why": "malformed"
+   },
+   {
+    "accepted": false,
+    "why": "malformed"
+   },
+   {
+    "accepted": false,
+    "why": "malformed"
+   }
+  ],
   "log-filed": [
    {
     "accepted": true,

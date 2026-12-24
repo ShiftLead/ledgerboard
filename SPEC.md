@@ -598,11 +598,14 @@ reads none and flags none.
 - `gate applied: <gate> — by <session>; [covered by TD-n; ]<why>`;
 - `gate found done: step (<person>) — by <session>; <why>`;
 - `sent back to design — by <who>[; <words>]`, `<who>` any words but a `;`;
+- `check filed: <gate> — by <who>; TD-m`, the gate an `until` or an `event`: the entry the gate sweep filed about
+  it (*A moved ledger's sweep*), the line ending `, lift closed` where it was filed about a lift closed unmerged. A
+  renumber of TD-m rewrites it;
 - `gate added`, `gate lifted`'s answer shape and `kept waiting` take a `step` as they take a `decision`, and a
   `kept waiting` line may end `; asks again <date>` (`asks_again`).
 
 `log_line()` reads each in any ledger. Their prefixes (`answered:`, `asked again:`, `gate applied:`, `gate found
-done:`, `sent back to design`) are reserved: `note` refuses words that begin with one in any ledger, and a line that
+done:`, `sent back to design`, `check filed:`) are reserved: `note` refuses words that begin with one in any ledger, and a line that
 begins with one and is out of shape is `malformed` (`log-line`) in a moved ledger alone (`log_line(line,
 moved=True)`), a note below it.
 
@@ -643,7 +646,8 @@ drawn for it.
   the entry it is `Part of` is not picked, and that one's `parts_open` names the file. It has no place in the card
   order either: it sets no `card_key` and joins no card. `archive_plan()` reads it too (below), and so do the
   writer's `answer`, for whether a last step's entry has an open part, and `step --last-step`, for what waits on
-  the entry. Every other reader reads headings with ids and passes it by: it is not ranked or swept.
+  the entry. Every other reader reads headings with ids and passes it by: it is not ranked, and the gate sweep
+  lifts none of its gates, naming its file alone (*A moved ledger's sweep*).
 - **What it names follows.** `renumber` and an archive as Superseded rewrite its `Blocked by`, `Part of` and Log
   `while` as they rewrite a numbered entry's, and an archive as Dropped is refused while it is `Blocked by` the
   entry. `archive_plan()` names it, in `rewire` and in a refusal, by its file, and so does `step --last-step`
@@ -1566,7 +1570,7 @@ line with no suffix, or with `; shared board item left open`; v3.6 says so, and 
 is not counted for any of them. A lift resting on such an item is an override (`lift_gate(…, override=)`),
 which review reads.
 
-`sweep(entries, boards, results, today_utc, today_local, reask_days=30, event_age_days=30, repo, *, resolve=None)` returns `{to_file:
+`sweep(entries, boards, results, today_utc, today_local, reask_days=30, event_age_days=30, repo, *, resolve=None, closed_lifts=None)` returns `{to_file:
 {board: [item]}, to_close: {board: [item id]}, lifts: [{id, gate, kind, evidence}], near:
 [{id, gate, board, items}]}`, `to_close` listing ids (v3.0) and `near` the near items (v3.6, below); an item
 read from a v2 line with no readable date has no id and is never in `to_close`: the sweep leaves it for a person, as
@@ -1574,7 +1578,7 @@ a line it cannot name by id. `entries` are the ledger's
 and the archive's texts; an entry is open unless its Status is an archived one, and only open entries file or lift.
 `results` maps `(TD-n, event name)` to a check's outcome (`passed`, `not yet`, `impossible`, `error`), or to
 `(outcome, evidence)`. Log ages and `until` dates are read against `today_utc`, `Decided:` dates against
-`today_local`. Each item filed is `item_file()`'s arguments (the same names); the host adds today, its `Due:`, session and host. It refuses boards holding no board of `repo`,
+`today_local`. Each item filed is `item_file()`'s arguments (the same names); the host adds today, its `Due:`, session and host. Below 4 it refuses boards holding no board of `repo`; at any version
 a negative or non-whole window, and a `repo` outside the `<repo>` grammar. `resolve` is `pickable()`'s resolver for `<repo>#TD-n` items (v3.5), called only to tell whether a blocker of a
 decision the sweep would otherwise ask is in flight (below); one that raises propagates. Per gate of an open entry:
 - **`decision (<p>)`**, not covered and with no `kept waiting` Log line for it newer than `reask_days`, and no item
@@ -1703,6 +1707,42 @@ age, and keeps the sweep's act open while it owes; the `; board <repo>` audit ta
 rules that judge a window reach back to `today_utc − reask_days − 2` (a `Decided:` date is read against
 `today_local`, up to a day from UTC, and an item closes no earlier than it is decided), but those two reads need
 every month, so a sweep reads no board with `since`.
+
+**A moved ledger's sweep** (v4.0). Where an entry text declares `Ledgerboard: 4` (*A moved ledger*), `sweep()`
+does none of the above that files, closes or looks for a copy of a question: what the person owes is on the entry
+alone, so no decision is looked at, no item is filed, and no answer owing a lift or `; board <repo>` line is read.
+No step or decision is deferred, asked again or audited. `boards` may hold no board of this repo, since a repo may
+keep none; `reask_days` and `today_local` count for nothing but the notes' age. It returns `{to_file: {}, to_close,
+lifts, near: [], builds, unnumbered}`:
+- **`lifts`** is as above: an `until` whose day has come and an `event` whose check `passed`.
+- **`to_close`** holds, under this repo's own board's name, the id of each open `fyi` item on it added 30 days
+  (`NOTE_DAYS`) or more before `today_local`: a note that old moves to the board's archive. Every other item, and
+  every other board, is left alone.
+- **`builds`** holds one record for each `until` or `event` gate of an open entry that a session has to see to,
+  `{id, gate, wrong, evidence, title, why, fix, done_when}`, `id` the waiting entry's, in entry-number order, then
+  the gate order. `wrong` is the first that holds: `closed`, the caller's `closed_lifts` names the gate (its lift
+  pull request was closed unmerged; such a gate is not lifted while that stands, whatever its outcome, and an
+  `until` whose day is still ahead gives neither a lift nor a record); `broken`, the
+  outcome is `error`; `impossible`, it is `impossible`; `waited`, an event that did not pass (`not yet`, or no
+  outcome at all, which nothing else would ever say) whose age (`gate_age`) is `event_age_days` or more, counted
+  anew from the newest `check filed` line for the gate. `closed_lifts` is `{(TD-n, gate): evidence}`, read in a
+  moved ledger alone, since reading pull requests is the caller's. `evidence` is what the caller gave with the
+  outcome or the closed lift, or null. The words are `check_build()`'s: a plain title, a Why naming the entry, the
+  gate and what is wrong, the Fix *Repair the check, drop the gate, or ask the person on TD-n.* and the Done when
+  *TD-n waits on a check that can pass, on the person, or on neither.*
+  **A closed lift counts until the work filed about it is done.** A closed pull request stays closed, so a caller
+  names its gate on every sweep. Once an entry a `check filed: … , lift closed` line names is no longer open, the
+  sweep reads that gate as if `closed_lifts` did not name it: a passed check or a day come is lifted, and any other
+  is judged as above. An entry filed for another reason, without those words, does not count.
+  There is no record **while the entry carries a person's gate** (the question is asked already, and the Done when
+  holds), nor **while an entry filed about that gate is still open**: one its Log's `check filed` lines name, a
+  Superseded one followed to its successor in this ledger, unless that successor is the waiting entry itself.
+- **`unnumbered`** names the files that wait for a number (`unnumbered/<name>.md`, in name order). The caller takes
+  the ids and writes them with `number` (*The ledger writer*).
+
+The caller takes an id for each record and files it with `check-build` (*The ledger writer*), the new entry and the
+waiting entry's `check filed` line in one write; the line is what stops a second. A ledger below 4 is swept as
+before, and `closed_lifts` is not read.
 
 **Preamble lines** — `Name: value` lines before the items (`Kinds:`, `Format:`, a dated stamp
 `Name: YYYY-MM-DD (…)`) are kept byte for byte by every edit. On a board read from a directory (`form` `"dir"`,
@@ -2987,6 +3027,13 @@ is right is the person's to say; and where an answer other than **Not clear** (o
 which `applied` ends. Its pull request is the one that does the step, or one of its own, and takes ordinary review,
 which reads the evidence the why names; the writer reads none.
 
+**`check-build TD-n --gate G --wrong W --by <host> --id TD-m`** (`plan_check_build`, TD-417) files the gate sweep's
+entry about a gate a session has to see to (*A moved ledger's sweep*) and appends `check filed: <gate> — by <host>;
+TD-m` to TD-n (ending `, lift closed` where `W` is `closed`), in **one write** of the two files. `G` is an `until` or an `event` TD-n carries, `W` one of `broken`,
+`impossible`, `waited` and `closed`, and `--evidence` what was read. TD-m is `Kind: build`, `Priority: Medium`,
+`Type: debt`, blocked by nothing, with `--owner` or the `Owner` most build entries have; `--take` is its `Id take`.
+Refused on a ledger below 4, on a gate TD-n does not carry, and while an entry filed about that gate is still open.
+
 **A new entry** (`new`) takes each writer's twin, its Log's `gate added` after any `filed by`:
 - `new --last-step "…"` (with `--look`) files an entry that is only a step: it needs no `--fix`, `--done-when`,
   `--location`, `--owner` or `--kind`; `--priority` is `Medium` and `--type` `debt` unless given.
@@ -4075,6 +4122,11 @@ it, putting a colon into the sentence and making the paragraph a section (`**12 
 `**Why?** because.`, respelled before, is refused. No reading changes. A ledger migrated by an earlier copy keeps
 what that copy wrote, which nothing flags: read its diff.
 
+**v4.0 sweeps a moved ledger** (TD-417; *A moved ledger's sweep*): `sweep()` on a ledger at 4 files no item, returns
+`builds` and `unnumbered` beside its lifts, closes a note 30 days old, and takes `closed_lifts`; `check_build()`,
+`check_filed()`, `log_check_filed()`, `open_check_entry()`, `ledger.py check-build`, and the Log line `check filed:`,
+a reserved prefix like the other moved ones. A ledger below 4 is swept as before.
+
 **v4.0 files an entry with no number** (TD-409; *A moved ledger*): `unnumbered/` in a ledger at 4, which `load()`,
 `person_needs()`, `check()`, `pickable()` and `v2_problems()` read; `ledger.py new --unnumbered` and `number`; the flag
 `names-unnumbered`. A ledger below 4 is read and written as before: its `unnumbered/` is not read.
@@ -4370,6 +4422,7 @@ log-words         ::= log-filed | log-gate-added | log-lift-answer | log-lift-ov
                     | log-lift-date | log-lift-skipped | log-kept-waiting | log-reassigned | log-archived
                     | log-reopened | log-was | log-retitled
                     | log-answered | log-asked-again | log-applied | log-found-done | log-sent-back
+                    | log-check-filed
 log-filed         ::= "filed by " log-token ", session " log-token ( ", while " entry-id )? ': "' char* '"'
 log-gate-added    ::= "gate added: " gate-moved
 log-lift-answer   ::= "gate lifted: " ( person-gate | "event (" event-name ")" ) " — by " log-token ( " for " log-token " (" log-token ")" )? '; answer "'
@@ -4396,6 +4449,7 @@ log-asked-again   ::= "asked again: " person-gate
 log-applied       ::= "gate applied: " person-gate " — by " log-token "; " ( "covered by " entry-id "; " )? nonspace char*
 log-found-done    ::= "gate found done: step (" person ") — by " log-token "; " nonspace char*
 log-sent-back     ::= "sent back to design — by " who ( "; " nonspace char* )?
+log-check-filed   ::= "check filed: " ( "until " date | "event (" event-name ")" ) " — by " log-token "; " [A-Z] [A-Z] [A-Z]? [A-Z]? [A-Z]? [A-Z]? "-" digit+ ", lift closed"?
 who               ::= who-end ( [^#x3B#xA#xD]* who-end )?
 who-end           ::= [^#x3B#x9-#xD#x1C-#x20#x85#xA0#x1680#x2000-#x200A#x2028#x2029#x202F#x205F#x3000]
 log-token         ::= [A-Za-z0-9_.@/-]+
