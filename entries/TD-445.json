@@ -2,19 +2,19 @@
  "id": "TD-445",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-445",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-445",
  "pr": 796,
- "entered_at": "2026-12-24T22:48:27Z",
+ "entered_at": "2026-12-24T22:55:10Z",
  "counts": {
   "build:work-pushed": 4,
   "review:changes-wanted": 1,
-  "review:ship": 2,
+  "review:ship": 3,
   "protected-read:changes-wanted": 2
  },
- "moves": 9,
- "offers": 1,
+ "moves": 10,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -22,7 +22,7 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "1ab8054d61cf5e34957204b0feccc65ed8f0b7ce",
+   "head": "ba73d525db5b4d9748675cf4421075af08249965",
    "stage": "review",
    "outcome": "ship"
   },
@@ -457,6 +457,59 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T22:48:27Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at ba73d525 against TD-445 and ShiftLead's section 4.4b on its main. The last review's blocking finding is fixed: moved_since() compares an entry's header Ask, and SPEC's gate row says so. Taking that comparison out in a scratch copy makes the new test and the new fixture fail. A header Ask that is changed or removed is named; an unrelated change on the default branch names nothing. The suite (714 tests), the fixtures (631) and ruff pass at this head, and it merges into main without a conflict. One minor finding, not blocking, reproduced with git's own three-way merge: where an entry has two people's gates and no Ask, migrate-body parts the second and copies the entry's title as the new entry's Ask. If the default branch then changes that title, the merge has no conflict, --put-back names nothing, and the parted entry goes on asking under the old title. No answer is lost or put on another question. It needs two people's gates, no Ask, and a retitle while the move is open. A fix would be to compare the title in gates() where a decision has no Ask; TD-447, which is to use moved_since(), could take it.",
+   "by": "ao-ledgerboard-review-td-445",
+   "to": "protected-read",
+   "head": "ba73d525db5b4d9748675cf4421075af08249965",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-445",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T22:49:19Z",
+    "ended": "2026-12-24T22:55:10Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 400066,
+      "cache_write": 95816,
+      "input": 12,
+      "output": 5485,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.9563
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-6": {
+      "input": 62,
+      "output": 36741,
+      "cache_read": 2884808,
+      "cache_write": 354967,
+      "turns": 31,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 4.1518
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T22:55:10Z"
   }
  ],
  "intent": null,
