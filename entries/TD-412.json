@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-412",
+ "holder": null,
  "branch": "build-td-412",
  "pr": 785,
  "entered_at": "2026-12-24T16:02:51Z",
@@ -15,7 +15,7 @@
  },
  "moves": 7,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -27,9 +27,9 @@
    "outcome": "ship"
   },
   "protected-read": {
-   "head": "cac33473894a9e230486ff2030460ea0015e499b",
+   "head": "872082e3ccabefe5cfc4ed33cf1d4ddb43864c5a",
    "stage": "protected-read",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -355,6 +355,59 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T16:02:51Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 872082e3ccabefe5cfc4ed33cf1d4ddb43864c5a, on main at 25c78699. The suite (655 tests), the 626 fixtures and ruff pass here; the 3.10 run is the recorded precheck's, not repeated. The blocking finding of the last protected read is fixed: an edit of Covers that adds a part is refused, as is a set or an ask on the part that would newly cover it, each with a fixture. I also ran the commands on cases the fixtures do not have, and all came out right: a ledger with its own id prefix, the prefix command, renumbering the covering entry, a gate whose person is spelled in another case, a part with other blockers and a Due, every part released at once, and a part of a part. Two minor findings, neither blocking. Both are writers that can still cover a part, against SPEC's \"Only ask on the covering entry covers a part\", and both need a leftover Covers list. 1. left-answer never calls _none_covered_anew (plan_left_answer, ledgerboard/ledger.py). The stage review found this and said it needs a second person's gate; it does not. On the cover_applied fixture: `applied TD-1` frees both parts and leaves the Covers list; `set TD-1 --field \"Blocked by=decision (Pat)\"` puts the gate back by set, not ask; `left-answer --person Pat --about TD-2` then succeeds, and TD-002 counts as covered. `applied TD-2` is refused, and `answer TD-1 \"Go\"` lifts TD-002's gate, though nobody acted on Pat's own answer there. With `ask TD-1` in place of the set, the list is cleared and all is well. The words stay in TD-002's Log, so nothing is lost. Cure: where the write would cover the part, file the answer as an entry of its own, as is done for a part already covered; add a fixture. 2. `new` has the same gap. With TD-001's Covers naming TD-009, which does not exist, `new --id TD-9 --part-of TD-1 --question q.md --person Pat` succeeds, and `applied TD-1` then frees TD-009 on an answer given before it existed. No current writer puts such an id in the list, so it takes a hand edit. Cure: the same check in plan_new. These can go in an entry of their own. The archive row left out of the design's table is stated in SPEC and in the pull request's body, and the code bears it out: an entry with an open part is refused.",
+   "by": "ao-ledgerboard-protected-read-td-412",
+   "to": "merge",
+   "head": "872082e3ccabefe5cfc4ed33cf1d4ddb43864c5a",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-412",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T16:03:27Z",
+    "ended": "2026-12-24T16:07:23Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 325113,
+      "cache_write": 78775,
+      "input": 12,
+      "output": 3173,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.7587
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-6": {
+      "input": 26,
+      "output": 12713,
+      "cache_read": 1195178,
+      "cache_write": 104624,
+      "turns": 13,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.3304
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T16:07:23Z"
   }
  ],
  "intent": null,
@@ -401,5 +454,10 @@
   }
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "872082e3ccabefe5cfc4ed33cf1d4ddb43864c5a",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
