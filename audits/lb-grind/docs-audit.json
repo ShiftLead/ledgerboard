@@ -1,20 +1,8 @@
 {
- "base": "540c0fdb4858182899b6bae647e71b5474e3adaf",
- "ended": {
-  "at": "2026-12-23T01:18:07Z",
-  "by": "ao-ledgerboard-audit-lb-grind-docs-audit",
-  "outcome": "findings-filed",
-  "reason": "Filed TD-385 (cause #720) and TD-386 (cause #698); fact-checked on the pull request."
- },
- "filing": 724,
- "filing_gate": {
-  "at": "2026-12-23T02:18:50Z",
-  "outcome": "unread",
-  "reason": "no reading for an hour: the merge gate gave no reading"
- },
- "filing_head": "355555268e2bc9322e721bdb528e49347d93b253",
- "holder": null,
+ "base": "0d4c277459e2638b6eff401a7a765c3258bd7c89",
+ "ended": null,
+ "holder": "ao-ledgerboard-audit-lb-grind-docs-audit",
  "offers": 1,
  "read_from": "540c0fdb4858182899b6bae647e71b5474e3adaf",
- "started_at": "2026-12-23T01:11:11Z"
+ "started_at": "2026-12-24T01:35:40Z"
 }
