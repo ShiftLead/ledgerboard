@@ -541,5 +541,80 @@ class Board(unittest.TestCase):
             self.assertEqual([state for _, _, state in found], ["open"])
 
 
+class BeforeAnyEntryHasThePrefix(unittest.TestCase):
+    """The ledger lists ``SL`` and its entries are still ``TD-``: what names ``SL-1`` is read from the ``Prefix:``
+    line, or from the key a caller files an entry under (TD-393)."""
+    ID, DETAIL = Board.ID, Board.DETAIL
+    GATE = "**Blocked by:** decision (pat)\n"
+    ASKS = GATE + "\n**Ask:** Go?\n"
+    PART = "**Blocked by:** decision (pat)\n**Part of:** TD-001\n\n**Ask:** Go?\n"
+
+    def asked(self, tmp: str, *extra: str, at: str = "") -> tuple:
+        """(the ledger, the board, what ``add`` returned) for an item naming ``SL-1``, the ledger under ``at``:
+        beside the board when it is empty."""
+        d = ledger(os.path.join(tmp, at),
+                   {"TD-001.md": entry("TD-001", self.ASKS), "TD-002.md": entry("TD-002", self.PART)})
+        board = os.path.join(tmp, "docs", "user_attention")
+        os.makedirs(board)
+        Path(board, "README.md").write_text("# Board\n\nLedgerboard: 3\nPeople: pat\n", encoding="utf-8")
+        where = ("--ledger", d) if at else ()
+        with before_the_move(d):
+            got = run(B.main, "add", "--board", board, "--id", self.ID, "--kind", "decide", "--text", "Go?",
+                      "--context", "SL-1 decision (pat)", "--due", "2026-02-01", "--answer", "Go", "--answer", "Hold",
+                      *self.DETAIL, "--today", TODAY, *where, *extra)
+        return d, board, got
+
+    def item(self, tmp: str, part: str | None = None) -> str:
+        """The item's text, its ``Parts:`` naming ``part`` where one is given, as a hand edit would write it."""
+        _, board, (code, _, err) = self.asked(tmp, *(("--parts", "TD-002") if part else ()))
+        self.assertEqual(code, 0, err)
+        text = read(board, f"{self.ID}.md")
+        return text.replace("TD-002", part) if part else text
+
+    def trees(self, tmp: str, head_entry: str, base_entry: str) -> tuple:
+        readme = "# Ledger\n\nLedgerboard: 2\n\nPrefix: SL\n"
+        board = {"docs/user_attention/README.md": "# Board\n\nLedgerboard: 3\nPeople: pat\n",
+                 f"docs/user_attention/{self.ID}.md": self.item(tmp)}
+        return tuple({"docs/ledger/README.md": readme, "docs/ledger/TD-001.md": text, **board}
+                     for text in (base_entry, head_entry))
+
+    def test_an_item_covers_a_gate_the_diff_adds(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base, head = self.trees(tmp, entry("TD-001", self.ASKS), entry("TD-001"))
+            self.assertEqual(L.uncovered_decisions(base, head, [], "acme/tools"), ([], []))
+
+    def test_the_tripwire_sees_the_item_a_lift_says_is_not_there(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            asks = entry("TD-001", self.ASKS)
+            lifted = L.lift_gate(asks, "decision (pat)", "pat", answer="Go", suffix="no board item", today=TODAY)
+            base, head = self.trees(tmp, lifted, asks)
+            self.assertEqual([kind for kind, _ in L.tripwire(base, head, "TD-001: go", "acme/tools")],
+                             ["tripwire-no-board-item"])
+
+    def test_a_prefix_is_read_from_the_key_of_an_entry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            got = L.decide_lift(self.item(tmp), {"SL-001": entry("TD-001", self.ASKS)}, "Go", "pat", TODAY,
+                                ["pat"], None)
+            self.assertEqual(list(got), ["SL-001"])
+            self.assertNotIn("**Blocked by:**", got["SL-001"])
+
+    def test_the_lift_refuses_a_part_with_a_prefix_the_ledger_never_had(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            entries = {"SL-001": entry("TD-001", self.ASKS), "SL-002": entry("TD-002", self.PART)}
+            with self.assertRaisesRegex(Refused, "XY-002, a part the item lists: XY is no prefix"):
+                L.decide_lift(self.item(tmp, "XY-002"), entries, "Go", "pat", TODAY, ["pat"], None)
+
+    def test_such_a_part_is_named_once(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(L.parts_problems(self.item(tmp, "XY-009"), {"SL-001": entry("TD-001", self.ASKS)}),
+                             ["XY-009: XY is no prefix of this ledger, which has SL, TD"])
+
+    def test_the_board_writer_reads_the_prefixes_of_the_ledger_it_is_given(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _, board, (code, _, err) = self.asked(tmp, "--parts", "TD-002", at="elsewhere")
+            self.assertEqual(code, 0, err)
+            self.assertIn("Parts:** TD-002", read(board, f"{self.ID}.md"))
+
+
 if __name__ == "__main__":
     unittest.main()
