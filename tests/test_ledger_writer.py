@@ -661,6 +661,33 @@ class Moves(unittest.TestCase):
             self.assertIsNone(plan.changes[os.path.join(led.path, "TD-001.md")])
 
 
+class RenumberCovered(unittest.TestCase):  # TD-437: a covered part stays covered under its new id
+    CASES = ROOT / "fixtures" / "ledger_writer"
+
+    def test_the_part_is_covered_under_its_new_id(self):
+        for case in ("renumber_covered", "renumber_covered_ask"):
+            led = W.Ledger.open(str(self.CASES / case / "before" / "ledger"))
+            plan = W.plan_renumber(led, "TD-2", "TD-12", today="2026-01-15")
+            after = {os.path.basename(p): t for p, t in plan.changes.items() if t is not None}
+            parts = [after["TD-012.md"], led.files[os.path.join(led.path, "TD-003.md")]]
+            self.assertEqual(L.covered_parts(after["TD-001.md"], led.texts()[0], parts), ["TD-003", "TD-012"], case)
+
+    def test_a_covering_entry_that_cannot_be_rewritten_refuses_it(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = shutil.copytree(self.CASES / "renumber_covered" / "before" / "ledger", Path(tmp, "ledger"))
+            top = Path(d, "TD-001.md")
+            top.write_text(top.read_text(encoding="utf-8").replace("**Type:** debt\n", "**Type:** debt\n" * 2),
+                           encoding="utf-8")
+            with self.assertRaisesRegex(Refused, "TD-001.md names TD-002"):
+                W.plan_renumber(W.Ledger.open(str(d)), "TD-2", "TD-12", today="2026-01-15")
+
+    def test_a_rename_to_another_entry_leaves_covers(self):
+        text = E1 + "\n**Covers:** TD-002, TD-003 <!-- TD-002, first -->\nTD-002 came first.\n"
+        self.assertEqual(L.edit_entry(text, "rename_ref", old="TD-2", new="TD-12"), L.canonical(text))
+        self.assertIn("**Covers:** TD-12, TD-003 <!-- TD-002, first -->\nTD-002 came first.\n",
+                      L.edit_entry(text, "rename_ref", old="TD-2", new="TD-12", same_entry=True))
+
+
 class MoveInputs(unittest.TestCase):
     def test_a_moved_entry_keeps_its_links_to_itself(self):
         e1 = E1.replace("is lost.", "is lost; [the fix](TD-001.md#fix).")
