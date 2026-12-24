@@ -2,19 +2,19 @@
  "id": "TD-445",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-445",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-445",
  "pr": 796,
- "entered_at": "2026-12-24T21:46:00Z",
+ "entered_at": "2026-12-24T21:52:36Z",
  "counts": {
   "build:work-pushed": 3,
   "review:changes-wanted": 1,
   "review:ship": 2,
-  "protected-read:changes-wanted": 1
+  "protected-read:changes-wanted": 2
  },
- "moves": 7,
- "offers": 1,
+ "moves": 8,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -27,7 +27,7 @@
    "outcome": "ship"
   },
   "protected-read": {
-   "head": "76be0a6e7efc07931826fada41bf7065e0073dd4",
+   "head": "1ab8054d61cf5e34957204b0feccc65ed8f0b7ce",
    "stage": "protected-read",
    "outcome": "changes-wanted"
   }
@@ -355,6 +355,59 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T21:46:00Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "changes-wanted",
+   "reason": "Read at 1ab8054d against TD-445 and ShiftLead's section 4.4b on its main. The suite (701), the fixtures (631) and ruff pass, it merges into main without a conflict, and the last review's two findings are fixed. One thing must change. 1. BLOCKING: --put-back misses a question changed on the default branch where the entry keeps its Ask in the header, so a person's answer can end up on a question they were never asked, with every command exiting 0. The gates() function inside moved_since() compares an entry's gate sections and the Log lines naming the gate, and no header field. But SPEC counts a header `Ask` field as the Ask, and _asks_its_question(), part_gates() and ask_entry() all read or write it. The design compares a gate \"with the question and answers written for it\". The pull request names this as a choice to check; for the Ask it is the wrong one. Reproduced with real git and this repo's own writers. The ledger's Fields: declares Ask. TD-001 has `decision (Pat)` and header Ask \"Ship the export?\"; a board item asks the same and holds Pat's reply \"Yes, do it.\" After the move, the default branch runs `ledger.py set TD-001 --field \"Ask=Delete all old exports?\"`, which logs no line. The rebase has no conflict. --put-back names nothing, and migrate-body and take-board exit 0. TD-001 then asks \"Delete all old exports?\" and its Log holds `answered: decision (Pat) \u2014 by Pat; answer \"Yes, do it.\"`, which a session acts on. With the same Ask as a body section, the change is named, the group goes back, and the reply goes to an entry of its own beside the question it answered. TD-447's merge check is to use moved_since() too, so it would pass this as well. Fix: add the header Ask, `(e[\"fields\"].get(\"ask\") or \"\").strip()`, to what gates() compares. I tried this in a scratch copy: the run above then puts the group back, and tests.test_put_back, tests.test_move and all fixtures pass (I did not run the whole suite on it). Add a case, and say it in the `gate` row of the SPEC table. How likely: I found no ledger on this machine that declares or uses a header Ask today, so no known repo is hit now. I count it as blocking because the format supports it, the loss is silent, and the fix is one line.",
+   "by": "ao-ledgerboard-protected-read-td-445",
+   "to": "build",
+   "head": "1ab8054d61cf5e34957204b0feccc65ed8f0b7ce",
+   "findings": {
+    "all": 1,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-445",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T21:46:52Z",
+    "ended": "2026-12-24T21:52:36Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 800679,
+      "cache_write": 115707,
+      "input": 20,
+      "output": 13423,
+      "turns": 10,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.3543
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-6": {
+      "input": 26,
+      "output": 16616,
+      "cache_read": 1284793,
+      "cache_write": 119959,
+      "turns": 13,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.5491
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T21:52:36Z"
   }
  ],
  "intent": null,
