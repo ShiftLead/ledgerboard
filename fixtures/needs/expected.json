@@ -1,0 +1,748 @@
+{
+ "days": {
+  "2026-12-10": [
+   {
+    "id": "TD-1",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 1?",
+    "state": "waiting"
+   },
+   {
+    "id": "TD-2",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 2?",
+    "state": "waiting"
+   },
+   {
+    "id": "TD-3",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 3?",
+    "state": "now"
+   },
+   {
+    "id": "TD-4",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 4?",
+    "state": "now"
+   },
+   {
+    "id": "TD-5",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 5?",
+    "state": "now"
+   },
+   {
+    "id": "TD-6",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 6?",
+    "state": "now"
+   },
+   {
+    "id": "TD-7",
+    "kind": "decision",
+    "person": "sam",
+    "sentence": "Ship number 7?",
+    "state": "now"
+   },
+   {
+    "id": "TD-8",
+    "kind": "decision",
+    "person": "sam",
+    "sentence": "Ship number 8?",
+    "state": "waiting"
+   },
+   {
+    "id": "TD-9",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 9?",
+    "state": "early"
+   },
+   {
+    "id": "TD-10",
+    "kind": "decision",
+    "person": "Pat",
+    "sentence": "Ship number 10?",
+    "state": "early"
+   },
+   {
+    "id": "TD-11",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 11?",
+    "state": "early"
+   },
+   {
+    "id": "TD-12",
+    "kind": "decision",
+    "person": "sam",
+    "sentence": "Ship number 12?",
+    "state": "now"
+   },
+   {
+    "id": "TD-13",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 13?",
+    "state": "early"
+   },
+   {
+    "id": "TD-14",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 14?",
+    "state": "now"
+   },
+   {
+    "id": "TD-15",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 15?",
+    "state": "early"
+   },
+   {
+    "id": "TD-16",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 16?",
+    "state": "now"
+   },
+   {
+    "id": "TD-17",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 17?",
+    "state": "waiting"
+   },
+   {
+    "id": "TD-18",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "A gate with no sentence: the title stands for it",
+    "state": "now"
+   },
+   {
+    "id": "TD-19",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 19?",
+    "state": "waiting"
+   },
+   {
+    "id": "TD-19",
+    "kind": "decision",
+    "person": "sam",
+    "sentence": "Ship number 19?",
+    "state": "now"
+   },
+   {
+    "id": "TD-20",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 20?",
+    "state": "now"
+   },
+   {
+    "id": "TD-20",
+    "kind": "decision",
+    "person": "sam",
+    "sentence": "Ship number 20?",
+    "state": "waiting"
+   },
+   {
+    "id": "TD-21",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 21?",
+    "state": "now"
+   },
+   {
+    "id": "TD-22",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "TD-22 waits on decision (pat)",
+    "state": "now"
+   },
+   {
+    "id": "TD-23",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 23?",
+    "state": "now"
+   },
+   {
+    "id": "TD-25",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 25?",
+    "state": "now"
+   }
+  ],
+  "2026-12-30": [
+   {
+    "id": "TD-1",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 1?",
+    "state": "waiting"
+   },
+   {
+    "id": "TD-2",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 2?",
+    "state": "waiting"
+   },
+   {
+    "id": "TD-3",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 3?",
+    "state": "now"
+   },
+   {
+    "id": "TD-4",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 4?",
+    "state": "now"
+   },
+   {
+    "id": "TD-5",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 5?",
+    "state": "now"
+   },
+   {
+    "id": "TD-6",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 6?",
+    "state": "now"
+   },
+   {
+    "id": "TD-7",
+    "kind": "decision",
+    "person": "sam",
+    "sentence": "Ship number 7?",
+    "state": "now"
+   },
+   {
+    "id": "TD-8",
+    "kind": "decision",
+    "person": "sam",
+    "sentence": "Ship number 8?",
+    "state": "waiting"
+   },
+   {
+    "id": "TD-9",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 9?",
+    "state": "early"
+   },
+   {
+    "id": "TD-10",
+    "kind": "decision",
+    "person": "Pat",
+    "sentence": "Ship number 10?",
+    "state": "early"
+   },
+   {
+    "id": "TD-11",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 11?",
+    "state": "early"
+   },
+   {
+    "id": "TD-12",
+    "kind": "decision",
+    "person": "sam",
+    "sentence": "Ship number 12?",
+    "state": "now"
+   },
+   {
+    "id": "TD-13",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 13?",
+    "state": "early"
+   },
+   {
+    "id": "TD-14",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 14?",
+    "state": "now"
+   },
+   {
+    "id": "TD-15",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 15?",
+    "state": "early"
+   },
+   {
+    "id": "TD-16",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 16?",
+    "state": "now"
+   },
+   {
+    "id": "TD-17",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 17?",
+    "state": "waiting"
+   },
+   {
+    "id": "TD-18",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "A gate with no sentence: the title stands for it",
+    "state": "now"
+   },
+   {
+    "id": "TD-19",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 19?",
+    "state": "waiting"
+   },
+   {
+    "id": "TD-19",
+    "kind": "decision",
+    "person": "sam",
+    "sentence": "Ship number 19?",
+    "state": "now"
+   },
+   {
+    "id": "TD-20",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 20?",
+    "state": "now"
+   },
+   {
+    "id": "TD-20",
+    "kind": "decision",
+    "person": "sam",
+    "sentence": "Ship number 20?",
+    "state": "waiting"
+   },
+   {
+    "id": "TD-21",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 21?",
+    "state": "now"
+   },
+   {
+    "id": "TD-22",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "TD-22 waits on decision (pat)",
+    "state": "now"
+   },
+   {
+    "id": "TD-23",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 23?",
+    "state": "now"
+   },
+   {
+    "id": "TD-25",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 25?",
+    "state": "now"
+   }
+  ],
+  "2026-12-31": [
+   {
+    "id": "TD-1",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 1?",
+    "state": "now"
+   },
+   {
+    "id": "TD-2",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 2?",
+    "state": "now"
+   },
+   {
+    "id": "TD-3",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 3?",
+    "state": "now"
+   },
+   {
+    "id": "TD-4",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 4?",
+    "state": "now"
+   },
+   {
+    "id": "TD-5",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 5?",
+    "state": "now"
+   },
+   {
+    "id": "TD-6",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 6?",
+    "state": "now"
+   },
+   {
+    "id": "TD-7",
+    "kind": "decision",
+    "person": "sam",
+    "sentence": "Ship number 7?",
+    "state": "now"
+   },
+   {
+    "id": "TD-8",
+    "kind": "decision",
+    "person": "sam",
+    "sentence": "Ship number 8?",
+    "state": "now"
+   },
+   {
+    "id": "TD-9",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 9?",
+    "state": "early"
+   },
+   {
+    "id": "TD-10",
+    "kind": "decision",
+    "person": "Pat",
+    "sentence": "Ship number 10?",
+    "state": "early"
+   },
+   {
+    "id": "TD-11",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 11?",
+    "state": "early"
+   },
+   {
+    "id": "TD-12",
+    "kind": "decision",
+    "person": "sam",
+    "sentence": "Ship number 12?",
+    "state": "now"
+   },
+   {
+    "id": "TD-13",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 13?",
+    "state": "early"
+   },
+   {
+    "id": "TD-14",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 14?",
+    "state": "now"
+   },
+   {
+    "id": "TD-15",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 15?",
+    "state": "early"
+   },
+   {
+    "id": "TD-16",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 16?",
+    "state": "now"
+   },
+   {
+    "id": "TD-17",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 17?",
+    "state": "early"
+   },
+   {
+    "id": "TD-18",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "A gate with no sentence: the title stands for it",
+    "state": "now"
+   },
+   {
+    "id": "TD-19",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 19?",
+    "state": "now"
+   },
+   {
+    "id": "TD-19",
+    "kind": "decision",
+    "person": "sam",
+    "sentence": "Ship number 19?",
+    "state": "now"
+   },
+   {
+    "id": "TD-20",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 20?",
+    "state": "now"
+   },
+   {
+    "id": "TD-20",
+    "kind": "decision",
+    "person": "sam",
+    "sentence": "Ship number 20?",
+    "state": "now"
+   },
+   {
+    "id": "TD-21",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 21?",
+    "state": "now"
+   },
+   {
+    "id": "TD-22",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "TD-22 waits on decision (pat)",
+    "state": "now"
+   },
+   {
+    "id": "TD-23",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 23?",
+    "state": "now"
+   },
+   {
+    "id": "TD-25",
+    "kind": "decision",
+    "person": "pat",
+    "sentence": "Ship number 25?",
+    "state": "now"
+   }
+  ]
+ },
+ "no_resolver": [
+  {
+   "id": "TD-1",
+   "kind": "decision",
+   "person": "pat",
+   "sentence": "Ship number 1?",
+   "state": "waiting"
+  },
+  {
+   "id": "TD-2",
+   "kind": "decision",
+   "person": "pat",
+   "sentence": "Ship number 2?",
+   "state": "waiting"
+  },
+  {
+   "id": "TD-3",
+   "kind": "decision",
+   "person": "pat",
+   "sentence": "Ship number 3?",
+   "state": "now"
+  },
+  {
+   "id": "TD-4",
+   "kind": "decision",
+   "person": "pat",
+   "sentence": "Ship number 4?",
+   "state": "now"
+  },
+  {
+   "id": "TD-5",
+   "kind": "decision",
+   "person": "pat",
+   "sentence": "Ship number 5?",
+   "state": "now"
+  },
+  {
+   "id": "TD-6",
+   "kind": "decision",
+   "person": "pat",
+   "sentence": "Ship number 6?",
+   "state": "now"
+  },
+  {
+   "id": "TD-7",
+   "kind": "decision",
+   "person": "sam",
+   "sentence": "Ship number 7?",
+   "state": "now"
+  },
+  {
+   "id": "TD-8",
+   "kind": "decision",
+   "person": "sam",
+   "sentence": "Ship number 8?",
+   "state": "waiting"
+  },
+  {
+   "id": "TD-9",
+   "kind": "decision",
+   "person": "pat",
+   "sentence": "Ship number 9?",
+   "state": "early"
+  },
+  {
+   "id": "TD-10",
+   "kind": "decision",
+   "person": "Pat",
+   "sentence": "Ship number 10?",
+   "state": "early"
+  },
+  {
+   "id": "TD-11",
+   "kind": "decision",
+   "person": "pat",
+   "sentence": "Ship number 11?",
+   "state": "early"
+  },
+  {
+   "id": "TD-12",
+   "kind": "decision",
+   "person": "sam",
+   "sentence": "Ship number 12?",
+   "state": "now"
+  },
+  {
+   "id": "TD-13",
+   "kind": "decision",
+   "person": "pat",
+   "sentence": "Ship number 13?",
+   "state": "now"
+  },
+  {
+   "id": "TD-14",
+   "kind": "decision",
+   "person": "pat",
+   "sentence": "Ship number 14?",
+   "state": "now"
+  },
+  {
+   "id": "TD-15",
+   "kind": "decision",
+   "person": "pat",
+   "sentence": "Ship number 15?",
+   "state": "early"
+  },
+  {
+   "id": "TD-16",
+   "kind": "decision",
+   "person": "pat",
+   "sentence": "Ship number 16?",
+   "state": "now"
+  },
+  {
+   "id": "TD-17",
+   "kind": "decision",
+   "person": "pat",
+   "sentence": "Ship number 17?",
+   "state": "waiting"
+  },
+  {
+   "id": "TD-18",
+   "kind": "decision",
+   "person": "pat",
+   "sentence": "A gate with no sentence: the title stands for it",
+   "state": "now"
+  },
+  {
+   "id": "TD-19",
+   "kind": "decision",
+   "person": "pat",
+   "sentence": "Ship number 19?",
+   "state": "waiting"
+  },
+  {
+   "id": "TD-19",
+   "kind": "decision",
+   "person": "sam",
+   "sentence": "Ship number 19?",
+   "state": "now"
+  },
+  {
+   "id": "TD-20",
+   "kind": "decision",
+   "person": "pat",
+   "sentence": "Ship number 20?",
+   "state": "now"
+  },
+  {
+   "id": "TD-20",
+   "kind": "decision",
+   "person": "sam",
+   "sentence": "Ship number 20?",
+   "state": "waiting"
+  },
+  {
+   "id": "TD-21",
+   "kind": "decision",
+   "person": "pat",
+   "sentence": "Ship number 21?",
+   "state": "now"
+  },
+  {
+   "id": "TD-22",
+   "kind": "decision",
+   "person": "pat",
+   "sentence": "TD-22 waits on decision (pat)",
+   "state": "now"
+  },
+  {
+   "id": "TD-23",
+   "kind": "decision",
+   "person": "pat",
+   "sentence": "Ship number 23?",
+   "state": "now"
+  },
+  {
+   "id": "TD-25",
+   "kind": "decision",
+   "person": "pat",
+   "sentence": "Ship number 25?",
+   "state": "now"
+  }
+ ],
+ "refused": {
+  "": {
+   "refused": "person_needs()'s today needs today's date as YYYY-MM-DD, not ''"
+  },
+  "2026-12-32": {
+   "refused": "person_needs()'s today needs today's date as YYYY-MM-DD, not '2026-12-32'"
+  }
+ }
+}

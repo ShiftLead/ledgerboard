@@ -1000,6 +1000,37 @@ strings, `declared_fields` that is not a tuple, list, set or dict of strings (a 
 matching `decision\b` at its start in any case), one whose text already contains that note, a person that is not a
 `PERSON` or is a retired role, a nonce that is not a string of one or more characters, none of them Unicode whitespace, that encodes as UTF-8, a nonce the Log note writer refuses (such as an unclosed `<!--`), a text that is not one entry, and one whose Ask is a header field or a declared field.
 
+## What waits on a person (v4.0)
+
+`person_needs(entries, today, resolve)` is the one reading of what the ledger waits on a person for, from the entries
+alone: no board is read. `entries` are the ledger's and the archive's texts, as `sweep()` takes them (*The gate
+sweep*), and an entry is open as it is there. `today` is the UTC date. `resolve` is `pickable()`'s resolver for
+`<repo>#TD-n` items, and may be left out; one that raises propagates.
+
+It returns one record for each gate of an open entry that names a person, in entry-number order, then the gate order.
+In this release that gate is `decision (<person>)`; a gate written twice for one person is one, and a retired item
+(`hold`, a role in `decision (…)`) or the old decision form names none. A record is `{id, person, kind, state,
+sentence}`:
+
+- `id` is the entry's id as its heading spells it, `person` the name as the gate writes it, and `kind` is `decision`.
+- `sentence` is the entry's Ask as one line (*The body's shape*), else its title, so a gate with no sentence still
+  gives a record; where the title is empty too, `<id> waits on decision (<person>)`.
+- `state` says whose move the gate is, the first that holds:
+
+| `state` | When | Whose move |
+|---|---|---|
+| `waiting` | a *Not yet* already given stands on the gate (below) | nobody's for now, though the person may answer |
+| `early` | the gate is **deferred** (*The gate sweep*): the entry names a blocker in flight, or the entry it is `Part of` does and carries the same gate | the person's, not yet pressing |
+| `now` | neither | the person's |
+
+**A *Not yet* already given** stands on a gate where, of the entry's Log's `gate added`, `gate reassigned` (to the
+gate) and `kept waiting` lines for that gate, the last in file order is a `kept waiting` under 30 days old whose answer
+is waiting-only, `Not yet` or `Keep waiting` (`waiting_only()`). A `kept waiting` line alone does not show one: a
+work order's answer, `Hold: <words>`, logs it too, and so does `Later`, and after either the gate reads `early` or
+`now`. A gate added again is asked afresh. A Log that cannot be read, or a last line dated on no day of the
+calendar, holds nothing waiting. A board is not read, so an answer that is on a board item and waits for a session
+is not told apart here.
+
 ## The rank
 
 The rank is the order a ledger's people set for its entries; it is the pick order.
@@ -3687,6 +3718,9 @@ unchanged consumer passes nothing new.
 changes, and `prune` subjects read as before. `plan_rank()` (and `board.py rank`) under `rank` or `join` now takes
 removals beside at least one line set, where it refused any, and names the set ids alone in the subject.
 
+**v4.0 reads what waits on a person from the entries alone** (TD-406; *What waits on a person*): `person_needs()` is
+new, one record for each `decision (<person>)` gate of an open entry with whose move it is; nothing a reader reads
+changes.
 **v4.0 leaves a bold opening that is no label** (TD-404; *The ledger writer*): `migrate-body` refuses an entry
 whose bold opening runs on into its paragraph or whose closing `**` opens another bold run, where v3.5 respelled
 it, putting a colon into the sentence and making the paragraph a section (`**12 open orders:** wait`). So
