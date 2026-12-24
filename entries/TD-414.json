@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-414",
+ "holder": null,
  "branch": "build-td-414",
  "pr": 780,
  "entered_at": "2026-12-24T09:18:17Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "298dfb5238d417ac30b7758c13031544eb249444",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "298dfb5238d417ac30b7758c13031544eb249444",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T09:18:17Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 298dfb52 against the Done when and ShiftLead 4.4b. Every Done-when case has a fixture; 614 fixtures and all 20 test modules pass; taking out the archive check, the set refusal or the open-part test of found each fails the fixtures. Hand probes of waiting, asked-again, two-gate, no-Fix, blocked and unnumbered-part entries behave as the SPEC says. Three findings, none blocking, the same as the read before raised, each reproduced. (1) ledgerboard/__init__.py _held_by_person(): a person's gate that cannot be read ('decision (Pat or Robin)', 'step Pat') does not hold the archive: archive --dropped exits 0, where found refuses the same entry through _person_gates(). check() already reports such an item as an error. (2) ledger.py's module docstring does not list found, and _moved_set()'s refusal and SPEC line 3016 still say a step comes off by answer or applied, so a session that tries set on a done step is not pointed to found. (3) No fixture covers found on a last step with another person's gate left: without _gate_left() in plan_found() all 614 still pass; the behaviour itself is right.",
+   "by": "ao-ledgerboard-protected-read-td-414",
+   "to": "merge",
+   "head": "298dfb5238d417ac30b7758c13031544eb249444",
+   "findings": {
+    "all": 3,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-414",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T09:18:37Z",
+    "ended": "2026-12-24T09:22:29Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 387075,
+      "cache_write": 94405,
+      "input": 12,
+      "output": 7228,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.9773
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T09:22:29Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-414": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "298dfb5238d417ac30b7758c13031544eb249444",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
