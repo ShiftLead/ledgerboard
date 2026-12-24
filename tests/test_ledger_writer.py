@@ -661,6 +661,69 @@ class Moves(unittest.TestCase):
             self.assertIsNone(plan.changes[os.path.join(led.path, "TD-001.md")])
 
 
+class RenumberCovered(unittest.TestCase):  # TD-437: a covered part stays covered under its new id
+    CASES = ROOT / "fixtures" / "ledger_writer"
+
+    def test_the_part_is_covered_under_its_new_id(self):
+        for case in ("renumber_covered", "renumber_covered_ask"):
+            led = W.Ledger.open(str(self.CASES / case / "before" / "ledger"))
+            plan = W.plan_renumber(led, "TD-2", "TD-12", today="2026-01-15")
+            after = {os.path.basename(p): t for p, t in plan.changes.items() if t is not None}
+            parts = [after["TD-012.md"], led.files[os.path.join(led.path, "TD-003.md")]]
+            self.assertEqual(L.covered_parts(after["TD-001.md"], led.texts()[0], parts), ["TD-003", "TD-012"], case)
+
+    def test_a_covering_entry_that_cannot_be_rewritten_refuses_it(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = shutil.copytree(self.CASES / "renumber_covered" / "before" / "ledger", Path(tmp, "ledger"))
+            top = Path(d, "TD-001.md")
+            top.write_text(top.read_text(encoding="utf-8").replace("**Type:** debt\n", "**Type:** debt\n" * 2),
+                           encoding="utf-8")
+            with self.assertRaisesRegex(Refused, "TD-001.md names TD-002"):
+                W.plan_renumber(W.Ledger.open(str(d)), "TD-2", "TD-12", today="2026-01-15")
+
+    LAYOUTS = (  # (as written, as renumbered): each a list the reader counts TD-002 in
+        ("**Covers:** TD-003, TD-002 <!-- the colour part\ncame later -->",
+         "**Covers:** TD-003, TD-012 <!-- the colour part\ncame later -->"),
+        ("**Covers:** TD-003, <!-- a\nb --> TD-002", "**Covers:** TD-003, <!-- a\nb --> TD-012"),
+        ("**Covers:** TD-003 <!-- was TD-004, TD-002,\nold -->, TD-002",
+         "**Covers:** TD-003 <!-- was TD-004, TD-002,\nold -->, TD-012"),
+        ("**Covers:**\nTD-003, TD-002", "**Covers:**\nTD-003, TD-012"),
+        ("**Covers:**\n\nTD-003, TD-002", "**Covers:**\n\nTD-003, TD-012"),
+        ("**Covers:** TD-003, XX-002", "**Covers:** TD-003, TD-012"),
+    )
+
+    def renumbered(self, case, written):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = shutil.copytree(self.CASES / case / "before" / "ledger", Path(tmp, "ledger"))
+            top = Path(d, "TD-001.md")
+            text = top.read_text(encoding="utf-8")
+            line = next(ln for ln in text.split("\n") if ln.startswith("**Covers:**"))
+            top.write_text(text.replace(line, written), encoding="utf-8")
+            led = W.Ledger.open(str(d))
+            plan = W.plan_renumber(led, "TD-2", "TD-12", today="2026-01-15")
+            after = {os.path.basename(p): t for p, t in plan.changes.items() if t is not None}
+            parts = [after["TD-012.md"], led.files[os.path.join(led.path, "TD-003.md")]]
+            return after["TD-001.md"], L.covered_parts(after["TD-001.md"], led.texts()[0], parts)
+
+    def test_the_list_is_rewritten_as_the_reader_reads_it(self):
+        for case in ("renumber_covered", "renumber_covered_ask"):
+            for written, want in self.LAYOUTS:
+                with self.subTest(case=case, written=written):
+                    top, covered = self.renumbered(case, written)
+                    self.assertIn(want, top)
+                    self.assertEqual(covered, ["TD-003", "TD-012"])
+
+    def test_a_list_that_would_still_read_the_old_id_refuses_it(self):
+        with self.assertRaisesRegex(Refused, "TD-001.md names TD-002.*would still list TD-002"):
+            self.renumbered("renumber_covered_ask", "**Covers:** TD-003, TD-0<!-- x -->02")
+
+    def test_a_rename_to_another_entry_leaves_covers(self):
+        text = E1 + "\n**Covers:** TD-002, TD-003 <!-- TD-002, first -->\nTD-002 came first.\n"
+        self.assertEqual(L.edit_entry(text, "rename_ref", old="TD-2", new="TD-12"), L.canonical(text))
+        self.assertIn("**Covers:** TD-12, TD-003 <!-- TD-002, first -->\nTD-002 came first.\n",
+                      L.edit_entry(text, "rename_ref", old="TD-2", new="TD-12", same_entry=True))
+
+
 class MoveInputs(unittest.TestCase):
     def test_a_moved_entry_keeps_its_links_to_itself(self):
         e1 = E1.replace("is lost.", "is lost; [the fix](TD-001.md#fix).")

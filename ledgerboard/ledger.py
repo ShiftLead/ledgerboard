@@ -1551,8 +1551,8 @@ def _mentions(tid: str, names: Sequence[str], files: Mapping[str, str | None]) -
 def plan_renumber(led: Ledger, tid: str, new: str, *, take: str | None = None, also: Mapping[str, str] | None = None,
                   base: Ledger | None = None, resolve: Resolve | None = None, today: str | None = None) -> Plan:
     """Open entry ``tid`` given the id ``new`` (the caller's, from its counter; ``take`` its nonce, written as
-    ``Id take``): its heading and file, every entry's Blocked by, Part of and Log ``while`` naming it, its rank
-    line, and every link to its file, in the ledger and in ``also``. An entry that names it so but cannot be
+    ``Id take``): its heading and file, every entry's Blocked by, Part of, ``**Covers:**`` and Log ``while``
+    naming it, its rank line, and every link to its file, in the ledger and in ``also``. An entry that names it so but cannot be
     rewritten (``edit_entry()`` refuses it) refuses the renumber. The lines that still name the old id in
     prose are listed (``mentions``), for the caller to judge; prose is never rewritten."""
     path, text = _open_entry(led, tid, "an archived entry is not renumbered")
@@ -1572,12 +1572,13 @@ def plan_renumber(led: Ledger, tid: str, new: str, *, take: str | None = None, a
     changes: dict[str, str | None] = {path: None, dst: out}
     rx = re.compile(rf"(?:{'|'.join(_names(led))})-0*{_num(old)}(?!\d)")
     for p in _referrers(led):
-        if p == path or not rx.search(led.files[p]):
-            continue
         t = _as_entry(p, led.files[p])
+        # a Covers item counts by its number alone (v4.0), so under a prefix ``rx`` does not know too
+        if p == path or not (rx.search(t) or _num(old) in _listed_parts(t)):
+            continue
         try:
             with prefixed(_names(led)):  # v4.0
-                got = edit_entry(t, "rename_ref", old=old, new=new)
+                got = edit_entry(t, "rename_ref", old=old, new=new, same_entry=True)
             same = got == canonical(t)
         except Refused as e:
             fields = entries(t)[0]["fields"] if entries(t) else {}
@@ -1586,7 +1587,7 @@ def plan_renumber(led: Ledger, tid: str, new: str, *, take: str | None = None, a
             whiles = (r.get("while") or r.get("entry") or "" for r in recs
                       if r and r["kind"] in ("filed", "check-filed"))
             if not (any(rx.search(fields.get(k) or "") for k in ("blocked by", "part of"))
-                    or any(rx.fullmatch(w) for w in whiles)):
+                    or any(rx.fullmatch(w) for w in whiles) or _num(old) in _listed_parts(t)):
                 continue  # names it in prose only, which is listed below
             raise Refused(f"{p} names {old}, and {e}") from None
         if not same:

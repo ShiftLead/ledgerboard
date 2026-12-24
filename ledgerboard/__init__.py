@@ -6483,7 +6483,7 @@ def entry_text(tid: str, title: str, fields, sections, *, filed: Mapping | None 
 ENTRY_ACTIONS = ("set", "note", "edit", "archive", "reopen", "renumber", "rename_ref")
 _ENTRY_ARGS = {"set": {"fields", "title"}, "note": {"words"}, "edit": {"section", "words", "remove", "declared_fields"},
                "archive": {"why", "pr", "pointer", "as_is", "superseded_by", "dropped"}, "reopen": {"why"},
-               "renumber": {"new"}, "rename_ref": {"old", "new"}}  # each action's keyword arguments
+               "renumber": {"new"}, "rename_ref": {"old", "new", "same_entry"}}  # each action's keyword arguments
 _DATED_ACTIONS = ("note", "archive", "reopen")  # the actions that write today's date
 _TODAY_ACTIONS = _DATED_ACTIONS + ("set", "edit")  # also take today (v2.5): set and edit only to date a gate or a retitle
 PR_IN_TEXT_RE = re.compile(r"#\d+")  # a consumer reads the first `#<digits>` of a Resolved line as its PR
@@ -6596,6 +6596,27 @@ def _rename_outside_comments(value: str, old: str, new: str) -> str:
     """``_rename()`` of ``value`` but for its HTML comments, which stay as written: an id there is no reference."""
     parts = re.split(f"({COMMENT_RE.pattern})", value)  # the comments are the odd parts
     return "".join(x if i % 2 else _rename(x, old, new) for i, x in enumerate(parts))
+
+
+def _rename_covers(section: str, lead: str, old: str, new: str) -> str:
+    """A ``**Covers:**`` section (``lead`` its lead) with each listed item numbered as ``old`` written ``new``, the
+    list read as ``_listed_parts()`` reads it: comments dropped, then the first line with words after the lead,
+    split at its commas, an id matched by number whatever its prefix. All else stays as written, and so does an item
+    a comment splits, which ``edit_entry()`` then refuses."""
+    hidden = {i for c in COMMENT_RE.finditer(section) for i in range(*c.span())}
+    at = [i for i in range(len(section)) if i not in hidden]  # where each character the reader sees stands
+    seen = "".join(section[i] for i in at)
+    start = len(seen) - len(seen[len(lead) + 4:].lstrip())
+    out = section
+    for m in reversed(list(re.finditer(r"[^,]+", seen[start:].split("\n", 1)[0]))):
+        item = m.group().strip()
+        if not ID_ITEM_RE.match(item) or _num(item) != _num(old):
+            continue
+        a = start + m.start() + m.group().index(item)
+        first, last = at[a], at[a + len(item) - 1]
+        if last - first == len(item) - 1:
+            out = out[:first] + new + out[last + 1:]
+    return out
 
 
 def dependents(ledger: str, tid: str) -> list[str]:
@@ -7241,7 +7262,7 @@ def edit_entry(text: str, action: str, *, today: date | str | None = None, field
                pr: int | None = None, pointer: str | None = None, as_is: bool = False,
                superseded_by: str | None = None, new: str | None = None, old: str | None = None,
                dropped: bool = False, title: str | None = None, remove: bool = False,
-               declared_fields=None) -> str:
+               same_entry: bool = False, declared_fields=None) -> str:
     """One entry's text after ``action`` (``ENTRY_ACTIONS``), in canonical form; raises Refused. The
     edits (SPEC *Ledger entries and their edits*; from v2.4 note, archive and reopen write the Log):
 
@@ -7280,7 +7301,9 @@ def edit_entry(text: str, action: str, *, today: date | str | None = None, field
       ``reopened — <why>``; a header ``Resolved`` is left where it is (v3.0: a retired error);
     - ``renumber`` (``new``): the heading's id; ``rename_ref`` (``old``, ``new``): that id rewritten in
       Blocked by, Part of and a Log ``filed by`` line's ``while``; a Blocked by that then names an id twice
-      keeps its first copy (v2.4).
+      keeps its first copy (v2.4). With ``same_entry`` (v4.0: ``old`` and ``new`` are one entry's ids, as a
+      renumber's are) also in the ``**Covers:**`` items, refused where the list would still read the old number;
+      without it, a successor's rewire, ``**Covers:**`` stands.
 
     ``today`` is the caller's date, required by note, archive and reopen, and taken by set and edit (v2.5),
     which require it only to date a gate or a retitle: set's Blocked by adding a gate, set changing the title
@@ -7297,7 +7320,8 @@ def edit_entry(text: str, action: str, *, today: date | str | None = None, field
                             ("pr", pr), ("pointer", pointer), ("as_is", as_is or None),
                             ("superseded_by", superseded_by), ("new", new), ("old", old),
                             ("dropped", dropped or None), ("title", title), ("remove", remove or None),
-                            ("declared_fields", declared_fields)) if v is not None}
+                            ("declared_fields", declared_fields),
+                            ("same_entry", same_entry or None)) if v is not None}
     stray = sorted(given - _ENTRY_ARGS[action]) + (["today"] if today is not None and action not in _TODAY_ACTIONS else [])
     if stray:
         raise Refused(f"{action} takes no {', '.join(stray)}")
@@ -7502,6 +7526,11 @@ def edit_entry(text: str, action: str, *, today: date | str | None = None, field
                 if said != v:
                     _field_comments(name, v)  # refused for one not closed on its line
             header = [(n, said if field_key(n) == key else x) for n, x in header]
+        if same_entry:  # v4.0 (TD-437): a part covered under the old id stays covered under the new
+            for i, (lead, t) in enumerate(sections):
+                if lead is not None and _section_key(lead) == "covers" and (got := _rename_covers(t, lead, old, new)) != t:
+                    sections[i] = (lead, got)
+                    body_changed = True
         at = _log_section(sections)
         if at is not None:  # the one Log token rewritten: a filed line's `while`, never other prose
             first, _, rest = sections[at][1].partition("\n")
@@ -7522,6 +7551,8 @@ def edit_entry(text: str, action: str, *, today: date | str | None = None, field
                       "it — edit by hand")
     new_body = "\n\n".join(t for _, t in sections) if body_changed else body
     out = canonical(_render(tid, heading, header, new_body))
+    if same_entry and ID_ITEM_RE.match(old) and _num(old) in _listed_parts(out):
+        raise Refused(f"its **Covers:** would still list {old} — edit by hand")
     renamed = ("blocked by", "part of") if action == "rename_ref" else ()  # v4.0 (TD-377): their comments are kept
     want = (tid, title_read, _fields_as_read(header, was_written, renamed),
             [(_section_key(lead) if lead is not None else None, t) for lead, t in sections])
