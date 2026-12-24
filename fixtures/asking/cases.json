@@ -4778,6 +4778,308 @@
     "ledger/TD-003.md": "## TD-003: Build part 3\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n",
     "q.md": "**Ask:** Which format should the builds use?\n"
    }
+  },
+  {
+   "name": "cover_answer_second_gate",
+   "writer": "ledger",
+   "argv": [
+    "answer",
+    "TD-1",
+    "Go",
+    "--by",
+    "Pat",
+    "--gate",
+    "decision (Pat)",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person | designer; Kind = build | live-check | design-first\n",
+    "ledger/TD-001.md": "## TD-001: Design the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** design-first\n**Status:** Open\n**Blocked by:** decision (Pat), decision (Robin)\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Context:** It is built and tested.\n\n**Covers:** TD-002, TD-003\n\n**Lifts:** Go\n\n**Answers:** Go (default) — I ship it | Hold: <why> — I wait\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n",
+    "ledger/TD-002.md": "## TD-002: Build part 2\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n",
+    "ledger/TD-003.md": "## TD-003: Build part 3\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n"
+   }
+  },
+  {
+   "name": "cover_answer_second_gate_first",
+   "writer": "ledger",
+   "argv": [
+    "answer",
+    "TD-1",
+    "Go",
+    "--by",
+    "Pat",
+    "--gate",
+    "decision (Pat)",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person | designer; Kind = build | live-check | design-first\n",
+    "ledger/TD-001.md": "## TD-001: Design the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** design-first\n**Status:** Open\n**Blocked by:** decision (Robin), decision (Pat)\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Context:** It is built and tested.\n\n**Covers:** TD-002, TD-003\n\n**Lifts:** Go\n\n**Answers:** Go (default) — I ship it | Hold: <why> — I wait\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n",
+    "ledger/TD-002.md": "## TD-002: Build part 2\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n",
+    "ledger/TD-003.md": "## TD-003: Build part 3\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n"
+   }
+  },
+  {
+   "name": "cover_answer_second_persons_gate",
+   "writer": "ledger",
+   "argv": [
+    "answer",
+    "TD-1",
+    "Go",
+    "--by",
+    "Robin",
+    "--gate",
+    "decision (Robin)",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person | designer; Kind = build | live-check | design-first\n",
+    "ledger/TD-001.md": "## TD-001: Design the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** design-first\n**Status:** Open\n**Blocked by:** decision (Pat), decision (Robin)\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Context:** It is built and tested.\n\n**Covers:** TD-002, TD-003\n\n**Lifts:** Go\n\n**Answers:** Go (default) — I ship it | Hold: <why> — I wait\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n",
+    "ledger/TD-002.md": "## TD-002: Build part 2\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n",
+    "ledger/TD-003.md": "## TD-003: Build part 3\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n"
+   }
+  },
+  {
+   "name": "cover_applied_second_gate",
+   "writer": "ledger",
+   "argv": [
+    "applied",
+    "TD-1",
+    "--why",
+    "the builds are told",
+    "--session",
+    "s1",
+    "--gate",
+    "decision (Pat)",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person | designer; Kind = build | live-check | design-first\n",
+    "ledger/TD-001.md": "## TD-001: Design the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** design-first\n**Status:** Open\n**Blocked by:** decision (Pat), decision (Robin)\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Context:** It is built and tested.\n\n**Covers:** TD-002, TD-003\n\n**Lifts:** Go\n\n**Answers:** Go (default) — I ship it | Hold: <why> — I wait\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n- 2026-01-12: answered: decision (Pat) — by Pat; answer \"Hold: ask finance first\"\n",
+    "ledger/TD-002.md": "## TD-002: Build part 2\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n",
+    "ledger/TD-003.md": "## TD-003: Build part 3\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n"
+   }
+  },
+  {
+   "name": "cover_applied_second_gate_first",
+   "writer": "ledger",
+   "argv": [
+    "applied",
+    "TD-1",
+    "--why",
+    "the builds are told",
+    "--session",
+    "s1",
+    "--gate",
+    "decision (Pat)",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person | designer; Kind = build | live-check | design-first\n",
+    "ledger/TD-001.md": "## TD-001: Design the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** design-first\n**Status:** Open\n**Blocked by:** decision (Robin), decision (Pat)\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Context:** It is built and tested.\n\n**Covers:** TD-002, TD-003\n\n**Lifts:** Go\n\n**Answers:** Go (default) — I ship it | Hold: <why> — I wait\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n- 2026-01-12: answered: decision (Pat) — by Pat; answer \"Hold: ask finance first\"\n",
+    "ledger/TD-002.md": "## TD-002: Build part 2\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n",
+    "ledger/TD-003.md": "## TD-003: Build part 3\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n"
+   }
+  },
+  {
+   "name": "cover_covering_lift_refused",
+   "writer": "ledger",
+   "argv": [
+    "lift",
+    "TD-1",
+    "--gate",
+    "decision (Pat)",
+    "--by",
+    "Pat",
+    "--answer",
+    "Go",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person | designer; Kind = build | live-check | design-first\n",
+    "ledger/TD-001.md": "## TD-001: Design the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** design-first\n**Status:** Open\n**Blocked by:** decision (Pat)\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Context:** It is built and tested.\n\n**Covers:** TD-002, TD-003\n\n**Lifts:** Go\n\n**Answers:** Go (default) — I ship it | Hold: <why> — I wait\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n- 2026-01-12: answered: decision (Pat) — by Pat; answer \"Hold: ask finance first\"\n",
+    "ledger/TD-002.md": "## TD-002: Build part 2\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Ask:** Should this part wait?\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n",
+    "ledger/TD-003.md": "## TD-003: Build part 3\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Ask:** Should this part wait?\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n"
+   }
+  },
+  {
+   "name": "cover_covering_set_refused",
+   "writer": "ledger",
+   "argv": [
+    "set",
+    "TD-1",
+    "--field",
+    "Blocked by=",
+    "--by",
+    "Pat",
+    "--answer",
+    "Go",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person | designer; Kind = build | live-check | design-first\n",
+    "ledger/TD-001.md": "## TD-001: Design the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** design-first\n**Status:** Open\n**Blocked by:** decision (Pat)\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Context:** It is built and tested.\n\n**Covers:** TD-002, TD-003\n\n**Lifts:** Go\n\n**Answers:** Go (default) — I ship it | Hold: <why> — I wait\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n- 2026-01-12: answered: decision (Pat) — by Pat; answer \"Hold: ask finance first\"\n",
+    "ledger/TD-002.md": "## TD-002: Build part 2\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Ask:** Should this part wait?\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n",
+    "ledger/TD-003.md": "## TD-003: Build part 3\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Ask:** Should this part wait?\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n"
+   }
+  },
+  {
+   "name": "cover_covering_lift_second_gate",
+   "writer": "ledger",
+   "argv": [
+    "lift",
+    "TD-1",
+    "--gate",
+    "decision (Robin)",
+    "--by",
+    "Robin",
+    "--answer",
+    "Go",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person | designer; Kind = build | live-check | design-first\n",
+    "ledger/TD-001.md": "## TD-001: Design the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** design-first\n**Status:** Open\n**Blocked by:** decision (Pat), decision (Robin)\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Context:** It is built and tested.\n\n**Covers:** TD-002, TD-003\n\n**Lifts:** Go\n\n**Answers:** Go (default) — I ship it | Hold: <why> — I wait\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n- 2026-01-12: answered: decision (Pat) — by Pat; answer \"Hold: ask finance first\"\n",
+    "ledger/TD-002.md": "## TD-002: Build part 2\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n",
+    "ledger/TD-003.md": "## TD-003: Build part 3\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n"
+   }
+  },
+  {
+   "name": "cover_covering_edit_covers_refused",
+   "writer": "ledger",
+   "argv": [
+    "edit",
+    "TD-1",
+    "--section",
+    "Covers",
+    "--from",
+    "covers.md",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person | designer; Kind = build | live-check | design-first\n",
+    "ledger/TD-001.md": "## TD-001: Design the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** design-first\n**Status:** Open\n**Blocked by:** decision (Pat)\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Context:** It is built and tested.\n\n**Covers:** TD-002, TD-003\n\n**Lifts:** Go\n\n**Answers:** Go (default) — I ship it | Hold: <why> — I wait\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n- 2026-01-12: answered: decision (Pat) — by Pat; answer \"Hold: ask finance first\"\n",
+    "ledger/TD-002.md": "## TD-002: Build part 2\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Ask:** Should this part wait?\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n",
+    "ledger/TD-003.md": "## TD-003: Build part 3\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Ask:** Should this part wait?\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n",
+    "covers.md": "TD-002\n"
+   }
+  },
+  {
+   "name": "cover_part_set_part_of_refused",
+   "writer": "ledger",
+   "argv": [
+    "set",
+    "TD-2",
+    "--field",
+    "Part of=",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person | designer; Kind = build | live-check | design-first\n",
+    "ledger/TD-001.md": "## TD-001: Design the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** design-first\n**Status:** Open\n**Blocked by:** decision (Pat)\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Context:** It is built and tested.\n\n**Covers:** TD-002, TD-003\n\n**Lifts:** Go\n\n**Answers:** Go (default) — I ship it | Hold: <why> — I wait\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n- 2026-01-12: answered: decision (Pat) — by Pat; answer \"Hold: ask finance first\"\n",
+    "ledger/TD-002.md": "## TD-002: Build part 2\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Ask:** Should this part wait?\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n",
+    "ledger/TD-003.md": "## TD-003: Build part 3\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Ask:** Should this part wait?\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n"
+   }
+  },
+  {
+   "name": "cover_left_answer_part_same_ask",
+   "writer": "ledger",
+   "argv": [
+    "left-answer",
+    "--person",
+    "Pat",
+    "--file",
+    "q.md",
+    "--answer",
+    "the short one",
+    "--about",
+    "TD-2",
+    "--id",
+    "TD-9",
+    "--title",
+    "The builds' format",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person | designer; Kind = build | live-check | design-first\n",
+    "ledger/TD-001.md": "## TD-001: Design the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** design-first\n**Status:** Open\n**Blocked by:** decision (Pat)\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Context:** It is built and tested.\n\n**Covers:** TD-002, TD-003\n\n**Lifts:** Go\n\n**Answers:** Go (default) — I ship it | Hold: <why> — I wait\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n",
+    "ledger/TD-002.md": "## TD-002: Build part 2\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Ask:** Which format should the builds use?\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n",
+    "ledger/TD-003.md": "## TD-003: Build part 3\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n",
+    "q.md": "**Ask:** Which format should the builds use?\n"
+   }
+  },
+  {
+   "name": "cover_left_answer_gives_covers",
+   "writer": "ledger",
+   "argv": [
+    "left-answer",
+    "--person",
+    "Pat",
+    "--file",
+    "q.md",
+    "--answer",
+    "the short one",
+    "--id",
+    "TD-9",
+    "--title",
+    "The builds' format",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person | designer; Kind = build | live-check | design-first\n",
+    "ledger/TD-001.md": "## TD-001: Design the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** design-first\n**Status:** Open\n**Blocked by:** decision (Pat)\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Context:** It is built and tested.\n\n**Covers:** TD-002, TD-003\n\n**Lifts:** Go\n\n**Answers:** Go (default) — I ship it | Hold: <why> — I wait\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n",
+    "ledger/TD-002.md": "## TD-002: Build part 2\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n",
+    "ledger/TD-003.md": "## TD-003: Build part 3\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n",
+    "q.md": "**Ask:** Should the export ship now?\n\n**Covers:** TD-002\n"
+   }
   }
  ]
 }

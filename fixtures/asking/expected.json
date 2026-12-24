@@ -1157,6 +1157,76 @@
    "subject": null
   }
  },
+ "cover_answer_second_gate": {
+  "changes": {
+   "ledger/TD-001.md": "## TD-001: Design the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** design-first\n**Status:** Open\n**Blocked by:** decision (Robin)\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Context:** It is built and tested.\n\n**Covers:** TD-002, TD-003\n\n**Lifts:** Go\n\n**Answers:** Go (default) — I ship it | Hold: <why> — I wait\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n- 2026-01-15: gate lifted: decision (Pat) — by Pat; answer \"Go\"\n",
+   "ledger/TD-002.md": "## TD-002: Build part 2\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n- 2026-01-15: gate lifted: decision (Pat) — by Pat; answer \"Go\"\n",
+   "ledger/TD-003.md": "## TD-003: Build part 3\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n- 2026-01-15: gate lifted: decision (Pat) — by Pat; answer \"Go\"\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "answer",
+   "archived": false,
+   "gate": "decision (Pat)",
+   "id": "TD-001",
+   "notes": [],
+   "outcome": "lifted",
+   "paths": [
+    "ledger/TD-001.md",
+    "ledger/TD-002.md",
+    "ledger/TD-003.md"
+   ],
+   "released": [
+    "TD-002",
+    "TD-003"
+   ],
+   "subject": null
+  }
+ },
+ "cover_answer_second_gate_first": {
+  "changes": {
+   "ledger/TD-001.md": "## TD-001: Design the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** design-first\n**Status:** Open\n**Blocked by:** decision (Robin)\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Context:** It is built and tested.\n\n**Covers:** TD-002, TD-003\n\n**Lifts:** Go\n\n**Answers:** Go (default) — I ship it | Hold: <why> — I wait\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n- 2026-01-15: gate lifted: decision (Pat) — by Pat; answer \"Go\"\n",
+   "ledger/TD-002.md": "## TD-002: Build part 2\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n- 2026-01-15: gate lifted: decision (Pat) — by Pat; answer \"Go\"\n",
+   "ledger/TD-003.md": "## TD-003: Build part 3\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n- 2026-01-15: gate lifted: decision (Pat) — by Pat; answer \"Go\"\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "answer",
+   "archived": false,
+   "gate": "decision (Pat)",
+   "id": "TD-001",
+   "notes": [],
+   "outcome": "lifted",
+   "paths": [
+    "ledger/TD-001.md",
+    "ledger/TD-002.md",
+    "ledger/TD-003.md"
+   ],
+   "released": [
+    "TD-002",
+    "TD-003"
+   ],
+   "subject": null
+  }
+ },
+ "cover_answer_second_persons_gate": {
+  "changes": {
+   "ledger/TD-001.md": "## TD-001: Design the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** design-first\n**Status:** Open\n**Blocked by:** decision (Pat)\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Context:** It is built and tested.\n\n**Covers:** TD-002, TD-003\n\n**Lifts:** Go\n\n**Answers:** Go (default) — I ship it | Hold: <why> — I wait\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n- 2026-01-15: gate lifted: decision (Robin) — by Robin; answer \"Go\"\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "answer",
+   "archived": false,
+   "gate": "decision (Robin)",
+   "id": "TD-001",
+   "notes": [],
+   "outcome": "lifted",
+   "paths": [
+    "ledger/TD-001.md"
+   ],
+   "subject": null
+  }
+ },
  "cover_applied": {
   "changes": {
    "ledger/TD-001.md": "## TD-001: Design the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** design-first\n**Status:** Open\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Context:** It is built and tested.\n\n**Covers:** TD-002, TD-003\n\n**Lifts:** Go\n\n**Answers:** Go (default) — I ship it | Hold: <why> — I wait\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n- 2026-01-12: answered: decision (Pat) — by Pat; answer \"Hold: ask finance first\"\n- 2026-01-15: gate applied: decision (Pat) — by s1; the builds are told\n",
@@ -1194,6 +1264,52 @@
   "out": {
    "action": "applied",
    "refused": "the answer on decision (Pat) is 'Not clear', which answers nothing — ask again"
+  }
+ },
+ "cover_applied_second_gate": {
+  "changes": {
+   "ledger/TD-001.md": "## TD-001: Design the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** design-first\n**Status:** Open\n**Blocked by:** decision (Robin)\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Context:** It is built and tested.\n\n**Covers:** TD-002, TD-003\n\n**Lifts:** Go\n\n**Answers:** Go (default) — I ship it | Hold: <why> — I wait\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n- 2026-01-12: answered: decision (Pat) — by Pat; answer \"Hold: ask finance first\"\n- 2026-01-15: gate applied: decision (Pat) — by s1; the builds are told\n",
+   "ledger/TD-002.md": "## TD-002: Build part 2\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n- 2026-01-15: gate applied: decision (Pat) — by s1; covered by TD-001; the builds are told\n",
+   "ledger/TD-003.md": "## TD-003: Build part 3\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n- 2026-01-15: gate applied: decision (Pat) — by s1; covered by TD-001; the builds are told\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "applied",
+   "id": "TD-001",
+   "notes": [],
+   "paths": [
+    "ledger/TD-001.md",
+    "ledger/TD-002.md",
+    "ledger/TD-003.md"
+   ],
+   "released": [
+    "TD-002",
+    "TD-003"
+   ],
+   "subject": null
+  }
+ },
+ "cover_applied_second_gate_first": {
+  "changes": {
+   "ledger/TD-001.md": "## TD-001: Design the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** design-first\n**Status:** Open\n**Blocked by:** decision (Robin)\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Context:** It is built and tested.\n\n**Covers:** TD-002, TD-003\n\n**Lifts:** Go\n\n**Answers:** Go (default) — I ship it | Hold: <why> — I wait\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n- 2026-01-12: answered: decision (Pat) — by Pat; answer \"Hold: ask finance first\"\n- 2026-01-15: gate applied: decision (Pat) — by s1; the builds are told\n",
+   "ledger/TD-002.md": "## TD-002: Build part 2\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n- 2026-01-15: gate applied: decision (Pat) — by s1; covered by TD-001; the builds are told\n",
+   "ledger/TD-003.md": "## TD-003: Build part 3\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n- 2026-01-15: gate applied: decision (Pat) — by s1; covered by TD-001; the builds are told\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "applied",
+   "id": "TD-001",
+   "notes": [],
+   "paths": [
+    "ledger/TD-001.md",
+    "ledger/TD-002.md",
+    "ledger/TD-003.md"
+   ],
+   "released": [
+    "TD-002",
+    "TD-003"
+   ],
+   "subject": null
   }
  },
  "cover_archive_answered_refused": {
@@ -1446,7 +1562,78 @@
    "refused": "**Covers:** names TD-002, which waits on step (Pat) — one person's gate at a time"
   }
  },
+ "cover_covering_edit_covers_refused": {
+  "changes": {},
+  "exit": 1,
+  "out": {
+   "action": "edit",
+   "refused": "TD-001's question covers TD-003, which this write would leave behind — answer it with `answer`; once an answer stands, `applied` or `ask --release` lets a part go"
+  }
+ },
+ "cover_covering_lift_refused": {
+  "changes": {},
+  "exit": 1,
+  "out": {
+   "action": "lift",
+   "refused": "TD-001's question covers TD-002, TD-003, which this write would leave behind — answer it with `answer`; once an answer stands, `applied` or `ask --release` lets a part go"
+  }
+ },
+ "cover_covering_lift_second_gate": {
+  "changes": {
+   "ledger/TD-001.md": "## TD-001: Design the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** design-first\n**Status:** Open\n**Blocked by:** decision (Pat)\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Context:** It is built and tested.\n\n**Covers:** TD-002, TD-003\n\n**Lifts:** Go\n\n**Answers:** Go (default) — I ship it | Hold: <why> — I wait\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n- 2026-01-12: answered: decision (Pat) — by Pat; answer \"Hold: ask finance first\"\n- 2026-01-15: gate lifted: decision (Robin) — by Robin; answer \"Go\"\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "lift",
+   "id": "TD-001",
+   "notes": [],
+   "paths": [
+    "ledger/TD-001.md"
+   ],
+   "subject": null
+  }
+ },
+ "cover_covering_set_refused": {
+  "changes": {},
+  "exit": 1,
+  "out": {
+   "action": "set",
+   "refused": "TD-001's question covers TD-002, TD-003, which this write would leave behind — answer it with `answer`; once an answer stands, `applied` or `ask --release` lets a part go"
+  }
+ },
+ "cover_left_answer_gives_covers": {
+  "changes": {
+   "ledger/TD-009.md": "## TD-009: The builds' format\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-15\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n\n**Why:** The person answered a question after whoever asked it had gone.\n\n**Ask:** Should the export ship now?\n\n**Fix:** Do what the person answered: the answer is in the Log, and what it means is in the Answers.\n\n**Done when:** What the answer asks for is done, or it asks for nothing.\n\n**Log:**\n- 2026-01-15: gate added: decision (Pat)\n- 2026-01-15: answered: decision (Pat) — by Pat; answer \"the short one\"\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "left-answer",
+   "filed": true,
+   "id": "TD-009",
+   "notes": [],
+   "paths": [
+    "ledger/TD-009.md"
+   ],
+   "subject": null
+  }
+ },
  "cover_left_answer_part": {
+  "changes": {
+   "ledger/TD-009.md": "## TD-009: The builds' format\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-15\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n\n**Why:** The person answered a question after whoever asked it had gone. It was about TD-002.\n\n**Ask:** Which format should the builds use?\n\n**Fix:** Do what the person answered: the answer is in the Log, and what it means is in the Answers.\n\n**Done when:** What the answer asks for is done, or it asks for nothing.\n\n**Log:**\n- 2026-01-15: gate added: decision (Pat)\n- 2026-01-15: answered: decision (Pat) — by Pat; answer \"the short one\"\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "left-answer",
+   "filed": true,
+   "id": "TD-009",
+   "notes": [],
+   "paths": [
+    "ledger/TD-009.md"
+   ],
+   "subject": null
+  }
+ },
+ "cover_left_answer_part_same_ask": {
   "changes": {
    "ledger/TD-009.md": "## TD-009: The builds' format\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-15\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n\n**Why:** The person answered a question after whoever asked it had gone. It was about TD-002.\n\n**Ask:** Which format should the builds use?\n\n**Fix:** Do what the person answered: the answer is in the Log, and what it means is in the Answers.\n\n**Done when:** What the answer asks for is done, or it asks for nothing.\n\n**Log:**\n- 2026-01-15: gate added: decision (Pat)\n- 2026-01-15: answered: decision (Pat) — by Pat; answer \"the short one\"\n"
   },
@@ -1541,6 +1728,14 @@
   "exit": 1,
   "out": {
    "action": "lift",
+   "refused": "TD-002 is a covered part of TD-001, whose question answers for it — press there"
+  }
+ },
+ "cover_part_set_part_of_refused": {
+  "changes": {},
+  "exit": 1,
+  "out": {
+   "action": "set",
    "refused": "TD-002 is a covered part of TD-001, whose question answers for it — press there"
   }
  },

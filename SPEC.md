@@ -3100,10 +3100,17 @@ The part's `Due`, `Asks again`, `Doer` and `Scope` go with its gate as any gate'
 - **The parts let go are printed** (`released` in `--json`), since a session can take one at once if nothing else
   blocks it. Where the question is over and a part has one left, `ask TD-b` asks it on that part after the write that
   let it go.
+- **A second gate on the covering entry**, another person's, moves no part, standing first or second: the parts follow
+  the gate they carry. An answer or an `applied` on that one takes it off them; on the other one, they stay as they
+  are. Which gate a write took off, and by what, is read from the Log lines the write added.
 - **A covered part takes no write of its own on the gate**: `answer`, `ask`, `step`, `applied`, `found`, `done`,
   `design`, `lift` or `set` dropping the decision, and every way of archiving it are refused, naming the entry that
   covers it. A part the person's words drop is let go first, then archived. An answer whose asker is gone is not
-  written on a covered part but as an entry of its own.
+  written on a covered part but as an entry of its own. A `set` that moves a covered part out from under the entry
+  (its `Part of`) is refused as a gate write is.
+- **Nor does a write of one entry alone leave a part behind**: on the covering entry, a `lift` or `set` that would
+  take off the gate its parts carry, and an `edit` of `Covers` that would drop a covered part, are refused, naming
+  the parts. A gate the parts do not carry is lifted as any is.
 - **An entry with an open covered part is not archived**, as none with an open part is (*The ledger writer*'s
   `archive`): its parts are let go and archived first, so no gate is left to wait on a question that is gone.
 - A new entry has no parts, so `new --question` refuses a `**Covers:**`, and an answer whose asker is gone is written

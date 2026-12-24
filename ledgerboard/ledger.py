@@ -116,6 +116,7 @@ from . import (
     _keyed,
     _left_with_open_parts,
     _line_of,
+    _listed_parts,
     _num,
     _placeheld,
     _prefix_line,
@@ -859,6 +860,8 @@ def plan_edit(led: Ledger, action: str, tid: str, *, fields: Mapping[str, str] |
             **({"remove": True} if remove else {"words": words})}
         kw["today"] = day  # note's date; edit's (v2.5) only to date a host-log check it makes a new wait
         out = edit_entry(text, action, **kw)
+    if action != "note":
+        _parts_kept(led, text, out)
     if out == text:
         return Plan(action, None, {}, {"id": entries(out)[0]["id"], "notes": []})
     notes = gate(led, {path: out}, base=base, resolve=resolve, today=day)
@@ -880,6 +883,7 @@ def plan_lift(led: Ledger, tid: str, gate_: str, by: str, *, answer: str | None 
     day = _today(today)
     out = lift_gate(text, gate_, by, answer=answer, evidence=evidence, suffix=suffix, today=day,
                     people=list(people) if people is not None else None, answered_by=answered_by)
+    _parts_kept(led, text, out)
     notes = gate(led, {path: out}, base=base, resolve=resolve, today=day)
     return Plan("lift", None, {path: out}, {"id": entries(out)[0]["id"], "notes": notes})
 
@@ -896,10 +900,29 @@ def _part_gate_kept(led: Ledger, text: str, gone: Sequence[str]) -> None:
         raise Refused(f"{e['id']} is a covered part of {top['id']}, whose question answers for it — press there")
 
 
+def _parts_kept(led: Ledger, text: str, out: str) -> None:
+    """Refused where ``set``, ``lift`` or ``edit``, which write one entry, would leave a part its question covers
+    covered no more: by taking the gate the part carries off it, or the part out of its ``**Covers:**``."""
+    ledger_text = led.texts()[0]
+    if format_major(ledger_text) < MOVED_MAJOR or not _listed_parts(text):
+        return
+    parts = list(_open_parts(led, text).values())
+    still = set(covered_parts(out, ledger_text, parts))
+    if lost := [x for x in covered_parts(text, ledger_text, parts) if x not in still]:
+        raise Refused(f"{entries(text)[0]['id']}'s question covers {', '.join(lost)}, which this write would leave "
+                      "behind — answer it with `answer`; once an answer stands, `applied` or `ask --release` lets a "
+                      "part go")
+
+
 def _moved_set(led: Ledger, text: str, fields: Mapping[str, str], suffix: str | None) -> None:
     """What ``set`` and ``lift`` no longer do in a moved ledger (v4.0): write a board's ending, or drop a step."""
     if format_major(led.texts()[0]) < MOVED_MAJOR:
         return
+    part_of = next((v for k, v in fields.items() if field_key(k) == "part of"), None)
+    if part_of is not None:
+        was, now = (parse_part_of(x)[0] for x in (entries(text)[0]["part_of_raw"], part_of))
+        if was and (not now or _num(now) != _num(was)):
+            _part_gate_kept(led, text, parse_gates(entries(text)[0]["blocked_raw"], moved=True)["decisions"])
     if suffix is not None:
         raise Unusable("--board, --no-board-item and --shared-item are not written in a ledger at "
                        f"{MOVED_MAJOR}: there is no board item to name")
