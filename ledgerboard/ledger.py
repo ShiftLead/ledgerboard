@@ -7,8 +7,10 @@
                                   [--ledger PATH] [--archive PATH] [--base PATH] [--where F=V]...
                                   [--type T] [--owner O] [--kind K] [--pickable yes|no]
     python3 -m ledgerboard.ledger fmt  [TD-n ...] [--check] [--plan]
-    python3 -m ledgerboard.ledger migrate-body [TD-n ...] [--check] [--plan] [--id TD-n [NONCE]]...
+    python3 -m ledgerboard.ledger migrate-body [TD-n ...] [--check] [--plan] [--id TD-n [NONCE]]... [--moved-from COMMIT]
     python3 -m ledgerboard.ledger take-board --board DIR [--id TD-n [NONCE]]... [--own ITEM]... [--person P]
+                                       [--repo NAME] [--also FILE...]
+    python3 -m ledgerboard.ledger take-board --put-back --then DIR --now DIR --moved-from COMMIT [--board DIR]
                                        [--repo NAME] [--also FILE...]
     python3 -m ledgerboard.ledger new  --id TD-n --title T --priority P --why FILE|- [--ask FILE|-] [--context FILE|-]
                                        [--fix FILE|-] [--done-when FILE|-] [--type ...] [--added D] [--owner O] [--kind K]
@@ -181,6 +183,8 @@ from . import (
     log_line,
     log_lines,
     migrate_body,
+    move_preamble,
+    moved_from,
     one_run,
     open_check_entry,
     parse_answers_value,
@@ -192,6 +196,7 @@ from . import (
     pickable,
     prefixed,
     prefixes,
+    put_back,
     question_sections,
     rank,
     rank_path,
@@ -209,6 +214,7 @@ from . import (
     v2_problems,
     version_problem,
     waiting_only,
+    write_moved_from,
 )
 from . import relink as _relink
 from .board import Plan, _board_files, fs_ls, fs_read, load_v3, write
@@ -1704,13 +1710,14 @@ def plan_fmt(led: Ledger, ids: Sequence[str] = ()) -> Plan:
 
 
 def plan_migrate_body(led: Ledger, ids: Sequence[str] = (), *, takes: Sequence[tuple[str, str | None]] = (),
-                      today: str | None = None) -> Plan:
+                      today: str | None = None, moved_from_commit: str | None = None) -> Plan:
     """Each entry named (else every one, open and archived) rewritten so ``check()`` flags none of the body's four
     kinds (``migrate_body()``, v3.3, SPEC *The ledger writer*), in canonical form; an entry it refuses is reported
     with why and left alone, and one with no declared rewrite is already migrated, left as it is. In a ledger that
     declares 4 (v4.0, SPEC *Moving a repo*) an open entry also has two people's gates parted (``part_gates()``, its
     new entries under ``takes``, in order) and a *Not yet* already given written as ``Asks again``. No ``gate()``
-    runs: its PR's ``--check --base`` reads it. The caller names the commit."""
+    runs: its PR's ``--check --base`` reads it. The caller names the commit. ``moved_from_commit`` is written as the
+    ``Moved from:`` line of a ledger that declares less than 4 and has none."""
     _writable(led)
     paths = [led.entry_file(t)[0] for t in ids] if ids else [p for p, _ in _entry_paths(led)]
     text = led.texts()[0]
@@ -1748,6 +1755,15 @@ def plan_migrate_body(led: Ledger, ids: Sequence[str] = (), *, takes: Sequence[t
         raise Unusable(f"{short} more id{'s' if short > 1 else ''} needed, for the entries that two people's gates are "
                        "parted onto: take them, and give each as --id TD-n [NONCE]")
     info = {"entries": len(paths), "migrated": list(changes), "refused": refused}
+    if moved_from_commit is not None and moved_from(text) is None:
+        if not led.v2:
+            raise Unusable("--moved-from: a repo moves from a ledger directory; run split first")
+        if moved:
+            raise Unusable(f"--moved-from: the ledger declares {MOVED_MAJOR} and has no Moved from: line, which is "
+                           "written while it declares less: take the declaration off, run this, and declare it again")
+        readme = _join(led.path, LEDGER_README)
+        changes[readme] = write_moved_from(led.files[readme], moved_from_commit)
+        info["moved_from"] = moved_from_commit
     if parted:
         info["parted"] = parted
     return Plan("migrate-body", None, changes, info)
@@ -1762,12 +1778,24 @@ def plan_take_board(led: Ledger, board: str, *, takes: Sequence[tuple[str, str |
     files, all in one write. Refused, nothing written, where ids are wanting. ``Plan.info`` holds ``rows``,
     ``listed`` (left for the session) and ``unused`` (ids given and not used)."""
     _writable(led)
+    if not led.v2:
+        raise Unusable("take-board moves a board onto a ledger directory; run split first")
     text, _ = led.texts()
     day = _today(today)
     also = _also(also, led)
     names = prefixes(text)
     with prefixed(names):
         old = load_v3(board)
+    root = os.path.dirname(old.path) if os.path.isfile(old.path) else old.path
+    readme, board_readme = _join(led.path, LEDGER_README), os.path.join(root, BOARD_README)
+    preamble: dict[str, str | None] = {}
+    if format_major(text) >= MOVED_MAJOR:  # the lines first: every gate written names a person People: lists
+        was = _read_raw(board_readme), led.files[readme]
+        for path, before, after in zip((board_readme, readme), was, move_preamble(*was)):
+            if after != before:
+                preamble[path] = after
+        if readme in preamble:
+            text, _ = led.overlay({readme: preamble[readme]}).texts()
     takes = [(tid_of(t, names), n) for t, n in takes]
     open_entries, archived = {}, []
     for p, gone in _entry_paths(led):
@@ -1777,18 +1805,22 @@ def plan_take_board(led: Ledger, board: str, *, takes: Sequence[tuple[str, str |
             archived.append(led.files[p])
         else:
             open_entries[p] = led.files[p]
-    root = os.path.dirname(old.path) if os.path.isfile(old.path) else old.path
     items = [_rebased(it, root, led.path) for it in old.items]
     got = take_board(items, old.closed, open_entries, archived, text, today=day, ids=takes, own=own,
                      owner=_build_owner(led), person=person, repo=repo, board_names=board_people(old) or [])
+    if pending := _migrate_pending(led, day):
+        raise Refused(f"migrate-body still has {', '.join(pending)} to do: run it first, so no entry is left with two "
+                      "people's gates or a Not yet unread")
     if got["short"]:
         raise Unusable(f"{got['short']} more id{'s' if got['short'] > 1 else ''} needed, for the entries to file: take "
                        "them, and give each as --id TD-n [NONCE]")
     paths = {_num(entries(t)[0]["id"]): p for p, t in open_entries.items()}
     ledger_changes: dict[str, str | None] = {paths[_num(t)]: new for t, new in got["entries"].items()}
     ledger_changes.update({_join(led.path, f"{t}.md"): new for t, new in got["filed"].items()})
+    if readme in preamble:
+        ledger_changes[readme] = preamble[readme]
     notes = gate(led, ledger_changes, base=base, resolve=resolve, today=day) if ledger_changes else []
-    changes, moved = dict(ledger_changes), {}
+    changes, moved = {**preamble, **ledger_changes}, {}
     for it in old.items:
         if (why := got["close"].get(it.id)) is None:
             continue
@@ -1815,6 +1847,77 @@ def plan_take_board(led: Ledger, board: str, *, takes: Sequence[tuple[str, str |
                if "/" not in p and p.endswith(".md") and p != BOARD_README
                and why.startswith(("no item:", "unreadable:", "name:"))]
     info = {"rows": got["rows"], "listed": got["listed"] + skipped, "unused": got["unused"], "notes": notes}
+    return Plan("take-board", None, changes, info)
+
+
+def _migrate_pending(led: Ledger, today: str) -> list[str]:
+    """The entries ``migrate-body`` would still change or refuses, by file name."""
+    text, _ = led.texts()
+    fields = tuple(declared(text)[0])
+    out = []
+    for p, archived in _entry_paths(led):
+        was = led.files[p]
+        try:
+            if migrate_body(was, fields) != was:
+                out.append(os.path.basename(p))
+            elif not archived and (part_gates(was, text, [], today=today)[3]
+                                   or asks_again_given(was, text, today=today) != was):
+                out.append(os.path.basename(p))
+        except Refused:
+            out.append(os.path.basename(p))
+    return out
+
+
+def _tree_at(root: str, ledger: str, board: str | None) -> dict[str, str]:
+    """A checkout's ledger and board under ``root``, at the paths ``ledger`` and ``board`` are given at here, keyed
+    as SPEC reads a tree."""
+    there = os.path.join(root, ledger)
+    if not os.path.isdir(there):
+        raise Unusable(f"{there}: no ledger directory")
+    led = Ledger.open(there)
+    tree = {f"{LEDGER_DIR}/{os.path.relpath(p, there)}": t for p, t in led.files.items() if p.endswith(".md")}
+    if board is not None and os.path.isdir(there := os.path.join(root, board)):
+        tree.update({f"{BOARD_DIR}/{os.path.relpath(p, there)}": _read_raw(p) for p in _board_files(there)})
+    return tree
+
+
+def plan_put_back(led: Ledger, board: str | None, *, then: str, now: str, commit: str, repo: str | None = None,
+                  also: Mapping[str, str] | None = None) -> Plan:
+    """``take-board --put-back`` (``put_back()``, v4.0, SPEC *Moving a repo*): the move undone for what the default
+    branch has changed, and ``Moved from:`` written as ``commit``, in one write. ``then`` and ``now`` are directories
+    holding the files of the commit ``Moved from:`` names and of ``commit``, the ledger and the board at the same
+    relative paths as here. No ``gate()`` runs: what it writes is the default branch's."""
+    _writable(led)
+    for p in (led.path, board):
+        if p is not None and os.path.isabs(p):
+            raise Unusable(f"--put-back reads --ledger and --board under --then and --now: give {p} as a relative path")
+    also = _also(also, led)
+    places = {LEDGER_DIR: led.path, BOARD_DIR: board}
+    head = _tree_at(".", led.path, board)
+    got = put_back(head, _tree_at(then, led.path, board), _tree_at(now, led.path, board), commit=commit, repo=repo)
+
+    def here(path: str) -> str:
+        top = next(t for t in places if path.startswith(f"{t}/"))
+        if places[top] is None:
+            raise Unusable(f"{path} goes back: give --board")
+        return os.path.join(places[top], path[len(top) + 1:])
+
+    changes = {here(p): t for p, t in got["changes"].items()}
+    moved = {here(a): here(b) for a, b in got["moved"].items()}
+    if moved:
+        others = {p: t for p, t in led.files.items() if p.endswith(".md")}
+        if board is not None:
+            others.update({p: _read_raw(p) for p in _board_files(board)})
+        others.update(also)
+        restored = {here(p) for p in got["changes"] if os.path.basename(p) not in (LEDGER_README, BOARD_README)}
+        for p, t in {**others, **changes}.items():
+            cur = changes.get(p, t)
+            if cur is None or p in restored:
+                continue
+            new = relink(cur, os.path.dirname(p), os.path.dirname(p), moved)
+            if new != cur:
+                changes[p] = new
+    info = {k: got[k] for k in ("differs", "entries", "items")}
     return Plan("take-board", None, changes, info)
 
 
@@ -2485,8 +2588,18 @@ def _write_parser(cmd: str) -> argparse.ArgumentParser:
             ap.add_argument("--id", action="append", nargs="+", default=[], dest="id_takes", metavar=("TD-n", "NONCE"),
                             help="an id the caller took, and optionally that take's nonce, for an entry two people's "
                                  "gates are parted onto; repeat for each (a ledger at 4)")
+            ap.add_argument("--moved-from", metavar="COMMIT",
+                            help="the default branch's commit this repo's move is made from: written as the Moved "
+                                 "from: line of a ledger that declares less than 4 and has none")
     elif cmd == "take-board":
-        ap.add_argument("--board", required=True, metavar="DIR", help="the board's directory")
+        ap.add_argument("--board", metavar="DIR", help="the board's directory (--put-back: none for a repo with none)")
+        ap.add_argument("--put-back", action="store_true",
+                        help="undo the move for what the default branch has changed since it was made")
+        ap.add_argument("--then", metavar="DIR", help="--put-back: a directory holding the files of the commit that "
+                                                      "Moved from: names, at the same relative paths")
+        ap.add_argument("--now", metavar="DIR", help="--put-back: the same, of the commit this branch now leaves the "
+                                                     "default branch at")
+        ap.add_argument("--moved-from", metavar="COMMIT", help="--put-back: --now's commit")
         ap.add_argument("--id", action="append", nargs="+", default=[], dest="id_takes", metavar=("TD-n", "NONCE"),
                         help="an id the caller took, and optionally that take's nonce, for an entry to file; repeat "
                              "for each")
@@ -2715,9 +2828,16 @@ def _build(cmd: str, a: argparse.Namespace, resolve: Resolved) -> Plan:
     if cmd == "fmt":
         return plan_fmt(led, a.ids)
     if cmd == "migrate-body":
-        return plan_migrate_body(led, a.ids, takes=_takes(a), today=a.today)
+        return plan_migrate_body(led, a.ids, takes=_takes(a), today=a.today, moved_from_commit=a.moved_from)
     base = Ledger.open(a.base) if a.base else None
+    if cmd == "take-board" and a.put_back:
+        if a.id_takes or a.own or not (a.then and a.now and a.moved_from):
+            raise Unusable("--put-back takes --then DIR, --now DIR and --moved-from COMMIT, and neither --id nor --own")
+        return plan_put_back(led, a.board, then=a.then, now=a.now, commit=a.moved_from, repo=a.repo,
+                             also={p: _read_raw(p) for p in dict.fromkeys(a.also)})
     if cmd == "take-board":
+        if a.board is None or a.then or a.now or a.moved_from:
+            raise Unusable("take-board takes --board DIR; --then, --now and --moved-from go with --put-back")
         return plan_take_board(led, a.board, takes=_takes(a), own=a.own, person=a.person, repo=a.repo,
                                also={p: _read_raw(p) for p in dict.fromkeys(a.also)}, base=base, resolve=resolve,
                                today=a.today)
@@ -2939,6 +3059,10 @@ def run_write(cmd: str, argv: list[str]) -> int:
             print(f"check — names {plan.info['was']} in prose: {m}", file=sys.stderr)
         for r in plan.info.get("refused", []):
             print(f"{r['path']}: refused, left alone — {r['why']}", file=sys.stderr)
+    if cmd == "take-board" and "differs" in plan.info:
+        for d in plan.info["differs"]:
+            print(f"check — the default branch {d['change']} {d['what']} {d['id']}", file=sys.stderr)
+        return 0
     if cmd == "take-board":
         for r in plan.info["listed"]:
             print(f"{r['item']}: left on the board — {r['why']}", file=sys.stderr)

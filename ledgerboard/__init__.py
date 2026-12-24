@@ -12738,6 +12738,10 @@ def take_board(items: Sequence[BoardItem], closed: Sequence[BoardItem], entry_te
     if format_major(ledger) < MOVED_MAJOR:
         raise Refused(f"the ledger does not declare Ledgerboard: {MOVED_MAJOR} — declare it, and run migrate-body, "
                       "before take-board")
+    if moved_from(ledger) is None:
+        raise Refused("the ledger has no `Moved from: <commit>` line, which says where this move was made from: "
+                      "`migrate-body --moved-from <commit>` writes it while the ledger declares less than "
+                      f"{MOVED_MAJOR}")
     day = utc_day(today, "take_board()'s today")
     move = _Move(entry_texts, archived, ledger, day, ids, owner, person, board_names)
     given = [_num(x) for x, _ in move.ids]
@@ -12767,7 +12771,9 @@ def take_board(items: Sequence[BoardItem], closed: Sequence[BoardItem], entry_te
             return
         tid = got[0]
         try:
-            move.filed[tid] = make(tid, got[1])
+            text = make(tid, got[1])
+            move.filed[tid] = _rewritten(text, "move", {}, None, [(move.day, f"moved from board item {item.id}")],
+                                         move.day)
         except Refused:
             move.ids.insert(0, got)
             raise
@@ -12969,3 +12975,378 @@ def _entry_delegate_problem(ledger: str, entry: str, delegate: str, person: str)
     if person.lower() not in on or not (anyone or person.lower() == holder.lower()):
         return DELEGATE_RULES[3].format(person=person)
     return None
+
+
+# ---------------------------------------------------------------------------------------------
+# A move's preamble lines, the commit it was made from, and putting it back (v4.0, SPEC *Moving a repo*)
+# ---------------------------------------------------------------------------------------------
+
+ASKING_LINES = ("People", "Answered by", "Delegates", "Not answers")  # who may be asked, and who may answer
+STAMP_LINES = ("Swept", "Swept-deep")  # the two sweep stamps a move takes to the ledger
+MOVED_FROM_LINE = "Moved from"
+MOVED_FROM_RE = re.compile(r"[0-9a-f]{7,64}")
+# the `Closed:` why of an item closed as moved, take-board's own or a session's by hand
+MOVED_TO_RE = re.compile(rf"^moved (?:to|onto) (?P<tid>{ID_SHAPE})\b")
+_ANCHOR_LINES = ("Ledgerboard", "Live ref", "Prefix", MOVED_FROM_LINE, *ASKING_LINES, *STAMP_LINES)
+
+
+def _line_places(text: str, name: str) -> list[int]:
+    """The indexes, among ``text.split("\\n")``, of the lines that open ``<name>:``, outside HTML comments."""
+    bare = COMMENT_RE.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), text).split("\n")
+    return [n for n, ln in enumerate(bare) if ln.startswith(f"{name}:")]
+
+
+def _line_value(text: str, name: str) -> str | None:
+    """The value of the first ``<name>:`` line, stripped, or None with no such line."""
+    at = _line_places(text, name)
+    return text.split("\n")[at[0]][len(name) + 1:].strip() if at else None
+
+
+def _line_means(name: str, value: str | None) -> object:
+    """What one of ``ASKING_LINES`` says, as ledgerboard reads it: a missing line is owner, or nothing."""
+    if name == "Answered by":
+        return (value or "owner").lower()
+    if name == "People":
+        return frozenset(n.strip().lower() for n in (value or "").split(",") if n.strip())
+    if name == "Delegates":
+        return frozenset((d.lower(), p.lower() if p else None, tuple(sorted(x.lower() for x in scopes or ())))
+                         for d, p, scopes in _grants(value or ""))
+    return frozenset(_answer_text(x) for x in parse_answers_value(value or ""))
+
+
+def _without_lines(text: str, names: Sequence[str]) -> str:
+    """``text`` without its ``<name>:`` lines, and without the second of two blank lines a removal leaves."""
+    lines = text.split("\n")
+    for n in sorted({n for name in names for n in _line_places(text, name)}, reverse=True):
+        del lines[n]
+        if 0 < n < len(lines) and not lines[n].strip() and not lines[n - 1].strip():
+            del lines[n]
+    return "\n".join(lines)
+
+
+def _with_lines_added(text: str, added: Sequence[str]) -> str:
+    """``text`` with the preamble lines ``added`` written after the last preamble line it has, else at its end."""
+    if not added:
+        return text
+    eol = "\r" if "\r\n" in text else ""
+    lines = text.split("\n")
+    at = [n for name in _ANCHOR_LINES for n in _line_places(text, name)]
+    if at:
+        lines[max(at) + 1:max(at) + 1] = [ln.rstrip("\r") + eol for ln in added]
+        return "\n".join(lines)
+    return text.rstrip("\r\n") + f"{eol}\n{eol}\n" + "".join(f"{ln.rstrip(chr(13))}{eol}\n" for ln in added)
+
+
+def move_preamble(board: str, ledger: str) -> tuple[str, str]:
+    """A move's preamble lines taken from the board's ``README.md`` to the ledger's as they are written (v4.0, SPEC
+    *Moving a repo*): ``(board's text, ledger's text)``. Refused where the ledger has one of ``ASKING_LINES`` that
+    says something else, and where neither lists ``People:``. Of two stamps the later stays."""
+    added: list[str] = []
+    lines = ledger.split("\n")
+    for name in (*ASKING_LINES, *STAMP_LINES):
+        at = _line_places(board, name)
+        if not at:
+            continue
+        line = board.split("\n")[at[0]]
+        said, held = _line_value(board, name), _line_value(ledger, name)
+        if held is None:
+            added.append(line)
+        elif name in ASKING_LINES:
+            if _line_means(name, said) != _line_means(name, held):
+                raise Refused(f"the board's `{name}: {said}` and the ledger's `{name}: {held}` say different things: "
+                              "a move keeps what the board says, so take the ledger's line off, or make them one")
+        elif _stamp_day(said) >= _stamp_day(held):
+            n = _line_places(ledger, name)[0]
+            lines[n] = line.rstrip("\r") + ("\r" if lines[n].endswith("\r") else "")
+    if _line_value(board, "People") is None and _line_value(ledger, "People") is None:
+        raise Refused("the board has no `People:` line, so no gate could name anyone: add it to the board, in a pull "
+                      "request of its own that the person merges")
+    return _without_lines(board, (*ASKING_LINES, *STAMP_LINES)), _with_lines_added("\n".join(lines), added)
+
+
+def _stamp_day(value: str) -> str:
+    """A stamp's date, ``""`` where it has none that reads, which sorts as the earlier."""
+    head = value.split(maxsplit=1)
+    return head[0] if head and _real_day(head[0]) else ""
+
+
+def moved_from(ledger: str) -> str | None:
+    """The commit a ledger's ``Moved from:`` line names, as written, or None with no line or an empty one.
+    ``ledger`` is ``load()``'s ledger text, or its ``README.md``."""
+    return _line_value(_ledger_preamble(ledger), MOVED_FROM_LINE) or None
+
+
+def write_moved_from(readme: str, commit: str) -> str:
+    """A ledger's ``README.md`` with ``Moved from: <commit>``, in the place of the line it has."""
+    if not MOVED_FROM_RE.fullmatch(commit or ""):
+        raise Refused(f"a commit is 7 to 64 hex digits, lower case, not {commit!r}")
+    at = _line_places(readme, MOVED_FROM_LINE)
+    if not at:
+        return _with_lines_added(readme, [f"{MOVED_FROM_LINE}: {commit}"])
+    lines = readme.split("\n")
+    lines[at[0]] = f"{MOVED_FROM_LINE}: {commit}" + ("\r" if lines[at[0]].endswith("\r") else "")
+    return "\n".join(lines)
+
+
+def _tree_open_entries(tree: Mapping[str, str]) -> dict[str, tuple[str, str]]:
+    """{name: (id as spelled or the file of an entry with no number, text)} of a tree's open entries, comments
+    dropped."""
+    led, _ = load(LEDGER_DIR, _tree_ls(tree), lambda p: tree.get(p))
+    text, files = _placeheld(led)
+    out = {}
+    for tid, body in _entry_texts(text).items():
+        if first_word(entries(body)[0]["fields"].get("status")) not in ARCHIVED_WORDS:
+            out[_num(tid)] = (files.get(tid, tid), body)
+    return out
+
+
+def _tree_items(tree: Mapping[str, str]) -> tuple[dict[str, BoardItem], dict[str, list[BoardItem]]]:
+    """(each open item by id, each id's closed items) of the board a tree holds; none for a repo with no board."""
+    board = _tree_load(tree)
+    open_items = {it.id: it for it in board.items if it.id}
+    closed: dict[str, list[BoardItem]] = {}
+    for it in board.closed:
+        if it.id:
+            closed.setdefault(it.id, []).append(it)
+    return open_items, closed
+
+
+def _asking(item: BoardItem | None) -> bool:
+    return item is not None and item.kind != "fyi"
+
+
+def _local_entry(ref: str, repo: str | None) -> int | None:
+    """The number of the entry of this ledger that ``ref`` names; None for another repo's."""
+    if "#" in ref:
+        there, ref = ref.split("#", 1)
+        if repo is None or there.lower() != repo.lower():
+            return None
+    return _num(ref) if ID_ITEM_RE.match(ref) else None
+
+
+def _goes_by(item: BoardItem, repo: str | None) -> int | None:
+    """The entry an item goes by: the first its ``Context`` names."""
+    ref = next((r for r in context_refs(item.context or "") if XREPO_ITEM_RE.match(r) or ID_ITEM_RE.match(r)), None)
+    return _local_entry(ref, repo) if ref else None
+
+
+@_tree_scoped
+def moved_since(then_tree: Mapping[str, str], now_tree: Mapping[str, str], repo: str | None = None) -> list[dict]:
+    """What of the things a move carries over differs between two trees (v4.0, SPEC *Moving a repo*, *What has come
+    since*): ``then_tree`` the commit ``Moved from:`` names, ``now_tree`` the default branch. Each tree maps the
+    paths SPEC reads a tree at to their texts. ``[{what, id, change}]``: ``what`` is ``item`` (an open board item
+    that is no note), ``gate`` (a person's gate on an open entry), ``entry`` (whether an entry an open item goes by
+    is open, and its ``Owner``) or ``line`` (one of ``ASKING_LINES`` on the board), ``change`` ``added``, ``changed``
+    or ``gone``. ``repo`` is this repo's name, as ``take_board()``'s."""
+    out: list[dict] = []
+
+    def differ(what: str, name: str, a: object, b: object) -> None:
+        if a != b:
+            out.append({"what": what, "id": name, "change": "added" if a is None else "gone" if b is None
+                        else "changed"})
+
+    then_items, now_items = _tree_items(then_tree)[0], _tree_items(now_tree)[0]
+    went_by: set[int] = set()
+    for iid in sorted(then_items.keys() | now_items.keys()):
+        a, b = then_items.get(iid), now_items.get(iid)
+        if not (_asking(a) or _asking(b)):
+            continue
+        differ("item", iid, a and a.raw, b and b.raw)
+        went_by |= {_goes_by(it, repo) for it in (a, b) if it is not None} - {None}
+
+    then_open, now_open = _tree_open_entries(then_tree), _tree_open_entries(now_tree)
+
+    def gates(held: Mapping) -> dict:
+        found = {}
+        for num, (name, text) in held.items():
+            sections = _sections_of(text)
+            for _, _, gate in _person_gates(entries(text)[0]):
+                found[(num, name, _gate_key(gate))] = (
+                    tuple((k, tuple(sections[k])) for k, _ in GATE_SECTIONS if k in sections),
+                    tuple((r["date"], r["text"]) for r in log_lines(text) if gate.lower() in r["text"].lower()))
+        return found
+
+    a_gates, b_gates = gates(then_open), gates(now_open)
+    for key in sorted(a_gates.keys() | b_gates.keys()):
+        differ("gate", key[1], a_gates.get(key), b_gates.get(key))
+
+    def state(tree: Mapping[str, str], held: Mapping, num: int) -> tuple | None:
+        if num in held:
+            return "open", (entries(held[num][1])[0]["fields"].get("owner") or "").strip(), held[num][0]
+        gone = _tree_ledger(tree)[1].get(num)
+        if gone is None:
+            return None
+        e = entries(gone)[0]
+        return "archived", (e["fields"].get("owner") or "").strip(), e["id"]
+
+    for num in sorted(went_by):
+        a, b = state(then_tree, then_open, num), state(now_tree, now_open, num)
+        if (a and a[:2]) != (b and b[:2]):
+            out.append({"what": "entry", "id": (a or b)[2],
+                        "change": "added" if a is None else "gone" if b is None else "changed"})
+
+    then_readme = then_tree.get(f"{BOARD_DIR}/{BOARD_README}", "")
+    now_readme = now_tree.get(f"{BOARD_DIR}/{BOARD_README}", "")
+    for name in ASKING_LINES:
+        if _line_means(name, _line_value(then_readme, name)) != _line_means(name, _line_value(now_readme, name)):
+            out.append({"what": "line", "id": name, "change": "changed"})
+    return out
+
+
+def _tree_entry_files(tree: Mapping[str, str]) -> dict[int, tuple[str, str]]:
+    """{number: (path, text)} of each numbered entry file a tree holds, open or archived."""
+    rx = re.compile(rf"{re.escape(LEDGER_DIR)}/(?:{LEDGER_ARCHIVE}/)?{PREFIX_SHAPE}-(\d+)\.md")
+    return {int(m[1]): (p, t) for p, t in sorted(tree.items()) if (m := rx.fullmatch(p))}
+
+
+def _log_texts(text: str) -> set[tuple[str, str]]:
+    return {(r["date"], r["text"]) for r in log_lines(text)}
+
+
+def _names_word(word: str, text: str) -> bool:
+    return bool(re.search(rf"(?<![\w#-]){re.escape(word)}(?![\w-])", text))
+
+
+@_tree_scoped
+def put_back(head_tree: Mapping[str, str], then_tree: Mapping[str, str], now_tree: Mapping[str, str] | None = None, *,
+             commit: str, repo: str | None = None) -> dict:
+    """A move undone for what the default branch has changed since it was made (v4.0, SPEC *Moving a repo*, *A move
+    that has fallen behind*): ``head_tree`` the rebased branch as it stands, ``then_tree`` the commit ``Moved from:``
+    names, ``now_tree`` the default branch where the branch left it, and ``commit`` that one's, which the line then
+    names. Returns ``{changes, differs, entries, items, moved}``: each path written with its text, or None to remove
+    it; ``moved_since()``'s answer; what went back; and ``{closed path: open path}`` of the items reopened, whose
+    links the caller follows."""
+    now_tree = now_tree or {}
+    readme_path, board_path = f"{LEDGER_DIR}/{LEDGER_README}", f"{BOARD_DIR}/{BOARD_README}"
+    readme = head_tree.get(readme_path, "")
+    if moved_from(readme) is None:
+        raise Refused("the ledger has no `Moved from:` line: there is no move here to put back")
+    differs = moved_since(then_tree, now_tree, repo=repo)
+    head, then, now = _tree_entry_files(head_tree), _tree_entry_files(then_tree), _tree_entry_files(now_tree)
+    boards = [_tree_items(t) for t in (head_tree, then_tree, now_tree)]
+    head_open, head_closed = boards[0]
+    now_open, now_closed = boards[2]
+    live = {iid for items, _ in boards for iid, it in items.items() if _asking(it)}
+
+    above: dict[tuple, tuple] = {}
+
+    def top(node: tuple) -> tuple:
+        while above.setdefault(node, node) != node:
+            above[node] = above[above[node]]
+            node = above[node]
+        return node
+
+    def link(a: tuple, b: tuple) -> None:
+        above[top(a)] = top(b)
+
+    # the items, each with the entry it goes by and those it has in its Parts
+    for iid in sorted(live):
+        top(("i", iid))
+        versions = [items[iid] for items, _ in boards if iid in items]
+        versions += [*head_closed.get(iid, []), *now_closed.get(iid, [])]
+        for it in versions:
+            for num in {_goes_by(it, repo), *(_local_entry(r, repo) for r in it.parts)} - {None}:
+                link(("i", iid), ("e", num))
+
+    # what the move made: an entry the branch alone has that names an item, or was parted from another
+    made: dict[int, str] = {}
+    parted: dict[int, int] = {}
+    for num in sorted(head.keys() - then.keys() - now.keys()):
+        text = head[num][1]
+        e = entries(text)[0]
+        named = [i for i in sorted(live) if any(_names_word(i, words) for _, words in _log_texts(text))]
+        parent = parse_part_of(e["part_of_raw"])[0]
+        why = next(iter(_sections_of(text).get("why", [])), "")
+        from_ = _local_entry(parent, repo) if parent else None
+        if from_ is not None and why.lower().startswith(PARTED_NOTE.format(tid=parent).lower()):
+            parted[num] = from_
+        if not named and num not in parted:
+            continue
+        made[num] = e["id"]
+        for iid in named:
+            link(("e", num), ("i", iid))
+        if num in parted:
+            link(("e", num), ("e", parted[num]))
+
+    for num, (_, text) in head.items():
+        if num in made or num not in now:
+            continue
+        new = _log_texts(text) - _log_texts(now[num][1])
+        for iid in sorted(live):
+            if any(_names_word(iid, words) for _, words in new):
+                link(("e", num), ("i", iid))
+        for other, tid in made.items():  # the move wrote the name of one it made
+            if _names_word(tid, text) and not _names_word(tid, now[num][1]):
+                link(("e", num), ("e", other))
+
+    seeds: set[tuple] = set()
+    for iid in sorted(live):
+        for it in head_closed.get(iid, []):
+            if iid in now_closed or not (m := MOVED_TO_RE.match((it.closed and it.closed[1]) or "")):
+                continue
+            num = _num(m["tid"])
+            link(("i", iid), ("e", num))
+            # a conflict resolved to the default branch's copy drops what the move wrote on the entry
+            if num not in head or not any(_names_word(iid, words) for _, words in _log_texts(head[num][1])):
+                seeds.add(("i", iid))
+    seeds |= {("e", num) for num, src in parted.items()
+              if src in head and src in now and head[src][1] == now[src][1]}
+
+    every = any(d["what"] == "line" for d in differs)
+    for d in differs:
+        if d["what"] == "item":
+            seeds.add(("i", d["id"]))
+        elif d["what"] in ("gate", "entry") and ID_ITEM_RE.match(d["id"]):
+            seeds.add(("e", _num(d["id"])))
+    if every:
+        seeds |= set(above) | {("e", n) for n in head.keys() & now.keys() if head[n] != now[n]}
+    chosen = {top(s) for s in seeds}
+    group = sorted((node for node in {*above, *seeds} if top(node) in chosen), key=str)
+
+    changes: dict[str, str | None] = {}
+    moved: dict[str, str] = {}
+    put_entries, put_items = [], []
+
+    def write(path: str, text: str | None) -> bool:
+        if head_tree.get(path) == text:
+            return False
+        changes[path] = text
+        return True
+
+    for kind, key in group:
+        if kind == "e":
+            was, want = head.get(key), now.get(key)
+            did = write(want[0], want[1]) if want else False
+            if was and (want is None or want[0] != was[0]):
+                did = write(was[0], None) or did
+            if did:
+                put_entries.append(entries((want or was)[1])[0]["id"])
+            continue
+        had = [f"{BOARD_DIR}/{it.path}" for it in [*head_closed.get(key, []),
+                                                   *([head_open[key]] if key in head_open else [])]]
+        if key in now_open:
+            want_paths = [f"{BOARD_DIR}/{now_open[key].path}"]
+            moved.update({p: want_paths[0] for p in had if p != want_paths[0]})
+        else:
+            want_paths = [f"{BOARD_DIR}/{it.path}" for it in now_closed.get(key, [])]
+        did = False
+        for p in want_paths:
+            did = write(p, now_tree[p]) or did
+        for p in had:
+            if p not in want_paths:
+                did = write(p, None) or did
+        if did:
+            put_items.append(key)
+
+    if every:  # who may be asked, and who may answer: both READMEs as the default branch has them
+        for path in (readme_path, board_path):
+            text, there = head_tree.get(path), now_tree.get(path, "")
+            if text is None:
+                continue
+            theirs = [there.split("\n")[n] for name in ASKING_LINES for n in _line_places(there, name)]
+            mine = [text.split("\n")[n] for name in ASKING_LINES for n in _line_places(text, name)]
+            if theirs != mine:
+                write(path, _with_lines_added(_without_lines(text, ASKING_LINES), theirs))
+    new = write_moved_from(changes.get(readme_path, readme), commit)
+    write(readme_path, new)
+    return {"changes": changes, "differs": differs, "entries": put_entries, "items": put_items, "moved": moved}

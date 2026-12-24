@@ -58,13 +58,19 @@ repo, in a pull request of its own made by a session of that repo (ShiftLead's d
 repo*). In it:
 
 1. Bump the agent-cadence pin.
-2. In the ledger's `README.md`, declare `Ledgerboard: 4` and write its `People:` line (with the board's `Answered by:`,
-   `Delegates:` and `Not answers:` lines where it has them), and a `Live ref: <repo>@promote/live` line where the repo
-   has a `promote:` block.
-3. `agent-cadence run ledger.py migrate-body`. Where it says ids are wanting, take them and give each as
+2. `agent-cadence run ledger.py migrate-body --moved-from <commit>`, the commit where the branch left the default
+   branch.
+3. In the ledger's `README.md`, declare `Ledgerboard: 4`, and a `Live ref: <repo>@promote/live` line where the repo
+   has a `promote:` block. The board's `People:` and other lines are not copied by hand: step 5 moves them. A board
+   with no `People:` line gains one first, in a pull request of its own that the person merges.
+4. `agent-cadence run ledger.py migrate-body`. Where it says ids are wanting, take them and give each as
    `--id TD-n NONCE`. Read each entry it parted.
-4. `agent-cadence run ledger.py take-board --board docs/user_attention`, with `--id` the same way and `--repo <name>`.
-   Settle each item it lists (`SPEC.md` says how) and run it again until it exits 0.
-5. Read the diff: every item closed is on the entry its `Closed:` names, with nothing the person said lost.
+5. `agent-cadence run ledger.py take-board --board docs/user_attention`, with `--id` the same way and `--repo <name>`.
+   Settle each item it lists (`SPEC.md` says how), closing one by hand with `--why "moved to TD-n"`, and run it again
+   until it exits 0.
+6. Read the diff: every item closed is on the entry its `Closed:` names, with nothing the person said lost.
+
+Where the default branch has since changed what the move carries over, rebase, put the changed part back with
+`take-board --put-back` (`SPEC.md`, *Moving a repo*), and run steps 4 and 5 again.
 
 The pull request takes ordinary review.
