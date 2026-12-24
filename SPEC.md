@@ -3500,9 +3500,10 @@ number written two ways (`TD-07`, `TD-007`) come in the order the file holds the
 first in a set, so the two could swap places from run to run. Such a ledger is still malformed; no other order,
 card key, pickable or flag changes.
 
-**v4.0 says which edit fails on a cycle** (TD-271; *The ledger*): a `cycle` or `legacy-part` flag is an error only on a new
-entry or one whose fields the edit changed, the fields `check()` reads compared by name and value, those read from
-below the header block among them, as `check()` has always graded it, where v3.5's text said any edit to an entry on
+**v4.0 says which edit fails on a cycle** (TD-271; *The ledger*): a `cycle` or `legacy-part` flag is an error on a new
+entry or one whose fields the edit changed (a `legacy-part` flag also where the edit made an edge it names, the next
+note), the fields `check()` reads compared by name and value, those read from below the header block among them, as
+`check()` has always graded it, where v3.5's text said any edit to an entry on
 a cycle. An edit that changes no field read (a `Why`, a Log, the header's lines reordered) leaves its flag standing; a
 `Blocked by` added below an entry's header, where the header has none, is a field read and an error on a cycle. *An
 entry an edit changed* now says what a changed field is, and `undeclared-field` is worded by it. No parse, flag or
