@@ -46,6 +46,18 @@ class Edits(unittest.TestCase):
         self.assertEqual([r["kind"] for r in L.check(text, "", today=TODAY)], ["blocked-item"])
 
 
+class CoveredWrites(unittest.TestCase):
+    def test_a_release_with_no_question_asked_again_is_refused(self):
+        # no writer reaches this: ``ask`` alone takes --release, and it always asks
+        ledger = "# Ledger\n\nLedgerboard: 4\nPeople: Pat\n"
+        head = "**Priority:** High\n**Type:** debt\n**Added:** 2026-01-02\n**Status:** Open\n"
+        gate = "**Blocked by:** decision (Pat)\n"
+        top = f"## TD-1: x\n\n{head}{gate}\n**Why:** Invented.\n\n**Covers:** TD-2\n"
+        part = f"## TD-2: y\n\n{head}{gate}**Part of:** TD-1\n\n**Why:** Invented.\n"
+        with self.assertRaisesRegex(L.Refused, "--release goes with a question asked again"):
+            L.covered_writes(top, ledger, top, [part], today=TODAY, release=["TD-2"])
+
+
 class Writers(unittest.TestCase):
     def test_a_step_gate_is_ordered_and_logged_as_a_gate(self):
         text = L.entry_text("TD-1", "x", {"Blocked by": "until 2026-02-01, step (pat)"}, {"Step": "Send it."},

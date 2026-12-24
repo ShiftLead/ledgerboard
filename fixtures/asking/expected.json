@@ -1490,6 +1490,14 @@
    "refused": "**Covers:** names TD-002, whose own question covers parts — a covered part asks nothing"
   }
  },
+ "cover_ask_part_covers_refused": {
+  "changes": {},
+  "exit": 1,
+  "out": {
+   "action": "ask",
+   "refused": "TD-001's question would cover TD-003, which it does not now: a part is covered by `ask` on TD-001 — name it in **Covers:** there, or first drop it from that list with `edit`"
+  }
+ },
  "cover_ask_release": {
   "changes": {
    "ledger/TD-001.md": "## TD-001: Design the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** design-first\n**Status:** Open\n**Blocked by:** decision (Pat)\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Context:** It is built and tested.\n\n**Covers:** TD-002\n\n**Lifts:** Go\n\n**Answers:** Go (default) — I ship it | Hold: <why> — I wait\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n- 2026-01-12: answered: decision (Pat) — by Pat; answer \"Hold: ask finance first\"\n- 2026-01-15: asked again: decision (Pat)\n",
@@ -1599,6 +1607,22 @@
   "out": {
    "action": "set",
    "refused": "TD-001's question covers TD-002, TD-003, which this write would leave behind — answer it with `answer`; once an answer stands, `applied` or `ask --release` lets a part go"
+  }
+ },
+ "cover_edit_adds_no_entry_refused": {
+  "changes": {},
+  "exit": 1,
+  "out": {
+   "action": "edit",
+   "refused": "TD-001's **Covers:** would gain TD-099: a part is covered by `ask` on TD-001, which checks it — name it in **Covers:** there"
+  }
+ },
+ "cover_edit_adds_unasked_part_refused": {
+  "changes": {},
+  "exit": 1,
+  "out": {
+   "action": "edit",
+   "refused": "TD-001's **Covers:** would gain TD-003: a part is covered by `ask` on TD-001, which checks it — name it in **Covers:** there"
   }
  },
  "cover_left_answer_gives_covers": {
@@ -1769,6 +1793,30 @@
   "out": {
    "action": "ask",
    "refused": "the answer is 'Not clear', which answers nothing, on TD-001's decision (Pat), so TD-003 is not let go: a covered part is released by the person's words alone"
+  }
+ },
+ "cover_set_covering_gate_covers_refused": {
+  "changes": {},
+  "exit": 1,
+  "out": {
+   "action": "set",
+   "refused": "TD-001's question would cover TD-002, TD-003, which it does not now: a part is covered by `ask` on TD-001 — name it in **Covers:** there, or first drop it from that list with `edit`"
+  }
+ },
+ "cover_set_part_gate_covers_refused": {
+  "changes": {},
+  "exit": 1,
+  "out": {
+   "action": "set",
+   "refused": "TD-001's question would cover TD-003, which it does not now: a part is covered by `ask` on TD-001 — name it in **Covers:** there, or first drop it from that list with `edit`"
+  }
+ },
+ "cover_set_part_of_covers_refused": {
+  "changes": {},
+  "exit": 1,
+  "out": {
+   "action": "set",
+   "refused": "TD-001's question would cover TD-003, which it does not now: a part is covered by `ask` on TD-001 — name it in **Covers:** there, or first drop it from that list with `edit`"
   }
  },
  "cover_step": {

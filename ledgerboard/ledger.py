@@ -879,6 +879,7 @@ def plan_edit(led: Ledger, action: str, tid: str, *, fields: Mapping[str, str] |
         out = edit_entry(text, action, **kw)
     if action != "note":
         _parts_kept(led, text, out)
+        _none_covered_anew(led, text, out)
     if out == text:
         return Plan(action, None, {}, {"id": entries(out)[0]["id"], "notes": []})
     notes = gate(led, {path: out}, base=base, resolve=resolve, today=day)
@@ -930,6 +931,34 @@ def _parts_kept(led: Ledger, text: str, out: str) -> None:
         raise Refused(f"{entries(text)[0]['id']}'s question covers {', '.join(lost)}, which this write would leave "
                       "behind — answer it with `answer`; once an answer stands, `applied` or `ask --release` lets a "
                       "part go")
+
+
+def _none_covered_anew(led: Ledger, text: str, out: str, *, asked: bool = False) -> None:
+    """Refused where a write other than ``ask`` on the covering entry would cover a part: by adding an id to a
+    ``**Covers:**``, or leaving a part covered that was not before, by its own entry or the one it is ``Part of``. An
+    answer that already stands was not given for it. ``asked``: an ``ask``'s write, judged for its entry as a part
+    only, its own parts being ``covered_writes()``'s."""
+    ledger_text = led.texts()[0]
+    if format_major(ledger_text) < MOVED_MAJOR:
+        return
+    top = entries(text)[0]["id"]
+    listed = {} if asked else _listed_parts(out)
+    if added := [listed[n] for n in sorted(listed.keys() - _listed_parts(text).keys())]:
+        raise Refused(f"{top}'s **Covers:** would gain {', '.join(added)}: a part is covered by `ask` on {top}, "
+                      "which checks it — name it in **Covers:** there")
+    gained: list[str] = []
+    if listed:  # the written entry as the one that covers
+        parts = list(_open_parts(led, text).values())
+        was = set(covered_parts(text, ledger_text, parts))
+        gained = [x for x in covered_parts(out, ledger_text, parts) if x not in was]
+    above = _open_parent(led, out)
+    if not gained and above is not None and _num(top) in _listed_parts(above):  # and as a part
+        if covered_parts(above, ledger_text, [out]) and not (
+                above == _open_parent(led, text) and covered_parts(above, ledger_text, [text])):
+            gained, top = [top], entries(above)[0]["id"]
+    if gained:
+        raise Refused(f"{top}'s question would cover {', '.join(gained)}, which it does not now: a part is covered "
+                      f"by `ask` on {top} — name it in **Covers:** there, or first drop it from that list with `edit`")
 
 
 def _moved_set(led: Ledger, text: str, fields: Mapping[str, str], suffix: str | None) -> None:
@@ -1058,6 +1087,7 @@ def plan_ask(led: Ledger, tid: str, question: str, *, person: str | None = None,
         sections["covers"] = ", ".join(x for x in covered if _num(x) not in gone)
     out = ask_entry(text, ledger_text, _person(led, person), sections, today=day, scope=scope, due=due, by=session,
                     parent=_open_parent(led, text))
+    _none_covered_anew(led, text, out, asked=True)
     return _covering_write(led, "ask", path, text, out, parts, by=session, release=release, base=base,
                            resolve=resolve, day=day)
 

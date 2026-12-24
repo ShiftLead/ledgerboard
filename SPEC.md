@@ -3117,6 +3117,10 @@ The part's `Due`, `Asks again`, `Doer` and `Scope` go with its gate as any gate'
 - **Nor does a write of one entry alone leave a part behind**: on the covering entry, a `lift` or `set` that would
   take off the gate its parts carry, and an `edit` of `Covers` that would drop a covered part, are refused, naming
   the parts. A gate the parts do not carry is lifted as any is.
+- **Only `ask` on the covering entry covers a part**, since an answer that already stands was not given for it: an
+  `edit` of `Covers` that adds an id is refused, whatever it names, and so is an `edit` or `set`, on the covering entry
+  or the part, or an `ask` on the part, after which a part is covered that was not before. Each refusal says to use
+  `ask`.
 - **An entry with an open covered part is not archived**, as none with an open part is (*The ledger writer*'s
   `archive`): its parts are let go and archived first, so no gate is left to wait on a question that is gone.
 - A new entry has no parts, so `new --question` refuses a `**Covers:**`, and an answer whose asker is gone is written
