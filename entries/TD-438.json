@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-438",
+ "holder": null,
  "branch": "build-td-438",
  "pr": 793,
  "entered_at": "2026-12-24T18:15:39Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "f74c8c62382d520658613094e9fa44ba87221687",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "f74c8c62382d520658613094e9fa44ba87221687",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T18:15:39Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Ready at f74c8c62: 657 tests and 627 fixtures pass; the new fixture fails on the old code; 288 writer-made writes pass the verdict and 13 altered heads, plus one valid head under another action's subject, all take review. What is passed and what is left to review match ShiftLead's section 4.4b. Two non-blocking, both seen in runs: (1) ledger.py _remake_new strips HTML comments, so a new entry with a comment in its Why takes review as person-bytes, which SPEC.md does not name; (2) SPEC.md says an answer whose asker is gone keeps the Scope: of the entry it is written on, but where that entry has a Scope: and no gate, the writer takes the Scope: off.",
+   "by": "ao-ledgerboard-protected-read-td-438",
+   "to": "merge",
+   "head": "f74c8c62382d520658613094e9fa44ba87221687",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-438",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T18:15:49Z",
+    "ended": "2026-12-24T18:20:04Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 383955,
+      "cache_write": 94322,
+      "input": 12,
+      "output": 6747,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.9664
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T18:20:04Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-438": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "f74c8c62382d520658613094e9fa44ba87221687",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
