@@ -119,6 +119,7 @@ from . import (
     Refused,
     Resolve,
     _answers_nothing,
+    _blocked_items,
     _entry_parts,
     _entry_sections,
     _fold_words,
@@ -1952,23 +1953,33 @@ def _asked(led: Ledger, head: Ledger, tid: str, kind: str) -> tuple[str, str, st
     return text, got["who"], next((r["by"] for r in new if r["kind"] == "gate-applied"), None)
 
 
-def _remake_ask(led: Ledger, head: Ledger, tid: str, day: str, also: dict, resolve: Resolve | None) -> Plan:
-    text, person, session = _asked(led, head, tid, "decision")
-    fields, sections = _head_parts(text)
+def _unscoped(tid: str, fields: Mapping[str, str]) -> None:
     if "scope" in fields:
         raise _Review("person-scope", f"{tid}'s question stands under a Scope:, which a delegate may answer — only a "
                       "reviewed pull request gives one")
+
+
+def _question_file(fields: Mapping[str, str], sections: Mapping[str, str]) -> str:
+    """The question file a head entry's question was written from: its sections, and its header ``Ask``."""
     question = [sections[k] for k in ("ask", "context", "recommended", "caveats", "covers", "lifts", "answers")
                 if k in sections]
     if "ask" not in sections and fields.get("ask"):
         question.insert(0, f"**Ask:** {fields['ask']}")
+    return "\n\n".join(question)
+
+
+def _remake_ask(led: Ledger, head: Ledger, tid: str, day: str, also: dict, resolve: Resolve | None) -> Plan:
+    text, person, session = _asked(led, head, tid, "decision")
+    fields, sections = _head_parts(text)
+    _unscoped(tid, fields)
+    question = _question_file(fields, sections)
     before = led.files[led.entry_file(tid)[0]]
     left = [x for x in covered_parts(before, led.texts()[0], list(_open_parts(led, before).values()))
             if _num(x) not in _listed_parts(text)]
     if left:
         raise _Review("person-release", f"the question leaves out {', '.join(left)}, which {tid}'s question covers: "
                       "a release is a session's work, and takes ordinary review")
-    return plan_ask(led, tid, "\n\n".join(question), person=person, due=fields.get("due"), session=session,
+    return plan_ask(led, tid, question, person=person, due=fields.get("due"), session=session,
                     resolve=resolve, today=day)
 
 
@@ -1979,6 +1990,65 @@ def _remake_step(led: Ledger, head: Ledger, tid: str, day: str, also: dict, reso
     return plan_step(led, tid, _words(sections.get("last step" if last else "step")), person=person, last=last,
                      look="answers" in sections, context=_words(sections.get("context")), due=fields.get("due"),
                      doer=fields.get("doer"), session=session, resolve=resolve, today=day)
+
+
+def _remake_new(led: Ledger, head: Ledger, tid: str, day: str, also: dict, resolve: Resolve | None) -> Plan:
+    """An entry filed with its step or question: the title, the words, the header fields, the number and its take
+    are the head's."""
+    path, archived = head.entry_file(tid)
+    text = head.files[path]
+    log = log_lines(text)
+    gate_ = next((r["gate"] for r in log if r["kind"] == "gate-added" and r["gate"].startswith(("step ", "decision "))),
+                 None)
+    if archived or gate_ is None:
+        raise _Review("person-log", f"{tid} is not filed with a step or a question of a person's")
+    kind, person = gate_[:-1].split(" (", 1)
+    found = entries(text)[0]
+    fields, sections = _head_parts(text)
+    step = question = None
+    if kind == "step":
+        last = "last step" in sections
+        step = {"sentence": _words(sections.get("last step" if last else "step")), "last": last,
+                "look": "answers" in sections, "context": _words(sections.get("context")), "due": fields.get("due"),
+                "doer": fields.get("doer")}
+    else:
+        _unscoped(tid, fields)
+        question = {"sections": question_sections(_question_file(fields, sections)), "due": fields.get("due")}
+    written = {"added", "status", "id take", "due", "doer", "scope", "ask", "blocked by"}  # the writers' own
+    header = [(n, v) for n, v in _entry_parts(canonical(COMMENT_RE.sub("", text)))[1] if field_key(n) not in written]
+    waits = [x for x in _blocked_items(found["blocked_raw"]) if not x.startswith(("step ", "decision "))]
+    if waits:
+        header.append(("Blocked by", ", ".join(waits)))
+    if "location" in sections:
+        header.append(("Location", _words(sections["location"])))
+    plain = [(n, _words(sections[k])) for n, k in (("Why", "why"), ("Fix", "fix"), ("Done when", "done when"))
+             if k in sections]
+    filed = next(({k: r.get(k) for k in ("who", "session", "words", "while")} for r in log if r["kind"] == "filed"),
+                 None)
+    return plan_new(led, tid, found["title"], header, plain, take=fields.get("id take"), filed=filed, step=step,
+                    question=question, person=person, resolve=resolve, today=day)
+
+
+def _remake_left_answer(led: Ledger, head: Ledger, tid: str, day: str, also: dict, resolve: Resolve | None) -> Plan:
+    """An answer whose asker is gone, on the entry it was about or on one of its own, which the base does not hold."""
+    path, _ = head.entry_file(tid)
+    text = head.files[path]
+    try:
+        old = led.files[led.entry_file(tid)[0]]
+    except Unusable:
+        old = None
+    rec = _line(_new_log(old or "", text), tid, "answered", "kept-waiting")
+    fields, sections = _head_parts(text)
+    person = rec["gate"][:-1].split(" (", 1)[1]
+    about = title = None
+    if old is None:
+        title = entries(text)[0]["title"]
+        why = _words(sections.get("why")) or ""
+        if why.startswith(f"{LEFT_WHY} It was about ") and why.endswith("."):
+            about = why[len(f"{LEFT_WHY} It was about "):-1]
+    return plan_left_answer(led, person, _question_file(fields, sections), rec["label"], about=about or
+                            (None if old is None else tid), tid=tid, title=title, take=fields.get("id take"),
+                            owner=fields.get("owner"), resolve=resolve, today=day)
 
 
 def _remake_done(led: Ledger, head: Ledger, tid: str, day: str, also: dict, resolve: Resolve | None) -> Plan:
@@ -2079,8 +2149,9 @@ def _remake_check_build(led: Ledger, head: Ledger, args: Sequence[str], day: str
                             today=day)
 
 
-_REMAKES = {"answer": _remake_answer, "ask": _remake_ask, "step": _remake_step, "done": _remake_done,
-            "design": _remake_design, "archive": _remake_archive}
+_REMAKES = {"answer": _remake_answer, "ask": _remake_ask, "step": _remake_step, "new": _remake_new,
+            "left-answer": _remake_left_answer, "done": _remake_done, "design": _remake_design,
+            "archive": _remake_archive}
 
 
 def _closed_notes(base_tree: Mapping[str, str], head_tree: Mapping[str, str], ids: Sequence[str], first: date,
