@@ -12681,6 +12681,12 @@ def _every_lifting(labels: Sequence[str]) -> list[str]:
     return [x for x in labels if not is_form(x) and not waiting_only(x)]
 
 
+def _plain_answers() -> dict[str, str]:
+    """The ``answers`` and ``lifts`` of a moved question that has none an entry can offer (SPEC *Moving a repo*):
+    the gate sweep's own, since a ``decision`` a pull request adds needs an answer that lifts it."""
+    return {"answers": " | ".join(SWEEP_DECISION_ANSWERS), "lifts": " | ".join(_every_lifting(SWEEP_DECISION_ANSWERS))}
+
+
 def _answers_line(item: BoardItem, tid: str, *, alone: bool) -> dict[str, str] | None:
     """The ``answers`` and ``lifts`` of an item's answers as an entry offers them; None where an entry cannot offer
     them. ``Lifts`` are the item's own or, with none, ``_every_lifting()`` for an entry that is only the question
@@ -12874,13 +12880,10 @@ def _own_entry(move: _Move, item: BoardItem, question: bool, look: bool, person:
         ask = " ".join(parts.get("question", "").split()) or words
         if _said(ask) != _said(words):
             more.append(f"The board item's words: {words}")
-        written = {"ask": ask}
-        if item.answers:
-            offered = _answers_line(item, tid, alone=True)
-            if offered is None:
-                more.append(f"The board offered: {' | '.join(_item_answers(item))}")
-            else:
-                written.update(offered)
+        offered = _answers_line(item, tid, alone=True) if item.answers else None
+        if item.answers and offered is None:
+            more.append(f"The board offered: {' | '.join(_item_answers(item))}")
+        written = {"ask": ask, **(offered or _plain_answers())}
         if item.parts:
             more.append(f"The board item's Parts: {', '.join(item.parts)}")
         if item.doer:
@@ -13268,7 +13271,9 @@ def part_gates(text: str, ledger: str, ids: Sequence[tuple[str, str | None]], *,
         written = {k: (_line_of(v[0]) if k in ONE_LINE_SECTIONS else _paragraph(v))
                    for k, v in have.items() if k in QUESTION_SECTIONS and k != "covers" and v and v[0]}
         written.setdefault("ask", e["fields"].get("ask") or e["title"])
-        if "answers" in written and "lifts" not in written:
+        if "answers" not in written:
+            written.update(_plain_answers())
+        elif "lifts" not in written:
             labels = [split_answer(x)[0] for x in parse_answers_value(written["answers"])]
             if lifts := _every_lifting(labels):
                 written["lifts"] = " | ".join(x.replace("|", "\\|") for x in lifts)

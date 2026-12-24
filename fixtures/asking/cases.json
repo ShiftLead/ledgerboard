@@ -2019,6 +2019,33 @@
    }
   },
   {
+   "name": "left_answer_no_answers",
+   "writer": "ledger",
+   "argv": [
+    "left-answer",
+    "--person",
+    "Pat",
+    "--file",
+    "q.md",
+    "--answer",
+    "Link",
+    "--id",
+    "TD-10",
+    "--title",
+    "What Pat said about the export",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person; Kind = build | live-check\n",
+    "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n",
+    "q.md": "**Ask:** Should the export be a file or a link?\n\n**Context:** Both are built.\n"
+   }
+  },
+  {
    "name": "left_answer_no_id_refused",
    "writer": "ledger",
    "argv": [

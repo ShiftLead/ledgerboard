@@ -163,6 +163,37 @@ class Moved(unittest.TestCase):
                 self.assertTrue(self.picked("TD-011"))
                 os.chdir("/")
 
+    def test_the_merge_check_passes_a_move_of_a_question_with_no_answers(self):
+        # TD-446: each moved question with no answers an entry can offer gets one that lifts, so no hand-written one
+        for name in ("decide_no_answers", "decide_one_answer", "migrate_parts_no_answers"):
+            with self.subTest(name), tempfile.TemporaryDirectory() as d:
+                os.chdir(d)
+                base = dict(CASES[name]["files"])
+                base["ledger/README.md"] = base["ledger/README.md"].replace("Ledgerboard: 4\n", "")
+                self.assertEqual(self.run_case(name)[0], 0)
+                head = self.files()
+                head.setdefault("user_attention/README.md", "# Board\n\nLedgerboard: 3\nPeople: Pat\n")
+                base, head = ({f"docs/{p}": t for p, t in tree.items()} for tree in (base, head))
+                self.assertEqual(L.uncovered_decisions(base, head, [], "acme/widgets"), ([], []))
+                self.assertIn("**Answers:** Go | Not yet\n", head["docs/ledger/TD-011.md"])
+                who = "Robin" if name == "migrate_parts_no_answers" else "Pat"
+                code, got = self.run_writer("answer", "TD-11", "Go", "--by", who, "--ledger", "ledger",
+                                            "--today", "2026-01-16", "--json")
+                self.assertEqual((code, got["outcome"]), (0, "lifted"), got)
+                os.chdir("/")
+
+    def test_the_gate_of_a_left_answer_with_no_answers_has_one_that_lifts(self):
+        asking = json.loads((ROOT / "fixtures" / "asking" / "cases.json").read_text("utf-8"))["cases"]
+        case = next(c for c in asking if c["name"] == "left_answer_no_answers")
+        for rel, text in case["files"].items():
+            Path(rel).parent.mkdir(parents=True, exist_ok=True)
+            Path(rel).write_text(text, "utf-8")
+        base = {f"docs/{p}": t for p, t in self.files().items() if p.startswith("ledger/")}
+        self.assertEqual(self.run_writer(*case["argv"])[0], 0)
+        head = {f"docs/{p}": t for p, t in self.files().items() if p.startswith("ledger/")}
+        self.assertIn("**Lifts:** Go\n", head["docs/ledger/TD-010.md"])
+        self.assertEqual(L.uncovered_decisions(base, head, [], "acme/widgets"), ([], []))
+
     def test_a_file_the_board_skips_keeps_the_run_failing(self):
         code, got = self.run_case("skipped_item_files")
         self.assertEqual(code, 1)

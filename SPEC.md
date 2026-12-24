@@ -3166,7 +3166,8 @@ about (or none), the person, the question and the answer's words, and writes the
 
   Either way, a question with answers and no `Lifts` is written with a `Lifts` of every answer but a form and a
   waiting-only label, so an entry is pickable once one of those is given; and answers that still cannot be offered
-  are left out, never the person's words.
+  are left out, never the person's words. A question left with none, having had none or none that can be offered,
+  is written with `Go | Not yet` and `Lifts: Go`, as a moved question is (*Moving a repo*).
 
 **The endings `; no board item`, `; board <repo>` and `; shared board item left open` are written no more** in a
 moved ledger: `lift` and `set` refuse `--board`, `--no-board-item` and `--shared-item` there. Old lines are still
@@ -3232,7 +3233,8 @@ the command says how many and writes nothing.
 **`migrate-body` in a ledger that declares 4** also does two things to each open entry:
 - **Two people's gates** are parted (`part_gates()`): the first stays, and each other person's becomes an entry `Part
   of` it, `<title> (asked of <person>)`, with the entry's Ask, Context, Recommended, Caveats, Lifts and Answers (its
-  title where it has no Ask; with no Lifts, those of a question's own entry, below), `Kind: build`, the question's Fix
+  title where it has no Ask; with no Lifts, those of a question's own entry, below; with no Answers, the plain
+  answers below), `Kind: build`, the question's Fix
   and Done when (below), and the Log note `parted from TD-n, which carried two people's gates`. The part's `gate added`
   is dated as the gate was last added or asked again (else the entry's `Added`), so what was said on it since is not
   older than it. A *Not yet* that stands on the gate goes with its `kept waiting` line, under the date it has, so a reply
@@ -3306,7 +3308,10 @@ holds the item's context, anything of the item that has no other place, and the 
 - A **question** is `Kind: build`, with the `Owner` most build entries have, its Fix *Do what the person answered: the
   answer is in the Log, and what it means is in the Answers* and its Done when *What the answer asks for is done, or it
   asks for nothing*; its `Lifts` are the item's own or, with none, every answer but a form and a waiting-only label,
-  `Go` among them or not. Answers an entry cannot offer are kept in its Context.
+  `Go` among them or not. Answers an entry cannot offer are kept in its Context. A question left with no answers,
+  having had none or none an entry can offer, offers the **plain answers**: the gate sweep's `Go | Not yet`, with
+  `Lifts: Go`, since a `decision` a pull request adds needs an answer that lifts it (*A gate a pull request adds*).
+  The person may still answer it in their own words.
 - A **check on a day** is `Kind: build`, its Fix *Make this check: <the item's words>*, its Done when *The check is
   made, and what it found is in the Log or in an entry of its own*; a reply on it is a note.
 
@@ -4458,6 +4463,12 @@ a ledger at 4, all that is written with the gate; nothing a reader reads changes
 answer whose asker is gone, each on a ledger at 4 alone; `delegate_problem()` judges an entry as it does an item; at
 4 the board's `add` refuses any kind but `fyi`, `lift` and `set` refuse the board flags, and `set` refuses to drop a
 `step`; `set --due` writes the `Due` header field. No reader reads anything new, and a ledger below 4 is written as before.
+
+**v4.0 gives a question with no answers one that lifts** (TD-446; *Moving a repo*, *Asking, stepping and
+answering*): `take-board`'s entry of its own for a question, the part `migrate-body` parts and the writer for an
+answer whose asker is gone write `**Answers:** Go | Not yet` and `**Lifts:** Go` where the question has no answers
+an entry can offer, so the merge check no longer refuses the entry `gate-no-lift`. An entry already written
+without them is not changed: write its question again with `ledger.py ask`.
 
 **v4.0 takes a lifted gate's fields off** (TD-419; *Lifting a gate*): in a ledger at 4, a `set` or a `lift` that
 leaves an entry with no person's gate takes `Due`, `Asks again`, `Doer` and `Scope` off it, where it left them. A
