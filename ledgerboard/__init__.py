@@ -9924,10 +9924,342 @@ def _no_board_item_words(cov_b: Sequence[tuple[BoardItem, str]], cov_h: Sequence
     return "an item on this repo's board covers it"
 
 
+# ---------------------------------------------------------------------------------------------
+# The merge check of a moved ledger (v4.0, SPEC *The merge check of a moved ledger*)
+# ---------------------------------------------------------------------------------------------
+
+
+class _Tree(NamedTuple):
+    """One tree's ledger as the moved merge check reads it, each entry by number, one with no number yet under its
+    stand-in id's."""
+    major: int
+    readme: str
+    open: dict[int, str]
+    closed: dict[int, str]
+
+
+def _moved_tree(tree: Mapping[str, str]) -> _Tree:
+    readme = tree.get(f"{LEDGER_DIR}/{LEDGER_README}", "")
+    v2 = _tree_ls(tree)(LEDGER_DIR) is not None
+    led, arch = load(LEDGER_DIR if v2 else LEDGER_V1_PATH, _tree_ls(tree), lambda p: tree.get(p))
+    open_t: dict[int, str] = {}
+    closed_t: dict[int, str] = {}
+    for tid, body in _entry_texts(arch).items():
+        closed_t.setdefault(_num(tid), body)
+    for tid, body in _entry_texts(_placeheld(led)[0]).items():
+        e = _entries(body)[0]
+        (closed_t if first_word(e["fields"].get("status")) in ARCHIVED_WORDS else open_t).setdefault(_num(tid), body)
+    return _Tree(format_major(readme if v2 else led), readme, open_t, closed_t)
+
+
+def _record(text: str) -> dict:
+    return _entries(text)[0]
+
+
+def _gates_of(text: str | None) -> list[tuple[str, str, str]]:
+    """``(kind, person, gate)`` for each person's gate of one entry, a gate written twice once."""
+    if not text or not _entries(text):
+        return []
+    g = parse_gates(_record(text)["blocked_raw"], moved=True)
+    out: dict[str, tuple[str, str, str]] = {}
+    for kind, who in [("decision", w) for w in g["decisions"]] + [("step", w) for w in g["steps"]]:
+        gate = f"{kind} ({who})"
+        out.setdefault(_gate_key(gate), (kind, who, gate))
+    return list(out.values())
+
+
+def _holds(text: str | None, gate: str) -> bool:
+    return _carried(text, gate, moved=True) is not None
+
+
+def _cover_of(tree: _Tree, text: str, who: str) -> str | None:
+    """The text of the open entry whose ``**Covers:**`` names the entry ``text`` for ``who``'s decision, or None."""
+    e = _record(text)
+    parent, _ = parse_part_of(e["part_of_raw"])
+    above = tree.open.get(_num(parent)) if parent and "#" not in parent else None
+    if above is None:
+        return None
+    top = _record(above)
+    return above if _covered(e["id"], who, top, {top["id"]: above}) else None
+
+
+def _twin(num: int, text: str, other: Mapping[int, str], mine: _Tree) -> str | None:
+    """The entry of ``other`` that is ``text`` under another number (a number given, a renumber): one ``mine`` does
+    not hold, with its title and every Log line of its gates."""
+    title = _record(text)["title"]
+
+    def lines(t: str) -> set[tuple]:
+        return {(r["date"], r["text"]) for r in log_lines(t) if r["kind"].startswith(("gate-", "asked-", "answered"))}
+    for n, t in sorted(other.items()):
+        if n != num and n not in mine.open and n not in mine.closed and _record(t)["title"] == title \
+                and lines(text) <= lines(t):
+            return t
+    return None
+
+
+def _dir_of(path: str) -> str:
+    return path.rpartition("/")[0]
+
+
+def _move_lines(lines: Sequence[dict], tid_path: str, archived: str) -> set[tuple]:
+    """The Log lines as written, and as an archive's move rewrites their relative links."""
+    out = set()
+    for r in lines:
+        out.add((r["date"], r["text"]))
+        out.add((r["date"], relink(r["text"], _dir_of(tid_path), _dir_of(archived), {tid_path: archived})))
+    return out
+
+
+def _act_missing(base_text: str, made: str, head_text: str, archived: bool) -> str | None:
+    """What of the write that made ``made`` of ``base_text`` the head's entry ``head_text`` lacks, or None
+    (SPEC *The person's own road*): each Log line it added, and each header field and section it wrote or took off,
+    but its ``Blocked by``, which the gate's removal is judged by. What else the head changes is the review's."""
+    e = _record(made)
+    name = f"{e['id']}.md"
+    here, there = f"{LEDGER_DIR}/{name}", f"{LEDGER_DIR}/{LEDGER_ARCHIVE}/{name}"
+    had = _move_lines(_new_log(base_text, head_text), here, there)
+    for r in _new_log(base_text, made):
+        forms = _move_lines([r], here, there)
+        if not forms & had:
+            return f"the Log line {r['text']!r}"
+    asked_anew = bool(_gates_of(head_text)) and not archived
+    was, want, got = _record(base_text)["fields"], e["fields"], _record(head_text)["fields"]
+    for key in sorted({*was, *want}):
+        if key == "blocked by" or was.get(key) == want.get(key):
+            continue
+        if asked_anew and key in ("due", "asks again", "doer", "scope"):
+            continue  # a gate the head writes anew carries its own
+        if got.get(key) != want.get(key):
+            return f"the {key} field as that write leaves it"
+    before, after, now = _sections_of(base_text), _sections_of(made), _sections_of(head_text)
+    for key in sorted({*before, *after}):
+        if key == "log" or before.get(key) == after.get(key) or (asked_anew and key in dict(GATE_SECTIONS)):
+            continue
+        said = after.get(key)
+        if archived and said is not None:
+            said = [relink(w, LEDGER_DIR, f"{LEDGER_DIR}/{LEDGER_ARCHIVE}", {here: there}) for w in said]
+        if now.get(key) not in (after.get(key), said):
+            return f"the {key} section as that write leaves it"
+    return None
+
+
+def _open_part_of(tree: _Tree, num: int) -> bool:
+    for text in tree.open.values():
+        parent, _ = parse_part_of(_record(text)["part_of_raw"])
+        if parent and "#" not in parent and _num(parent) == num:
+            return True
+    return False
+
+
+def _parts_texts(tree: _Tree, num: int) -> list[str]:
+    out = []
+    for _, text in sorted(tree.open.items()):
+        parent, _ = parse_part_of(_record(text)["part_of_raw"])
+        if parent and "#" not in parent and _num(parent) == num:
+            out.append(text)
+    return out
+
+
+def _person_road(base: _Tree, head: _Tree, num: int, gate: str, rec: Mapping,
+                 only: int | None = None) -> str | None:
+    """Why the lift the head logs as ``rec`` on entry ``num`` is not the person's own write made again from the
+    base, or None: a press, **Done…**, ``ledger.py answer`` or a delegate's answer under the base's grant, by the
+    writer of that act (``answer_entry()``, ``done_entry()``, with ``covered_writes()``). Of the covered parts'
+    writes each is looked for, or with ``only`` that part's alone."""
+    text = base.open[num]
+    head_text = head.open.get(num, head.closed.get(num))
+    archived = num not in head.open
+    above = parse_part_of(_record(text)["part_of_raw"])[0]
+    parent = base.open.get(_num(above)) if above and "#" not in above else None
+    day, label, by = rec["date"], rec.get("label", ""), rec["by"]
+    closing = next((r["why"] for r in reversed(_new_log(text, head_text)) if r["kind"] == "archived"), "")
+    try:
+        if closing.startswith("closed by ") and (label == "done" or label.startswith("done — ")):
+            who = closing[len("closed by "):].partition(" — ")[0]
+            session = who.removeprefix("the person's session ")
+            made, why = done_entry(text, base.readme, today=day, words=label.partition(" — ")[2] or None,
+                                   parent=parent, **({"by": who} if session == who else {"session": session}))
+            archive: dict | None = {"why": why, "pointer": why}
+            if _open_part_of(base, num):
+                return "Done… is refused on an entry with an open part"
+        else:
+            made, got = answer_entry(text, base.readme, label, by, today=day, gate=gate,
+                                     delegate=rec.get("delegate"), parent=parent)
+            if got["outcome"] != "lifted":
+                return f"{label!r} is no answer that lifts {gate}"
+            done = got["last"] and not _open_part_of(base, num) and not _gates_of(made)
+            archive = {"why": f"last step done — by {by}"} if done else None
+        parts = _parts_texts(base, num)
+        written, _ = covered_writes(text, base.readme, made, parts, today=day) if archive is None else ({}, [])
+        if archive is not None:
+            made = edit_entry(made, "archive", today=day, as_is=True, **archive)
+    except (Refused, ValueError) as e:
+        return f"the writer refuses it: {e}"
+    if head_text is None:
+        return "the entry is gone from the ledger and its archive"
+    if archive is not None and not archived:
+        return "the write archives the entry, and the head leaves it open"
+    if missing := _act_missing(text, made, head_text, archived):
+        return f"the head lacks {missing}"
+    for part in parts:
+        pid = _record(part)["id"]
+        if pid not in written or (only is not None and _num(pid) != only):
+            continue
+        now = head.open.get(_num(pid), head.closed.get(_num(pid)))
+        if now is None or (missing := _act_missing(part, written[pid], now, _num(pid) not in head.open)):
+            return f"covered part {pid} lacks {missing or 'its file'}"
+    return None
+
+
+def _account(base: _Tree, head: _Tree, num: int, kind: str, person: str, gate: str) -> tuple[str, str] | None:
+    """Why the person's gate that entry ``num`` loses in the head is not accounted for, as ``(kind, sentence)``,
+    or None (SPEC *A gate that goes away*)."""
+    text = base.open[num]
+    tid = _record(text)["id"]
+    head_text = head.open.get(num, head.closed.get(num))
+    if head_text is None:
+        if (there := _twin(num, text, {**head.closed, **head.open}, base)) is not None and _holds(there, gate):
+            return None
+    elif (above := _cover_of(base, text, person) if kind == "decision" else None) is not None:
+        return _covered_account(base, head, num, gate, above)
+    new = _new_log(text, head_text) if head_text else []
+    key = _gate_key(gate)
+    took = next((r for r in reversed(new) if _gate_key(r.get("gate", "")) == key and r["kind"] in
+                 ("gate-applied", "gate-found-done", "gate-lifted")), None)
+    declared_off = ledger_not_answers(base.readme)
+    said = answer_standing(text, gate, declared_off)
+    answered = said is not None and not _answers_nothing(said["words"], declared_off)
+    took_kind = took["kind"] if took else None
+    if answered and head_text is not None and num not in head.open:
+        return None  # the archive ends a gate the person has answered
+    if took_kind == "gate-applied":
+        was = {p.lower() for p in ledger_people(base.readme) or []}
+        now = {p.lower() for p in ledger_people(head.readme) or []}
+        if answered or (person.lower() not in was
+                        and any(who.lower() in now for _, who, _ in _gates_of(head.open.get(num)))):
+            return None
+        return ("tripwire-applied", f"{tid} takes {gate} off as gate applied, and no answer of the person's stood on "
+                "it at the base" + ("" if said is None else f" but {said['words']!r}, which answers nothing"))
+    if took_kind == "gate-found-done":
+        sections = _sections_of(text)
+        written = _gate_written(text, _record(text), kind)
+        if kind == "step" and not (written["look"] or "answers" in sections or "lifts" in sections):
+            return None
+        return ("tripwire-found", f"{tid} takes {gate} off as found done: only a plain step is found done, and "
+                f"this is a {'question' if kind == 'decision' else 'look'}")
+    if took_kind == "gate-lifted" and took.get("via") == "answer":
+        why = _person_road(base, head, num, gate, took)
+        return None if why is None else ("tripwire-road", f"{tid} lifts {gate}, and not by the person's own write: "
+                                         f"{why}")
+    where = "is archived with" if head_text is not None and num not in head.open else "drops"
+    return ("tripwire-unanswered", f"{tid} {where} {gate} with no answer logged — a person's gate goes by their own "
+            "answer, by gate applied once they have answered, or a plain step by gate found done")
+
+
+def _covered_account(base: _Tree, head: _Tree, num: int, gate: str, above: str) -> tuple[str, str] | None:
+    """``_account()`` for a covered part, read through the entry ``above`` that covers it at the base."""
+    text = base.open[num]
+    tid = _record(text)["id"]
+    top = _record(above)["id"]
+    n = _num(top)
+    head_text = head.open.get(num, head.closed.get(num))
+    new = _new_log(text, head_text)
+    key = _gate_key(gate)
+    took = next((r for r in reversed(new) if _gate_key(r.get("gate", "")) == key
+                 and r["kind"] in ("gate-applied", "gate-lifted")), None)
+
+    def refused(why: str) -> tuple[str, str]:
+        return "tripwire-covered", f"{tid} drops {gate}, which {top}'s question covers, {why}"
+    if took is None:
+        return refused("with no gate applied or gate lifted line")
+    now = head.open.get(n)
+    there = head.open.get(n, head.closed.get(n))
+    if took["kind"] == "gate-lifted":
+        lifted = next((r for r in reversed(_new_log(above, there) if there else []) if r["kind"] == "gate-lifted"
+                       and r.get("via") == "answer" and _gate_key(r["gate"]) == key), None)
+        if lifted is None or _holds(now, gate):
+            return refused(f"and {top} takes no answer that lifts it")
+        why = _person_road(base, head, n, lifted["gate"], lifted, only=num)
+        return None if why is None else refused(f"and {top}'s answer does not stand: {why}")
+    declared_off = ledger_not_answers(base.readme)
+    said = answer_standing(above, gate, declared_off)
+    if said is None or _answers_nothing(said["words"], declared_off):
+        return refused(f"and no answer of the person's stood on {top}'s at the base")
+    if now is None or not _holds(now, gate):
+        return None
+    again = any(r["kind"] == "asked-again" and _gate_key(r["gate"]) == key for r in _new_log(above, now))
+    if again and _num(tid) not in _listed_parts(now):
+        return None
+    return refused(f"while {top}'s question still stands and was not asked again without it")
+
+
+def _moved_tripwire(base: _Tree, head: _Tree) -> list[tuple[str, str]]:
+    """``tripwire()`` where the base declares ``MOVED_MAJOR``."""
+    flags = []
+    for num in sorted(base.open):
+        here = head.open.get(num)
+        for kind, person, gate in _gates_of(base.open[num]):
+            if not _holds(here, gate) and (flag := _account(base, head, num, kind, person, gate)):
+                flags.append(flag)
+    return flags
+
+
+def _parted(head: _Tree, base: _Tree, num: int, tid: str, gate: str) -> bool:
+    """Whether the head holds ``gate`` on an entry ``migrate-body`` parted from entry ``num``."""
+    note = PARTED_NOTE.format(tid=tid)
+    for n, text in head.open.items():
+        parent, _ = parse_part_of(_record(text)["part_of_raw"])
+        why = next(iter(_sections_of(text).get("why", [])), "")
+        if n not in base.open and parent and "#" not in parent and _num(parent) == num \
+                and why.lower().startswith(note.lower()) and _holds(text, gate):
+            return True
+    return False
+
+
+def _moved_additions(base: _Tree, head: _Tree) -> list[tuple[str, str]]:
+    """``uncovered_decisions()``'s refusals where the head declares ``MOVED_MAJOR``: each person's gate the diff
+    adds (SPEC *A gate a pull request adds*)."""
+    out = []
+    listed = {p.lower() for p in ledger_people(head.readme) or []}
+    for num in sorted(head.open):
+        text = head.open[num]
+        e = _record(text)
+        was = base.open.get(num)
+        if was is None:
+            was = _twin(num, text, base.open, head)
+        gates = _gates_of(text)
+        gained = [x for x in gates if not _holds(was, x[2])]
+        if not gained:
+            continue
+        tid = e["id"]
+        if len(gates) > 1:
+            out.append(("gate-second", f"{tid} would carry {' and '.join(g for _, _, g in gates)} — one person's "
+                        "gate at a time: give what comes second an entry of its own"))
+        for kind, who, gate in gained:
+            if kind == "decision" and _cover_of(head, text, who) is not None:
+                continue  # the sentence, the answers and the person are the covering entry's to have
+            written = _gate_written(text, e, kind)
+            if written["sentence"] is None:
+                out.append(("gate-no-sentence", f"{tid} gains {gate} with no sentence — write its "
+                            + ("**Ask:**" if kind == "decision" else "**Step:** or **Last step:**, one of them")))
+            offered = written["answers"]
+            if kind == "decision" and not (offered and any(
+                    _lifting(split_answer(a)[0], offered["lifts"], offered["answers"]) for a in offered["answers"])):
+                out.append(("gate-no-lift", f"{tid} gains {gate} with no answer that lifts it — give it "
+                            "**Answers:** of which one is in its **Lifts:**, or is Go where it has none"))
+            if who.lower() not in listed:
+                out.append(("gate-person-unknown", f"{tid} gains {gate}, and the ledger's `People:` does not list "
+                            f"{who}"))
+    return out
+
+
 @_tree_scoped
 def tripwire(base_tree: Mapping[str, str], head_tree: Mapping[str, str], subject: str, repo: str) -> list[tuple[str, str]]:
     """The tripwire on a `decision (<p>)` removed (v2.4, SPEC *The merge gate's verdicts*): ``[(kind, text)]``,
-    each a removal the diff does not account for. It runs on every PR, the ``set by=`` route included. Trees map
+    each a removal the diff does not account for. Where the base declares ``MOVED_MAJOR`` (v4.0, SPEC *The merge
+    check of a moved ledger*) it judges each person's gate, a step too, from the ledger alone, and ``subject`` and
+    the board are read by nothing; a pull request that moves a repo is judged as below, but for a gate
+    ``migrate-body`` parted onto a new entry, and no subject exempts it. What follows is a repo that has not moved. It runs on every PR, the ``set by=`` route included. Trees map
     each path to its text, the ledger and this repo's board at SPEC's paths, the board read through
     ``load_board()`` (v3.0); only this repo's own board is read, at the base and at the head, never another
     repo's, so the verdict is the same on every machine. A base item is matched to its head counterpart by id
@@ -9957,7 +10289,11 @@ def tripwire(base_tree: Mapping[str, str], head_tree: Mapping[str, str], subject
     entries)``). The tripwire is forgeable, and says so: a well-formed hand edit passes it, and review is the
     backstop."""
     _check_repo(repo)
-    if MIGRATE_SUBJECT_RE.match(subject or ""):
+    base, head = _moved_tree(base_tree), _moved_tree(head_tree)
+    if base.major >= MOVED_MAJOR:
+        return _moved_tripwire(base, head)
+    moving = head.major >= MOVED_MAJOR  # the pull request that moves a repo: no subject exempts it
+    if not moving and MIGRATE_SUBJECT_RE.match(subject or ""):
         return []
     b_open, _, _ = _tree_ledger(base_tree)
     h_open, _, _ = _tree_ledger(head_tree)
@@ -9979,7 +10315,7 @@ def tripwire(base_tree: Mapping[str, str], head_tree: Mapping[str, str], subject
         new = _new_log(btext, htext)
         for gate in _decisions(btext):
             key = _gate_key(gate)
-            if _carried(htext, gate) is not None:
+            if _carried(htext, gate) is not None or (moving and _parted(head, base, num, tid, gate)):
                 continue
             person = GATE_DECISION_RE.match(gate).group("who").strip()
             if any((r["kind"] == "gate-reassigned" and _gate_key(r["gate"]) == key)
@@ -10058,7 +10394,10 @@ def tripwire(base_tree: Mapping[str, str], head_tree: Mapping[str, str], subject
 def uncovered_decisions(base_tree: Mapping[str, str], head_tree: Mapping[str, str], boards: Sequence[Sequence],
                         repo: str) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
     """The merge gate's coverage check (v2.4, SPEC *The merge gate's verdicts*): ``(refusals, flags)``, each
-    ``[(kind, text)]``. ``boards`` are the other repos' boards read (the sweep's triples); this repo's own board is
+    ``[(kind, text)]``. Where the base or the head declares ``MOVED_MAJOR`` (v4.0, SPEC *The merge check of a moved
+    ledger*) it asks for no board item and ``boards`` is read by nothing: it refuses a person's gate the diff adds
+    that lacks what such a gate needs, or that is an entry's second, and, on the pull request that moves a repo, a
+    board that still holds more than notes. ``flags`` is then empty. What follows is a repo that has not moved. ``boards`` are the other repos' boards read (the sweep's triples); this repo's own board is
     read from ``head_tree`` in place of any that names it. A `decision (<p>)` an open entry gains in the diff
     (v3.0: one a base entry held in the old form, ``decision (<p>) <text>``, is gained) is refused when this
     repo's board lists ``<p>`` on `People:` and no item on it covers the gate (covers(),
@@ -10072,6 +10411,15 @@ def uncovered_decisions(base_tree: Mapping[str, str], head_tree: Mapping[str, st
     neither refused nor flagged as above: it is flagged ``decision-deferred`` alone. Refusals rest on this repo's own board alone.
     ``boards`` is ``[(origin_url, basename, Board)]`` (v3.0), each read through ``load_board()``."""
     _check_repo(repo)
+    base, head = _moved_tree(base_tree), _moved_tree(head_tree)
+    if base.major >= MOVED_MAJOR or head.major >= MOVED_MAJOR:
+        refused = _moved_additions(base, head)
+        if base.major < MOVED_MAJOR:
+            refused += [("move-board", f"the pull request moves the repo and the board still holds "
+                         f"{it.id or 'an item'} (Kind: {it.kind or 'none'}) — a moved repo's board holds notes alone: "
+                         "move it with take-board") for it in _tree_board(head_tree, repo)[2].items
+                        if it.kind != "fyi"]
+        return refused, []
     own = _tree_board(head_tree, repo)
     mine = _own_board(boards, repo)
     reads = [own, *[b for b in boards if b is not mine]]
