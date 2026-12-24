@@ -5855,7 +5855,7 @@ def body_problems(text: str) -> list[tuple[str, str, str]] | None:
         why = {
             "form": f"the {nth} {f'`**{key}**`' if key else 'nameless'} lead is not a strict `**Name:**` (lead-form), "
                     f"so it opens no section: write it `**{key or 'Name'}:**` to make it one (ledger.py migrate-body "
-                    "respells it), or reword the paragraph to open with words",
+                    "respells it, or refuses and says why), or reword the paragraph to open with words",
             "glued": f"the {nth} {lead} lead is glued to the line above, so it opens no section (glued-lead): add a "
                      "blank line above it to make it the section its writer meant (migrate-body does), or reword the "
                      "line so it does not open with a lead",
@@ -5933,6 +5933,17 @@ def _respelled(bold: str) -> str:
     return name.rstrip()
 
 
+def _closer_opens(bold: str, after: str, rest: str) -> bool:
+    """Whether the ``**`` that ends a bold opening in fact opens another bold run (v4.0, TD-404, migrate-body):
+    ``bold`` is the text before it, ``after`` what follows it on its line, ``rest`` its paragraph from there on.
+    It does when something but whitespace follows it, another ``**`` comes later, and it cannot close: a space or an
+    opening bracket is before it, or punctuation before it and a letter or digit after it."""
+    if not after or after[0].isspace() or "**" not in rest:
+        return False
+    last = bold[-1]
+    return last.isspace() or last in "([{" or (not last.isalnum() and after[0].isalnum())
+
+
 def migrate_body(text: str, declared_fields=()) -> str:
     """One entry rewritten so ``check()`` flags none of the body's four kinds (v3.3, SPEC *The ledger writer*,
     ``migrate-body``), in ``canonical()`` form; ``text`` itself when it needs no declared rewrite (already
@@ -5941,7 +5952,9 @@ def migrate_body(text: str, declared_fields=()) -> str:
     byte, under a ``**Context:**`` lead after it. Raises Refused for an entry ``_entry_parts()`` refuses, and on an
     entry with a fault for: ``fence-open``; an indented or quoted Ask; a label with no name, or one whose respelling
     changes its key to another section's, a name this format reads or a header name (``declared_fields``: the
-    ledger's ``Fields:``); a comment inside a label's bold run; two Asks (one whose lead is inside a comment is not counted,
+    ledger's ``Fields:``); a bold opening whose closing ``**`` opens another bold run, or one that runs on into its
+    paragraph (it ends in no ``.`` or ``:``, has no ``:`` after it, and names no section this format reads, no header
+    and no declared field) (v4.0); a comment inside a label's bold run; two Asks (one whose lead is inside a comment is not counted,
     v3.6); an Ask whose lead's line is empty, whose first paragraph holds a list or a fence, or that must be joined and holds a comment, a code span, a line that is
     not plain text or a hard break; a Context beside an Ask with more to move (one whose lead is inside a comment is
     not counted, v4.0); and a rewrite that would not read
@@ -5977,6 +5990,14 @@ def migrate_body(text: str, declared_fields=()) -> str:
                 if any(s < rows[x]["at"] + first.end() and e > rows[x]["at"]
                        for s, e in (c.span() for c in COMMENT_RE.finditer(body))):
                     raise Refused(f"{tid}: a comment inside the label {lines[x][:first.end()]!r} — fix it by hand")
+                stop = next((i for i in range(x + 1, len(rows)) if rows[i]["blank"] and not rows[i]["hidden"]),
+                            len(rows))
+                words = rows[x]["outside"][first.end():]
+                more = [rows[i]["outside"] for i in range(x + 1, stop) if rows[i]["kind"] == "text"]
+                if _closer_opens(bold, words, "\n".join([words, *more])):
+                    raise Refused(f"{tid}: the `**` that ends {lines[x][:first.end()]!r} opens another bold run — write "
+                                  "`**Name:**` with no bold inside it if it is a section, else open the paragraph with "
+                                  "words or drop the bold, by hand")
                 name = _respelled(bold)
                 if not name:
                     raise Refused(f"{tid}: the label {lines[x][:first.end()]!r} has no name to respell — reword it by "
@@ -5988,6 +6009,11 @@ def migrate_body(text: str, declared_fields=()) -> str:
                     raise Refused(f"{tid}: respelling {lines[x][:first.end()]!r} as **{name}:** would make it "
                                   f"{'another section of the entry' if new not in reads else 'a section this format reads'}"
                                   " — reword it by hand")
+                labelled = bold.strip().endswith((".", ":")) or words.startswith(":")
+                if not (labelled or new in reads or new.startswith("event (")) and (words.strip() or more):
+                    raise Refused(f"{tid}: the bold opening {lines[x][:first.end()]!r} runs on into its paragraph, so "
+                                  f"it may be no label — write **{name}:** if it is a section, else open the paragraph "
+                                  "with words or drop the bold, by hand")
                 after = after[1:] if after.startswith(":") else after
                 tail = lines[x][first.end():]
                 lines[x] = f"**{name}:**{tail[1:] if tail.startswith(':') else tail}"

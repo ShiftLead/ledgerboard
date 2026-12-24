@@ -2641,7 +2641,7 @@ bytes of the file it names.
   `lead-form`, `glued-lead` or `field-lines`, keeping each section's text and order as v3 read them (from v4.0 this writer alone still reads
   a `lead-form` paragraph as the section its writer meant, so a ledger that meets v4.0 unmigrated is still cured): a lead
   with no colon gains one inside the bold (`**Done when** x` → `**Done when:** x`; a label's trailing `.` or `:` inside the
-  bold, and one `:` after it, give way to the colon), a glued lead gains a blank line above it, and an `Ask` of more than
+  bold, and one `:` after it, give way to the colon), but not every bold opening is a label (below); a glued lead gains a blank line above it, and an `Ask` of more than
   one line keeps its first paragraph joined to one line and moves the rest, as written, under a
   `**Context:**` lead after it (an entry that already has a `Context` section is refused; v4.0: one whose lead lies
   inside a comment is not counted, *The body's shape*). A glued lead's and
@@ -2665,6 +2665,25 @@ bytes of the file it names.
   a respelling to a name this format reads that the label was not; the result is `canonical()`'s, and no
   `gate()` runs. `--plan` prints the plan as every write does; `refused` lists `{path, why}`; exit 1 when it
   refuses any, or with `--check` when it would change any, as `fmt`.
+
+  **Which bold openings are respelled** (v4.0). Nothing in the text says for certain which bold run is a label, so
+  `migrate-body` respells a `lead-form` opening only where it looks like one, and refuses the entry otherwise, the
+  refusal saying the hand fix: write `**Name:**` if it is a section, else open the paragraph with words or drop the
+  bold. In this order:
+
+  1. Every refusal above stands (a name this format reads that the label was not, as `**Why.**` and
+     `**Tracker.**`, among them).
+  2. **Refused:** a bold run whose closing `**` in fact opens another bold run, as `**Step 2 (90%, **14**
+     tests).**`: something but whitespace follows the `**`, another `**` comes later in the paragraph, and before
+     it is whitespace or an opening bracket (`(`, `[`, `{`), or punctuation with a letter or digit after it.
+  3. **Respelled:** a bold run that ends in `.` or `:` (`**Name.** x`) or has a `:` right after it
+     (`**Name**: x`); one alone in its paragraph, comments aside; and one whose name this format reads, is a header
+     name or is one the ledger's `Fields:` line declares (`**Done when** x`).
+  4. **Refused:** any other, one with text after it in its paragraph, on its line or a later one: `**12 open
+     orders** wait.`, `**Why?** because.`, and a repo's own label with no punctuation (`**Related work** …`).
+
+  A whole bold sentence ending in `.` or `:` (`**We shipped it.** Then we waited.`) has a label's shape and is
+  respelled, so a migration's diff is still read.
 
 **A gated write is refused** when the ledger after it has a `check()` error the ledger before it does not, both checked
 against one `old`: the ledger text of `--base`, else of the ledger as it stands. So a fault already there never
@@ -3667,6 +3686,12 @@ unchanged consumer passes nothing new.
 **v4.0 lets a move or a join take out done cards' rank lines** (TD-401; *The rank*, *The board writer*): no reader
 changes, and `prune` subjects read as before. `plan_rank()` (and `board.py rank`) under `rank` or `join` now takes
 removals beside at least one line set, where it refused any, and names the set ids alone in the subject.
+
+**v4.0 leaves a bold opening that is no label** (TD-404; *The ledger writer*): `migrate-body` refuses an entry
+whose bold opening runs on into its paragraph or whose closing `**` opens another bold run, where v3.5 respelled
+it, putting a colon into the sentence and making the paragraph a section (`**12 open orders:** wait`). So
+`**Why?** because.`, respelled before, is refused. No reading changes. A ledger migrated by an earlier copy keeps
+what that copy wrote, which nothing flags: read its diff.
 
 ## Appendix: grammar
 
