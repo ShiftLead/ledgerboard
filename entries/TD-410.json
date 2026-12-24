@@ -2,19 +2,19 @@
  "id": "TD-410",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-410",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-410",
  "pr": 779,
- "entered_at": "2026-12-24T09:52:22Z",
+ "entered_at": "2026-12-24T09:58:06Z",
  "counts": {
   "build:work-pushed": 4,
   "review:changes-wanted": 2,
-  "review:ship": 1,
+  "review:ship": 2,
   "protected-read:refused": 1
  },
- "moves": 8,
- "offers": 1,
+ "moves": 9,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -22,7 +22,7 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "ae69df562260b204a5a592250aeef5de9bf985f4",
+   "head": "9e084109af77fdb8643979c125c5d0a310559cac",
    "stage": "review",
    "outcome": "ship"
   },
@@ -413,6 +413,59 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T09:52:22Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 9e084109 against TD-410's Done when and ShiftLead design 4.4b's table and refusals. Every Done-when case has a fixture and behaves as written; all 614 fixtures and the full unit suite pass on Python 3 here, and removing the main refusals one at a time (covered part, step, a session over a gate, who may answer, #digits, which entries go back to design) or the Part of line fails a fixture each time. The choices the PR lists fit the design. Two minor findings, neither blocking. 1. SPEC.md's record of what each version changes has a 'v4.0 ...' paragraph for each sibling writer change (TD-407, 408, 409, 414) and none for TD-410, so ledger.py done and design, done_entry() and design_entry() are missing from it. 2. Some branches behave correctly when run by hand, but no fixture fails if they are removed: done taking off 'Asks again' with the decision; design refused on a live check with a retired gate such as hold; design refused where the archived Part of entry's Status is outside the closed set; design refused for a --pr below 1; and an archived parent not counting as covering the part.",
+   "by": "ao-ledgerboard-review-td-410",
+   "to": "protected-read",
+   "head": "9e084109af77fdb8643979c125c5d0a310559cac",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-410",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T09:52:28Z",
+    "ended": "2026-12-24T09:58:06Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 421575,
+      "cache_write": 106671,
+      "input": 12,
+      "output": 9582,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.1294
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-6": {
+      "input": 64,
+      "output": 33326,
+      "cache_read": 2899377,
+      "cache_write": 323994,
+      "turns": 32,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 3.8386
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T09:58:06Z"
   }
  ],
  "intent": null,
