@@ -13,12 +13,6 @@
   "reason": "no reading for an hour: the merge gate gave no reading"
  },
  "filing_head": "88d3ac96f82d2d8a12051d63bac275621d299bc6",
- "handed": [
-  {
-   "pr": 790,
-   "read_from": "0d4c277459e2638b6eff401a7a765c3258bd7c89"
-  }
- ],
  "holder": null,
  "offers": 1,
  "read_from": "75524693b6cc65076c3af605201b0867d9ffd0c3",
