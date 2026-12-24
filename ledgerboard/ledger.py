@@ -89,6 +89,7 @@ from . import (
     CADENCE_FIELDS,
     COMMENT_RE,
     ENTRY_FILE_RE,
+    FIELD_RE,
     ID_ITEM_RE,
     LEDGER_ARCHIVE,
     LEDGER_README,
@@ -113,6 +114,7 @@ from . import (
     _real_day,
     _render,
     _sections_of,
+    _stand_in,
     answer_entry,
     applied_gate,
     archive_path,
@@ -213,6 +215,9 @@ class Ledger:
                 raise Unusable("--archive is a v1 ledger's; a v2 directory holds its archive/")
             files = {}
             for d in (path, _join(path, LEDGER_ARCHIVE), _join(path, UNNUMBERED_DIR)):
+                # unnumbered/ is a moved ledger's: below 4 it is nothing of the ledger's (the README is read first)
+                if d.endswith(UNNUMBERED_DIR) and format_major(files.get(_join(path, LEDGER_README), "")) < MOVED_MAJOR:
+                    continue
                 if os.path.isdir(d):
                     try:
                         names = sorted(os.listdir(d))
@@ -463,6 +468,47 @@ def _unnumbered_name(led: Ledger, day: str, nonce: str | None) -> str:
     return name
 
 
+def _referrers(led: Ledger) -> list[str]:
+    """The files that can name another entry and are rewritten when its id changes: the entry files, open and
+    archived, and those with no number yet."""
+    d = os.path.normpath(_join(led.path, UNNUMBERED_DIR))
+    return [p for p in sorted(led.files) if ENTRY_FILE_RE.match(os.path.basename(p))
+            or os.path.normpath(os.path.dirname(p)) == d and UNNUMBERED_FILE_RE.fullmatch(os.path.basename(p))]
+
+
+def _as_entry(path: str, text: str) -> str:
+    """``text`` of the file at ``path`` as one entry ``edit_entry()`` reads: a file with no number is headed by its
+    stand-in id."""
+    name = os.path.basename(path)
+    if not UNNUMBERED_FILE_RE.fullmatch(name):
+        return text
+    head, _, rest = text.replace("\r\n", "\n").partition("\n")
+    return f"## {_stand_in(name)}: {head[3:].strip()}\n{rest}"
+
+
+def _as_file(path: str, entry: str) -> str:
+    """``_as_entry()`` undone: a file with no number is headed by its title alone again."""
+    name = os.path.basename(path)
+    if not UNNUMBERED_FILE_RE.fullmatch(name):
+        return entry
+    head, _, rest = entry.partition("\n")
+    return f"## {head.removeprefix(f'## {_stand_in(name)}: ')}\n{rest}"
+
+
+def _with_take(entry: str, take: str) -> str:
+    """``entry`` with ``**Id take:** <take>`` the first line of the paragraph below its heading, in place of any that
+    paragraph holds, and nothing else rewritten: for an entry too faulty to be rendered."""
+    lines = entry.split("\n")
+    i = 1
+    while i < len(lines) and not lines[i].strip():
+        i += 1
+    j = i
+    while j < len(lines) and lines[j].strip():
+        j += 1
+    kept = [x for x in lines[i:j] if not ((m := FIELD_RE.match(x)) and field_key(m.group(1)) == "id take")]
+    return "\n".join([*lines[:i], f"**Id take:** {take}", *kept, *lines[j:]])
+
+
 def plan_new(led: Ledger, tid: str | None, title: str, fields: Sequence[tuple[str, str]],
              sections: Sequence[tuple[str, str]], *, take: str | None = None, filed: Mapping | None = None,
              step: Mapping | None = None, question: Mapping | None = None, person: str | None = None,
@@ -492,8 +538,7 @@ def plan_new(led: Ledger, tid: str | None, title: str, fields: Sequence[tuple[st
             raise Unusable("an entry with no number has taken none: give no take")
         name = _unnumbered_name(led, _today(today), nonce)
         file = f"{UNNUMBERED_DIR}/{name}"
-        # built under a stand-in the heading then loses
-        tid = f"TD-{name[:10].replace('-', '')}{int(name[11:19], 16):010d}"
+        tid = _stand_in(name)  # built under a stand-in the heading then loses
     tid = tid_of(tid, prefixes(text))
     files = {int(m.group(1)) for p in led.files if (m := ENTRY_FILE_RE.match(os.path.basename(p)))}
     if _num(tid) in heading_nums(text) | heading_nums(arch) | files:
@@ -567,7 +612,8 @@ def plan_number(led: Ledger, gives: Sequence[tuple[str, str, str | None]], *, al
     file moves to ``<ledger>/<id>.md``, headed ``## <id>: <title>``, with ``Id take`` where there is a nonce; its
     relative links are rewritten for there, and every link to it, in the ledger and in ``also``, pointed at its new
     path. A file that is gone is passed over, its id unused, so a second run writes nothing. A flag the file had with
-    no number never refuses the write. ``Plan.info`` holds ``numbered`` ([{file, id}]) and ``gone`` (files)."""
+    no number never refuses the write: one too faulty to be rendered, or with an ``Id take`` of its own, gets the
+    take's line and is otherwise left as written. ``Plan.info`` holds ``numbered`` ([{file, id}]) and ``gone`` (files)."""
     _writable(led)
     text, arch = led.texts()
     if format_major(text) < MOVED_MAJOR:
@@ -579,7 +625,7 @@ def plan_number(led: Ledger, gives: Sequence[tuple[str, str, str | None]], *, al
     files_seen: set[str] = set()
     changes: dict[str, str | None] = {}
     moved: dict[str, str] = {}
-    numbered, gone, renamed = [], [], {}
+    numbered, gone, renamed, said = [], [], {}, []
     for given, tid, take in gives:
         name = os.path.basename(given)
         if not UNNUMBERED_FILE_RE.fullmatch(name):
@@ -602,13 +648,15 @@ def plan_number(led: Ledger, gives: Sequence[tuple[str, str, str | None]], *, al
         title = entry.partition("\n")[0][3:].strip()
         entry = f"## {tid}: {title}\n" + entry.partition("\n")[2]
         if take is not None:
-            try:
-                _, header, body = _entry_parts(entry)
-            except Refused as e:
-                raise Refused(f"{file}: {e}") from None
-            if any(field_key(n) == "id take" for n, _ in header):
-                raise Refused(f"{file}: it has an Id take already")
-            entry = _render(tid, title, [*header, ("Id take", take)], body)
+            if "id take" in entries(entry)[0]["fields"]:
+                said.append(f"{file}: the Id take it had is replaced by {tid}'s")
+                entry = _with_take(entry, take)
+            else:
+                try:
+                    _, header, body = _entry_parts(entry)
+                    entry = _render(tid, title, [*header, ("Id take", take)], body)
+                except Refused:  # a fault it had is no reason to leave it, and the others, with no number
+                    entry = _with_take(entry, take)
         dst = _join(led.path, f"{tid}.md")
         changes[src], changes[dst] = None, entry
         moved[src] = dst
@@ -618,7 +666,7 @@ def plan_number(led: Ledger, gives: Sequence[tuple[str, str, str | None]], *, al
         changes[dst] = relink(changes[dst], os.path.dirname(src), os.path.dirname(dst), moved)
     changes = _relinked(led, changes, also, moved) if moved else changes
     notes = _gated(led, changes, also, base=base, resolve=resolve, today=day, renamed=renamed) if moved else []
-    return Plan("number", None, changes, {"numbered": numbered, "gone": gone, "notes": notes})
+    return Plan("number", None, changes, {"numbered": numbered, "gone": gone, "notes": [*said, *notes]})
 
 
 def _open_entry(led: Ledger, tid: str, why: str = "it is edited only once reopened") -> tuple[str, str]:
@@ -1069,9 +1117,13 @@ def plan_archive(led: Ledger, tid: str, why: str, *, pr: int | None = None, poin
                  os.path.dirname(dst), {path: dst})
     changes: dict[str, str | None] = {path: None, dst: out}
     for dep in plan["rewire"]:
-        p, _ = led.entry_file(dep)
+        p = _join(led.path, dep) if dep.startswith(f"{UNNUMBERED_DIR}/") else led.entry_file(dep)[0]
         with prefixed(_names(led)):  # v4.0: only this ledger's prefixes name the entry
-            changes[p] = edit_entry(led.files[p], "rename_ref", old=tid, new=plan["successor"])
+            try:
+                got = edit_entry(_as_entry(p, led.files[p]), "rename_ref", old=tid, new=plan["successor"])
+            except Refused as e:
+                raise Refused(f"{p} names {tid}, and {e}") from None
+        changes[p] = _as_file(p, got)
     changes = _relinked(led, changes, also, {path: dst})
     _parts_left(led, changes)
     notes = _gated(led, changes, also, base=base, resolve=resolve, today=day)
@@ -1130,9 +1182,10 @@ def plan_renumber(led: Ledger, tid: str, new: str, *, take: str | None = None, a
     out = relink(out, os.path.dirname(path), os.path.dirname(dst), {path: dst})
     changes: dict[str, str | None] = {path: None, dst: out}
     rx = re.compile(rf"(?:{'|'.join(_names(led))})-0*{_num(old)}(?!\d)")
-    for p, t in sorted(led.files.items()):
-        if p == path or not ENTRY_FILE_RE.match(os.path.basename(p)) or not rx.search(t):
+    for p in _referrers(led):
+        if p == path or not rx.search(led.files[p]):
             continue
+        t = _as_entry(p, led.files[p])
         try:
             with prefixed(_names(led)):  # v4.0
                 got = edit_entry(t, "rename_ref", old=old, new=new)
@@ -1147,7 +1200,7 @@ def plan_renumber(led: Ledger, tid: str, new: str, *, take: str | None = None, a
                 continue  # names it in prose only, which is listed below
             raise Refused(f"{p} names {old}, and {e}") from None
         if not same:
-            changes[p] = got
+            changes[p] = _as_file(p, got)
     rank_file = rank_path(led.path)
     rank_text = led.read(rank_file)
     key = next((k for t, k in rank(rank_text or "", _names(led))[0].items() if _num(t) == _num(old)), None)

@@ -252,7 +252,9 @@ Fixtures, each an invented input and its expected JSON:
   ``blockers-archived`` among their ``notes`` (v4.0, TD-255). ``prefix_*`` (v4.0, TD-389): the ``Prefix:`` line
   written first, its name changed with the old one kept, and refused on a ledger below 4. ``new_unnumbered_*``,
   ``number_*`` and ``*_unnumbered*`` (v4.0, TD-409): an entry filed with no number and its refusals, numbers given to
-  several files in one write, a file already gone, and an entry that names one flagged and refused.
+  several files in one write, faulty ones with their takes among them (``number_faulty_take``), a file already gone, an
+  entry that names one flagged and refused, what such a file names rewritten by ``renumber`` and a supersede and
+  holding a drop, the card order it has no place in, and a ledger below 4 that does not read ``unnumbered/``.
 - ``status/cases.json`` → ``status/expected.json`` (v2.7; ``migrate/``'s ``status_problem`` group until v3.0, which
   removed ``migrate_entry()``): ``status_problem()`` of each form, in its place and out of it.
 - ``person_text/cases.json`` → ``person_text/expected.json`` (v3.2): *Text a person reads* — each case a call

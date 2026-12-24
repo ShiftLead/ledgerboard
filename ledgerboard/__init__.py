@@ -125,6 +125,12 @@ def _numbered_part(text: str) -> str:
     return text[: m.start()] if m else text
 
 
+def _stand_in(name: str) -> str:
+    """The stand-in id of the file ``name``, ``<YYYY-MM-DD>-<8 hex>.md``."""
+    m = UNNUMBERED_FILE_RE.fullmatch(name)
+    return f"{TD_PREFIX}-{m['day'].replace('-', '')}{int(m['nonce'], 16):010d}"
+
+
 def _placeheld(text: str) -> tuple[str, dict[str, str]]:
     """(``text`` with each entry with no number yet headed by a stand-in id, {stand-in: its file}), so that the
     readers of entries read it too. A stand-in is 18 digits made from the file's name: no counter gives one, and one
@@ -132,7 +138,7 @@ def _placeheld(text: str) -> tuple[str, dict[str, str]]:
     files: dict[str, str] = {}
 
     def held(m: re.Match) -> str:
-        stand_in = f"{TD_PREFIX}-{m['day'].replace('-', '')}{int(m['nonce'], 16):010d}"
+        stand_in = _stand_in(f"{m['day']}-{m['nonce']}.md")
         files[stand_in] = m["file"]
         return f"## {stand_in}: {m['title']}"
     return UNNUMBERED_RE.sub(held, text), files
@@ -977,11 +983,9 @@ def pickable(ledger: str, archive: str, resolve: Resolve | None = None, undeclar
     An entry with no number yet (v4.0) has no record, and is never offered; it is an open part of the entry it is
     ``Part of`` all the same, so that one is not pickable, and ``parts_open`` and the flags name its file."""
     ledger, files = _placeheld(ledger)
-    got = _pickable(ledger, archive, resolve, undeclared, rank_text, repo, today)
+    got = _pickable(ledger, archive, resolve, undeclared, rank_text, repo, today, hidden=files)
     if not files:
         return got
-    for key in ("pickable", "blocked", "entries"):
-        got[key] = [r for r in got[key] if r["id"] not in files]
     for r in got["entries"]:
         r["parts_open"] = [files.get(t, t) for t in r["parts_open"]]
         r["parts_gates"] = {g: [files.get(t, t) for t in kids] for g, kids in r["parts_gates"].items()}
@@ -991,8 +995,9 @@ def pickable(ledger: str, archive: str, resolve: Resolve | None = None, undeclar
 
 
 def _pickable(ledger: str, archive: str, resolve: Resolve | None, undeclared: bool, rank_text: str | None,
-              repo: str, today: date | str) -> dict:
-    """``pickable()``, worked out, of a ledger text with no unmarked entry left."""
+              repo: str, today: date | str, hidden: Mapping[str, str]) -> dict:
+    """``pickable()``, worked out, of a ledger text with no unmarked entry left. An entry of ``hidden`` (one with no
+    number yet) is judged and holds its parent, and has no record and no place in a card."""
     try:
         day = utc_day(today, "pickable()'s today")
     except Refused as why:
@@ -1201,7 +1206,9 @@ def _pickable(ledger: str, archive: str, resolve: Resolve | None, undeclared: bo
                 if kid not in carriers:  # a gate written twice on one part is one carrier
                     carriers.append(kid)
         by_id[par]["parts_gates"] = pg
-    order = _card_order(live, keys, lined, parent_of, names)
+    order = _card_order([e for e in live if e["id"] not in hidden], keys, lined,
+                        {c: p for c, p in parent_of.items() if c not in hidden}, names)
+    pick, blocked = ([r for r in lst if r["id"] not in hidden] for lst in (pick, blocked))
     for r in pick + blocked:
         r["card_key"] = order[r["id"]][1]
     for lst in (pick, blocked):
@@ -1543,7 +1550,10 @@ def _after_id(text: str, tid: str) -> str:
 
 def _left_with_open_parts(old: str, ledger: str) -> list[dict]:
     """``archive-open-parts`` (v2.2): each id in ``old`` and not in ``ledger`` (by number) that an open
-    entry of ``ledger`` is still Part of — the parent archived, or renumbered, ahead of its parts."""
+    entry of ``ledger`` is still Part of — the parent archived, or renumbered, ahead of its parts. An entry with no
+    number yet is such a part, named by its file."""
+    old, _ = _placeheld(old)
+    ledger, files = _placeheld(ledger)
     live = entries(ledger)
     names = prefixes(ledger)
     now = {_num(e["id"]) for e in live}
@@ -1555,7 +1565,7 @@ def _left_with_open_parts(old: str, ledger: str) -> list[dict]:
     for e in live:
         par = parse_part_of(e["part_of_raw"])[0]
         if par and _num(par) in left and _prefix_of(par) in names:
-            parts.setdefault(_num(par), []).append(e["id"])
+            parts.setdefault(_num(par), []).append(files.get(e["id"], e["id"]))
     return [{"level": "error", "id": left[n], "field": "part of", "kind": "archive-open-parts", "standing": False,
              "text": f"⚠ {left[n]}: left the ledger while {', '.join(ps)} {'is' if len(ps) == 1 else 'are'} still "
                      "Part of it — archive its parts first, or point their Part of at its new id or another parent"}
@@ -5726,7 +5736,8 @@ def v2_problems(path: str, ls: Ls, read: Read) -> list[str]:
                 out.append(f"{rel}: must open with its one `## {_prefix_of(n)}-{want}:` heading "
                            f"(found {', '.join(h[0] for h in heads) or 'none'})")
     d = _sub(path, UNNUMBERED_DIR)
-    for n in sorted(ls(d) or []):
+    moved = format_major(read(_sub(path, LEDGER_README)) or "") >= MOVED_MAJOR
+    for n in sorted((ls(d) or []) if moved else []):
         if not n.endswith(".md") or n == LEDGER_README:
             continue
         rel = _sub(d, n)
@@ -6564,15 +6575,20 @@ def archive_plan(ledger: str, archive: str, tid: str, *, superseded_by: str | No
       Resolved: refused when it names no entry (or one the resolver cannot answer), ends in Dropped or in a
       Status word this reader does not know (TD-039), loops,
       or is ``tid`` itself or one of its dependents (which would block on itself). ``rewire``: the
-      dependents, each to get ``edit_entry(…, "rename_ref", old=tid, new=successor)`` in the same change."""
+      dependents, each to get ``edit_entry(…, "rename_ref", old=tid, new=successor)`` in the same change.
+
+    A dependent with no number yet (v4.0) is named, in ``rewire`` and in a refusal, by its file,
+    ``unnumbered/<name>.md``."""
+    ledger, files = _placeheld(ledger)
     if not _is_id(tid) or not any(_num(e["id"]) == _num(tid) for e in entries(ledger)):
         raise Refused(f"{tid!r} names no open entry")
     deps = dependents(ledger, tid)
+    named = [files.get(d, d) for d in deps]
     if dropped and superseded_by is not None:
         raise Refused("an entry is dropped or superseded, not both")
     if dropped:
         if deps:
-            raise Refused(f"{tid} cannot be dropped while {', '.join(deps)} {'is' if len(deps) == 1 else 'are'} "
+            raise Refused(f"{tid} cannot be dropped while {', '.join(named)} {'is' if len(deps) == 1 else 'are'} "
                           f"Blocked by it — decide each first: drop the blocker, or block it on what replaces {tid}")
         return {"successor": None, "rewire": []}
     if superseded_by is None:
@@ -6600,7 +6616,7 @@ def archive_plan(ledger: str, archive: str, tid: str, *, superseded_by: str | No
         raise Refused(f"the successor {end} {what}{via} — a successor exists, open or Resolved")
     own = [d for d in deps if "#" not in end and _num(d) == _num(end)]
     if own:
-        raise Refused(f"{own[0]} is Blocked by {tid} and is its successor: it would block on itself — name another "
+        raise Refused(f"{files.get(own[0], own[0])} is Blocked by {tid} and is its successor: it would block on itself — name another "
                       "successor, or take the blocker off it first")
     if "#" not in end:  # a successor that waits, through its own blockers, on a dependent would close a loop
         edges = {_num(e["id"]): [_num(x) for x in parse_gates(e["blocked_raw"])["ids"] if "#" not in x]
@@ -6610,12 +6626,12 @@ def archive_plan(ledger: str, archive: str, tid: str, *, superseded_by: str | No
             n = todo.pop()
             for m in edges.get(n, []):
                 if m in dep_nums:
-                    raise Refused(f"the successor {end} waits on {dep_nums[m]}, which is Blocked by {tid}: rewired, "
+                    raise Refused(f"the successor {end} waits on {files.get(dep_nums[m], dep_nums[m])}, which is Blocked by {tid}: rewired, "
                                   "they would block on each other — name another successor, or untangle them first")
                 if m not in seen and m != _num(tid):
                     seen.add(m)
                     todo.append(m)
-    return {"successor": end, "rewire": deps}
+    return {"successor": end, "rewire": named}
 
 
 # ---------------------------------------------------------------------------------------------

@@ -639,8 +639,12 @@ drawn for it.
 - **Who reads it.** `person_needs()` and `check()`, each giving `unnumbered/<name>.md` where an entry's id
   stands: it has its records, and it is judged as an open entry is (so a parent it is `Part of` is not archived from
   under it). `pickable()` gives it no record, so it is never pickable or offered; it is an open part all the same, so
-  the entry it is `Part of` is not picked, and that one's `parts_open` names the file. Every other reader reads
-  headings with ids and passes it by: it is not ranked or swept.
+  the entry it is `Part of` is not picked, and that one's `parts_open` names the file. It has no place in the card
+  order either: it sets no `card_key` and joins no card. `archive_plan()` reads it too (below). Every other reader
+  reads headings with ids and passes it by: it is not ranked or swept.
+- **What it names follows.** `renumber` and an archive as Superseded rewrite its `Blocked by`, `Part of` and Log
+  `while` as they rewrite a numbered entry's, and an archive as Dropped is refused while it is `Blocked by` the
+  entry. `archive_plan()` names it, in `rewire` and in a refusal, by its file.
 - **Nothing may name it**, since its name goes when its number is given: `check()` flags an open entry that writes
   the name (`names-unnumbered`, an error on an entry the edit changed, ℹ and standing on one it left alone).
 - **It takes no press.** Every writer of a gate, an answer or an edit names an entry by its id, so a question or a
@@ -2732,7 +2736,10 @@ bytes of the file it names.
   `## TD-n: <title>`, its relative links rewritten for there and every link to it, in the ledger's files and
   `--also`'s, pointed at it. An id the ledger or its archive holds, or given twice, refuses the whole write. **A file
   that is gone is passed over**, its id unused, so a second caller writes nothing and exits 0. A flag the file had
-  with no number never refuses it (`gate(renamed=)`). It prints `numbered` (`{file, id}` each) and `gone`. Taking
+  with no number never refuses it (`gate(renamed=)`): a file whose header the writer cannot render (a field twice, a
+  first paragraph that is none), or which holds an `Id take` of its own, gets the take's `Id take` line as the first
+  of the paragraph below its heading, in place of any there, and is otherwise left as written; a replaced one is a
+  note. It prints `numbered` (`{file, id}` each) and `gone`. Taking
   the ids, git and the pull request are the caller's;
 - **`set`, `note`, `edit`** — one edit of an open entry, or for `note` (v2.8) of an archived one too
   (`edit_entry()`): `set TD-n` takes `new`'s field flags (an
@@ -3988,7 +3995,7 @@ what that copy wrote, which nothing flags: read its diff.
 
 **v4.0 files an entry with no number** (TD-409; *A moved ledger*): `unnumbered/` in a ledger at 4, which `load()`,
 `person_needs()`, `check()`, `pickable()` and `v2_problems()` read; `ledger.py new --unnumbered` and `number`; the flag
-`names-unnumbered`. A ledger below 4 is read and written as before.
+`names-unnumbered`. A ledger below 4 is read and written as before: its `unnumbered/` is not read.
 
 ## Appendix: grammar
 
