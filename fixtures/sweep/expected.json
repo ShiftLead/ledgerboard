@@ -2892,6 +2892,19 @@
     }
    }
   },
+  "ask: a case's urls sets a board's pick key": {
+   "2026-11-03": {
+    "to_file": {
+     "a.example/acme/alpha": [
+      [
+       "decide",
+       "acme/widgets#TD-1 decision (pat)",
+       "An invented entry"
+      ]
+     ]
+    }
+   }
+  },
   "ask: this repo's board is asked on before one with a lower pick key": {
    "2026-11-03": {
     "to_file": {
