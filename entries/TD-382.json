@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-382",
+ "holder": null,
  "branch": "build-td-382",
  "pr": 762,
  "entered_at": "2026-12-24T02:11:16Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "835060f640e0c82656f3dced68abfee3319139f1",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "835060f640e0c82656f3dced68abfee3319139f1",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T02:11:16Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 835060f6. The new fixture does what TD-382 asks: new --context beside an empty --field Ask= on a ledger declaring Ask is refused, exit 2, nothing written. With the non-empty check removed from ledger.py only this case fails (574 passed, 1 failed); as pushed, 575 fixtures and 634 tests pass, ruff and the ledger check are clean.",
+   "by": "ao-ledgerboard-protected-read-td-382",
+   "to": "merge",
+   "head": "835060f640e0c82656f3dced68abfee3319139f1",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-382",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.357 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T02:11:33Z",
+    "ended": "2026-12-24T02:14:12Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 116520,
+      "cache_write": 64527,
+      "input": 6,
+      "output": 2207,
+      "turns": 3,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.5837
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T02:14:12Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-382": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "835060f640e0c82656f3dced68abfee3319139f1",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
