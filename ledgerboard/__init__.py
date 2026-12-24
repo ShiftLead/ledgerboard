@@ -6711,7 +6711,7 @@ LOG_SHAPES = (
     # `<who>` may be `the person's session <name>`, and with no words the line ends after it
     ("sent-back", re.compile(r"sent back to design — by (?P<by>[^;\s](?:[^;]*[^;\s])?)(?:; (?P<why>\S.*))?")),
     ("check-filed", re.compile(rf"check filed: (?P<gate>until \d{{4}}-\d{{2}}-\d{{2}}|event \([a-z0-9-]+\)) — by "
-                               rf"(?P<by>{LOG_TOKEN}); (?P<entry>{ID_SHAPE})")),
+                               rf"(?P<by>{LOG_TOKEN}); (?P<entry>{ID_SHAPE})(?P<lift_closed>, lift closed)?")),
 )
 # The Status words, in two roles: the head words status_notes_to_log() reads (SPEC *The Log*), the four
 # of the target table and the reserved ones v2.5's migrate maps away; and the words an archived blocker's
@@ -6747,7 +6747,7 @@ def log_line(line: str, moved: bool = False) -> dict | None:
 
     v4.0 adds ``answered`` (delegated as above), ``asked-again``, ``gate-applied`` (``covered``, the covering
     entry, where the line says so), ``gate-found-done``, ``sent-back`` and ``check-filed`` (``entry``, the one the
-    gate sweep filed), and a ``kept-waiting`` line's
+    gate sweep filed; ``lift_closed`` where the line ends so), and a ``kept-waiting`` line's
     ``asks_again``; each is read in any ledger. With ``moved`` their prefixes make a line out of shape
     ``malformed``, as the earlier prefixes always do."""
     m = LOG_LINE_RE.match(line.rstrip("\r"))
@@ -7448,7 +7448,8 @@ def edit_entry(text: str, action: str, *, today: date | str | None = None, field
                 if rec and rec["kind"] == "filed" and rec.get("while") and _rename(rec["while"], old, new) != rec["while"]:
                     ln = ln.replace(f", while {rec['while']}: ", f", while {_rename(rec['while'], old, new)}: ", 1)
                 elif rec and rec["kind"] == "check-filed" and _rename(rec["entry"], old, new) != rec["entry"]:
-                    ln = ln.rstrip().removesuffix(rec["entry"]) + _rename(rec["entry"], old, new)
+                    head, _, tail = ln.rpartition(rec["entry"])  # `, lift closed` may follow it
+                    ln = head + _rename(rec["entry"], old, new) + tail
                 lines.append(ln)
             if lines != rest.split("\n"):
                 sections[at] = (sections[at][0], "\n".join([first, *lines]))
@@ -9450,7 +9451,8 @@ def check_build(entry_text: str, gate: str, wrong: str, *, evidence: str | None 
         raise Refused(f"what is wrong with a gate is one of {', '.join(CHECK_WRONG)}, not {wrong!r}")
     e = _entries(entry_text)[0]
     title, said = CHECK_WRONG[wrong]
-    evidence = " ".join(str(evidence or "").split()) or None
+    # free text from a failed check, an error page say: an HTML comment opened in it would be refused or hide it
+    evidence = " ".join(str(evidence or "").split()).replace("<!--", "<! --") or None
     named = f' ("{e["title"]}")' if e["title"] else ""
     why = f"{e['id']}{named} waits on `{gate}`, and {said}."
     if evidence:
@@ -9465,10 +9467,21 @@ def check_filed(entry_text: str, gate: str) -> list[str]:
     return [r["entry"] for r in _log(entry_text) if r["kind"] == "check-filed" and _gate_key(r["gate"]) == key]
 
 
-def log_check_filed(entry_text: str, gate: str, filed: str, by: str, today: date | str) -> str:
-    """The waiting entry with ``check filed: <gate> — by <by>; <filed>`` appended to its Log."""
+def log_check_filed(entry_text: str, gate: str, filed: str, by: str, today: date | str, *,
+                    lift_closed: bool = False) -> str:
+    """The waiting entry with ``check filed: <gate> — by <by>; <filed>`` appended to its Log, ending
+    ``, lift closed`` where the entry was filed about a lift closed unmerged."""
     day = utc_day(today, "today")
-    return _rewritten(entry_text, "check filed", {}, None, [f"check filed: {gate} — by {by}; {filed}"], day)
+    line = f"check filed: {gate} — by {by}; {filed}" + (", lift closed" if lift_closed else "")
+    return _rewritten(entry_text, "check filed", {}, None, [line], day)
+
+
+def _filed_standing(filed: str, waiting: int, open_nums: set[int], gone: Mapping[int, dict],
+                    resolve: Resolve | None) -> bool:
+    """Whether an entry the sweep filed is still to be done: its ``_chain()`` ends ``open``, and not at the waiting
+    entry itself, whose being open says nothing about the work."""
+    path, state, _ = _chain(filed, open_nums, gone, resolve)
+    return state == "open" and ("#" in path[-1] or _num(path[-1]) != waiting)
 
 
 def open_check_entry(entries: Iterable[str], entry_text: str, gate: str) -> str | None:
@@ -9476,9 +9489,9 @@ def open_check_entry(entries: Iterable[str], entry_text: str, gate: str) -> str 
     successor), or None: while one is, no second is filed. ``entries`` as ``sweep()`` takes them."""
     texts, _, open_texts = _read_entry_texts([_placeheld(str(t or ""))[0] for t in entries])
     gone = _archived_status("\n\n".join(texts[n] for n in sorted(texts) if n not in open_texts))
+    waiting = _num(_entries(entry_text)[0]["id"])
     for tid in check_filed(entry_text, gate):
-        state = _chain(tid, set(open_texts), gone, None)[1]
-        if state == "open":
+        if _filed_standing(tid, waiting, set(open_texts), gone, None):
             return tid
     return None
 
@@ -9513,6 +9526,11 @@ def _moved_sweep(entries: Sequence[str], own: Sequence | None, results: Mapping,
                 continue
             seen.add(key)
             wrong, evidence = None, closed.get((num, key))
+            # a closed lift is work for a session once: with that work done, the gate is read as any other
+            if evidence is not None and any(
+                    r["kind"] == "check-filed" and r.get("lift_closed") and _gate_key(r["gate"]) == key
+                    and not _filed_standing(r["entry"], num, set(open_texts), gone, resolve) for r in _log(text)):
+                evidence = None
             if gate.startswith("until "):
                 if date.fromisoformat(gate[len("until "):]) > today_u:
                     continue
@@ -9541,7 +9559,7 @@ def _moved_sweep(entries: Sequence[str], own: Sequence | None, results: Mapping,
                     wrong, evidence = "waited", read
             if asked:
                 continue
-            if any(_chain(f, set(open_texts), gone, resolve)[1] == "open" for f in check_filed(text, gate)):
+            if any(_filed_standing(f, num, set(open_texts), gone, resolve) for f in check_filed(text, gate)):
                 continue
             builds.append(check_build(text, gate, wrong, evidence=evidence))
     notes: list[str] = []

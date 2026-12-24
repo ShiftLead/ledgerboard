@@ -599,7 +599,8 @@ reads none and flags none.
 - `gate found done: step (<person>) — by <session>; <why>`;
 - `sent back to design — by <who>[; <words>]`, `<who>` any words but a `;`;
 - `check filed: <gate> — by <who>; TD-m`, the gate an `until` or an `event`: the entry the gate sweep filed about
-  it (*A moved ledger's sweep*). A renumber of TD-m rewrites it;
+  it (*A moved ledger's sweep*), the line ending `, lift closed` where it was filed about a lift closed unmerged. A
+  renumber of TD-m rewrites it;
 - `gate added`, `gate lifted`'s answer shape and `kept waiting` take a `step` as they take a `decision`, and a
   `kept waiting` line may end `; asks again <date>` (`asks_again`).
 
@@ -1720,7 +1721,8 @@ lifts, near: [], builds, unnumbered}`:
 - **`builds`** holds one record for each `until` or `event` gate of an open entry that a session has to see to,
   `{id, gate, wrong, evidence, title, why, fix, done_when}`, `id` the waiting entry's, in entry-number order, then
   the gate order. `wrong` is the first that holds: `closed`, the caller's `closed_lifts` names the gate (its lift
-  pull request was closed unmerged; such a gate is not lifted again, whatever its day or outcome); `broken`, the
+  pull request was closed unmerged; such a gate is not lifted while that stands, whatever its outcome, and an
+  `until` whose day is still ahead gives neither a lift nor a record); `broken`, the
   outcome is `error`; `impossible`, it is `impossible`; `waited`, an event that did not pass (`not yet`, or no
   outcome at all, which nothing else would ever say) whose age (`gate_age`) is `event_age_days` or more, counted
   anew from the newest `check filed` line for the gate. `closed_lifts` is `{(TD-n, gate): evidence}`, read in a
@@ -1728,9 +1730,13 @@ lifts, near: [], builds, unnumbered}`:
   outcome or the closed lift, or null. The words are `check_build()`'s: a plain title, a Why naming the entry, the
   gate and what is wrong, the Fix *Repair the check, drop the gate, or ask the person on TD-n.* and the Done when
   *TD-n waits on a check that can pass, on the person, or on neither.*
+  **A closed lift counts until the work filed about it is done.** A closed pull request stays closed, so a caller
+  names its gate on every sweep. Once an entry a `check filed: … , lift closed` line names is no longer open, the
+  sweep reads that gate as if `closed_lifts` did not name it: a passed check or a day come is lifted, and any other
+  is judged as above. An entry filed for another reason, without those words, does not count.
   There is no record **while the entry carries a person's gate** (the question is asked already, and the Done when
   holds), nor **while an entry filed about that gate is still open**: one its Log's `check filed` lines name, a
-  Superseded one followed to its successor in this ledger.
+  Superseded one followed to its successor in this ledger, unless that successor is the waiting entry itself.
 - **`unnumbered`** names the files that wait for a number (`unnumbered/<name>.md`, in name order). The caller takes
   the ids and writes them with `number` (*The ledger writer*).
 
@@ -3022,7 +3028,7 @@ which reads the evidence the why names; the writer reads none.
 
 **`check-build TD-n --gate G --wrong W --by <host> --id TD-m`** (`plan_check_build`, TD-417) files the gate sweep's
 entry about a gate a session has to see to (*A moved ledger's sweep*) and appends `check filed: <gate> — by <host>;
-TD-m` to TD-n, in **one write** of the two files. `G` is an `until` or an `event` TD-n carries, `W` one of `broken`,
+TD-m` to TD-n (ending `, lift closed` where `W` is `closed`), in **one write** of the two files. `G` is an `until` or an `event` TD-n carries, `W` one of `broken`,
 `impossible`, `waited` and `closed`, and `--evidence` what was read. TD-m is `Kind: build`, `Priority: Medium`,
 `Type: debt`, blocked by nothing, with `--owner` or the `Owner` most build entries have; `--take` is its `Id take`.
 Refused on a ledger below 4, on a gate TD-n does not carry, and while an entry filed about that gate is still open.
@@ -4394,7 +4400,7 @@ log-asked-again   ::= "asked again: " person-gate
 log-applied       ::= "gate applied: " person-gate " — by " log-token "; " ( "covered by " entry-id "; " )? nonspace char*
 log-found-done    ::= "gate found done: step (" person ") — by " log-token "; " nonspace char*
 log-sent-back     ::= "sent back to design — by " who ( "; " nonspace char* )?
-log-check-filed   ::= "check filed: " ( "until " date | "event (" event-name ")" ) " — by " log-token "; " [A-Z] [A-Z] [A-Z]? [A-Z]? [A-Z]? [A-Z]? "-" digit+
+log-check-filed   ::= "check filed: " ( "until " date | "event (" event-name ")" ) " — by " log-token "; " [A-Z] [A-Z] [A-Z]? [A-Z]? [A-Z]? [A-Z]? "-" digit+ ", lift closed"?
 who               ::= who-end ( [^#x3B#xA#xD]* who-end )?
 who-end           ::= [^#x3B#x9-#xD#x1C-#x20#x85#xA0#x1680#x2000-#x200A#x2028#x2029#x202F#x205F#x3000]
 log-token         ::= [A-Za-z0-9_.@/-]+

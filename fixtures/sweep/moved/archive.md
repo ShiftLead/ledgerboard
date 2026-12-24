@@ -39,3 +39,13 @@
 **Kind:** build
 
 **Why:** Invented.
+
+## TD-29: The fifth repair
+
+**Priority:** Medium
+**Type:** debt
+**Added:** 2026-09-01
+**Status:** Superseded 2026-10-05 by TD-28
+**Kind:** build
+
+**Why:** Invented.

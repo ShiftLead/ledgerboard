@@ -1338,6 +1338,26 @@
      "title": "A check has held another entry for a long time",
      "why": "TD-20 (\"A long wait filed about 30 days ago\") waits on `event (mu)`, and its check has still not passed.",
      "wrong": "waited"
+    },
+    {
+     "done_when": "TD-27 waits on a check that can pass, on the person, or on neither.",
+     "evidence": "acme/widgets#11 was closed.",
+     "fix": "Repair the check, drop the gate, or ask the person on TD-27.",
+     "gate": "event (omicron)",
+     "id": "TD-27",
+     "title": "Lifting a finished wait was closed without merging",
+     "why": "TD-27 (\"A lift closed after a repair of another kind\") waits on `event (omicron)`, and the pull request that would have lifted it was closed unmerged. What the sweep read: acme/widgets#11 was closed.",
+     "wrong": "closed"
+    },
+    {
+     "done_when": "TD-28 waits on a check that can pass, on the person, or on neither.",
+     "evidence": null,
+     "fix": "Repair the check, drop the gate, or ask the person on TD-28.",
+     "gate": "event (pi)",
+     "id": "TD-28",
+     "title": "A check that another entry waits on is broken",
+     "why": "TD-28 (\"A broken check whose entry was replaced by this one\") waits on `event (pi)`, and its check is broken.",
+     "wrong": "broken"
     }
    ],
    "lifts": [
@@ -1352,6 +1372,18 @@
      "gate": "event (alpha)",
      "id": "TD-4",
      "kind": "event"
+    },
+    {
+     "evidence": "acme/other#1",
+     "gate": "event (xi)",
+     "id": "TD-25",
+     "kind": "event"
+    },
+    {
+     "evidence": "date reached",
+     "gate": "until 2026-11-01",
+     "id": "TD-26",
+     "kind": "until"
     }
    ],
    "near": [],
@@ -1384,15 +1416,23 @@
    },
    {
     "id": "TD-35",
-    "waiting": "- 2026-11-03: check filed: until 2026-11-01 — by host; TD-35"
+    "waiting": "- 2026-11-03: check filed: until 2026-11-01 — by host; TD-35, lift closed"
    },
    {
     "id": "TD-36",
-    "waiting": "- 2026-11-03: check filed: event (kappa) — by host; TD-36"
+    "waiting": "- 2026-11-03: check filed: event (kappa) — by host; TD-36, lift closed"
    },
    {
     "id": "TD-37",
     "waiting": "- 2026-11-03: check filed: event (mu) — by host; TD-37"
+   },
+   {
+    "id": "TD-38",
+    "waiting": "- 2026-11-03: check filed: event (omicron) — by host; TD-38, lift closed"
+   },
+   {
+    "id": "TD-39",
+    "waiting": "- 2026-11-03: check filed: event (pi) — by host; TD-39"
    }
   ],
   "first": {
@@ -1476,6 +1516,26 @@
      "title": "A check has held another entry for a long time",
      "why": "TD-20 (\"A long wait filed about 30 days ago\") waits on `event (mu)`, and its check has still not passed.",
      "wrong": "waited"
+    },
+    {
+     "done_when": "TD-27 waits on a check that can pass, on the person, or on neither.",
+     "evidence": "acme/widgets#11 was closed.",
+     "fix": "Repair the check, drop the gate, or ask the person on TD-27.",
+     "gate": "event (omicron)",
+     "id": "TD-27",
+     "title": "Lifting a finished wait was closed without merging",
+     "why": "TD-27 (\"A lift closed after a repair of another kind\") waits on `event (omicron)`, and the pull request that would have lifted it was closed unmerged. What the sweep read: acme/widgets#11 was closed.",
+     "wrong": "closed"
+    },
+    {
+     "done_when": "TD-28 waits on a check that can pass, on the person, or on neither.",
+     "evidence": null,
+     "fix": "Repair the check, drop the gate, or ask the person on TD-28.",
+     "gate": "event (pi)",
+     "id": "TD-28",
+     "title": "A check that another entry waits on is broken",
+     "why": "TD-28 (\"A broken check whose entry was replaced by this one\") waits on `event (pi)`, and its check is broken.",
+     "wrong": "broken"
     }
    ],
    "lifts": [
@@ -1490,6 +1550,18 @@
      "gate": "event (alpha)",
      "id": "TD-4",
      "kind": "event"
+    },
+    {
+     "evidence": "acme/other#1",
+     "gate": "event (xi)",
+     "id": "TD-25",
+     "kind": "event"
+    },
+    {
+     "evidence": "date reached",
+     "gate": "until 2026-11-01",
+     "id": "TD-26",
+     "kind": "until"
     }
    ],
    "near": [],
@@ -1518,6 +1590,18 @@
      "gate": "event (alpha)",
      "id": "TD-4",
      "kind": "event"
+    },
+    {
+     "evidence": "acme/other#1",
+     "gate": "event (xi)",
+     "id": "TD-25",
+     "kind": "event"
+    },
+    {
+     "evidence": "date reached",
+     "gate": "until 2026-11-01",
+     "id": "TD-26",
+     "kind": "until"
     }
    ],
    "near": [],

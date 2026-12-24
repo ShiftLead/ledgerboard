@@ -1268,7 +1268,7 @@ def moved_sweep_case(L, c: dict, files: dict[str, str]) -> dict:
         new, at = f"TD-{n}", after.index(f"## {b['id']}:")
         nxt = after.find("\n## ", at)
         entry = after[at: nxt if nxt >= 0 else len(after)].rstrip("\n") + "\n"
-        logged = L.log_check_filed(entry, b["gate"], new, c["by"], c["today_utc"])
+        logged = L.log_check_filed(entry, b["gate"], new, c["by"], c["today_utc"], lift_closed=b["wrong"] == "closed")
         after = after[:at] + logged + after[at + len(entry):]
         added += (f"\n## {new}: {b['title']}\n\n**Priority:** Medium\n**Added:** {c['today_utc']}\n**Status:** Open\n"
                   f"**Kind:** build\n\n**Why:** {b['why']}\n\n**Fix:** {b['fix']}\n\n**Done when:** {b['done_when']}\n")

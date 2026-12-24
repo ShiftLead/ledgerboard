@@ -983,12 +983,14 @@
     "log-check-filed": {
       "accept": [
         "- 2026-01-05: check filed: event (feed) — by host; TD-12",
-        "- 2026-01-05: check filed: until 2026-01-04 — by gate-sweep; TD-9"
+        "- 2026-01-05: check filed: until 2026-01-04 — by gate-sweep; TD-9",
+        "- 2026-01-05: check filed: event (feed) — by host; TD-12, lift closed"
       ],
       "refuse": [
         "- 2026-01-05: check filed: decision (pat) — by host; TD-12",
         "- 2026-01-05: check filed: event (feed) — by host",
-        "- 2026-01-05: check filed: event (feed) — by host; acme/other#TD-12"
+        "- 2026-01-05: check filed: event (feed) — by host; acme/other#TD-12",
+        "- 2026-01-05: check filed: event (feed) — by host; TD-12, closed"
       ]
     },
     "log-sent-back": {

@@ -299,6 +299,70 @@ check: pr-merged acme/other#1
 
 **Why:** Invented.
 
+## TD-25: A passed check whose closed lift was seen to
+
+**Priority:** Medium
+**Type:** debt
+**Added:** 2026-09-01
+**Status:** Open
+**Blocked by:** event (xi)
+
+**Why:** Invented.
+
+**Event (xi):** The xi widget ships.
+check: pr-merged acme/other#1
+
+**Log:**
+- 2026-09-01: gate added: event (xi)
+- 2026-10-01: check filed: event (xi) — by host; TD-13, lift closed
+
+## TD-26: A date whose closed lift was seen to
+
+**Priority:** Medium
+**Type:** debt
+**Added:** 2026-09-01
+**Status:** Open
+**Blocked by:** until 2026-11-01
+
+**Why:** Invented.
+
+**Log:**
+- 2026-10-01: check filed: until 2026-11-01 — by host; TD-19, lift closed
+
+## TD-27: A lift closed after a repair of another kind
+
+**Priority:** Medium
+**Type:** debt
+**Added:** 2026-09-01
+**Status:** Open
+**Blocked by:** event (omicron)
+
+**Why:** Invented.
+
+**Event (omicron):** The omicron widget ships.
+check: pr-merged acme/other#1
+
+**Log:**
+- 2026-09-01: gate added: event (omicron)
+- 2026-10-01: check filed: event (omicron) — by host; TD-21
+
+## TD-28: A broken check whose entry was replaced by this one
+
+**Priority:** Medium
+**Type:** debt
+**Added:** 2026-09-01
+**Status:** Open
+**Blocked by:** event (pi)
+
+**Why:** Invented.
+
+**Event (pi):** The pi widget ships.
+check: pr-merged acme/other#1
+
+**Log:**
+- 2026-09-01: gate added: event (pi)
+- 2026-10-01: check filed: event (pi) — by host; TD-29
+
 ## A question with no number yet
 <!-- ledgerboard: unnumbered/2026-11-02-a1b2c3d4.md -->
 

@@ -86,6 +86,23 @@ class CheckBuild(unittest.TestCase):
             W.apply(W.plan_archive(W.Ledger.open(d), "TD-3", why="done", today="2026-02-02"))
             self.assertEqual(self.file(d, "TD-4")[0], 0)
 
+    def test_a_closed_lift_is_marked_and_a_renumber_keeps_the_mark(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = ledger(tmp, **{"README.md": self.MOVED, "TD-002.md": self.WAITS})
+            self.assertEqual(self.file(d, "TD-3", "--wrong", "closed")[0], 0)
+            W.apply(W.plan_renumber(W.Ledger.open(d), "TD-3", "TD-9", today="2026-02-02"))
+            self.assertIn("check filed: event (feed) — by host; TD-009, lift closed\n",
+                          Path(d, "TD-002.md").read_text(encoding="utf-8"))
+
+    def test_evidence_that_opens_an_html_comment_is_filed_and_shown(self):
+        for evidence in ("<html><!-- error", "<!-- gone --> 502"):
+            with self.subTest(evidence=evidence), tempfile.TemporaryDirectory() as tmp:
+                d = ledger(tmp, **{"README.md": self.MOVED, "TD-002.md": self.WAITS})
+                code, _, err = self.file(d, "TD-3", "--evidence", evidence)
+                self.assertEqual((code, err), (0, ""))
+                self.assertIn(evidence.replace("<!--", "<! --"),
+                              Path(d, "TD-003.md").read_text(encoding="utf-8"))
+
     def test_a_renumber_rewrites_the_line(self):
         with tempfile.TemporaryDirectory() as tmp:
             d = ledger(tmp, **{"README.md": self.MOVED, "TD-002.md": self.WAITS})

@@ -3853,6 +3853,23 @@
     "TD-22",
     "nu",
     "error"
+   ],
+   [
+    "TD-25",
+    "xi",
+    "passed",
+    "acme/other#1"
+   ],
+   [
+    "TD-27",
+    "omicron",
+    "passed",
+    "acme/other#1"
+   ],
+   [
+    "TD-28",
+    "pi",
+    "error"
    ]
   ],
   "closed_lifts": [
@@ -3865,6 +3882,21 @@
     "TD-17",
     "event (kappa)",
     "acme/widgets#8 was closed."
+   ],
+   [
+    "TD-25",
+    "event (xi)",
+    "acme/widgets#9 was closed."
+   ],
+   [
+    "TD-26",
+    "until 2026-11-01",
+    "acme/widgets#10 was closed."
+   ],
+   [
+    "TD-27",
+    "event (omicron)",
+    "acme/widgets#11 was closed."
    ]
   ],
   "by": "host",
