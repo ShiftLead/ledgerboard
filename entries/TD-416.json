@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-416",
+ "holder": null,
  "branch": "build-td-416",
  "pr": 791,
  "entered_at": "2026-12-24T19:24:37Z",
@@ -15,7 +15,7 @@
  },
  "moves": 11,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -27,9 +27,9 @@
    "outcome": "ship"
   },
   "protected-read": {
-   "head": "4cf8dae10d58d6adb137db7ef9d0501381464f16",
+   "head": "ad5db84538830d5492e9ac379b60278f6a52c636",
    "stage": "protected-read",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -559,6 +559,59 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T19:24:37Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Protected read of #791 at ad5db845 (it contains main at 97894303), against TD-416 and ShiftLead's design \u00a74.4b at b1d0232a4. The suite (675), the fixtures (630) and ruff pass. The 4 findings of the last protected read are fixed in the code. I ran migrate-body and take-board on scratch exports of 8 repos' boards on this machine: every moved item's words, detail, consequences, replies and decision were found on the entry it went to, and the items not moved were listed with a reason. Odd cases tried by hand (free-text decisions, 'Not yet: <note>', a decision dated before its item, nested detail, HTML comments in a reply, a decision on the day of a lift) were kept, closed by the design's row, or listed. 2 findings, neither blocking; both are the fifth read's, still open at this head. 1. A header field on a kind that does not take it is dropped in silence: a watch's Answers, Doer and Parts, an act's Scope and Parts, a Doer on a decide that goes onto its entry's question. Exit 0, nothing listed. The board format already flags a Doer on anything but an act, and the fifth read found no open item with such a field. Fix: name the case in TD-444, or write the values in the Context. 2. No fixture holds a watch whose Log has a line that is no reply: with that carrying taken out of _check_entry(), all 630 fixtures still pass. The behaviour itself is in the code. Add the case.",
+   "by": "ao-ledgerboard-protected-read-td-416",
+   "to": "merge",
+   "head": "ad5db84538830d5492e9ac379b60278f6a52c636",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-416",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T19:25:33Z",
+    "ended": "2026-12-24T19:33:49Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 1119562,
+      "cache_write": 116593,
+      "input": 24,
+      "output": 12208,
+      "turns": 12,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.4009
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-6": {
+      "input": 28,
+      "output": 17520,
+      "cache_read": 1471644,
+      "cache_write": 140236,
+      "turns": 14,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.7667
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T19:33:49Z"
   }
  ],
  "intent": null,
@@ -605,5 +658,10 @@
   }
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "ad5db84538830d5492e9ac379b60278f6a52c636",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
