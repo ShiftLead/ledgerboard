@@ -1310,26 +1310,6 @@
      "wrong": "broken"
     },
     {
-     "done_when": "TD-16 waits on a check that can pass, on the person, or on neither.",
-     "evidence": "acme/widgets#7 was closed.",
-     "fix": "Repair the check, drop the gate, or ask the person on TD-16.",
-     "gate": "until 2026-11-01",
-     "id": "TD-16",
-     "title": "Lifting a finished wait was closed without merging",
-     "why": "TD-16 (\"A date whose lift was closed\") waits on `until 2026-11-01`, and the pull request that would have lifted it was closed unmerged. What the sweep read: acme/widgets#7 was closed.",
-     "wrong": "closed"
-    },
-    {
-     "done_when": "TD-17 waits on a check that can pass, on the person, or on neither.",
-     "evidence": "acme/widgets#8 was closed.",
-     "fix": "Repair the check, drop the gate, or ask the person on TD-17.",
-     "gate": "event (kappa)",
-     "id": "TD-17",
-     "title": "Lifting a finished wait was closed without merging",
-     "why": "TD-17 (\"A passed check whose lift was closed\") waits on `event (kappa)`, and the pull request that would have lifted it was closed unmerged. What the sweep read: acme/widgets#8 was closed.",
-     "wrong": "closed"
-    },
-    {
      "done_when": "TD-20 waits on a check that can pass, on the person, or on neither.",
      "evidence": null,
      "fix": "Repair the check, drop the gate, or ask the person on TD-20.",
@@ -1338,16 +1318,6 @@
      "title": "A check has held another entry for a long time",
      "why": "TD-20 (\"A long wait filed about 30 days ago\") waits on `event (mu)`, and its check has still not passed.",
      "wrong": "waited"
-    },
-    {
-     "done_when": "TD-27 waits on a check that can pass, on the person, or on neither.",
-     "evidence": "acme/widgets#11 was closed.",
-     "fix": "Repair the check, drop the gate, or ask the person on TD-27.",
-     "gate": "event (omicron)",
-     "id": "TD-27",
-     "title": "Lifting a finished wait was closed without merging",
-     "why": "TD-27 (\"A lift closed after a repair of another kind\") waits on `event (omicron)`, and the pull request that would have lifted it was closed unmerged. What the sweep read: acme/widgets#11 was closed.",
-     "wrong": "closed"
     },
     {
      "done_when": "TD-28 waits on a check that can pass, on the person, or on neither.",
@@ -1374,16 +1344,16 @@
      "kind": "event"
     },
     {
-     "evidence": "acme/other#1",
-     "gate": "event (xi)",
-     "id": "TD-25",
-     "kind": "event"
-    },
-    {
      "evidence": "date reached",
      "gate": "until 2026-11-01",
-     "id": "TD-26",
+     "id": "TD-16",
      "kind": "until"
+    },
+    {
+     "evidence": "acme/other#1",
+     "gate": "event (kappa)",
+     "id": "TD-17",
+     "kind": "event"
     }
    ],
    "near": [],
@@ -1416,23 +1386,39 @@
    },
    {
     "id": "TD-35",
-    "waiting": "- 2026-11-03: check filed: until 2026-11-01 — by host; TD-35, lift closed"
+    "waiting": "- 2026-11-03: check filed: event (mu) — by host; TD-35"
    },
    {
     "id": "TD-36",
-    "waiting": "- 2026-11-03: check filed: event (kappa) — by host; TD-36, lift closed"
+    "waiting": "- 2026-11-03: check filed: event (pi) — by host; TD-36"
    },
    {
     "id": "TD-37",
-    "waiting": "- 2026-11-03: check filed: event (mu) — by host; TD-37"
+    "record": {
+     "done_when": "TD-16 no longer waits on `until 2026-11-01`, or waits on the person.",
+     "evidence": "ledger.py lift refused it.",
+     "fix": "Mend what refused the lift and lift the gate, or ask the person on TD-16.",
+     "gate": "until 2026-11-01",
+     "id": "TD-16",
+     "title": "A finished wait could not be lifted",
+     "why": "TD-16 (\"A date whose lift could not be written\") waits on `until 2026-11-01`, and lifting it could not be written. What the sweep read: ledger.py lift refused it.",
+     "wrong": "unwritten"
+    },
+    "waiting": "- 2026-11-03: check filed: until 2026-11-01 — by host; TD-37"
    },
    {
     "id": "TD-38",
-    "waiting": "- 2026-11-03: check filed: event (omicron) — by host; TD-38, lift closed"
-   },
-   {
-    "id": "TD-39",
-    "waiting": "- 2026-11-03: check filed: event (pi) — by host; TD-39"
+    "record": {
+     "done_when": "TD-17 no longer waits on `event (kappa)`, or waits on the person.",
+     "evidence": "--check gave a new error.",
+     "fix": "Mend what refused the lift and lift the gate, or ask the person on TD-17.",
+     "gate": "event (kappa)",
+     "id": "TD-17",
+     "title": "A finished wait could not be lifted",
+     "why": "TD-17 (\"A passed check whose lift could not be written\") waits on `event (kappa)`, and lifting it could not be written. What the sweep read: --check gave a new error.",
+     "wrong": "unwritten"
+    },
+    "waiting": "- 2026-11-03: check filed: event (kappa) — by host; TD-38"
    }
   ],
   "first": {
@@ -1488,26 +1474,6 @@
      "wrong": "broken"
     },
     {
-     "done_when": "TD-16 waits on a check that can pass, on the person, or on neither.",
-     "evidence": "acme/widgets#7 was closed.",
-     "fix": "Repair the check, drop the gate, or ask the person on TD-16.",
-     "gate": "until 2026-11-01",
-     "id": "TD-16",
-     "title": "Lifting a finished wait was closed without merging",
-     "why": "TD-16 (\"A date whose lift was closed\") waits on `until 2026-11-01`, and the pull request that would have lifted it was closed unmerged. What the sweep read: acme/widgets#7 was closed.",
-     "wrong": "closed"
-    },
-    {
-     "done_when": "TD-17 waits on a check that can pass, on the person, or on neither.",
-     "evidence": "acme/widgets#8 was closed.",
-     "fix": "Repair the check, drop the gate, or ask the person on TD-17.",
-     "gate": "event (kappa)",
-     "id": "TD-17",
-     "title": "Lifting a finished wait was closed without merging",
-     "why": "TD-17 (\"A passed check whose lift was closed\") waits on `event (kappa)`, and the pull request that would have lifted it was closed unmerged. What the sweep read: acme/widgets#8 was closed.",
-     "wrong": "closed"
-    },
-    {
      "done_when": "TD-20 waits on a check that can pass, on the person, or on neither.",
      "evidence": null,
      "fix": "Repair the check, drop the gate, or ask the person on TD-20.",
@@ -1516,16 +1482,6 @@
      "title": "A check has held another entry for a long time",
      "why": "TD-20 (\"A long wait filed about 30 days ago\") waits on `event (mu)`, and its check has still not passed.",
      "wrong": "waited"
-    },
-    {
-     "done_when": "TD-27 waits on a check that can pass, on the person, or on neither.",
-     "evidence": "acme/widgets#11 was closed.",
-     "fix": "Repair the check, drop the gate, or ask the person on TD-27.",
-     "gate": "event (omicron)",
-     "id": "TD-27",
-     "title": "Lifting a finished wait was closed without merging",
-     "why": "TD-27 (\"A lift closed after a repair of another kind\") waits on `event (omicron)`, and the pull request that would have lifted it was closed unmerged. What the sweep read: acme/widgets#11 was closed.",
-     "wrong": "closed"
     },
     {
      "done_when": "TD-28 waits on a check that can pass, on the person, or on neither.",
@@ -1552,16 +1508,16 @@
      "kind": "event"
     },
     {
-     "evidence": "acme/other#1",
-     "gate": "event (xi)",
-     "id": "TD-25",
-     "kind": "event"
-    },
-    {
      "evidence": "date reached",
      "gate": "until 2026-11-01",
-     "id": "TD-26",
+     "id": "TD-16",
      "kind": "until"
+    },
+    {
+     "evidence": "acme/other#1",
+     "gate": "event (kappa)",
+     "id": "TD-17",
+     "kind": "event"
     }
    ],
    "near": [],
@@ -1592,16 +1548,16 @@
      "kind": "event"
     },
     {
-     "evidence": "acme/other#1",
-     "gate": "event (xi)",
-     "id": "TD-25",
-     "kind": "event"
-    },
-    {
      "evidence": "date reached",
      "gate": "until 2026-11-01",
-     "id": "TD-26",
+     "id": "TD-16",
      "kind": "until"
+    },
+    {
+     "evidence": "acme/other#1",
+     "gate": "event (kappa)",
+     "id": "TD-17",
+     "kind": "event"
     }
    ],
    "near": [],

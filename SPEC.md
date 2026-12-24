@@ -601,8 +601,7 @@ reads none and flags none.
 - `gate found done: step (<person>) — by <session>; <why>`;
 - `sent back to design — by <who>[; <words>]`, `<who>` any words but a `;`;
 - `check filed: <gate> — by <who>; TD-m`, the gate an `until` or an `event`: the entry the gate sweep filed about
-  it (*A moved ledger's sweep*), the line ending `, lift closed` where it was filed about a lift closed unmerged. A
-  renumber of TD-m rewrites it;
+  it (*A moved ledger's sweep*). A renumber of TD-m rewrites it;
 - `gate added`, `gate lifted`'s answer shape and `kept waiting` take a `step` as they take a `decision`, and a
   `kept waiting` line may end `; asks again <date>` (`asks_again`).
 
@@ -1607,7 +1606,7 @@ line with no suffix, or with `; shared board item left open`; v3.6 says so, and 
 is not counted for any of them. A lift resting on such an item is an override (`lift_gate(…, override=)`),
 which review reads.
 
-`sweep(entries, boards, results, today_utc, today_local, reask_days=30, event_age_days=30, repo, *, resolve=None, closed_lifts=None)` returns `{to_file:
+`sweep(entries, boards, results, today_utc, today_local, reask_days=30, event_age_days=30, repo, *, resolve=None)` returns `{to_file:
 {board: [item]}, to_close: {board: [item id]}, lifts: [{id, gate, kind, evidence}], near:
 [{id, gate, board, items}]}`, `to_close` listing ids (v3.0) and `near` the near items (v3.6, below); an item
 read from a v2 line with no readable date has no id and is never in `to_close`: the sweep leaves it for a person, as
@@ -1757,20 +1756,14 @@ lifts, near: [], builds, unnumbered}`:
   every other board, is left alone.
 - **`builds`** holds one record for each `until` or `event` gate of an open entry that a session has to see to,
   `{id, gate, wrong, evidence, title, why, fix, done_when}`, `id` the waiting entry's, in entry-number order, then
-  the gate order. `wrong` is the first that holds: `closed`, the caller's `closed_lifts` names the gate (its lift
-  pull request was closed unmerged; such a gate is not lifted while that stands, whatever its outcome, and an
-  `until` whose day is still ahead gives neither a lift nor a record); `broken`, the
-  outcome is `error`; `impossible`, it is `impossible`; `waited`, an event that did not pass (`not yet`, or no
-  outcome at all, which nothing else would ever say) whose age (`gate_age`) is `event_age_days` or more, counted
-  anew from the newest `check filed` line for the gate. `closed_lifts` is `{(TD-n, gate): evidence}`, read in a
-  moved ledger alone, since reading pull requests is the caller's. `evidence` is what the caller gave with the
-  outcome or the closed lift, or null. The words are `check_build()`'s: a plain title, a Why naming the entry, the
-  gate and what is wrong, the Fix *Repair the check, drop the gate, or ask the person on TD-n.* and the Done when
-  *TD-n waits on a check that can pass, on the person, or on neither.*
-  **A closed lift counts until the work filed about it is done.** A closed pull request stays closed, so a caller
-  names its gate on every sweep. Once an entry a `check filed: … , lift closed` line names is no longer open, the
-  sweep reads that gate as if `closed_lifts` did not name it: a passed check or a day come is lifted, and any other
-  is judged as above. An entry filed for another reason, without those words, does not count.
+  the gate order. `wrong` is the first that holds: `broken`, the outcome is `error`; `impossible`, it is
+  `impossible`; `waited`, an event that did not pass (`not yet`, or no outcome at all, which nothing else would ever
+  say) whose age (`gate_age`) is `event_age_days` or more, counted anew from the newest `check filed` line for the
+  gate. `evidence` is what the caller gave with the outcome, or null; `check_build()` joins its runs of white space
+  into one space and writes `<!--` as `<! --`, so free text from a failed run neither breaks the entry nor hides in
+  it. The words are `check_build()`'s: a plain title, a Why naming the entry, the gate and what is wrong, the Fix
+  *Repair the check, drop the gate, or ask the person on TD-n.* and the Done when *TD-n waits on a check that can
+  pass, on the person, or on neither.*
   There is no record **while the entry carries a person's gate** (the question is asked already, and the Done when
   holds), nor **while an entry filed about that gate is still open**: one its Log's `check filed` lines name, a
   Superseded one followed to its successor in this ledger, unless that successor is the waiting entry itself.
@@ -1779,7 +1772,20 @@ lifts, near: [], builds, unnumbered}`:
 
 The caller takes an id for each record and files it with `check-build` (*The ledger writer*), the new entry and the
 waiting entry's `check filed` line in one write; the line is what stops a second. A ledger below 4 is swept as
-before, and `closed_lifts` is not read.
+before.
+
+**A lift that could not be written** (v4.0). The sweep reads entries and outcomes, never whether a caller's write of
+a lift went through, so no record of `builds` says that one did not: a gate whose day has come or whose event passed
+is under `lifts` on every pass until it is gone, and the caller tries it each time. Where `ledger.py lift` refused it,
+or `--check` then gave a new error or could not run, the caller undoes its own write and files the entry with
+`check-build --wrong unwritten`, `--evidence` the refusal or the error. Its title and Why say the lift could not be
+written, its Fix is *Mend what refused the lift and lift the gate, or ask the person on TD-n.* and its Done when
+*TD-n no longer waits on `<gate>`, or waits on the person.*, since here the check has passed already. The one-open
+rule above holds for it too: `open_check_entry()` says whether an entry is open about the gate, and `check-build`
+refuses a second. So does the person's-gate rule: while TD-n carries a `decision` or a `step` (`person_gate()`), the
+Done when holds already, and `check-build` refuses every `--wrong` there. The caller files nothing, and a later pass,
+with the person's gate gone, tries the lift again and files the entry if it still cannot be written. A caller reads no lift pull request's state for the sweep: one closed unmerged holds nothing, and
+the gate is lifted by the next pass.
 
 **Preamble lines** — `Name: value` lines before the items (`Kinds:`, `Format:`, a dated stamp
 `Name: YYYY-MM-DD (…)`) are kept byte for byte by every edit. On a board read from a directory (`form` `"dir"`,
@@ -3066,10 +3072,11 @@ which reads the evidence the why names; the writer reads none.
 
 **`check-build TD-n --gate G --wrong W --by <host> --id TD-m`** (`plan_check_build`, TD-417) files the gate sweep's
 entry about a gate a session has to see to (*A moved ledger's sweep*) and appends `check filed: <gate> — by <host>;
-TD-m` to TD-n (ending `, lift closed` where `W` is `closed`), in **one write** of the two files. `G` is an `until` or an `event` TD-n carries, `W` one of `broken`,
-`impossible`, `waited` and `closed`, and `--evidence` what was read. TD-m is `Kind: build`, `Priority: Medium`,
+TD-m` to TD-n, in **one write** of the two files. `G` is an `until` or an `event` TD-n carries, `W` one of `broken`,
+`impossible`, `waited` and `unwritten` (*A lift that could not be written*), and `--evidence` what was read. TD-m is `Kind: build`, `Priority: Medium`,
 `Type: debt`, blocked by nothing, with `--owner` or the `Owner` most build entries have; `--take` is its `Id take`.
-Refused on a ledger below 4, on a gate TD-n does not carry, and while an entry filed about that gate is still open.
+Refused on a ledger below 4, on a gate TD-n does not carry, while TD-n carries a person's gate, and while an entry
+filed about that gate is still open.
 
 #### A covered part's gate goes with the question
 
@@ -4271,9 +4278,13 @@ it, putting a colon into the sentence and making the paragraph a section (`**12 
 what that copy wrote, which nothing flags: read its diff.
 
 **v4.0 sweeps a moved ledger** (TD-417; *A moved ledger's sweep*): `sweep()` on a ledger at 4 files no item, returns
-`builds` and `unnumbered` beside its lifts, closes a note 30 days old, and takes `closed_lifts`; `check_build()`,
+`builds` and `unnumbered` beside its lifts, closes a note 30 days old; `check_build()`,
 `check_filed()`, `log_check_filed()`, `open_check_entry()`, `ledger.py check-build`, and the Log line `check filed:`,
 a reserved prefix like the other moved ones. A ledger below 4 is swept as before.
+
+**v4.0 files an entry about a lift that could not be written** (TD-420; *A moved ledger's sweep*): `check-build
+--wrong unwritten`, with its own Fix and Done when. The `closed_lifts` argument of `sweep()`, the word `closed` and
+the Log line's `, lift closed`, built for TD-417 and in no release, are gone.
 
 **v4.0 files an entry with no number** (TD-409; *A moved ledger*): `unnumbered/` in a ledger at 4, which `load()`,
 `person_needs()`, `check()`, `pickable()` and `v2_problems()` read; `ledger.py new --unnumbered` and `number`; the flag
@@ -4600,7 +4611,7 @@ log-asked-again   ::= "asked again: " person-gate
 log-applied       ::= "gate applied: " person-gate " — by " log-token "; " ( "covered by " entry-id "; " )? nonspace char*
 log-found-done    ::= "gate found done: step (" person ") — by " log-token "; " nonspace char*
 log-sent-back     ::= "sent back to design — by " who ( "; " nonspace char* )?
-log-check-filed   ::= "check filed: " ( "until " date | "event (" event-name ")" ) " — by " log-token "; " [A-Z] [A-Z] [A-Z]? [A-Z]? [A-Z]? [A-Z]? "-" digit+ ", lift closed"?
+log-check-filed   ::= "check filed: " ( "until " date | "event (" event-name ")" ) " — by " log-token "; " [A-Z] [A-Z] [A-Z]? [A-Z]? [A-Z]? [A-Z]? "-" digit+
 who               ::= who-end ( [^#x3B#xA#xD]* who-end )?
 who-end           ::= [^#x3B#x9-#xD#x1C-#x20#x85#xA0#x1680#x2000-#x200A#x2028#x2029#x202F#x205F#x3000]
 log-token         ::= [A-Za-z0-9_.@/-]+
