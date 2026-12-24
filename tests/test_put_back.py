@@ -173,6 +173,29 @@ class PutBack(Repo):
         self.assertEqual(sorted(got["items"]), ["2026-01-05-00000001", "2026-01-06-00000002"])
         self.assertNotIn("ledger/TD-011.md", files(self.work))
 
+    def test_a_log_that_named_the_item_before_the_move_does_not_hide_what_was_lost(self):
+        iid = "2026-01-05-00000001"
+        name = f"user_attention/{iid}.md"
+        for said, kept in (("**Log:**\n- 2026-01-10: Pat: Not before Friday.\n", "Not before Friday."),
+                           ("", "Turn the export on.")):  # a reply, then a step
+            with self.subTest(kept=kept):
+                asked = f"\n**Log:**\n- 2026-01-05: asked Pat on the board: {iid}\n"
+                gate = "**Blocked by:** decision (Pat)\n" if said else ""
+                ask = "\n**Ask:** Turn the export on.\n" if said else ""
+                kind = "**Kind:** decide\n\n" if said else ""
+                then = {**self.THEN, "ledger/TD-001.md": entry("TD-001", owner="person", gate=gate, more=ask + asked),
+                        name: self.THEN[name] + kind + said}
+                head = self.move(then, "TD-011", "TD-012")
+                self.assertIn(kept, head["ledger/TD-001.md"])
+                now = {**then, "ledger/TD-001.md": then["ledger/TD-001.md"] + "- 2026-01-11: looked again\n"}
+                head["ledger/TD-001.md"] = now["ledger/TD-001.md"]
+                got = self.put_back(then, head, now)
+                self.assertIn(iid, got["items"])
+                self.assertEqual(self.read(name), now[name])
+                self.migrate()
+                self.take("TD-013", "TD-014")
+                self.assertIn(kept, self.read("ledger/TD-001.md"))
+
     def test_an_entry_made_to_wait_on_one_the_move_made_goes_back(self):
         head = self.move(self.THEN, "TD-011")
         head["ledger/TD-002.md"] = entry("TD-002", gate="**Blocked by:** TD-011\n")
@@ -324,6 +347,19 @@ class NoBoardThere(Repo):
         self.assertIn("no board directory", self.run_(*argv, "--board", "user_attention", code=2)["unusable"])
         self.assertIn("give --board", self.run_(*argv, code=2)["unusable"])
         self.assertEqual(files(self.work), head)
+
+    def test_a_board_that_held_no_open_item_is_refused_when_not_given(self):
+        then = {"ledger/README.md": README, "user_attention/README.md": BOARD}
+        head = self.move(then)
+        for held_then, held_now in ((then, then), ({"ledger/README.md": README}, then),
+                                    (then, {"ledger/README.md": README})):
+            lay(self.work, head)
+            lay(self.tmp / "then", held_then)
+            lay(self.tmp / "now", held_now)
+            got = self.run_("take-board", "--put-back", "--ledger", "ledger", "--then", str(self.tmp / "then"),
+                            "--now", str(self.tmp / "now"), "--moved-from", NEW, code=2)
+            self.assertIn("the repo has a board", got["unusable"])
+            self.assertEqual(files(self.work), head)
 
 
 class Before(Repo):

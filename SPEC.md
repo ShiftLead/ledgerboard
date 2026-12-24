@@ -3372,15 +3372,18 @@ goes by it or has it in its `Parts:`; every entry the move made from any of thes
 names an item, or that was parted from an entry); and any entry on which the move wrote the name of one it made. An
 item or an entry in two groups makes them one, and an item that goes by no entry is a group with what was made from
 it. Every item and entry of a group is written as `--now` has it, an item's closed copy goes from the board's archive,
-the entries the move made go, and links to an item reopened are followed back. So are the group of an entry whose Log
-does not name an item closed onto it, and of each the move parted that now stands as `--now` has it: a conflict
-resolved to the default branch's copy drops what the move had written. **Where one of the four lines changed,
+the entries the move made go, and links to an item reopened are followed back. So are the group of an entry that has
+lost what the move wrote for an item closed onto it, and of each the move parted that now stands as `--now` has it: a
+conflict resolved to the default branch's copy drops what the move had written. An entry has lost it where **no Log
+line that `--now`'s copy of the entry lacks** names the item (every line counts where `--now` has no such entry): an
+entry may name an item before the move, and such a line says nothing of what the move wrote. **Where one of the four lines changed,
 everything goes back**, those lines in both `README.md` files too; the stamps stay as they stand. The same write sets
 `Moved from:` to `--moved-from`, so the line never passes a change that was not put back; with nothing to put back it
 is all the write does. It runs no `gate()`, takes neither `--id` nor `--own`, and is refused where the ledger has no
 `Moved from:` line. A repo with no board runs it, without `--board`, for its entries alone. It is refused (exit 2), nothing
 written, where `--board` is given and `--now` holds no such directory, and where none is given and an entry's Log says
-it took an item from a board: a board read as empty would take back what the move made of it.
+it took an item from a board, or `--then` or `--now` holds a `user_attention` directory beside the ledger's: a board
+read as empty would take back what the move made of it, or miss a line of its `README.md` that changed.
 
 ### A person's write, judged (v4.0)
 

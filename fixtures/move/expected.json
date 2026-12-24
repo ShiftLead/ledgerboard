@@ -1685,6 +1685,37 @@
    "subject": null
   }
  },
+ "put_back_log_named_the_item_before": {
+  "changes": {
+   "ledger/README.md": "# Ledger\n\nLedgerboard: 4\n\nFields: Owner = grinder | person; Kind = build | live-check\n\nMoved from: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\nPeople: Pat\n",
+   "ledger/TD-011.md": null,
+   "user_attention/2026-01-05-00000001.md": "## Turn the export on.\n\n**Added:** 2026-01-05\n**Context:** TD-001\n**Kind:** decide\n\n**Log:**\n- 2026-01-10: Pat: Not before Friday.\n",
+   "user_attention/2026-01-06-00000002.md": "## Check the export ran.\n\n**Added:** 2026-01-06\n**Context:** TD-001\n",
+   "user_attention/archive/2026-01/2026-01-05-00000001.md": null,
+   "user_attention/archive/2026-01/2026-01-06-00000002.md": null
+  },
+  "exit": 0,
+  "out": {
+   "action": "take-board",
+   "differs": [],
+   "entries": [
+    "TD-011"
+   ],
+   "items": [
+    "2026-01-05-00000001",
+    "2026-01-06-00000002"
+   ],
+   "paths": [
+    "ledger/TD-011.md",
+    "user_attention/2026-01-05-00000001.md",
+    "user_attention/archive/2026-01/2026-01-05-00000001.md",
+    "user_attention/2026-01-06-00000002.md",
+    "user_attention/archive/2026-01/2026-01-06-00000002.md",
+    "ledger/README.md"
+   ],
+   "subject": null
+  }
+ },
  "put_back_no_board": {
   "changes": {
    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nMoved from: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\nPeople: Pat\n",

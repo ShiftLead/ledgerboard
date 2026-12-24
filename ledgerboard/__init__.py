@@ -13663,8 +13663,11 @@ def put_back(head_tree: Mapping[str, str], then_tree: Mapping[str, str], now_tre
                 continue
             num = _num(m["tid"])
             link(("i", iid), ("e", num))
-            # a conflict resolved to the default branch's copy drops what the move wrote on the entry
-            if num not in head or not any(_names_word(iid, words) for _, words in _log_texts(head[num][1])):
+            # a conflict resolved to the default branch's copy drops what the move wrote on the entry, and a line
+            # that copy already had may name the item
+            theirs = _log_texts(now[num][1]) if num in now else set()
+            wrote = _log_texts(head[num][1]) - theirs if num in head else set()
+            if not any(_names_word(iid, words) for _, words in wrote):
                 seeds.add(("i", iid))
     seeds |= {("e", num) for num, src in parted.items()
               if src in head and src in now and head[src][1] == now[src][1]}

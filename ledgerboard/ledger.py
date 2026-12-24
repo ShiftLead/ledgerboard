@@ -1914,6 +1914,10 @@ def plan_put_back(led: Ledger, board: str | None, *, then: str, now: str, commit
     logged = re.compile(r"^- \d{4}-\d{2}-\d{2}: moved from board item ", re.MULTILINE)
     if board is None and any(logged.search(led.files[p]) for p, _ in _entry_paths(led)):
         raise Unusable("the move took items from a board: give --board DIR")
+    # a board that held no open item left no such line, and its README's lines are still compared
+    beside = os.path.join(os.path.dirname(os.path.normpath(led.path)), os.path.basename(BOARD_DIR))
+    if board is None and any(os.path.isdir(os.path.join(root, beside)) for root in (then, now)):
+        raise Unusable(f"{beside}: the repo has a board: give --board DIR")
     got = put_back(head, _tree_at(then, led.path, board), _tree_at(now, led.path, board), commit=commit, repo=repo)
 
     def here(path: str) -> str:

@@ -2129,6 +2129,48 @@
    }
   },
   {
+   "name": "put_back_log_named_the_item_before",
+   "writer": "ledger",
+   "argv": [
+    "take-board",
+    "--put-back",
+    "--ledger",
+    "ledger",
+    "--then",
+    "then",
+    "--now",
+    "now",
+    "--moved-from",
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "--today",
+    "2026-01-15",
+    "--json",
+    "--board",
+    "user_attention"
+   ],
+   "files": {
+    "ledger/TD-001.md": "## TD-001: Entry 001\n\n**Priority:** Low\n**Added:** 2026-01-01\n**Owner:** person\n**Kind:** build\n**Blocked by:** decision (Pat)\n**Status:** Open\n\n**Why:** It is needed.\n\n**Fix:** Do it.\n\n**Done when:** Done.\n\n**Ask:** Turn the export on.\n\n**Log:**\n- 2026-01-05: asked Pat on the board: 2026-01-05-00000001\n- 2026-01-11: looked again\n",
+    "user_attention/archive/2026-01/2026-01-05-00000001.md": "## Turn the export on.\n\n**Added:** 2026-01-05\n**Context:** TD-001\n**Closed:** 2026-01-15 — moved onto TD-001's decision (Pat)\n**Kind:** decide\n\n**Log:**\n- 2026-01-10: Pat: Not before Friday.\n",
+    "ledger/TD-002.md": "## TD-002: Entry 002\n\n**Priority:** Low\n**Added:** 2026-01-01\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n\n**Why:** It is needed.\n\n**Fix:** Do it.\n\n**Done when:** Done.\n",
+    "user_attention/archive/2026-01/2026-01-06-00000002.md": "## Check the export ran.\n\n**Added:** 2026-01-06\n**Context:** TD-001\n**Closed:** 2026-01-15 — moved to TD-011\n",
+    "user_attention/README.md": "# Board\n\nLedgerboard: 3\n",
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\n\nFields: Owner = grinder | person; Kind = build | live-check\n\nMoved from: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nPeople: Pat\n",
+    "ledger/TD-011.md": "## TD-011: Check the export ran\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-15\n**Status:** Open\n**Blocked by:** step (Pat)\n\n**Why:** Moved from the board when the repo moved what waits on a person onto the ledger.\n\n**Last step:** Check the export ran.\n\n**Context:** Moved from board item 2026-01-06-00000002, whose Context was: TD-001\n\n**Log:**\n- 2026-01-06: gate added: step (Pat)\n- 2026-01-15: moved from board item 2026-01-06-00000002\n",
+    "then/ledger/README.md": "# Ledger\n\nFields: Owner = grinder | person; Kind = build | live-check\n",
+    "then/ledger/TD-001.md": "## TD-001: Entry 001\n\n**Priority:** Low\n**Added:** 2026-01-01\n**Owner:** person\n**Kind:** build\n**Blocked by:** decision (Pat)\n**Status:** Open\n\n**Why:** It is needed.\n\n**Fix:** Do it.\n\n**Done when:** Done.\n\n**Ask:** Turn the export on.\n\n**Log:**\n- 2026-01-05: asked Pat on the board: 2026-01-05-00000001\n",
+    "then/ledger/TD-002.md": "## TD-002: Entry 002\n\n**Priority:** Low\n**Added:** 2026-01-01\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n\n**Why:** It is needed.\n\n**Fix:** Do it.\n\n**Done when:** Done.\n",
+    "then/user_attention/README.md": "# Board\n\nLedgerboard: 3\nPeople: Pat\n",
+    "then/user_attention/2026-01-05-00000001.md": "## Turn the export on.\n\n**Added:** 2026-01-05\n**Context:** TD-001\n**Kind:** decide\n\n**Log:**\n- 2026-01-10: Pat: Not before Friday.\n",
+    "then/user_attention/2026-01-06-00000002.md": "## Check the export ran.\n\n**Added:** 2026-01-06\n**Context:** TD-001\n",
+    "now/ledger/README.md": "# Ledger\n\nFields: Owner = grinder | person; Kind = build | live-check\n",
+    "now/ledger/TD-001.md": "## TD-001: Entry 001\n\n**Priority:** Low\n**Added:** 2026-01-01\n**Owner:** person\n**Kind:** build\n**Blocked by:** decision (Pat)\n**Status:** Open\n\n**Why:** It is needed.\n\n**Fix:** Do it.\n\n**Done when:** Done.\n\n**Ask:** Turn the export on.\n\n**Log:**\n- 2026-01-05: asked Pat on the board: 2026-01-05-00000001\n- 2026-01-11: looked again\n",
+    "now/ledger/TD-002.md": "## TD-002: Entry 002\n\n**Priority:** Low\n**Added:** 2026-01-01\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n\n**Why:** It is needed.\n\n**Fix:** Do it.\n\n**Done when:** Done.\n",
+    "now/user_attention/README.md": "# Board\n\nLedgerboard: 3\nPeople: Pat\n",
+    "now/user_attention/2026-01-05-00000001.md": "## Turn the export on.\n\n**Added:** 2026-01-05\n**Context:** TD-001\n**Kind:** decide\n\n**Log:**\n- 2026-01-10: Pat: Not before Friday.\n",
+    "now/user_attention/2026-01-06-00000002.md": "## Check the export ran.\n\n**Added:** 2026-01-06\n**Context:** TD-001\n"
+   }
+  },
+  {
    "name": "put_back_entry_made_to_wait",
    "writer": "ledger",
    "argv": [
