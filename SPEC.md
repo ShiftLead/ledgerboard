@@ -588,8 +588,8 @@ is read by nothing while it is covered.
 **The preamble's lines** are the ledger's `README.md`'s, above the first entry: `People:`, `Answered by:`,
 `Delegates:` and `Not answers:`, each read as the board's line of its name is (`ledger_people()`,
 `ledger_answered_by()`, `ledger_delegates()`, `ledger_not_answers()`) and its faults flagged the same
-(`preamble-line`; a missing line is no fault); and `Live ref: <repo>@<ref>`, which `live_ref()` gives as written and
-the package otherwise does not read. The sweeps' `Swept:` and `Swept-deep:` stamps stand there too: the package
+(`preamble-line`; a missing line is no fault); and `Live ref: <repo>@<ref>`, which `live_ref()` gives as written; an archive copies it into the gate it writes (below),
+and the package otherwise does not read it. The sweeps' `Swept:` and `Swept-deep:` stamps stand there too: the package
 reads none and flags none.
 
 **The Log's lines**, beside those of *The Log*, the gate a `decision` or a `step` of a person:
@@ -663,6 +663,35 @@ drawn for it.
 stands, or only **Not clear** (or a `Not answers:` text). A step a session has found done is taken off first by
 `found` (*Asking, stepping and answering*); a gate with an answer on it may be archived, the answer having been acted
 on; and the person's own road lifts the gate before it archives.
+
+**An archive gates the live checks that waited** (v4.0; ShiftLead's design §4.4b). A live check is an entry whose
+`Kind`'s first word is `live-check`, settled only on the running system. One `Blocked by` TD-m is not to be offered
+at TD-m's archive, while the live copy still runs the code from before. So the write that archives TD-m, by whichever
+road (**Done…**, a last step's `answer` or `found`, `archive`), gates each such open entry of this ledger
+(`live_checks()`, `live_gate_entry()`):
+- its `Blocked by` holds `event (live-td<m>)` in TD-m's place, its other blockers kept, written as `set` writes them;
+  its Log gains `gate added: event (live-td<m>)`, and its `Kind` line is left as it is;
+- it gains the gate's **Event section** (*Events*), added where `edit` adds one:
+
+  ```
+  **Event (live-td007):** the build is live
+  check: file-contains acme/app@promote/live docs/ledger/TD-001.md "**Event (live-td007):**"
+  ```
+
+  The ref is the ledger's `Live ref:` line as written, and the path is the live check's own file, always under
+  `docs/ledger/`, so the check passes once the write that added the section is in what runs.
+- `<name>` is `live-` and TD-m's id in lower case with no hyphen, its digits as written (`live-td007`). Where the
+  file already has a section of that name, or the entry carries its gate, the name is the next free `live-<digits>`,
+  from `live-2`: a section stays after its lift, so its text would pass at once.
+
+It prints them as `gated`. **With no `Live ref:` line** no gate is written: the id stays in `Blocked by`, where an
+archived entry holds nothing, and the command prints the checks it lets go (`let_go`). An entry of another `Kind` is
+left as it is. A `dropped` entry has none waiting (`archive_plan()` refuses it while one does), and one
+`superseded_by` an open entry, or another repo's, is rewired to it and not gated; superseded by an archived one, the
+checks are gated as for any archive. A check with no number yet is gated too, its check reading its file under
+`unnumbered/`, and `number` rewrites that path with the file's new name. An archive that leaves the check unable to
+be written (a `Live ref:` that makes no valid check, say) is refused whole. Nothing is archived, and nothing gated, by a
+step's `answer` or `found` that leaves the entry open: a **Step**'s, or a **Last step**'s on an entry with an open part.
 
 **3.x's two other roads end** (v4.0). `ledger.py set` refuses `--override` and the reassign of a decision to another
 person: the person answers or lifts the hold, or says in their own words who should be asked, and the session that
@@ -2854,8 +2883,8 @@ bytes of the file it names.
   first) and its file moved to `archive/`: Resolved (`--pr N`, `--pointer P`, `--as-is`), `--superseded-by ID`
   (`TD-n` or `<repo>#TD-n`, followed to the end of its chain; each entry Blocked by it rewired to the successor
   in the same write) or `--dropped` (refused while an entry is Blocked by it). Refused while an open entry is
-  still Part of it, and (v4.0) in a moved ledger while the entry carries a person's gate with no answer standing
-  (*A moved ledger*);
+  still Part of it, and (v4.0) in a moved ledger while the entry carries a person's gate with no answer standing;
+  a moved ledger's live checks that waited on it are gated in the same write (*A moved ledger*);
 - **`reopen TD-n --why "<words>"`** — an archived entry reopened (`edit_entry()`'s reopened form) and its file moved
   back into the ledger;
 - **`renumber TD-n --id TD-m`** — an open entry given the id the caller took (`--take`, its nonce, written as `Id
@@ -4115,6 +4144,12 @@ answer whose asker is gone, each on a ledger at 4 alone; `delegate_problem()` ju
 answering*, *A moved ledger*): `found_gate()` and `ledger.py found`; in a ledger at 4, `archive_plan()` refuses an
 entry carrying a person's gate with no answer standing, and `set` refuses `--override` and a reassign. No reader
 reads anything new, and a ledger below 4 is written as before.
+
+**v4.0 gates the live checks that waited on an archived entry** (TD-411; *A moved ledger*): in a ledger at 4 the
+write that archives an entry puts `event (live-td<m>)`, with its section, in the entry's place on each open live check
+`Blocked by` it, its check built from the `Live ref:` line. `live_checks()` and `live_gate_entry()` are new, and
+`plan_archive()`, `plan_done()` and the last step's archive report `gated` or `let_go`. A ledger below 4 archives as
+before.
 
 **v4.0 leaves a bold opening that is no label** (TD-404; *The ledger writer*): `migrate-body` refuses an entry
 whose bold opening runs on into its paragraph or whose closing `**` opens another bold run, where v3.5 respelled
