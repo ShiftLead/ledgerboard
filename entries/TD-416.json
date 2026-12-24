@@ -2,17 +2,18 @@
  "id": "TD-416",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-416",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-416",
  "pr": 791,
- "entered_at": "2026-12-24T18:47:21Z",
+ "entered_at": "2026-12-24T18:52:50Z",
  "counts": {
   "build:work-pushed": 4,
-  "review:changes-wanted": 3
+  "review:changes-wanted": 3,
+  "review:ship": 1
  },
- "moves": 7,
- "offers": 1,
+ "moves": 8,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -20,9 +21,9 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "6867ab8213a489381da5e9be8b7094e44ededd02",
+   "head": "4cf8dae10d58d6adb137db7ef9d0501381464f16",
    "stage": "review",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -356,6 +357,59 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T18:47:21Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Fourth read of #791, at 4cf8dae1 (it contains main at 97053f7d), against TD-416 and ShiftLead's design \u00a74.4b at b1d0232a4. The suite (670), the fixtures (628) and ruff pass. Both findings of the third read are fixed; undoing the answer guard, the Not yet guard or the two-askers listing each makes a move fixture differ. 2 new findings, neither blocking. 1. The 'lifted' row counts anyone's words, where the design says 'the person has said nothing since that day'. In take_board() that row tests `said`, while the two question rows now test `theirs`. Case: Pat's gate was lifted 01-08 by Pat's Go; the item, Context 'TD-1 decision (Pat)', has a note by Robin of 01-10 ('thanks, seen'). It is filed as a new entry that asks Pat the settled question again, state now. Nothing said is lost and the duplicate is visible in the move's diff. Fix: test `theirs` there, and say 'the person has said nothing' in the SPEC row. 2. No fixture holds that another person's reply dated before the gate was last asked again leaves the item on the entry's own question: with `theirs` put back to `said` in that row, all 628 fixtures still pass. The behaviour itself is right when run. Add the case.",
+   "by": "ao-ledgerboard-review-td-416",
+   "to": "protected-read",
+   "head": "4cf8dae10d58d6adb137db7ef9d0501381464f16",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-416",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T18:47:39Z",
+    "ended": "2026-12-24T18:52:50Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 737301,
+      "cache_write": 96801,
+      "input": 18,
+      "output": 10769,
+      "turns": 9,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.1373
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-6": {
+      "input": 58,
+      "output": 45377,
+      "cache_read": 2728208,
+      "cache_write": 372794,
+      "turns": 29,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 4.4358
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T18:52:50Z"
   }
  ],
  "intent": null,
