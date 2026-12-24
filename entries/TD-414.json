@@ -2,22 +2,29 @@
  "id": "TD-414",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-414",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-414",
  "pr": 780,
- "entered_at": "2026-12-24T09:13:57Z",
+ "entered_at": "2026-12-24T09:18:17Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "298dfb5238d417ac30b7758c13031544eb249444",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T09:13:57Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 298dfb52. Every Done-when case has a fixture; 614 fixtures and all 20 test modules pass; removing the archive check, the set refusal or the look refusal each fails the fixtures. Three findings, none blocking. (1) ledgerboard/__init__.py _held_by_person(): a person's gate that cannot be read (`decision (Pat or Robin)`, `step Pat`) does not hold the archive: `archive --dropped` succeeds, while found and the other gate writers refuse it through _person_gates(). check() already reports such an item as an error, so it is not silent, but the archive could refuse it the same way. (2) `found` is missing from the usage list in ledger.py's module docstring, and _moved_set()'s refusal and SPEC line 3016 still say a step comes off by `answer` or `applied` only, so a session told so is not pointed to `found`. (3) No fixture covers `found` on a last step with another person's gate left: taking `_gate_left()` out of plan_found() leaves all 614 passing (the answer twin has a fixture).",
+   "by": "ao-ledgerboard-review-td-414",
+   "to": "protected-read",
+   "head": "298dfb5238d417ac30b7758c13031544eb249444",
+   "findings": {
+    "all": 3,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-414",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T09:14:39Z",
+    "ended": "2026-12-24T09:18:17Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 501005,
+      "cache_write": 105862,
+      "input": 14,
+      "output": 8194,
+      "turns": 7,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.111
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T09:18:17Z"
   }
  ],
  "intent": null,
