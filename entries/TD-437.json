@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-437",
+ "holder": null,
  "branch": "build-td-437",
  "pr": 794,
  "entered_at": "2026-12-24T19:01:58Z",
@@ -14,7 +14,7 @@
  },
  "moves": 4,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -23,6 +23,11 @@
   "review": {
    "head": "02fb26fdbbec685adb43893e8fecb7068da93e1f",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "02fb26fdbbec685adb43893e8fecb7068da93e1f",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -206,6 +211,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T19:01:58Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 02fb26fd. renumber keeps a covered part covered, with and without its own Ask, and refuses a list it cannot rewrite. The suite (662), the fixtures (629) and ruff pass; the new unit tests fail on main's code. One finding, not blocking, since no caller in the repo reaches it (plan_renumber passes local ids only): edit_entry(\u2026, \"rename_ref\", same_entry=True) takes another repo's id, as rename_ref does, but _rename_covers() (ledgerboard/__init__.py:6601) matches by number alone. With old \"other#TD-2\" and new \"other#TD-9\", a local TD-002 in Covers becomes other#TD-9; with old \"my-repo#TD-2\" (a hyphen in the repo) and a Covers listing an id, _num() raises a bare ValueError, not Refused. Cure: skip the Covers rewrite, or refuse, where old is not a local id (the later check already tests ID_ITEM_RE.match(old)).",
+   "by": "ao-ledgerboard-protected-read-td-437",
+   "to": "merge",
+   "head": "02fb26fdbbec685adb43893e8fecb7068da93e1f",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-437",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T19:02:10Z",
+    "ended": "2026-12-24T19:08:15Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 519577,
+      "cache_write": 69609,
+      "input": 18,
+      "output": 6612,
+      "turns": 8,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.7931
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T19:08:15Z"
   }
  ],
  "intent": null,
@@ -240,5 +286,10 @@
   "ao-ledgerboard-protected-read-td-437": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "02fb26fdbbec685adb43893e8fecb7068da93e1f",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
