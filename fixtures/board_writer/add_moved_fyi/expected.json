@@ -2,11 +2,11 @@
  "exit": 0,
  "out": {
   "action": "add",
-  "subject": "ledgerboard: append 2026-01-15-0123abcd The export is on since today. (session n/a)",
+  "id": "2026-01-15-0123abcd",
+  "item_notes": [],
   "paths": [
    "user_attention/2026-01-15-0123abcd.md"
   ],
-  "id": "2026-01-15-0123abcd",
-  "item_notes": []
+  "subject": "ledgerboard: append 2026-01-15-0123abcd The export is on since today. (session n/a)"
  }
 }

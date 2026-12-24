@@ -2,14 +2,14 @@
  "exit": 0,
  "out": {
   "action": "answer",
-  "subject": null,
-  "paths": [
-   "ledger/TD-010.md"
-  ],
+  "archived": false,
+  "gate": "decision (Pat)",
   "id": "TD-010",
   "notes": [],
   "outcome": "lifted",
-  "gate": "decision (Pat)",
-  "archived": false
+  "paths": [
+   "ledger/TD-010.md"
+  ],
+  "subject": null
  }
 }

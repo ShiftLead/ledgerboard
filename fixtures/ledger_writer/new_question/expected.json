@@ -2,11 +2,11 @@
  "exit": 0,
  "out": {
   "action": "new",
-  "subject": null,
+  "id": "TD-010",
+  "notes": [],
   "paths": [
    "ledger/TD-010.md"
   ],
-  "id": "TD-010",
-  "notes": []
+  "subject": null
  }
 }

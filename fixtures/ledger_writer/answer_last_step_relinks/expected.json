@@ -2,12 +2,8 @@
  "exit": 0,
  "out": {
   "action": "answer",
-  "subject": null,
-  "paths": [
-   "ledger/TD-001.md",
-   "ledger/archive/TD-001.md",
-   "ledger/TD-002.md"
-  ],
+  "archived": true,
+  "gate": "step (Pat)",
   "id": "TD-001",
   "moved": {
    "from": "ledger/TD-001.md",
@@ -17,7 +13,11 @@
    "ℹ TD-002: every blocker is archived (TD-001) — pickable; the Blocked by field can go"
   ],
   "outcome": "lifted",
-  "gate": "step (Pat)",
-  "archived": true
+  "paths": [
+   "ledger/TD-001.md",
+   "ledger/archive/TD-001.md",
+   "ledger/TD-002.md"
+  ],
+  "subject": null
  }
 }

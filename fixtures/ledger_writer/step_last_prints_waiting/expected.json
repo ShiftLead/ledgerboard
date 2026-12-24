@@ -2,12 +2,12 @@
  "exit": 0,
  "out": {
   "action": "step",
-  "subject": null,
+  "id": "TD-001",
+  "notes": [],
   "paths": [
    "ledger/TD-001.md"
   ],
-  "id": "TD-001",
-  "notes": [],
+  "subject": null,
   "waiting_on": {
    "blocked": [
     "TD-003"

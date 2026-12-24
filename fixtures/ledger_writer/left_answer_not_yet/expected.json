@@ -2,12 +2,12 @@
  "exit": 0,
  "out": {
   "action": "left-answer",
-  "subject": null,
+  "filed": false,
+  "id": "TD-001",
+  "notes": [],
   "paths": [
    "ledger/TD-001.md"
   ],
-  "id": "TD-001",
-  "notes": [],
-  "filed": false
+  "subject": null
  }
 }

@@ -1,0 +1,17 @@
+{
+ "exit": 0,
+ "out": {
+  "action": "step",
+  "id": "SL-001",
+  "notes": [],
+  "paths": [
+   "ledger/SL-001.md"
+  ],
+  "subject": null,
+  "waiting_on": {
+   "blocked": [],
+   "parent": null,
+   "parent_blocked": []
+  }
+ }
+}
