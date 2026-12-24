@@ -2,17 +2,17 @@
  "id": "TD-416",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-416",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-416",
  "pr": 791,
- "entered_at": "2026-12-24T18:22:08Z",
+ "entered_at": "2026-12-24T18:29:56Z",
  "counts": {
   "build:work-pushed": 3,
-  "review:changes-wanted": 2
+  "review:changes-wanted": 3
  },
- "moves": 5,
- "offers": 1,
+ "moves": 6,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -20,7 +20,7 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "c98371b905bdb0660b00786d1e0b96936ccedfe9",
+   "head": "6867ab8213a489381da5e9be8b7094e44ededd02",
    "stage": "review",
    "outcome": "changes-wanted"
   }
@@ -254,6 +254,59 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T18:22:08Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Third read of #791, at 6867ab82, against TD-416 and ShiftLead's design \u00a74.4b at b1d0232a4. The suite (670), the fixtures (628) and ruff pass; merged with main at 97053f7d, the suite and the fixtures pass too. All 4 findings of the second read are fixed, and undoing each fix makes a move fixture differ. Changes wanted: 2 new findings, 1 blocking. Both were reproduced by running the commands on a small invented repo (People: Pat, Robin; no `Answered by:` line, so owner). BLOCKING 1. Another person's reply is written as the answer to the gate holder's question. `_said_lines()` writes `answered: <gate> \u2014 by <name>` for a reply by any name of `People:`, and never asks whether that person may answer the gate. `answer_entry()` refuses exactly this through `_may_answer()` (only the gate's person, unless `Answered by: any`). `board.py reply --by Robin` accepts such a reply on Pat's item, so it is an ordinary board state. Case A: TD-1 has `decision (Pat)`; an undecided item in the same words and answers, Context `TD-1`, has Robin's reply of 01-06 \"what does it cost?\". take-board on 01-15 exits 0, lists nothing, and logs `answered: decision (Pat) \u2014 by Robin; answer \"what does it cost?\"`. `person_needs()` then reads Pat's question `answered` (on 01-08) and `returned` (from the third day), where without that line it reads `now`. A session is told to act on an answer Pat never gave. Case B: TD-1 has `decision (Pat), decision (Robin)`; the same item, Context `TD-1`, has Robin's reply \"No, the totals are wrong.\" After migrate-body and take-board, Robin's words are the answer on Pat's gate, and TD-011, the part that asks Robin, holds nothing. The entry's Why is that nothing a person said is taken as the answer to another question. Fix: write `answered` for a reply only where its writer may answer the gate (the gate's person, or anyone listed under `Answered by: any`), else keep it as the dated note a name not on `People:` gets. In case B, either use the replier to find the part, or list the item. The same function serves the entry's question, the step and the entry of its own, so all three change. Correct the SPEC sentence \"A reply by a name of `People:` ... are `answered` lines\", and add fixtures for A, for B and for `Answered by: any`; the fixture `reply_by_another` holds only a name that `People:` does not list. NOT BLOCKING 2. An older Not yet on an item shortens a newer one on its entry. `_said_lines()` guards the taking off of `Asks again:` by the day of the entry's last `kept waiting`, but not the writing of it. Case: the entry holds Pat's Not yet of 01-10 with `Asks again: 2026-02-09`; the item is decided \"Not yet\" on 01-07. After the move the entry reads `Asks again: 2026-02-06`, so Pat is asked three days early. Write the field only where the item's Not yet is not older than the one the entry has.",
+   "by": "ao-ledgerboard-review-td-416",
+   "to": "build",
+   "head": "6867ab8213a489381da5e9be8b7094e44ededd02",
+   "findings": {
+    "all": 2,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-416",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T18:22:59Z",
+    "ended": "2026-12-24T18:29:56Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 504049,
+      "cache_write": 94897,
+      "input": 14,
+      "output": 11525,
+      "turns": 7,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.0906
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-6": {
+      "input": 38,
+      "output": 31086,
+      "cache_read": 1848997,
+      "cache_write": 266343,
+      "turns": 19,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 3.1224
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T18:29:56Z"
   }
  ],
  "intent": null,
