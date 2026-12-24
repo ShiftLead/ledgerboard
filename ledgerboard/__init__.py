@@ -9934,7 +9934,7 @@ class _Tree(NamedTuple):
     stand-in id's."""
     major: int
     readme: str
-    open: dict[int, str]
+    live: dict[int, str]
     closed: dict[int, str]
 
 
@@ -9976,7 +9976,7 @@ def _cover_of(tree: _Tree, text: str, who: str) -> str | None:
     """The text of the open entry whose ``**Covers:**`` names the entry ``text`` for ``who``'s decision, or None."""
     e = _record(text)
     parent, _ = parse_part_of(e["part_of_raw"])
-    above = tree.open.get(_num(parent)) if parent and "#" not in parent else None
+    above = tree.live.get(_num(parent)) if parent and "#" not in parent else None
     if above is None:
         return None
     top = _record(above)
@@ -9991,7 +9991,7 @@ def _twin(num: int, text: str, other: Mapping[int, str], mine: _Tree) -> str | N
     def lines(t: str) -> set[tuple]:
         return {(r["date"], r["text"]) for r in log_lines(t) if r["kind"].startswith(("gate-", "asked-", "answered"))}
     for n, t in sorted(other.items()):
-        if n != num and n not in mine.open and n not in mine.closed and _record(t)["title"] == title \
+        if n != num and n not in mine.live and n not in mine.closed and _record(t)["title"] == title \
                 and lines(text) <= lines(t):
             return t
     return None
@@ -10044,7 +10044,7 @@ def _act_missing(base_text: str, made: str, head_text: str, archived: bool) -> s
 
 
 def _open_part_of(tree: _Tree, num: int) -> bool:
-    for text in tree.open.values():
+    for text in tree.live.values():
         parent, _ = parse_part_of(_record(text)["part_of_raw"])
         if parent and "#" not in parent and _num(parent) == num:
             return True
@@ -10053,7 +10053,7 @@ def _open_part_of(tree: _Tree, num: int) -> bool:
 
 def _parts_texts(tree: _Tree, num: int) -> list[str]:
     out = []
-    for _, text in sorted(tree.open.items()):
+    for _, text in sorted(tree.live.items()):
         parent, _ = parse_part_of(_record(text)["part_of_raw"])
         if parent and "#" not in parent and _num(parent) == num:
             out.append(text)
@@ -10066,11 +10066,11 @@ def _person_road(base: _Tree, head: _Tree, num: int, gate: str, rec: Mapping,
     base, or None: a press, **Done…**, ``ledger.py answer`` or a delegate's answer under the base's grant, by the
     writer of that act (``answer_entry()``, ``done_entry()``, with ``covered_writes()``). Of the covered parts'
     writes each is looked for, or with ``only`` that part's alone."""
-    text = base.open[num]
-    head_text = head.open.get(num, head.closed.get(num))
-    archived = num not in head.open
+    text = base.live[num]
+    head_text = head.live.get(num, head.closed.get(num))
+    archived = num not in head.live
     above = parse_part_of(_record(text)["part_of_raw"])[0]
-    parent = base.open.get(_num(above)) if above and "#" not in above else None
+    parent = base.live.get(_num(above)) if above and "#" not in above else None
     day, label, by = rec["date"], rec.get("label", ""), rec["by"]
     closing = next((r["why"] for r in reversed(_new_log(text, head_text)) if r["kind"] == "archived"), "")
     try:
@@ -10105,8 +10105,8 @@ def _person_road(base: _Tree, head: _Tree, num: int, gate: str, rec: Mapping,
         pid = _record(part)["id"]
         if pid not in written or (only is not None and _num(pid) != only):
             continue
-        now = head.open.get(_num(pid), head.closed.get(_num(pid)))
-        if now is None or (missing := _act_missing(part, written[pid], now, _num(pid) not in head.open)):
+        now = head.live.get(_num(pid), head.closed.get(_num(pid)))
+        if now is None or (missing := _act_missing(part, written[pid], now, _num(pid) not in head.live)):
             return f"covered part {pid} lacks {missing or 'its file'}"
     return None
 
@@ -10114,11 +10114,11 @@ def _person_road(base: _Tree, head: _Tree, num: int, gate: str, rec: Mapping,
 def _account(base: _Tree, head: _Tree, num: int, kind: str, person: str, gate: str) -> tuple[str, str] | None:
     """Why the person's gate that entry ``num`` loses in the head is not accounted for, as ``(kind, sentence)``,
     or None (SPEC *A gate that goes away*)."""
-    text = base.open[num]
+    text = base.live[num]
     tid = _record(text)["id"]
-    head_text = head.open.get(num, head.closed.get(num))
+    head_text = head.live.get(num, head.closed.get(num))
     if head_text is None:
-        if (there := _twin(num, text, {**head.closed, **head.open}, base)) is not None and _holds(there, gate):
+        if (there := _twin(num, text, {**head.closed, **head.live}, base)) is not None and _holds(there, gate):
             return None
     elif (above := _cover_of(base, text, person) if kind == "decision" else None) is not None:
         return _covered_account(base, head, num, gate, above)
@@ -10130,13 +10130,13 @@ def _account(base: _Tree, head: _Tree, num: int, kind: str, person: str, gate: s
     said = answer_standing(text, gate, declared_off)
     answered = said is not None and not _answers_nothing(said["words"], declared_off)
     took_kind = took["kind"] if took else None
-    if answered and head_text is not None and num not in head.open:
+    if answered and head_text is not None and num not in head.live:
         return None  # the archive ends a gate the person has answered
     if took_kind == "gate-applied":
         was = {p.lower() for p in ledger_people(base.readme) or []}
         now = {p.lower() for p in ledger_people(head.readme) or []}
         if answered or (person.lower() not in was
-                        and any(who.lower() in now for _, who, _ in _gates_of(head.open.get(num)))):
+                        and any(who.lower() in now for _, who, _ in _gates_of(head.live.get(num)))):
             return None
         return ("tripwire-applied", f"{tid} takes {gate} off as gate applied, and no answer of the person's stood on "
                 "it at the base" + ("" if said is None else f" but {said['words']!r}, which answers nothing"))
@@ -10151,18 +10151,18 @@ def _account(base: _Tree, head: _Tree, num: int, kind: str, person: str, gate: s
         why = _person_road(base, head, num, gate, took)
         return None if why is None else ("tripwire-road", f"{tid} lifts {gate}, and not by the person's own write: "
                                          f"{why}")
-    where = "is archived with" if head_text is not None and num not in head.open else "drops"
+    where = "is archived with" if head_text is not None and num not in head.live else "drops"
     return ("tripwire-unanswered", f"{tid} {where} {gate} with no answer logged — a person's gate goes by their own "
             "answer, by gate applied once they have answered, or a plain step by gate found done")
 
 
 def _covered_account(base: _Tree, head: _Tree, num: int, gate: str, above: str) -> tuple[str, str] | None:
     """``_account()`` for a covered part, read through the entry ``above`` that covers it at the base."""
-    text = base.open[num]
+    text = base.live[num]
     tid = _record(text)["id"]
     top = _record(above)["id"]
     n = _num(top)
-    head_text = head.open.get(num, head.closed.get(num))
+    head_text = head.live.get(num, head.closed.get(num))
     new = _new_log(text, head_text)
     key = _gate_key(gate)
     took = next((r for r in reversed(new) if _gate_key(r.get("gate", "")) == key
@@ -10172,8 +10172,8 @@ def _covered_account(base: _Tree, head: _Tree, num: int, gate: str, above: str) 
         return "tripwire-covered", f"{tid} drops {gate}, which {top}'s question covers, {why}"
     if took is None:
         return refused("with no gate applied or gate lifted line")
-    now = head.open.get(n)
-    there = head.open.get(n, head.closed.get(n))
+    now = head.live.get(n)
+    there = head.live.get(n, head.closed.get(n))
     if took["kind"] == "gate-lifted":
         lifted = next((r for r in reversed(_new_log(above, there) if there else []) if r["kind"] == "gate-lifted"
                        and r.get("via") == "answer" and _gate_key(r["gate"]) == key), None)
@@ -10196,9 +10196,9 @@ def _covered_account(base: _Tree, head: _Tree, num: int, gate: str, above: str) 
 def _moved_tripwire(base: _Tree, head: _Tree) -> list[tuple[str, str]]:
     """``tripwire()`` where the base declares ``MOVED_MAJOR``."""
     flags = []
-    for num in sorted(base.open):
-        here = head.open.get(num)
-        for kind, person, gate in _gates_of(base.open[num]):
+    for num in sorted(base.live):
+        here = head.live.get(num)
+        for kind, person, gate in _gates_of(base.live[num]):
             if not _holds(here, gate) and (flag := _account(base, head, num, kind, person, gate)):
                 flags.append(flag)
     return flags
@@ -10207,10 +10207,10 @@ def _moved_tripwire(base: _Tree, head: _Tree) -> list[tuple[str, str]]:
 def _parted(head: _Tree, base: _Tree, num: int, tid: str, gate: str) -> bool:
     """Whether the head holds ``gate`` on an entry ``migrate-body`` parted from entry ``num``."""
     note = PARTED_NOTE.format(tid=tid)
-    for n, text in head.open.items():
+    for n, text in head.live.items():
         parent, _ = parse_part_of(_record(text)["part_of_raw"])
         why = next(iter(_sections_of(text).get("why", [])), "")
-        if n not in base.open and parent and "#" not in parent and _num(parent) == num \
+        if n not in base.live and parent and "#" not in parent and _num(parent) == num \
                 and why.lower().startswith(note.lower()) and _holds(text, gate):
             return True
     return False
@@ -10221,12 +10221,12 @@ def _moved_additions(base: _Tree, head: _Tree) -> list[tuple[str, str]]:
     adds (SPEC *A gate a pull request adds*)."""
     out = []
     listed = {p.lower() for p in ledger_people(head.readme) or []}
-    for num in sorted(head.open):
-        text = head.open[num]
+    for num in sorted(head.live):
+        text = head.live[num]
         e = _record(text)
-        was = base.open.get(num)
+        was = base.live.get(num)
         if was is None:
-            was = _twin(num, text, base.open, head)
+            was = _twin(num, text, base.live, head)
         gates = _gates_of(text)
         gained = [x for x in gates if not _holds(was, x[2])]
         if not gained:
