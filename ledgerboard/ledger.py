@@ -43,7 +43,7 @@
     python3 -m ledgerboard.ledger design TD-n (--by P | --session S) [--words W] [--pr N]
     python3 -m ledgerboard.ledger new  --id TD-n --title T --why FILE|- (--last-step S [--look] | --step S |
                                        --question FILE|-) [--person P] [--due D] [--doer D] [--scope S] ...
-    python3 -m ledgerboard.ledger check-build TD-n --gate "event (x)" --wrong broken|impossible|waited|closed
+    python3 -m ledgerboard.ledger check-build TD-n --gate "event (x)" --wrong broken|impossible|waited|unwritten
                                        --by HOST --id TD-m [--evidence E] [--take NONCE] [--owner O]
         every command: [--ledger PATH] [--resolved FILE] [--today D] [--json]; every write: [--plan];
         a gated write (every write but fmt, migrate-body, split and relink): [--base PATH]
@@ -1342,8 +1342,8 @@ def plan_check_build(led: Ledger, waiting: str, gate_: str, wrong: str, by: str,
                      base: Ledger | None = None, resolve: Resolve | None = None, today: str | None = None) -> Plan:
     """The gate sweep's entry about a gate a session has to see to (v4.0, SPEC *A moved ledger's sweep*): the new
     ``Kind: build`` entry ``tid`` (the caller's id, ``check_build()``'s words) and the ``check filed`` line on
-    entry ``waiting``, in one write. Refused where ``waiting`` does not carry ``gate_`` or an entry filed about it
-    is still open."""
+    entry ``waiting``, in one write. Refused where ``waiting`` does not carry ``gate_``, where it carries a
+    person's gate, or while an entry filed about ``gate_`` is still open."""
     _writable(led)
     text, arch = led.texts()
     if format_major(text) < MOVED_MAJOR:
@@ -1353,6 +1353,8 @@ def plan_check_build(led: Ledger, waiting: str, gate_: str, wrong: str, by: str,
     held = next((x for x in gate_items(g) if x.lower() == " ".join(gate_.split()).lower()), None)
     if held is None or not (held.startswith("until ") or held.startswith("event (")):
         raise Refused(f"{waiting} is not Blocked by {gate_}: an until or an event it carries")
+    if g["decisions"] or g["steps"]:  # with the person, as the sweep reads it: the Done when would hold at birth
+        raise Refused(f"{waiting} waits on a person: nothing is filed about {held} while it does")
     if standing := open_check_entry((text, arch), entry, held):
         raise Refused(f"{standing} was filed about {held} and is still open")
     spec = check_build(entry, held, wrong, evidence=evidence)
@@ -1364,8 +1366,7 @@ def plan_check_build(led: Ledger, waiting: str, gate_: str, wrong: str, by: str,
     new = plan_new(led, tid, spec["title"], fields,
                    [("Why", spec["why"]), ("Fix", spec["fix"]), ("Done when", spec["done_when"])],
                    take=take, base=base, resolve=resolve, today=day)
-    changes = {**new.changes, path: log_check_filed(entry, held, new.info["id"], by, day,
-                                                     lift_closed=wrong == "closed")}
+    changes = {**new.changes, path: log_check_filed(entry, held, new.info["id"], by, day)}
     notes = gate(led, changes, base=base, resolve=resolve, today=day)
     return Plan("check-build", None, changes, {"id": new.info["id"], "waiting": spec["id"], "notes": notes})
 

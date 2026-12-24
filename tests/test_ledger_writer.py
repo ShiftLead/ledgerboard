@@ -86,13 +86,44 @@ class CheckBuild(unittest.TestCase):
             W.apply(W.plan_archive(W.Ledger.open(d), "TD-3", why="done", today="2026-02-02"))
             self.assertEqual(self.file(d, "TD-4")[0], 0)
 
-    def test_a_closed_lift_is_marked_and_a_renumber_keeps_the_mark(self):
+    def test_a_lift_that_could_not_be_written(self):
+        passed = self.WAITS.replace("event (feed)\n", "until 2026-02-01, event (feed)\n")
+        for gate in ("event (feed)", "until 2026-02-01"):
+            with self.subTest(gate=gate), tempfile.TemporaryDirectory() as tmp:
+                d = ledger(tmp, **{"README.md": self.MOVED, "TD-002.md": passed})
+                code, _, err = self.file(d, "TD-3", "--gate", gate, "--wrong", "unwritten",
+                                         "--evidence", "refused:\n  the entry has no Priority")
+                self.assertEqual((code, err), (0, ""))
+                filed = Path(d, "TD-003.md").read_text(encoding="utf-8")
+                for words in ("A finished wait could not be lifted", f"waits on `{gate}`, and lifting it could not be "
+                              "written. What the sweep read: refused: the entry has no Priority",
+                              "**Fix:** Mend what refused the lift and lift the gate, or ask the person on TD-002.",
+                              f"**Done when:** TD-002 no longer waits on `{gate}`, or waits on the person."):
+                    self.assertIn(words, filed)
+                self.assertIn(f"- 2026-02-01: check filed: {gate} — by host; TD-003\n",
+                              Path(d, "TD-002.md").read_text(encoding="utf-8"))
+                code, _, err = self.file(d, "TD-4", "--gate", gate, "--wrong", "unwritten")
+                self.assertEqual(code, 1)
+                self.assertIn("is still open", err)
+
+    def test_nothing_is_filed_while_the_entry_waits_on_a_person(self):
+        for person in ("step (pat)", "decision (pat)"):
+            for wrong in ("broken", "impossible", "waited", "unwritten"):
+                with self.subTest(person=person, wrong=wrong), tempfile.TemporaryDirectory() as tmp:
+                    waits = self.WAITS.replace("event (feed)\n", f"{person}, event (feed)\n")
+                    d = ledger(tmp, **{"README.md": self.MOVED, "TD-002.md": waits})
+                    code, _, err = self.file(d, "TD-3", "--wrong", wrong)
+                    self.assertEqual(code, 1)
+                    self.assertIn("TD-2 waits on a person", err)
+                    self.assertFalse(Path(d, "TD-003.md").exists())
+                    self.assertEqual(Path(d, "TD-002.md").read_text(encoding="utf-8"), waits)
+
+    def test_it_is_filed_about_an_entry_whose_old_fault_refused_the_lift(self):
         with tempfile.TemporaryDirectory() as tmp:
-            d = ledger(tmp, **{"README.md": self.MOVED, "TD-002.md": self.WAITS})
-            self.assertEqual(self.file(d, "TD-3", "--wrong", "closed")[0], 0)
-            W.apply(W.plan_renumber(W.Ledger.open(d), "TD-3", "TD-9", today="2026-02-02"))
-            self.assertIn("check filed: event (feed) — by host; TD-009, lift closed\n",
-                          Path(d, "TD-002.md").read_text(encoding="utf-8"))
+            d = ledger(tmp, **{"README.md": self.MOVED, "TD-002.md": self.WAITS.replace("**Priority:** Low\n", "")})
+            code, _, err = self.file(d, "TD-3", "--wrong", "unwritten")
+            self.assertEqual(code, 0, err)
+            self.assertTrue(Path(d, "TD-003.md").exists())
 
     def test_evidence_that_opens_an_html_comment_is_filed_and_shown(self):
         for evidence in ("<html><!-- error", "<!-- gone --> 502"):
