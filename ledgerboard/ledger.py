@@ -110,6 +110,7 @@ from . import (
     _left_with_open_parts,
     _line_of,
     _num,
+    _placeheld,
     _prefix_line,
     _real_day,
     _render,
@@ -240,7 +241,10 @@ class Ledger:
             led = cls(path, files, False, arch)
         else:
             raise Unusable(f"{path}: no such ledger")
-        for p, why in ((p, version_problem(t)) for p, t in led.files.items()):
+        # no version is read from a file of unnumbered/: with no id heading to end a preamble, any line would be one
+        unnumbered = os.path.normpath(_join(path, UNNUMBERED_DIR))
+        for p, why in ((p, version_problem(t)) for p, t in led.files.items()
+                       if os.path.normpath(os.path.dirname(p)) != unnumbered):
             if why:
                 raise Unusable(f"{p}: not read — {why}")
         return led
@@ -883,16 +887,23 @@ def _one_write(led: Ledger, action: str, tid: str, path: str, text: str, out: st
     return Plan(action, None, {path: out}, {"id": entries(out)[0]["id"], "notes": notes, **info})
 
 
+def _every_entry(led: Ledger) -> tuple[list[dict], dict[str, str]]:
+    """(the ledger's open entries, those with no number yet among them, {such a one's stand-in id: its file})."""
+    text, files = _placeheld(led.texts()[0])
+    return entries(text), files
+
+
 def waiting_on(led: Ledger, tid: str) -> dict:
     """What waits on an entry: the open entries ``Blocked by`` it, the entry it is ``Part of``, and the open entries
-    ``Blocked by`` that one — what a session reads before it writes a last step."""
-    text = led.texts()[0]
+    ``Blocked by`` that one — what a session reads before it writes a last step. An entry with no number yet is
+    named by its file."""
+    every, files = _every_entry(led)
     num = _num(tid)
 
     def blocked_by(n: int) -> list[str]:
-        return [e["id"] for e in entries(text) if _num(e["id"]) != n
+        return [files.get(e["id"], e["id"]) for e in every if _num(e["id"]) != n
                 and any("#" not in x and _num(x) == n for x in parse_gates(e["blocked_raw"], moved=True)["ids"])]
-    mine = next((e for e in entries(text) if _num(e["id"]) == num), None)
+    mine = next((e for e in every if _num(e["id"]) == num), None)
     parent = parse_part_of(mine["part_of_raw"])[0] if mine else None
     return {"blocked": blocked_by(num), "parent": parent,
             "parent_blocked": blocked_by(_num(parent)) if parent else []}
@@ -934,7 +945,7 @@ def plan_answer(led: Ledger, tid: str, words: str, by: str | None = None, *, gat
     out, got = answer_entry(text, led.texts()[0], words, by, today=day, gate=gate_, until=until, delegate=delegate)
     tid = entries(out)[0]["id"]
     parted = any(p and "#" not in p and _num(p) == _num(tid)
-                 for p in (parse_part_of(e["part_of_raw"])[0] for e in entries(led.texts()[0])))
+                 for p in (parse_part_of(e["part_of_raw"])[0] for e in _every_entry(led)[0]))
     info = {"outcome": got["outcome"], "gate": got["gate"], "archived": got["last"] and not parted}
     if not info["archived"]:
         return _one_write(led, "answer", tid, path, text, out, base=base, resolve=resolve, day=day, **info)

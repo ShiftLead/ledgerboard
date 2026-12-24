@@ -635,16 +635,19 @@ drawn for it.
   `v2_problems()` names such a file, and a `.md` file there under another name (`README.md` aside).
 - **Reading.** `load()` of a ledger that declares 4 ends the ledger text with these files, in name order, each with a
   comment below its heading, `<!-- ledgerboard: unnumbered/<name>.md -->`, which the module alone writes; no line of
-  them is read as the preamble's. A file `unnumbered_problem()` faults is left out. Below 4 none is read.
+  them is read as the preamble's, and no version is read from such a file: a `Ledgerboard:` line in one is its
+  text. A file `unnumbered_problem()` faults is left out. Below 4 none is read.
 - **Who reads it.** `person_needs()` and `check()`, each giving `unnumbered/<name>.md` where an entry's id
   stands: it has its records, and it is judged as an open entry is (so a parent it is `Part of` is not archived from
   under it). `pickable()` gives it no record, so it is never pickable or offered; it is an open part all the same, so
   the entry it is `Part of` is not picked, and that one's `parts_open` names the file. It has no place in the card
-  order either: it sets no `card_key` and joins no card. `archive_plan()` reads it too (below). Every other reader
-  reads headings with ids and passes it by: it is not ranked or swept.
+  order either: it sets no `card_key` and joins no card. `archive_plan()` reads it too (below), and so do the
+  writer's `answer`, for whether a last step's entry has an open part, and `step --last-step`, for what waits on
+  the entry. Every other reader reads headings with ids and passes it by: it is not ranked or swept.
 - **What it names follows.** `renumber` and an archive as Superseded rewrite its `Blocked by`, `Part of` and Log
   `while` as they rewrite a numbered entry's, and an archive as Dropped is refused while it is `Blocked by` the
-  entry. `archive_plan()` names it, in `rewire` and in a refusal, by its file.
+  entry. `archive_plan()` names it, in `rewire` and in a refusal, by its file, and so does `step --last-step`
+  where it says what waits.
 - **Nothing may name it**, since its name goes when its number is given: `check()` flags an open entry that writes
   the name (`names-unnumbered`, an error on an entry the edit changed, ℹ and standing on one it left alone).
 - **It takes no press.** Every writer of a gate, an answer or an edit names an entry by its id, so a question or a
