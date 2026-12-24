@@ -2,17 +2,18 @@
  "id": "TD-415",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-415",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-415",
  "pr": 789,
- "entered_at": "2026-12-24T17:30:13Z",
+ "entered_at": "2026-12-24T17:35:43Z",
  "counts": {
   "build:work-pushed": 2,
-  "review:changes-wanted": 1
+  "review:changes-wanted": 1,
+  "review:ship": 1
  },
- "moves": 3,
- "offers": 1,
+ "moves": 4,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -20,9 +21,9 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "edcdf632dac4b86eeb4cb28206b42e18b2d34544",
+   "head": "ea05dda2ef16b402a50fd1b8746d24904e8a7904",
    "stage": "review",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -152,6 +153,59 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T17:30:13Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at ea05dda2. The suite (657 tests) and the fixtures (627) pass there. The four findings of the review at edcdf632 are answered: a number given to files whose Log lines are days old, two notes closed in one write and archives that rewrite links in old Log lines all pass, made by the real writers; SPEC states the whole-ledger trees and how coarse an archive's ground is. About 110 further writes by the real planners were judged as they should be, apart from the finding below, and 3,300 damaged trees raised no exception; the two damaged heads that passed only lacked the optional Id take line of a number given. 1. Not blocking: a Back to design\u2026 whose words themselves end 'open pull request #4', with no --pr given, is sent to review (person-bytes on the parent entry): _remake_design() in ledgerboard/ledger.py reads those words as the --pr part. It errs to the safe side and the words are rare; plan_design could refuse them, as plan_done already refuses '#<digits>', or the remake could try both readings.",
+   "by": "ao-ledgerboard-review-td-415",
+   "to": "protected-read",
+   "head": "ea05dda2ef16b402a50fd1b8746d24904e8a7904",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-415",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T17:30:31Z",
+    "ended": "2026-12-24T17:35:43Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 932411,
+      "cache_write": 120370,
+      "input": 20,
+      "output": 15601,
+      "turns": 10,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.4616
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-6": {
+      "input": 26,
+      "output": 18302,
+      "cache_read": 1290308,
+      "cache_write": 140714,
+      "turns": 13,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.7499
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T17:35:43Z"
   }
  ],
  "intent": null,
