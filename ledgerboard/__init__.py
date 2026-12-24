@@ -11741,8 +11741,7 @@ def answer_entry(text: str, ledger: str, words: str, by: str, *, today: date | s
     kind, holder, gate = _chosen_gate(e, gate)
     said = _log_words("answer", _one_line("the answer", words))
     by = _listed_person(ledger, by)
-    if by.lower() != holder.lower() and (ledger_answered_by(ledger) or "owner").lower() != "any":
-        raise Refused(f"only {holder} answers {gate} where the ledger's `Answered by:` is owner, not {by}")
+    _may_answer(ledger, holder, gate, by)
     written = _gate_written(text, e, kind)
     offered = written["answers"] or {"answers": [], "lifts": None}
     who = by
@@ -11845,6 +11844,105 @@ def found_gate(text: str, ledger: str, by: str, why: str, *, today: date | str, 
         fields.update({"Due": None, "Asks again": None, "Doer": None, "Scope": None})
     out = _rewritten(text, "found", fields, None, [f"gate found done: {gate} — by {session}; {said}"], day)
     return out, {"gate": gate, "last": written["last"]}
+
+
+def _presser(ledger: str, by: str | None, session: str | None) -> str:
+    """Who a press that answers nothing is logged by: ``by``, a person on ``People:``, or ``session``, a person's own,
+    written ``the person's session <name>``; exactly one of them."""
+    if (by is None) == (session is None):
+        raise Refused("say who pressed: the person, or the person's session, one of them")
+    if by is not None:
+        return _listed_person(ledger, by)
+    name = " ".join(str(session).split())
+    if not LOG_TOKEN_RE.fullmatch(name):
+        raise Refused(f"a session's name is of [A-Za-z0-9_.@/-], not {name!r}")
+    return f"the person's session {name}"
+
+
+def _may_answer(ledger: str, holder: str, gate: str, by: str) -> None:
+    """Refused where ``by``, as ``People:`` spells them, may not lift ``holder``'s ``gate``."""
+    if by.lower() != holder.lower() and (ledger_answered_by(ledger) or "owner").lower() != "any":
+        raise Refused(f"only {holder} answers {gate} where the ledger's `Answered by:` is owner, not {by}")
+
+
+def _not_covered(e: Mapping, parent: str | None) -> None:
+    """Refused where ``e`` is a covered part of ``parent``, its ``Part of`` entry's text."""
+    if parent is None:
+        return
+    above = entries(parent)[0]
+    if any(kind == "decision" and _covered(e["id"], who, above, {above["id"]: parent})
+           for kind, who, _ in _person_gates(e)):
+        raise Refused(f"{e['id']} is a covered part of {above['id']}, whose question answers for it — press there")
+
+
+def _press_words(words: str | None) -> str:
+    if not str(words or "").strip():
+        return ""
+    return _log_words("press", _one_line("the press's line", words))
+
+
+@_moved_scoped
+def done_entry(text: str, ledger: str, *, today: date | str, by: str | None = None, session: str | None = None,
+               words: str | None = None, parent: str | None = None) -> tuple[str, str]:
+    """**Done…** on one open entry, before it is archived (v4.0, SPEC *Closing by hand and sending back to design*):
+    ``(new_text, closed)``, the entry with a ``decision`` on it lifted, and ``closed by <who>[ — <words>]``, what its
+    ``Resolved`` line and its ``archived`` Log line say. ``by`` is the person who pressed, or ``session`` their own
+    session; ``parent`` the text of the open entry it is ``Part of``. Refused on a step, a covered part, for ``by`` on
+    an entry with a ``decision`` they may not answer (``Answered by:``), and for a session on an entry with a gate of
+    the person's. An open part is the archive's to refuse."""
+    e = _moved_entry(text, ledger)
+    day = utc_day(today, "done_entry()'s today")
+    who = _presser(ledger, by, session)
+    said = _press_words(words)
+    if re.search(r"#\d", said):
+        raise Refused("the words may not hold #<digits>, which a reader of the Resolved line takes for its pull "
+                      "request — say it without the #")
+    _not_covered(e, parent)
+    gates = _person_gates(e)
+    if any(kind == "step" for kind, _, _ in gates):
+        raise Refused(f"{e['id']} carries a step, which has its own Done — answer it")
+    if session is not None and (gates or _names_decision(e["blocked_raw"])):
+        raise Refused(f"{e['id']} waits on the person, whose question is theirs to answer — a person's session does "
+                      "not close it")
+    for _, holder, gate in gates:  # by a person alone: a session is refused above on any gate
+        _may_answer(ledger, holder, gate, who)
+    closed = f"closed by {who}" + (f" — {said}" if said else "")
+    if not gates:
+        return text, closed
+    answer = "done" + (f" — {said}" if said else "")
+    fields: dict[str, str | None] = {
+        "Blocked by": _written_blocked(", ".join(_blocked_without(e, [g for _, _, g in gates]))) or None,
+        "Due": None, "Asks again": None, "Doer": None, "Scope": None}
+    lines = [f"gate lifted: {g} — by {who}; answer \"{answer}\"" for _, _, g in gates]
+    return _rewritten(text, "done", fields, None, lines, day), closed
+
+
+@_moved_scoped
+def design_entry(text: str, ledger: str, *, today: date | str, pickable: bool, waits: bool,
+                 by: str | None = None, session: str | None = None, words: str | None = None, pr: int | None = None,
+                 parent: str | None = None) -> tuple[str, str]:
+    """**Back to design…** on one open entry (v4.0): ``(new_text, sent)``, the entry with ``Kind: design-first``,
+    ``Owner: designer`` and its Log line, and ``sent back to design — by <who>[; <words>]``, what the entry it is
+    ``Part of`` logs after its id. ``pickable`` is whether it is pickable, and ``waits`` whether an entry that is
+    still open blocks it or is ``Part of`` it, which only the whole ledger says. One that waits is taken whatever its
+    ``Kind``; else a live check, or a pickable build or entry with no ``Kind``. ``pr`` is its open pull request."""
+    e = _moved_entry(text, ledger)
+    day = utc_day(today, "design_entry()'s today")
+    who = _presser(ledger, by, session)
+    said = _press_words(words)
+    if pr is not None and (isinstance(pr, bool) or not isinstance(pr, int) or pr < 1):
+        raise Refused(f"a PR is the forge's number, not {pr!r}")
+    _not_covered(e, parent)
+    if _person_gates(e) or _names_decision(e["blocked_raw"]):
+        raise Refused(f"{e['id']} waits on the person — it is not sent back to design while their question or step "
+                      "is on it")
+    kind = first_word(e["fields"].get("kind"))
+    if not (waits or kind == "live-check" or (pickable and kind in ("", "build"))):
+        raise Refused(f"{e['id']} is not a pickable build, a live check or blocked by an open entry — nothing sends "
+                      "it back to design")
+    sent = f"sent back to design — by {who}" + (f"; {said}" if said else "")
+    line = sent + (f"; open pull request #{pr}" if pr is not None else "")
+    return _rewritten(text, "design", {"Kind": "design-first", "Owner": "designer"}, None, [line], day), sent
 
 
 def _entry_delegate_problem(ledger: str, entry: str, delegate: str, person: str) -> str | None:
