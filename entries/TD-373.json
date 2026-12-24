@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "build",
- "holder": "ao-ledgerboard-build-td-373",
+ "holder": null,
  "branch": null,
  "pr": null,
  "entered_at": "2026-12-24T20:58:32Z",
@@ -16,11 +16,75 @@
  "asked": null,
  "answer": null,
  "verdicts": {},
- "history": [],
- "intent": null,
+ "history": [
+  {
+   "from": "build",
+   "outcome": "other",
+   "reason": "Nothing to build under TD-373 itself. Its filed parts are resolved on main; the release still needs TD-445 (PR #796) and TD-447, and the cut is the person's (docs/releasing.md).",
+   "by": "ao-ledgerboard-build-td-373",
+   "to": "person",
+   "head": null,
+   "run": {
+    "session": "ao-ledgerboard-build-td-373",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T20:58:32Z",
+    "ended": "2026-12-24T21:03:31Z",
+    "models": {
+     "claude-sonnet-5-6": {
+      "cache_read": 307073,
+      "cache_write": 56639,
+      "input": 12,
+      "output": 4448,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.3018
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T21:03:31Z"
+  }
+ ],
+ "intent": {
+  "person": "paul",
+  "ask": "Should a session cut release 4.0 once the last changes to how a repo moves have merged?",
+  "context": "Nothing to build under TD-373 itself. Its filed parts are resolved on main; the release still needs TD-445 (PR #796) and TD-447, and the cut is the person's (docs/releasing.md).",
+  "answers": {
+   "Cut once those merge \u2014 You tell a session to cut 4.0; it waits for both changes to merge, then tags the release and mails both techleads.": "build",
+   "Cut now from main \u2014 You tell a session to cut 4.0 today without the two changes; repos then move without the later safeguards.": "build",
+   "Not yet \u2014 Nobody cuts the release; you are asked again in 30 days.": {
+    "wait": true
+   },
+   "Something else: <what> \u2014 a session takes your words back to the stage that asked": null
+  },
+  "parts": {
+   "about": "Release 4.0 changes the format of every repo's ledger. Only you, or a session you tell, may cut it. Every part this work had filed is built, and the tests pass.",
+   "rounds": [],
+   "open": "Pull request 796 (TD-445, the moving command) is in review. TD-447, the matching merge check, is not built. A smaller fault (TD-446) makes the moving session rewrite some questions by hand. A trial migration of this repo passed.",
+   "links": [],
+   "full": "Nothing to build under TD-373 itself. Its filed parts are resolved on main; the release still needs TD-445 (PR #796) and TD-447, and the cut is the person's (docs/releasing.md).",
+   "recommend": "Cut once those merge",
+   "because": "You chose that each repo moves only once, and a move made before both changes merge would lack safeguards the design now expects.",
+   "by": "ao-ledgerboard-build-td-373"
+  },
+  "at": "2026-12-24T21:03:31Z",
+  "nonce": "dd45e78b4ade-757e887e0d852557",
+  "after_merge": false
+ },
  "closed_at": null,
  "spent_before": {
   "ao-ledgerboard-build-td-373": {}
  },
- "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+ "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
+ "check_waits": null
 }
