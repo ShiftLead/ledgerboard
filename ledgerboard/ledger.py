@@ -38,6 +38,8 @@
     python3 -m ledgerboard.ledger applied TD-n --why W --session S [--gate G]
     python3 -m ledgerboard.ledger left-answer --person P --file FILE|- --answer "words" [--about TD-n]
                                        [--id TD-m --title T [--take NONCE] [--owner O]]
+    python3 -m ledgerboard.ledger done   TD-n (--by P | --session S) [--words W] [--also FILE...]
+    python3 -m ledgerboard.ledger design TD-n (--by P | --session S) [--words W] [--pr N]
     python3 -m ledgerboard.ledger new  --id TD-n --title T --why FILE|- (--last-step S [--look] | --step S |
                                        --question FILE|-) [--person P] [--due D] [--doer D] [--scope S] ...
         every command: [--ledger PATH] [--resolved FILE] [--today D] [--json]; every write: [--plan];
@@ -117,6 +119,8 @@ from . import (
     canonical,
     check,
     declared,
+    design_entry,
+    done_entry,
     edit_entry,
     entries,
     entry_answers,
@@ -159,7 +163,8 @@ from .board import Plan, write
 LEDGER_DIR, LEDGER_FILE = "docs/ledger", "docs/technical_debt.md"  # the defaults, relative to the working directory
 ALIASES = ("type", "owner", "kind")  # --type X is --where type=X, and so on
 WRITES = ("fmt", "migrate-body", "new", "set", "note", "edit", "archive", "reopen", "renumber", "lift", "split", "relink", "prefix",
-          "ask", "step", "answer", "applied", "left-answer")
+          "ask", "step", "answer", "applied", "left-answer",
+          "done", "design")
 # `new`'s and `set`'s header flags, in the canonical order: (option dest, field name)
 FIELDS = (("priority", "Priority"), ("type", "Type"), ("added", "Added"), ("owner", "Owner"), ("kind", "Kind"),
           ("status", "Status"), ("blocked_by", "Blocked by"), ("part_of", "Part of"), ("location", "Location"))
@@ -798,6 +803,68 @@ def plan_applied(led: Ledger, tid: str, why: str, session: str, *, gate_: str | 
     return _one_write(led, "applied", tid, path, text, out, base=base, resolve=resolve, day=day)
 
 
+def _parent_of(led: Ledger, text: str) -> tuple[str | None, str | None, bool]:
+    """(path, text, archived) of the entry ``text`` is ``Part of``, in this ledger; Nones where there is none."""
+    found = entries(text)
+    parent = parse_part_of(found[0]["part_of_raw"])[0] if found else None
+    if parent is None:
+        return None, None, False
+    try:
+        path, archived = led.entry_file(tid_of(parent, _names(led)))
+    except Unusable:
+        return None, None, False
+    return path, led.files[path], archived
+
+
+def plan_done(led: Ledger, tid: str, *, by: str | None = None, session: str | None = None, words: str | None = None,
+              also: Mapping[str, str] | None = None, base: Ledger | None = None, resolve: Resolve | None = None,
+              today: str | None = None) -> Plan:
+    """**Done…** (``done_entry()``): open entry ``tid`` closed by hand and archived, its Fix kept, a ``decision`` on
+    it lifted in the same write (``plan_archive()``, which refuses an open part)."""
+    path, text = _open_entry(led, tid, "archived already")
+    day = _today(today)
+    _, above, archived = _parent_of(led, text)
+    out, closed = done_entry(text, led.texts()[0], today=day, by=by, session=session, words=words,
+                             parent=None if archived else above)
+    tid = entries(out)[0]["id"]
+    also = _also(also, led)
+    moved = plan_archive(led.overlay({path: out}), tid, closed, pointer=closed, as_is=True, also=also, base=base or led, resolve=resolve,
+                         today=day)
+    changes = {path: None, **moved.changes}
+    notes = _gated(led, changes, also, base=base, resolve=resolve, today=day)
+    return Plan("done", None, changes, {"id": tid, "moved": moved.info["moved"], "notes": notes})
+
+
+def plan_design(led: Ledger, tid: str, *, by: str | None = None, session: str | None = None,
+                words: str | None = None, pr: int | None = None, base: Ledger | None = None,
+                resolve: Resolve | None = None, today: str | None = None) -> Plan:
+    """**Back to design…** (``design_entry()``): open entry ``tid`` sent back to its design, and the line on the entry
+    it is ``Part of``, in one write."""
+    path, text = _open_entry(led, tid)
+    day = _today(today)
+    ledger_text, arch = led.texts()
+    ppath, above, archived = _parent_of(led, text)
+    found = entries(text)[0]
+    res = pickable(ledger_text, arch, resolve, today=day)
+    rec = next(r for r in res["entries"] if r["id"] == found["id"])
+    live = {_num(e["id"]) for e in entries(ledger_text)}
+    waits = any("#" not in b and _num(b) in live for b in parse_gates(found["blocked_raw"], moved=True)["ids"]) \
+        or any(x["state"] == "open" for x in rec["cross_repo"])
+    out, sent = design_entry(text, ledger_text, today=day, pickable=rec["pickable"] or waits, by=by, session=session,
+                             words=words, pr=pr, parent=None if archived else above)
+    changes = {path: out}
+    info = {"id": found["id"], "parent": None}
+    if ppath is not None and ppath != path:
+        if archived and (problem := status_problem(above, archived=True)):
+            raise Refused(f"the entry it is Part of is archived ({ppath}) with a Status outside the closed set, so it "
+                          f"takes no Log line: {problem}")
+        line = f"{found['id']} {sent}"
+        changes[ppath] = edit_entry(above, "note", today=day, words=line)
+        info["parent"] = entries(above)[0]["id"]
+    notes = gate(led, changes, base=base, resolve=resolve, today=day)
+    return Plan("design", None, changes, {**info, "notes": notes})
+
+
 LEFT_FIX = ("Do what the person answered: the answer is in the Log, and what it means is in the Answers.")
 LEFT_DONE = "What the answer asks for is done, or it asks for nothing."
 LEFT_WHY = "The person answered a question after whoever asked it had gone."
@@ -1392,6 +1459,8 @@ def _write_parser(cmd: str) -> argparse.ArgumentParser:
         "answer": "the person's own answer on an entry's gate (a moved ledger)",
         "applied": "take off an answered gate whose answer was acted on (a moved ledger)",
         "left-answer": "write an answer whose asker is gone on its entry, or on one of its own (a moved ledger)",
+        "done": "Done…: close an open entry by hand and archive it (a moved ledger)",
+        "design": "Back to design…: send an open entry back to its design (a moved ledger)",
         "prefix": "give the ledger's entries a short name of the repo's own, on a ledger at Ledgerboard: 4 (v4.0)"}[cmd])
     if cmd in ("fmt", "migrate-body"):
         ap.add_argument("ids", nargs="*", metavar="TD-n", help="the entries to rewrite; default: every entry")
@@ -1504,6 +1573,16 @@ def _write_parser(cmd: str) -> argparse.ArgumentParser:
             ap.add_argument("--why", required=True, help="one line: what was done with the answer")
             ap.add_argument("--session", required=True, help="the session that did it")
             ap.add_argument("--gate", help="the gate, where the entry carries two")
+        elif cmd in ("done", "design"):
+            who = ap.add_mutually_exclusive_group(required=True)
+            who.add_argument("--by", help="the person who pressed (the caller has checked it is them)")
+            who.add_argument("--session", help="a person's own session that pressed")
+            ap.add_argument("--words", help="the press's one line, where there is one")
+            if cmd == "done":
+                ap.add_argument("--also", nargs="+", action="extend", default=[], metavar="FILE",
+                                help="other files whose links are rewritten for the archived entry")
+            else:
+                ap.add_argument("--pr", type=int, help="the entry's open pull request, which stays open")
         elif cmd == "note":
             ap.add_argument("words", help="the note, one line")
         elif cmd == "edit":
@@ -1596,6 +1675,13 @@ def _build(cmd: str, a: argparse.Namespace, resolve: Resolved) -> Plan:
                            today=a.today)
     if cmd == "applied":
         return plan_applied(led, a.id, a.why, a.session, gate_=a.gate, base=base, resolve=resolve, today=a.today)
+    if cmd == "done":
+        return plan_done(led, a.id, by=a.by, session=a.session, words=a.words,
+                         also={p: _read_raw(p) for p in dict.fromkeys(a.also)}, base=base, resolve=resolve,
+                         today=a.today)
+    if cmd == "design":
+        return plan_design(led, a.id, by=a.by, session=a.session, words=a.words, pr=a.pr, base=base, resolve=resolve,
+                           today=a.today)
     if cmd == "left-answer":
         return plan_left_answer(led, a.person, _read_src("--file", a.file), a.answer, about=a.about, tid=a.id,
                                 title=a.title, take=a.take, owner=a.owner, session=a.session, base=base,

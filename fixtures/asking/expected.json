@@ -965,6 +965,421 @@
    "refused": "a question file takes Ask, Context, Recommended, Caveats, Lifts, Answers, not **Covers:**"
   }
  },
+ "design_blocked_by_open": {
+  "changes": {
+   "ledger/TD-001.md": "## TD-1: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** designer\n**Kind:** design-first\n**Status:** Open\n**Blocked by:** TD-3, until 2026-03-01\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-15: sent back to design — by Pat\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "design",
+   "id": "TD-1",
+   "notes": [],
+   "parent": null,
+   "paths": [
+    "ledger/TD-001.md"
+   ],
+   "subject": null
+  }
+ },
+ "design_blocked_by_other_repo": {
+  "changes": {
+   "ledger/TD-001.md": "## TD-1: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** designer\n**Kind:** design-first\n**Status:** Open\n**Blocked by:** tools#TD-4\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-15: sent back to design — by Pat\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "design",
+   "id": "TD-1",
+   "notes": [],
+   "parent": null,
+   "paths": [
+    "ledger/TD-001.md"
+   ],
+   "subject": null
+  }
+ },
+ "design_build": {
+  "changes": {
+   "ledger/TD-001.md": "## TD-1: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** designer\n**Kind:** design-first\n**Status:** Open\n**Part of:** TD-2\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-15: sent back to design — by Pat; the format is wrong; open pull request #12\n",
+   "ledger/TD-002.md": "## TD-2: The export design\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** design-first\n**Status:** Open\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-15: TD-1 sent back to design — by Pat; the format is wrong\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "design",
+   "id": "TD-1",
+   "notes": [],
+   "parent": "TD-2",
+   "paths": [
+    "ledger/TD-001.md",
+    "ledger/TD-002.md"
+   ],
+   "subject": null
+  }
+ },
+ "design_covered_refused": {
+  "changes": {},
+  "exit": 1,
+  "out": {
+   "action": "design",
+   "refused": "TD-1 is a covered part of TD-2, whose question answers for it — press there"
+  }
+ },
+ "design_decision_refused": {
+  "changes": {},
+  "exit": 1,
+  "out": {
+   "action": "design",
+   "refused": "TD-1 waits on the person — it is not sent back to design while their question or step is on it"
+  }
+ },
+ "design_live_check_waiting": {
+  "changes": {
+   "ledger/TD-001.md": "## TD-1: Check the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** designer\n**Kind:** design-first\n**Status:** Open\n**Blocked by:** event (live-td3)\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-15: sent back to design — by Pat\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "design",
+   "id": "TD-1",
+   "notes": [],
+   "parent": null,
+   "paths": [
+    "ledger/TD-001.md"
+   ],
+   "subject": null
+  }
+ },
+ "design_no_number_refused": {
+  "changes": {},
+  "exit": 2,
+  "out": {
+   "action": "design",
+   "unusable": "an entry's id is TD-n, n from 1, not '2026-01-10-0123abcd'"
+  }
+ },
+ "design_no_part_of": {
+  "changes": {
+   "ledger/TD-001.md": "## TD-1: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** designer\n**Kind:** design-first\n**Status:** Open\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-15: sent back to design — by Pat\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "design",
+   "id": "TD-1",
+   "notes": [],
+   "parent": null,
+   "paths": [
+    "ledger/TD-001.md"
+   ],
+   "subject": null
+  }
+ },
+ "design_open_parts_refused": {
+  "changes": {},
+  "exit": 1,
+  "out": {
+   "action": "design",
+   "refused": "TD-2 is not pickable, a live check or blocked by an open entry — nothing sends it back to design"
+  }
+ },
+ "design_other_repo_needs": {
+  "changes": {},
+  "exit": 3,
+  "out": {
+   "action": "design",
+   "needs": [
+    "tools#TD-4"
+   ]
+  }
+ },
+ "design_part_of_archived": {
+  "changes": {
+   "ledger/TD-001.md": "## TD-1: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** designer\n**Kind:** design-first\n**Status:** Open\n**Part of:** TD-2\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-15: sent back to design — by Pat\n",
+   "ledger/archive/TD-002.md": "## TD-2: The export design\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Resolved 2026-01-05\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-15: TD-1 sent back to design — by Pat\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "design",
+   "id": "TD-1",
+   "notes": [],
+   "parent": "TD-2",
+   "paths": [
+    "ledger/TD-001.md",
+    "ledger/archive/TD-002.md"
+   ],
+   "subject": null
+  }
+ },
+ "design_part_of_unknown": {
+  "changes": {
+   "ledger/TD-001.md": "## TD-1: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** designer\n**Kind:** design-first\n**Status:** Open\n**Part of:** TD-2\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-15: sent back to design — by Pat\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "design",
+   "id": "TD-1",
+   "notes": [],
+   "parent": null,
+   "paths": [
+    "ledger/TD-001.md"
+   ],
+   "subject": null
+  }
+ },
+ "design_session": {
+  "changes": {
+   "ledger/TD-001.md": "## TD-1: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** designer\n**Kind:** design-first\n**Status:** Open\n**Part of:** TD-2\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-15: sent back to design — by the person's session desk; too big\n",
+   "ledger/TD-002.md": "## TD-2: The export design\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** design-first\n**Status:** Open\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-15: TD-1 sent back to design — by the person's session desk; too big\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "design",
+   "id": "TD-1",
+   "notes": [],
+   "parent": "TD-2",
+   "paths": [
+    "ledger/TD-001.md",
+    "ledger/TD-002.md"
+   ],
+   "subject": null
+  }
+ },
+ "design_step_refused": {
+  "changes": {},
+  "exit": 1,
+  "out": {
+   "action": "design",
+   "refused": "TD-1 waits on the person — it is not sent back to design while their question or step is on it"
+  }
+ },
+ "design_two_who_refused": {
+  "changes": {},
+  "exit": 2,
+  "out": null
+ },
+ "design_until_refused": {
+  "changes": {},
+  "exit": 1,
+  "out": {
+   "action": "design",
+   "refused": "TD-1 is not pickable, a live check or blocked by an open entry — nothing sends it back to design"
+  }
+ },
+ "design_vocabulary_refused": {
+  "changes": {},
+  "exit": 1,
+  "out": {
+   "action": "design",
+   "refused": "⚠ TD-1: owner 'designer' is not in the preamble's Fields: vocabulary (grinder | person)"
+  }
+ },
+ "done_archived_refused": {
+  "changes": {},
+  "exit": 2,
+  "out": {
+   "action": "done",
+   "unusable": "TD-001 is archived (ledger/archive/TD-001.md): archived already"
+  }
+ },
+ "done_covered_refused": {
+  "changes": {},
+  "exit": 1,
+  "out": {
+   "action": "done",
+   "refused": "TD-1 is a covered part of TD-2, whose question answers for it — press there"
+  }
+ },
+ "done_decision": {
+  "changes": {
+   "ledger/TD-001.md": null,
+   "ledger/archive/TD-001.md": "## TD-1: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Resolved 2026-01-15\n**Blocked by:** until 2026-03-01\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Lifts:** Go\n\n**Answers:** Go (default) — I ship it | Hold — I wait\n\n**Fix:** Write it.\n\n**Resolved:** 2026-01-15 — closed by Pat — no longer needed\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n- 2026-01-15: gate lifted: decision (Pat) — by Pat; answer \"done — no longer needed\"\n- 2026-01-15: archived: Resolved — closed by Pat — no longer needed\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "done",
+   "id": "TD-1",
+   "moved": {
+    "from": "ledger/TD-001.md",
+    "to": "ledger/archive/TD-001.md"
+   },
+   "notes": [],
+   "paths": [
+    "ledger/TD-001.md",
+    "ledger/archive/TD-001.md"
+   ],
+   "subject": null
+  }
+ },
+ "done_decision_no_words": {
+  "changes": {
+   "ledger/TD-001.md": null,
+   "ledger/archive/TD-001.md": "## TD-1: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Resolved 2026-01-15\n**Blocked by:** until 2026-03-01\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Lifts:** Go\n\n**Answers:** Go (default) — I ship it | Hold — I wait\n\n**Fix:** Write it.\n\n**Resolved:** 2026-01-15 — closed by Pat\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n- 2026-01-15: gate lifted: decision (Pat) — by Pat; answer \"done\"\n- 2026-01-15: archived: Resolved — closed by Pat\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "done",
+   "id": "TD-1",
+   "moved": {
+    "from": "ledger/TD-001.md",
+    "to": "ledger/archive/TD-001.md"
+   },
+   "notes": [],
+   "paths": [
+    "ledger/TD-001.md",
+    "ledger/archive/TD-001.md"
+   ],
+   "subject": null
+  }
+ },
+ "done_dependent_and_link": {
+  "changes": {
+   "ledger/TD-001.md": null,
+   "ledger/TD-003.md": "## TD-3: Use the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** TD-1\n\n**Why:** See [it](archive/TD-001.md).\n\n**Fix:** Use it.\n\n**Done when:** It is used.\n",
+   "ledger/archive/TD-001.md": "## TD-1: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Resolved 2026-01-15\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Resolved:** 2026-01-15 — closed by Pat\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-15: archived: Resolved — closed by Pat\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "done",
+   "id": "TD-1",
+   "moved": {
+    "from": "ledger/TD-001.md",
+    "to": "ledger/archive/TD-001.md"
+   },
+   "notes": [
+    "ℹ TD-3: every blocker is archived (TD-1) — pickable; the Blocked by field can go"
+   ],
+   "paths": [
+    "ledger/TD-001.md",
+    "ledger/archive/TD-001.md",
+    "ledger/TD-003.md"
+   ],
+   "subject": null
+  }
+ },
+ "done_no_number_refused": {
+  "changes": {},
+  "exit": 2,
+  "out": {
+   "action": "done",
+   "unusable": "an entry's id is TD-n, n from 1, not '2026-01-10-0123abcd'"
+  }
+ },
+ "done_no_words": {
+  "changes": {
+   "ledger/TD-001.md": null,
+   "ledger/archive/TD-001.md": "## TD-1: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Resolved 2026-01-15\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Resolved:** 2026-01-15 — closed by Pat\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-15: archived: Resolved — closed by Pat\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "done",
+   "id": "TD-1",
+   "moved": {
+    "from": "ledger/TD-001.md",
+    "to": "ledger/archive/TD-001.md"
+   },
+   "notes": [],
+   "paths": [
+    "ledger/TD-001.md",
+    "ledger/archive/TD-001.md"
+   ],
+   "subject": null
+  }
+ },
+ "done_not_moved_refused": {
+  "changes": {},
+  "exit": 1,
+  "out": {
+   "action": "done",
+   "refused": "the ledger does not declare Ledgerboard: 4 — a person's question, step and answer are written on an entry only in a moved ledger"
+  }
+ },
+ "done_number_in_words_refused": {
+  "changes": {},
+  "exit": 1,
+  "out": {
+   "action": "done",
+   "refused": "the words may not hold #<digits>, which a reader of the Resolved line takes for its pull request — say it without the #"
+  }
+ },
+ "done_open_part_refused": {
+  "changes": {},
+  "exit": 1,
+  "out": {
+   "action": "done",
+   "refused": "⚠ TD-2: left the ledger while TD-1 is still Part of it — archive its parts first, or point their Part of at its new id or another parent"
+  }
+ },
+ "done_pickable": {
+  "changes": {
+   "ledger/TD-001.md": null,
+   "ledger/archive/TD-001.md": "## TD-1: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Resolved 2026-01-15\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Resolved:** 2026-01-15 — closed by Pat — shipped by hand\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-15: archived: Resolved — closed by Pat — shipped by hand\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "done",
+   "id": "TD-1",
+   "moved": {
+    "from": "ledger/TD-001.md",
+    "to": "ledger/archive/TD-001.md"
+   },
+   "notes": [],
+   "paths": [
+    "ledger/TD-001.md",
+    "ledger/archive/TD-001.md"
+   ],
+   "subject": null
+  }
+ },
+ "done_session": {
+  "changes": {
+   "ledger/TD-001.md": null,
+   "ledger/archive/TD-001.md": "## TD-1: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Resolved 2026-01-15\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Resolved:** 2026-01-15 — closed by the person's session desk — not wanted; dropped\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-15: archived: Resolved — closed by the person's session desk — not wanted; dropped\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "done",
+   "id": "TD-1",
+   "moved": {
+    "from": "ledger/TD-001.md",
+    "to": "ledger/archive/TD-001.md"
+   },
+   "notes": [],
+   "paths": [
+    "ledger/TD-001.md",
+    "ledger/archive/TD-001.md"
+   ],
+   "subject": null
+  }
+ },
+ "done_session_decision_refused": {
+  "changes": {},
+  "exit": 1,
+  "out": {
+   "action": "done",
+   "refused": "TD-1 waits on the person, whose question is theirs to answer — a person's session does not close it"
+  }
+ },
+ "done_session_hold_refused": {
+  "changes": {},
+  "exit": 1,
+  "out": {
+   "action": "done",
+   "refused": "TD-1 waits on the person, whose question is theirs to answer — a person's session does not close it"
+  }
+ },
+ "done_step_refused": {
+  "changes": {},
+  "exit": 1,
+  "out": {
+   "action": "done",
+   "refused": "TD-1 carries a step, which has its own Done — answer it"
+  }
+ },
+ "done_unlisted_person_refused": {
+  "changes": {},
+  "exit": 1,
+  "out": {
+   "action": "done",
+   "refused": "'Sam' is not on the ledger's `People:` (Pat, Robin)"
+  }
+ },
  "left_answer_archived": {
   "changes": {
    "ledger/TD-010.md": "## TD-010: What Pat said about the export\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-15\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n\n**Why:** The person answered a question after whoever asked it had gone. It was about TD-001.\n\n**Ask:** Should the export be a file or a link?\n\n**Context:** Both are built.\n\n**Recommended:** A file works offline.\n\n**Caveats:** A link needs the server.\n\n**Lifts:** File | Link\n\n**Answers:** File (default) — I ship the file | Link — I ship the link | Other: <which> — I build it\n\n**Fix:** Do what the person answered: the answer is in the Log, and what it means is in the Answers.\n\n**Done when:** What the answer asks for is done, or it asks for nothing.\n\n**Log:**\n- 2026-01-15: gate added: decision (Pat)\n- 2026-01-15: answered: decision (Pat) — by Pat; answer \"Link\"\n"
