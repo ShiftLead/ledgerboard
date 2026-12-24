@@ -65,7 +65,8 @@ class Moved(unittest.TestCase):
         case = CASES["other_words_listed"]
         files = dict(case["files"])
         files["user_attention/2026-01-05-00000009.md"] = (
-            "## Deploy the worker.\n\n**Kind:** act\n**Added:** 2026-01-05\n**Due:** 2026-01-20\n")
+            "## Deploy the worker.\n\n**Kind:** act\n**Added:** 2026-01-05\n**Due:** 2026-01-20\n"
+            "**Context:** step (Pat)\n")
         for rel, text in files.items():
             Path(rel).parent.mkdir(parents=True, exist_ok=True)
             Path(rel).write_text(text, "utf-8")
@@ -115,7 +116,7 @@ class Moved(unittest.TestCase):
     def test_a_not_yet_on_a_parted_gate_outlasts_an_earlier_reply(self):
         self.assertEqual(self.run_case("migrate_parts_not_yet")[0], 0)
         Path("user_attention").mkdir()
-        Path("user_attention/README.md").write_text("# Board\n\nLedgerboard: 3\nPeople: Pat\n", "utf-8")
+        Path("user_attention/README.md").write_text("# Board\n\nLedgerboard: 3\nPeople: Pat, Robin\n", "utf-8")
         Path("user_attention/2026-01-05-00000001.md").write_text(
             "## Should the export ship now?\n\n**Kind:** decide\n**Added:** 2026-01-05\n"
             "**Context:** TD-1 decision (Robin)\n**Answers:** Go | No\n\n"
@@ -173,7 +174,7 @@ class Moved(unittest.TestCase):
     def test_a_part_migrate_body_made_takes_the_answer_given_before_the_move(self):
         case = CASES["migrate_parts_two_people"]
         files = dict(case["files"])
-        files["user_attention/README.md"] = "# Board\n\nLedgerboard: 3\nPeople: Pat\n"
+        files["user_attention/README.md"] = "# Board\n\nLedgerboard: 3\nPeople: Pat, Robin\n"
         files["user_attention/2026-01-05-00000001.md"] = (
             "## Should the export ship now?\n\n**Kind:** decide\n**Added:** 2026-01-05\n"
             "**Context:** TD-1 decision (Robin)\n**Answers:** Go | No\n**Decided:** 2026-01-07 by Robin — No\n")
