@@ -2,22 +2,29 @@
  "id": "TD-416",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-416",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-416",
  "pr": 791,
- "entered_at": "2026-12-24T17:14:52Z",
+ "entered_at": "2026-12-24T17:21:07Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:changes-wanted": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "cc5afda389214903cfd76e0934cf5b03c19e53e0",
+   "stage": "review",
+   "outcome": "changes-wanted"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T17:14:52Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Read of #791 at cc5afda3 against TD-416 and ShiftLead's design \u00a74.4b at b1d0232a4 (the entry: \"where this text and the section differ, the section wins\"). The suite (666), the fixtures (627) and ruff pass. Changes wanted: 7 findings, 5 blocking. Each was reproduced by running the commands on a small invented repo. BLOCKING 1. An answer already given on a parted gate never reaches the part. `part_gates()` logs the part's `gate added` on the day of the move, and `take_board()` refuses the entry's-own-question row where anything said is dated before the gate was last added (`_asked_on`). So for `decision (Pat), decision (Robin)` with Robin's item (same words and answers, Context `TD-1 decision (Robin)`) decided 2026-01-07, `migrate-body` then `take-board` on 2026-01-15 leaves TD-011 (the part) asking Robin again, `now`, and files a third entry, TD-021, holding the answer. SPEC says the entry is the part it went to. Carry the original gate's added / asked-again day over to the part (the move's other gates already use the item's day). No fixture holds the part lookup at all: with its two lines (`num, text = part, ...`) removed, tests/test_move.py and every move fixture still pass. Add decided and undecided items for a parted gate. 2. A ledger with a `Prefix:` line does not have its own ids read in a board's Context. `take_board()` and `plan_take_board()` never open `prefixed(prefixes(ledger))`, which `prefixed()`'s docstring asks of a caller that holds the ledger and board.py does. With `Prefix: LB`, an item with Context `LB-1 decision (Pat)`, decided in the same words and answers, is filed as LB-011 and LB-001 goes on asking; with Context `TD-1` the same item goes onto LB-001. An undecided one is filed as a duplicate instead of going onto its entry. 4.0 carries the project-named ids, so this is a case the move meets. Needs a fixture. 3. `Lifts` on a filed or parted question is not what the design says. \u00a74.4b, *An entry that is only a question*: \"its Lifts are the item's own or, with none, every answer but a form and a waiting-only label\". `_answers_line()` and `part_gates()` write none where `Go` is among the answers. So a filed `Go | No`, answered No, stays blocked by the decision and is not pickable, where the design makes it pickable for its Fix. SPEC's existing rule for an answer whose asker is gone (`left-answer`) already writes every answer. The pull request's list of choices does not mention this one. Write the Lifts in both places, correct the new SPEC text, and hold `Go | No` answered No in a test. 4. The \"lifted\" row is narrower than the design's. The design closes the item where the person has said nothing SINCE the day of the lift; the code asks that nothing was ever said (`not said`). An item with a reply on 01-06 whose gate was lifted on 01-08 is filed as a new entry, already `returned`, so a settled question comes back as work. The pull request presents this as a choice the design leaves open, but the table states it. Compare what was said with the lift's day. 5. `take-board` exits 0 with an unread item still on the board. SPEC says \"it exits 0 only when the board holds notes alone\". An item file the reader skips (no header fields, or no `## ` first line) is in `load_v3().problems`, not `.items`, and `plan_take_board()` never looks at problems: exit 0, nothing listed, nothing printed. After the move nobody reads that board for questions, so it is lost silently. List each skipped item file with its reason and exit 1. NOT BLOCKING 6. `_onto_question()` strips the item's default label from Recommended even where the entry marks another default. Entry `Go (default) | No`, item `Go | No (default)` with \"No \u2014 the totals are wrong.\": the entry then reads Recommended \"the totals are wrong.\" beside Go (default), so the reason backs the wrong answer. Keep the label unless the entry's default is the same one. 7. Relative links in an item's words or detail are copied unchanged from the board's directory to the ledger's. A link to another board file (`2026-01-05-00000002.md`) is dead on the new entry; `plan_take_board()` relinks only links to items it closed, resolved from the entry's own directory. Re-base them as `relink_item()` does for the closed copy. For information, not counted: \u00a74.4b on ShiftLead's main has since gained the preamble lines, `Moved from:`, `--put-back` and a Log line on filed entries (ShiftLead#6803). TD-416 pins the earlier text, so none of that is asked for here.",
+   "by": "ao-ledgerboard-review-td-416",
+   "to": "build",
+   "head": "cc5afda389214903cfd76e0934cf5b03c19e53e0",
+   "findings": {
+    "all": 7,
+    "blocking": 5
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-416",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T17:15:22Z",
+    "ended": "2026-12-24T17:21:07Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 637049,
+      "cache_write": 133530,
+      "input": 16,
+      "output": 14730,
+      "turns": 8,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.4903
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T17:21:07Z"
   }
  ],
  "intent": null,
