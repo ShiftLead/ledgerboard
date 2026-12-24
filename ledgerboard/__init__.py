@@ -11584,13 +11584,17 @@ def _moved_entry(text: object, ledger: object) -> dict:
     return found[0]
 
 
+def _unread_gates(g: Mapping) -> list[str]:
+    """The items of a parsed Blocked by that open as a person's gate and are read as none."""
+    odd = [r["item"] for r in g["retired"]] + g["bad"]
+    return [x for x in odd if re.match(r"(?:decision|step)\b", x, re.IGNORECASE)]
+
+
 def _person_gates(e: Mapping) -> list[tuple[str, str, str]]:
     """``(kind, person, gate)`` for each person's gate of an entry, one of each; Refused for a ``Blocked by`` item
     that opens as one and cannot be read, which a writer would otherwise leave beside what it writes."""
     g = parse_gates(e["blocked_raw"], moved=True)
-    odd = [r["item"] for r in g["retired"]] + g["bad"]
-    odd = [x for x in odd if re.match(r"(?:decision|step)\b", x, re.IGNORECASE)]
-    if odd:
+    if odd := _unread_gates(g):
         raise Refused(f"{e['id']}'s Blocked by holds {odd[0]!r}, which is read as no gate — fix it by hand first")
     out, seen = [], set()
     for kind, who in [("decision", w) for w in g["decisions"]] + [("step", w) for w in g["steps"]]:
@@ -13160,10 +13164,15 @@ def moved_since(then_tree: Mapping[str, str], now_tree: Mapping[str, str], repo:
         found = {}
         for num, (name, text) in held.items():
             sections = _sections_of(text)
-            for _, _, gate in _person_gates(entries(text)[0]):
+            g = parse_gates(entries(text)[0]["blocked_raw"], moved=True)
+            # one read as no gate is compared as written, never refused: nobody can mend a past commit
+            for gate in [*(f"decision ({w})" for w in g["decisions"]), *(f"step ({w})" for w in g["steps"]),
+                         *_unread_gates(g)]:
+                head = re.match(rf"(?:decision|step) \({PERSON}\)", gate, re.IGNORECASE)
+                said = (head[0] if head else gate).lower()
                 found[(num, name, _gate_key(gate))] = (
                     tuple((k, tuple(sections[k])) for k, _ in GATE_SECTIONS if k in sections),
-                    tuple((r["date"], r["text"]) for r in log_lines(text) if gate.lower() in r["text"].lower()))
+                    tuple((r["date"], r["text"]) for r in log_lines(text) if said in r["text"].lower()))
         return found
 
     a_gates, b_gates = gates(then_open), gates(now_open)

@@ -67,8 +67,8 @@ class Repo(unittest.TestCase):
         self.assertEqual(got, code, out.getvalue() + err.getvalue())
         return json.loads(out.getvalue())
 
-    def migrate(self, *more):
-        return self.run_("migrate-body", "--ledger", "ledger", *more)
+    def migrate(self, *more, code=0):
+        return self.run_("migrate-body", "--ledger", "ledger", *more, code=code)
 
     def take(self, *ids, board=True, code=0):
         given = [x for i in ids for x in ("--id", i)]
@@ -251,6 +251,79 @@ class Lines(Repo):
         lay(self.work, {"ledger/README.md": f"# Ledger\n\nLedgerboard: 4\nMoved from: {OLD}\n",
                         "user_attention/README.md": "# Board\n\nLedgerboard: 3\n"})
         self.assertIn("no `People:` line", self.take(code=1)["refused"])
+
+
+class TwoPeople(Repo):
+    """Two people's gates on one entry, moved in the documented order: ``People:`` is on the board alone."""
+    GATE = "**Blocked by:** decision (Pat), decision (Robin)\n"
+    THEN = {"ledger/README.md": README, "ledger/TD-001.md": entry("TD-001", gate=GATE),
+            "user_attention/README.md": BOARD.replace("Pat", "Pat, Robin")}
+
+    def declare(self, then):
+        lay(self.work, then)
+        self.migrate("--moved-from", OLD)
+        readme = self.work / "ledger/README.md"
+        readme.write_text(readme.read_text().replace("# Ledger\n", "# Ledger\n\nLedgerboard: 4\n"))
+
+    def parted(self, tid):
+        board = self.read("user_attention/README.md")
+        self.migrate("--board", "user_attention", "--id", tid)
+        self.assertEqual(self.read("user_attention/README.md"), board)
+        self.assertNotIn("People", self.read("ledger/README.md"))
+        self.assertIn("decision (Robin)", self.read(f"ledger/{tid}.md"))
+        self.take()
+        self.assertIn("People: Pat, Robin", self.read("ledger/README.md"))
+
+    def test_the_boards_people_line_is_read_and_not_written(self):
+        self.declare(self.THEN)
+        got = self.migrate("--id", "TD-011", code=1)
+        self.assertIn("give --board DIR", got["refused"][0]["why"])
+        self.parted("TD-011")
+
+    def test_after_a_changed_people_line_is_put_back(self):
+        self.declare(self.THEN)
+        self.parted("TD-011")
+        head = files(self.work)
+        now = {**self.THEN, "user_attention/README.md": BOARD.replace("Pat", "Pat, Robin, Sam")}
+        self.put_back(self.THEN, head, now)
+        self.assertNotIn("People", self.read("ledger/README.md"))
+        self.migrate("--board", "user_attention", "--id", "TD-012")
+        self.take()
+        self.assertIn("People: Pat, Robin, Sam", self.read("ledger/README.md"))
+        self.assertIn("decision (Robin)", self.read("ledger/TD-012.md"))
+
+    def test_a_board_with_no_readme_is_unusable(self):
+        self.declare(self.THEN)
+        self.migrate("--board", "nowhere", "--id", "TD-011", code=2)
+
+
+class Unreadable(Repo):
+    def test_a_gate_the_old_commit_holds_that_is_read_as_none_is_compared_as_written(self):
+        for item_ in ("decision (Pat) about the export", "decision Pat", "decision"):
+            with self.subTest(item=item_):
+                then = {**PutBack.THEN, "ledger/TD-002.md": entry("TD-002", gate=f"**Blocked by:** {item_}\n")}
+                mended = {**PutBack.THEN, "ledger/TD-002.md": entry("TD-002", gate="**Blocked by:** decision (Pat)\n")}
+                lay(self.work, mended)
+                self.migrate("--moved-from", OLD)
+                head = files(self.work)
+                self.assertEqual(self.put_back(then, head, then)["differs"], [])
+                got = self.put_back(then, head, mended)
+                self.assertEqual(sorted((d["change"], d["what"]) for d in got["differs"]),
+                                 [("added", "gate"), ("gone", "gate")])
+
+
+class NoBoardThere(Repo):
+    def test_a_board_missing_under_now_or_not_given_is_refused_and_nothing_is_written(self):
+        head = self.move(PutBack.THEN, "TD-011")
+        now = {k: v for k, v in PutBack.THEN.items() if k.startswith("ledger/")}
+        lay(self.work, head)
+        lay(self.tmp / "then", PutBack.THEN)
+        lay(self.tmp / "now", now)
+        argv = ["take-board", "--put-back", "--ledger", "ledger", "--then", str(self.tmp / "then"),
+                "--now", str(self.tmp / "now"), "--moved-from", NEW]
+        self.assertIn("no board directory", self.run_(*argv, "--board", "user_attention", code=2)["unusable"])
+        self.assertIn("give --board", self.run_(*argv, code=2)["unusable"])
+        self.assertEqual(files(self.work), head)
 
 
 class Before(Repo):

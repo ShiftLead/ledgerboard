@@ -3233,7 +3233,10 @@ the commit where the branch left the default branch, writes it where the ledger 
 line the ledger has stands, whatever is given; a ledger that declares 4 and has none is refused (exit 2). After that
 only `--put-back` changes it; a rebase does not. Once the move has merged nothing acts on it. `moved_from()` reads it.
 
-**`migrate-body` in a ledger that declares 4** also does two things to each open entry:
+**`migrate-body` in a ledger that declares 4** also does two things to each open entry. `take-board`, which moves the
+board's preamble lines, has not run yet, so `--board <dir>` has `migrate-body` read them: the ledger's `README.md` is
+read as `move_preamble()` would leave it, and refused as it refuses, and neither file is written. A repo with no board,
+or whose ledger has the lines, needs no `--board`.
 - **Two people's gates** are parted (`part_gates()`): the first stays, and each other person's becomes an entry `Part
   of` it, `<title> (asked of <person>)`, with the entry's Ask, Context, Recommended, Caveats, Lifts and Answers (its
   title where it has no Ask; with no Lifts, those of a question's own entry, below), `Kind: build`, the question's Fix
@@ -3357,7 +3360,9 @@ writer reads no git.
 | `entry` | of an entry an open item goes by, whether it is open, and its `Owner:` |
 | `line` | the board's `People:`, `Answered by:`, `Delegates:` and `Not answers:`, by the values read, a missing line being its default |
 
-A note, a stamp and any other change to an entry are not named.
+A note, a stamp and any other change to an entry are not named. A comparison refuses nothing: a `Blocked by` item that
+opens as a person's gate and is read as none (`decision (Pat) about the export`, `decision Pat`) is a `gate` too,
+compared as written, since the commit `Moved from:` names cannot be mended.
 
 **What goes back** (`put_back()`) is everything that names, **each with its whole group**: an entry; every item that
 goes by it or has it in its `Parts:`; every entry the move made from any of these (one the branch alone has whose Log
@@ -3370,7 +3375,9 @@ resolved to the default branch's copy drops what the move had written. **Where o
 everything goes back**, those lines in both `README.md` files too; the stamps stay as they stand. The same write sets
 `Moved from:` to `--moved-from`, so the line never passes a change that was not put back; with nothing to put back it
 is all the write does. It runs no `gate()`, takes neither `--id` nor `--own`, and is refused where the ledger has no
-`Moved from:` line. A repo with no board runs it, without `--board`, for its entries alone.
+`Moved from:` line. A repo with no board runs it, without `--board`, for its entries alone. It is refused (exit 2), nothing
+written, where `--board` is given and `--now` holds no such directory, and where none is given and an entry's Log says
+it took an item from a board: a board read as empty would take back what the move made of it.
 
 ### A person's write, judged (v4.0)
 

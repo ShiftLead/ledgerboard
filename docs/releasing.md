@@ -63,7 +63,8 @@ repo*). In it:
 3. In the ledger's `README.md`, declare `Ledgerboard: 4`, and a `Live ref: <repo>@promote/live` line where the repo
    has a `promote:` block. The board's `People:` and other lines are not copied by hand: step 5 moves them. A board
    with no `People:` line gains one first, in a pull request of its own that the person merges.
-4. `agent-cadence run ledger.py migrate-body`. Where it says ids are wanting, take them and give each as
+4. `agent-cadence run ledger.py migrate-body --board docs/user_attention`, which reads the board's `People:` and
+   other lines without moving them (a repo with no board gives no `--board`). Where it says ids are wanting, take them and give each as
    `--id TD-n NONCE`. Read each entry it parted.
 5. `agent-cadence run ledger.py take-board --board docs/user_attention`, with `--id` the same way and `--repo <name>`.
    Settle each item it lists (`SPEC.md` says how), closing one by hand with `--why "moved to TD-n"`, and run it again

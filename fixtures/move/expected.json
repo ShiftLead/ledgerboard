@@ -618,6 +618,51 @@
    "subject": null
   }
  },
+ "migrate_parts_people_not_read": {
+  "changes": {},
+  "exit": 1,
+  "out": {
+   "action": "migrate-body",
+   "entries": 1,
+   "migrated": [],
+   "paths": [],
+   "refused": [
+    {
+     "path": "ledger/TD-001.md",
+     "why": "the ledger's README has no `People:` line, which says who may be asked and may answer — where the line is still on the board, give --board DIR"
+    }
+   ],
+   "subject": null
+  }
+ },
+ "migrate_parts_people_on_the_board": {
+  "changes": {
+   "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Context:** It is built.\n\n**Answers:** Go | No\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-02: gate added: decision (Pat)\n- 2026-01-03: gate added: decision (Robin)\n- 2026-01-15: parted: decision (Robin) is asked on TD-011\n",
+   "ledger/TD-011.md": "## TD-011: Ship the export (asked of Robin)\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-15\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Robin)\n**Part of:** TD-001\n\n**Why:** Parted from TD-001, which carried two people's gates: one entry takes one person's.\n\n**Ask:** Should the export ship now?\n\n**Context:** It is built.\n\n**Lifts:** Go | No\n\n**Answers:** Go | No\n\n**Fix:** Do what the person answered: the answer is in the Log, and what it means is in the Answers.\n\n**Done when:** What the answer asks for is done, or it asks for nothing.\n\n**Log:**\n- 2026-01-03: gate added: decision (Robin)\n- 2026-01-15: parted from TD-001, which carried two people's gates\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "migrate-body",
+   "entries": 1,
+   "migrated": [
+    "ledger/TD-011.md",
+    "ledger/TD-001.md"
+   ],
+   "parted": [
+    {
+     "from": "TD-001",
+     "id": "TD-011",
+     "person": "Robin"
+    }
+   ],
+   "paths": [
+    "ledger/TD-011.md",
+    "ledger/TD-001.md"
+   ],
+   "refused": [],
+   "subject": null
+  }
+ },
  "migrate_parts_two_people": {
   "changes": {
    "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Context:** It is built.\n\n**Answers:** Go | No\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-02: gate added: decision (Pat)\n- 2026-01-03: gate added: decision (Robin)\n- 2026-01-15: parted: decision (Robin) is asked on TD-011\n",
@@ -1511,6 +1556,22 @@
    "subject": null
   }
  },
+ "put_back_board_missing": {
+  "changes": {},
+  "exit": 2,
+  "out": {
+   "action": "take-board",
+   "unusable": "now/user_attention: no board directory: --now holds the board as --board gives it"
+  }
+ },
+ "put_back_board_not_given": {
+  "changes": {},
+  "exit": 2,
+  "out": {
+   "action": "take-board",
+   "unusable": "the move took items from a board: give --board DIR"
+  }
+ },
  "put_back_changed_people": {
   "changes": {
    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\n\nFields: Owner = grinder | person; Kind = build | live-check\n\nMoved from: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n",
@@ -1700,6 +1761,22 @@
     "user_attention/archive/2026-01/2026-01-05-00000001.md",
     "user_attention/2026-01-06-00000002.md",
     "user_attention/archive/2026-01/2026-01-06-00000002.md",
+    "ledger/README.md"
+   ],
+   "subject": null
+  }
+ },
+ "put_back_unreadable_gate": {
+  "changes": {
+   "ledger/README.md": "# Ledger\n\nLedgerboard: 4\n\nFields: Owner = grinder | person; Kind = build | live-check\n\nMoved from: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\nPeople: Pat\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "take-board",
+   "differs": [],
+   "entries": [],
+   "items": [],
+   "paths": [
     "ledger/README.md"
    ],
    "subject": null

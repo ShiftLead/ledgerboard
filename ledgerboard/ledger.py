@@ -8,6 +8,7 @@
                                   [--type T] [--owner O] [--kind K] [--pickable yes|no]
     python3 -m ledgerboard.ledger fmt  [TD-n ...] [--check] [--plan]
     python3 -m ledgerboard.ledger migrate-body [TD-n ...] [--check] [--plan] [--id TD-n [NONCE]]... [--moved-from COMMIT]
+                                         [--board DIR]
     python3 -m ledgerboard.ledger take-board --board DIR [--id TD-n [NONCE]]... [--own ITEM]... [--person P]
                                        [--repo NAME] [--also FILE...]
     python3 -m ledgerboard.ledger take-board --put-back --then DIR --now DIR --moved-from COMMIT [--board DIR]
@@ -1710,19 +1711,29 @@ def plan_fmt(led: Ledger, ids: Sequence[str] = ()) -> Plan:
 
 
 def plan_migrate_body(led: Ledger, ids: Sequence[str] = (), *, takes: Sequence[tuple[str, str | None]] = (),
-                      today: str | None = None, moved_from_commit: str | None = None) -> Plan:
+                      today: str | None = None, moved_from_commit: str | None = None,
+                      board: str | None = None) -> Plan:
     """Each entry named (else every one, open and archived) rewritten so ``check()`` flags none of the body's four
     kinds (``migrate_body()``, v3.3, SPEC *The ledger writer*), in canonical form; an entry it refuses is reported
     with why and left alone, and one with no declared rewrite is already migrated, left as it is. In a ledger that
     declares 4 (v4.0, SPEC *Moving a repo*) an open entry also has two people's gates parted (``part_gates()``, its
     new entries under ``takes``, in order) and a *Not yet* already given written as ``Asks again``. No ``gate()``
     runs: its PR's ``--check --base`` reads it. The caller names the commit. ``moved_from_commit`` is written as the
-    ``Moved from:`` line of a ledger that declares less than 4 and has none."""
+    ``Moved from:`` line of a ledger that declares less than 4 and has none. ``board`` is the board's directory: in a
+    ledger at 4, the lines a move carries over are read from its ``README.md`` as ``move_preamble()`` would leave the
+    ledger's, and neither file is written (``take-board`` moves them)."""
     _writable(led)
     paths = [led.entry_file(t)[0] for t in ids] if ids else [p for p, _ in _entry_paths(led)]
     text = led.texts()[0]
     fields = tuple(declared(text)[0])
     moved = format_major(text) >= MOVED_MAJOR
+    if moved and board is not None:
+        if not led.v2:
+            raise Unusable("--board: a repo moves from a ledger directory; run split first")
+        there, readme = os.path.join(board, BOARD_README), _join(led.path, LEDGER_README)
+        if not os.path.isfile(there):
+            raise Unusable(f"{there}: no board README")
+        text = led.overlay({readme: move_preamble(_read_raw(there), led.files[readme])[1]}).texts()[0]
     open_paths = {p for p, archived in _entry_paths(led) if not archived}
     held = heading_nums(text) | heading_nums(led.texts()[1])
     left = [(tid_of(t, prefixes(text)), n) for t, n in takes]
@@ -1747,7 +1758,10 @@ def plan_migrate_body(led: Ledger, ids: Sequence[str] = (), *, takes: Sequence[t
                 parted += said
                 out = asks_again_given(out, text, today=_today(today))
         except Refused as e:
-            refused.append({"path": p, "why": str(e)})
+            why = str(e)
+            if moved and board is None and "no `People:` line" in why:
+                why += " — where the line is still on the board, give --board DIR"
+            refused.append({"path": p, "why": why})
             continue
         if out != was:
             changes[p] = out
@@ -1894,6 +1908,12 @@ def plan_put_back(led: Ledger, board: str | None, *, then: str, now: str, commit
     also = _also(also, led)
     places = {LEDGER_DIR: led.path, BOARD_DIR: board}
     head = _tree_at(".", led.path, board)
+    # a board read as empty where it is only missing would take back everything the move made of it
+    if board is not None and not os.path.isdir(there := os.path.join(now, board)):
+        raise Unusable(f"{there}: no board directory: --now holds the board as --board gives it")
+    logged = re.compile(r"^- \d{4}-\d{2}-\d{2}: moved from board item ", re.MULTILINE)
+    if board is None and any(logged.search(led.files[p]) for p, _ in _entry_paths(led)):
+        raise Unusable("the move took items from a board: give --board DIR")
     got = put_back(head, _tree_at(then, led.path, board), _tree_at(now, led.path, board), commit=commit, repo=repo)
 
     def here(path: str) -> str:
@@ -2591,6 +2611,9 @@ def _write_parser(cmd: str) -> argparse.ArgumentParser:
             ap.add_argument("--moved-from", metavar="COMMIT",
                             help="the default branch's commit this repo's move is made from: written as the Moved "
                                  "from: line of a ledger that declares less than 4 and has none")
+            ap.add_argument("--board", metavar="DIR", help="the board's directory, in a ledger at 4 before take-board: "
+                                                           "its People: and the other lines a move carries over are "
+                                                           "read from it, and it is not written")
     elif cmd == "take-board":
         ap.add_argument("--board", metavar="DIR", help="the board's directory (--put-back: none for a repo with none)")
         ap.add_argument("--put-back", action="store_true",
@@ -2828,7 +2851,7 @@ def _build(cmd: str, a: argparse.Namespace, resolve: Resolved) -> Plan:
     if cmd == "fmt":
         return plan_fmt(led, a.ids)
     if cmd == "migrate-body":
-        return plan_migrate_body(led, a.ids, takes=_takes(a), today=a.today, moved_from_commit=a.moved_from)
+        return plan_migrate_body(led, a.ids, takes=_takes(a), today=a.today, moved_from_commit=a.moved_from, board=a.board)
     base = Ledger.open(a.base) if a.base else None
     if cmd == "take-board" and a.put_back:
         if a.id_takes or a.own or not (a.then and a.now and a.moved_from):
