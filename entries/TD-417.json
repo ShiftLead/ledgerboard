@@ -2,17 +2,18 @@
  "id": "TD-417",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-417",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-417",
  "pr": 781,
- "entered_at": "2026-12-24T10:15:57Z",
+ "entered_at": "2026-12-24T10:19:40Z",
  "counts": {
   "build:work-pushed": 2,
-  "review:changes-wanted": 1
+  "review:changes-wanted": 1,
+  "review:ship": 1
  },
- "moves": 3,
- "offers": 1,
+ "moves": 4,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -20,9 +21,9 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "d773da4c4fc28f8bcae20ff0ee8fb2c2e0bb362a",
+   "head": "450001656517687651dd143347b659fde832051b",
    "stage": "review",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -152,6 +153,59 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T10:15:57Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 450001656517687651dd143347b659fde832051b. The Done when holds: at 4 a question files nothing, each kind of gate lifts, a broken check is filed once and not again, the 30-day wait and the 30-day note work, and every sweep expectation below 4 is byte-for-byte unchanged from main. The earlier review's findings 1, 3, 4 and 5 are fixed and 2 is filed as TD-420; I ran the closed-lift life cycle through check-build, archive and sweep, also under a ledger prefix. Suite (651), fixtures (614) and ruff pass on the default Python; 3.10 is by the recorded precheck, not run again here. Two minor findings, neither blocking. 1. Once one entry about a closed lift is done, closed_lifts is ignored for that gate for good, so a second, newer lift pull request closed unmerged files nothing and the gate is lifted again on every sweep (_moved_sweep, the lift_closed test; reproduced). SPEC states this behaviour, but 4.4b would give the new closure to a session. The caller passes no pull request identity to tell them apart; settle it in TD-420, which already asks whether closed_lifts stays. 2. SPEC says a record's evidence is what the caller gave, but check_build() joins its whitespace and turns '<!--' into '<! --'; SPEC should say so.",
+   "by": "ao-ledgerboard-review-td-417",
+   "to": "protected-read",
+   "head": "450001656517687651dd143347b659fde832051b",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-417",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T10:16:07Z",
+    "ended": "2026-12-24T10:19:40Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 210198,
+      "cache_write": 72060,
+      "input": 8,
+      "output": 3609,
+      "turns": 4,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6907
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-6": {
+      "input": 18,
+      "output": 11641,
+      "cache_read": 790746,
+      "cache_write": 131390,
+      "turns": 9,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.4422
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T10:19:40Z"
   }
  ],
  "intent": null,
