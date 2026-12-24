@@ -1966,6 +1966,36 @@
    "unusable": "--board, --no-board-item and --shared-item are not written in a ledger at 4: there is no board item to name"
   }
  },
+ "lift_moved_gate_fields": {
+  "changes": {
+   "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Context:** It is built and tested.\n\n**Lifts:** Go\n\n**Answers:** Go (default) | Hold: <why>\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n- 2026-01-15: gate lifted: decision (Pat) — by Pat; answer \"Go\"\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "lift",
+   "id": "TD-001",
+   "notes": [],
+   "paths": [
+    "ledger/TD-001.md"
+   ],
+   "subject": null
+  }
+ },
+ "lift_moved_until_keeps_gate_fields": {
+  "changes": {
+   "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n**Due:** 2026-01-20\n**Asks again:** 2026-02-09\n**Doer:** acme\n**Scope:** ship\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Context:** It is built and tested.\n\n**Lifts:** Go\n\n**Answers:** Go (default) | Hold: <why>\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n- 2026-01-15: gate lifted: until 2026-01-10 — by sweep; date reached\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "lift",
+   "id": "TD-001",
+   "notes": [],
+   "paths": [
+    "ledger/TD-001.md"
+   ],
+   "subject": null
+  }
+ },
  "new_last_step": {
   "changes": {
    "ledger/TD-010.md": "## TD-010: Turn the export on\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-15\n**Status:** Open\n**Blocked by:** step (Pat)\n\n**Why:** It is off.\n\n**Last step:** Turn the switch on.\n\n**Log:**\n- 2026-01-15: gate added: step (Pat)\n"
@@ -2079,6 +2109,36 @@
   "out": {
    "action": "set",
    "refused": "--due is a date, YYYY-MM-DD, or empty, not 'soon'"
+  }
+ },
+ "set_moved_lift_gate_fields": {
+  "changes": {
+   "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Context:** It is built and tested.\n\n**Lifts:** Go\n\n**Answers:** Go (default) | Hold: <why>\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n- 2026-01-15: gate lifted: decision (Pat) — by Pat; answer \"Go\"\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "set",
+   "id": "TD-001",
+   "notes": [],
+   "paths": [
+    "ledger/TD-001.md"
+   ],
+   "subject": null
+  }
+ },
+ "set_moved_lift_keeps_other_blocker_gate_fields": {
+  "changes": {
+   "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** until 2026-01-10\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Context:** It is built and tested.\n\n**Lifts:** Go\n\n**Answers:** Go (default) | Hold: <why>\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n- 2026-01-15: gate lifted: decision (Pat) — by Pat; answer \"Go\"\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "set",
+   "id": "TD-001",
+   "notes": [],
+   "paths": [
+    "ledger/TD-001.md"
+   ],
+   "subject": null
   }
  },
  "set_moved_override_refused": {
