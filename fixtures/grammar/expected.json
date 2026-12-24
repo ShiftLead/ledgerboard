@@ -323,6 +323,226 @@
    }
   ]
  },
+ "blocked-by-moved": {
+  "blocked-by-moved": [
+   {
+    "accepted": true,
+    "why": null
+   },
+   {
+    "accepted": true,
+    "why": null
+   },
+   {
+    "accepted": false,
+    "why": [
+     "TD-1; step (pat)"
+    ]
+   }
+  ],
+  "blocked-item-moved": [
+   {
+    "accepted": true,
+    "why": null
+   },
+   {
+    "accepted": false,
+    "why": [
+     "soon"
+    ]
+   }
+  ],
+  "date": [
+   {
+    "accepted": true,
+    "why": null
+   },
+   {
+    "accepted": false,
+    "why": [
+     "until 2026-1-20"
+    ]
+   }
+  ],
+  "digit": [
+   {
+    "accepted": true,
+    "why": null
+   },
+   {
+    "accepted": false,
+    "why": [
+     "TD-x"
+    ]
+   },
+   {
+    "accepted": false,
+    "why": [
+     "until 2026-01-٢٠"
+    ]
+   },
+   {
+    "accepted": true,
+    "why": null
+   },
+   {
+    "accepted": true,
+    "why": null
+   }
+  ],
+  "entry-id": [
+   {
+    "accepted": true,
+    "why": null
+   },
+   {
+    "accepted": false,
+    "why": [
+     "td-12"
+    ]
+   }
+  ],
+  "event-name": [
+   {
+    "accepted": true,
+    "why": null
+   },
+   {
+    "accepted": false,
+    "why": [
+     "event (Big)"
+    ]
+   },
+   {
+    "accepted": false,
+    "why": [
+     "event (a_b)"
+    ]
+   }
+  ],
+  "gate-moved": [
+   {
+    "accepted": true,
+    "why": null
+   },
+   {
+    "accepted": true,
+    "why": null
+   },
+   {
+    "accepted": false,
+    "why": [
+     "hold"
+    ]
+   }
+  ],
+  "person": [
+   {
+    "accepted": true,
+    "why": null
+   },
+   {
+    "accepted": true,
+    "why": null
+   },
+   {
+    "accepted": true,
+    "why": null
+   },
+   {
+    "accepted": false,
+    "why": [
+     "decision (sam..lee)"
+    ]
+   },
+   {
+    "accepted": false,
+    "why": [
+     "decision (sam lee)"
+    ]
+   },
+   {
+    "accepted": false,
+    "why": [
+     "decision (.sam)"
+    ]
+   }
+  ],
+  "person-gate": [
+   {
+    "accepted": true,
+    "why": null
+   },
+   {
+    "accepted": true,
+    "why": null
+   },
+   {
+    "accepted": false,
+    "why": [
+     "step (the owner)"
+    ]
+   },
+   {
+    "accepted": false,
+    "why": [
+     "step (pat) today"
+    ]
+   }
+  ],
+  "person-part": [
+   {
+    "accepted": true,
+    "why": null
+   },
+   {
+    "accepted": false,
+    "why": [
+     "decision (a+b)"
+    ]
+   },
+   {
+    "accepted": false,
+    "why": [
+     "decision ()"
+    ]
+   }
+  ],
+  "repo": [
+   {
+    "accepted": true,
+    "why": null
+   },
+   {
+    "accepted": true,
+    "why": null
+   },
+   {
+    "accepted": false,
+    "why": [
+     "a//b#TD-3"
+    ]
+   },
+   {
+    "accepted": false,
+    "why": [
+     "https://h/o/r#TD-3"
+    ]
+   }
+  ],
+  "repo-part": [
+   {
+    "accepted": true,
+    "why": null
+   },
+   {
+    "accepted": false,
+    "why": [
+     "-x#TD-3"
+    ]
+   }
+  ]
+ },
  "delegates-line": {
   "delegates-line": [
    {
@@ -1310,7 +1530,11 @@
     "why": "malformed"
    }
   ],
-  "gate": [
+  "gate-moved": [
+   {
+    "accepted": true,
+    "why": null
+   },
    {
     "accepted": true,
     "why": null
@@ -1344,7 +1568,49 @@
     "why": "malformed"
    }
   ],
+  "log-answered": [
+   {
+    "accepted": true,
+    "why": null
+   },
+   {
+    "accepted": true,
+    "why": null
+   },
+   {
+    "accepted": false,
+    "why": "malformed"
+   },
+   {
+    "accepted": false,
+    "why": "malformed"
+   }
+  ],
+  "log-applied": [
+   {
+    "accepted": true,
+    "why": null
+   },
+   {
+    "accepted": true,
+    "why": null
+   },
+   {
+    "accepted": false,
+    "why": "malformed"
+   }
+  ],
   "log-archived": [
+   {
+    "accepted": true,
+    "why": null
+   },
+   {
+    "accepted": false,
+    "why": "malformed"
+   }
+  ],
+  "log-asked-again": [
    {
     "accepted": true,
     "why": null
@@ -1372,6 +1638,16 @@
     "why": "malformed"
    }
   ],
+  "log-found-done": [
+   {
+    "accepted": true,
+    "why": null
+   },
+   {
+    "accepted": false,
+    "why": "malformed"
+   }
+  ],
   "log-gate-added": [
    {
     "accepted": true,
@@ -1383,6 +1659,10 @@
    }
   ],
   "log-kept-waiting": [
+   {
+    "accepted": true,
+    "why": null
+   },
    {
     "accepted": true,
     "why": null
@@ -1510,6 +1790,20 @@
     "why": "malformed"
    }
   ],
+  "log-sent-back": [
+   {
+    "accepted": true,
+    "why": null
+   },
+   {
+    "accepted": true,
+    "why": null
+   },
+   {
+    "accepted": false,
+    "why": "malformed"
+   }
+  ],
   "log-token": [
    {
     "accepted": true,
@@ -1560,6 +1854,16 @@
     "why": "malformed"
    }
   ],
+  "person-gate": [
+   {
+    "accepted": true,
+    "why": null
+   },
+   {
+    "accepted": false,
+    "why": "malformed"
+   }
+  ],
   "person-part": [
    {
     "accepted": true,
@@ -1581,6 +1885,26 @@
    }
   ],
   "repo-part": [
+   {
+    "accepted": true,
+    "why": null
+   },
+   {
+    "accepted": false,
+    "why": "malformed"
+   }
+  ],
+  "who": [
+   {
+    "accepted": true,
+    "why": null
+   },
+   {
+    "accepted": false,
+    "why": "malformed"
+   }
+  ],
+  "who-end": [
    {
     "accepted": true,
     "why": null

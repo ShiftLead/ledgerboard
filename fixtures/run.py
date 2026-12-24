@@ -99,6 +99,13 @@ Fixtures, each an invented input and its expected JSON:
   ``sweep/near/<case>/`` ledger and v3 board, and a second board, ``other/``, where it names one, then swept again
   once its closes and filings are made: the open items that name an entry but do not cover its gate, listed under
   the result's ``near`` and named in the decide it files, and the items that are not near.
+- ``ledger/moved.md`` (v4.0, TD-407): a ledger at 4, whose README lines and ``Swept:`` stamps are its own: a
+  ``decision`` with a ``Scope``, each kind of ``step``, a look, a question with ``Covers``, a covered part with no Ask,
+  an Ask left behind by ``gate applied`` and by a step, and each flag. ``ledger/unmoved.md`` is its like below 4,
+  whose expected JSON is what the reader before this format wrote.
+- ``moved/cases.json`` → ``moved/expected.json`` (v4.0, TD-407): ``person_gate()`` and ``answer_standing()`` of
+  ``ledger/moved.md``'s entries (an answer that stands, one after **Not clear**, one with a ``kept waiting`` after
+  it), the new Log lines as ``log_line()`` reads them, and the preamble readers with their faults.
 - ``ledger/belowheader.md`` (TD-049): a ``decision`` gate below the header block — ``check()`` gives its ℹ and
   reads on, where v2.4 raised, so the next entry's reassign note still comes.
 - ``ledger/below_spelled.md`` (TD-268, v4.0): a ``Blocked by`` below the header in each spelling the header takes
@@ -1604,12 +1611,13 @@ def grammar_cases(L, spec: dict) -> dict:
         "status-resolved": status(True),
         "status-superseded": status(True),
         "status-dropped": status(True),
-        "log-line": lambda s: _log_verdict(L.log_line(s)),
+        "log-line": lambda s: _log_verdict(L.log_line(s, **({"moved": True} if hasattr(L, "person_gate") else {}))),
         "header-block": lambda s: _why(_refused(lambda: L.canonical(f"## TD-1: x\n\n{s}\n")).get("refused")),
         "added": lambda s: (L._real_day(s), None),  # v3.0: a real date, whole
         "item-file": lambda s: _why(L.item_file_problem(s)),  # v3.0: a whole item file
         "rank-file": lambda s: (not L.rank(s)[1], L.rank(s)[1]),
         "blocked-by": lambda s: _gates_verdict(L.parse_gates(s)),  # v2.4: a person's name is a decision's
+        "blocked-by-moved": lambda s: _gates_verdict(L.parse_gates(s, moved=True)),  # v4.0
         "event-section": lambda s: (L.parse_event_section(s)["problem"] is None, L.parse_event_section(s)["problem"]),
         "lift-subject": lambda s: (L.lift_subject_parts(s) is not None, None),  # v3.3: a ledger lift's subject
         "ask-subject": lambda s: (L.ask_subject_parts(s) is not None, None),  # v3.6: a tool's question's subject
@@ -1619,7 +1627,8 @@ def grammar_cases(L, spec: dict) -> dict:
                      for prod, g in groups.items()}
                     if (start != "lift-subject" or hasattr(L, "lift_subject_parts"))
                     and (start != "ask-subject" or hasattr(L, "ask_subject_parts"))
-                    and (start != "delegates-line" or hasattr(L, "board_delegates")) else
+                    and (start != "delegates-line" or hasattr(L, "board_delegates"))
+                    and (start != "blocked-by-moved" or hasattr(L, "person_gate")) else
                     {"missing": f"the module has no reader for {start} — older than its release"})
             for start, groups in spec.items()}
 
@@ -1809,6 +1818,32 @@ def cases(L, root: Path):
     yield root / "needs" / "expected.json", needs_cases(L, spec, root)  # v4.0
     spec = json.loads((root / "person_text" / "cases.json").read_text(encoding="utf-8"))
     yield root / "person_text" / "expected.json", person_text_cases(L, spec)  # v3.2
+    spec = json.loads((root / "moved" / "cases.json").read_text(encoding="utf-8"))
+    yield root / "moved" / "expected.json", moved_cases(L, spec, root)  # v4.0
+
+
+def moved_cases(L, spec: dict, root: Path) -> dict:
+    """A moved ledger's readers (v4.0): ``person_gate()`` and ``answer_standing()`` over ``ledger/moved.md``'s
+    entries, its Log lines read, and each preamble's lines with the faults ``check()`` gives them."""
+    if not hasattr(L, "person_gate"):
+        return {"missing": "the module has no person_gate — older than v4.0"}
+    ledger = (root / spec["ledger"]).read_text(encoding="utf-8")
+    texts = {e["id"]: ledger[ledger.index(f"## {e['id']}:"):].split("\n## ")[0] for e in L.entries(ledger)}
+    declared = L.ledger_not_answers(ledger)
+
+    def entry(log: str) -> str:
+        return f"## TD-1: x\n\n**Status:** Open\n\n**Why:** Invented.\n\n**Log:**\n{log}\n"
+    return {
+        "gates": {t: L.person_gate(texts[t]) for t in spec["gates"]},
+        "answers": {f"{t} {g}": L.answer_standing(texts[t], g, declared) for t, g in spec["answers"]},
+        "declared_nothing": [L.answer_standing(entry(x), "decision (pat)", declared) for x in spec["declared_nothing"]],
+        "log_lines": {x: {"moved": L.log_line(x, moved=True), "below": L.log_line(x)["kind"]} for x in spec["log_lines"]},
+        "preambles": [{"people": L.ledger_people(t), "answered_by": L.ledger_answered_by(t),
+                       "delegates": L.ledger_delegates(t), "not_answers": L.ledger_not_answers(t),
+                       "live_ref": L.live_ref(t),
+                       "faults": [r["text"] for r in L.check(t, "", today=TODAY) if r["kind"] == "preamble-line"]}
+                      for t in spec["preambles"]],
+    }
 
 
 def expected_text(got) -> str:

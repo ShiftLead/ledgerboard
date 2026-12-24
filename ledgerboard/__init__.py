@@ -92,7 +92,8 @@ WORD_RE = re.compile(r"[^\s,;]+")
 PRIORITIES = ("high", "medium", "low")
 EDIT_ERRORS = ("pickable-disagrees", "undeclared-field", "cycle", "legacy-part", "priority", "ask-missing",
                "decision-missing", "gate-repeated", "blocker-superseded", "blocker-dropped",
-               "blocker-unknown-status", "answers-unusable", "wrong-prefix")  # information on a standing ledger, an error in a new edit
+               "blocker-unknown-status", "answers-unusable", "wrong-prefix",
+               "two-person-gates", "gate-person-unknown", "gate-no-sentence", "preamble-line")  # information on a standing ledger, an error in a new edit
 
 # A resolver answers one ``<repo>#TD-NNN`` item: ``(state, why)`` or a mapping carrying at least
 # ``state`` and ``why`` (any other keys ride along into the entry's ``cross_repo``). ``state`` is
@@ -512,6 +513,7 @@ def parse_blocked(raw: str) -> tuple[list[str], list[str], list[str]]:
 # The gates of `Blocked by` (v2.4, SPEC *The ledger*): after the ids, `decision (<person>)`,
 # `until YYYY-MM-DD` and `event (<name>)`. The words are read in any case and written lower.
 GATE_DECISION_RE = re.compile(r"^decision[ \t]*\((?P<who>[^()]*)\)\Z", re.IGNORECASE)  # a whole item (v3.0)
+GATE_STEP_RE = re.compile(r"^step[ \t]*\((?P<who>[^()]*)\)\Z", re.IGNORECASE)  # v4.0, a moved ledger's
 # The old decision form's head (v2's GATE_DECISION_RE, a prefix): what _old_form_item() finds (v3.0).
 OLD_FORM_HEAD_RE = re.compile(r"^decision[ \t]*\((?P<who>[^()]*)\)", re.IGNORECASE)
 GATE_UNTIL_RE = re.compile(r"^until[ \t]+(?P<date>\S+)$", re.IGNORECASE)
@@ -532,7 +534,7 @@ RETIRED_CURES = {"waits": "remove it with set (an empty value)", "taken by": "re
 RETIRED_GATES = {"hold": "decision (<person>), with an **Ask:**"}
 
 
-def parse_gates(raw: str | None) -> dict:
+def parse_gates(raw: str | None, moved: bool = False) -> dict:
     """One Blocked by value read (v2.4, SPEC *The ledger*): ``{ids, decisions, until, events, retired,
     bad}``, each in the order written.
 
@@ -541,10 +543,14 @@ def parse_gates(raw: str | None) -> dict:
       ``[a-z0-9-]+``. The words ``decision``, ``until`` and ``event`` are read in any case.
     - ``retired``: ``[{item, replace, kind, holder}]``, each retired item with what replaces it: ``kind``
       ``role`` (a role in ``decision (…)``, its ``holder``) or ``gate`` (``hold``; ``holder`` None).
+    - With ``moved`` (a ledger that declares ``Ledgerboard: 4``, SPEC *A moved ledger*), ``steps`` too: each
+      ``step (<person>)``'s person. Without it there is no ``steps`` key and the item is ``bad``.
     - ``bad``: every other item, as written. An empty item between commas is skipped. The old decision form
       ``decision (<who>) <text>`` (v3.0) is read as no decision: each of its comma-split pieces is here.
     A retired or unreadable item keeps the block; ``pickable()`` reads the rest."""
     out: dict = {"ids": [], "decisions": [], "until": [], "events": [], "retired": [], "bad": []}
+    if moved:
+        out["steps"] = []
     rest = (raw or "").strip(" \t\r")  # a CRLF file's line ending is no part of the value
     while rest:
         m = GATE_ITEM_SEP_RE.search(rest)
@@ -554,7 +560,10 @@ def parse_gates(raw: str | None) -> dict:
         if not item:
             continue
         u, e = GATE_UNTIL_RE.match(item), GATE_EVENT_RE.match(item)
-        if ID_ITEM_RE.match(item) or XREPO_ITEM_RE.match(item):
+        step = GATE_STEP_RE.match(item) if moved else None
+        if step and is_person(step.group("who")):
+            out["steps"].append(step.group("who"))
+        elif ID_ITEM_RE.match(item) or XREPO_ITEM_RE.match(item):
             out["ids"].append(item)  # a `<repo>#TD-NNN` item is resolved by pickable()'s resolver, not here
         elif d and d.group("who").lower() in RETIRED_ROLES:
             out["retired"].append({"item": item, "kind": "role", "holder": d.group("who"),
@@ -606,8 +615,9 @@ def _real_day(text: str | None) -> bool:
 
 def gate_items(g: Mapping) -> list[str]:
     """The gates of a ``parse_gates()`` result, each as the writers write it, in the canonical order:
-    decisions, then ``until``, then events (each group in the order written)."""
-    return ([f"decision ({w})" for w in g["decisions"]] + [f"until {d}" for d in g["until"]]
+    decisions, then steps (v4.0), then ``until``, then events (each group in the order written)."""
+    return ([f"decision ({w})" for w in g["decisions"]] + [f"step ({w})" for w in g.get("steps", ())]
+            + [f"until {d}" for d in g["until"]]
             + [f"event ({n})" for n in g["events"]])
 
 
@@ -617,6 +627,7 @@ def gate_repeats(g: Mapping) -> list[str]:
     out: list[str] = []
     seen: set[str] = set()
     for key, shown in ([(f"decision {w.lower()}", f"decision ({w})") for w in g["decisions"]]
+                       + [(f"step {w.lower()}", f"step ({w})") for w in g.get("steps", ())]
                        + [(f"event {n}", f"event ({n})") for n in g["events"]]):
         if key in seen and shown not in out:
             out.append(shown)
@@ -630,7 +641,7 @@ def _written_blocked(value: str) -> str:
     """A Blocked by value as a writer writes it (v2.4, SPEC *The ledger*): its ids in the order written,
     then its gates in the canonical order (``gate_items()``); a value holding an item the grammar does
     not read (the old decision form among them, v3.0) is written as given, for ``check()`` to flag."""
-    g = parse_gates(value)
+    g = parse_gates(value, moved=True)  # a step on a ledger below 4 is refused by check() all the same
     if g["bad"] or g["retired"]:
         return value
     return ", ".join(g["ids"] + gate_items(g))
@@ -931,6 +942,10 @@ def pickable(ledger: str, archive: str, resolve: Resolve | None = None, undeclar
     archived = heading_nums(archive)
     gone = _archived_status(archive)
     names = prefixes(ledger)
+    moved = format_major(ledger) >= MOVED_MAJOR
+    people = ledger_people(ledger) if moved else None
+    listed = {p.lower() for p in people or []}
+    by_num = {_num(e["id"]): e for e in live}
     parent_of, part_of = _parents(live, names)
     spelled: dict[int, str] = {}  # each number's id as its heading spells it, open before archived
     for e in [*live, *entries(archive)]:
@@ -944,6 +959,9 @@ def pickable(ledger: str, archive: str, resolve: Resolve | None = None, undeclar
     flags = _Flags()
     for text in decl_flags:
         flags.add(text, None, "fields", "fields-decl")
+    if moved:
+        for why in _ledger_line_problems(ledger):
+            flags.add(f"⚠ {why}", None, "preamble", "preamble-line")
     for tid, to in strange:
         flags.add(f"⚠ {tid}: Superseded by {to}: {_no_prefix(to, names)}", tid, "status", "wrong-prefix")
     for st in gone.values():  # v4.0
@@ -988,7 +1006,8 @@ def pickable(ledger: str, archive: str, resolve: Resolve | None = None, undeclar
                           f"({' | '.join(allowed)})", e["id"], key, "vocabulary")
         if undeclared and vocab:
             for key in e["fields"]:
-                if key not in CADENCE_FIELDS and key not in vocab and key not in MISPLACED_FIELDS:  # v2.8: misplaced-name's
+                if key not in CADENCE_FIELDS and key not in vocab and key not in MISPLACED_FIELDS \
+                        and not (moved and key in GATE_FIELDS):  # v2.8: misplaced-name's
                     flags.add(f"ℹ {e['id']}: field {key!r} has no vocabulary on the preamble's Fields: line — "
                               "not validated; declare it (cadence.md §2.12)", e["id"], key, "undeclared-field")
         keys.setdefault(e["id"], lined.get(n) or implicit_key(prio, etype, e["id"], repo))
@@ -1015,8 +1034,13 @@ def pickable(ledger: str, archive: str, resolve: Resolve | None = None, undeclar
         if parts_open.get(e["id"]):
             rec["parts_open"] = list(parts_open[e["id"]])
             rec["pickable"] = False
+        if moved and first_word(e["fields"].get("owner")) in listed | {"person"} \
+                and not any(parse_gates(e["blocked_raw"], True)[k] for k in ("decisions", "steps", "until", "events",
+                                                                             "retired")):
+            flags.add(f"ℹ {e['id']}: its Owner is a person and no gate holds it — say what the step is, with a "
+                      "step (<person>) gate and its **Step:**", e["id"], "owner", "owner-no-step")
         if e["blocked_raw"] is not None:
-            g = parse_gates(e["blocked_raw"])
+            g = parse_gates(e["blocked_raw"], moved)
             ids, bad = g["ids"], g["bad"]
             for item in bad:
                 flags.add(f"⚠ {e['id']}: cannot read Blocked by item {item!r} — write TD-n, <repo>#TD-n, "
@@ -1034,13 +1058,17 @@ def pickable(ledger: str, archive: str, resolve: Resolve | None = None, undeclar
                 if d <= day:
                     flags.add(f"ℹ {e['id']}: until {d} is reached — the gate no longer holds; drop it from "
                               "Blocked by", e["id"], "blocked by", "until-past")
-            gates = [f"decision ({w})" for w in g["decisions"]] + [f"until {d}" for d in g["until"] if d > day] \
+            steps = g.get("steps", [])
+            gates = [f"decision ({w})" for w in g["decisions"]] + [f"step ({w})" for w in steps] \
+                + [f"until {d}" for d in g["until"] if d > day] \
                 + [f"event ({x})" for x in g["events"]]
             holding[e["id"]] = gates + [f"decision ({r['holder']})" for r in g["retired"] if r["holder"] is not None]
-            if g["decisions"] and "ask" not in e["fields"] and not _has_ask(texts.get(e["id"], "")):
+            if not moved and g["decisions"] and "ask" not in e["fields"] and not _has_ask(texts.get(e["id"], "")):
                 flags.add(f"ℹ {e['id']}: Blocked by names {', '.join(f'decision ({w})' for w in g['decisions'])} "
                           "and the entry has no **Ask:** — say what the person owes, a go included",
                           e["id"], "blocked by", "ask-missing")
+            if moved:
+                _person_gate_flags(flags, e, texts, by_num.get(_num(par)) if par else None, g, listed, people)
             open_ids = []
             for b in ids:
                 if "#" in b:
@@ -1208,7 +1236,8 @@ def check(ledger: str, archive: str, old: str | None = None, resolve: Resolve | 
     per key against ``old``'s, its own scoping — a fault ``old`` has of a key is ℹ and standing, the rest errors.
     Also from v3.3, ``answers-unusable``: an open entry whose Blocked by names a decision and whose own answers
     ``entry_answers()`` refuses, scoped by the entry's whole text, an error on a rewritten one.
-    ``today`` is ``pickable()``'s (v2.4): the UTC date, required.
+    ``today`` is ``pickable()``'s (v2.4): the UTC date, required. A ledger that declares 4 adds the flags of SPEC
+    *A moved ledger* (v4.0).
 
     Inside a run (``one_run()``) a state already judged is not judged again."""
     with one_run():
@@ -1231,8 +1260,9 @@ def _judge(ledger: str, archive: str, old: str | None, resolve: Resolve | None, 
     was = _old_ids(texts, old_texts)
     day = utc_day(today, "check()'s today")
     declared_fields = declared(ledger)[0]
+    moved = format_major(ledger) >= MOVED_MAJOR
     for tid, text in texts.items():
-        for kind, why in log_problems(text):
+        for kind, why in log_problems(text, moved):
             recs.append({"level": "error", "id": tid, "field": "log", "kind": kind, "text": f"⚠ {tid}: {why}",
                          "standing": False})
         for key, why in misplaced_names(text, declared_fields):  # v2.8: never an error
@@ -1242,14 +1272,20 @@ def _judge(ledger: str, archive: str, old: str | None, resolve: Resolve | None, 
             recs.append({"level": level, "id": tid, "field": "event", "kind": kind,
                          "text": f"{'⚠' if level == 'error' else 'ℹ'} {tid}: {why}", "standing": False})
         e = entries(text)
-        why = _decision_missing(text, tid)  # v3.1: an Ask with no decision, unanswered
+        why = _decision_missing(text, tid, moved)  # v3.1: an Ask with no decision, unanswered
         if why:
             recs.append({"level": "info", "id": tid, "field": "blocked by", "kind": "decision-missing",
                          "text": f"ℹ {tid}: {why}", "standing": False})
-        if e and parse_gates(e[0]["blocked_raw"])["decisions"] \
+        asked = parse_gates(e[0]["blocked_raw"], moved) if e else None
+        if asked and (asked["decisions"] or asked.get("steps")) \
                 and first_word(e[0]["fields"].get("status")) not in ARCHIVED_WORDS:
             try:  # v3.3: an entry's own answers the gate sweep cannot offer
-                entry_answers(text)
+                got = entry_answers(text)
+                if not asked["decisions"] and got is not None and not _is_look(got):
+                    recs.append({"level": "info", "id": tid, "field": "answers", "kind": "answers-unusable",
+                                 "text": f"ℹ {tid}: a step offers Done, or is a look with the answers Works | Not "
+                                         "right: <what> and Lifts: Works — these answers are neither "
+                                         "(answers-unusable)", "standing": False})
             except Refused as unusable:
                 recs.append({"level": "info", "id": tid, "field": "answers", "kind": "answers-unusable",
                              "text": f"ℹ {tid}: the gate sweep cannot offer its own answers (answers-unusable): "
@@ -1273,11 +1309,17 @@ def _judge(ledger: str, archive: str, old: str | None, resolve: Resolve | None, 
     rewritten = {t for t, x in texts.items()  # a Log flag's scope: the whole entry, its id's padding aside
                  if t not in was or _after_id(old_texts[was[t]], was[t]) != _after_id(x, t)}
     decl_changed = declarations(old) != declarations(ledger)
+    lines_changed = _ledger_lines(old) != _ledger_lines(ledger)
+    parents = _parents(entries(ledger), prefixes(ledger))[0]
     made = {parent for parent, _ in _legacy_edges(ledger) - _legacy_edges(old)}  # v4.0, from either end (TD-343)
     archived_now = {_num(t) for t in old_texts} - {_num(t) for t in texts}
     for r in recs:
-        counts = True if r["kind"] == "rank" else decl_changed if r["id"] is None else \
-            r["id"] in (rewritten if r["kind"] in TEXT_KINDS else changed)
+        counts = True if r["kind"] == "rank" else lines_changed if r["kind"] == "preamble-line" else \
+            decl_changed if r["id"] is None else r["id"] in (rewritten if r["kind"] in TEXT_KINDS else changed)
+        if r["kind"] == "gate-person-unknown" and lines_changed:
+            counts = True
+        if r["kind"] == "gate-no-sentence" and r["id"] in parents and _num(parents[r["id"]]) in {_num(t) for t in rewritten}:
+            counts = True  # its parent's Covers may be what this edit changed
         if r["kind"] == "wrong-prefix" and r["field"] == "status" and _num(r["id"]) in archived_now:
             counts = True  # v4.0: this edit archived it, so the Status is this edit's
         if r["kind"] == "legacy-part" and _num(r["id"]) in made:
@@ -1366,7 +1408,7 @@ def _prefix_records(ledger: str, archive: str, old: str | None) -> list[dict]:
 LOG_KINDS = ("log-not-last", "log-line")  # check()'s flags on an entry's Log (v2.4)
 EVENT_KINDS = ("event-section", "event-check", "event-ungated", "event-undated")  # check()'s flags on an entry's events (v2.4; event-undated v2.5)
 TEXT_KINDS = LOG_KINDS + EVENT_KINDS + ("ask-missing", "decision-missing", "gate-reassigned-often",
-                                       "misplaced-name", "answers-unusable")  # flags that read the body: scoped by the entry's whole text
+                                       "misplaced-name", "answers-unusable", "gate-no-sentence")  # flags that read the body: scoped by the entry's whole text
 
 
 def _entry_texts(text: str) -> dict[str, str]:
@@ -5712,6 +5754,7 @@ LIST_ITEM_RE = re.compile(r"^[ \t]*(?:[-*+]|\d{1,9}[.)])(?:[ \t]|$)")
 BODY_KINDS = ("lead-form", "glued-lead", "fence-open", "field-lines")  # check()'s four flags on the body (v3.3)
 # The section names this format reads, which a respelling may not make a label into (migrate-body, v3.3).
 READ_SECTION_KEYS = frozenset({"why", "fix", "done when", "related", "ask", "answers", "lifts", "context", "location",
+                               "step", "last step", "recommended", "caveats", "covers",  # v4.0, a moved ledger's
                                "log", "resolved", "title"})
 
 
@@ -6212,7 +6255,7 @@ def entry_text(tid: str, title: str, fields, sections, *, filed: Mapping | None 
             raise Refused("a filed entry's Log is written from filed, not given as a section")
         day = utc_day(filed.get("today"), "filed")
         lines = [f"- {day}: {_filed_line(filed)}"]
-        for gate in gate_items(parse_gates(_value(header, "blocked by"))):
+        for gate in gate_items(parse_gates(_value(header, "blocked by"), moved=True)):
             lines.append(f"- {day}: gate added: {gate}")
         pairs.append((None, "\n".join([f"**{LOG_LEAD}**", *lines])))  # written as given: lines under the lead
     if pairs and not header:
@@ -6446,9 +6489,12 @@ LOG_LINE_RE = re.compile(r"^- (?P<date>\d{4}-\d{2}-\d{2}): (?P<words>\S.*?)$")
 # Status note that would is written `note: <text>`.
 LOG_PREFIXES = ("filed by ", "gate added:", "gate lifted:", "gate reassigned:", "kept waiting:",
                 "gate lift skipped:", "was:", "archived:", "reopened —", "retitled:")  # retitled: v2.8
+# A moved ledger's (v4.0): reserved to `note` everywhere, a malformed line only in a ledger at 4.
+LOG_MOVED_PREFIXES = ("answered:", "asked again:", "gate applied:", "gate found done:", "sent back to design")
 LOG_TOKEN = r"[A-Za-z0-9_.@/-]+"  # who, a session, a host: no spaces, commas, colons or quotes
 LOG_ID = rf"(?:{REPO}#)?{ID_SHAPE}"  # the ids Blocked by takes
-LOG_GATE = r"decision \(" + PERSON + r"\)|until \d{4}-\d{2}-\d{2}|event \([a-z0-9-]+\)"
+LOG_PERSON_GATE = r"(?:decision|step) \(" + PERSON + r"\)"
+LOG_GATE = LOG_PERSON_GATE + r"|until \d{4}-\d{2}-\d{2}|event \([a-z0-9-]+\)"
 LOG_LIFT_SUFFIX = rf"; board {REPO}|; no board item|; shared board item left open"
 # v3.4: a delegated answer's `by <delegate> for <person> (<scope>)`, in the answer and kept-waiting shapes alone
 LOG_BY_DELEGATED = rf"(?P<by>{LOG_TOKEN})(?: for (?P<person>{LOG_TOKEN}) \((?P<scope>{LOG_TOKEN})\))?"
@@ -6457,7 +6503,7 @@ LOG_SHAPES = (
     ("filed", re.compile(rf"filed by (?P<who>{LOG_TOKEN}), session (?P<session>{LOG_TOKEN})"
                          rf"(?:, while (?P<while>{LOG_ID}))?: \"(?P<words>.*)\"")),
     ("gate-added", re.compile(rf"gate added: (?P<gate>{LOG_GATE})")),
-    ("gate-lifted", re.compile(rf"gate lifted: (?P<gate>decision \({PERSON}\)|event \([a-z0-9-]+\)) — by "
+    ("gate-lifted", re.compile(rf"gate lifted: (?P<gate>{LOG_PERSON_GATE}|event \([a-z0-9-]+\)) — by "
                                rf"{LOG_BY_DELEGATED}; answer \"(?P<label>.*)\"(?P<suffix>{LOG_LIFT_SUFFIX})?")),
     ("gate-lifted", re.compile(rf"gate lifted: (?P<gate>decision \({PERSON}\)) — by (?P<by>{LOG_TOKEN}); "
                                r"override: (?P<why>\S.*)")),
@@ -6468,13 +6514,23 @@ LOG_SHAPES = (
     ("gate-lift-skipped", re.compile(rf"gate lift skipped: (?P<id>{LOG_ID}) no longer carries "
                                      rf"(?P<gate>decision \({PERSON}\)|event \([a-z0-9-]+\))")),
     ("kept-waiting", re.compile(rf"kept waiting: (?P<gate>{LOG_GATE}) — by {LOG_BY_DELEGATED}; "
-                                r"answer \"(?P<label>.*)\"")),
+                                r"answer \"(?P<label>.*)\"(?:; asks again (?P<asks_again>\d{4}-\d{2}-\d{2}))?")),
     ("gate-reassigned", re.compile(rf"gate reassigned: (?P<gate>decision \({PERSON}\)) → "
                                    rf"(?P<to>decision \({PERSON}\)) — by (?P<by>{LOG_TOKEN}); (?P<why>\S.*)")),
     ("archived", re.compile(r"archived: (?P<word>[A-Za-z]+) — (?P<why>\S.*)")),
     ("reopened", re.compile(r"reopened — (?P<why>\S.*)")),
     ("was", re.compile(r"was: (?P<status>\S.*)")),
     ("retitled", re.compile(r"retitled: was \"(?P<title>.*)\"")),  # v2.8: the heading's title before set changed it
+    # v4.0, a moved ledger's (SPEC *A moved ledger*); after the shapes above, whose places log_line() counts
+    ("answered", re.compile(rf"answered: (?P<gate>{LOG_PERSON_GATE}) — by {LOG_BY_DELEGATED}; "
+                            r"answer \"(?P<label>.*)\"")),
+    ("asked-again", re.compile(rf"asked again: (?P<gate>{LOG_PERSON_GATE})")),
+    ("gate-applied", re.compile(rf"gate applied: (?P<gate>{LOG_PERSON_GATE}) — by (?P<by>{LOG_TOKEN}); "
+                                rf"(?:covered by (?P<covered>{ID_SHAPE}); )?(?P<why>\S.*)")),
+    ("gate-found-done", re.compile(rf"gate found done: (?P<gate>step \({PERSON}\)) — by (?P<by>{LOG_TOKEN}); "
+                                   r"(?P<why>\S.*)")),
+    # `<who>` may be `the person's session <name>`, and with no words the line ends after it
+    ("sent-back", re.compile(r"sent back to design — by (?P<by>[^;\s](?:[^;]*[^;\s])?)(?:; (?P<why>\S.*))?")),
 )
 # The Status words, in two roles: the head words status_notes_to_log() reads (SPEC *The Log*), the four
 # of the target table and the reserved ones v2.5's migrate maps away; and the words an archived blocker's
@@ -6498,7 +6554,7 @@ WAS_CUT = " — was: "
 LOG_AGE_KINDS = ("gate-added", "kept-waiting", "gate-reassigned")
 
 
-def log_line(line: str) -> dict | None:
+def log_line(line: str, moved: bool = False) -> dict | None:
     """One Log line read: {date, kind, text} and the shape's parts, or None for a line that is not
     ``- YYYY-MM-DD: words``. ``kind`` is a writer shape's (``filed``, ``gate-added``, ``gate-lifted``,
     ``gate-lift-skipped``, ``kept-waiting``, ``gate-reassigned``, ``archived``, ``reopened``, ``was``,
@@ -6506,7 +6562,12 @@ def log_line(line: str) -> dict | None:
     ``note`` for any other words, or ``malformed`` for words that begin with a writer prefix and do
     not take its shape. A ``gate-lifted`` line also says ``via``: answer, override, check or date. A
     ``gate-lifted`` answer line and a ``kept-waiting`` line (v3.4) also carry ``delegate`` and ``scope``, null
-    unless the line is delegated, `by <delegate> for <person> (<scope>)`, whose ``by`` is then the person."""
+    unless the line is delegated, `by <delegate> for <person> (<scope>)`, whose ``by`` is then the person.
+
+    v4.0 adds ``answered`` (delegated as above), ``asked-again``, ``gate-applied`` (``covered``, the covering
+    entry, where the line says so), ``gate-found-done`` and ``sent-back``, and a ``kept-waiting`` line's
+    ``asks_again``; each is read in any ledger. With ``moved`` their prefixes make a line out of shape
+    ``malformed``, as the earlier prefixes always do."""
     m = LOG_LINE_RE.match(line.rstrip("\r"))
     if not m:
         return None
@@ -6527,7 +6588,7 @@ def log_line(line: str) -> dict | None:
             if kind == "gate-lifted":
                 out["via"] = ("answer", "override", "check", "date")[k - 2]
             return out
-    out["kind"] = "malformed" if words.startswith(LOG_PREFIXES) else "note"
+    out["kind"] = "malformed" if words.startswith(LOG_PREFIXES + (LOG_MOVED_PREFIXES if moved else ())) else "note"
     return out
 
 
@@ -6545,7 +6606,7 @@ def _log_body_lines(section_text: str) -> list[str]:
     return ([after] if after else []) + [ln for ln in rest.split("\n") if ln.strip()]
 
 
-def log_lines(text: str) -> list[dict]:
+def log_lines(text: str, moved: bool = False) -> list[dict]:
     """The Log of one entry's text, in file order: each line as ``log_line()`` reads it, or
     {date: None, kind: "unreadable", text} for a line that is not ``- YYYY-MM-DD: words``. HTML comments
     are dropped first (v4.0, TD-274), as ``check()`` and ``sweep()`` drop them, so a line inside one is no
@@ -6554,11 +6615,11 @@ def log_lines(text: str) -> list[dict]:
     at = _log_section(sections)
     if at is None:
         return []
-    return [log_line(ln) or {"date": None, "kind": "unreadable", "text": ln}
+    return [log_line(ln, moved) or {"date": None, "kind": "unreadable", "text": ln}
             for ln in _log_body_lines(sections[at][1])]
 
 
-def log_problems(text: str) -> list[tuple[str, str]]:
+def log_problems(text: str, moved: bool = False) -> list[tuple[str, str]]:
     """Why one entry's Log is not as its writers write it: [(kind, sentence)] — ``log-not-last`` (a
     section follows the Log, or two Logs) and ``log-line`` (a line that is not ``- YYYY-MM-DD:
     words``, a writer prefix not in its shape, or (v4.0) a date that is no day of the calendar). HTML comments
@@ -6577,7 +6638,7 @@ def log_problems(text: str) -> list[tuple[str, str]]:
         out.append(("log-not-last", "a section follows its Log — the Log is the body's last section; "
                     "move the section above it"))
     for ln in _log_body_lines(sections[at[-1]][1]):
-        got = log_line(ln)
+        got = log_line(ln, moved)
         if got is None:
             out.append(("log-line", f"its Log line {ln!r} is not `- YYYY-MM-DD: words`"))
         elif got["kind"] == "malformed":
@@ -6616,40 +6677,48 @@ def _has_ask(text: str) -> bool:
     return any(lead is not None and _section_key(lead) == "ask" for lead, _ in _entry_sections(body.replace("\r\n", "\n")))
 
 
-def _ask_answered(text: str) -> bool:
+def _ask_answered(text: str, moved: bool = False) -> bool:
     """One entry's Ask is answered (v3.1, SPEC *The ledger*, ``decision-missing``): the last of its Log's
     ``gate added: decision (…)``, ``gate reassigned:``, ``kept waiting: decision (…)`` and ``gate lifted:
-    decision (…)`` lines, in file order and never by date, is a ``gate lifted``; the person is not compared. A
-    Log that cannot be read — one ``log_problems()`` faults, or one ``log_lines()`` refuses — answers nothing."""
+    decision (…)`` lines, in file order and never by date, is a ``gate lifted``; the person is not compared. With
+    ``moved`` (v4.0) a step's lines count as a decision's, ``asked again`` with them, and ``gate applied`` and
+    ``gate found done`` take a gate off as ``gate lifted`` does: the Ask then stays as the record of what was
+    asked. A Log that cannot be read — one ``log_problems()`` faults, or one ``log_lines()`` refuses — answers
+    nothing."""
     try:
-        if log_problems(text):
+        if log_problems(text, moved):
             return False
         recs = log_lines(text)
     except Refused:
         return False
+    persons = ("decision (", "step (") if moved else ("decision (",)
+    on = ("gate-added", "kept-waiting", "gate-lifted") + (("asked-again",) if moved else ())
+    off = ("gate-lifted",) + (("gate-applied", "gate-found-done") if moved else ())
     last = None
     for rec in recs:
         kind = rec["kind"]
-        if kind == "gate-reassigned" or (kind in ("gate-added", "kept-waiting", "gate-lifted")
-                                         and _gate_key(rec["gate"]).startswith("decision (")):
+        if kind == "gate-reassigned" or (kind in on + off and _gate_key(rec["gate"]).startswith(persons)):
             last = kind
-    return last == "gate-lifted"
+    return last in off
 
 
-def _decision_missing(text: str, tid: str) -> str | None:
+def _decision_missing(text: str, tid: str, moved: bool = False) -> str | None:
     """``check()``'s ``decision-missing`` (v3.1) for one open entry: why it waits on a person that no reader
     shows — it has an Ask (``_ask_where()``), its Blocked by names no decision (``_names_decision()``) and the
-    Ask is not answered (``_ask_answered()``) — or None."""
+    Ask is not answered (``_ask_answered()``) — or None. With ``moved`` (v4.0) a ``step`` holds the entry for a
+    person too, so an Ask left behind by a step that took a question's place is none."""
     where = _ask_where(text)
     if where is None:
         return None
     found = entries(text)
-    if not found or _names_decision(found[0]["blocked_raw"]) or _ask_answered(text):
+    if not found or _names_decision(found[0]["blocked_raw"]) or _ask_answered(text, moved):
+        return None
+    if moved and parse_gates(found[0]["blocked_raw"], True)["steps"]:
         return None
     cure = (f"remove the Ask with edit {tid} --section Ask --remove" if where == "section"
             else "remove the field with an empty set value (--field 'Ask=')")
     return ("has an **Ask:** but its Blocked by names no decision (<person>), so nothing shows the person that it "
-            "waits on them — add the gate with set --blocked-by (and the board item a gained decision is owed), or, "
+            f"waits on them — add the gate with set --blocked-by (and the board item a gained decision is owed), or, "
             f"if it waits on no one, {cure}")
 
 
@@ -6711,7 +6780,7 @@ def utc_day(value: object, what: str) -> str:
 
 def _log_text(words: str) -> str:
     """Lifted prose as a Log line's words: one that would read as a writer's line becomes ``note: …``."""
-    return f"note: {words}" if words.startswith(LOG_PREFIXES) else words
+    return f"note: {words}" if words.startswith(LOG_PREFIXES + LOG_MOVED_PREFIXES) else words
 
 
 def _log_insert(sections: list[tuple[str | None, str]], lines: list[tuple[str, str]], *,
@@ -7026,9 +7095,9 @@ def edit_entry(text: str, action: str, *, today: date | str | None = None, field
             if field_key(name) == "blocked by":
                 value = _written_blocked(value)
                 # as read, comments dropped: a comment before a gate hides none (TD-384)
-                had = {_gate_key(x) for x in gate_items(parse_gates(read["blocked_raw"]))}
+                had = {_gate_key(x) for x in gate_items(parse_gates(read["blocked_raw"], moved=True))}
                 added = []
-                for x in gate_items(parse_gates(value)):  # a gate named twice is logged once, as first written
+                for x in gate_items(parse_gates(value, moved=True)):  # a gate named twice is logged once, as first written
                     if _gate_key(x) not in had:
                         had.add(_gate_key(x))
                         added.append(x)
@@ -7052,6 +7121,9 @@ def edit_entry(text: str, action: str, *, today: date | str | None = None, field
         if said.startswith(LOG_PREFIXES):
             raise Refused(f"a note may not begin with a Log writer's prefix ({', '.join(repr(x.strip()) for x in LOG_PREFIXES)}) "
                           "— say it in other words")
+        moved_prefix = next((x for x in LOG_MOVED_PREFIXES if said.startswith(x)), None)
+        if moved_prefix:  # v4.0
+            raise Refused(f"a note may not begin with {moved_prefix!r}, a Log writer's prefix — say it in other words")
         header, sections, _ = _lift_status(header, sections)
         sections = _log_insert(sections, [(day, said)], by_date=False)
         body_changed = True
@@ -10677,6 +10749,230 @@ def title_problems(title: str, *, coined: Sequence[str] = (), labels: Sequence[s
     found = _pt_tokens(_pt_read(title), is_label)
     return [PersonTextProblem(3, True, f"rule 3: a title is plain words: {_pt_list(found)} belong in the body")] \
         if found else []
+
+
+# ---------------------------------------------------------------------------------------------
+# A moved ledger (v4.0, SPEC *A moved ledger*): what needs a person is on its entry
+# ---------------------------------------------------------------------------------------------
+
+MOVED_MAJOR = 4  # a ledger that declares this major, or a later one, is a moved repo's
+GATE_FIELDS = ("due", "asks again", "doer", "scope")  # header fields read only beside a person's gate
+ANSWERED_DAYS = 3  # an answer reads `answered` for this many days from its date, then `returned`
+NOT_CLEAR = "not clear"  # the press that asks for other words and answers nothing
+LIVE_REF_RE = re.compile(r"^Live ref:(?P<value>.*)$", re.MULTILINE)
+
+
+def _preamble_line(ledger: str, rx: re.Pattern) -> str | None:
+    """The value of the first line ``rx`` matches in a ledger's preamble, stripped, or None."""
+    for ln in _ledger_preamble(ledger).splitlines():
+        m = rx.match(ln.rstrip())
+        if m:
+            return m.group(1).strip()
+    return None
+
+
+def ledger_people(ledger: str) -> list[str] | None:
+    """The names the ledger's ``People:`` preamble line lists, as written — ``[]`` for a line with none, None
+    with no line. ``ledger`` is ``load()``'s ledger text, or its ``README.md``. Read as board_people() reads a
+    board's."""
+    value = _preamble_line(ledger, PEOPLE_RE)
+    return None if value is None else [n.strip() for n in value.split(",")] if value else []
+
+
+def ledger_answered_by(ledger: str) -> str | None:
+    """The ledger's ``Answered by:`` value as written, or None with no line (which means ``owner``)."""
+    return _preamble_line(ledger, ANSWERED_BY_RE)
+
+
+def ledger_delegates(ledger: str) -> list[tuple[str, str | None, list[str] | None]] | None:
+    """The grants the ledger's ``Delegates:`` line makes, as board_delegates() gives a board's, or None."""
+    value = _preamble_line(ledger, DELEGATES_RE)
+    return None if value is None else _grants(value)
+
+
+def ledger_not_answers(ledger: str) -> list[str] | None:
+    """The texts the ledger's ``Not answers:`` line declares, as board_not_answers() gives a board's, or None."""
+    value = _preamble_line(ledger, NOT_ANSWERS_RE)
+    return None if value is None else parse_answers_value(value)
+
+
+def live_ref(ledger: str) -> str | None:
+    """The ledger's ``Live ref:`` value, ``<repo>@<ref>`` as written, or None with no line or an empty one. The
+    package copies it and reads nothing into it."""
+    return _preamble_line(ledger, LIVE_REF_RE) or None
+
+
+def _ledger_line_problems(ledger: str) -> list[str]:
+    """The faults of a moved ledger's ``People:``, ``Answered by:``, ``Delegates:`` and ``Not answers:`` lines,
+    each as the board's of that name is faulted. A missing line is no fault."""
+    pre = _ledger_preamble(ledger)
+    found = (_people_problems(pre) + _answered_by_problems(pre) + _not_answers_problems(pre)
+             + _delegates_problems(pre, False, ledger_people(ledger)))
+    return [why.replace("board's `People:`", "ledger's `People:`") for _, why in found if not why.startswith("ℹ")]
+
+
+def _ledger_lines(ledger: str) -> list[str]:
+    """The preamble lines whose change makes their flags the edit's own."""
+    rxs = (PEOPLE_RE, ANSWERED_BY_RE, DELEGATES_RE, NOT_ANSWERS_RE)
+    return [ln.rstrip() for ln in _ledger_preamble(ledger).splitlines() if any(r.match(ln.rstrip()) for r in rxs)]
+
+
+def _sections_of(text: str) -> dict[str, list[str]]:
+    """One entry's named sections, {key: [the words after each lead]}, comments dropped; {} for an entry
+    ``_entry_parts()`` refuses, read from its heading down as ``_has_ask()`` reads one."""
+    text = COMMENT_RE.sub("", text).replace("\r\n", "\n")
+    try:
+        body = _entry_parts(text)[2]
+    except Refused:
+        body = text.split("\n", 1)[1] if "\n" in text else ""
+    out: dict[str, list[str]] = {}
+    for lead, section in _entry_sections(body):
+        if lead is not None:
+            out.setdefault(_section_key(lead), []).append(section[len(lead) + 4:].strip())
+    return out
+
+
+def _line_of(words: str) -> str:
+    """A data field's value: its lead's line alone."""
+    return words.split("\n", 1)[0].strip()
+
+
+def _is_look(got: Mapping) -> bool:
+    """``entry_answers()``'s result is a look's: the pair ``Works | Not right: <what>``, lifting on ``Works``."""
+    labels = tuple(split_answer(a)[0] for a in got["answers"])
+    return labels == LIVE_LOOK_ANSWERS and got["lifts"] == ["Works"]
+
+
+def person_gate(text: str) -> dict | None:
+    """The person's gate of one entry of a moved ledger (v4.0, SPEC *A moved ledger*) and what is written with
+    it, or None when its ``Blocked by`` names no ``decision`` and no ``step`` (of two, which ``check()`` flags,
+    the first decision, else the first step). ``text`` is the entry's; a ledger below ``MOVED_MAJOR`` has no
+    such reading, so the caller asks ``format_major()`` first.
+
+    ``{kind, person, sentence, last, look, answers, context, recommended, caveats, covers, due, asks_again,
+    doer, scope}``: ``kind`` is ``decision`` or ``step``; ``sentence`` the Ask, or the one of ``**Step:**`` and
+    ``**Last step:**``, or None when it has none (or a step both); ``last`` whether it is a last step; ``look``
+    whether it is a step with a look's pair; ``answers`` ``entry_answers()``'s result, or None where there are
+    none or they cannot be offered; ``context``, ``recommended`` and ``caveats`` those sections' words or None;
+    ``covers`` the ids a decision's ``**Covers:**`` lists (``[]`` beside a step); ``due`` and ``asks_again`` a
+    day ``YYYY-MM-DD`` or None; ``doer`` a step's ``(kind, name)`` as doer_value() reads it, or None; ``scope``
+    a decision's word, or None."""
+    found = entries(COMMENT_RE.sub("", text))
+    if not found:
+        return None
+    e = found[0]
+    g = parse_gates(e["blocked_raw"], moved=True)
+    if not g["decisions"] and not g["steps"]:
+        return None
+    kind = "decision" if g["decisions"] else "step"
+    sections = _sections_of(text)
+    fields = e["fields"]
+
+    def section(key: str) -> str | None:
+        return next((w for w in sections.get(key, []) if w), None)
+
+    def day(name: str) -> str | None:
+        words = (fields.get(name) or "").split()
+        return words[0] if words and _real_day(words[0]) else None
+
+    try:
+        answers = entry_answers(text)
+    except Refused:
+        answers = None
+    sentence, last = None, False
+    if kind == "decision":
+        asks = [_line_of(w) for w in sections.get("ask", [])] + [(fields.get("ask") or "").strip()]
+        sentence = next((a for a in asks if a), None)
+    else:
+        steps = [(k == "last step", _line_of(w)) for k in ("step", "last step") for w in sections.get(k, [])]
+        if len(steps) == 1:
+            last, sentence = steps[0][0], steps[0][1] or None
+    covers = []
+    if kind == "decision":
+        named = _line_of(section("covers") or "")
+        covers = [x.strip() for x in named.split(",") if ID_ITEM_RE.match(x.strip())]
+    scope = (fields.get("scope") or "").split()
+    return {"kind": kind, "person": g[f"{kind}s"][0], "sentence": sentence, "last": last,
+            "look": kind == "step" and answers is not None and _is_look(answers), "answers": answers,
+            "context": section("context"), "recommended": section("recommended"), "caveats": section("caveats"),
+            "covers": covers, "due": day("due"), "asks_again": day("asks again"),
+            "doer": doer_value((fields.get("doer") or "").strip()) if kind == "step" else None,
+            "scope": scope[0] if kind == "decision" and scope and is_person(scope[0]) else None}
+
+
+def answer_standing(text: str, gate: str, not_answers: Sequence[str] | None = None) -> dict | None:
+    """The answer that stands on ``gate`` (as written in Blocked by) on one entry (v4.0, SPEC *A moved ledger*),
+    or None: of its ``gate added``, ``asked again`` and ``answered`` Log lines the newest, in file order, is
+    ``answered``. A ``kept waiting`` line after it leaves it standing, but for one after an answer that answers
+    nothing — **Not clear**, or a text of ``not_answers`` (``ledger_not_answers()``) — which it settles.
+    ``{date, words, by, delegate, scope}``, the last two None unless a delegate gave it."""
+    key, found = _gate_key(gate), None
+    try:
+        recs = log_lines(text)
+    except Refused:
+        return None
+    for rec in recs:
+        if rec["kind"] not in ("gate-added", "asked-again", "answered", "kept-waiting") or \
+                _gate_key(rec["gate"]) != key:
+            continue
+        if rec["kind"] == "answered":
+            found = rec
+        elif rec["kind"] != "kept-waiting":
+            found = None
+        elif found and _answers_nothing(found["label"], not_answers):
+            found = None
+    if found is None:
+        return None
+    return {"date": found["date"], "words": found["label"], "by": found["by"], "delegate": found["delegate"],
+            "scope": found["scope"]}
+
+
+def _answers_nothing(label: str, not_answers: Sequence[str] | None) -> bool:
+    return _answer_text(label) == NOT_CLEAR or not_an_answer(label, not_answers)
+
+
+def _person_gate_flags(flags: _Flags, e: Mapping, texts: Mapping[str, str], parent: Mapping | None, g: Mapping,
+                       listed: set[str], people: list[str] | None) -> None:
+    """A moved entry's ``two-person-gates``, ``gate-person-unknown`` and ``gate-no-sentence``."""
+    tid = e["id"]
+    gates = [("decision", w) for w in g["decisions"]] + [("step", w) for w in g["steps"]]
+    if not gates:
+        return
+    if len(gates) > 1:
+        flags.add(f"ℹ {tid}: Blocked by names {', '.join(f'{k} ({w})' for k, w in gates)} — an entry carries one "
+                  "person's gate at a time: give what comes second an entry of its own", tid, "blocked by",
+                  "two-person-gates")
+    for kind, who in gates:
+        if who.lower() not in listed:
+            why = "the ledger's README has no `People:` line" if people is None else \
+                f"the ledger's `People:` does not list {who}"
+            flags.add(f"ℹ {tid}: {kind} ({who}), and {why} — a gate names a person who may be asked", tid,
+                      "blocked by", "gate-person-unknown")
+    text = texts.get(tid, "")
+    sections = _sections_of(text)
+    for kind, who in dict(gates).items():
+        if kind == "decision":
+            if any(_line_of(w) for w in sections.get("ask", [])) or (e["fields"].get("ask") or "").strip() \
+                    or (parent is not None and _covered(tid, who, parent, texts)):
+                continue
+            why = f"decision ({who}) and the entry has no **Ask:** — say what the person owes, a go included"
+        else:
+            said = [_line_of(w) for k in ("step", "last step") for w in sections.get(k, [])]
+            if len(said) == 1 and said[0]:
+                continue
+            why = f"step ({who}) " + ("and the entry has no **Step:** and no **Last step:**" if not any(said)
+                                      else "and the entry has more than one **Step:** or **Last step:**") + \
+                " — write one, the step in one sentence"
+        flags.add(f"ℹ {tid}: {why}", tid, "blocked by", "gate-no-sentence")
+
+
+def _covered(tid: str, who: str, parent: Mapping, texts: Mapping[str, str]) -> bool:
+    """``tid``, Part of ``parent``, is covered by it: the parent carries ``decision (who)`` and its
+    ``**Covers:**`` lists the part."""
+    if who.lower() not in {w.lower() for w in parse_gates(parent["blocked_raw"], moved=True)["decisions"]}:
+        return False
+    named = next(iter(_sections_of(texts.get(parent["id"], "")).get("covers", [])), "")
+    return any(ID_ITEM_RE.match(x.strip()) and _num(x.strip()) == _num(tid) for x in _line_of(named).split(","))
 
 
 # ---------------------------------------------------------------------------------------------
