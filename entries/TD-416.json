@@ -2,17 +2,17 @@
  "id": "TD-416",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-416",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-416",
  "pr": 791,
- "entered_at": "2026-12-24T17:55:41Z",
+ "entered_at": "2026-12-24T18:00:58Z",
  "counts": {
   "build:work-pushed": 2,
-  "review:changes-wanted": 1
+  "review:changes-wanted": 2
  },
- "moves": 3,
- "offers": 1,
+ "moves": 4,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -20,7 +20,7 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "cc5afda389214903cfd76e0934cf5b03c19e53e0",
+   "head": "c98371b905bdb0660b00786d1e0b96936ccedfe9",
    "stage": "review",
    "outcome": "changes-wanted"
   }
@@ -152,6 +152,59 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T17:55:41Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Second read of #791, at c98371b9, against TD-416 and ShiftLead's design \u00a74.4b at b1d0232a4. The suite (669), the fixtures (628) and ruff pass, and it merges cleanly with main. All 7 findings of the first read are fixed; undoing each fix makes a move fixture differ, so each is held. Changes wanted: 4 new findings, 1 blocking. Each was reproduced by running the commands on a small invented repo. BLOCKING 1. A parted gate's answer is still missed where the item names the entry but not the gate. The design says of the entry's own question: \"Whether it names the gate does not matter\". take_board() looks for the part only `if text is not None and named and ...`. Case: TD-1 has `decision (Pat), decision (Robin)`; a decide item in the same words and answers, Context `TD-1`, is decided 2026-01-07 by Robin - No. After migrate-body then take-board on 2026-01-15 (exit 0, nothing listed), TD-011 (the part) still asks Robin with no answer, and a third entry, TD-012, asks the same question and holds the No. The same item on an unparted entry goes onto its gate. This is finding 1 of the first read by its other road. Look up the part by the item's person too, where the entry carries no decision of theirs; correct the SPEC sentence that limits the lookup to \"the gate the item names\"; add a fixture with Context `TD-1`. NOT BLOCKING 2. A Not yet kept on a part is dropped by a reply that came before it. _said_lines() reads the Not yet's day from the entry's `kept waiting` line, but part_gates() writes the part only `Asks again:` and no such line, so `given` is None and any reply takes the field off. Case: Robin's reply 01-06, Robin's Not yet 01-09, Context `TD-1 decision (Robin)`: TD-011 loses its `Asks again: 2026-02-08`, where an unparted entry keeps it. The SPEC takes it off only for an answer given on or after the Not yet. Carry the `kept waiting` line, with its date, to the part. 3. An item's own `Lifts` is dropped in silence where the entry has Answers and no Lifts. Entry `Go | No`, item `Go | No` with `Lifts: Go | No`: the item is closed as moved and the entry gets no Lifts, so No no longer lifts. The design puts \"what only the item has\" on the entry. Write it, or list the item. 4. An id is used up by an item that is then refused, and is not reported. file_new() takes the id before make() runs; when make() refuses (tried with an unclosed HTML comment in the item's words), the item is listed, the next item gets the next id, and `unused` leaves the lost one out. Put the id back when make() refuses.",
+   "by": "ao-ledgerboard-review-td-416",
+   "to": "build",
+   "head": "c98371b905bdb0660b00786d1e0b96936ccedfe9",
+   "findings": {
+    "all": 4,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-416",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T17:56:20Z",
+    "ended": "2026-12-24T18:00:58Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 297113,
+      "cache_write": 91206,
+      "input": 10,
+      "output": 8213,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.9534
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-6": {
+      "input": 24,
+      "output": 20424,
+      "cache_read": 1306040,
+      "cache_write": 158877,
+      "turns": 12,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.9408
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T18:00:58Z"
   }
  ],
  "intent": null,
