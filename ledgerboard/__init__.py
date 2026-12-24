@@ -12321,6 +12321,18 @@ def _item_said(item: BoardItem) -> list[tuple[str, str | None, str, bool]]:
     return sorted(said, key=lambda x: x[0])
 
 
+def _unread_log(item: BoardItem) -> list[str]:
+    """The lines of an item's Log that are no reply (no name, a second line of one), comments dropped: each goes with
+    the item as a note."""
+    lay = _item_layout(item.raw)
+    if lay is None or lay[5] is None:
+        return []
+    bare, log = lay[1], lay[5]
+    rest = "\n".join(ln for ln in bare[log + 1:] if not _item_reply(ln))
+    got = (" ".join(ln.split()).removeprefix("- ") for ln in COMMENT_RE.sub("", rest).split("\n"))
+    return [f"on the board's Log: {_log_words('words', ln)}" for ln in got if ln]
+
+
 def _said_lines(item: BoardItem, gate: str, person: str, ledger: str, text: str, day: str
                 ) -> tuple[list[tuple[str, str]], dict[str, str | None]]:
     """The Log lines, each with its date, that put what was said on an item onto ``gate``, and the ``Asks again``
@@ -12351,7 +12363,7 @@ def _said_lines(item: BoardItem, gate: str, person: str, ledger: str, text: str,
         lines.append((when, f"answered: {gate} — by {by}; answer \"{words}\""))
         if given is None or when >= given:
             fields["Asks again"] = None
-    return lines, fields
+    return lines + [(day, note) for note in _unread_log(item)], fields
 
 
 def _hidden_note(item: BoardItem, day: str) -> list[tuple[str, str]]:
@@ -12508,7 +12520,7 @@ def _check_entry(move: _Move, item: BoardItem, tid: str, nonce: str | None) -> s
     for when, who, said, _ in _item_said(item):
         said = _log_words("words", _one_line("what was said", said))
         lines.append((move.day, f"reply on the board by {who or 'no name'}, {when}: {said}"))
-    lines += _hidden_note(item, move.day)
+    lines += [(move.day, note) for note in _unread_log(item)] + _hidden_note(item, move.day)
     return _rewritten(text, "move", {}, None, lines, move.day) if lines else text
 
 
@@ -12575,19 +12587,41 @@ def _onto_question(move: _Move, item: BoardItem, num: int, gate: str, person: st
                 _written_answer(label, cons, label == item.default)
                 for label, cons, _ in map(split_answer, got["answers"]))
     marked = None  # the answer the entry will show as its default
+    offered: dict[str, str] = {}  # the consequence of each answer the entry will show
     if "answers" in have or "answers" in new:
         got = entry_answers(_rewritten(text, "move", {}, _with_sections(new), [], move.day) if new else text)
-        if got and got["default"] is not None:
-            marked = split_answer(got["answers"][got["default"]])[0]
+        if got:
+            offered = {label: cons for label, cons, _ in map(split_answer, got["answers"])}
+            if got["default"] is not None:
+                marked = split_answer(got["answers"][got["default"]])[0]
     rec = parts.get("recommended")
     if marked is None or marked == item.default:
         rec = _recommended(item, rec)
+    other: list[str] = []  # what the entry has its own of, where the item's differs: for its Context
+    if offered and ((item.default and item.default != marked) or any(
+            cons and _said(cons) != _said(offered.get(label, ""))
+            for label, cons in zip(item.answers, item.consequences))):
+        other.append(f"The board item offered: {' | '.join(_item_answers(item))}")
     for key, words in (("recommended", rec), ("caveats", parts.get("caveats"))):
-        if words and key not in have:
+        if not words:
+            continue
+        if key not in have:
             new[key] = words
-    held = _paragraph(have.get("context", []))
-    if (said := parts.get("context")) and _said(said) not in _said(held):
-        new["context"] = _paragraph([held, said])
+            continue
+        theirs = _paragraph(have[key])
+        if key == "caveats":
+            if _said(theirs) != _said(words):
+                other.append(f"The board item's caveats: {words}")
+            continue
+        full = parts[key]  # with the label it backs
+        if item.default and not full.startswith(f"{item.default}{CONSEQUENCE_SEP}"):
+            full = f"{item.default}{CONSEQUENCE_SEP}{full}"
+        lead = f"{marked}{CONSEQUENCE_SEP}" if marked else ""  # the entry's default may go unwritten on either side
+        if _said(theirs.removeprefix(lead)) != _said(full.removeprefix(lead)):
+            other.append(f"The board item recommended: {full}")
+    if item.lifts is not None and "lifts" in have \
+            and sorted(item.lifts) != sorted(entry_answers(text)["lifts"] or []):
+        other.append(f"The board item's Lifts: {' | '.join(item.lifts)}")
     if item.due and "due" not in record["fields"]:
         fields["Due"] = item.due.isoformat()
     if item.scope and "scope" not in record["fields"]:
@@ -12601,6 +12635,17 @@ def _onto_question(move: _Move, item: BoardItem, num: int, gate: str, person: st
             covers[n] = move.record(n)["id"]
     if set(covers) != set(_listed_parts(text)):
         new["covers"] = ", ".join(covers[n] for n in sorted(covers))
+    for name, key, value in (("Due", "due", item.due.isoformat() if item.due else None), ("Scope", "scope", item.scope)):
+        if value and key in record["fields"] and record["fields"][key].strip() != value:
+            other.append(f"The board item's {name}: {value}")
+    if uncovered := [r for r in item.parts if "#" in r or _num(r) not in covers]:
+        other.append(f"The board item's Parts: {', '.join(uncovered)}")
+    held = _paragraph(have.get("context", []))
+    said = parts.get("context")
+    if said and _said(said) in _said(held):
+        said = None
+    if said or other:
+        new["context"] = _paragraph([held, said or "", *other])
     lines, asks = _said_lines(item, gate, person, move.ledger, text, move.day)
     fields.update(asks)
     lines += _hidden_note(item, move.day) + [(move.day, f"moved from board item {item.id}")]
@@ -12711,6 +12756,10 @@ def take_board(items: Sequence[BoardItem], closed: Sequence[BoardItem], entry_te
         if any(r.fullmatch(words) for r in MACHINE_LINE_RES):
             done(item, "machine", "closed: the home's own record holds it")
             continue
+        if item.decided is None and any(field_key(n) == "decided" for n, _ in item.fields):
+            left(item, "its Decided does not read as an answer: write it as `<date>[ by <person>] — <label>`, or take "
+                       "the line off")
+            continue
         try:
             if kind == "watch" and not look:
                 file_new(item, lambda tid, nonce, item=item: _check_entry(move, item, tid, nonce))
@@ -12772,7 +12821,7 @@ def take_board(items: Sequence[BoardItem], closed: Sequence[BoardItem], entry_te
             there = text if text is not None else move.gone.get(num)
             if question and named and there is not None and _carried(there, named, True) is None \
                     and (lifted := _lifted_on(there, named, item.added)) \
-                    and not any(x[0] > lifted for x in said):
+                    and not any(x[0] > lifted for x in theirs):
                 tid = entries(there)[0]["id"]
                 done(item, "lifted", f"answered: {tid}'s {named} was lifted", tid)
                 continue

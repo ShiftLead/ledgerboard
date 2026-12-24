@@ -1822,7 +1822,7 @@ def _rebased(it: BoardItem, board: str, ledger: str) -> BoardItem:
     rewritten for the ledger's."""
     def moved(words: str) -> str:
         return relink(words, board, ledger)
-    return replace(it, words=moved(it.words), detail=moved("\n".join(it.detail)).split("\n") if it.detail else [],
+    return replace(it, raw=moved(it.raw), words=moved(it.words), detail=moved("\n".join(it.detail)).split("\n") if it.detail else [],
                    context=None if it.context is None else moved(it.context),
                    consequences=[moved(c) for c in it.consequences],
                    replies=[(who, day, moved(words)) for who, day, words in it.replies],

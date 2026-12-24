@@ -3258,7 +3258,7 @@ item's:
 | One whose entry is another repo's | listed | |
 | A question that asks the entry's own, where no item has gone onto that gate and nothing said on it is dated before the gate was last added or asked again | onto the entry | `question` |
 | Any other question whose entry carries a `decision` of its person, on which the person has said nothing | listed, or with `--own <item id>` an entry of its own | `filed` |
-| A question naming a gate its entry no longer carries, the entry's Log lifting it on or after the day the item was added, on which nothing has been said since the day of that lift | closed as answered | `lifted` |
+| A question naming a gate its entry no longer carries, the entry's Log lifting it on or after the day the item was added, on which the person has said nothing since the day of that lift | closed as answered | `lifted` |
 | A step or a look whose entry the person owns (its `Owner` is `person` or their name), open and with no person's gate | that entry's `**Step:**`, a look with the fixed pair | `step` |
 | Anything else | an entry of its own | `filed` |
 
@@ -3271,7 +3271,11 @@ offered again.* and *The audit … of team … stopped in its run…: … Its ne
 **Onto a question's entry** goes what only the item has: its answers and their `Lifts` where the entry has no Answers
 (else its `(default)` mark, and its own `Lifts` where the entry has none), **Recommended** and **Caveats** where the entry has none (a Recommended keeps the answer's label it
 opens with where the entry marks another answer `(default)`), its context, `Due:` and `Scope:`, and of
-its `Parts:` those that are open parts of the entry and carry the gate, as **Covers**. **An entry's step** takes all
+its `Parts:` those that are open parts of the entry and carry the gate, as **Covers**. **Where the entry has its own
+and the item's differs, the entry's stands** and the item's is written in the entry's Context, a line each that opens
+*The board item*: its answers with their consequences (where a consequence or the `(default)` mark differs), its
+Recommended with the label it backs, its Caveats, `Lifts`, `Due` and `Scope`, and the `Parts` that are not covered. A
+Recommended differs where the words do, the label of the entry's default aside. **An entry's step** takes all
 the item has.
 
 **What was said** goes where the question or step goes, in the order given, each dated the day it was given. A reply or
@@ -3281,7 +3285,8 @@ something on an item, in the rows above, where one of these has. A
 waiting-only decision is never `answered`: it logs `kept waiting` and writes `Asks again:` 30 days after it was given,
 or nothing where that day has passed. An answer given on or after the entry's *Not yet* takes its `Asks again:` off, and
 a *Not yet* of the item's writes the field only where it is not older than the entry's last. A reply or a decision by
-anyone else, on `People:` or not, is a note. A `Hide until:` is not carried over: a note says *the board hid this until
+anyone else, on `People:` or not, is a note. So is each line of an item's Log that is no reply (no name before its
+words, or a second line of one), comments aside: *on the board's Log: <line>*. A `Hide until:` is not carried over: a note says *the board hid this until
 <date>*. A gate the move writes is logged `gate added` on the day its item was added. Each entry an item went onto
 logs `moved from board item <id>`.
 
@@ -3296,7 +3301,8 @@ holds the item's context, anything of the item that has no other place, and the 
   made, and what it found is in the Log or in an entry of its own*; a reply on it is a note.
 
 `take-board` can be run again, each run taking what is left. It exits 1 while an item is **listed** (printed with why):
-another repo's, to hand there with `ao td add --repo`; a question whose Context names no gate, on which someone else who
+another repo's, to hand there with `ao td add --repo`; an item whose `Decided` does not read as an answer, for the session
+to write it in its form or take it off (nothing else of the item is moved before that); a question whose Context names no gate, on which someone else who
 wrote is asked the same on its entry or on a part parted from it, for the session to name the gate; a question in other words, which the session either writes once
 with `ledger.py ask` and closes with `board.py done`, or files with `--own`; one it cannot write, for the session to
 mend; or a `.md` file in the board's directory that the read skipped (no header fields, no `## ` line, unreadable, or
