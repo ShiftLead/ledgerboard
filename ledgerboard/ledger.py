@@ -7,7 +7,9 @@
                                   [--ledger PATH] [--archive PATH] [--base PATH] [--where F=V]...
                                   [--type T] [--owner O] [--kind K] [--pickable yes|no]
     python3 -m ledgerboard.ledger fmt  [TD-n ...] [--check] [--plan]
-    python3 -m ledgerboard.ledger migrate-body [TD-n ...] [--check] [--plan]
+    python3 -m ledgerboard.ledger migrate-body [TD-n ...] [--check] [--plan] [--id TD-n [NONCE]]...
+    python3 -m ledgerboard.ledger take-board --board DIR [--id TD-n [NONCE]]... [--own ITEM]... [--person P]
+                                       [--repo NAME] [--also FILE...]
     python3 -m ledgerboard.ledger new  --id TD-n --title T --priority P --why FILE|- [--ask FILE|-] [--context FILE|-]
                                        [--fix FILE|-] [--done-when FILE|-] [--type ...] [--added D] [--owner O] [--kind K]
                                        [--status S] [--blocked-by B] [--part-of TD-n] [--location L]
@@ -88,12 +90,14 @@ import secrets
 import sys
 from collections import Counter
 from collections.abc import Mapping, Sequence
+from dataclasses import replace
 from datetime import date, datetime, timedelta, timezone
 
 from . import (
     ARCHIVED_WORDS,
     BOARD_ARCHIVE,
     BOARD_DIR,
+    BOARD_README,
     CADENCE_FIELDS,
     CHECK_WRONG,
     COMMENT_RE,
@@ -111,6 +115,7 @@ from . import (
     UNNUMBERED_DIR,
     UNNUMBERED_FILE_RE,
     XREPO_ITEM_RE,
+    BoardItem,
     Refused,
     Resolve,
     _answers_nothing,
@@ -140,6 +145,9 @@ from . import (
     archive_path,
     archive_plan,
     ask_entry,
+    asks_again_given,
+    board_dir_problems,
+    board_people,
     canonical,
     check,
     check_build,
@@ -179,6 +187,7 @@ from . import (
     parse_gates,
     parse_item,
     parse_part_of,
+    part_gates,
     person_subject_parts,
     pickable,
     prefixed,
@@ -194,6 +203,7 @@ from . import (
     status_problem,
     step_entry,
     sweep_subject_parts,
+    take_board,
     unnumbered_problem,
     utc_day,
     v2_problems,
@@ -201,11 +211,11 @@ from . import (
     waiting_only,
 )
 from . import relink as _relink
-from .board import Plan, write
+from .board import Plan, _board_files, fs_ls, fs_read, load_v3, write
 
 LEDGER_DIR, LEDGER_FILE = "docs/ledger", "docs/technical_debt.md"  # the defaults, relative to the working directory
 ALIASES = ("type", "owner", "kind")  # --type X is --where type=X, and so on
-WRITES = ("fmt", "migrate-body", "new", "set", "note", "edit", "archive", "reopen", "renumber", "lift", "split", "relink", "prefix",
+WRITES = ("fmt", "migrate-body", "take-board", "new", "set", "note", "edit", "archive", "reopen", "renumber", "lift", "split", "relink", "prefix",
           "ask", "step", "answer", "applied", "found", "left-answer", "number",
           "done", "design", "check-build")
 # `new`'s and `set`'s header flags, in the canonical order: (option dest, field name)
@@ -1693,28 +1703,131 @@ def plan_fmt(led: Ledger, ids: Sequence[str] = ()) -> Plan:
     return Plan("fmt", None, changes, {"entries": len(paths), "formatted": list(changes), "refused": refused})
 
 
-def plan_migrate_body(led: Ledger, ids: Sequence[str] = ()) -> Plan:
+def plan_migrate_body(led: Ledger, ids: Sequence[str] = (), *, takes: Sequence[tuple[str, str | None]] = (),
+                      today: str | None = None) -> Plan:
     """Each entry named (else every one, open and archived) rewritten so ``check()`` flags none of the body's four
     kinds (``migrate_body()``, v3.3, SPEC *The ledger writer*), in canonical form; an entry it refuses is reported
-    with why and left alone, and one with no declared rewrite is already migrated, left as it is. No ``gate()`` runs:
-    its PR's ``--check --base`` reads it. The caller names the commit."""
+    with why and left alone, and one with no declared rewrite is already migrated, left as it is. In a ledger that
+    declares 4 (v4.0, SPEC *Moving a repo*) an open entry also has two people's gates parted (``part_gates()``, its
+    new entries under ``takes``, in order) and a *Not yet* already given written as ``Asks again``. No ``gate()``
+    runs: its PR's ``--check --base`` reads it. The caller names the commit."""
     _writable(led)
     paths = [led.entry_file(t)[0] for t in ids] if ids else [p for p, _ in _entry_paths(led)]
-    fields = tuple(declared(led.texts()[0])[0])
+    text = led.texts()[0]
+    fields = tuple(declared(text)[0])
+    moved = format_major(text) >= MOVED_MAJOR
+    open_paths = {p for p, archived in _entry_paths(led) if not archived}
+    held = heading_nums(text) | heading_nums(led.texts()[1])
+    left = [(tid_of(t, prefixes(text)), n) for t, n in takes]
+    if len({_num(t) for t, _ in left}) != len(left) or held & {_num(t) for t, _ in left}:
+        raise Unusable("--id gives an id the ledger or its archive holds already, or one twice")
+    owner = _build_owner(led)
     changes: dict[str, str] = {}
-    refused = []
+    refused: list[dict] = []
+    parted: list[dict] = []
+    short = 0
     for p in paths:
-        text = led.files[p]
+        was = led.files[p]
         try:
-            if any("\udc80" <= c <= "\udcff" for c in text):
+            if any("\udc80" <= c <= "\udcff" for c in was):
                 raise Refused("not UTF-8: fix it by hand")
-            out = migrate_body(text, fields)
+            out = migrate_body(was, fields)
+            if moved and p in open_paths and os.path.basename(os.path.dirname(p)) != UNNUMBERED_DIR:
+                out, new, said, wanting = part_gates(out, text, left, today=_today(today), owner=owner)
+                short += wanting
+                left = left[len(new):]
+                changes.update({_join(led.path, f"{t}.md"): entry for t, entry in new.items()})
+                parted += said
+                out = asks_again_given(out, text, today=_today(today))
         except Refused as e:
             refused.append({"path": p, "why": str(e)})
             continue
-        if out != text:
+        if out != was:
             changes[p] = out
-    return Plan("migrate-body", None, changes, {"entries": len(paths), "migrated": list(changes), "refused": refused})
+    if short:
+        raise Unusable(f"{short} more id{'s' if short > 1 else ''} needed, for the entries that two people's gates are "
+                       "parted onto: take them, and give each as --id TD-n [NONCE]")
+    info = {"entries": len(paths), "migrated": list(changes), "refused": refused}
+    if parted:
+        info["parted"] = parted
+    return Plan("migrate-body", None, changes, info)
+
+
+def plan_take_board(led: Ledger, board: str, *, takes: Sequence[tuple[str, str | None]] = (),
+                    own: Sequence[str] = (), person: str | None = None, repo: str | None = None,
+                    also: Mapping[str, str] | None = None, base: Ledger | None = None,
+                    resolve: Resolve | None = None, today: str | None = None) -> Plan:
+    """The board at ``board`` moved onto the ledger (``take_board()``, v4.0, SPEC *Moving a repo*): each item it
+    moves closed as ``board.py done`` closes one, naming the entry, and its links followed; the entries it writes and
+    files, all in one write. Refused, nothing written, where ids are wanting. ``Plan.info`` holds ``rows``,
+    ``listed`` (left for the session) and ``unused`` (ids given and not used)."""
+    _writable(led)
+    text, _ = led.texts()
+    day = _today(today)
+    also = _also(also, led)
+    names = prefixes(text)
+    with prefixed(names):
+        old = load_v3(board)
+    takes = [(tid_of(t, names), n) for t, n in takes]
+    open_entries, archived = {}, []
+    for p, gone in _entry_paths(led):
+        if os.path.basename(os.path.dirname(p)) == UNNUMBERED_DIR or not entries(led.files[p]):
+            continue
+        if gone:
+            archived.append(led.files[p])
+        else:
+            open_entries[p] = led.files[p]
+    root = os.path.dirname(old.path) if os.path.isfile(old.path) else old.path
+    items = [_rebased(it, root, led.path) for it in old.items]
+    got = take_board(items, old.closed, open_entries, archived, text, today=day, ids=takes, own=own,
+                     owner=_build_owner(led), person=person, repo=repo, board_names=board_people(old) or [])
+    if got["short"]:
+        raise Unusable(f"{got['short']} more id{'s' if got['short'] > 1 else ''} needed, for the entries to file: take "
+                       "them, and give each as --id TD-n [NONCE]")
+    paths = {_num(entries(t)[0]["id"]): p for p, t in open_entries.items()}
+    ledger_changes: dict[str, str | None] = {paths[_num(t)]: new for t, new in got["entries"].items()}
+    ledger_changes.update({_join(led.path, f"{t}.md"): new for t, new in got["filed"].items()})
+    notes = gate(led, ledger_changes, base=base, resolve=resolve, today=day) if ledger_changes else []
+    changes, moved = dict(ledger_changes), {}
+    for it in old.items:
+        if (why := got["close"].get(it.id)) is None:
+            continue
+        shut = edit_item(it.raw, "done", why=why, today=date.fromisoformat(day))
+        there = item_path(it.id, day)
+        if os.path.exists(os.path.join(root, there)):
+            raise Refused(f"{board}: {there} exists")
+        src, dst = os.path.join(root, it.path), os.path.join(root, there)
+        changes[dst], changes[src] = relink_item(shut, it.path, there), None
+        moved[src] = dst
+    if moved:
+        others = {p: t for p, t in led.files.items() if p.endswith(".md")}
+        others.update({p: _read_raw(p) for p in _board_files(root)})
+        others.update(also)
+        for p, t in {**others, **changes}.items():
+            cur = changes.get(p, t)
+            if cur is None:
+                continue
+            new = relink(cur, os.path.dirname(p), os.path.dirname(p), moved)
+            if new != cur:
+                changes[p] = new
+    # a file the read skipped may be an item still asking: it is listed, never passed over
+    skipped = [{"item": p, "why": why} for p, why in board_dir_problems(old.path, fs_ls, fs_read)
+               if "/" not in p and p.endswith(".md") and p != BOARD_README
+               and why.startswith(("no item:", "unreadable:", "name:"))]
+    info = {"rows": got["rows"], "listed": got["listed"] + skipped, "unused": got["unused"], "notes": notes}
+    return Plan("take-board", None, changes, info)
+
+
+def _rebased(it: BoardItem, board: str, ledger: str) -> BoardItem:
+    """An item as its words read from an entry: the relative links in its text, written from the board's directory,
+    rewritten for the ledger's."""
+    def moved(words: str) -> str:
+        return relink(words, board, ledger)
+    return replace(it, raw=moved(it.raw), words=moved(it.words), detail=moved("\n".join(it.detail)).split("\n") if it.detail else [],
+                   context=None if it.context is None else moved(it.context),
+                   consequences=[moved(c) for c in it.consequences],
+                   replies=[(who, day, moved(words)) for who, day, words in it.replies],
+                   decided=None if it.decided is None else (moved(it.decided[0]), it.decided[1]))
 
 
 def _entry_paths(led: Ledger) -> list[tuple[str, bool]]:
@@ -2341,6 +2454,7 @@ def _write_parser(cmd: str) -> argparse.ArgumentParser:
         "fmt": "write each entry of a v2 ledger in canonical form",
         "migrate-body": "rewrite each entry of a v2 ledger so check() flags no lead-form, glued-lead or field-lines "
                         "(v3.3)",
+        "take-board": "move a board's open items onto the ledger's entries, once, as the repo moves (a moved ledger)",
         "new": "file a new entry in a v2 ledger, in canonical form, under an id the caller took",
         "set": "set an open entry's header fields (an empty value removes one; a lift or a reassign keeps the "
                "Blocked by's comments), or (v2.8) its title",
@@ -2367,6 +2481,21 @@ def _write_parser(cmd: str) -> argparse.ArgumentParser:
     if cmd in ("fmt", "migrate-body"):
         ap.add_argument("ids", nargs="*", metavar="TD-n", help="the entries to rewrite; default: every entry")
         ap.add_argument("--check", action="store_true", help="list the entries that would change; write nothing")
+        if cmd == "migrate-body":
+            ap.add_argument("--id", action="append", nargs="+", default=[], dest="id_takes", metavar=("TD-n", "NONCE"),
+                            help="an id the caller took, and optionally that take's nonce, for an entry two people's "
+                                 "gates are parted onto; repeat for each (a ledger at 4)")
+    elif cmd == "take-board":
+        ap.add_argument("--board", required=True, metavar="DIR", help="the board's directory")
+        ap.add_argument("--id", action="append", nargs="+", default=[], dest="id_takes", metavar=("TD-n", "NONCE"),
+                        help="an id the caller took, and optionally that take's nonce, for an entry to file; repeat "
+                             "for each")
+        ap.add_argument("--own", action="append", default=[], metavar="ITEM",
+                        help="a listed item that asks something else: file it as an entry of its own; repeat")
+        ap.add_argument("--person", help="whom an item is for where nothing names them")
+        ap.add_argument("--repo", help="this repo's name, so a Context naming <repo>#TD-n is this ledger's")
+        ap.add_argument("--also", nargs="+", action="extend", default=[], metavar="FILE",
+                        help="other files whose links to a closed item are rewritten")
     elif cmd == "split":
         ap.add_argument("--archive", help="the v1 ledger's archive; default: <stem>_archive.md beside it")
         ap.add_argument("--to", metavar="DIR", help="the new directory; default: ledger/ beside the v1 file")
@@ -2569,6 +2698,13 @@ def _ledger_arg(a: argparse.Namespace) -> str:
     return LEDGER_DIR if os.path.isdir(LEDGER_DIR) else LEDGER_FILE
 
 
+def _takes(a: argparse.Namespace) -> list[tuple[str, str | None]]:
+    """``--id TD-n [NONCE]``, each as (id, nonce or None)."""
+    if bad := [g for g in a.id_takes if len(g) > 2]:
+        raise Unusable(f"--id takes TD-n [NONCE], not {' '.join(bad[0])!r}")
+    return [(g[0], g[1] if len(g) == 2 else None) for g in a.id_takes]
+
+
 def _build(cmd: str, a: argparse.Namespace, resolve: Resolved) -> Plan:
     if cmd == "split":
         led = Ledger.open(a.ledger or LEDGER_FILE, a.archive)
@@ -2579,8 +2715,12 @@ def _build(cmd: str, a: argparse.Namespace, resolve: Resolved) -> Plan:
     if cmd == "fmt":
         return plan_fmt(led, a.ids)
     if cmd == "migrate-body":
-        return plan_migrate_body(led, a.ids)
+        return plan_migrate_body(led, a.ids, takes=_takes(a), today=a.today)
     base = Ledger.open(a.base) if a.base else None
+    if cmd == "take-board":
+        return plan_take_board(led, a.board, takes=_takes(a), own=a.own, person=a.person, repo=a.repo,
+                               also={p: _read_raw(p) for p in dict.fromkeys(a.also)}, base=base, resolve=resolve,
+                               today=a.today)
     if cmd == "prefix":
         return plan_prefix(led, a.name, base=base, resolve=resolve, today=a.today)
     if cmd in ("new", "set"):
@@ -2799,6 +2939,12 @@ def run_write(cmd: str, argv: list[str]) -> int:
             print(f"check — names {plan.info['was']} in prose: {m}", file=sys.stderr)
         for r in plan.info.get("refused", []):
             print(f"{r['path']}: refused, left alone — {r['why']}", file=sys.stderr)
+    if cmd == "take-board":
+        for r in plan.info["listed"]:
+            print(f"{r['item']}: left on the board — {r['why']}", file=sys.stderr)
+        return 1 if plan.info["listed"] else 0
+    for r in plan.info.get("parted", []):
+        print(f"check — {r['id']} was parted from {r['from']} for {r['person']}: read its Ask", file=sys.stderr)
     return 1 if cmd in ("fmt", "migrate-body") and plan.info["refused"] else 0
 
 

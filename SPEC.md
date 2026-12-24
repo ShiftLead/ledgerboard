@@ -2798,7 +2798,7 @@ A note never changes the exit code.
 `ledger.py`, beside the module and `board.py` in the `ledgerboard/` package, is the ledger writer over files:
 an importable library (`Ledger.open(path)`, then `plan_new`, `plan_edit`, `plan_archive`, `plan_reopen`,
 `plan_renumber`, `plan_lift`, `plan_split`, `plan_relink`, `plan_fmt`, `plan_migrate_body` (v3.3), each returning a `Plan`, and
-`apply(plan)`; from v4.0 `plan_prefix`, the writers of *Asking, stepping and answering* and those of *Closing by
+`apply(plan)`; from v4.0 `plan_prefix`, `plan_take_board` (*Moving a repo*), the writers of *Asking, stepping and answering* and those of *Closing by
 hand and sending back to design*, too) and a command line (`python3 -m ledgerboard.ledger …`, a consumer's wrapper being the
 command people run). It reads the files it is given, applies the module's edit, and writes the files back; it
 never runs git, the network or anything of a consumer's. A report reads a v1 file or a v2 directory (*The
@@ -3216,6 +3216,104 @@ is refused on any other: one that waits on a date or an event alone, one already
 that nothing open holds, any other `Kind` that nothing open holds, and one with a gate of a person's on it. A ledger whose
 `Fields:` gives `Kind` or `Owner` a vocabulary must list `design-first` and `designer`, or the write is refused as any
 gated write is.
+
+### Moving a repo (v4.0)
+
+A repo moves once, in one pull request of its own (ShiftLead's design §4.4b, *How a repo moves*): it declares
+`Ledgerboard: 4` in the ledger's `README.md`, with its `People:` line and, where it has a live ref, `Live ref:`; runs
+`ledger.py migrate-body`; then `ledger.py take-board --board <dir>`. Both take `--id TD-n [NONCE]`, repeated: an id
+the caller took from the counter, with that take's nonce, used in order for each entry to file (an item that is then
+refused uses none). Where ids are wanting
+the command says how many and writes nothing.
+
+**`migrate-body` in a ledger that declares 4** also does two things to each open entry:
+- **Two people's gates** are parted (`part_gates()`): the first stays, and each other person's becomes an entry `Part
+  of` it, `<title> (asked of <person>)`, with the entry's Ask, Context, Recommended, Caveats, Lifts and Answers (its
+  title where it has no Ask; with no Lifts, those of a question's own entry, below), `Kind: build`, the question's Fix
+  and Done when (below), and the Log note `parted from TD-n, which carried two people's gates`. The part's `gate added`
+  is dated as the gate was last added or asked again (else the entry's `Added`), so what was said on it since is not
+  older than it. A *Not yet* that stands on the gate goes with its `kept waiting` line, under the date it has, so a reply
+  given before it leaves the part's `Asks again:` standing. The first entry loses that gate and logs `parted: <gate> is asked on TD-m`. Each is printed for the
+  session to read.
+- **A *Not yet* already given** on its decision is written `Asks again:`, 30 days after the day it was given, by the
+  test `person_needs()` reads a ledger below 4 by (*What waits on a person*), one function for both. Not where the
+  entry has the field or an answer stands on the gate.
+
+**`take-board`** (`take_board()`, a pure function of the board's items and the ledger's texts) moves each open item of
+a v3 board, in the order they were added. It closes each it moves, as `board.py done` does, the `Closed:` why naming
+where it went, and follows links to it; entries and board are one write. An item's **entry** is the first its
+`Context:` names, `<repo>#TD-n` being this ledger's where `--repo` gives that name. Where `migrate-body` parted a gate
+from that entry, the entry is the part that took the gate the item names; for a question that names none, where the
+entry carries no `decision` of its person, the part that took theirs. A bare id in an item is
+read with the ledger's own prefixes (*An entry's id*), and a relative link in an item's text is rewritten from the
+board's directory to the ledger's. Its **kind** is its `Kind`,
+or with none `decide` where it has answers and `act` where it has none. A **look** is a `look`, or a `decide` or
+`watch` whose answers are the fixed pair; a **question** is a `decide` that is no look. Its **person** is that of the
+gate its Context names; else who decided it, the person of its entry's gate, the entry's `Owner`, the one name of the
+ledger's `People:` or of the board's, else `--person`. A named person `People:` does not list leaves the item listed.
+
+A question **asks the entry's own** where the entry carries a `decision` of its person, the item's question (its
+detail block's **Question**, else its words) is the entry's Ask word for word (whitespace and a closing period aside),
+and its answers have the labels of the entry's, in order, or the entry has none written. The first row that fits is the
+item's:
+
+| The item | Where it goes | `rows` |
+|---|---|---|
+| An `fyi` | it stays | `note` |
+| A line a home wrote about a seat or an audit that stopped | closed: the home's own record holds it | `machine` |
+| A `watch` that is no look | a new entry `until` its `Due`, or with no gate where that day has come | `filed` |
+| One whose entry is another repo's | listed | |
+| A question that asks the entry's own, where no item has gone onto that gate and nothing said on it is dated before the gate was last added or asked again | onto the entry | `question` |
+| Any other question whose entry carries a `decision` of its person, on which the person has said nothing | listed, or with `--own <item id>` an entry of its own | `filed` |
+| A question naming a gate its entry no longer carries, the entry's Log lifting it on or after the day the item was added, on which the person has said nothing since the day of that lift | closed as answered | `lifted` |
+| A step or a look whose entry the person owns (its `Owner` is `person` or their name), open and with no person's gate | that entry's `**Step:**`, a look with the fixed pair | `step` |
+| Anything else | an entry of its own | `filed` |
+
+The `Lifts` written with an item's answers onto an entry that has work of its own are the item's own or, with none,
+every answer but a form and a waiting-only label where no `Go` is among them: a `Go` alone lifts.
+
+The two home lines are recognised by their words: *The built-in seat for … stopped on …: … Close this line to have it
+offered again.* and *The audit … of team … stopped in its run…: … Its next run comes on its clock.*
+
+**Onto a question's entry** goes what only the item has: its answers and their `Lifts` where the entry has no Answers
+(else its `(default)` mark, and its own `Lifts` where the entry has none), **Recommended** and **Caveats** where the entry has none (a Recommended keeps the answer's label it
+opens with where the entry marks another answer `(default)`), its context, `Due:` and `Scope:`, and of
+its `Parts:` those that are open parts of the entry and carry the gate, as **Covers**. **Where the entry has its own
+and the item's differs, the entry's stands** and the item's is written in the entry's Context, a line each that opens
+*The board item*: its answers with their consequences (where a consequence or the `(default)` mark differs), its
+Recommended with the label it backs, its Caveats, `Lifts`, `Due` and `Scope`, and the `Parts` that are not covered. A
+Recommended differs where the words do, the label of the entry's default aside. **An entry's step** takes all
+the item has.
+
+**What was said** goes where the question or step goes, in the order given, each dated the day it was given. A reply or
+a decision by one who may answer the gate it goes to (the gate's person, or any name of `People:` where the ledger's
+`Answered by:` is `any`) is an `answered` line; a delegated decision keeps the delegated form. The **person has said**
+something on an item, in the rows above, where one of these has. A
+waiting-only decision is never `answered`: it logs `kept waiting` and writes `Asks again:` 30 days after it was given,
+or nothing where that day has passed. An answer given on or after the entry's *Not yet* takes its `Asks again:` off, and
+a *Not yet* of the item's writes the field only where it is not older than the entry's last. A reply or a decision by
+anyone else, on `People:` or not, is a note. So is each line of an item's Log that is no reply (no name before its
+words, or a second line of one), comments aside: *on the board's Log: <line>*. A `Hide until:` is not carried over: a note says *the board hid this until
+<date>*. A gate the move writes is logged `gate added` on the day its item was added. Each entry an item went onto
+logs `moved from board item <id>`.
+
+**An entry of its own** is `Priority: Medium`, `Type: debt`, `Part of` nothing and blocking nothing, and its Context
+holds the item's context, anything of the item that has no other place, and the item's id and `Context:`.
+- A **step or look** is a `**Last step:**`, so its **Done** or *Works* archives it.
+- A **question** is `Kind: build`, with the `Owner` most build entries have, its Fix *Do what the person answered: the
+  answer is in the Log, and what it means is in the Answers* and its Done when *What the answer asks for is done, or it
+  asks for nothing*; its `Lifts` are the item's own or, with none, every answer but a form and a waiting-only label,
+  `Go` among them or not. Answers an entry cannot offer are kept in its Context.
+- A **check on a day** is `Kind: build`, its Fix *Make this check: <the item's words>*, its Done when *The check is
+  made, and what it found is in the Log or in an entry of its own*; a reply on it is a note.
+
+`take-board` can be run again, each run taking what is left. It exits 1 while an item is **listed** (printed with why):
+another repo's, to hand there with `ao td add --repo`; an item whose `Decided` does not read as an answer, for the session
+to write it in its form or take it off (nothing else of the item is moved before that); a question whose Context names no gate, on which someone else who
+wrote is asked the same on its entry or on a part parted from it, for the session to name the gate; a question in other words, which the session either writes once
+with `ledger.py ask` and closes with `board.py done`, or files with `--own`; one it cannot write, for the session to
+mend; or a `.md` file in the board's directory that the read skipped (no header fields, no `## ` line, unreadable, or
+not named `<id>.md`), listed by its file name. So it exits 0 only when the board holds notes alone.
 
 ### A person's write, judged (v4.0)
 

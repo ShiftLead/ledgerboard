@@ -248,6 +248,8 @@ Fixtures, each an invented input and its expected JSON:
   ``done_*`` and ``design_*`` (TD-410), *Closing by hand and sending back to design*: each press, who may make it
   and what it is refused on. ``set_moved_lift_*`` and ``lift_moved_*_gate_fields`` (TD-419): the gate's header
   fields, off once no person's gate is left.
+- ``move/cases.json`` → ``move/expected.json`` (v4.0, TD-416), *Moving a repo*: ``take-board``'s table row by row and
+  by each of the board's kinds, and what ``migrate-body`` does in a ledger at 4; cases as ``asking/``'s.
 - ``ledger_writer/<case>/`` (v2.4): the ledger writer, ``ledger.py`` — laid out as ``board_writer/``'s cases, each
   ``argv`` carrying ``--json`` so what it prints is one object: a report, the paths written, the plan, why it
   refused, or the ids it ``needs`` — except ``report_*_plain*``, each report's plain text in
@@ -1896,6 +1898,8 @@ def cases(L, root: Path):
     if hasattr(L, "__path__"):  # the writers ship in the package; a single module file has none
         spec = json.loads((root / "asking" / "cases.json").read_text(encoding="utf-8"))
         yield root / "asking" / "expected.json", asking_cases(L, spec)  # v4.0
+        spec = json.loads((root / "move" / "cases.json").read_text(encoding="utf-8"))
+        yield root / "move" / "expected.json", asking_cases(L, spec)  # v4.0, *Moving a repo*
         for case in sorted(p for p in (root / "board_writer").glob("*") if p.is_dir()):
             yield case, writer_case(L, case)
         for case in sorted(p for p in (root / "ledger_writer").glob("*") if p.is_dir()):

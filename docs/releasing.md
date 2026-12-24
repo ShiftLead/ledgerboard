@@ -50,3 +50,21 @@ and no session, a watch session among them, cuts one on a standing go.
    once that PR has merged.
 
 Past releases' PRs show the shape: v3.3 (#414), v3.4 (#438), v3.5 (#449).
+
+## How a repo moves to 4.0
+
+Each repo moves once, after agent-cadence's release that carries 4.0 and the home's builds that read both kinds of
+repo, in a pull request of its own made by a session of that repo (ShiftLead's design §4.4b; `SPEC.md`, *Moving a
+repo*). In it:
+
+1. Bump the agent-cadence pin.
+2. In the ledger's `README.md`, declare `Ledgerboard: 4` and write its `People:` line (with the board's `Answered by:`,
+   `Delegates:` and `Not answers:` lines where it has them), and a `Live ref: <repo>@promote/live` line where the repo
+   has a `promote:` block.
+3. `agent-cadence run ledger.py migrate-body`. Where it says ids are wanting, take them and give each as
+   `--id TD-n NONCE`. Read each entry it parted.
+4. `agent-cadence run ledger.py take-board --board docs/user_attention`, with `--id` the same way and `--repo <name>`.
+   Settle each item it lists (`SPEC.md` says how) and run it again until it exits 0.
+5. Read the diff: every item closed is on the entry its `Closed:` names, with nothing the person said lost.
+
+The pull request takes ordinary review.
