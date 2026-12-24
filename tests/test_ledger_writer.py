@@ -106,6 +106,18 @@ class CheckBuild(unittest.TestCase):
                 self.assertEqual(code, 1)
                 self.assertIn("is still open", err)
 
+    def test_nothing_is_filed_while_the_entry_waits_on_a_person(self):
+        for person in ("step (pat)", "decision (pat)"):
+            for wrong in ("broken", "impossible", "waited", "unwritten"):
+                with self.subTest(person=person, wrong=wrong), tempfile.TemporaryDirectory() as tmp:
+                    waits = self.WAITS.replace("event (feed)\n", f"{person}, event (feed)\n")
+                    d = ledger(tmp, **{"README.md": self.MOVED, "TD-002.md": waits})
+                    code, _, err = self.file(d, "TD-3", "--wrong", wrong)
+                    self.assertEqual(code, 1)
+                    self.assertIn("TD-2 waits on a person", err)
+                    self.assertFalse(Path(d, "TD-003.md").exists())
+                    self.assertEqual(Path(d, "TD-002.md").read_text(encoding="utf-8"), waits)
+
     def test_it_is_filed_about_an_entry_whose_old_fault_refused_the_lift(self):
         with tempfile.TemporaryDirectory() as tmp:
             d = ledger(tmp, **{"README.md": self.MOVED, "TD-002.md": self.WAITS.replace("**Priority:** Low\n", "")})

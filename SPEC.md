@@ -1780,7 +1780,9 @@ or `--check` then gave a new error or could not run, the caller undoes its own w
 written, its Fix is *Mend what refused the lift and lift the gate, or ask the person on TD-n.* and its Done when
 *TD-n no longer waits on `<gate>`, or waits on the person.*, since here the check has passed already. The one-open
 rule above holds for it too: `open_check_entry()` says whether an entry is open about the gate, and `check-build`
-refuses a second. A caller reads no lift pull request's state for the sweep: one closed unmerged holds nothing, and
+refuses a second. So does the person's-gate rule: while TD-n carries a `decision` or a `step` (`person_gate()`), the
+Done when holds already, and `check-build` refuses every `--wrong` there. The caller files nothing, and a later pass,
+with the person's gate gone, tries the lift again and files the entry if it still cannot be written. A caller reads no lift pull request's state for the sweep: one closed unmerged holds nothing, and
 the gate is lifted by the next pass.
 
 **Preamble lines** — `Name: value` lines before the items (`Kinds:`, `Format:`, a dated stamp
@@ -3071,7 +3073,8 @@ entry about a gate a session has to see to (*A moved ledger's sweep*) and append
 TD-m` to TD-n, in **one write** of the two files. `G` is an `until` or an `event` TD-n carries, `W` one of `broken`,
 `impossible`, `waited` and `unwritten` (*A lift that could not be written*), and `--evidence` what was read. TD-m is `Kind: build`, `Priority: Medium`,
 `Type: debt`, blocked by nothing, with `--owner` or the `Owner` most build entries have; `--take` is its `Id take`.
-Refused on a ledger below 4, on a gate TD-n does not carry, and while an entry filed about that gate is still open.
+Refused on a ledger below 4, on a gate TD-n does not carry, while TD-n carries a person's gate, and while an entry
+filed about that gate is still open.
 
 **A new entry** (`new`) takes each writer's twin, its Log's `gate added` after any `filed by`:
 - `new --last-step "…"` (with `--look`) files an entry that is only a step: it needs no `--fix`, `--done-when`,
