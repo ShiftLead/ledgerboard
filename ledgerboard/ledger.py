@@ -97,6 +97,7 @@ from . import (
     COMMENT_RE,
     ENTRY_FILE_RE,
     FIELD_RE,
+    GATE_FIELDS,
     ID_ITEM_RE,
     LEDGER_ARCHIVE,
     LEDGER_README,
@@ -785,6 +786,21 @@ def _gate_route(text: str, fields: Mapping[str, str], day: str, *, by: str | Non
     return text
 
 
+def _gate_fields_gone(led: Ledger, before: str, after: str) -> str:
+    """``after``, the entry ``set`` or ``lift`` made of ``before``, less the header fields read only beside a
+    person's gate (``GATE_FIELDS``) where, in a moved ledger (v4.0), ``before`` carried such a gate and ``after``
+    carries none (SPEC *Lifting a gate*)."""
+    def carried(text: str) -> bool:
+        g = parse_gates(entries(text)[0]["blocked_raw"], moved=True)
+        return bool(g["decisions"] or g["steps"])
+
+    if format_major(led.texts()[0]) < MOVED_MAJOR or not carried(before) or carried(after):
+        return after
+    have = entries(after)[0]["fields"]
+    drop = {f: "" for f in GATE_FIELDS if f in have}
+    return edit_entry(after, "set", fields=drop) if drop else after
+
+
 def plan_edit(led: Ledger, action: str, tid: str, *, fields: Mapping[str, str] | None = None,
               words: str | None = None, section: str | None = None, by: str | None = None,
               answer: str | None = None, suffix: str | None = None, override: str | None = None,
@@ -839,6 +855,7 @@ def plan_edit(led: Ledger, action: str, tid: str, *, fields: Mapping[str, str] |
             **({"title": title} if title is not None else {}))  # v2.8: and a retitle
         if lifted is not text:  # v4.0 (TD-385): a lift or a reassign; set wrote the value over the comments it kept
             out = _keep_blocked_comments(out, text)
+            out = _gate_fields_gone(led, text, out)
         if ask is not None:
             out = edit_entry(out, "edit", section="Ask", words=ask, today=day,
                              declared_fields=tuple(declared(led.texts()[0])[0]))
@@ -884,6 +901,7 @@ def plan_lift(led: Ledger, tid: str, gate_: str, by: str, *, answer: str | None 
     out = lift_gate(text, gate_, by, answer=answer, evidence=evidence, suffix=suffix, today=day,
                     people=list(people) if people is not None else None, answered_by=answered_by)
     _parts_kept(led, text, out)
+    out = _gate_fields_gone(led, text, out)
     notes = gate(led, {path: out}, base=base, resolve=resolve, today=day)
     return Plan("lift", None, {path: out}, {"id": entries(out)[0]["id"], "notes": notes})
 
