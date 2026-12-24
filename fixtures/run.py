@@ -74,6 +74,8 @@ Fixtures, each an invented input and its expected JSON:
   ``moved`` (TD-413) is the same over ``moved.md``, a ledger at 4, on ``moved_days``: each of the five states, an
   answer two and three days old, a returned one behind a blocker, a *Not yet* on a returned answer and after **Not
   clear**, covered parts, steps, gates with no sentence, and a record of each kind with every field filled.
+  ``unnumbered`` (TD-409) is a directory, ``needs/unnumbered/``: a question and a step with no number yet, one
+  blocked and Part of an entry, an entry that names one, and two files left out.
 - ``sweep/cases.json`` → ``sweep/expected.json`` (v2.4): ``sweep()`` (``runs``, each on its own dates) and
   ``covers()`` over ``sweep/``'s ledger and boards, each read whole through ``load_board()`` (v3.0: a board
   names its file, its archive beside it as ``<stem>_archive.md``, or a ``dir``; ``to_close`` lists ids, ``covers()``
@@ -235,6 +237,8 @@ Fixtures, each an invented input and its expected JSON:
   archiving the entry), ``ask_moved_*``, ``step_*``, ``applied_*``, ``new_last_step*``, ``new_step*``,
   ``new_question*``, ``left_answer_*``, ``set_moved_drop_step_refused``, ``lift_moved_board_flag_refused`` and the
   board's ``add_moved_*``. ``delegates/``'s ``delegate_problem`` cases over a ledger and an entry go with it.
+  ``done_*`` and ``design_*`` (TD-410), *Closing by hand and sending back to design*: each press, who may make it
+  and what it is refused on.
 - ``ledger_writer/<case>/`` (v2.4): the ledger writer, ``ledger.py`` — laid out as ``board_writer/``'s cases, each
   ``argv`` carrying ``--json`` so what it prints is one object: a report, the paths written, the plan, why it
   refused, or the ids it ``needs`` — except ``report_*_plain*``, each report's plain text in
@@ -248,7 +252,11 @@ Fixtures, each an invented input and its expected JSON:
   ``while``, so the renumber is refused.
   ``archive_resolved`` and the other archives of TD-001, the only blocker of TD-002, print TD-002's
   ``blockers-archived`` among their ``notes`` (v4.0, TD-255). ``prefix_*`` (v4.0, TD-389): the ``Prefix:`` line
-  written first, its name changed with the old one kept, and refused on a ledger below 4.
+  written first, its name changed with the old one kept, and refused on a ledger below 4. ``new_unnumbered_*``,
+  ``number_*`` and ``*_unnumbered*`` (v4.0, TD-409): an entry filed with no number and its refusals, numbers given to
+  several files in one write, faulty ones with their takes among them (``number_faulty_take``), a file already gone, an
+  entry that names one flagged and refused, what such a file names rewritten by ``renumber`` and a supersede and
+  holding a drop, the card order it has no place in, and a ledger below 4 that does not read ``unnumbered/``.
 - ``status/cases.json`` → ``status/expected.json`` (v2.7; ``migrate/``'s ``status_problem`` group until v3.0, which
   removed ``migrate_entry()``): ``status_problem()`` of each form, in its place and out of it.
 - ``person_text/cases.json`` → ``person_text/expected.json`` (v3.2): *Text a person reads* — each case a call
@@ -1316,7 +1324,18 @@ def needs_cases(L, spec: dict, root: Path = HERE) -> dict:
     return {"moved": {day: L.person_needs(moved, day, resolve) for day in spec["moved_days"]},
             "days": {day: L.person_needs(texts, day, resolve) for day in spec["days"]},
             "no_resolver": L.person_needs(texts, spec["days"][0]),
-            "refused": {day: _refused(lambda day=day: L.person_needs(texts, day)) for day in spec["refused"]}}
+            "refused": {day: _refused(lambda day=day: L.person_needs(texts, day)) for day in spec["refused"]},
+            "unnumbered": unnumbered_case(L, str(root / "needs" / "unnumbered"), spec["moved_days"][0])}
+
+
+def unnumbered_case(L, path: str, day: str) -> dict:
+    """``needs/unnumbered/`` (v4.0), a moved ledger directory with files that have no number yet: what ``load()``,
+    ``person_needs()``, ``check()``, ``pickable()`` and ``v2_problems()`` make of them on ``day``."""
+    text, archive = L.load(path, fs_ls, fs_read)
+    return {"needs": L.person_needs([text, archive], day),
+            "check": L.check(text, archive, today=day),
+            "entries": [e["id"] for e in L.entries(text)],
+            "problems": [p.replace(path, "") for p in L.v2_problems(path, fs_ls, fs_read)]}
 
 
 def near_cases(L, spec: dict, files: dict[str, str]) -> dict:

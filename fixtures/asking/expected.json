@@ -302,6 +302,24 @@
    "subject": null
   }
  },
+ "answer_last_step_other_gate_left": {
+  "changes": {
+   "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Robin)\n\n**Why:** It is wanted.\n\n**Last step:** Turn the switch on.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Robin)\n- 2026-01-10: gate added: step (Pat)\n- 2026-01-15: gate lifted: step (Pat) — by Pat; answer \"Done\"\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "answer",
+   "archived": false,
+   "gate": "step (Pat)",
+   "id": "TD-001",
+   "notes": [],
+   "outcome": "lifted",
+   "paths": [
+    "ledger/TD-001.md"
+   ],
+   "subject": null
+  }
+ },
  "answer_last_step_part_open": {
   "changes": {
    "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n\n**Why:** It is wanted.\n\n**Last step:** Turn the switch on.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: step (Pat)\n- 2026-01-15: gate lifted: step (Pat) — by Pat; answer \"Done\"\n"
@@ -780,6 +798,61 @@
    "subject": null
   }
  },
+ "archive_moved_answered": {
+  "changes": {
+   "ledger/TD-001.md": null,
+   "ledger/archive/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Resolved 2026-01-15\n**Blocked by:** decision (Pat)\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Lifts:** Go\n\n**Answers:** Go (default) — I ship it | Hold: <why> — I wait\n\n**Resolved:** 2026-01-15\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n- 2026-01-10: answered: decision (Pat) — by Pat; answer \"Hold: drop it\"\n- 2026-01-15: archived: Resolved — no longer wanted\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "archive",
+   "id": "TD-001",
+   "moved": {
+    "from": "ledger/TD-001.md",
+    "to": "ledger/archive/TD-001.md"
+   },
+   "notes": [],
+   "paths": [
+    "ledger/TD-001.md",
+    "ledger/archive/TD-001.md"
+   ],
+   "rewired": [],
+   "subject": null,
+   "successor": null
+  }
+ },
+ "archive_moved_decision_dropped_refused": {
+  "changes": {},
+  "exit": 1,
+  "out": {
+   "action": "archive",
+   "refused": "TD-001 waits on decision (Pat), on which no answer of the person's stands — it is not archived from under them: the question is theirs"
+  }
+ },
+ "archive_moved_not_clear_refused": {
+  "changes": {},
+  "exit": 1,
+  "out": {
+   "action": "archive",
+   "refused": "TD-001 waits on step (Pat), on which no answer of the person's stands — it is not archived from under them: a step found done is closed with found"
+  }
+ },
+ "archive_moved_step_refused": {
+  "changes": {},
+  "exit": 1,
+  "out": {
+   "action": "archive",
+   "refused": "TD-001 waits on step (Pat), on which no answer of the person's stands — it is not archived from under them: a step found done is closed with found"
+  }
+ },
+ "archive_moved_superseded_refused": {
+  "changes": {},
+  "exit": 1,
+  "out": {
+   "action": "archive",
+   "refused": "TD-001 waits on decision (Pat), on which no answer of the person's stands — it is not archived from under them: the question is theirs"
+  }
+ },
  "ask_moved": {
   "changes": {
    "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** TD-002, decision (Pat)\n**Due:** 2026-01-20\n**Scope:** copy\n\n**Why:** It is wanted.\n\n**Ask:** Should the export be a file or a link?\n\n**Context:** Both are built.\n\n**Recommended:** A file works offline.\n\n**Caveats:** A link needs the server.\n\n**Lifts:** File | Link\n\n**Answers:** File (default) — I ship the file | Link — I ship the link | Other: <which> — I build it\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-15: gate added: decision (Pat)\n"
@@ -963,6 +1036,14 @@
   "out": {
    "action": "ask",
    "refused": "a question file takes Ask, Context, Recommended, Caveats, Lifts, Answers, not **Covers:**"
+  }
+ },
+ "check_moved_old_override_reassign_lines": {
+  "changes": {},
+  "exit": 0,
+  "out": {
+   "errors": 0,
+   "flags": []
   }
  },
  "design_already_design_refused": {
@@ -1512,6 +1593,165 @@
    "refused": "'Sam' is not on the ledger's `People:` (Pat, Robin)"
   }
  },
+ "found_answered_refused": {
+  "changes": {},
+  "exit": 1,
+  "out": {
+   "action": "found",
+   "refused": "an answer stands on step (Pat): applied takes off a gate whose answer was acted on"
+  }
+ },
+ "found_below_4_refused": {
+  "changes": {},
+  "exit": 1,
+  "out": {
+   "action": "found",
+   "refused": "the ledger does not declare Ledgerboard: 4 — a person's question, step and answer are written on an entry only in a moved ledger"
+  }
+ },
+ "found_decision_refused": {
+  "changes": {},
+  "exit": 1,
+  "out": {
+   "action": "found",
+   "refused": "decision (Pat) is a question, the person's alone: only a step is found done"
+  }
+ },
+ "found_gone_person": {
+  "changes": {
+   "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n\n**Why:** It is wanted.\n\n**Step:** Turn the switch on.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: step (Sam)\n- 2026-01-15: gate found done: step (Sam) — by s1; the switch reads on in the settings page\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "found",
+   "archived": false,
+   "gate": "step (Sam)",
+   "id": "TD-001",
+   "notes": [],
+   "paths": [
+    "ledger/TD-001.md"
+   ],
+   "subject": null
+  }
+ },
+ "found_last_step": {
+  "changes": {
+   "ledger/TD-001.md": null,
+   "ledger/archive/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Resolved 2026-01-15\n\n**Why:** It is wanted.\n\n**Last step:** Turn the switch on.\n\n**Fix:** Write it.\n\n**Resolved:** 2026-01-15\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: step (Pat)\n- 2026-01-15: gate found done: step (Pat) — by s1; the switch reads on in the settings page\n- 2026-01-15: archived: Resolved — last step found done — by s1\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "found",
+   "archived": true,
+   "gate": "step (Pat)",
+   "id": "TD-001",
+   "moved": {
+    "from": "ledger/TD-001.md",
+    "to": "ledger/archive/TD-001.md"
+   },
+   "notes": [
+    "ℹ TD-003: every blocker is archived (TD-001) — pickable; the Blocked by field can go"
+   ],
+   "paths": [
+    "ledger/TD-001.md",
+    "ledger/archive/TD-001.md"
+   ],
+   "subject": null
+  }
+ },
+ "found_last_step_part_open": {
+  "changes": {
+   "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n\n**Why:** It is wanted.\n\n**Last step:** Turn the switch on.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: step (Pat)\n- 2026-01-15: gate found done: step (Pat) — by s1; the switch reads on in the settings page\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "found",
+   "archived": false,
+   "gate": "step (Pat)",
+   "id": "TD-001",
+   "notes": [],
+   "paths": [
+    "ledger/TD-001.md"
+   ],
+   "subject": null
+  }
+ },
+ "found_look_refused": {
+  "changes": {},
+  "exit": 1,
+  "out": {
+   "action": "found",
+   "refused": "step (Pat) is a look: whether it is right is the person's to say"
+  }
+ },
+ "found_not_clear": {
+  "changes": {
+   "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n\n**Why:** It is wanted.\n\n**Step:** Turn the switch on.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: step (Pat)\n- 2026-01-10: answered: step (Pat) — by Pat; answer \"Not clear\"\n- 2026-01-15: gate found done: step (Pat) — by s1; the switch reads on in the settings page\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "found",
+   "archived": false,
+   "gate": "step (Pat)",
+   "id": "TD-001",
+   "notes": [],
+   "paths": [
+    "ledger/TD-001.md"
+   ],
+   "subject": null
+  }
+ },
+ "found_only_you": {
+  "changes": {
+   "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n\n**Why:** It is wanted.\n\n**Step:** Sign the form; only you can do this.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: step (Pat)\n- 2026-01-15: gate found done: step (Pat) — by s1; the switch reads on in the settings page\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "found",
+   "archived": false,
+   "gate": "step (Pat)",
+   "id": "TD-001",
+   "notes": [],
+   "paths": [
+    "ledger/TD-001.md"
+   ],
+   "subject": null
+  }
+ },
+ "found_step": {
+  "changes": {
+   "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n\n**Why:** It is wanted.\n\n**Step:** Turn the switch on.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: step (Pat)\n- 2026-01-15: gate found done: step (Pat) — by s1; the switch reads on in the settings page\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "found",
+   "archived": false,
+   "gate": "step (Pat)",
+   "id": "TD-001",
+   "notes": [],
+   "paths": [
+    "ledger/TD-001.md"
+   ],
+   "subject": null
+  }
+ },
+ "found_waiting": {
+  "changes": {
+   "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n\n**Why:** It is wanted.\n\n**Step:** Turn the switch on.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: step (Pat)\n- 2026-01-10: kept waiting: step (Pat) — by Pat; answer \"Not yet\"; asks again 2026-02-01\n- 2026-01-15: gate found done: step (Pat) — by s1; the switch reads on in the settings page\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "found",
+   "archived": false,
+   "gate": "step (Pat)",
+   "id": "TD-001",
+   "notes": [],
+   "paths": [
+    "ledger/TD-001.md"
+   ],
+   "subject": null
+  }
+ },
  "left_answer_archived": {
   "changes": {
    "ledger/TD-010.md": "## TD-010: What Pat said about the export\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-15\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n\n**Why:** The person answered a question after whoever asked it had gone. It was about TD-001.\n\n**Ask:** Should the export be a file or a link?\n\n**Context:** Both are built.\n\n**Recommended:** A file works offline.\n\n**Caveats:** A link needs the server.\n\n**Lifts:** File | Link\n\n**Answers:** File (default) — I ship the file | Link — I ship the link | Other: <which> — I build it\n\n**Fix:** Do what the person answered: the answer is in the Log, and what it means is in the Answers.\n\n**Done when:** What the answer asks for is done, or it asks for nothing.\n\n**Log:**\n- 2026-01-15: gate added: decision (Pat)\n- 2026-01-15: answered: decision (Pat) — by Pat; answer \"Link\"\n"
@@ -1839,6 +2079,22 @@
   "out": {
    "action": "set",
    "refused": "--due is a date, YYYY-MM-DD, or empty, not 'soon'"
+  }
+ },
+ "set_moved_override_refused": {
+  "changes": {},
+  "exit": 1,
+  "out": {
+   "action": "set",
+   "refused": "set does not override a decision in a ledger at 4: the person answers it, or lifts the hold, or says in their own words who should be asked, and the session that takes those words asks that person"
+  }
+ },
+ "set_moved_reassign_refused": {
+  "changes": {},
+  "exit": 1,
+  "out": {
+   "action": "set",
+   "refused": "set does not reassign a decision in a ledger at 4: the person answers it, or lifts the hold, or says in their own words who should be asked, and the session that takes those words asks that person"
   }
  },
  "step_again_keeps_asks_again": {

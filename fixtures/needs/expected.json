@@ -3863,5 +3863,110 @@
   "2026-12-32": {
    "refused": "person_needs()'s today needs today's date as YYYY-MM-DD, not '2026-12-32'"
   }
+ },
+ "unnumbered": {
+  "check": [
+   {
+    "field": "blocked by",
+    "id": "TD-002",
+    "kind": "names-unnumbered",
+    "level": "error",
+    "standing": false,
+    "text": "⚠ TD-002: names unnumbered/2026-01-03-0b0b0b0b.md, which has no number yet — nothing may name it until it has one"
+   }
+  ],
+  "entries": [
+   "TD-001",
+   "TD-002"
+  ],
+  "needs": [
+   {
+    "answered": null,
+    "answers": [
+     {
+      "consequence": "",
+      "label": "All",
+      "lifts": true,
+      "recommended": false
+     },
+     {
+      "consequence": "",
+      "label": "Chosen: <columns>",
+      "lifts": false,
+      "recommended": false
+     }
+    ],
+    "asks_again": null,
+    "caveats": null,
+    "context": null,
+    "covers": [],
+    "doer": null,
+    "due": null,
+    "id": "unnumbered/2026-01-02-0a0a0a0a.md",
+    "kind": "decision",
+    "last": false,
+    "overdue": false,
+    "person": "pat",
+    "recommended": null,
+    "scope": null,
+    "sentence": "Which columns does the export carry?",
+    "state": "now"
+   },
+   {
+    "answered": null,
+    "answers": [],
+    "asks_again": null,
+    "caveats": null,
+    "context": null,
+    "covers": [],
+    "doer": null,
+    "due": null,
+    "id": "unnumbered/2026-01-03-0b0b0b0b.md",
+    "kind": "step",
+    "last": true,
+    "overdue": false,
+    "person": "pat",
+    "recommended": null,
+    "scope": null,
+    "sentence": "Paste the key into the shop's settings.",
+    "state": "now"
+   },
+   {
+    "answered": null,
+    "answers": [
+     {
+      "consequence": "",
+      "label": "Front",
+      "lifts": true,
+      "recommended": false
+     },
+     {
+      "consequence": "",
+      "label": "Back",
+      "lifts": true,
+      "recommended": false
+     }
+    ],
+    "asks_again": null,
+    "caveats": null,
+    "context": null,
+    "covers": [],
+    "doer": null,
+    "due": null,
+    "id": "unnumbered/2026-01-04-0c0c0c0c.md",
+    "kind": "decision",
+    "last": false,
+    "overdue": false,
+    "person": "pat",
+    "recommended": null,
+    "scope": null,
+    "sentence": "Which printer?",
+    "state": "early"
+   }
+  ],
+  "problems": [
+   "/unnumbered/2026-01-05-0d0d0d0d.md: it holds a second `## ` heading — a file is one entry",
+   "/unnumbered/notes.md: its name must be <YYYY-MM-DD>-<8 hex>.md"
+  ]
  }
 }
