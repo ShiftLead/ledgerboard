@@ -2,17 +2,18 @@
  "id": "TD-410",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-410",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-410",
  "pr": 779,
- "entered_at": "2026-12-24T08:57:21Z",
+ "entered_at": "2026-12-24T09:04:39Z",
  "counts": {
   "build:work-pushed": 3,
-  "review:changes-wanted": 2
+  "review:changes-wanted": 2,
+  "review:ship": 1
  },
- "moves": 5,
- "offers": 1,
+ "moves": 6,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -20,9 +21,9 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "e595d316c37f8e697466de7238ae149e744684dd",
+   "head": "ae69df562260b204a5a592250aeef5de9bf985f4",
    "stage": "review",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -254,6 +255,59 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T08:57:21Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at ae69df562260b204a5a592250aeef5de9bf985f4. The work is ready. All five findings of the two earlier reviews are fixed. One finding, not blocking. 1. (not blocking, needed before the merge) The branch conflicts with main since TD-409 (#778, 1b21ae22) landed. The conflict is textual, in two places in ledgerboard/ledger.py: the WRITES tuple and the help dict in _write_parser(). Both sides only add lines (\"number\" on main; \"done\" and \"design\" here), so keep both. I made that merge in a scratch clone, keeping both sides: all 20 test modules and the 614 fixtures pass. With TD-409's entries that have no number, `done` and `design` on one are refused, `done` on an entry with an unnumbered open part is refused, and `design` on such an entry is taken even where it also waits on a date. No code beyond the two hunks needs changing. Checked and found right at the head: every case in Done when has a fixture with the outcome it names. Four deliberate breaks each failed a fixture: --also dropped, open parts not counted as waiting, any pickable Kind taken, and the Answered by check removed. Also tried by hand: date and event gates alone, a live check on a date, a covered part, a parent with an archived covered part, comments in Blocked by, words with quotes or a comment, and Part of itself. The suite (645 tests), the fixtures (591) and ruff pass at this head. I did not run the Python 3.10 pass; the recorded cadence/precheck status is success.",
+   "by": "ao-ledgerboard-review-td-410",
+   "to": "protected-read",
+   "head": "ae69df562260b204a5a592250aeef5de9bf985f4",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-410",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T08:58:02Z",
+    "ended": "2026-12-24T09:04:39Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 595482,
+      "cache_write": 90881,
+      "input": 16,
+      "output": 8485,
+      "turns": 8,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.0159
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-6": {
+      "input": 40,
+      "output": 22784,
+      "cache_read": 1829199,
+      "cache_write": 225177,
+      "turns": 20,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 2.6231
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T09:04:39Z"
   }
  ],
  "intent": null,
