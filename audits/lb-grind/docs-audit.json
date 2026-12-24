@@ -7,10 +7,12 @@
   "reason": "Filed TD-439, TD-440, TD-441, TD-442, TD-443"
  },
  "filing": 790,
- "filing_head": "88d3ac96f82d2d8a12051d63bac275621d299bc6",
- "filing_merge": {
-  "since": "2026-12-24T17:02:02Z"
+ "filing_gate": {
+  "at": "2026-12-24T18:02:17Z",
+  "outcome": "unread",
+  "reason": "no reading for an hour: the merge gate gave no reading"
  },
+ "filing_head": "88d3ac96f82d2d8a12051d63bac275621d299bc6",
  "handed": [
   {
    "pr": 759,
