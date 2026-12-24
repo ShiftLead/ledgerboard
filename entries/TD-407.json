@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-407",
+ "holder": null,
  "branch": "build-td-407",
  "pr": 773,
  "entered_at": "2026-12-24T05:56:05Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "6ffca57c49c0c237ccc8f9feb6caed25720582c1",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "6ffca57c49c0c237ccc8f9feb6caed25720582c1",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T05:56:05Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 6ffca57c against ShiftLead's \u00a74.4b (b1d0232a4) and the entry's Done when. Each gate, field, section, preamble line and Log line is read, and each fixture Done when names is there. In a clone at the head: 645 tests, 590 fixtures and ruff pass (Python 3.10 I did not run; the recorded cadence/precheck is green). The branch contains main at 9d2233f5. Six minor findings, none blocking; 1 to 5 are the earlier review's, each reproduced here, and 6 is new. 1. A covered part's own answers are still judged: editing one to have Answers/Lifts that cannot be offered gives the error answers-unusable, though SPEC says what a covered part has is read by nothing. _judge() does not ask _covered(). 2. Changing only `Not answers:` makes a standing gate-person-unknown on an untouched entry an error, since lines_changed covers all four preamble lines. It should compare People: alone. SPEC says an error only on an entry the edit changed, so it should also say that a People: change counts (test_moved holds that case). 3. In a moved ledger the decision-missing text still tells the reader to add \"the board item a gained decision is owed\"; there is none. 4. In a moved ledger the blocked-item text lists what to write without `step (<person>)`, so `stepp (pat)` is answered with a list lacking the right word. 5. No test holds the Lifts half of _is_look(): with `got[\"lifts\"] == [\"Works\"]` removed, all 590 fixtures and test_moved still pass. 6. A `kept waiting` line ending `; asks again 2026-02-31` is read as in shape, asks_again given as that impossible day, and check() flags nothing. Harmless today, since the header's Asks again is checked as a real day, but whoever reads asks_again from the Log must not assume a date.",
+   "by": "ao-ledgerboard-protected-read-td-407",
+   "to": "merge",
+   "head": "6ffca57c49c0c237ccc8f9feb6caed25720582c1",
+   "findings": {
+    "all": 6,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-407",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T05:56:58Z",
+    "ended": "2026-12-24T06:01:39Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 429688,
+      "cache_write": 117379,
+      "input": 12,
+      "output": 8931,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.2036
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T06:01:39Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-407": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "6ffca57c49c0c237ccc8f9feb6caed25720582c1",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
