@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-419",
+ "holder": null,
  "branch": "build-td-419",
  "pr": 786,
  "entered_at": "2026-12-24T15:24:49Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "1d99836ce737ef8b2dbd250ce0f870990f47a773",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "1d99836ce737ef8b2dbd250ce0f870990f47a773",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T15:24:49Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 1d99836c. Done when is met: in a ledger at 4, set and lift of a decision leave none of the four fields; a second person's gate keeps them, a comment on Blocked by survives, a ledger at 2 is unchanged. Suite (654) and fixtures (626) pass. Three findings, none blocking. (1) ledgerboard/ledger.py _gate_fields_gone: one set that swaps decision (Pat) for step (Pat), on an entry already holding a Step section, keeps the decision's Due, Asks again and Scope on the step (run and seen), though SPEC, A moved ledger, says a gate's header fields go with it. Unchanged from main, and outside the Fix, which names an entry left with no person's gate. (2) The pull request says the merge verdicts expect the same bytes. They do, but the writer no longer writes them: at 4, a lift of a decision that carried Due, with a decided board item closed beside it, passed ledger_lift_verdict() before and now gets ledger-lift-bytes (run on the lift-decided fixture's trees with the ledger set to 4 and Due added). It fails safe, to ordinary review, and needs a decide item left on a moved repo's board, which holds notes alone; SPEC does not say it. (3) The pull request says the new fixtures fail without the code change: three do; lift_moved_until_keeps_gate_fields is a guard whose lift leaves the decision in place, so main's writer gives the same bytes.",
+   "by": "ao-ledgerboard-protected-read-td-419",
+   "to": "merge",
+   "head": "1d99836ce737ef8b2dbd250ce0f870990f47a773",
+   "findings": {
+    "all": 3,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-419",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T15:25:48Z",
+    "ended": "2026-12-24T15:30:28Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 276348,
+      "cache_write": 79030,
+      "input": 10,
+      "output": 6580,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.8192
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T15:30:28Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-419": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "1d99836ce737ef8b2dbd250ce0f870990f47a773",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
