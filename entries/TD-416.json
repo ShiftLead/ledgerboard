@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "build",
- "holder": null,
+ "holder": "ao-ledgerboard-build-td-416",
  "branch": "build-td-416",
  "pr": 791,
  "entered_at": "2026-12-24T18:29:56Z",
@@ -12,7 +12,7 @@
   "review:changes-wanted": 3
  },
  "moves": 6,
- "offers": 0,
+ "offers": 1,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -314,14 +314,14 @@
  "spent_before": {
   "ao-ledgerboard-build-td-416": {
    "claude-sonnet-5-6": {
-    "input": 192,
-    "output": 111977,
-    "cache_read": 16539846,
-    "cache_write": 644234,
-    "turns": 95,
+    "input": 234,
+    "output": 123494,
+    "cache_read": 18291024,
+    "cache_write": 748504,
+    "turns": 114,
     "unweighed": 0,
     "figure": {
-     "\u2248$": 5.3511
+     "\u2248$": 6.0585
     }
    }
   },
