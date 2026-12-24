@@ -2,17 +2,18 @@
  "id": "TD-420",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-420",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-420",
  "pr": 788,
- "entered_at": "2026-12-24T16:15:55Z",
+ "entered_at": "2026-12-24T16:23:10Z",
  "counts": {
   "build:work-pushed": 2,
-  "review:changes-wanted": 1
+  "review:changes-wanted": 1,
+  "review:ship": 1
  },
- "moves": 3,
- "offers": 1,
+ "moves": 4,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -20,9 +21,9 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "241f229768a8246c946eef3a8bf40bc57892a2c5",
+   "head": "5eab1a23768804597f78ffd2263ddf80a17a3239",
    "stage": "review",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -152,6 +153,59 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T16:15:55Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 5eab1a23. Ready. Both findings of the last review are fixed: check-build refuses every --wrong word while the entry carries a step or a decision, with tests, and the synopsis lists unwritten. Suite (656), fixtures (626) and ruff pass; the renumber of a check filed line gives main's results, CRLF included, and a test fails when that code is broken. One minor finding, not blocking: docs/plans/target-design.md:1094 still says a lift pull request closed unmerged goes to the board as an act item, where SPEC now says one holds nothing; the line has no note that 4.0 replaces it (it was out of date for a moved ledger before this change).",
+   "by": "ao-ledgerboard-review-td-420",
+   "to": "protected-read",
+   "head": "5eab1a23768804597f78ffd2263ddf80a17a3239",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-420",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T16:16:50Z",
+    "ended": "2026-12-24T16:23:10Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 934665,
+      "cache_write": 89239,
+      "input": 24,
+      "output": 8230,
+      "turns": 12,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.0656
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-6": {
+      "input": 18,
+      "output": 7867,
+      "cache_read": 720441,
+      "cache_write": 104302,
+      "turns": 9,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.1359
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T16:23:10Z"
   }
  ],
  "intent": null,
