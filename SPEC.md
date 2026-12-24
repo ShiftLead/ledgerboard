@@ -3274,11 +3274,14 @@ opens with where the entry marks another answer `(default)`), its context, `Due:
 its `Parts:` those that are open parts of the entry and carry the gate, as **Covers**. **An entry's step** takes all
 the item has.
 
-**What was said** goes where the question or step goes, in the order given, each dated the day it was given. A reply by
-a name of `People:`, and a decision, are `answered` lines; a delegated decision keeps the delegated form. A
+**What was said** goes where the question or step goes, in the order given, each dated the day it was given. A reply or
+a decision by one who may answer the gate it goes to (the gate's person, or any name of `People:` where the ledger's
+`Answered by:` is `any`) is an `answered` line; a delegated decision keeps the delegated form. The **person has said**
+something on an item, in the rows above, where one of these has. A
 waiting-only decision is never `answered`: it logs `kept waiting` and writes `Asks again:` 30 days after it was given,
-or nothing where that day has passed. An answer given on or after the entry's *Not yet* takes its `Asks again:` off. A
-reply by any other name is a note. A `Hide until:` is not carried over: a note says *the board hid this until
+or nothing where that day has passed. An answer given on or after the entry's *Not yet* takes its `Asks again:` off, and
+a *Not yet* of the item's writes the field only where it is not older than the entry's last. A reply or a decision by
+anyone else, on `People:` or not, is a note. A `Hide until:` is not carried over: a note says *the board hid this until
 <date>*. A gate the move writes is logged `gate added` on the day its item was added. Each entry an item went onto
 logs `moved from board item <id>`.
 
@@ -3293,7 +3296,8 @@ holds the item's context, anything of the item that has no other place, and the 
   made, and what it found is in the Log or in an entry of its own*; a reply on it is a note.
 
 `take-board` can be run again, each run taking what is left. It exits 1 while an item is **listed** (printed with why):
-another repo's, to hand there with `ao td add --repo`; a question in other words, which the session either writes once
+another repo's, to hand there with `ao td add --repo`; a question whose Context names no gate, on which someone else who
+wrote is asked the same on its entry or on a part parted from it, for the session to name the gate; a question in other words, which the session either writes once
 with `ledger.py ask` and closes with `board.py done`, or files with `--own`; one it cannot write, for the session to
 mend; or a `.md` file in the board's directory that the read skipped (no header fields, no `## ` line, unreadable, or
 not named `<id>.md`), listed by its file name. So it exits 0 only when the board holds notes alone.

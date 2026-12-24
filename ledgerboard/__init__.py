@@ -12098,8 +12098,14 @@ def _presser(ledger: str, by: str | None, session: str | None) -> str:
 
 def _may_answer(ledger: str, holder: str, gate: str, by: str) -> None:
     """Refused where ``by``, as ``People:`` spells them, may not lift ``holder``'s ``gate``."""
-    if by.lower() != holder.lower() and (ledger_answered_by(ledger) or "owner").lower() != "any":
+    if not _answers_for(ledger, holder, by):
         raise Refused(f"only {holder} answers {gate} where the ledger's `Answered by:` is owner, not {by}")
+
+
+def _answers_for(ledger: str, holder: str, by: str) -> bool:
+    """Whether ``by`` may answer a gate of ``holder``'s: they are ``holder``, or the ledger's ``Answered by:`` is
+    ``any``."""
+    return by.lower() == holder.lower() or (ledger_answered_by(ledger) or "owner").lower() == "any"
 
 
 def _not_covered(e: Mapping, parent: str | None) -> None:
@@ -12318,23 +12324,24 @@ def _said_lines(item: BoardItem, gate: str, person: str, ledger: str, text: str,
                 ) -> tuple[list[tuple[str, str]], dict[str, str | None]]:
     """The Log lines, each with its date, that put what was said on an item onto ``gate``, and the ``Asks again``
     they write or take off: a reply or a decision is ``answered`` on the day it was given; a waiting-only decision
-    is a *Not yet*, never ``answered``; a reply by no one ``People:`` lists is a note."""
+    is a *Not yet*, never ``answered``; one by no one ``People:`` lists, or by one who may not answer ``person``'s
+    gate, is a note. A *Not yet* older than the entry's last leaves ``Asks again`` as it is."""
     listed = {p.lower(): p for p in ledger_people(ledger) or []}
-    given = next((r["date"] for r in reversed(_log(text))
-                  if r["kind"] == "kept-waiting" and _gate_key(r["gate"]) == _gate_key(gate)), None)
+    given = max((r["date"] for r in _log(text)
+                 if r["kind"] == "kept-waiting" and _gate_key(r["gate"]) == _gate_key(gate)), default=None)
     lines: list[tuple[str, str]] = []
     fields: dict[str, str | None] = {}
     for when, who, words, decision in _item_said(item):
         by = listed.get((who or (person if decision else "")).lower())
         words = _log_words("words", _one_line("what was said", words))
-        if by is None:
+        if by is None or not _answers_for(ledger, person, by):
             lines.append((day, f"reply on the board by {who or 'no name'}, {when}: {words}"))
             continue
         if decision and item.decided_delegate:
             by = _delegated_by(by, item.decided_delegate, item.decided_scope)
         if decision and waiting_only(words):
             back = (date.fromisoformat(when) + timedelta(days=NOT_YET_DAYS)).isoformat()
-            if back > day:
+            if back > day and (given is None or when >= given):
                 fields["Asks again"] = back
                 lines.append((when, f"kept waiting: {gate} — by {by}; answer \"{words}\"; asks again {back}"))
             else:
@@ -12526,6 +12533,19 @@ def _asks_its_question(move: _Move, item: BoardItem, num: int, person: str) -> b
     return [split_answer(a)[0] for a in got["answers"]] == item.answers
 
 
+def _also_asked(move: _Move, item: BoardItem, num: int, person: str) -> tuple[str, str] | None:
+    """(name, entry id) where someone else who wrote on the item is asked its question too, on entry ``num`` or on a
+    part parted from it: which of the two gates the item is, nothing says."""
+    note = PARTED_NOTE.format(tid=move.record(num)["id"])
+    listed = {p.lower(): p for p in move.people}
+    wrote = {listed.get((who or "").lower()) for _, who, _, _ in _item_said(item)} - {None, person}
+    for n in [num, *(n for n, t in move.live.items() if note in t)]:
+        for who in sorted(wrote):
+            if _asks_its_question(move, item, n, who):
+                return who, move.record(n)["id"]
+    return None
+
+
 def _asked_on(text: str, gate: str) -> str | None:
     """The day the gate was last added or asked again, by the Log."""
     return next((r["date"] for r in reversed(_log(text))
@@ -12711,6 +12731,10 @@ def take_board(items: Sequence[BoardItem], closed: Sequence[BoardItem], entry_te
                 continue
             named = re.search(rf"\b(?:decision|step) \({PERSON}\)", item.context or "")
             named = named[0] if named else None
+            if question and text is not None and not named and (also := _also_asked(move, item, num, whom)):
+                left(item, f"{also[0]} wrote on it and is asked the same on {also[1]}, and it names no gate: name the "
+                           "one it was asked on in its Context")
+                continue
             want = named or (f"decision ({whom})" if question else None)
             if text is not None and want and not any(_gate_key(g) == _gate_key(want) for _, _, g in move.gates(num)):
                 # a second person's gate that migrate-body parted from this entry is on the part
@@ -12720,18 +12744,21 @@ def take_board(items: Sequence[BoardItem], closed: Sequence[BoardItem], entry_te
                 if part is not None:
                     num, text = part, move.live[part]
             said = _item_said(item)
+            theirs = [x for x in said  # what the person said: by them, or by one who may answer for them
+                      if (by := x[1] or (whom if x[3] else "")).lower() in {p.lower() for p in move.people}
+                      and _answers_for(ledger, whom, by)]
             if question and text is not None:
                 gate = next((g for kd, who, g in move.gates(num) if kd == "decision" and who.lower() == whom.lower()),
                             None)
                 if gate is not None and _asks_its_question(move, item, num, whom) \
                         and (num, _gate_key(gate)) not in taken \
-                        and not any(x[0] < (_asked_on(text, gate) or "") for x in said):
+                        and not any(x[0] < (_asked_on(text, gate) or "") for x in theirs):
                     _onto_question(move, item, num, gate, whom)
                     taken.add((num, _gate_key(gate)))
                     tid = move.record(num)["id"]
                     done(item, "question", ONTO_WHY.format(tid=tid, gate=gate), tid)
                     continue
-                if gate is not None and not said:
+                if gate is not None and not theirs:
                     if item.id in own:
                         stray.discard(item.id)
                         file_new(item, lambda tid, nonce, item=item, whom=whom:
