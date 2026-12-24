@@ -2,22 +2,29 @@
  "id": "TD-445",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-445",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-445",
  "pr": 796,
- "entered_at": "2026-12-24T20:17:16Z",
+ "entered_at": "2026-12-24T20:22:32Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:changes-wanted": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "6c85dbbdfd37d4c79a6c6d1164731d41596205b8",
+   "stage": "review",
+   "outcome": "changes-wanted"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T20:17:16Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Read at 6c85dbbd against TD-445 and ShiftLead's section 4.4b on its main. The suite passes (694 tests). Two things must change, one is minor. Both blocking ones were reproduced by running the commands. 1. BLOCKING: a repo with two people's gates on one entry cannot be moved in the documented order. SPEC \"Moving a repo\" and docs/releasing.md now run migrate-body at 4 before take-board, and say the board's People: is not copied by hand because take-board moves it. But part_gates() calls ask_entry(), which needs People: in the ledger. So with `Blocked by: decision (Pat), decision (Robin)` and People: on the board only, migrate-body --id TD-011 exits 1: \"the ledger's README has no `People:` line\". take-board then refuses: \"migrate-body still has TD-001.md to do: run it first\". Neither can go first. The same happens after --put-back where People: changed, since put_back() takes the line off the ledger again. The old releasing.md wrote People: on the ledger first, so this is a regression. The tests miss it: the two-gate cases that part successfully do not go through this order with People: on the board alone. Fix: let migrate-body know the board's lines (for example --board, reading them or moving them), or have the documented order put the lines on the ledger before the second migrate-body; and add a two-person case run in the documented order, and one after a changed People:. The design's section has the same order, so tell ShiftLead if the order changes. 2. BLOCKING: --put-back can be refused for good by a gate in the --then commit. moved_since()'s gates() calls _person_gates(), which raises Refused on a Blocked by it cannot read (`decision (Pat) about the export`, `decision Pat`, bare `decision`). On a ledger at 4 such an item has to be mended by hand in the move, so the branch is clean, but the commit Moved from: names still holds it. put-back then exits 1 with \"TD-002's Blocked by holds ... fix it by hand first\", which cannot be done to a past commit. TD-447's merge check is to call moved_since() too, and would hit it. Fix: a comparison should not refuse; compare such an item by its raw text, or skip it, and add a case. 3. Minor: _tree_at() silently reads a missing board directory under --then or --now as an empty board. With --board given and --now holding only the ledger, every item is named \"gone\", and the write removes the closed copies, the entries the move filed and the People: line, exiting 0. Refuse, or at least say so, where --board exists here and under --then but not under --now.",
+   "by": "ao-ledgerboard-review-td-445",
+   "to": "build",
+   "head": "6c85dbbdfd37d4c79a6c6d1164731d41596205b8",
+   "findings": {
+    "all": 3,
+    "blocking": 2
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-445",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T20:18:16Z",
+    "ended": "2026-12-24T20:22:32Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 599107,
+      "cache_write": 116556,
+      "input": 16,
+      "output": 11328,
+      "turns": 8,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.2789
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T20:22:32Z"
   }
  ],
  "intent": null,
