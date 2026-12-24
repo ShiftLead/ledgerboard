@@ -193,6 +193,28 @@
    }
   },
   {
+   "name": "answer_delegate_answered_then_not_yet_refused",
+   "writer": "ledger",
+   "argv": [
+    "answer",
+    "TD-1",
+    "Go",
+    "--by",
+    "Pat",
+    "--delegate",
+    "sam",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nDelegates: Sam for Pat (copy)\nFields: Owner = grinder | person; Kind = build | live-check\n",
+    "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n**Scope:** copy\n**Asks again:** 2026-02-11\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Context:** It is built and tested.\n\n**Recommended:** It is ready.\n\n**Lifts:** Go\n\n**Answers:** Go (default) — I ship it | Hold: <why> — I wait\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n- 2026-01-11: answered: decision (Pat) — by Pat; answer \"Hold: a week\"\n- 2026-01-12: kept waiting: decision (Pat) — by Pat; answer \"Not yet\"; asks again 2026-02-11\n"
+   }
+  },
+  {
    "name": "answer_delegate_early",
    "writer": "ledger",
    "argv": [
@@ -1571,6 +1593,35 @@
    }
   },
   {
+   "name": "left_answer_missing_entry",
+   "writer": "ledger",
+   "argv": [
+    "left-answer",
+    "--person",
+    "Pat",
+    "--file",
+    "q.md",
+    "--answer",
+    "Link",
+    "--about",
+    "TD-7",
+    "--id",
+    "TD-10",
+    "--title",
+    "What Pat said about the export",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person; Kind = build | live-check\n",
+    "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n",
+    "q.md": "**Ask:** Should the export be a file or a link?\n\n**Context:** Both are built.\n\n**Recommended:** A file works offline.\n\n**Caveats:** A link needs the server.\n\n**Answers:** File (default) — I ship the file | Link — I ship the link | Other: <which> — I build it\n\n**Lifts:** File | Link\n"
+   }
+  },
+  {
    "name": "left_answer_no_entry",
    "writer": "ledger",
    "argv": [
@@ -1720,6 +1771,35 @@
    "files": {
     "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person; Kind = build | live-check\n",
     "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n\n**Why:** It is wanted.\n\n**Ask:** Should the export be a file or a link?\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n",
+    "q.md": "**Ask:** Should the export be a file or a link?\n\n**Context:** Both are built.\n\n**Recommended:** A file works offline.\n\n**Caveats:** A link needs the server.\n\n**Answers:** File (default) — I ship the file | Link — I ship the link | Other: <which> — I build it\n\n**Lifts:** File | Link\n"
+   }
+  },
+  {
+   "name": "left_answer_other_repo",
+   "writer": "ledger",
+   "argv": [
+    "left-answer",
+    "--person",
+    "Pat",
+    "--file",
+    "q.md",
+    "--answer",
+    "Link",
+    "--about",
+    "other#TD-7",
+    "--id",
+    "TD-10",
+    "--title",
+    "What Pat said about the export",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person; Kind = build | live-check\n",
+    "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n",
     "q.md": "**Ask:** Should the export be a file or a link?\n\n**Context:** Both are built.\n\n**Recommended:** A file works offline.\n\n**Caveats:** A link needs the server.\n\n**Answers:** File (default) — I ship the file | Link — I ship the link | Other: <which> — I build it\n\n**Lifts:** File | Link\n"
    }
   },
@@ -2006,6 +2086,44 @@
    "files": {
     "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person; Kind = build | live-check\n",
     "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** step (Pat)\n\n**Why:** It is wanted.\n\n**Step:** Turn the switch on.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: step (Pat)\n"
+   }
+  },
+  {
+   "name": "set_moved_due",
+   "writer": "ledger",
+   "argv": [
+    "set",
+    "TD-1",
+    "--due",
+    "2026-02-01",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person; Kind = build | live-check\n",
+    "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n**Scope:** copy\n**Asks again:** 2026-02-11\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Context:** It is built and tested.\n\n**Recommended:** It is ready.\n\n**Lifts:** Go\n\n**Answers:** Go (default) — I ship it | Hold: <why> — I wait\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n- 2026-01-12: kept waiting: decision (Pat) — by Pat; answer \"Not yet\"; asks again 2026-02-11\n"
+   }
+  },
+  {
+   "name": "set_moved_due_refused",
+   "writer": "ledger",
+   "argv": [
+    "set",
+    "TD-1",
+    "--due",
+    "soon",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person; Kind = build | live-check\n",
+    "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n**Scope:** copy\n**Asks again:** 2026-02-11\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Context:** It is built and tested.\n\n**Recommended:** It is ready.\n\n**Lifts:** Go\n\n**Answers:** Go (default) — I ship it | Hold: <why> — I wait\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n- 2026-01-12: kept waiting: decision (Pat) — by Pat; answer \"Not yet\"; asks again 2026-02-11\n"
    }
   },
   {

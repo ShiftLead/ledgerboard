@@ -108,6 +108,14 @@
    "refused": "you answered"
   }
  },
+ "answer_delegate_answered_then_not_yet_refused": {
+  "changes": {},
+  "exit": 1,
+  "out": {
+   "action": "answer",
+   "refused": "you answered"
+  }
+ },
  "answer_delegate_early": {
   "changes": {
    "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** TD-002\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Context:** It is built and tested.\n\n**Recommended:** It is ready.\n\n**Lifts:** Go\n\n**Answers:** Go (default) — I ship it | Hold: <why> — I wait\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n- 2026-01-15: gate lifted: decision (Pat) — by Sam for Pat (copy); answer \"Go\"\n"
@@ -989,6 +997,22 @@
    "subject": null
   }
  },
+ "left_answer_missing_entry": {
+  "changes": {
+   "ledger/TD-010.md": "## TD-010: What Pat said about the export\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-15\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n\n**Why:** The person answered a question after whoever asked it had gone. It was about TD-007.\n\n**Ask:** Should the export be a file or a link?\n\n**Context:** Both are built.\n\n**Recommended:** A file works offline.\n\n**Caveats:** A link needs the server.\n\n**Lifts:** File | Link\n\n**Answers:** File (default) — I ship the file | Link — I ship the link | Other: <which> — I build it\n\n**Fix:** Do what the person answered: the answer is in the Log, and what it means is in the Answers.\n\n**Done when:** What the answer asks for is done, or it asks for nothing.\n\n**Log:**\n- 2026-01-15: gate added: decision (Pat)\n- 2026-01-15: answered: decision (Pat) — by Pat; answer \"Link\"\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "left-answer",
+   "filed": true,
+   "id": "TD-010",
+   "notes": [],
+   "paths": [
+    "ledger/TD-010.md"
+   ],
+   "subject": null
+  }
+ },
  "left_answer_no_entry": {
   "changes": {
    "ledger/TD-010.md": "## TD-010: What Pat said about the export\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-15\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n\n**Why:** The person answered a question after whoever asked it had gone.\n\n**Ask:** Should the export be a file or a link?\n\n**Context:** Both are built.\n\n**Recommended:** A file works offline.\n\n**Caveats:** A link needs the server.\n\n**Lifts:** File | Link\n\n**Answers:** File (default) — I ship the file | Link — I ship the link | Other: <which> — I build it\n\n**Fix:** Do what the person answered: the answer is in the Log, and what it means is in the Answers.\n\n**Done when:** What the answer asks for is done, or it asks for nothing.\n\n**Log:**\n- 2026-01-15: gate added: decision (Pat)\n- 2026-01-15: answered: decision (Pat) — by Pat; answer \"Link\"\n"
@@ -1073,6 +1097,22 @@
    "notes": [],
    "paths": [
     "ledger/TD-001.md"
+   ],
+   "subject": null
+  }
+ },
+ "left_answer_other_repo": {
+  "changes": {
+   "ledger/TD-010.md": "## TD-010: What Pat said about the export\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-15\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n\n**Why:** The person answered a question after whoever asked it had gone. It was about other#TD-7.\n\n**Ask:** Should the export be a file or a link?\n\n**Context:** Both are built.\n\n**Recommended:** A file works offline.\n\n**Caveats:** A link needs the server.\n\n**Lifts:** File | Link\n\n**Answers:** File (default) — I ship the file | Link — I ship the link | Other: <which> — I build it\n\n**Fix:** Do what the person answered: the answer is in the Log, and what it means is in the Answers.\n\n**Done when:** What the answer asks for is done, or it asks for nothing.\n\n**Log:**\n- 2026-01-15: gate added: decision (Pat)\n- 2026-01-15: answered: decision (Pat) — by Pat; answer \"Link\"\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "left-answer",
+   "filed": true,
+   "id": "TD-010",
+   "notes": [],
+   "paths": [
+    "ledger/TD-010.md"
    ],
    "subject": null
   }
@@ -1229,6 +1269,29 @@
   "out": {
    "action": "set",
    "refused": "set does not drop step (Pat): it comes off by answer, or by applied once its answer was acted on"
+  }
+ },
+ "set_moved_due": {
+  "changes": {
+   "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n**Scope:** copy\n**Asks again:** 2026-02-11\n**Due:** 2026-02-01\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Context:** It is built and tested.\n\n**Recommended:** It is ready.\n\n**Lifts:** Go\n\n**Answers:** Go (default) — I ship it | Hold: <why> — I wait\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n- 2026-01-12: kept waiting: decision (Pat) — by Pat; answer \"Not yet\"; asks again 2026-02-11\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "set",
+   "id": "TD-001",
+   "notes": [],
+   "paths": [
+    "ledger/TD-001.md"
+   ],
+   "subject": null
+  }
+ },
+ "set_moved_due_refused": {
+  "changes": {},
+  "exit": 1,
+  "out": {
+   "action": "set",
+   "refused": "--due is a date, YYYY-MM-DD, or empty, not 'soon'"
   }
  },
  "step_again_keeps_asks_again": {

@@ -11410,10 +11410,10 @@ def answer_entry(text: str, ledger: str, words: str, by: str, *, today: date | s
     if delegate is not None:
         if kind != "decision":
             raise Refused("not a decision")
-        if written["asks_again"] is not None and written["asks_again"] > day:
-            raise Refused(f"waiting until {written['asks_again']}: the person said not yet")
         if answer_standing(text, gate, ledger_not_answers(ledger)) is not None:
             raise Refused("you answered")
+        if written["asks_again"] is not None and written["asks_again"] > day:
+            raise Refused(f"waiting until {written['asks_again']}: the person said not yet")
         delegate = " ".join(str(delegate).split())
         fault = delegate_problem(ledger, text, delegate, by)
         if fault is not None:

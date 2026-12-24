@@ -107,6 +107,7 @@ from . import (
     _line_of,
     _num,
     _prefix_line,
+    _real_day,
     _sections_of,
     answer_entry,
     applied_gate,
@@ -835,8 +836,9 @@ def plan_left_answer(led: Ledger, person: str, question: str, words: str, *, abo
                      owner: str | None = None, session: str | None = None, base: Ledger | None = None,
                      resolve: Resolve | None = None, today: str | None = None) -> Plan:
     """The person's answer to a question whose asker is gone (v4.0, SPEC *Asking, stepping and answering*): the
-    question written already answered on entry ``about``, else, where there is none, it is archived, or it asks
-    something else already, on a new entry ``tid`` (the caller's id, ``title`` its title)."""
+    question written already answered on entry ``about``, else, where there is none (none given, or one the ledger
+    does not hold), it is archived, or it asks something else already, on a new entry ``tid`` (the caller's id,
+    ``title`` its title)."""
     _writable(led)
     day = _today(today)
     ledger_text = led.texts()[0]
@@ -848,9 +850,16 @@ def plan_left_answer(led: Ledger, person: str, question: str, words: str, *, abo
             entry = ask_entry(entry, ledger_text, person, asked, today=day, by=session)
         return answer_entry(entry, ledger_text, words, person, today=day, gate=f"decision ({person})",
                             lift=False)[0]
-    why_new = "it is about no entry"
+    why_new, found = "it is about no entry", None
+    about = " ".join(str(about or "").split()) or None
     if about is not None:
-        path, archived = led.entry_file(tid_of(about, _names(led)))
+        try:
+            about = tid_of(about, _names(led))
+            found = led.entry_file(about)
+        except Unusable:  # no entry of this ledger (another repo's among them): the words are still written
+            why_new = f"{about} is no entry of this ledger"
+    if found is not None:
+        path, archived = found
         text = led.files[path]
         about = entries(text)[0]["id"]
         g = parse_gates(entries(text)[0]["blocked_raw"], moved=True)
@@ -1441,6 +1450,8 @@ def _write_parser(cmd: str) -> argparse.ArgumentParser:
             _field_flags(ap, {"location": "empty only: removes a header Location (v2.7: write the body section with "
                                           "edit --section Location)"})
             ap.add_argument("--title", help="the heading's title, logged retitled: was \"<old>\" (v2.8)")
+            ap.add_argument("--due", help="the Due header field, the day a person's answer or step is wanted by "
+                            "(a moved ledger); empty removes it")
             ap.add_argument("--by", help="who lifts or reassigns a decision the new Blocked by drops (the caller has "
                                          "checked who ran it)")
             ap.add_argument("--answer", help="the lifting answer's label (default Go)")
@@ -1641,6 +1652,12 @@ def _build(cmd: str, a: argparse.Namespace, resolve: Resolved) -> Plan:
                         question=question, person=a.person, base=base, resolve=resolve, today=a.today)
     if cmd == "set":
         fields = dict(_fields_given(a))
+        if a.due is not None:
+            if any(field_key(n) == "due" for n in fields):
+                raise Unusable("a field is given twice: due")
+            if a.due.strip() and not _real_day(a.due.strip()):
+                raise Refused(f"--due is a date, YYYY-MM-DD, or empty, not {a.due!r}")
+            fields["Due"] = a.due.strip()
         if a.title is not None and not a.title.strip():
             raise Unusable("--title is empty: an entry keeps a title")
         if not fields and a.title is None and a.context is None:

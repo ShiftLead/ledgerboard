@@ -2700,7 +2700,8 @@ bytes of the file it names.
   empty value removes the field, but a `set` that lifts or reassigns keeps the `Blocked by`'s comments, *Lifting
   a gate*; not a non-empty `--location` or `--field Location=…`, from v2.7: `edit
   --section Location`; an empty one still removes the header field) and (v2.8) `--title "<title>"`, the heading's
-  title, where `--title ""` is a usage error. From v3.1 `set` also takes `--ask FILE|-` (`plan_edit(…, ask=)`):
+  title, where `--title ""` is a usage error. From v4.0 `--due <date>` sets the `Due` header field, a day or empty
+  (*A moved ledger*). From v3.1 `set` also takes `--ask FILE|-` (`plan_edit(…, ask=)`):
   the words of the entry's `Ask` section, written (replacing it or adding it) after the fields, in the same
   write, so a decision and its Ask arrive together. An entry cannot take a decision before its Ask
   (`ask-missing`) nor an Ask before its decision (*Edits*, `decision-missing`), so for an entry with no Ask,
@@ -2854,7 +2855,9 @@ writer ran.
 
 In a moved ledger (*A moved ledger*) a person's gate, what is written with it and the person's answer are each
 written in **one write to one entry**. Every writer here is refused on a ledger below 4 and on an archived entry.
-None writes a covered part (*A moved ledger*). The module holds each edit as a pure function of one entry's text and
+None writes a covered part (*A moved ledger*), so an `answer` that lifts, an `applied` or a `step` on the entry that covers
+a part with no Ask of its own is refused by the gate and writes nothing, until those writes carry the parts (TD-412).
+The module holds each edit as a pure function of one entry's text and
 the ledger's preamble (`ask_entry()`, `step_entry()`, `answer_entry()`, `applied_gate()`), and `ledger.py` the files
 (`plan_ask`, `plan_step`, `plan_answer`, `plan_applied`, `plan_new(question=…)`, `plan_new(step=…)`,
 `plan_left_answer`). Words a writer is given are one line each, but for a section's.
@@ -2901,8 +2904,8 @@ and always a name `People:` lists. The words decide what is written, the first t
 **A delegate's answer** (`--delegate <name>`) is written `by <delegate> for <person> (<scope>)`, the scope the
 entry's `Scope:`, the delegate as the grant spells it. It answers a decision in the state `now` or `early` alone, by
 one of the entry's own answers word for word (whitespace collapsed, in any case), and the answer then goes by the
-table. Refused, the first that holds: the gate is a step (`not a decision`); `Asks again` is after today (`waiting
-until <date>: the person said not yet`); an answer stands (`you answered`); what `delegate_problem()` names (*Edits*);
+table. Refused, the first that holds: the gate is a step (`not a decision`); an answer stands (`you
+answered`); `Asks again` is after today (`waiting until <date>: the person said not yet`); what `delegate_problem()` names (*Edits*);
 a waiting-only answer, a form, or words that are none of the entry's answers.
 
 **`applied TD-n --why "…" --session <name>`** takes off a gate on which an answer stands, with its header fields,
@@ -2924,7 +2927,8 @@ about (or none), the person, the question and the answer's words, and writes the
 - **on that entry**, where it is open and carries no person's gate, or carries that person's `decision` with that
   Ask: the question is asked (where it is not yet), and `answered:` logged, or for a waiting-only answer `kept
   waiting` with `Asks again`. A lifting answer is logged `answered` and lifts nothing: a session takes it up.
-- **else as an entry of its own** (no such entry, an archived one, or one that asks something else already), under
+- **else as an entry of its own** (about none, about one the ledger holds no entry of, another repo's among them,
+  about an archived one, or about one that asks something else already), under
   the id the caller took: `Kind: build`; the `Owner` the caller gives, else the one most of the ledger's `build`
   entries have; `Priority: Medium`, `Type: debt`; its Fix *Do what the person answered: the answer is in the Log,
   and what it means is in the Answers*; its Done when *What the answer asks for is done, or it asks for nothing*.
@@ -3935,7 +3939,7 @@ a ledger at 4, all that is written with the gate; nothing a reader reads changes
 `ledger.py ask`, `step`, `answer`, `applied` and `new --last-step`, `--step` and `--question`, and the writer for an
 answer whose asker is gone, each on a ledger at 4 alone; `delegate_problem()` judges an entry as it does an item; at
 4 the board's `add` refuses any kind but `fyi`, `lift` and `set` refuse the board flags, and `set` refuses to drop a
-`step`. No reader reads anything new, and a ledger below 4 is written as before.
+`step`; `set --due` writes the `Due` header field. No reader reads anything new, and a ledger below 4 is written as before.
 
 **v4.0 leaves a bold opening that is no label** (TD-404; *The ledger writer*): `migrate-body` refuses an entry
 whose bold opening runs on into its paragraph or whose closing `**` opens another bold run, where v3.5 respelled
