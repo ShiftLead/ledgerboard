@@ -1199,7 +1199,14 @@ def _write_parser(cmd: str) -> argparse.ArgumentParser:
         elif cmd == "note":
             ap.add_argument("words", help="the note, one line")
         elif cmd == "edit":
-            ap.add_argument("--section", required=True, help="the section's name: Why, Fix, Done when, …")
+            ap.add_argument("--section", required=True, help="the section's name: Why, Fix, Done when, … The Log is "
+                            "not one: edit refuses it, with or without --remove, and only the writers add its lines "
+                            "(note, archive and reopen among them; set and edit log some too). For a wrong note not "
+                            "merged yet: put the entry's file back to a copy from just before the note (the last commit "
+                            "without it, say; not main's copy, which undoes every other unmerged change to the entry, "
+                            "and an entry new on the branch has none there), make again any later change to the entry "
+                            "that this undid, then run note again. The writers do not commit, so an entry never "
+                            "committed before the note has no copy to go back to")
             ap.add_argument("--from", dest="src", metavar="FILE", help="its new text from a file, or - for stdin")
             ap.add_argument("--remove", action="store_true", help="remove the section, in place of --from: only one "
                             "named Title or as a header field (v2.8), or the Ask (v3.1), Answers, Lifts or Context "
