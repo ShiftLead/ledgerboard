@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-445",
+ "holder": null,
  "branch": "build-td-445",
  "pr": 796,
  "entered_at": "2026-12-24T22:55:10Z",
@@ -15,7 +15,7 @@
  },
  "moves": 10,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -27,9 +27,9 @@
    "outcome": "ship"
   },
   "protected-read": {
-   "head": "1ab8054d61cf5e34957204b0feccc65ed8f0b7ce",
+   "head": "ba73d525db5b4d9748675cf4421075af08249965",
    "stage": "protected-read",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -510,6 +510,59 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T22:55:10Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at ba73d525 against TD-445 and ShiftLead's section 4.4b on its main. Ready. The suite (714 tests), the fixtures (631) and ruff pass at this head, and it merges into main without a conflict. The last blocking finding is fixed: moved_since() compares an entry's header Ask, SPEC's gate row says so, and taking the comparison out in a scratch copy makes one test and the move fixture fail. I also ran the move's commands on scratch copies of three real ledgers (about 430, 510 and 3,500 entry files). On the one with 70 board files, --put-back with nothing changed names nothing; with a changed People: line it puts 67 entries and 67 items back, and every file but the two README.md files is then the same as the default branch's; with one reply added it puts back that item and its entry alone. On the largest, take-board stopped (exit 3) because I did not supply the other repos' entry statuses, so its board move was not tested. One minor finding, not blocking, from the last review and still there by reading the code: where an entry has two people's gates and no Ask, migrate-body copies its title as the parted entry's Ask, and a title changed on the default branch afterwards is not named by moved_since(), so the parted entry asks under the old title. No answer is lost. It is not written on TD-447, whose merge check will use moved_since(); a line there would keep it from being forgotten.",
+   "by": "ao-ledgerboard-protected-read-td-445",
+   "to": "merge",
+   "head": "ba73d525db5b4d9748675cf4421075af08249965",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-445",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T22:55:37Z",
+    "ended": "2026-12-24T23:03:08Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 619433,
+      "cache_write": 112630,
+      "input": 16,
+      "output": 9474,
+      "turns": 8,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.2144
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-6": {
+      "input": 50,
+      "output": 31659,
+      "cache_read": 2365693,
+      "cache_write": 247867,
+      "turns": 25,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 3.0895
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T23:03:08Z"
   }
  ],
  "intent": null,
@@ -556,5 +609,10 @@
   }
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "ba73d525db5b4d9748675cf4421075af08249965",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
