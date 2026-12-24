@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-420",
+ "holder": null,
  "branch": "build-td-420",
  "pr": 788,
  "entered_at": "2026-12-24T16:23:10Z",
@@ -14,7 +14,7 @@
  },
  "moves": 4,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -23,6 +23,11 @@
   "review": {
    "head": "5eab1a23768804597f78ffd2263ddf80a17a3239",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "5eab1a23768804597f78ffd2263ddf80a17a3239",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -206,6 +211,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T16:23:10Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 5eab1a23. Ready. check-build --wrong unwritten files one build entry about a lift that could not be written, with a Fix and Done when that are not already true; a second is refused while the first is open, and every --wrong word is refused while the entry carries a step or a decision, as the sweep's own builds do. closed_lifts, the word closed and the Log ending are gone from the code, SPEC, grammar and fixtures; they were in no release. Checked by running: file, renumber of the filed entry (LF and CRLF), refusal of a second, filing again once the first is archived, a gate the entry does not carry, and the word closed. Suite (656), fixtures (626) and ruff pass at the head, and the suite, fixtures (626) and ruff also pass on it merged with main at c09ddf2d (#785), which merges with no conflict. One minor finding, not blocking, the one the last review raised: docs/plans/target-design.md:1094 still sends a lift pull request closed unmerged to the board as an act item, where SPEC now says it holds nothing.",
+   "by": "ao-ledgerboard-protected-read-td-420",
+   "to": "merge",
+   "head": "5eab1a23768804597f78ffd2263ddf80a17a3239",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-420",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T16:49:54Z",
+    "ended": "2026-12-24T16:54:11Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 190976,
+      "cache_write": 69926,
+      "input": 8,
+      "output": 3557,
+      "turns": 4,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6688
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T16:54:11Z"
   }
  ],
  "intent": null,
@@ -240,5 +286,10 @@
   "ao-ledgerboard-protected-read-td-420": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "5eab1a23768804597f78ffd2263ddf80a17a3239",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
