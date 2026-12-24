@@ -90,10 +90,12 @@ import secrets
 import sys
 from collections import Counter
 from collections.abc import Mapping, Sequence
+from dataclasses import replace
 from datetime import date, datetime, timezone
 
 from . import (
     ARCHIVED_WORDS,
+    BOARD_README,
     CADENCE_FIELDS,
     CHECK_WRONG,
     COMMENT_RE,
@@ -110,6 +112,7 @@ from . import (
     UNNUMBERED_DIR,
     UNNUMBERED_FILE_RE,
     XREPO_ITEM_RE,
+    BoardItem,
     Refused,
     Resolve,
     _entry_parts,
@@ -133,6 +136,7 @@ from . import (
     archive_plan,
     ask_entry,
     asks_again_given,
+    board_dir_problems,
     board_people,
     canonical,
     check,
@@ -192,7 +196,7 @@ from . import (
     waiting_only,
 )
 from . import relink as _relink
-from .board import Plan, _board_files, load_v3, write
+from .board import Plan, _board_files, fs_ls, fs_read, load_v3, write
 
 LEDGER_DIR, LEDGER_FILE = "docs/ledger", "docs/technical_debt.md"  # the defaults, relative to the working directory
 ALIASES = ("type", "owner", "kind")  # --type X is --where type=X, and so on
@@ -1745,8 +1749,9 @@ def plan_take_board(led: Ledger, board: str, *, takes: Sequence[tuple[str, str |
     text, _ = led.texts()
     day = _today(today)
     also = _also(also, led)
-    old = load_v3(board)
     names = prefixes(text)
+    with prefixed(names):
+        old = load_v3(board)
     takes = [(tid_of(t, names), n) for t, n in takes]
     open_entries, archived = {}, []
     for p, gone in _entry_paths(led):
@@ -1756,7 +1761,9 @@ def plan_take_board(led: Ledger, board: str, *, takes: Sequence[tuple[str, str |
             archived.append(led.files[p])
         else:
             open_entries[p] = led.files[p]
-    got = take_board(old.items, old.closed, open_entries, archived, text, today=day, ids=takes, own=own,
+    root = os.path.dirname(old.path) if os.path.isfile(old.path) else old.path
+    items = [_rebased(it, root, led.path) for it in old.items]
+    got = take_board(items, old.closed, open_entries, archived, text, today=day, ids=takes, own=own,
                      owner=_build_owner(led), person=person, repo=repo, board_names=board_people(old) or [])
     if got["short"]:
         raise Unusable(f"{got['short']} more id{'s' if got['short'] > 1 else ''} needed, for the entries to file: take "
@@ -1766,7 +1773,6 @@ def plan_take_board(led: Ledger, board: str, *, takes: Sequence[tuple[str, str |
     ledger_changes.update({_join(led.path, f"{t}.md"): new for t, new in got["filed"].items()})
     notes = gate(led, ledger_changes, base=base, resolve=resolve, today=day) if ledger_changes else []
     changes, moved = dict(ledger_changes), {}
-    root = os.path.dirname(old.path) if os.path.isfile(old.path) else old.path
     for it in old.items:
         if (why := got["close"].get(it.id)) is None:
             continue
@@ -1788,8 +1794,24 @@ def plan_take_board(led: Ledger, board: str, *, takes: Sequence[tuple[str, str |
             new = relink(cur, os.path.dirname(p), os.path.dirname(p), moved)
             if new != cur:
                 changes[p] = new
-    info = {"rows": got["rows"], "listed": got["listed"], "unused": got["unused"], "notes": notes}
+    # a file the read skipped may be an item still asking: it is listed, never passed over
+    skipped = [{"item": p, "why": why} for p, why in board_dir_problems(old.path, fs_ls, fs_read)
+               if "/" not in p and p.endswith(".md") and p != BOARD_README
+               and why.startswith(("no item:", "unreadable:", "name:"))]
+    info = {"rows": got["rows"], "listed": got["listed"] + skipped, "unused": got["unused"], "notes": notes}
     return Plan("take-board", None, changes, info)
+
+
+def _rebased(it: BoardItem, board: str, ledger: str) -> BoardItem:
+    """An item as its words read from an entry: the relative links in its text, written from the board's directory,
+    rewritten for the ledger's."""
+    def moved(words: str) -> str:
+        return relink(words, board, ledger)
+    return replace(it, words=moved(it.words), detail=moved("\n".join(it.detail)).split("\n") if it.detail else [],
+                   context=None if it.context is None else moved(it.context),
+                   consequences=[moved(c) for c in it.consequences],
+                   replies=[(who, day, moved(words)) for who, day, words in it.replies],
+                   decided=None if it.decided is None else (moved(it.decided[0]), it.decided[1]))
 
 
 def _entry_paths(led: Ledger) -> list[tuple[str, bool]]:

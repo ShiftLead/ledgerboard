@@ -3221,9 +3221,11 @@ the command says how many and writes nothing.
 **`migrate-body` in a ledger that declares 4** also does two things to each open entry:
 - **Two people's gates** are parted (`part_gates()`): the first stays, and each other person's becomes an entry `Part
   of` it, `<title> (asked of <person>)`, with the entry's Ask, Context, Recommended, Caveats, Lifts and Answers (its
-  title where it has no Ask), `Kind: build`, the question's Fix and Done when (below), and the Log note `parted from
-  TD-n, which carried two people's gates`. The first entry loses that gate and logs `parted: <gate> is asked on
-  TD-m`. Each is printed for the session to read.
+  title where it has no Ask; with no Lifts, those of a question's own entry, below), `Kind: build`, the question's Fix
+  and Done when (below), and the Log note `parted from TD-n, which carried two people's gates`. The part's `gate added`
+  is dated as the gate was last added or asked again (else the entry's `Added`), so what was said on it since is not
+  older than it. The first entry loses that gate and logs `parted: <gate> is asked on TD-m`. Each is printed for the
+  session to read.
 - **A *Not yet* already given** on its decision is written `Asks again:`, 30 days after the day it was given, by the
   test `person_needs()` reads a ledger below 4 by (*What waits on a person*), one function for both. Not where the
   entry has the field or an answer stands on the gate.
@@ -3232,7 +3234,9 @@ the command says how many and writes nothing.
 a v3 board, in the order they were added. It closes each it moves, as `board.py done` does, the `Closed:` why naming
 where it went, and follows links to it; entries and board are one write. An item's **entry** is the first its
 `Context:` names, `<repo>#TD-n` being this ledger's where `--repo` gives that name; where that entry no longer carries
-the gate the item names because `migrate-body` parted it, the entry is the part it went to. Its **kind** is its `Kind`,
+the gate the item names because `migrate-body` parted it, the entry is the part it went to. A bare id in an item is
+read with the ledger's own prefixes (*An entry's id*), and a relative link in an item's text is rewritten from the
+board's directory to the ledger's. Its **kind** is its `Kind`,
 or with none `decide` where it has answers and `act` where it has none. A **look** is a `look`, or a `decide` or
 `watch` whose answers are the fixed pair; a **question** is a `decide` that is no look. Its **person** is that of the
 gate its Context names; else who decided it, the person of its entry's gate, the entry's `Owner`, the one name of the
@@ -3251,15 +3255,19 @@ item's:
 | One whose entry is another repo's | listed | |
 | A question that asks the entry's own, where no item has gone onto that gate and nothing said on it is dated before the gate was last added or asked again | onto the entry | `question` |
 | Any other question whose entry carries a `decision` of its person, on which the person has said nothing | listed, or with `--own <item id>` an entry of its own | `filed` |
-| A question naming a gate its entry no longer carries, the entry's Log lifting it on or after the day the item was added, on which nothing has been said | closed as answered | `lifted` |
+| A question naming a gate its entry no longer carries, the entry's Log lifting it on or after the day the item was added, on which nothing has been said since the day of that lift | closed as answered | `lifted` |
 | A step or a look whose entry the person owns (its `Owner` is `person` or their name), open and with no person's gate | that entry's `**Step:**`, a look with the fixed pair | `step` |
 | Anything else | an entry of its own | `filed` |
+
+The `Lifts` written with an item's answers onto an entry that has work of its own are the item's own or, with none,
+every answer but a form and a waiting-only label where no `Go` is among them: a `Go` alone lifts.
 
 The two home lines are recognised by their words: *The built-in seat for … stopped on …: … Close this line to have it
 offered again.* and *The audit … of team … stopped in its run…: … Its next run comes on its clock.*
 
 **Onto a question's entry** goes what only the item has: its answers and `Lifts` where the entry has none (else its
-`(default)` mark), **Recommended** and **Caveats** where the entry has none, its context, `Due:` and `Scope:`, and of
+`(default)` mark), **Recommended** and **Caveats** where the entry has none (a Recommended keeps the answer's label it
+opens with where the entry marks another answer `(default)`), its context, `Due:` and `Scope:`, and of
 its `Parts:` those that are open parts of the entry and carry the gate, as **Covers**. **An entry's step** takes all
 the item has.
 
@@ -3276,15 +3284,16 @@ holds the item's context, anything of the item that has no other place, and the 
 - A **step or look** is a `**Last step:**`, so its **Done** or *Works* archives it.
 - A **question** is `Kind: build`, with the `Owner` most build entries have, its Fix *Do what the person answered: the
   answer is in the Log, and what it means is in the Answers* and its Done when *What the answer asks for is done, or it
-  asks for nothing*; its `Lifts` are the item's own or, with none and no `Go` among the answers, every answer but a
-  form and a waiting-only label. Answers an entry cannot offer are kept in its Context.
+  asks for nothing*; its `Lifts` are the item's own or, with none, every answer but a form and a waiting-only label,
+  `Go` among them or not. Answers an entry cannot offer are kept in its Context.
 - A **check on a day** is `Kind: build`, its Fix *Make this check: <the item's words>*, its Done when *The check is
   made, and what it found is in the Log or in an entry of its own*; a reply on it is a note.
 
 `take-board` can be run again, each run taking what is left. It exits 1 while an item is **listed** (printed with why):
 another repo's, to hand there with `ao td add --repo`; a question in other words, which the session either writes once
-with `ledger.py ask` and closes with `board.py done`, or files with `--own`; or one it cannot write, for the session to
-mend. So it exits 0 only when the board holds notes alone.
+with `ledger.py ask` and closes with `board.py done`, or files with `--own`; one it cannot write, for the session to
+mend; or a `.md` file in the board's directory that the read skipped (no header fields, no `## ` line, unreadable, or
+not named `<id>.md`), listed by its file name. So it exits 0 only when the board holds notes alone.
 
 ## Text a person reads (v3.2)
 

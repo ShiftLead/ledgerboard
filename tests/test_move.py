@@ -137,6 +137,43 @@ class Moved(unittest.TestCase):
                 self.assertTrue(self.picked("TD-011"))
                 os.chdir("/")
 
+    def test_a_question_filed_or_parted_as_go_or_no_is_pickable_once_answered_no(self):
+        # an entry that is only a question has its work whatever the answer, so No lifts it too
+        for name, who in (("other_words_own", "Pat"), ("migrate_parts_two_people", "Robin")):
+            with self.subTest(name), tempfile.TemporaryDirectory() as d:
+                os.chdir(d)
+                self.assertEqual(self.run_case(name)[0], 0)
+                text = self.files()["ledger/TD-011.md"]
+                self.assertIn("**Lifts:** Go | No\n", text)
+                code, got = self.run_writer("answer", "TD-11", "No", "--by", who, "--ledger", "ledger",
+                                            "--today", "2026-01-16", "--json")
+                self.assertEqual((code, got["outcome"]), (0, "lifted"), got)
+                self.assertTrue(self.picked("TD-011"))
+                os.chdir("/")
+
+    def test_a_file_the_board_skips_keeps_the_run_failing(self):
+        code, got = self.run_case("skipped_item_files")
+        self.assertEqual(code, 1)
+        self.assertEqual([x["item"] for x in got["listed"]],
+                         ["2026-01-05-00000001.md", "2026-01-05-00000002.md", "notes.md"])
+        self.assertTrue(Path("user_attention/2026-01-05-00000001.md").exists())
+
+    def test_a_part_migrate_body_made_takes_the_answer_given_before_the_move(self):
+        case = CASES["migrate_parts_two_people"]
+        files = dict(case["files"])
+        files["user_attention/README.md"] = "# Board\n\nLedgerboard: 3\nPeople: Pat\n"
+        files["user_attention/2026-01-05-00000001.md"] = (
+            "## Should the export ship now?\n\n**Kind:** decide\n**Added:** 2026-01-05\n"
+            "**Context:** TD-1 decision (Robin)\n**Answers:** Go | No\n**Decided:** 2026-01-07 by Robin — No\n")
+        for rel, text in files.items():
+            Path(rel).parent.mkdir(parents=True, exist_ok=True)
+            Path(rel).write_text(text, "utf-8")
+        self.assertEqual(self.run_writer(*case["argv"])[0], 0)
+        code, got = self.run_writer("take-board", "--board", "user_attention", "--ledger", "ledger",
+                                    "--today", "2026-01-15", "--json")
+        self.assertEqual((code, [(r["row"], r["id"]) for r in got["rows"]]), (0, [("question", "TD-011")]), got)
+        self.assertIn('answered: decision (Robin) — by Robin; answer "No"', self.files()["ledger/TD-011.md"])
+
     def test_the_moved_ledger_stands_without_an_error(self):
         for name, case in CASES.items():
             with self.subTest(name), tempfile.TemporaryDirectory() as d:

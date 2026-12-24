@@ -12216,16 +12216,19 @@ def _item_answers(item: BoardItem) -> list[str]:
     return [_written_answer(lbl, cons[n], lbl == item.default) for n, lbl in enumerate(item.answers)]
 
 
-def _answers_line(item: BoardItem, tid: str) -> dict[str, str] | None:
-    """The ``answers`` and ``lifts`` of an item's answers as an entry offers them, ``Lifts`` the item's own or,
-    with none, every answer but a form and a waiting-only label where no ``Go`` is among them; None where an entry
-    cannot offer them."""
+def _every_lifting(labels: Sequence[str]) -> list[str]:
+    """Every answer but a form and a waiting-only label: the ``Lifts`` of an entry that is only a question."""
+    return [x for x in labels if not is_form(x) and not waiting_only(x)]
+
+
+def _answers_line(item: BoardItem, tid: str, *, alone: bool) -> dict[str, str] | None:
+    """The ``answers`` and ``lifts`` of an item's answers as an entry offers them; None where an entry cannot offer
+    them. ``Lifts`` are the item's own or, with none, ``_every_lifting()`` for an entry that is only the question
+    (``alone``); on an entry with work of its own a ``Go`` among them stays the one answer that lifts."""
     out = {"answers": " | ".join(_item_answers(item))}
     lifts = item.lifts
-    if lifts is None:
-        lifts = [x for x in item.answers if not is_form(x) and not waiting_only(x)]
-        if any(x.lower() == "go" for x in item.answers):
-            lifts = None
+    if lifts is None and (alone or not any(x.lower() == "go" for x in item.answers)):
+        lifts = _every_lifting(item.answers)
     if lifts:
         out["lifts"] = " | ".join(x.replace("|", "\\|") for x in lifts)
     probe = f"## {tid}: x\n\n**Priority:** Low\n\n" + "\n\n".join(
@@ -12400,7 +12403,7 @@ def _own_entry(move: _Move, item: BoardItem, question: bool, look: bool, person:
             more.append(f"The board item's words: {words}")
         written = {"ask": ask}
         if item.answers:
-            offered = _answers_line(item, tid)
+            offered = _answers_line(item, tid, alone=True)
             if offered is None:
                 more.append(f"The board offered: {' | '.join(_item_answers(item))}")
             else:
@@ -12484,7 +12487,7 @@ def _onto_question(move: _Move, item: BoardItem, num: int, gate: str, person: st
     new: dict[str, str] = {}
     fields: dict[str, str | None] = {}
     if item.answers and "answers" not in have:
-        offered = _answers_line(item, record["id"])
+        offered = _answers_line(item, record["id"], alone=False)
         if offered is None:
             raise Refused("its answers cannot be offered on an entry")
         new.update(offered)
@@ -12494,8 +12497,15 @@ def _onto_question(move: _Move, item: BoardItem, num: int, gate: str, person: st
             new["answers"] = " | ".join(
                 _written_answer(label, cons, label == item.default)
                 for label, cons, _ in map(split_answer, got["answers"]))
-    for key, words in (("recommended", _recommended(item, parts.get("recommended"))),
-                       ("caveats", parts.get("caveats"))):
+    marked = None  # the answer the entry will show as its default
+    if "answers" in have or "answers" in new:
+        got = entry_answers(_rewritten(text, "move", {}, _with_sections(new), [], move.day) if new else text)
+        if got and got["default"] is not None:
+            marked = split_answer(got["answers"][got["default"]])[0]
+    rec = parts.get("recommended")
+    if marked is None or marked == item.default:
+        rec = _recommended(item, rec)
+    for key, words in (("recommended", rec), ("caveats", parts.get("caveats"))):
         if words and key not in have:
             new[key] = words
     held = _paragraph(have.get("context", []))
@@ -12540,12 +12550,24 @@ def _onto_step(move: _Move, item: BoardItem, num: int, look: bool, person: str) 
     move.keep(num, _rewritten(out, "move", asks, _with_sections(extra), lines, move.day))
 
 
-def _lifted_since(text: str | None, gate: str, since: date | None) -> bool:
-    return bool(text) and since is not None and any(
-        r["kind"] == "gate-lifted" and _gate_key(r["gate"]) == _gate_key(gate) and r["date"] >= since.isoformat()
-        for r in _log(text))
+def _lifted_on(text: str, gate: str, since: date | None) -> str | None:
+    """The day the Log last lifted ``gate``, on or after ``since``; None where it did not."""
+    if since is None:
+        return None
+    return next((r["date"] for r in reversed(_log(text)) if r["kind"] == "gate-lifted"
+                 and _gate_key(r["gate"]) == _gate_key(gate) and r["date"] >= since.isoformat()), None)
 
 
+def _ledger_prefixed(fn):
+    """``fn(…, ledger, …)``, the ledger's text its fifth argument, run with the ledger's prefixes."""
+    @functools.wraps(fn)
+    def run(items, closed, entry_texts, archived, ledger, **kwargs):
+        with prefixed(prefixes(ledger)):
+            return fn(items, closed, entry_texts, archived, ledger, **kwargs)
+    return run
+
+
+@_ledger_prefixed
 def take_board(items: Sequence[BoardItem], closed: Sequence[BoardItem], entry_texts: Mapping[str, str],
                archived: Iterable[str], ledger: str, *, today: date | str,
                ids: Sequence[tuple[str, str | None]] = (), own: Iterable[str] = (), owner: str | None = None,
@@ -12659,8 +12681,9 @@ def take_board(items: Sequence[BoardItem], closed: Sequence[BoardItem], entry_te
                                    f"the entry; else run take-board --own {item.id}")
                     continue
             there = text if text is not None else move.gone.get(num)
-            if question and named and not said and there is not None \
-                    and _carried(there, named, True) is None and _lifted_since(there, named, item.added):
+            if question and named and there is not None and _carried(there, named, True) is None \
+                    and (lifted := _lifted_on(there, named, item.added)) \
+                    and not any(x[0] > lifted for x in said):
                 tid = entries(there)[0]["id"]
                 done(item, "lifted", f"answered: {tid}'s {named} was lifted", tid)
                 continue
@@ -12710,10 +12733,8 @@ def part_gates(text: str, ledger: str, ids: Sequence[tuple[str, str | None]], *,
         written.setdefault("ask", e["fields"].get("ask") or e["title"])
         if "answers" in written and "lifts" not in written:
             labels = [split_answer(x)[0] for x in parse_answers_value(written["answers"])]
-            if not any(x.lower() == "go" for x in labels):
-                lifts = [x for x in labels if not is_form(x) and not waiting_only(x)]
-                if lifts:
-                    written["lifts"] = " | ".join(lifts)
+            if lifts := _every_lifting(labels):
+                written["lifts"] = " | ".join(x.replace("|", "\\|") for x in lifts)
         header = [("Priority", e["fields"].get("priority") or "Medium"), ("Type", e["fields"].get("type") or "debt"),
                   ("Added", day), *([("Owner", owner)] if owner else []), ("Kind", "build"), ("Status", "Open"),
                   ("Part of", e["id"]), *([("Id take", nonce)] if nonce else [])]
@@ -12722,7 +12743,9 @@ def part_gates(text: str, ledger: str, ids: Sequence[tuple[str, str | None]], *,
                                     f"{PARTED_NOTE.format(tid=e['id'])[1:]}: one entry takes one person's."),
                             ("Fix", QUESTION_FIX), ("Done when", QUESTION_DONE)],
                            declared_fields=tuple(declared(ledger)[0]))
-        entry = ask_entry(entry, ledger, who, written, today=day)
+        # an answer already given must not read as older than the gate: the part's is logged as added when the gate was
+        asked = _asked_on(text, gate) or first_word(e["fields"].get("added"))
+        entry = ask_entry(entry, ledger, who, written, today=min(asked, day) if _real_day(asked) else day)
         given = _not_yet_given(text, gate, date.fromisoformat(day))
         notes = [PARTED_NOTE.format(tid=e["id"])]
         fields = {"Asks again": (given + timedelta(days=NOT_YET_DAYS)).isoformat()} if given else {}

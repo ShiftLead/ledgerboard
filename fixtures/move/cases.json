@@ -1039,6 +1039,242 @@
     "user_attention/README.md": "# Board\n\nLedgerboard: 3\nPeople: Pat\n",
     "user_attention/2026-01-05-00000001.md": "## Should the export ship now?\n\n**Kind:** decide\n**Added:** 2026-01-05\n**Context:** TD-1 decision (Pat)\n**Due:** 2026-01-20\n**Answers:** Go — I ship it | Hold: <why> — I wait\n**Decided:** 2026-01-06 by Pat — Hold: the totals are wrong\n"
    }
+  },
+  {
+   "name": "parted_gate_decided",
+   "writer": "ledger",
+   "argv": [
+    "take-board",
+    "--board",
+    "user_attention",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json",
+    "--id",
+    "TD-12",
+    "--id",
+    "TD-13"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person; Kind = build | live-check\n",
+    "user_attention/README.md": "# Board\n\nLedgerboard: 3\nPeople: Pat\n",
+    "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Answers:** Go | No\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-02: gate added: decision (Pat)\n- 2026-01-03: gate added: decision (Robin)\n- 2026-01-15: parted: decision (Robin) is asked on TD-011\n",
+    "ledger/TD-011.md": "## TD-011: Ship the export (asked of Robin)\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Robin)\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Answers:** Go | No\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-03: gate added: decision (Robin)\n- 2026-01-15: parted from TD-001, which carried two people's gates\n",
+    "user_attention/2026-01-05-00000001.md": "## Should the export ship now?\n\n**Kind:** decide\n**Added:** 2026-01-05\n**Context:** TD-1 decision (Robin)\n**Answers:** Go | No\n**Decided:** 2026-01-07 by Robin — No\n"
+   }
+  },
+  {
+   "name": "parted_gate_undecided",
+   "writer": "ledger",
+   "argv": [
+    "take-board",
+    "--board",
+    "user_attention",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json",
+    "--id",
+    "TD-12",
+    "--id",
+    "TD-13"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person; Kind = build | live-check\n",
+    "user_attention/README.md": "# Board\n\nLedgerboard: 3\nPeople: Pat\n",
+    "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Answers:** Go | No\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-02: gate added: decision (Pat)\n- 2026-01-03: gate added: decision (Robin)\n- 2026-01-15: parted: decision (Robin) is asked on TD-011\n",
+    "ledger/TD-011.md": "## TD-011: Ship the export (asked of Robin)\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Robin)\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Answers:** Go | No\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-03: gate added: decision (Robin)\n- 2026-01-15: parted from TD-001, which carried two people's gates\n",
+    "user_attention/2026-01-05-00000001.md": "## Should the export ship now?\n\n**Kind:** decide\n**Added:** 2026-01-05\n**Context:** TD-1 decision (Robin)\n**Answers:** Go | No\n"
+   }
+  },
+  {
+   "name": "prefix_decided",
+   "writer": "ledger",
+   "argv": [
+    "take-board",
+    "--board",
+    "user_attention",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json",
+    "--id",
+    "LB-11"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person; Kind = build | live-check\nPrefix: LB\n",
+    "user_attention/README.md": "# Board\n\nLedgerboard: 3\nPeople: Pat\n",
+    "ledger/LB-001.md": "## LB-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Answers:** Go | No\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-02: gate added: decision (Pat)\n",
+    "user_attention/2026-01-05-00000001.md": "## Should the export ship now?\n\n**Kind:** decide\n**Added:** 2026-01-05\n**Context:** LB-1 decision (Pat)\n**Answers:** Go | No\n**Decided:** 2026-01-06 by Pat — No\n"
+   }
+  },
+  {
+   "name": "prefix_undecided",
+   "writer": "ledger",
+   "argv": [
+    "take-board",
+    "--board",
+    "user_attention",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json",
+    "--id",
+    "LB-11"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person; Kind = build | live-check\nPrefix: LB\n",
+    "user_attention/README.md": "# Board\n\nLedgerboard: 3\nPeople: Pat\n",
+    "ledger/LB-001.md": "## LB-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Answers:** Go | No\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-02: gate added: decision (Pat)\n",
+    "user_attention/2026-01-05-00000001.md": "## Should the export ship now?\n\n**Kind:** decide\n**Added:** 2026-01-05\n**Context:** LB-1 decision (Pat)\n**Answers:** Go | No\n"
+   }
+  },
+  {
+   "name": "lifted_after_a_reply",
+   "writer": "ledger",
+   "argv": [
+    "take-board",
+    "--board",
+    "user_attention",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json",
+    "--id",
+    "TD-11",
+    "--id",
+    "TD-12",
+    "--id",
+    "TD-13",
+    "--id",
+    "TD-14"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person; Kind = build | live-check\n",
+    "user_attention/README.md": "# Board\n\nLedgerboard: 3\nPeople: Pat\n",
+    "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Answers:** Go | No\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-02: gate added: decision (Pat)\n- 2026-01-08: gate lifted: decision (Pat) — by Pat; answer \"Go\"\n",
+    "user_attention/2026-01-05-00000001.md": "## Should the export ship now?\n\n**Kind:** decide\n**Added:** 2026-01-05\n**Context:** TD-1 decision (Pat)\n**Answers:** Go | No\n\n**Log:**\n- 2026-01-06: Pat: check the totals first\n"
+   }
+  },
+  {
+   "name": "lifted_then_a_reply",
+   "writer": "ledger",
+   "argv": [
+    "take-board",
+    "--board",
+    "user_attention",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json",
+    "--id",
+    "TD-11",
+    "--id",
+    "TD-12",
+    "--id",
+    "TD-13",
+    "--id",
+    "TD-14"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person; Kind = build | live-check\n",
+    "user_attention/README.md": "# Board\n\nLedgerboard: 3\nPeople: Pat\n",
+    "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Answers:** Go | No\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-02: gate added: decision (Pat)\n- 2026-01-08: gate lifted: decision (Pat) — by Pat; answer \"Go\"\n",
+    "user_attention/2026-01-05-00000001.md": "## Should the export ship now?\n\n**Kind:** decide\n**Added:** 2026-01-05\n**Context:** TD-1 decision (Pat)\n**Answers:** Go | No\n\n**Log:**\n- 2026-01-10: Pat: check the totals first\n"
+   }
+  },
+  {
+   "name": "skipped_item_files",
+   "writer": "ledger",
+   "argv": [
+    "take-board",
+    "--board",
+    "user_attention",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json",
+    "--id",
+    "TD-11",
+    "--id",
+    "TD-12",
+    "--id",
+    "TD-13",
+    "--id",
+    "TD-14"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person; Kind = build | live-check\n",
+    "user_attention/README.md": "# Board\n\nLedgerboard: 3\nPeople: Pat\n",
+    "user_attention/2026-01-05-00000001.md": "## Is this still wanted?\n\nNo header block.\n",
+    "user_attention/2026-01-05-00000002.md": "Words with no heading.\n",
+    "user_attention/notes.md": "## A stray file.\n\n**Added:** 2026-01-05\n"
+   }
+  },
+  {
+   "name": "recommends_another_default",
+   "writer": "ledger",
+   "argv": [
+    "take-board",
+    "--board",
+    "user_attention",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json",
+    "--id",
+    "TD-11",
+    "--id",
+    "TD-12",
+    "--id",
+    "TD-13",
+    "--id",
+    "TD-14"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person; Kind = build | live-check\n",
+    "user_attention/README.md": "# Board\n\nLedgerboard: 3\nPeople: Pat\n",
+    "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Answers:** Go (default) | No\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-02: gate added: decision (Pat)\n",
+    "user_attention/2026-01-05-00000001.md": "## Should the export ship now?\n\n**Kind:** decide\n**Added:** 2026-01-05\n**Context:** TD-1\n**Answers:** Go | No (default)\n\n- **Recommended:** No — the totals are wrong.\n"
+   }
+  },
+  {
+   "name": "links_rebased",
+   "writer": "ledger",
+   "argv": [
+    "take-board",
+    "--board",
+    "user_attention",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json",
+    "--id",
+    "TD-11",
+    "--id",
+    "TD-12",
+    "--id",
+    "TD-13",
+    "--id",
+    "TD-14"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person; Kind = build | live-check\n",
+    "user_attention/README.md": "# Board\n\nLedgerboard: 3\nPeople: Pat\n",
+    "user_attention/2026-01-05-00000001.md": "## Deploy [the worker](../docs/deploy.md).\n\n**Kind:** act\n**Added:** 2026-01-05\n**Due:** 2026-01-20\n\n- **Context:** As [the note](2026-01-05-00000002.md) says, after [the step](2026-01-05-00000003.md).\n- **Caveats:** See [the run book][rb].\n  [rb]: ../docs/run.md\n\n**Log:**\n- 2026-01-06: Pat: per [the note](2026-01-05-00000002.md)\n",
+    "user_attention/2026-01-05-00000002.md": "## **The window** is Friday.\n\n**Kind:** fyi\n**Added:** 2026-01-05\n",
+    "user_attention/2026-01-05-00000003.md": "## Stop the old worker.\n\n**Kind:** act\n**Added:** 2026-01-05\n"
+   }
   }
  ]
 }
