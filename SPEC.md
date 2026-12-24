@@ -581,7 +581,9 @@ or `Doer: team <team>`, beside a `step` alone, read as a board's `Doer:` is; and
 marked `(default)` is the one to take; `**Caveats:**`, what each costs; and `**Covers:** TD-a, TD-b`, beside a
 `decision` alone, the open parts of this entry that carry the same `decision (<person>)` and wait on this one
 question. A **covered part** — one `Part of` the entry, carrying that gate, and listed — needs no Ask, and one it has
-is read by nothing while it is covered.
+is read by nothing while it is covered. Its gate is written, kept and taken off by the writes on the entry that covers
+it (*A covered part's gate goes with the question*), and it takes no write of its own on the gate.
+`covered_parts(entry_text, ledger, parts)` gives an entry's, `parts` the texts of the open entries `Part of` it.
 
 `person_gate(entry_text)` reads all of the above for one entry.
 
@@ -2993,10 +2995,8 @@ writer ran.
 ### Asking, stepping and answering (v4.0)
 
 In a moved ledger (*A moved ledger*) a person's gate, what is written with it and the person's answer are each
-written in **one write to one entry**. Every writer here is refused on a ledger below 4 and on an archived entry.
-None writes a covered part (*A moved ledger*), so an `answer` that lifts, an `applied`, a `found` or a `step` on the entry that covers
-a part with no Ask of its own is refused by the gate and writes nothing, until those writes carry the parts (TD-412).
-The module holds each edit as a pure function of one entry's text and
+written in **one write to one entry**, and with it, in the same write, the entry's covered parts (below). Every writer
+here is refused on a ledger below 4 and on an archived entry. The module holds each edit as a pure function of one entry's text and
 the ledger's preamble (`ask_entry()`, `step_entry()`, `answer_entry()`, `applied_gate()`, `found_gate()`), and `ledger.py` the files
 (`plan_ask`, `plan_step`, `plan_answer`, `plan_applied`, `plan_found`, `plan_new(question=…)`, `plan_new(step=…)`,
 `plan_left_answer`). Words a writer is given are one line each, but for a section's.
@@ -3006,10 +3006,12 @@ the ledger's preamble (`ask_entry()`, `step_entry()`, `answer_entry()`, `applied
 a person `People:` does not list is refused. Each **writes its gate whole**: the sections `Ask`, `Step`,
 `Last step`, `Context`, `Recommended`, `Caveats`, `Lifts` and `Answers` the entry held are taken off and the new
 one's written, in that order, where the first of the old stood (else where `edit` adds a section); `Due`, `Scope`
-and `Doer` are as given, and gone where not given. `**Covers:**` stands through an `ask` and goes with a `step`.
+and `Doer` are as given, and gone where not given. `**Covers:**` is written after `Caveats` where the question gives
+it, stands through an `ask` that does not, and goes with a `step` (*A covered part's gate goes with the question*).
 
 - **The question file** holds sections as an entry does, `**Ask:**` (required, the sentence on its lead's line),
-  and optionally `**Context:**`, `**Recommended:**`, `**Caveats:**`, `**Lifts:**` and `**Answers:**`; any other
+  and optionally `**Context:**`, `**Recommended:**`, `**Caveats:**`, `**Covers:**`, `**Lifts:**` and
+  `**Answers:**`; any other
   section, a second of one, or text before the first lead is refused. `ask` takes `--scope` and `--due`; answers
   that `entry_answers()` refuses are refused. In a ledger whose `Fields:` declares `Ask`, or on an entry holding a
   header `Ask`, the Ask is written to that field.
@@ -3059,7 +3061,7 @@ of the gate, `waiting` among them, whatever its sentence says, and whether or no
 by <session>`, unless an open entry is still `Part of` it or another person's gate is on it. It is **refused** on a
 `decision`, the question being the person's alone; on a look (a step with `Answers:` or `Lifts:`), since whether it
 is right is the person's to say; and where an answer other than **Not clear** (or a `Not answers:` text) stands,
-which `applied` ends. Its pull request is the one that does the step, or one of its own, and takes ordinary review,
+which `applied` ends; and on a covered part, naming the entry that covers it. Its pull request is the one that does the step, or one of its own, and takes ordinary review,
 which reads the evidence the why names; the writer reads none.
 
 **`check-build TD-n --gate G --wrong W --by <host> --id TD-m`** (`plan_check_build`, TD-417) files the gate sweep's
@@ -3068,6 +3070,61 @@ TD-m` to TD-n (ending `, lift closed` where `W` is `closed`), in **one write** o
 `impossible`, `waited` and `closed`, and `--evidence` what was read. TD-m is `Kind: build`, `Priority: Medium`,
 `Type: debt`, blocked by nothing, with `--owner` or the `Owner` most build entries have; `--take` is its `Id take`.
 Refused on a ledger below 4, on a gate TD-n does not carry, and while an entry filed about that gate is still open.
+
+#### A covered part's gate goes with the question
+
+A covered part's gate (*A moved ledger*) is written, kept and taken off by the writes on the entry that covers it,
+each in the one write, so it never outlives the question it waits on. `ledger.py`'s `ask`, `step`, `answer` and
+`applied` read the open entries `Part of` the entry and write them with it; `covered_writes(before, ledger, after,
+parts)` is the same as a pure function of the covering entry's text before and after, and the parts' texts.
+
+| The write on the covering entry | Each covered part |
+|---|---|
+| `ask` with a `Covers` | gains the gate if it has none, logged `gate added: <gate>` |
+| an answer that lifts, `Lift the hold` among them | the gate comes off, logged `gate lifted: <gate> — by <who>; answer "<words>"` as the covering entry's is; a part that has lost it or is archived is passed over |
+| `Not yet`, any other answer | nothing is written: it goes on waiting on the question |
+| `ask` again | stays covered; `--release TD-b` takes its gate off, logged `gate applied` |
+| `applied`, or a `step` in the answered question's place | the gate comes off, logged `gate applied` |
+
+A part's `gate applied` line names whose answer it was: `gate applied: decision (<person>) — by <session>; covered by
+TD-n; <why>`, the why `applied`'s own, `replaced by step (<person>)`, or `the question was asked again without it`.
+The part's `Due`, `Asks again`, `Doer` and `Scope` go with its gate as any gate's do.
+
+- **A `Covers` is refused** (`ask`), naming the id, for one that is no open part of the entry, and, for a part not
+  already covered, one with a `step`, another person's gate, or an answer standing on it, or whose own question
+  covers parts (a covered part asks nothing).
+- **`ask` again** keeps every covered part. A question file that gives no `**Covers:**` leaves the list as it is,
+  less the parts released and those no longer covered. One that gives it must name every covered part it does not
+  release; one that names a released part, or a `--release` of a part that is not covered, is refused. A question of
+  another person's that takes an answered question's place (or that of a person `People:` no longer lists) takes the
+  parts over: each logs `gate applied: <old> — by <session>; covered by TD-n; replaced by <new>` and `gate added:
+  <new>`, and `--session` is required as it is for the covering entry.
+- **A release follows the person's words alone.** `--release`, a `step` in the question's place and `applied` are
+  refused, a covered part among them, where no answer stands on the covering gate, or only **Not clear** (or a `Not
+  answers:` text), whether or not `People:` still lists the person. A release names its session (`--session`), which
+  the part's line records.
+- **The parts let go are printed** (`released` in `--json`), since a session can take one at once if nothing else
+  blocks it. Where the question is over and a part has one left, `ask TD-b` asks it on that part after the write that
+  let it go.
+- **A second gate on the covering entry**, another person's, moves no part, standing first or second: the parts follow
+  the gate they carry. An answer or an `applied` on that one takes it off them; on the other one, they stay as they
+  are. Which gate a write took off, and by what, is read from the Log lines the write added.
+- **A covered part takes no write of its own on the gate**: `answer`, `ask`, `step`, `applied`, `found`, `done`,
+  `design`, `lift` or `set` dropping the decision, and every way of archiving it are refused, naming the entry that
+  covers it. A part the person's words drop is let go first, then archived. An answer whose asker is gone is not
+  written on a covered part but as an entry of its own. A `set` that moves a covered part out from under the entry
+  (its `Part of`) is refused as a gate write is.
+- **Nor does a write of one entry alone leave a part behind**: on the covering entry, a `lift` or `set` that would
+  take off the gate its parts carry, and an `edit` of `Covers` that would drop a covered part, are refused, naming
+  the parts. A gate the parts do not carry is lifted as any is.
+- **Only `ask` on the covering entry covers a part**, since an answer that already stands was not given for it: an
+  `edit` of `Covers` that adds an id is refused, whatever it names, and so is an `edit` or `set`, on the covering entry
+  or the part, or an `ask` on the part, after which a part is covered that was not before. Each refusal says to use
+  `ask`.
+- **An entry with an open covered part is not archived**, as none with an open part is (*The ledger writer*'s
+  `archive`): its parts are let go and archived first, so no gate is left to wait on a question that is gone.
+- A new entry has no parts, so `new --question` refuses a `**Covers:**`, and an answer whose asker is gone is written
+  without one.
 
 **A new entry** (`new`) takes each writer's twin, its Log's `gate added` after any `filed by`:
 - `new --last-step "…"` (with `--look`) files an entry that is only a step: it needs no `--fix`, `--done-when`,

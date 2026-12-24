@@ -32,7 +32,7 @@
     python3 -m ledgerboard.ledger renumber TD-n --id TD-m [--take NONCE] [--also FILE...]
     python3 -m ledgerboard.ledger prefix NAME
   In a moved ledger (SPEC *Asking, stepping and answering*):
-    python3 -m ledgerboard.ledger ask  TD-n --file FILE|- [--person P] [--scope S] [--due D] [--session S]
+    python3 -m ledgerboard.ledger ask  TD-n --file FILE|- [--person P] [--scope S] [--due D] [--session S] [--release TD-m ...]
     python3 -m ledgerboard.ledger step TD-n (--step S | --last-step S) [--look] [--context FILE|-] [--due D]
                                        [--doer D] [--person P] [--session S]
     python3 -m ledgerboard.ledger answer TD-n "words" [--by P] [--gate G] [--until D] [--delegate D] [--also FILE...]
@@ -91,6 +91,7 @@ from collections.abc import Mapping, Sequence
 from datetime import date, datetime, timezone
 
 from . import (
+    ARCHIVED_WORDS,
     CADENCE_FIELDS,
     CHECK_WRONG,
     COMMENT_RE,
@@ -116,6 +117,7 @@ from . import (
     _keyed,
     _left_with_open_parts,
     _line_of,
+    _listed_parts,
     _num,
     _placeheld,
     _prefix_line,
@@ -131,6 +133,8 @@ from . import (
     canonical,
     check,
     check_build,
+    covered_parts,
+    covered_writes,
     declared,
     design_entry,
     done_entry,
@@ -616,6 +620,8 @@ def plan_new(led: Ledger, tid: str | None, title: str, fields: Sequence[tuple[st
                            **{k: step.get(k) for k in ("context", "due", "doer")},
                            last=bool(step.get("last")), look=bool(step.get("look")))
     if question is not None:
+        if question["sections"].get("covers"):
+            raise Refused("a new entry has no parts yet, so its question takes no **Covers:**")
         entry = ask_entry(entry, text, _person(led, person), question["sections"], today=day,
                           scope=question.get("scope"), due=question.get("due"))
     if file is not None:
@@ -871,6 +877,9 @@ def plan_edit(led: Ledger, action: str, tid: str, *, fields: Mapping[str, str] |
             **({"remove": True} if remove else {"words": words})}
         kw["today"] = day  # note's date; edit's (v2.5) only to date a host-log check it makes a new wait
         out = edit_entry(text, action, **kw)
+    if action != "note":
+        _parts_kept(led, text, out)
+        _none_covered_anew(led, text, out)
     if out == text:
         return Plan(action, None, {}, {"id": entries(out)[0]["id"], "notes": []})
     notes = gate(led, {path: out}, base=base, resolve=resolve, today=day)
@@ -887,24 +896,89 @@ def plan_lift(led: Ledger, tid: str, gate_: str, by: str, *, answer: str | None 
     reassign are ``set``'s."""
     path, text = _open_entry(led, tid)
     _moved_set(led, text, {}, suffix)
+    if named := re.fullmatch(r"\s*decision\s*\((.*)\)\s*", gate_, re.IGNORECASE):
+        _part_gate_kept(led, text, [named[1].strip()])
     day = _today(today)
     out = lift_gate(text, gate_, by, answer=answer, evidence=evidence, suffix=suffix, today=day,
                     people=list(people) if people is not None else None, answered_by=answered_by)
+    _parts_kept(led, text, out)
     out = _gate_fields_gone(led, text, out)
     notes = gate(led, {path: out}, base=base, resolve=resolve, today=day)
     return Plan("lift", None, {path: out}, {"id": entries(out)[0]["id"], "notes": notes})
+
+
+def _part_gate_kept(led: Ledger, text: str, gone: Sequence[str]) -> None:
+    """Refused where ``set`` or ``lift`` would take ``gone`` people's decisions off a covered part."""
+    above = _open_parent(led, text)
+    if above is None or format_major(led.texts()[0]) < MOVED_MAJOR:
+        return
+    e, top = entries(text)[0], entries(above)[0]
+    covering = {p.lower() for p in parse_gates(top["blocked_raw"], moved=True)["decisions"]}
+    listed = {_num(x) for x in covered_parts(above, led.texts()[0], [text])}
+    if _num(e["id"]) in listed and {p.lower() for p in gone} & covering:
+        raise Refused(f"{e['id']} is a covered part of {top['id']}, whose question answers for it — press there")
+
+
+def _parts_kept(led: Ledger, text: str, out: str) -> None:
+    """Refused where ``set``, ``lift`` or ``edit``, which write one entry, would leave a part its question covers
+    covered no more: by taking the gate the part carries off it, or the part out of its ``**Covers:**``."""
+    ledger_text = led.texts()[0]
+    if format_major(ledger_text) < MOVED_MAJOR or not _listed_parts(text):
+        return
+    parts = list(_open_parts(led, text).values())
+    still = set(covered_parts(out, ledger_text, parts))
+    if lost := [x for x in covered_parts(text, ledger_text, parts) if x not in still]:
+        raise Refused(f"{entries(text)[0]['id']}'s question covers {', '.join(lost)}, which this write would leave "
+                      "behind — answer it with `answer`; once an answer stands, `applied` or `ask --release` lets a "
+                      "part go")
+
+
+def _none_covered_anew(led: Ledger, text: str, out: str, *, asked: bool = False) -> None:
+    """Refused where a write other than ``ask`` on the covering entry would cover a part: by adding an id to a
+    ``**Covers:**``, or leaving a part covered that was not before, by its own entry or the one it is ``Part of``. An
+    answer that already stands was not given for it. ``asked``: an ``ask``'s write, judged for its entry as a part
+    only, its own parts being ``covered_writes()``'s."""
+    ledger_text = led.texts()[0]
+    if format_major(ledger_text) < MOVED_MAJOR:
+        return
+    top = entries(text)[0]["id"]
+    listed = {} if asked else _listed_parts(out)
+    if added := [listed[n] for n in sorted(listed.keys() - _listed_parts(text).keys())]:
+        raise Refused(f"{top}'s **Covers:** would gain {', '.join(added)}: a part is covered by `ask` on {top}, "
+                      "which checks it — name it in **Covers:** there")
+    gained: list[str] = []
+    if listed:  # the written entry as the one that covers
+        parts = list(_open_parts(led, text).values())
+        was = set(covered_parts(text, ledger_text, parts))
+        gained = [x for x in covered_parts(out, ledger_text, parts) if x not in was]
+    above = _open_parent(led, out)
+    if not gained and above is not None and _num(top) in _listed_parts(above):  # and as a part
+        if covered_parts(above, ledger_text, [out]) and not (
+                above == _open_parent(led, text) and covered_parts(above, ledger_text, [text])):
+            gained, top = [top], entries(above)[0]["id"]
+    if gained:
+        raise Refused(f"{top}'s question would cover {', '.join(gained)}, which it does not now: a part is covered "
+                      f"by `ask` on {top} — name it in **Covers:** there, or first drop it from that list with `edit`")
 
 
 def _moved_set(led: Ledger, text: str, fields: Mapping[str, str], suffix: str | None) -> None:
     """What ``set`` and ``lift`` no longer do in a moved ledger (v4.0): write a board's ending, or drop a step."""
     if format_major(led.texts()[0]) < MOVED_MAJOR:
         return
+    part_of = next((v for k, v in fields.items() if field_key(k) == "part of"), None)
+    if part_of is not None:
+        was, now = (parse_part_of(x)[0] for x in (entries(text)[0]["part_of_raw"], part_of))
+        if was and (not now or _num(now) != _num(was)):
+            _part_gate_kept(led, text, parse_gates(entries(text)[0]["blocked_raw"], moved=True)["decisions"])
     if suffix is not None:
         raise Unusable("--board, --no-board-item and --shared-item are not written in a ledger at "
                        f"{MOVED_MAJOR}: there is no board item to name")
     value = next((v for k, v in fields.items() if field_key(k) == "blocked by"), None)
     if value is None:
         return
+    kept = {p.lower() for p in parse_gates(value, moved=True)["decisions"]}
+    _part_gate_kept(led, text, [p for p in parse_gates(entries(text)[0]["blocked_raw"], moved=True)["decisions"]
+                                if p.lower() not in kept])
     now = {p.lower() for p in parse_gates(value, moved=True)["steps"]}
     gone = [p for p in parse_gates(entries(text)[0]["blocked_raw"], moved=True)["steps"] if p.lower() not in now]
     if gone:
@@ -936,6 +1010,50 @@ def _every_entry(led: Ledger) -> tuple[list[dict], dict[str, str]]:
     return entries(text), files
 
 
+def _open_parts(led: Ledger, text: str) -> dict[str, str]:
+    """{path: text} of the numbered open entries ``Part of`` the entry ``text``."""
+    found = entries(text)
+    if not found:
+        return {}
+    num = _num(found[0]["id"])
+    out = {}
+    for path, archived in _entry_paths(led):
+        if archived or os.path.basename(os.path.dirname(path)) == UNNUMBERED_DIR:
+            continue
+        got = entries(led.files[path])
+        if not got or first_word(got[0]["fields"].get("status")) in ARCHIVED_WORDS:  # passed over as archived
+            continue
+        parent = parse_part_of(got[0]["part_of_raw"])[0]
+        if parent and _num(parent) == num:
+            out[path] = led.files[path]
+    return out
+
+
+def _open_parent(led: Ledger, text: str) -> str | None:
+    """The text of the open entry ``text`` is ``Part of``, or None."""
+    _, above, archived = _parent_of(led, text)
+    return None if archived else above
+
+
+def _covering_write(led: Ledger, action: str, path: str, text: str, out: str, parts: Mapping[str, str], *,
+                    base: Ledger | None, resolve: Resolve | None, day: str, by: str | None = None,
+                    why: str | None = None, release: Sequence[str] = (), **info) -> Plan:
+    """``_one_write()`` for a write that carries the entry's covered parts: ``Plan.info`` holds ``released``, the
+    ids it lets go, where there are any."""
+    ledger_text = led.texts()[0]
+    changed, released = covered_writes(text, ledger_text, out, list(parts.values()), today=day, by=by, why=why,
+                                       release=release)
+    changes = {path: out}
+    for p, t in parts.items():
+        tid = entries(t)[0]["id"]
+        if tid in changed:
+            changes[p] = changed[tid]
+    notes = gate(led, changes, base=base, resolve=resolve, today=day)
+    if released:
+        info["released"] = released
+    return Plan(action, None, changes, {"id": entries(out)[0]["id"], "notes": notes, **info})
+
+
 def waiting_on(led: Ledger, tid: str) -> dict:
     """What waits on an entry: the open entries ``Blocked by`` it, the entry it is ``Part of``, and the open entries
     ``Blocked by`` that one — what a session reads before it writes a last step. An entry with no number yet is
@@ -953,14 +1071,25 @@ def waiting_on(led: Ledger, tid: str) -> dict:
 
 
 def plan_ask(led: Ledger, tid: str, question: str, *, person: str | None = None, scope: str | None = None,
-             due: str | None = None, session: str | None = None, base: Ledger | None = None,
-             resolve: Resolve | None = None, today: str | None = None) -> Plan:
-    """A question written on open entry ``tid`` (``ask_entry()``), ``question`` the question file's text."""
+             due: str | None = None, session: str | None = None, release: Sequence[str] = (),
+             base: Ledger | None = None, resolve: Resolve | None = None, today: str | None = None) -> Plan:
+    """A question written on open entry ``tid`` (``ask_entry()``), ``question`` the question file's text, its covered
+    parts' gates with it (``covered_writes()``). ``release`` names the covered parts it lets go."""
     path, text = _open_entry(led, tid)
     day = _today(today)
-    out = ask_entry(text, led.texts()[0], _person(led, person), question_sections(question), today=day,
-                    scope=scope, due=due, by=session)
-    return _one_write(led, "ask", tid, path, text, out, base=base, resolve=resolve, day=day)
+    ledger_text = led.texts()[0]
+    sections = question_sections(question)
+    parts = _open_parts(led, text)
+    covered = covered_parts(text, ledger_text, list(parts.values()))
+    release = [tid_of(x, _names(led)) for x in release]
+    if "covers" not in sections:  # those covered stay so, but those let go; a dead question's list goes
+        gone = {_num(x) for x in release}
+        sections["covers"] = ", ".join(x for x in covered if _num(x) not in gone)
+    out = ask_entry(text, ledger_text, _person(led, person), sections, today=day, scope=scope, due=due, by=session,
+                    parent=_open_parent(led, text))
+    _none_covered_anew(led, text, out, asked=True)
+    return _covering_write(led, "ask", path, text, out, parts, by=session, release=release, base=base,
+                           resolve=resolve, day=day)
 
 
 def plan_step(led: Ledger, tid: str, sentence: str, *, person: str | None = None, last: bool = False,
@@ -971,9 +1100,10 @@ def plan_step(led: Ledger, tid: str, sentence: str, *, person: str | None = None
     path, text = _open_entry(led, tid)
     day = _today(today)
     out = step_entry(text, led.texts()[0], _person(led, person), sentence, today=day, last=last, look=look,
-                     context=context, due=due, doer=doer, by=session)
+                     context=context, due=due, doer=doer, by=session, parent=_open_parent(led, text))
     info = {"waiting_on": waiting_on(led, tid)} if last else {}
-    return _one_write(led, "step", tid, path, text, out, base=base, resolve=resolve, day=day, **info)
+    return _covering_write(led, "step", path, text, out, _open_parts(led, text), by=session, base=base,
+                           resolve=resolve, day=day, **info)
 
 
 def _part_open(led: Ledger, tid: str) -> bool:
@@ -1005,12 +1135,14 @@ def plan_answer(led: Ledger, tid: str, words: str, by: str | None = None, *, gat
     path, text = _open_entry(led, tid, "archived already")
     day = _today(today)
     by = _person(led, by)
-    out, got = answer_entry(text, led.texts()[0], words, by, today=day, gate=gate_, until=until, delegate=delegate)
+    out, got = answer_entry(text, led.texts()[0], words, by, today=day, gate=gate_, until=until, delegate=delegate,
+                            parent=_open_parent(led, text))
     tid = entries(out)[0]["id"]
     info = {"outcome": got["outcome"], "gate": got["gate"],
             "archived": got["last"] and not _part_open(led, tid) and not _gate_left(out)}
     if not info["archived"]:
-        return _one_write(led, "answer", tid, path, text, out, base=base, resolve=resolve, day=day, **info)
+        return _covering_write(led, "answer", path, text, out, _open_parts(led, text), base=base, resolve=resolve,
+                               day=day, **info)
     return _archived_by_step(led, "answer", tid, path, out, f"last step done — by {by}", also=also, base=base,
                              resolve=resolve, day=day, **info)
 
@@ -1028,7 +1160,7 @@ def plan_found(led: Ledger, tid: str, why: str, session: str, *, gate_: str | No
     in the same write as ``plan_answer()``'s does. ``Plan.info`` holds ``gate`` and ``archived``."""
     path, text = _open_entry(led, tid, "archived already")
     day = _today(today)
-    out, got = found_gate(text, led.texts()[0], session, why, today=day, gate=gate_)
+    out, got = found_gate(text, led.texts()[0], session, why, today=day, gate=gate_, parent=_open_parent(led, text))
     tid = entries(out)[0]["id"]
     info = {"gate": got["gate"], "archived": got["last"] and not _part_open(led, tid) and not _gate_left(out)}
     if not info["archived"]:
@@ -1042,8 +1174,9 @@ def plan_applied(led: Ledger, tid: str, why: str, session: str, *, gate_: str | 
     """An answered gate taken off open entry ``tid``, its answer acted on (``applied_gate()``)."""
     path, text = _open_entry(led, tid)
     day = _today(today)
-    out = applied_gate(text, led.texts()[0], session, why, today=day, gate=gate_)
-    return _one_write(led, "applied", tid, path, text, out, base=base, resolve=resolve, day=day)
+    out = applied_gate(text, led.texts()[0], session, why, today=day, gate=gate_, parent=_open_parent(led, text))
+    return _covering_write(led, "applied", path, text, out, _open_parts(led, text), by=session, why=why, base=base,
+                           resolve=resolve, day=day)
 
 
 def _parent_of(led: Ledger, text: str) -> tuple[str | None, str | None, bool]:
@@ -1127,6 +1260,7 @@ def _offerable(sections: Mapping[str, str], tid: str) -> dict[str, str]:
     form and a waiting-only label; and without answers that still cannot be offered, since the person's words are
     never refused over them."""
     out = dict(sections)
+    out["covers"] = ""  # an answered question holds no part: what it covered is the session's to read
     if "answers" in out and "lifts" not in out:
         labels = [split_answer(x.strip())[0] for x in parse_answers_value(out["answers"])]
         if lifts := " | ".join(x for x in labels if x and not is_form(x) and not waiting_only(x)):
@@ -1179,6 +1313,9 @@ def plan_left_answer(led: Ledger, person: str, question: str, words: str, *, abo
         asks = _line_of(asks) if asks is not None else (entries(text)[0]["fields"].get("ask") or "")
         same = holds == [("decision", person.lower())] and _fold_words(asks) == _fold_words(sections["ask"])
         why_new = f"{about} is archived" if archived else f"{about} asks something else already"
+        above = None if archived else _open_parent(led, text)
+        if above is not None and _num(about) in {_num(x) for x in covered_parts(above, ledger_text, [text])}:
+            same, holds, why_new = False, holds or [("decision", person.lower())], f"{about} is a covered part"
         if not archived and (same or not holds):
             out = answered(text, not holds, _offerable(sections, about))
             return _one_write(led, "left-answer", about, path, text, out, base=base, resolve=resolve, day=day,
@@ -1888,7 +2025,9 @@ def _write_parser(cmd: str) -> argparse.ArgumentParser:
             ap.add_argument("--answered-by", choices=("owner", "any"), help="the board's Answered by:")
         elif cmd == "ask":
             ap.add_argument("--file", required=True, metavar="FILE", help="the question file, or - for stdin: **Ask:**, "
-                            "and optionally **Context:**, **Recommended:**, **Caveats:**, **Lifts:**, **Answers:**")
+                            "and optionally **Context:**, **Recommended:**, **Caveats:**, **Covers:**, **Lifts:**, **Answers:**")
+            ap.add_argument("--release", nargs="+", action="extend", default=[], metavar="TD-n",
+                            help="covered parts the question lets go, once the person's answer is in")
             ap.add_argument("--person", help="who is asked")
             ap.add_argument("--scope", help="the scope a delegate may answer it under")
             ap.add_argument("--due", help="the day the answer is wanted by")
@@ -2011,6 +2150,7 @@ def _build(cmd: str, a: argparse.Namespace, resolve: Resolved) -> Plan:
                            "--section Location (an empty --location still removes the header field)")
     if cmd == "ask":
         return plan_ask(led, a.id, _read_src("--file", a.file), person=a.person, scope=a.scope, due=a.due,
+                        release=a.release,
                         session=a.session, base=base, resolve=resolve, today=a.today)
     if cmd == "step":
         context = _read_src("--context", a.context) if a.context is not None else None
@@ -2208,6 +2348,8 @@ def run_write(cmd: str, argv: list[str]) -> int:
                               ("waits on that one", on["parent_blocked"])):
                 if got:
                     print(f"check — {what}: {', '.join(got)}", file=sys.stderr)
+        if let_go := plan.info.get("released"):
+            print(f"check — lets go: {', '.join(let_go)} (read each: a session can take it at once)", file=sys.stderr)
         for w in plan.info.get("warnings", []):
             print(f"note — a link left as it was: {w}", file=sys.stderr)
         for m in plan.info.get("mentions", []):
