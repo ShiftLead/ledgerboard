@@ -112,9 +112,56 @@ def _prefix_of(tid: str) -> str:
     return tid.split("-", 1)[0]
 
 
+UNNUMBERED_DIR = "unnumbered"  # a moved ledger's entries with no number yet, one file each (v4.0)
+UNNUMBERED_FILE_RE = re.compile(r"(?P<day>\d{4}-\d{2}-\d{2})-(?P<nonce>[0-9a-f]{8})\.md")  # matched whole
+# the heading of such a file as load() gives it: the module's own comment below it names the file
+UNNUMBERED_RE = re.compile(rf"^## (?P<title>[^\n]*)\n<!-- ledgerboard: (?P<file>{UNNUMBERED_DIR}/"
+                           r"(?P<day>\d{4}-\d{2}-\d{2})-(?P<nonce>[0-9a-f]{8})\.md) -->(?=\n|\Z)", re.MULTILINE)
+
+
+def _numbered_part(text: str) -> str:
+    """``text`` up to its first entry with no number yet: such a file's lines are never the preamble's."""
+    m = UNNUMBERED_RE.search(text)
+    return text[: m.start()] if m else text
+
+
+def _stand_in(name: str) -> str:
+    """The stand-in id of the file ``name``, ``<YYYY-MM-DD>-<8 hex>.md``."""
+    m = UNNUMBERED_FILE_RE.fullmatch(name)
+    return f"{TD_PREFIX}-{m['day'].replace('-', '')}{int(m['nonce'], 16):010d}"
+
+
+def _placeheld(text: str) -> tuple[str, dict[str, str]]:
+    """(``text`` with each entry with no number yet headed by a stand-in id, {stand-in: its file}), so that the
+    readers of entries read it too. A stand-in is 18 digits made from the file's name: no counter gives one, and one
+    file has the same stand-in in both states an edit is judged by."""
+    files: dict[str, str] = {}
+
+    def held(m: re.Match) -> str:
+        stand_in = _stand_in(f"{m['day']}-{m['nonce']}.md")
+        files[stand_in] = m["file"]
+        return f"## {stand_in}: {m['title']}"
+    return UNNUMBERED_RE.sub(held, text), files
+
+
+def unnumbered_problem(text: str) -> str | None:
+    """Why ``text`` is not one entry with no number yet, or None: it opens with its one ``## <title>`` heading, no
+    id in it, the only ``## `` line outside its HTML comments, and every comment is closed."""
+    head = text.split("\n", 1)[0].rstrip("\r")
+    if not head.startswith("## ") or not head[3:].strip() or "<!--" in head:
+        return "it must open with a `## <title>` heading"
+    if HEADING_RE.match(head):
+        return "its heading is its title alone, with no id"
+    if text.count("<!--") != len(COMMENT_RE.findall(text)):
+        return "an HTML comment is not closed in the file"
+    if len(SECTION_RE.findall(COMMENT_RE.sub("", text))) != 1:
+        return "it holds a second `## ` heading — a file is one entry"
+    return None
+
+
 def _ledger_preamble(text: str) -> str:
     """The text above a ledger's first entry, HTML comments dropped."""
-    text = COMMENT_RE.sub("", text or "")
+    text = COMMENT_RE.sub("", _numbered_part(text or ""))
     first = HEADING_RE.search(text)
     return text[: first.start() if first else len(text)]
 
@@ -346,7 +393,7 @@ def _untitled_header(body: str) -> tuple[dict[str, str], list[str], int]:
 
 def declared(text: str) -> tuple[dict[str, tuple[str, ...]], list[str]]:
     """The preamble's ``Fields:`` vocabularies ({key: values}) and flags for what it cannot read."""
-    text = COMMENT_RE.sub("", text)
+    text = COMMENT_RE.sub("", _numbered_part(text))
     first = HEADING_RE.search(text)
     pre = text[: first.start() if first else len(text)]
     vocab: dict[str, tuple[str, ...]] = {}
@@ -371,7 +418,7 @@ def declared(text: str) -> tuple[dict[str, tuple[str, ...]], list[str]]:
 
 def declarations(text: str) -> list[str]:
     """The raw ``Fields:`` lines of the preamble, in order — what ``check`` compares across an edit."""
-    text = COMMENT_RE.sub("", text)
+    text = COMMENT_RE.sub("", _numbered_part(text))
     first = HEADING_RE.search(text)
     return FIELDS_DECL_RE.findall(text[: first.start() if first else len(text)])
 
@@ -931,7 +978,26 @@ def pickable(ledger: str, archive: str, resolve: Resolve | None = None, undeclar
     **Pick order is the rank** (SPEC *The rank*): ``rank_text`` is the rank file's text (None or
     "": no lines), ``repo`` the last component of an implicit key. Each record carries its ``key``
     (its line's, else its implicit key) and its ``card_key``; entries sort by card, then within a
-    card by dependency (after its blockers and its parts), then key."""
+    card by dependency (after its blockers and its parts), then key.
+
+    An entry with no number yet (v4.0) has no record, and is never offered; it is an open part of the entry it is
+    ``Part of`` all the same, so that one is not pickable, and ``parts_open`` and the flags name its file."""
+    ledger, files = _placeheld(ledger)
+    got = _pickable(ledger, archive, resolve, undeclared, rank_text, repo, today, hidden=files)
+    if not files:
+        return got
+    for r in got["entries"]:
+        r["parts_open"] = [files.get(t, t) for t in r["parts_open"]]
+        r["parts_gates"] = {g: [files.get(t, t) for t in kids] for g, kids in r["parts_gates"].items()}
+    got["flag_recs"] = [_named(r, files) for r in got["flag_recs"]]
+    got["flags"] = [r["text"] for r in got["flag_recs"]]
+    return got
+
+
+def _pickable(ledger: str, archive: str, resolve: Resolve | None, undeclared: bool, rank_text: str | None,
+              repo: str, today: date | str, hidden: Mapping[str, str]) -> dict:
+    """``pickable()``, worked out, of a ledger text with no unmarked entry left. An entry of ``hidden`` (one with no
+    number yet) is judged and holds its parent, and has no record and no place in a card."""
     try:
         day = utc_day(today, "pickable()'s today")
     except Refused as why:
@@ -1140,7 +1206,9 @@ def pickable(ledger: str, archive: str, resolve: Resolve | None = None, undeclar
                 if kid not in carriers:  # a gate written twice on one part is one carrier
                     carriers.append(kid)
         by_id[par]["parts_gates"] = pg
-    order = _card_order(live, keys, lined, parent_of, names)
+    order = _card_order([e for e in live if e["id"] not in hidden], keys, lined,
+                        {c: p for c, p in parent_of.items() if c not in hidden}, names)
+    pick, blocked = ([r for r in lst if r["id"] not in hidden] for lst in (pick, blocked))
     for r in pick + blocked:
         r["card_key"] = order[r["id"]][1]
     for lst in (pick, blocked):
@@ -1239,14 +1307,56 @@ def check(ledger: str, archive: str, old: str | None = None, resolve: Resolve | 
     ``today`` is ``pickable()``'s (v2.4): the UTC date, required. A ledger that declares 4 adds the flags of SPEC
     *A moved ledger* (v4.0).
 
+    An entry with no number yet (v4.0) is judged as an open entry is, its flags' ``id`` its file, and an entry that
+    names one is flagged ``names-unnumbered``.
+
     Inside a run (``one_run()``) a state already judged is not judged again."""
+    ledger, files = _placeheld(ledger)
+    if old is not None:
+        old, gone = _placeheld(old)
+        files = {**gone, **files}
     with one_run():
         run = _RUN.get()
         state = (ledger, archive, old, id(resolve), rank_text, today)
         kept = run.judged.get(state)
         if kept is None:  # the resolver is kept with its flags, so no other object takes its id during the run
-            kept = run.judged[state] = (resolve, _judge(ledger, archive, old, resolve, rank_text, today))
-        return [dict(r) for r in kept[1]]
+            kept = run.judged[state] = (resolve, _judge(ledger, archive, old, resolve, rank_text, today)
+                                        + _naming_records(ledger, files, old))
+        return [_named(r, files) for r in kept[1]]
+
+
+def _named(record: Mapping, files: Mapping[str, str]) -> dict:
+    """A flag with each stand-in id put back to its file."""
+    out = dict(record)
+    for stand_in, file in files.items():
+        if out["id"] == stand_in:
+            out["id"] = file
+        out["text"] = out["text"].replace(stand_in, file)
+    return out
+
+
+def _naming_records(ledger: str, files: Mapping[str, str], old: str | None) -> list[dict]:
+    """``names-unnumbered``: an open entry that writes the name of a file in ``unnumbered/``. Nothing may name such
+    an entry, since the name goes when its number is given. Standing where the edit left the entry's text alone."""
+    if not files:
+        return []
+    texts = _entry_texts(ledger)
+    here = {stand_in: file for stand_in, file in files.items() if stand_in in texts}
+    before = _entry_texts(old) if old is not None else {}
+    was = _old_ids(texts, before)
+    out = []
+    for tid, text in texts.items():
+        for stand_in, file in here.items():
+            name = file.rpartition("/")[2].removesuffix(".md")
+            if stand_in == tid or name not in text:
+                continue
+            standing = old is not None and tid in was \
+                and _after_id(before[was[tid]], was[tid]).strip() == _after_id(text, tid).strip()
+            level, mark = ("info", "ℹ") if standing else ("error", "⚠")
+            out.append({"level": level, "id": tid, "field": "blocked by", "kind": "names-unnumbered",
+                        "text": f"{mark} {tid}: names {file}, which has no number yet — nothing may name it until it "
+                                "has one", "standing": standing})
+    return out
 
 
 def _judge(ledger: str, archive: str, old: str | None, resolve: Resolve | None, rank_text: str | None,
@@ -1440,7 +1550,10 @@ def _after_id(text: str, tid: str) -> str:
 
 def _left_with_open_parts(old: str, ledger: str) -> list[dict]:
     """``archive-open-parts`` (v2.2): each id in ``old`` and not in ``ledger`` (by number) that an open
-    entry of ``ledger`` is still Part of — the parent archived, or renumbered, ahead of its parts."""
+    entry of ``ledger`` is still Part of — the parent archived, or renumbered, ahead of its parts. An entry with no
+    number yet is such a part, named by its file."""
+    old, _ = _placeheld(old)
+    ledger, files = _placeheld(ledger)
     live = entries(ledger)
     names = prefixes(ledger)
     now = {_num(e["id"]) for e in live}
@@ -1452,7 +1565,7 @@ def _left_with_open_parts(old: str, ledger: str) -> list[dict]:
     for e in live:
         par = parse_part_of(e["part_of_raw"])[0]
         if par and _num(par) in left and _prefix_of(par) in names:
-            parts.setdefault(_num(par), []).append(e["id"])
+            parts.setdefault(_num(par), []).append(files.get(e["id"], e["id"]))
     return [{"level": "error", "id": left[n], "field": "part of", "kind": "archive-open-parts", "standing": False,
              "text": f"⚠ {left[n]}: left the ledger while {', '.join(ps)} {'is' if len(ps) == 1 else 'are'} still "
                      "Part of it — archive its parts first, or point their Part of at its new id or another parent"}
@@ -5390,6 +5503,21 @@ def _dir_text(path: str, names: list[str], read: Read, head: str | None = None) 
     return _joined(head, [t for t in (read(_sub(path, n)) for n in _entry_names(names)) if t is not None])
 
 
+def _unnumbered_texts(path: str, ls: Ls, read: Read) -> list[str]:
+    """The well-formed files of ``unnumbered/``, in name order, each with the comment naming it below its heading."""
+    d = _sub(path, UNNUMBERED_DIR)
+    out = []
+    for n in sorted(ls(d) or []):
+        if not UNNUMBERED_FILE_RE.fullmatch(n):
+            continue
+        text = (read(_sub(d, n)) or "").replace("\r\n", "\n")
+        if unnumbered_problem(text):
+            continue
+        head, _, rest = text.partition("\n")
+        out.append(f"{head}\n<!-- ledgerboard: {UNNUMBERED_DIR}/{n} -->\n{rest}")
+    return out
+
+
 def load(path: str, ls: Ls, read: Read) -> tuple[str, str]:
     """(ledger text, archive text) of the ledger at ``path``, whichever major it is written in.
 
@@ -5398,13 +5526,20 @@ def load(path: str, ls: Ls, read: Read) -> tuple[str, str]:
     the text a v1 ledger would hold without its summary table; ``archive/`` gives the archive's the
     same way. Every parser here reads that text unchanged. The module opens no file: ``ls`` and
     ``read`` are the caller's (a file system, or one ``git ls-tree`` and ``git cat-file --batch`` at
-    a revision), so a read at a commit is the same call. A missing file reads as empty."""
+    a revision), so a read at a commit is the same call. A missing file reads as empty.
+
+    A moved ledger's entries with no number yet (v4.0, ``unnumbered/``) end the ledger text, in file-name order, each
+    under its own ``## <title>`` heading and a comment naming its file. The readers of numbered entries pass them by;
+    ``check()`` and ``person_needs()`` read them. A file ``unnumbered_problem()`` faults is left out."""
     names = ls(path)
     if names is None:
         return read(path) or "", read(archive_path(path)) or ""
     arch = _sub(path, LEDGER_ARCHIVE)
-    return (_dir_text(path, names, read, head=read(_sub(path, LEDGER_README))),
-            _dir_text(arch, ls(arch) or [], read))
+    readme = read(_sub(path, LEDGER_README))
+    text = _dir_text(path, names, read, head=readme)
+    if readme and format_major(readme) >= MOVED_MAJOR:
+        text = _joined(text, _unnumbered_texts(path, ls, read))
+    return text, _dir_text(arch, ls(arch) or [], read)
 
 
 def entry_path(path: str, tid: str, ls: Ls) -> str | None:
@@ -5600,6 +5735,16 @@ def v2_problems(path: str, ls: Ls, read: Read) -> list[str]:
                     or _prefix_of(first.group(1)) != _prefix_of(n):
                 out.append(f"{rel}: must open with its one `## {_prefix_of(n)}-{want}:` heading "
                            f"(found {', '.join(h[0] for h in heads) or 'none'})")
+    d = _sub(path, UNNUMBERED_DIR)
+    moved = format_major(read(_sub(path, LEDGER_README)) or "") >= MOVED_MAJOR
+    for n in sorted((ls(d) or []) if moved else []):
+        if not n.endswith(".md") or n == LEDGER_README:
+            continue
+        rel = _sub(d, n)
+        why = "its name must be <YYYY-MM-DD>-<8 hex>.md" if not UNNUMBERED_FILE_RE.fullmatch(n) \
+            else unnumbered_problem(read(rel) or "")
+        if why:
+            out.append(f"{rel}: {why}")
     return out
 
 
@@ -6430,15 +6575,20 @@ def archive_plan(ledger: str, archive: str, tid: str, *, superseded_by: str | No
       Resolved: refused when it names no entry (or one the resolver cannot answer), ends in Dropped or in a
       Status word this reader does not know (TD-039), loops,
       or is ``tid`` itself or one of its dependents (which would block on itself). ``rewire``: the
-      dependents, each to get ``edit_entry(…, "rename_ref", old=tid, new=successor)`` in the same change."""
+      dependents, each to get ``edit_entry(…, "rename_ref", old=tid, new=successor)`` in the same change.
+
+    A dependent with no number yet (v4.0) is named, in ``rewire`` and in a refusal, by its file,
+    ``unnumbered/<name>.md``."""
+    ledger, files = _placeheld(ledger)
     if not _is_id(tid) or not any(_num(e["id"]) == _num(tid) for e in entries(ledger)):
         raise Refused(f"{tid!r} names no open entry")
     deps = dependents(ledger, tid)
+    named = [files.get(d, d) for d in deps]
     if dropped and superseded_by is not None:
         raise Refused("an entry is dropped or superseded, not both")
     if dropped:
         if deps:
-            raise Refused(f"{tid} cannot be dropped while {', '.join(deps)} {'is' if len(deps) == 1 else 'are'} "
+            raise Refused(f"{tid} cannot be dropped while {', '.join(named)} {'is' if len(deps) == 1 else 'are'} "
                           f"Blocked by it — decide each first: drop the blocker, or block it on what replaces {tid}")
         return {"successor": None, "rewire": []}
     if superseded_by is None:
@@ -6466,7 +6616,7 @@ def archive_plan(ledger: str, archive: str, tid: str, *, superseded_by: str | No
         raise Refused(f"the successor {end} {what}{via} — a successor exists, open or Resolved")
     own = [d for d in deps if "#" not in end and _num(d) == _num(end)]
     if own:
-        raise Refused(f"{own[0]} is Blocked by {tid} and is its successor: it would block on itself — name another "
+        raise Refused(f"{files.get(own[0], own[0])} is Blocked by {tid} and is its successor: it would block on itself — name another "
                       "successor, or take the blocker off it first")
     if "#" not in end:  # a successor that waits, through its own blockers, on a dependent would close a loop
         edges = {_num(e["id"]): [_num(x) for x in parse_gates(e["blocked_raw"])["ids"] if "#" not in x]
@@ -6476,12 +6626,12 @@ def archive_plan(ledger: str, archive: str, tid: str, *, superseded_by: str | No
             n = todo.pop()
             for m in edges.get(n, []):
                 if m in dep_nums:
-                    raise Refused(f"the successor {end} waits on {dep_nums[m]}, which is Blocked by {tid}: rewired, "
+                    raise Refused(f"the successor {end} waits on {files.get(dep_nums[m], dep_nums[m])}, which is Blocked by {tid}: rewired, "
                                   "they would block on each other — name another successor, or untangle them first")
                 if m not in seen and m != _num(tid):
                     seen.add(m)
                     todo.append(m)
-    return {"successor": end, "rewire": deps}
+    return {"successor": end, "rewire": named}
 
 
 # ---------------------------------------------------------------------------------------------
@@ -10998,7 +11148,7 @@ def format_major(text: str) -> int:
     """The major version a ledger or board declares on its `Ledgerboard: N` preamble line (before its
     first entry or item); 1 when none. A reader calls ``version_problem`` before it trusts what it
     parsed."""
-    pre = COMMENT_RE.sub("", text)
+    pre = COMMENT_RE.sub("", _numbered_part(text))
     first = re.search(r"^(?:## [A-Z]{2,6}-\d+:|\s*-\s*\[[ xX]\]\s)", pre, re.MULTILINE)  # the first entry or item
     m = VERSION_RE.search(pre[: first.start() if first else len(pre)])
     return int(m.group(1)) if m else 1
@@ -11037,9 +11187,18 @@ def person_needs(entries: Iterable[str], today: date | str, resolve: Resolve | N
     ``entries`` are the ledger's and the archive's texts, as ``sweep()`` takes them; the ledger's version and its
     ``Not answers:`` are read from the text that declares it, so pass the ledger as ``load()`` gives it, its
     preamble with it. ``today`` is the UTC date; ``resolve`` is ``pickable()``'s resolver, asked whether a
-    ``<repo>#TD-n`` blocker is in flight (one that raises propagates; with none, another repo's entry is not)."""
+    ``<repo>#TD-n`` blocker is in flight (one that raises propagates; with none, another repo's entry is not).
+
+    An entry with no number yet (a moved ledger's) has its records too, ``id`` its file (``unnumbered/<name>.md``),
+    after the numbered entries' and in file-name order."""
     day = date.fromisoformat(utc_day(today, "person_needs()'s today"))
-    entries = list(entries)
+    files: dict[str, str] = {}
+    held = []
+    for t in entries:
+        t, found = _placeheld(str(t or ""))
+        held.append(t)
+        files.update(found)
+    entries = held
     ledger = next((t for t in entries if format_major(t) >= MOVED_MAJOR), None)
     moved = ledger is not None
     declared = ledger_not_answers(ledger) if moved else None
@@ -11083,6 +11242,7 @@ def person_needs(entries: Iterable[str], today: date | str, resolve: Resolve | N
                     record["state"] = "early"
                 sentence = record["sentence"] if moved else _entry_ask(raws[num], "")
                 record["sentence"] = sentence or e["title"] or f"{e['id']} waits on {gate}"
+                record["id"] = files.get(record["id"], record["id"])
                 out.append(record)
     return out
 
