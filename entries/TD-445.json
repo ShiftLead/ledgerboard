@@ -2,19 +2,19 @@
  "id": "TD-445",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "build",
- "holder": "ao-ledgerboard-build-td-445",
+ "stage": "review",
+ "holder": null,
  "branch": "build-td-445",
  "pr": 796,
- "entered_at": "2026-12-24T21:52:36Z",
+ "entered_at": "2026-12-24T22:48:27Z",
  "counts": {
-  "build:work-pushed": 3,
+  "build:work-pushed": 4,
   "review:changes-wanted": 1,
   "review:ship": 2,
   "protected-read:changes-wanted": 2
  },
- "moves": 8,
- "offers": 1,
+ "moves": 9,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -408,6 +408,55 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T21:52:36Z"
+  },
+  {
+   "from": "build",
+   "outcome": "work-pushed",
+   "reason": "Fixed the blocking finding: --put-back now compares an entry's header Ask, with a test, a fixture and the SPEC row. TD-448 filed. Precheck green on ba73d525.",
+   "by": "ao-ledgerboard-build-td-445",
+   "to": "review",
+   "head": "ba73d525db5b4d9748675cf4421075af08249965",
+   "run": {
+    "session": "ao-ledgerboard-build-td-445",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T22:20:30Z",
+    "ended": "2026-12-24T22:48:27Z",
+    "models": {
+     "claude-sonnet-5-6": {
+      "cache_read": 2101286,
+      "cache_write": 93362,
+      "input": 50,
+      "output": 14984,
+      "turns": 25,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.7335
+      }
+     }
+    },
+    "spent_before": {
+     "claude-sonnet-5-6": {
+      "input": 196,
+      "output": 107405,
+      "cache_read": 14472226,
+      "cache_write": 514262,
+      "turns": 94,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 4.5787
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T22:48:27Z"
   }
  ],
  "intent": null,
