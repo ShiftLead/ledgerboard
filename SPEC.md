@@ -3235,7 +3235,8 @@ the command says how many and writes nothing.
   of` it, `<title> (asked of <person>)`, with the entry's Ask, Context, Recommended, Caveats, Lifts and Answers (its
   title where it has no Ask; with no Lifts, those of a question's own entry, below; with no Answers, the plain
   answers below), `Kind: build`, the question's Fix
-  and Done when (below), and the Log note `parted from TD-n, which carried two people's gates`. The part's `gate added`
+  and Done when (below), and the Log note `parted from TD-n, which carried two people's gates`, with a second, `offers
+  the plain answers, none being written on the entry it was parted from`, where it was given them. The part's `gate added`
   is dated as the gate was last added or asked again (else the entry's `Added`), so what was said on it since is not
   older than it. A *Not yet* that stands on the gate goes with its `kept waiting` line, under the date it has, so a reply
   given before it leaves the part's `Asks again:` standing. The first entry loses that gate and logs `parted: <gate> is asked on TD-m`. Each is printed for the
@@ -3259,8 +3260,9 @@ ledger's `People:` or of the board's, else `--person`. A named person `People:` 
 
 A question **asks the entry's own** where the entry carries a `decision` of its person, the item's question (its
 detail block's **Question**, else its words) is the entry's Ask word for word (whitespace and a closing period aside),
-and its answers have the labels of the entry's, in order, or the entry has none written. The first row that fits is the
-item's:
+and its answers have the labels of the entry's, in order, or the entry has none written. A part whose Log says it was
+given the plain answers, and which still offers just those, has none written here: the item need not offer the same.
+The first row that fits is the item's:
 
 | The item | Where it goes | `rows` |
 |---|---|---|
@@ -3281,7 +3283,9 @@ The two home lines are recognised by their words: *The built-in seat for … sto
 offered again.* and *The audit … of team … stopped in its run…: … Its next run comes on its clock.*
 
 **Onto a question's entry** goes what only the item has: its answers and their `Lifts` where the entry has no Answers
-(else its `(default)` mark, and its own `Lifts` where the entry has none), **Recommended** and **Caveats** where the entry has none (a Recommended keeps the answer's label it
+(else its `(default)` mark, and its own `Lifts` where the entry has none; on a part that still offers the plain
+answers, the item's answers take their place, with the `Lifts` of a question's own entry, and where the item has none
+that an entry can offer with one that lifts, the plain ones stay and the item's are kept in its Context), **Recommended** and **Caveats** where the entry has none (a Recommended keeps the answer's label it
 opens with where the entry marks another answer `(default)`), its context, `Due:` and `Scope:`, and of
 its `Parts:` those that are open parts of the entry and carry the gate, as **Covers**. **Where the entry has its own
 and the item's differs, the entry's stands** and the item's is written in the entry's Context, a line each that opens
@@ -4468,7 +4472,8 @@ answer whose asker is gone, each on a ledger at 4 alone; `delegate_problem()` ju
 answering*): `take-board`'s entry of its own for a question, the part `migrate-body` parts and the writer for an
 answer whose asker is gone write `**Answers:** Go | Not yet` and `**Lifts:** Go` where the question has no answers
 an entry can offer, so the merge check no longer refuses the entry `gate-no-lift`. An entry already written
-without them is not changed: write its question again with `ledger.py ask`.
+without them is not changed: write its question again with `ledger.py ask`. A part given them for having none still
+takes the board's question for the same person, whose answers replace them.
 
 **v4.0 takes a lifted gate's fields off** (TD-419; *Lifting a gate*): in a ledger at 4, a `set` or a `lift` that
 leaves an entry with no person's gate takes `Due`, `Asks again`, `Doer` and `Scope` off it, where it left them. A
