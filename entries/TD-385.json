@@ -2,22 +2,29 @@
  "id": "TD-385",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-385",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-385",
  "pr": 763,
- "entered_at": "2026-12-24T02:21:57Z",
+ "entered_at": "2026-12-24T02:25:44Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:changes-wanted": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "d64f8d6b6bb6238a0c95482fcd34d67cbd89efce",
+   "stage": "review",
+   "outcome": "changes-wanted"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T02:21:57Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Read at d64f8d6b. Unit tests, fixtures and ruff pass; four of the five new fixtures fail on the base code (set_comment_replaced passes there, as it should: it pins unchanged behaviour). 1. BLOCKING (regression) - ledgerboard/ledger.py:593-594, _keep_blocked_comments() in ledgerboard/__init__.py: a comment the caller repeats in the value is written twice. On `**Blocked by:** decision (Robin), event (ships) <!-- c1 -->`, `set TD-1 --blocked-by \"event (ships) <!-- c1 -->\" --by Robin` exits 0 and writes `event (ships) <!-- c1 --> <!-- c1 -->`; the base writes `event (ships) <!-- c1 -->`. The same with `--blocked-by \"<!-- c1 -->\"` when the last item goes. Copying the field and deleting the decision is how a caller kept the comment before this change. edit_entry() accepts that value because it equals the field as lift_gate() left it, then the helper appends the old comments unconditionally. Fix: append only the old comments the written value does not already hold (or refuse a value holding one), with a fixture for this case, and say which in SPEC.md's new sentence. 2. Minor - the set route's own text still says without qualification that an empty value removes the field: SPEC.md:2557 (The ledger writer), plan_edit()'s docstring (ledgerboard/ledger.py:552) and the set help (ledger.py:1125). After this change `set --blocked-by \"\" --by <person>` can leave the field holding its comments. This is the mismatch the entry was filed for, moved to another place; point at Lifting a gate from SPEC.md:2557 at least.",
+   "by": "ao-ledgerboard-review-td-385",
+   "to": "build",
+   "head": "d64f8d6b6bb6238a0c95482fcd34d67cbd89efce",
+   "findings": {
+    "all": 2,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-385",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.357 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T02:22:50Z",
+    "ended": "2026-12-24T02:25:44Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 256092,
+      "cache_write": 66151,
+      "input": 10,
+      "output": 4752,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6755
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T02:25:44Z"
   }
  ],
  "intent": null,
