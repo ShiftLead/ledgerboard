@@ -1131,6 +1131,12 @@ A `set` that drops no decision replaces the field, its comments included, as it 
 field. A line that only logs (`kept waiting`, `gate lift skipped`)
 leaves `Blocked by` as written.
 
+**A lift in a moved ledger takes the gate's fields** (v4.0, TD-419; *A moved ledger*). In a ledger at 4, a `set` or a
+`lift` of the ledger writer that leaves an entry, which carried a person's gate, with none takes `Due`, `Asks again`,
+`Doer` and `Scope` off it, in the same write, one the `set` itself gives among them. While a person's gate remains
+they stay, and a ledger below 4 keeps them. The writer does this: `lift_gate()` reads no ledger's version and leaves
+them.
+
 A waiting-only answer (*The board*) is refused, as is a gate the entry does not carry and an archived entry.
 **The reassign** (`reassign_gate(text, frm, to, *, by,
 why, today)`) replaces `decision (<frm>)` by `decision (<to>)` and logs `gate reassigned: decision (<frm>) →
@@ -4139,6 +4145,10 @@ a ledger at 4, all that is written with the gate; nothing a reader reads changes
 answer whose asker is gone, each on a ledger at 4 alone; `delegate_problem()` judges an entry as it does an item; at
 4 the board's `add` refuses any kind but `fyi`, `lift` and `set` refuse the board flags, and `set` refuses to drop a
 `step`; `set --due` writes the `Due` header field. No reader reads anything new, and a ledger below 4 is written as before.
+
+**v4.0 takes a lifted gate's fields off** (TD-419; *Lifting a gate*): in a ledger at 4, a `set` or a `lift` that
+leaves an entry with no person's gate takes `Due`, `Asks again`, `Doer` and `Scope` off it, where it left them. A
+ledger below 4 is written as before.
 
 **v4.0 closes a step found done, and holds what still waits on the person** (TD-414; *Asking, stepping and
 answering*, *A moved ledger*): `found_gate()` and `ledger.py found`; in a ledger at 4, `archive_plan()` refuses an
