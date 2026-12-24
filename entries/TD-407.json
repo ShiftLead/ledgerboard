@@ -2,22 +2,29 @@
  "id": "TD-407",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-407",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-407",
  "pr": 773,
- "entered_at": "2026-12-24T05:50:12Z",
+ "entered_at": "2026-12-24T05:56:05Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "6ffca57c49c0c237ccc8f9feb6caed25720582c1",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T05:50:12Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 6ffca57c against \u00a74.4b (b1d0232a4) and the entry's Done when. Every gate, field, section, preamble line and Log line is read, and each fixture Done when names is there. At the head: 645 tests, 590 fixtures and ruff pass on this Python (I did not run 3.10). Over every fixtures/ledger file below 4, check() and pickable() give the same output as main at 9d2233f5. Of 8 mutations of the new code, the fixtures or test_moved caught 7. Five minor findings, none blocking: 1. A covered part's own answers are still judged. In _judge, a covered part whose leftover **Answers:**/**Lifts:** cannot be offered gets answers-unusable, an error on an edit, though the design and SPEC say what it has is read by nothing while it is covered. Only gate-no-sentence asks _covered(). 2. gate-person-unknown becomes an error on every untouched entry when any of the four preamble lines changes (lines_changed). Editing only `Not answers:` over a ledger with a standing unknown person is refused for a fault that edit did not make; SPEC says an error only on an entry the edit changed. It should compare the People: line alone. 3. In a moved ledger the decision-missing text still says to add \"the board item a gained decision is owed\"; there is none there (the string gained an f prefix but no change). 4. In a moved ledger the blocked-item text lists the items to write without `step (<person>)`, so `stepp (pat)` is answered with a list that leaves out the right word. 5. No test holds a look's Lifts: with `got[\"lifts\"] == [\"Works\"]` removed from _is_look(), all fixtures and test_moved still pass. A case with the look's pair and another Lifts would hold it.",
+   "by": "ao-ledgerboard-review-td-407",
+   "to": "protected-read",
+   "head": "6ffca57c49c0c237ccc8f9feb6caed25720582c1",
+   "findings": {
+    "all": 5,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-407",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T05:50:47Z",
+    "ended": "2026-12-24T05:56:05Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 478601,
+      "cache_write": 135949,
+      "input": 12,
+      "output": 11739,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.4181
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T05:56:05Z"
   }
  ],
  "intent": null,
