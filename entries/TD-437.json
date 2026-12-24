@@ -2,17 +2,18 @@
  "id": "TD-437",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-437",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-437",
  "pr": 794,
- "entered_at": "2026-12-24T18:57:34Z",
+ "entered_at": "2026-12-24T19:01:58Z",
  "counts": {
   "build:work-pushed": 2,
-  "review:changes-wanted": 1
+  "review:changes-wanted": 1,
+  "review:ship": 1
  },
- "moves": 3,
- "offers": 1,
+ "moves": 4,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -20,9 +21,9 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "559990df126cf579934c3633e09472b3f2fde4ef",
+   "head": "02fb26fdbbec685adb43893e8fecb7068da93e1f",
    "stage": "review",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -152,6 +153,59 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T18:57:34Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 02fb26fd. Both findings of the review at 559990df are fixed and tested. The suite (662) and the fixtures (629) pass. About 14,800 generated Covers layouts (comments, wrapped lines, foreign prefixes, second sections) were each either rewritten exactly as the reader reads them or refused; none silently kept the old id. An archive as Superseded still leaves Covers alone, as SPEC says.",
+   "by": "ao-ledgerboard-review-td-437",
+   "to": "protected-read",
+   "head": "02fb26fdbbec685adb43893e8fecb7068da93e1f",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-437",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T18:57:57Z",
+    "ended": "2026-12-24T19:01:58Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 125676,
+      "cache_write": 42044,
+      "input": 6,
+      "output": 1519,
+      "turns": 3,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.3919
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-6": {
+      "input": 16,
+      "output": 7853,
+      "cache_read": 541774,
+      "cache_write": 80699,
+      "turns": 8,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.9111
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T19:01:58Z"
   }
  ],
  "intent": null,
