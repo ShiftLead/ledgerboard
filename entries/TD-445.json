@@ -2,18 +2,19 @@
  "id": "TD-445",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-445",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-445",
  "pr": 796,
- "entered_at": "2026-12-24T21:05:04Z",
+ "entered_at": "2026-12-24T21:15:32Z",
  "counts": {
   "build:work-pushed": 2,
   "review:changes-wanted": 1,
-  "review:ship": 1
+  "review:ship": 1,
+  "protected-read:changes-wanted": 1
  },
- "moves": 4,
- "offers": 1,
+ "moves": 5,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -24,6 +25,11 @@
    "head": "76be0a6e7efc07931826fada41bf7065e0073dd4",
    "stage": "review",
    "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "76be0a6e7efc07931826fada41bf7065e0073dd4",
+   "stage": "protected-read",
+   "outcome": "changes-wanted"
   }
  },
  "history": [
@@ -206,6 +212,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T21:05:04Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "changes-wanted",
+   "reason": "Read at 76be0a6e against TD-445 and ShiftLead's section 4.4b on its main. The suite (699), the fixtures (630) and ruff pass. One thing must change; one is minor. 1. BLOCKING: --put-back can lose what a person said, with every command exiting 0. After a rebase conflict on an entry is resolved to the default branch's copy, as SPEC says to, put_back() is to take back the group of an entry that has lost what the move wrote. It tells that by whether the entry's Log names the item's id anywhere (the `seeds` loop over head_closed in put_back()). Where the default branch's own Log already named the item, the test passes and nothing goes back. Reproduced with real git: TD-001 has `decision (Pat)` and a Log line `asked Pat on the board: 2026-01-05-00000001`; that item holds Pat's reply. The move writes the reply as `answered`. The default branch then appends any Log line to TD-001, the rebase conflicts, and its copy is taken. --put-back, migrate-body and take-board all exit 0 and write only Moved from:. The item stays closed as moved onto TD-001, and TD-001 has no `answered` line, so the reply is on no open entry. Without that earlier Log line the same run keeps the reply. A step is lost the same way. Logs do name items like this: 3 of about 200 open items that name an entry, across seven repos here, are already named in that entry's Log. Fix: count only Log lines the default branch's copy lacks, as the loop above it already does: `_log_texts(head[num][1]) - (_log_texts(now[num][1]) if num in now else set())`. I tried this in a scratch copy: the reply is kept, and tests.test_put_back, tests.test_move and all fixtures pass. Add a case, and say it in SPEC. The design's sentence (`each entry whose Log does not name an item closed onto it`) has the same gap, and so does the merge check's refusal in TD-447, which would pass this loss: tell ShiftLead, and note it on TD-447. 2. Minor, not blocking, the last review's finding, still there and reproduced: --put-back run without --board, in a repo whose board had no open items, misses a changed People: line on that board, exits 0 and moves Moved from: past it. Refusing where --now or --then holds docs/user_attention would close it.",
+   "by": "ao-ledgerboard-protected-read-td-445",
+   "to": "build",
+   "head": "76be0a6e7efc07931826fada41bf7065e0073dd4",
+   "findings": {
+    "all": 2,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-445",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T21:05:40Z",
+    "ended": "2026-12-24T21:15:32Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 1009575,
+      "cache_write": 118105,
+      "input": 22,
+      "output": 15247,
+      "turns": 11,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.4518
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T21:15:32Z"
   }
  ],
  "intent": null,
