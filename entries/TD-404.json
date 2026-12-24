@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-404",
+ "holder": null,
  "branch": "build-td-404",
  "pr": 766,
  "entered_at": "2026-12-24T03:01:09Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "5d7d37f4470ae6e8ba54b5e320570dfb51a6bb1f",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "5d7d37f4470ae6e8ba54b5e320570dfb51a6bb1f",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T03:01:09Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Ready, read at 5d7d37f4. Every Done when item holds. On a clone of the head the suite (637) and the fixtures (586) pass; 39 openings run through migrate_body() before and after the change came out as SPEC.md's four steps say, apart from the order in finding 1, and the ones newly refused are the shapes the entry means to refuse. The fixture files show refused entries unchanged, open and archived, and --check exits 1. Two minor findings, neither blocking, both raised by the review stage too and confirmed here. (1) SPEC.md's 'In this order' puts the older name refusals before the nested-bold one, but migrate_body() tests nested bold first: '**Why. **14** x.** y' is refused as nested bold where the order says as a respelling to Why. Refused either way; only the reason shown differs. (2) The Versions note opens 'v4.0 leaves a bold opening that is no label' though the entry is refused, and it does not mention the changed lead-form flag text.",
+   "by": "ao-ledgerboard-protected-read-td-404",
+   "to": "merge",
+   "head": "5d7d37f4470ae6e8ba54b5e320570dfb51a6bb1f",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-404",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.357 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T03:01:53Z",
+    "ended": "2026-12-24T03:04:53Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 279005,
+      "cache_write": 65444,
+      "input": 10,
+      "output": 3766,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6547
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T03:04:53Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-404": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "5d7d37f4470ae6e8ba54b5e320570dfb51a6bb1f",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
