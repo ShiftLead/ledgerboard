@@ -2,22 +2,29 @@
  "id": "TD-409",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-409",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-409",
  "pr": 778,
- "entered_at": "2026-12-24T07:49:46Z",
+ "entered_at": "2026-12-24T07:54:33Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:changes-wanted": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "0959dca5185f3d879442c73676112a0749b37fd9",
+   "stage": "review",
+   "outcome": "changes-wanted"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T07:49:46Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Read at 0959dca5. The suite (645), fixtures (605) and ruff pass on a clone (Python 3.10 not run). Filing, reading, the gone-file case and the plain numbering do what the entry says. Two things must change; each was reproduced with the CLI. BLOCKING 1. `number` with a NONCE refuses a fault the file already had, and with it the whole batch. SPEC (`number`) says \"A flag the file had with no number never refuses it\", and the PR body says the same. In plan_number (ledgerboard/ledger.py), the `take is not None` branch goes through _entry_parts(), which raises Refused. Repro in a ledger at 4: one good file, and one whose header has Priority twice (check: 0 errors, one info flag). `number --give good TD-8 <nonce> --give dup TD-9 <nonce>` gives \"refused, nothing written \u2014 its header block names 'Priority' twice\"; without the nonces both are numbered. A file whose first paragraph is not a field, and one that already has an `Id take`, refuse the same way. The home's ids come with takes, so one faulty file from a fork or bot stops the numbering of every file. fixtures/ledger_writer/number_faulty passes no nonce, so it misses this. Wanted: write Id take without refusing on such a fault (or pass that file over, named in the result), SPEC to match, and a fixture with a nonce and a good file beside the faulty one. BLOCKING 2. The writers that follow references skip unnumbered files, though SPEC says such an entry \"is judged as an open entry is\". - `renumber TD-1 --id TD-9` with an unnumbered entry `Blocked by: TD-001`: written, exit 0, the file still says TD-001, and `--check` then reports an error (\"names no entry in the ledger or the archive\"). A numbered entry is rewritten. The cause is plan_renumber's loop, which takes only ENTRY_FILE_RE names. With `Part of: TD-001` the renumber is refused, and the advice (repoint its Part of) cannot be followed with a writer, since none edits an unnumbered entry. - `archive TD-1 --superseded-by TD-2` leaves the file's Blocked by at TD-001 (a numbered dependent is rewired). - `archive TD-1 --dropped` goes through with an unnumbered entry Blocked by it; the same with a numbered dependent is refused. Wanted: renumber and supersede rewrite those files, and drop is refused, with a fixture for each. NOT BLOCKING 3. \"A ledger below 4 is read and written as before\" (SPEC, v4.0 notes) is not so: v2_problems() reads unnumbered/ whatever the version. A ledger at 2 with `unnumbered/notes.md` is \"not read\" at this head and checks clean on main. Gate that part on the declared version, or change the sentence. NOT BLOCKING 4. pickable() leaks the internal stand-in number and ranks by it. An unnumbered High entry Part of a Medium TD-003 gives TD-003 `card_key` \"1|0|202601020168430090\". SPEC says an unnumbered entry \"is not ranked\" and that pickable() gives it no record. Leave it out of the card order, or say in SPEC that it counts and what the key holds.",
+   "by": "ao-ledgerboard-review-td-409",
+   "to": "build",
+   "head": "0959dca5185f3d879442c73676112a0749b37fd9",
+   "findings": {
+    "all": 4,
+    "blocking": 2
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-409",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T07:50:12Z",
+    "ended": "2026-12-24T07:54:33Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 399252,
+      "cache_write": 96975,
+      "input": 12,
+      "output": 8497,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.0256
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T07:54:33Z"
   }
  ],
  "intent": null,
