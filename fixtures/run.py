@@ -253,6 +253,9 @@ Fixtures, each an invented input and its expected JSON:
   ``archive_resolved`` and the other archives of TD-001, the only blocker of TD-002, print TD-002's
   ``blockers-archived`` among their ``notes`` (v4.0, TD-255). ``prefix_*`` (v4.0, TD-389): the ``Prefix:`` line
   written first, its name changed with the old one kept, and refused on a ledger below 4. ``new_unnumbered_*``,
+  ``live_gate_*`` (v4.0, TD-411): the live checks that waited, gated by each road to an archive (**Done…**, a last
+  step's answer, ``found``, ``archive``, superseded by an archived entry, one with no number yet and its number given),
+  let go with no ``Live ref:`` line, and left alone by a write that archives nothing and by a supersede that rewires.
   ``number_*`` and ``*_unnumbered*`` (v4.0, TD-409): an entry filed with no number and its refusals, numbers given to
   several files in one write, faulty ones with their takes among them (``number_faulty_take``), a file already gone, an
   entry that names one flagged and refused, what such a file names rewritten by ``renumber`` and a supersede and

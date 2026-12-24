@@ -4098,6 +4098,12 @@ answering*, *A moved ledger*): `found_gate()` and `ledger.py found`; in a ledger
 entry carrying a person's gate with no answer standing, and `set` refuses `--override` and a reassign. No reader
 reads anything new, and a ledger below 4 is written as before.
 
+**v4.0 gates the live checks that waited on an archived entry** (TD-411; *A moved ledger*): in a ledger at 4 the
+write that archives an entry puts `event (live-td<m>)`, with its section, in the entry's place on each open live check
+`Blocked by` it, its check built from the `Live ref:` line. `live_checks()` and `live_gate_entry()` are new, and
+`plan_archive()`, `plan_done()` and the last step's archive report `gated` or `let_go`. A ledger below 4 archives as
+before.
+
 **v4.0 leaves a bold opening that is no label** (TD-404; *The ledger writer*): `migrate-body` refuses an entry
 whose bold opening runs on into its paragraph or whose closing `**` opens another bold run, where v3.5 respelled
 it, putting a colon into the sentence and making the paragraph a section (`**12 open orders:** wait`). So

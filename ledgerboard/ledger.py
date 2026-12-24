@@ -27,6 +27,7 @@
     python3 -m ledgerboard.ledger edit TD-n --section NAME (--from FILE|- | --remove)
     python3 -m ledgerboard.ledger archive TD-n --why W [--pr N] [--pointer P] [--as-is]
                                           [--superseded-by ID | --dropped] [--also FILE...]
+        (a moved ledger gates the live checks that waited, by its Live ref: line)
     python3 -m ledgerboard.ledger reopen TD-n --why W [--also FILE...]
     python3 -m ledgerboard.ledger renumber TD-n --id TD-m [--take NONCE] [--also FILE...]
     python3 -m ledgerboard.ledger prefix NAME
