@@ -2,18 +2,19 @@
  "id": "TD-416",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-416",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-416",
  "pr": 791,
- "entered_at": "2026-12-24T18:52:50Z",
+ "entered_at": "2026-12-24T18:59:27Z",
  "counts": {
   "build:work-pushed": 4,
   "review:changes-wanted": 3,
-  "review:ship": 1
+  "review:ship": 1,
+  "protected-read:changes-wanted": 1
  },
- "moves": 8,
- "offers": 1,
+ "moves": 9,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -24,6 +25,11 @@
    "head": "4cf8dae10d58d6adb137db7ef9d0501381464f16",
    "stage": "review",
    "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "4cf8dae10d58d6adb137db7ef9d0501381464f16",
+   "stage": "protected-read",
+   "outcome": "changes-wanted"
   }
  },
  "history": [
@@ -410,6 +416,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T18:52:50Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "changes-wanted",
+   "reason": "Protected read of #791 at 4cf8dae1, against TD-416 and ShiftLead's design \u00a74.4b at b1d0232a4. The suite (670), the fixtures (628) and ruff pass. I also ran migrate-body and take-board on scratch exports of the boards on this machine. Six of the repos ran through (about 270 open items). Every one passed the ledger's check afterwards, and an audit of the moved items found each reply, decision, consequence, caveat and context line on its entry. It found one loss, which is finding 1. Changes wanted: 4 findings, 1 blocking; 3 and 4 are the fourth read's two, still open at this head. BLOCKING 1. A recommendation that differs from the entry's is dropped in silence. The design says \"no item is closed before its recommendation is on its entry\", and TD-416 says everything an item has goes with it, the recommended answer and caveats named. _onto_question() writes Recommended and Caveats only where the entry has none (`if words and key not in have`), and otherwise neither writes nor reports them; the item's consequences and (default) mark go the same way. Case: TD-1 has `decision (Pat)`, Ask \"Should it ship now?\", Answers `Go (default) \u2014 I ship | No \u2014 I wait`, Recommended \"the tests pass.\", Caveats \"none known.\" The undecided item has the same words and labels, `Go \u2014 it costs 40 a month | No (default) \u2014 it waits for March`, Recommended \"No \u2014 the totals are wrong since Tuesday.\" and Caveats \"the export cannot be undone.\" take-board exits 0, lists nothing, closes the item, and the entry gains only Due and the \"moved from board item\" line. Pat, who was being advised No, is now advised Go. One real board item already meets this (its text is boilerplate there). The SPEC sentence states the rule but the pull request does not name it among its choices, and the design decides it the other way. Fix: where the entry's words differ, keep the entry's and put the item's Recommended (with the label it backs), Caveats and differing consequences in the entry's Context, or list the item for the session. Correct the SPEC paragraph and add a fixture with both sides filled. NOT BLOCKING 2. An answer the board's reader cannot parse is dropped in silence. With `**Decided:** Go \u2014 2026-01-07` typed by hand, board_dir_problems() says \"decided: ... read as no answer\", but plan_take_board() keeps only the \"no item:\", \"unreadable:\" and \"name:\" problems. So the item is closed as undecided, exit 0, and the entry asks again. A line of the item's Log that is no reply (`- 2026-01-07: wait for the totals`, or an indented second line of a reply) is lost too, with no problem raised. None of the open items I read has a malformed Decided, so it does not block. Fix: list an open item whose Decided does not read, and carry unread Log lines as notes. 3. The 'lifted' row still tests `said`, anyone's words, where the design says the person has said nothing since. Reproduced: gate lifted 01-08 by Pat's Go, Robin's note of 01-10 \"thanks, seen\": filed as TD-021, asking Pat the settled question again, `now`. Test `theirs`, and say \"the person has said nothing\" in the SPEC row. 4. No fixture holds that another person's reply dated before the gate was last asked again leaves the item on the entry's own question: with `theirs` put back to `said` in that row, all 628 fixtures still pass. Add the case. For information, not counted: \u00a74.4b on ShiftLead's main has since gained `Moved from:`, the preamble's lines, --put-back and a Log line on every entry (ShiftLead#6803). TD-416 pins the earlier text, and I found no entry on ledgerboard's main that names the later parts.",
+   "by": "ao-ledgerboard-protected-read-td-416",
+   "to": "build",
+   "head": "4cf8dae10d58d6adb137db7ef9d0501381464f16",
+   "findings": {
+    "all": 4,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-416",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T18:53:53Z",
+    "ended": "2026-12-24T18:59:27Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 1163215,
+      "cache_write": 132055,
+      "input": 24,
+      "output": 15118,
+      "turns": 12,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.5915
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T18:59:27Z"
   }
  ],
  "intent": null,
