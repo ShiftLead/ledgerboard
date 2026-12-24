@@ -7537,16 +7537,16 @@ def _item_gate_key(item: str) -> str | None:
     return _gate_key(items[0]) if len(items) == 1 else None
 
 
-def _carried(text: str | None, gate: str) -> str | None:
+def _carried(text: str | None, gate: str, moved: bool = False) -> str | None:
     """The gate as the open entry ``text``'s Blocked by writes it (its person's spelling), or None when the
-    entry is missing, archived or does not carry it."""
+    entry is missing, archived or does not carry it. With ``moved`` (v4.0) a ``step`` is read too."""
     if not text or not entries(text):
         return None
     e = entries(text)[0]
     if first_word(e["fields"].get("status")) in ARCHIVED_WORDS:
         return None
     key = _gate_key(gate)
-    return next((x for x in gate_items(parse_gates(e["blocked_raw"])) if _gate_key(x) == key), None)
+    return next((x for x in gate_items(parse_gates(e["blocked_raw"], moved)) if _gate_key(x) == key), None)
 
 
 def _logged(text: str, what: str, value: str | None, lines: list[str], day: str) -> str:
@@ -8931,8 +8931,8 @@ def _in_flight(num: int, open_: Mapping[int, str], gone: Mapping[int, dict], res
 
 
 def _deferred(num: int, gate: str, open_: Mapping[int, str], gone: Mapping[int, dict], resolve: Resolve | None,
-              cross_open: bool = False) -> list[str]:
-    """Why open entry ``num``'s ``gate`` (a ``decision (<p>)``) is deferred (v3.5, TD-150; SPEC *The gate sweep*):
+              cross_open: bool = False, moved: bool = False) -> list[str]:
+    """Why open entry ``num``'s ``gate`` (a ``decision (<p>)``, or with ``moved`` (v4.0) a ``step (<p>)``) is deferred (v3.5, TD-150; SPEC *The gate sweep*):
     the entry's own blockers in flight (``_in_flight()``), then, when its ``Part of`` parent is open and carries the
     same gate (``_gate_key()``), the parent's, each written ``<id> (blocks <parent>)`` (D2, one level). Empty: not
     deferred. ``open_`` is the open entries' texts by number, ``gone`` the archived ones' ``_archived_status()``;
@@ -8949,7 +8949,7 @@ def _deferred(num: int, gate: str, open_: Mapping[int, str], gone: Mapping[int, 
             parts.setdefault(_num(par), []).append(n)
     out = _in_flight(num, open_, gone, resolve, cross_open, parent_of, parts)
     p = parent_of.get(num)
-    if p is not None and p in open_ and _carried(open_[p], gate) is not None:
+    if p is not None and p in open_ and _carried(open_[p], gate, moved) is not None:
         out += [f"{b} (blocks {heads[p]})" for b in _in_flight(p, open_, gone, resolve, cross_open, parent_of, parts)]
     return out
 
@@ -10865,6 +10865,12 @@ def person_gate(text: str) -> dict | None:
     if not g["decisions"] and not g["steps"]:
         return None
     kind = "decision" if g["decisions"] else "step"
+    return {"kind": kind, "person": g[f"{kind}s"][0], **_gate_written(text, e, kind)}
+
+
+def _gate_written(text: str, e: Mapping, kind: str) -> dict:
+    """What one entry holds beside its ``kind`` gate (``person_gate()``'s keys but ``kind`` and ``person``), ``e``
+    the entry's record."""
     sections = _sections_of(text)
     fields = e["fields"]
 
@@ -10892,7 +10898,7 @@ def person_gate(text: str) -> dict | None:
         named = _line_of(section("covers") or "")
         covers = [x.strip() for x in named.split(",") if ID_ITEM_RE.match(x.strip())]
     scope = (fields.get("scope") or "").split()
-    return {"kind": kind, "person": g[f"{kind}s"][0], "sentence": sentence, "last": last,
+    return {"sentence": sentence, "last": last,
             "look": kind == "step" and answers is not None and _is_look(answers), "answers": answers,
             "context": section("context"), "recommended": section("recommended"), "caveats": section("caveats"),
             "covers": covers, "due": day("due"), "asks_again": day("asks again"),
@@ -11014,35 +11020,90 @@ def version_problem(text: Board | str) -> str | None:
 @_texts_scoped
 def person_needs(entries: Iterable[str], today: date | str, resolve: Resolve | None = None) -> list[dict]:
     """What waits on a person, read from the ledger's entries alone (v4.0, SPEC *What waits on a person*): one
-    record ``{id, person, kind, state, sentence}`` for each ``decision (<person>)`` gate of an open entry, in
-    entry-number order, then the gate order. ``kind`` is ``decision``. ``state`` is the first that holds of
-    ``waiting`` (the person said *Not yet* under 30 days ago, ``_not_yet_given()``), ``early`` (the gate is
-    deferred behind a blocker in flight, ``_deferred()``) and ``now``. ``sentence`` is the entry's Ask, else its
-    title, so a gate with no sentence gives a record too.
+    record for each gate of an open entry that names a person, in entry-number order, then the gate order. The gates
+    are ``decision (<person>)`` and, in a ledger that declares ``MOVED_MAJOR``, ``step (<person>)``; there a covered
+    part's decision gives no record.
 
-    ``entries`` are the ledger's and the archive's texts, as ``sweep()`` takes them. ``today`` is the UTC date;
-    ``resolve`` is ``pickable()``'s resolver, asked whether a ``<repo>#TD-n`` blocker is in flight (one that raises
-    propagates; with none, another repo's entry is not)."""
+    A record is ``{id, person, kind, state, sentence, last, answers, recommended, caveats, context, asks_again,
+    answered, due, overdue, doer, scope, covers}``. ``state`` is the first that holds of ``answered``, ``waiting``,
+    ``returned``, ``early`` and ``now``; below ``MOVED_MAJOR`` it is ``waiting`` (``_not_yet_given()``), ``early``
+    or ``now``, and every key after ``sentence`` is empty. ``sentence`` is the gate's Ask or step, else the title.
+
+    ``entries`` are the ledger's and the archive's texts, as ``sweep()`` takes them; the ledger's version and its
+    ``Not answers:`` are read from the text that declares it, so pass the ledger as ``load()`` gives it, its
+    preamble with it. ``today`` is the UTC date; ``resolve`` is ``pickable()``'s resolver, asked whether a
+    ``<repo>#TD-n`` blocker is in flight (one that raises propagates; with none, another repo's entry is not)."""
     day = date.fromisoformat(utc_day(today, "person_needs()'s today"))
+    entries = list(entries)
+    ledger = next((t for t in entries if format_major(t) >= MOVED_MAJOR), None)
+    moved = ledger is not None
+    declared = ledger_not_answers(ledger) if moved else None
     with one_run():
         texts, raws, open_texts = _read_entry_texts(entries)
         gone = _archived_status("\n\n".join(texts[n] for n in sorted(texts) if n not in open_texts))
+        records = {n: _entries(open_texts[n])[0] for n in sorted(open_texts)}
+        parts: dict[int, list[int]] = {}
+        for n, e in records.items():
+            parent, _ = parse_part_of(e["part_of_raw"])
+            if parent:
+                parts.setdefault(_num(parent), []).append(n)
         out = []
-        for num in sorted(open_texts):
+        for num, e in records.items():
             text = open_texts[num]
-            e = _entries(text)[0]
+            parent, _ = parse_part_of(e["part_of_raw"])
+            above = records.get(_num(parent)) if parent else None
+            g = parse_gates(e["blocked_raw"], moved)
             seen: set[str] = set()
-            for who in parse_gates(e["blocked_raw"])["decisions"]:
-                gate = f"decision ({who})"
+            for kind, who in [("decision", w) for w in g["decisions"]] + [("step", w) for w in g.get("steps", ())]:
+                gate = f"{kind} ({who})"
                 if _gate_key(gate) in seen:
                     continue  # a gate written twice is one gate
                 seen.add(_gate_key(gate))
-                if _not_yet_given(text, gate, day):
-                    state = "waiting"
-                elif _deferred(num, gate, open_texts, gone, resolve):
-                    state = "early"
-                else:
-                    state = "now"
-                sentence = _entry_ask(raws[num], e["title"]) or f"{e['id']} waits on {gate}"
-                out.append({"id": e["id"], "person": who, "kind": "decision", "state": state, "sentence": sentence})
+                if moved and kind == "decision" and above is not None \
+                        and _covered(e["id"], who, above, {above["id"]: open_texts[_num(parent)]}):
+                    continue  # a covered part waits on its parent's question, which has the record
+                record = {"id": e["id"], "person": who, "kind": kind, "state": "now", "sentence": None,
+                          "last": False, "answers": [], "recommended": None, "caveats": None, "context": None,
+                          "asks_again": None, "answered": None, "due": None, "overdue": False, "doer": None,
+                          "scope": None, "covers": []}
+                if moved:
+                    _moved_need(record, text, e, gate, day, declared)
+                    if kind == "decision":
+                        record["covers"] = [records[n]["id"] for n in parts.get(num, ())
+                                            if _covered(records[n]["id"], who, e, {e["id"]: text})
+                                            and _carried(open_texts[n], gate, moved) is not None]
+                elif _not_yet_given(text, gate, day):
+                    record["state"] = "waiting"
+                if record["state"] == "now" and _deferred(num, gate, open_texts, gone, resolve, moved=moved):
+                    record["state"] = "early"
+                sentence = record["sentence"] if moved else _entry_ask(raws[num], "")
+                record["sentence"] = sentence or e["title"] or f"{e['id']} waits on {gate}"
+                out.append(record)
     return out
+
+
+def _moved_need(record: dict, text: str, e: Mapping, gate: str, day: date,
+                not_answers: Sequence[str] | None) -> None:
+    """One record of ``person_needs()`` filled from a moved ledger's entry: what is written with the gate, and
+    ``answered``, ``waiting`` or ``returned`` where one holds; the state is left ``now`` otherwise."""
+    kind = record["kind"]
+    got = _gate_written(text, e, kind)
+    offered = got["answers"] if kind == "decision" or got["look"] else None  # a step's other answers are no answers
+    if offered:
+        for n, answer in enumerate(offered["answers"]):
+            label, consequence, _ = split_answer(answer)
+            record["answers"].append({"label": label, "consequence": consequence,
+                                      "lifts": _lifting(label, offered["lifts"], offered["answers"]),
+                                      "recommended": n == offered["default"]})
+    record.update({k: got[k] for k in ("sentence", "last", "recommended", "caveats", "context", "due", "doer",
+                                       "scope")})
+    record["overdue"] = got["due"] is not None and date.fromisoformat(got["due"]) < day
+    record["answered"] = answer_standing(text, gate, not_answers)
+    given = record["answered"]["date"] if record["answered"] else None
+    # an answer dated on no day of the calendar has no age: it is the person's to see
+    if _real_day(given) and (day - date.fromisoformat(given)).days < ANSWERED_DAYS:
+        record["state"] = "answered"
+    elif got["asks_again"] is not None and date.fromisoformat(got["asks_again"]) > day:
+        record["state"], record["asks_again"] = "waiting", got["asks_again"]
+    elif record["answered"]:
+        record["state"] = "returned"
