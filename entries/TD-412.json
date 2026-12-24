@@ -2,19 +2,19 @@
  "id": "TD-412",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-412",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-412",
  "pr": 785,
- "entered_at": "2026-12-24T15:58:12Z",
+ "entered_at": "2026-12-24T16:02:51Z",
  "counts": {
   "build:work-pushed": 3,
   "review:changes-wanted": 1,
-  "review:ship": 1,
+  "review:ship": 2,
   "protected-read:changes-wanted": 1
  },
- "moves": 6,
- "offers": 1,
+ "moves": 7,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -22,7 +22,7 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "cac33473894a9e230486ff2030460ea0015e499b",
+   "head": "872082e3ccabefe5cfc4ed33cf1d4ddb43864c5a",
    "stage": "review",
    "outcome": "ship"
   },
@@ -302,6 +302,59 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T15:58:12Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 872082e3ccabefe5cfc4ed33cf1d4ddb43864c5a, on main at 25c78699. The suite (655 tests), the 626 fixtures and ruff pass here on this machine's Python; the 3.10 run is the recorded precheck's, not repeated. The three findings of the last review are fixed: an edit of Covers that adds an id is refused, for a real part and for an id that is no entry; a set or ask that would newly cover a part is refused; TD-437 names the part with its own Ask; the release with no question asked has a unit test. I turned off six checks in copies, one at a time (each part of _none_covered_anew, its call in ask, _parts_kept): the fixtures caught all six. The way out the refusal names works: an edit drops the id from an old Covers list, and ask on the part then goes through. One minor finding, not blocking. left-answer can still cover a part, against SPEC's \"Only ask on the covering entry covers a part\": plan_left_answer (ledgerboard/ledger.py) never calls _none_covered_anew. It needs a second person's gate on the covering entry. On the cover_applied fixture with TD-001 \"Blocked by: decision (Pat), decision (Robin)\": applied TD-1 --gate \"decision (Pat)\" frees both parts and leaves the old Covers list standing; left-answer --person Robin --about TD-2 then succeeds and TD-002 carries decision (Robin), so it counts as covered. Robin's answer on TD-002 cannot be applied (\"is a covered part of TD-001\") until Robin's gate on TD-001 is answered, and an answer that lifts there frees TD-002 too. Cure: where the write would cover the part, file the answer as an entry of its own, as is done for a part already covered; add a fixture. The archive row left out of the design's table is stated in SPEC and in the pull request's body, and the code bears it out.",
+   "by": "ao-ledgerboard-review-td-412",
+   "to": "protected-read",
+   "head": "872082e3ccabefe5cfc4ed33cf1d4ddb43864c5a",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-412",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T15:58:22Z",
+    "ended": "2026-12-24T16:02:51Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 476831,
+      "cache_write": 82099,
+      "input": 14,
+      "output": 8002,
+      "turns": 7,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.9123
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-6": {
+      "input": 40,
+      "output": 24478,
+      "cache_read": 1733846,
+      "cache_write": 225657,
+      "turns": 20,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 2.6417
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T16:02:51Z"
   }
  ],
  "intent": null,
