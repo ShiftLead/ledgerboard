@@ -2,17 +2,18 @@
  "id": "TD-409",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-409",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-409",
  "pr": 778,
- "entered_at": "2026-12-24T08:45:48Z",
+ "entered_at": "2026-12-24T08:50:45Z",
  "counts": {
   "build:work-pushed": 3,
-  "review:changes-wanted": 2
+  "review:changes-wanted": 2,
+  "review:ship": 1
  },
- "moves": 5,
- "offers": 1,
+ "moves": 6,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -20,9 +21,9 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "f69292e51f5e9cfec5e0186e433f470d4ff123a2",
+   "head": "4ee6ce92d83c3304428cb179dbe4e9b2145dc42d",
    "stage": "review",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -254,6 +255,59 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T08:45:48Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 4ee6ce92. The suite (645), fixtures (614) and ruff pass on a clone; Python 3.10 was not run by me, cadence/precheck is green. The three findings of the second review are fixed, each with a fixture. Filing, reading, numbering (several files, links between them, a declared prefix, CRLF, a file already gone), renumber, supersede refusal and the archive refusal were tried with the CLI and do what SPEC says. NOT BLOCKING 1. number with a NONCE on a sound file that already holds an Id take writes a file that is not canonical: _with_take puts the new take first in the header, and check --base then reports 'TD-002.md is not in canonical form - fmt TD-002 writes it' (exit 1). SPEC says the file is otherwise left as written, so this is as documented, but the caller must run fmt before its pull request passes. Rendering such an entry with the old take dropped, and keeping _with_take for what cannot be rendered, avoids it. NOT BLOCKING 2, there before this change: a standing flag on the last numbered entry (a bad Log line, say) stops standing under check --base once anything is added after it, since the entry's text then ends in one more newline and _judge compares it unstripped (ledgerboard/__init__.py:1420). A new TD-n.md does the same today; a first file in unnumbered/ now does too. An entry of its own.",
+   "by": "ao-ledgerboard-review-td-409",
+   "to": "protected-read",
+   "head": "4ee6ce92d83c3304428cb179dbe4e9b2145dc42d",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-409",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T08:46:36Z",
+    "ended": "2026-12-24T08:50:45Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 690788,
+      "cache_write": 100535,
+      "input": 18,
+      "output": 10524,
+      "turns": 9,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.153
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-6": {
+      "input": 44,
+      "output": 23904,
+      "cache_read": 1954116,
+      "cache_write": 208832,
+      "turns": 22,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 2.5397
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T08:50:45Z"
   }
  ],
  "intent": null,
