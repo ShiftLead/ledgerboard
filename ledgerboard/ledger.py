@@ -1227,8 +1227,7 @@ def plan_check_build(led: Ledger, waiting: str, gate_: str, wrong: str, by: str,
     new = plan_new(led, tid, spec["title"], fields,
                    [("Why", spec["why"]), ("Fix", spec["fix"]), ("Done when", spec["done_when"])],
                    take=take, base=base, resolve=resolve, today=day)
-    changes = {**new.changes, path: log_check_filed(entry, held, new.info["id"], by, day,
-                                                     lift_closed=wrong == "closed")}
+    changes = {**new.changes, path: log_check_filed(entry, held, new.info["id"], by, day)}
     notes = gate(led, changes, base=base, resolve=resolve, today=day)
     return Plan("check-build", None, changes, {"id": new.info["id"], "waiting": spec["id"], "notes": notes})
 
