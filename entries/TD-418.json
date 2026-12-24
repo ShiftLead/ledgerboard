@@ -2,22 +2,29 @@
  "id": "TD-418",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-418",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-418",
  "pr": 795,
- "entered_at": "2026-12-24T19:55:55Z",
+ "entered_at": "2026-12-24T20:04:07Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:changes-wanted": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "3b393c890d0da01b90aedef0ea9d60a1ff5ee6e5",
+   "stage": "review",
+   "outcome": "changes-wanted"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T19:55:55Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Read at 3b393c89, against the entry's Done when and ShiftLead's design 4.4b. The suite (every module) and the 631 fixtures pass here, and on malformed or unmoved trees I tried, both functions return what main returns. One finding blocks; three are minor. 1. BLOCKING, build-changing: ledgerboard/__init__.py, _covered_account(), the gate-lifted branch, `if lifted is None or _holds(now, gate)`. A person's lifting answer on a covering entry is refused for every covered part when the same pull request then asks that person a new question on the covering entry. Reproduced with the real writers, on the base of the fixture \"an answer that lifts, with the gates of the parts it covers\": `answer TD-001 Go --by pat`, then `ask TD-001 --person pat`. tripwire() returns tripwire-covered for TD-002 and TD-003, saying \"TD-001 takes no answer that lifts it\", which is false: the head's Log holds that lift, and both parts hold their gate-lifted lines. SPEC's covered-part rule passes it (the covering entry takes an answer that lifts, and that answer made again from the base takes the part's gate off), and names no condition that the gate be gone. The same sequence on an entry with no Covers passes, as does a new question for another person. Fix: drop the _holds(now, gate) test there, since _person_road() already proves the answer, and add the fixture. 2. Minor, same shape on gate applied: with an answer standing at the base, `applied TD-001` then `ask TD-001 --person pat` in one pull request is refused for both parts (\"still stands and was not asked again without it\"). The writers log `gate applied` and `gate added`, not `asked again`, and only `asked again` is accepted. The code follows SPEC's words, but the covering entry's own gate was properly applied and the new question does not name the parts. Accept a new `gate applied` line on the covering entry too, or say in SPEC that `ask --release` is the road. 3. Minor: a covering question of a person People: no longer lists, replaced with `ask --person robin` and the parts still in Covers, is refused for the parts (\"no answer of the person's stood\"), though the writer allows it and the covering entry itself passes by the unlisted-person rule. Either pass a part whose covering gate went by that rule, or say in SPEC that it is refused. 4. Minor: a flag on an entry with no number yet names its stand-in (the fixture \"a question with no number yet, dropped\" prints TD-202601020169552957), an id nobody can find in the repo. Name the file, as live_checks() does through _placeheld()'s map. The choices the pull request asks about: comparing what the act writes, passing an archive on a standing answer, and refusing a question with no answers (TD-446) all read right against 4.4b.",
+   "by": "ao-ledgerboard-review-td-418",
+   "to": "build",
+   "head": "3b393c890d0da01b90aedef0ea9d60a1ff5ee6e5",
+   "findings": {
+    "all": 4,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-418",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T19:56:28Z",
+    "ended": "2026-12-24T20:04:07Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 645028,
+      "cache_write": 127410,
+      "input": 16,
+      "output": 14828,
+      "turns": 8,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.4449
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T20:04:07Z"
   }
  ],
  "intent": null,
