@@ -2,17 +2,18 @@
  "id": "TD-385",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-385",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-385",
  "pr": 763,
- "entered_at": "2026-12-24T02:39:51Z",
+ "entered_at": "2026-12-24T02:43:51Z",
  "counts": {
   "build:work-pushed": 2,
-  "review:changes-wanted": 1
+  "review:changes-wanted": 1,
+  "review:ship": 1
  },
- "moves": 3,
- "offers": 1,
+ "moves": 4,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -20,9 +21,9 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "d64f8d6b6bb6238a0c95482fcd34d67cbd89efce",
+   "head": "b9f5d850f730624194d0f37c3a30feb31344795d",
    "stage": "review",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -152,6 +153,59 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T02:39:51Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at b9f5d850. 634 unit tests, 584 fixtures and ruff pass; it merges cleanly with main. Both findings of the last review are fixed: a comment repeated in the value is written once on a lift, an emptied lift and a reassign, and SPEC.md's ledger-writer text, plan_edit()'s docstring and the set help now state the exception. The entry's Fix is met. Of the seven new fixtures, four fail on the base code; the other three (set_comment_replaced and the two *_repeated) pass there by design, since they pin behaviour the change must not break. 1. Minor, not blocking: SPEC.md's new sentence in \"Comments in the header\" (\"then those of the old field's comments that the value does not already hold, so a comment the caller repeats is written once\") promises more than set does. A repeat is accepted only when the value equals the field as the lift or reassign leaves it. Repeating one of two comments (`event (ships) <!-- c1 -->` on `decision (Robin), event (ships) <!-- c1 --> <!-- c2 -->`) is refused with nothing written, as is a value with a new comment, and `decision (Sam) <!-- c1 -->` on `decision (Robin) <!-- c1 -->` with --why exits 2 saying --why is a reassign's. The base code refuses all three the same way, so nothing regresses and nothing is lost; a later wording change could say that a value holding a comment is taken only when it matches the field as rewritten.",
+   "by": "ao-ledgerboard-review-td-385",
+   "to": "protected-read",
+   "head": "b9f5d850f730624194d0f37c3a30feb31344795d",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-385",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.357 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T02:40:20Z",
+    "ended": "2026-12-24T02:43:51Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 194778,
+      "cache_write": 51507,
+      "input": 8,
+      "output": 3803,
+      "turns": 4,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.5271
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-6": {
+      "input": 16,
+      "output": 6450,
+      "cache_read": 525462,
+      "cache_write": 75307,
+      "turns": 8,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.8366
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T02:43:51Z"
   }
  ],
  "intent": null,
