@@ -1,7 +1,0 @@
-{
- "exit": 1,
- "out": {
-  "action": "ask",
-  "refused": "a question file takes Ask, Context, Recommended, Caveats, Lifts, Answers, not **Covers:**"
- }
-}

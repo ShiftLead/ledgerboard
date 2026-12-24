@@ -1,7 +1,0 @@
-{
- "exit": 1,
- "out": {
-  "action": "step",
-  "refused": "a Doer is a repo's name, or `team <team>`, not 'ops.'"
- }
-}

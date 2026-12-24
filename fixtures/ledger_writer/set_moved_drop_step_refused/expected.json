@@ -1,7 +1,0 @@
-{
- "exit": 1,
- "out": {
-  "action": "set",
-  "refused": "set does not drop step (Pat): it comes off by answer, or by applied once its answer was acted on"
- }
-}

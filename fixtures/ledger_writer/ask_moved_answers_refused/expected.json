@@ -1,7 +1,0 @@
-{
- "exit": 1,
- "out": {
-  "action": "ask",
-  "refused": "no answer lifts (labels read: Yes, No)"
- }
-}

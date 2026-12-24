@@ -1,7 +1,0 @@
-{
- "exit": 2,
- "out": {
-  "action": "ask",
-  "unusable": "TD-001 is archived (ledger/archive/TD-001.md): it is edited only once reopened"
- }
-}

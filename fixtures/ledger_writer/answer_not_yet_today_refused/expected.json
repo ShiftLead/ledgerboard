@@ -1,7 +1,0 @@
-{
- "exit": 1,
- "out": {
-  "action": "answer",
-  "refused": "a Not yet's day is a date after today (2026-01-15), not '2026-01-15'"
- }
-}

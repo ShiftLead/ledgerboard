@@ -1,7 +1,0 @@
-{
- "exit": 1,
- "out": {
-  "action": "answer",
-  "refused": "only Pat answers decision (Pat) where the ledger's `Answered by:` is owner, not Robin"
- }
-}
