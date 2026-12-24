@@ -198,6 +198,9 @@ entry; `<repo>` as below), then **gates** (v2.4), each one of
   `**Event (<name>):**` section, which names a typed check (*Events*, below). It blocks until the text
   says otherwise.
 
+- `step (<person>)` — in a ledger that declares `Ledgerboard: 4` alone: a person has something to do (*A moved
+  ledger*). Below 4 it is an item that cannot be read, which keeps the block.
+
 The writers write the ids in the order given, then the gates in that order (decisions, `until`,
 events), and the words lower-case; the reader reads the gates' words in any case. An entry names at most one decision per person,
 one `until`, and differently named events; more is flagged (`gate-repeated`; an error on an entry the
@@ -549,6 +552,81 @@ is no separate word.
 **`Tracker`** — an entry mapped from an outside tracker carries its id as `**Tracker:** ABC-123`.
 Every edit keeps it byte for byte; what it links to is the importer's. From v4.0 it is one of the format's own
 fields: its value is free, so no `Fields:` line declares it, and an entry carries it in any ledger.
+
+## A moved ledger (v4.0)
+
+A ledger that declares `Ledgerboard: 4` or later is a **moved** repo's: what a person has to do or decide is
+written on one entry and nowhere else (ShiftLead's design §4.4b). **A ledger that does not declare 4 reads as
+before**, and everything in this section is read in a moved one alone, the Log's new shapes apart (below).
+
+**The gates.** Beside `decision (<person>)` stands `step (<person>)`: a person has something to do. It holds the
+entry as every gate does, so no reader finds the entry pickable, and it is written after the decisions, before
+`until` and `event`. `parse_gates(value, moved=True)` gives its people under `steps`. An entry carries one person's
+gate at a time, one `decision` or one `step`; an `until`, an event and other entries' ids stand beside it. Everything
+below that belongs to "the gate" is that one's. When the gate goes, its header fields go with it and its sections
+stay, as the record of what was asked, read by nothing until the next gate's writer replaces them.
+
+**What a step says.** Exactly one of `**Step:**` and `**Last step:**`, each a data field: the lead's line alone, the
+step in one sentence. After a **Step** the entry goes on; after a **Last step** nothing is left of it. A step is done,
+or it is a **look**: the entry's `**Answers:**` are `Works | Not right: <what>` (consequences aside) and its
+`**Lifts:**` is `Works`. A step has no other answers: `check()` names one that does, `answers-unusable`.
+
+**Header fields**, each optional and read only beside a person's gate: `Due: <date>`, the day the answer or the step
+is wanted by; `Asks again: <date>`, the day a question the person said *Not yet* to is theirs again; `Doer: <repo>`
+or `Doer: team <team>`, beside a `step` alone, read as a board's `Doer:` is; and `Scope: <word>`, beside a
+`decision` alone, the scope a delegate may answer it under. A moved ledger's `Fields:` line need not declare them
+(no `undeclared-field`). A date that is no day of the calendar is read as none. An entry has no `Hide until`.
+
+**Sections** beside the Ask, `**Answers:**`, `**Lifts:**` and `**Context:**`: `**Recommended:**`, why the answer
+marked `(default)` is the one to take; `**Caveats:**`, what each costs; and `**Covers:** TD-a, TD-b`, beside a
+`decision` alone, the open parts of this entry that carry the same `decision (<person>)` and wait on this one
+question. A **covered part** — one `Part of` the entry, carrying that gate, and listed — needs no Ask, and one it has
+is read by nothing while it is covered.
+
+`person_gate(entry_text)` reads all of the above for one entry.
+
+**The preamble's lines** are the ledger's `README.md`'s, above the first entry: `People:`, `Answered by:`,
+`Delegates:` and `Not answers:`, each read as the board's line of its name is (`ledger_people()`,
+`ledger_answered_by()`, `ledger_delegates()`, `ledger_not_answers()`) and its faults flagged the same
+(`preamble-line`; a missing line is no fault); and `Live ref: <repo>@<ref>`, which `live_ref()` gives as written and
+the package otherwise does not read. The sweeps' `Swept:` and `Swept-deep:` stamps stand there too: the package
+reads none and flags none.
+
+**The Log's lines**, beside those of *The Log*, the gate a `decision` or a `step` of a person:
+- `answered: <gate> — by <who>; answer "<words>"`, with the delegated form of `by` as a lift's;
+- `asked again: <gate>`;
+- `gate applied: <gate> — by <session>; [covered by TD-n; ]<why>`;
+- `gate found done: step (<person>) — by <session>; <why>`;
+- `sent back to design — by <who>[; <words>]`, `<who>` any words but a `;`;
+- `gate added`, `gate lifted`'s answer shape and `kept waiting` take a `step` as they take a `decision`, and a
+  `kept waiting` line may end `; asks again <date>` (`asks_again`).
+
+`log_line()` reads each in any ledger. Their prefixes (`answered:`, `asked again:`, `gate applied:`, `gate found
+done:`, `sent back to design`) are reserved: `note` refuses words that begin with one in any ledger, and a line that
+begins with one and is out of shape is `malformed` (`log-line`) in a moved ledger alone (`log_line(line,
+moved=True)`), a note below it.
+
+**What stands on a gate.** An answer **stands** on a gate where, of its `gate added`, `asked again` and `answered`
+lines, the newest in the Log's order is `answered`. A `kept waiting` line after it leaves it standing, but for one
+after **Not clear** — that answer, or a `Not answers:` text — which it settles, since it asked for other words and
+answered nothing. `answer_standing(entry_text, gate, not_answers)` gives it, read on a gate the entry carries. A
+standing answer reads `answered` while its date is under `ANSWERED_DAYS` (3) days old, in UTC days, and `returned`
+from the third day; both outrank a blocker in flight. The states themselves are *What waits on a person*'s.
+
+**The flags** of a moved ledger, each on an open entry, ℹ on a standing one and, but the last, an error on one the
+edit changed:
+- `two-person-gates`: more than one person's gate;
+- `gate-person-unknown`: a gate naming someone the ledger's `People:` does not list, or a ledger with no such line —
+  so a repo's name in the brackets is caught;
+- `gate-no-sentence`: a person's gate with no sentence — a `decision` with no Ask (in this ledger in the place of
+  `ask-missing`) that no `**Covers:**` names, or a `step` with no `**Step:**` and no `**Last step:**`, or more than
+  one. An edit to the parent's text counts as an edit to the part's flag, since a `Covers` may be what it dropped;
+- `owner-no-step` (ℹ alone): an entry whose `Owner` is `person` or a name of `People:` and which carries no gate,
+  since an owner holds nothing: say what the step is.
+
+**No sentence is left behind.** An Ask with no decision is no `decision-missing` where a `step` holds the entry, or
+where the last of the Log's lines about a person's gate takes one off (`gate lifted`, `gate applied`, `gate found
+done`): it is the record of what was asked.
 
 ## The ledger as a directory (v2)
 
@@ -2880,6 +2958,8 @@ item (`None`, a board with no such line, reads as no names), and the caller's fo
   repo's own `Answers` field, read as a board's `Answers:` value (`parse_answers_value()`), and none where
   `entry_answers()` refuses them (`check()` names that fault); a write of the entry's `**Answers:**` section
   alone runs rule 2 over its answers with no sentence (`sentence=None`);
+- **a step's sentence** (v4.0, a moved ledger's `**Step:**` or `**Last step:**`), on any write of it:
+  `person_text_problems(<sentence>, …, question=False)`, its `**Context:**` the context;
 - **an entry's title**, on `new` and `set --title`: `title_problems()`; never on `renumber`, `archive` or
   `reopen`, which carry a title already written.
 This package's own command lines do not run it: the writer that holds the caller's vocabulary does.
@@ -3687,6 +3767,15 @@ unchanged consumer passes nothing new.
 changes, and `prune` subjects read as before. `plan_rank()` (and `board.py rank`) under `rank` or `join` now takes
 removals beside at least one line set, where it refused any, and names the set ids alone in the subject.
 
+**v4.0 keeps what needs a person on its entry** (TD-407; *A moved ledger*): in a ledger at 4, the gate `step
+(<person>)`, `parse_gates(moved=True)`, the header fields `Due`, `Asks again`, `Doer` and `Scope`, the sections
+`Step`, `Last step`, `Recommended`, `Caveats` and `Covers`, the preamble lines, `person_gate()`,
+`answer_standing()` and the flags named there. **A ledger at 4 with a `decision` gate now needs a `People:` line
+listing its person**, or `gate-person-unknown` refuses a write that adds one; its `ask-missing` is
+`gate-no-sentence`. A ledger below 4 is read as before; on one, only what was already malformed differs — a Log
+line in one of the new shapes is read as that shape where it was a note or `malformed`. `migrate-body` also refuses
+to make a label into `Step`, `Last step`, `Recommended`, `Caveats` or `Covers`.
+
 **v4.0 leaves a bold opening that is no label** (TD-404; *The ledger writer*): `migrate-body` refuses an entry
 whose bold opening runs on into its paragraph or whose closing `**` opens another bold run, where v3.5 respelled
 it, putting a colon into the sentence and making the paragraph a section (`**12 open orders:** wait`). So
@@ -3866,6 +3955,17 @@ ASCII to both): `TD-١٢` is an id to the reader and none to the grammar. An emp
 writers write what the grammar says, with `, ` between items, the ids first and then the gates in the order of
 `gate`'s choices; an entry names at most one decision per person, one `until` and differently named events.
 
+**In a ledger at 4** (v4.0; *A moved ledger*) `step (<person>)` is a gate too, written after the decisions:
+
+```ebnf
+blocked-by-moved   ::= ( blocked-item-moved ( [#x20#x9]* "," [#x20#x9]* blocked-item-moved )* )?
+blocked-item-moved ::= entry-id | gate-moved
+gate-moved         ::= person-gate | "until " date | "event (" event-name ")"
+person-gate        ::= ( "decision (" | "step (" ) person ")"
+```
+
+`parse_gates(value, moved=True)` reads it, `step` in any case as the other words are.
+
 ### An Event section (v2.4)
 
 An Event section the reader reads with no problem (*Events*): `parse_event_section()` gives no `problem` for it.
@@ -3954,7 +4054,8 @@ closed Status set*, *The Log*):
 - `status-open`, `status-resolved`, `status-superseded` and `status-dropped`: a Status value in the closed set,
   one form each, `status_problem()` giving None for an entry `## TD-1: x`, a blank line and `**Status:** <value>`
   (`archived` false for `status-open`, true for the other three);
-- `log-line`: a Log line `log_line()` reads as one of the writers' fixed shapes, never `malformed` nor None;
+- `log-line`: a Log line `log_line(line, moved=True)` reads as one of the writers' fixed shapes, never `malformed` nor
+  None;
 - `header-block`: an entry's header block, `canonical()` refusing nothing in `## TD-1: x`, a blank line and the
   block;
 - `added`: an `Added` value that is a real date, whole.
@@ -3971,9 +4072,10 @@ log-line          ::= "- " date ": " log-words
 log-words         ::= log-filed | log-gate-added | log-lift-answer | log-lift-override | log-lift-check
                     | log-lift-date | log-lift-skipped | log-kept-waiting | log-reassigned | log-archived
                     | log-reopened | log-was | log-retitled
+                    | log-answered | log-asked-again | log-applied | log-found-done | log-sent-back
 log-filed         ::= "filed by " log-token ", session " log-token ( ", while " entry-id )? ': "' char* '"'
-log-gate-added    ::= "gate added: " gate
-log-lift-answer   ::= "gate lifted: " lift-gate " — by " log-token ( " for " log-token " (" log-token ")" )? '; answer "'
+log-gate-added    ::= "gate added: " gate-moved
+log-lift-answer   ::= "gate lifted: " ( person-gate | "event (" event-name ")" ) " — by " log-token ( " for " log-token " (" log-token ")" )? '; answer "'
                       char* '"' lift-suffix?
 lift-gate         ::= "decision (" person ")" | "event (" event-name ")"
 lift-suffix       ::= "; board " repo | "; no board item" | "; shared board item left open"
@@ -3983,14 +4085,22 @@ log-lift-override ::= "gate lifted: decision (" person ") — by " log-token "; 
 log-lift-check    ::= "gate lifted: event (" event-name ") — by " log-token "; " [a-z0-9-]+ " passed; " nonspace+
 log-lift-date     ::= "gate lifted: until " date " — by " log-token "; date reached"
 log-lift-skipped  ::= "gate lift skipped: " entry-id " no longer carries " lift-gate
-log-kept-waiting  ::= "kept waiting: " gate " — by " log-token ( " for " log-token " (" log-token ")" )? '; answer "'
-                      char* '"'
+log-kept-waiting  ::= "kept waiting: " gate-moved " — by " log-token ( " for " log-token " (" log-token ")" )? '; answer "'
+                      char* '"' ( "; asks again " date )?
 log-reassigned    ::= "gate reassigned: decision (" person ") → decision (" person ") — by " log-token "; "
                       nonspace char*
 log-archived      ::= "archived: " [A-Za-z]+ " — " nonspace char*
 log-reopened      ::= "reopened — " nonspace char*
 log-was           ::= "was: " nonspace char*
 log-retitled      ::= 'retitled: was "' char* '"'
+log-answered      ::= "answered: " person-gate " — by " log-token ( " for " log-token " (" log-token ")" )? '; answer "'
+                      char* '"'
+log-asked-again   ::= "asked again: " person-gate
+log-applied       ::= "gate applied: " person-gate " — by " log-token "; " ( "covered by " entry-id "; " )? nonspace char*
+log-found-done    ::= "gate found done: step (" person ") — by " log-token "; " nonspace char*
+log-sent-back     ::= "sent back to design — by " who ( "; " nonspace char* )?
+who               ::= who-end ( [^#x3B#xA#xD]* who-end )?
+who-end           ::= [^#x3B#x9-#xD#x1C-#x20#x85#xA0#x1680#x2000-#x200A#x2028#x2029#x202F#x205F#x3000]
 log-token         ::= [A-Za-z0-9_.@/-]+
 nonspace          ::= [^#x9-#xD#x1C-#x20#x85#xA0#x1680#x2000-#x200A#x2028#x2029#x202F#x205F#x3000]
 ```

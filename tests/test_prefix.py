@@ -322,7 +322,7 @@ class Answers(unittest.TestCase):
     def test_an_entrys_own_answers_are_offered_under_its_prefix(self):
         for tid in ("TD-001", "SL-001"):
             with self.subTest(tid=tid), tempfile.TemporaryDirectory() as tmp:
-                d = ledger(tmp, {f"{tid}.md": entry(tid) + self.OWN})
+                d = ledger(tmp, {f"{tid}.md": entry(tid) + self.OWN}, README + "People: pat\n")
                 self.assertEqual(len(L.entry_answers(entry(tid) + self.OWN)["answers"]), 2)
                 ask = os.path.join(tmp, "ask.md")
                 Path(ask).write_text("Build it now?\n", encoding="utf-8")
