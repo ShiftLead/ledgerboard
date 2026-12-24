@@ -3734,6 +3734,50 @@ SUBJECT_ID_RE = re.compile(r"^\S+: (?:snooze|due|done|decide|reply|append) "
                            r"(?P<id>[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9a-f]{8}) .+ \(session [^)]+\)$")
 
 
+# The writes person_pr_verdict() passes (v4.0, SPEC *The commit subject of a person's write*), each with what its
+# subject names: the entry written, the files numbered, or the board notes closed.
+PERSON_ACTIONS = ("answer", "ask", "step", "done", "design", "archive", "number", "check-build", "notes")
+_PERSON_ARGS = {"number": rf"{PREFIX_SHAPE}-[0-9]{{1,18}}=[0-9]{{4}}-[0-9]{{2}}-[0-9]{{2}}-[0-9a-f]{{8}}",
+                "notes": r"[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9a-f]{8}"}
+_PERSON_ARGS.update({a: rf"{PREFIX_SHAPE}-[0-9]{{1,18}}" for a in PERSON_ACTIONS if a not in _PERSON_ARGS})
+
+
+def _person_args(action: str, args: Sequence[str]) -> bool:
+    """Whether ``args`` are what ``action``'s subject names: one entry, or for ``check-build`` the waiting entry and
+    the new one, or for ``number`` and ``notes`` one or more."""
+    many = action in ("number", "notes")
+    count = len(args) >= 1 if many else len(args) == (2 if action == "check-build" else 1)
+    return count and all(re.fullmatch(_PERSON_ARGS[action], a) for a in args)
+
+
+def person_subject(tool: str, action: str, args: Sequence[str], session: str | None = None) -> str:
+    """The one-line commit subject of one write person_pr_verdict() passes (v4.0): ``<tool>: person <action>
+    <args> (session <name>)``, ``session`` else ``n/a``. ``args`` are the entry's id; for ``check-build`` the waiting
+    entry's and the new one's; for ``number`` each ``TD-n=<file's name without .md>``; for ``notes`` each item's id.
+    Refused: an action none of ``PERSON_ACTIONS``, args that are not that action's, and a ``tool`` or ``session``
+    that is no token of ``[A-Za-z0-9_.@/-]+``."""
+    if action not in PERSON_ACTIONS:
+        raise Refused(f"a person's write is one of {', '.join(PERSON_ACTIONS)}, not {action!r}")
+    args = [args] if isinstance(args, str) else list(args)
+    if not all(isinstance(a, str) for a in args) or not _person_args(action, args):
+        raise Refused(f"a {action}'s subject does not name {args!r}")
+    name = "n/a" if session is None else session
+    for what, token in (("tool", tool), ("session", name)):
+        if not isinstance(token, str) or not LOG_TOKEN_RE.fullmatch(token):
+            raise Refused(f"the {what}, {token!r}, is a token of [A-Za-z0-9_.@/-]")
+    return f"{tool}: person {action} {' '.join(args)} (session {name})"
+
+
+def person_subject_parts(line: str) -> dict | None:
+    """A person_subject() read back (v4.0): ``{tool, action, args, session}``, ``args`` a list, the rest as written,
+    or None for any other line."""
+    m = PERSON_SUBJECT_RE.fullmatch(line) if isinstance(line, str) else None
+    if m is None or not _person_args(m.group("action"), m.group("args").split(" ")):
+        return None
+    return {"tool": m.group("tool"), "action": m.group("action"), "args": m.group("args").split(" "),
+            "session": m.group("session")}
+
+
 def subject_id(line: str) -> str | None:
     """The item id a board write's commit subject carries (v3.0), or None: a v2 subject, a legacy append, an
     archive, or any other line."""
@@ -7696,6 +7740,10 @@ SWEEP_SUBJECT_RE = re.compile(r"ledger: gate sweep (?P<day>[0-9]{4}-[0-9]{2}-[0-
 # whole. subject_kind() does not name it, so a consumer that passes a named kind does not pass this one.
 ASK_SUBJECT_RE = re.compile(rf"(?P<tool>{LOG_TOKEN}): ask (?P<person>{PERSON}) on "
                             rf"(?P<id>[A-Z]{{2,6}}-[0-9]{{1,18}}) \(session (?P<session>{LOG_TOKEN})\)")
+# The commit subject of a person's write (v4.0, person_subject()), matched whole; subject_kind() does not name it.
+PERSON_SUBJECT_RE = re.compile(rf"(?P<tool>{LOG_TOKEN}): person (?P<action>answer|ask|step|done|design|archive|"
+                               rf"number|check-build|notes) (?P<args>[^ ()]+(?: [^ ()]+)*) "
+                               rf"\(session (?P<session>{LOG_TOKEN})\)")
 ASK_NOTE = "asked by the stage record: "  # the Log note ask_gate() ends on, before its nonce
 ASK_NOTE_LINE_RE = re.compile(rf"- (?P<day>[0-9]{{4}}-[0-9]{{2}}-[0-9]{{2}}): {ASK_NOTE}(?P<nonce>\S+)")
 
@@ -10505,6 +10553,12 @@ def sweep_lifts_verdict(base_tree: Mapping[str, str], head_tree: Mapping[str, st
         raise Refused(f"merged_at {merged} is before created_at {created}")
     if isinstance(commits, bool) or not isinstance(commits, int) or commits < 0:
         raise Refused(f"commits is the PR's commit count, not {commits!r}")
+    return _sweep_lifts(base_tree, head_tree, files, subject, commits, created, merged, flags)
+
+
+def _sweep_lifts(base_tree: Mapping[str, str], head_tree: Mapping[str, str], files: Sequence[str], subject: str,
+                 commits: int, created: date, merged: date | None, flags: list) -> dict:
+    """sweep_lifts_verdict()'s judgement, its dates read and ``flags`` in hand: person_pr_verdict() makes it too."""
     one = timedelta(days=1)
     first, last = created - one, min(created + one, merged or created + one)
 

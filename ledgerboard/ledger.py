@@ -88,10 +88,12 @@ import secrets
 import sys
 from collections import Counter
 from collections.abc import Mapping, Sequence
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
 from . import (
     ARCHIVED_WORDS,
+    BOARD_ARCHIVE,
+    BOARD_DIR,
     CADENCE_FIELDS,
     CHECK_WRONG,
     COMMENT_RE,
@@ -102,6 +104,7 @@ from . import (
     LEDGER_ARCHIVE,
     LEDGER_README,
     MOVED_MAJOR,
+    NOTE_DAYS,
     PREFIX_SHAPE,
     REFUSED_PREFIXES,
     TD_PREFIX,
@@ -110,6 +113,7 @@ from . import (
     XREPO_ITEM_RE,
     Refused,
     Resolve,
+    _answers_nothing,
     _entry_parts,
     _entry_sections,
     _fold_words,
@@ -118,14 +122,19 @@ from . import (
     _left_with_open_parts,
     _line_of,
     _listed_parts,
+    _new_log,
     _num,
     _placeheld,
     _prefix_line,
     _real_day,
     _render,
+    _repoint,
     _sections_of,
     _stand_in,
+    _sweep_lifts,
+    _verdict_day,
     answer_entry,
+    answer_standing,
     applied_gate,
     archive_path,
     archive_plan,
@@ -139,6 +148,7 @@ from . import (
     design_entry,
     done_entry,
     edit_entry,
+    edit_item,
     entries,
     entry_answers,
     entry_path,
@@ -150,6 +160,8 @@ from . import (
     gate_items,
     heading_nums,
     is_form,
+    item_path,
+    ledger_not_answers,
     ledger_people,
     lift_gate,
     live_checks,
@@ -158,12 +170,15 @@ from . import (
     load,
     log_check_filed,
     log_line,
+    log_lines,
     migrate_body,
     one_run,
     open_check_entry,
     parse_answers_value,
     parse_gates,
+    parse_item,
     parse_part_of,
+    person_subject_parts,
     pickable,
     prefixed,
     prefixes,
@@ -171,11 +186,13 @@ from . import (
     rank,
     rank_path,
     reassign_gate,
+    relink_item,
     set_rank,
     split,
     split_answer,
     status_problem,
     step_entry,
+    sweep_subject_parts,
     unnumbered_problem,
     utc_day,
     v2_problems,
@@ -1740,6 +1757,359 @@ def plan_prefix(led: Ledger, name: str, *, base: Ledger | None = None, resolve: 
         raise Refused(f"{path}: the line would not read back as written — write it by hand")
     notes = gate(led, {path: out}, base=base, resolve=resolve, today=_today(today))
     return Plan("prefix", None, {path: out}, {"prefixes": [name, *[x for x in names if x != name]], "notes": notes})
+
+
+# -- the person's writes, judged (v4.0) ------------------------------------------------------------------
+
+_PERSON_GATE_LINES = ("gate-added", "asked-again", "answered", "kept-waiting", "gate-lifted", "gate-applied",
+                      "gate-found-done")
+_SENT_PR_RE = re.compile(r"(?:^|; )open pull request #(?P<pr>[1-9][0-9]*)$")
+_RESOLVED_LINE_RE = re.compile(r"\*\*Resolved:\*\* [0-9]{4}-[0-9]{2}-[0-9]{2}(?: \(PR #(?P<pr>[0-9]+)\))?"
+                               r"(?: — (?P<pointer>.*))?")
+
+
+class _Review(Exception):
+    """A condition person_pr_verdict() fails: the PR takes ordinary review."""
+
+    def __init__(self, kind: str, why: str) -> None:
+        super().__init__(why)
+        self.kind = kind
+
+
+def _tree_files(tree: Mapping[str, str]) -> Ledger:
+    """The ledger of a tree, as ``Ledger.open()`` would read the directory."""
+    pre = LEDGER_DIR + "/"
+    led = Ledger(LEDGER_DIR, {p: t for p, t in tree.items() if p.startswith(pre)}, True)
+    unnumbered = pre + UNNUMBERED_DIR + "/"
+    for p, t in led.files.items():
+        if not p.startswith(unnumbered) and (why := version_problem(t)):
+            raise _Review("person-unread", f"{p}: not read — {why}")
+    return led
+
+
+def _written_on(led: Ledger, base: Ledger, tid: str) -> tuple[str, list[dict], bool]:
+    """(its text at the head, the Log lines it gained, whether it is archived there) of entry ``tid``."""
+    path, archived = led.entry_file(tid)
+    old = base.files[base.entry_file(tid)[0]]
+    return led.files[path], _new_log(old, led.files[path]), archived
+
+
+def _line(new: Sequence[dict], tid: str, *kinds: str) -> dict:
+    """The last of the Log lines ``tid`` gained that is one of ``kinds``."""
+    got = next((r for r in reversed(new) if r["kind"] in kinds), None)
+    if got is None:
+        raise _Review("person-log", f"{tid}'s Log gains no {' or '.join(kinds)} line")
+    return got
+
+
+def _who(words: str) -> dict:
+    """A Log line's ``<who>`` as ``done`` and ``design`` take it: ``by``, or a person's own ``session``."""
+    head = "the person's session "
+    return {"session": words[len(head):]} if words.startswith(head) else {"by": words}
+
+
+def _head_parts(text: str) -> tuple[dict[str, str], dict[str, str]]:
+    """(an entry's header fields by key, its named sections by key, each whole with its lead)."""
+    fields = entries(text)[0]["fields"]
+    body = _entry_parts(canonical(COMMENT_RE.sub("", text)))[2]
+    return fields, {field_key(lead.rstrip(":")): t for lead, t in _entry_sections(body) if lead is not None}
+
+
+def _words(section: str | None) -> str | None:
+    """A section's words, its ``**Name:**`` lead off."""
+    return None if section is None else section[section.index("**", 2) + 2:].strip()
+
+
+def _remake_answer(led: Ledger, head: Ledger, tid: str, day: str, also: dict, resolve: Resolve | None) -> Plan:
+    text, new, _ = _written_on(head, led, tid)
+    rec = _line(new, tid, "answered", "kept-waiting", "gate-lifted")
+    if rec.get("label") is None:
+        raise _Review("person-log", f"{tid}'s Log line is no answer: {rec['text']}")
+    return plan_answer(led, tid, rec["label"], rec["by"], gate_=rec["gate"], until=rec.get("asks_again"),
+                       delegate=rec.get("delegate"), also=also, resolve=resolve, today=day)
+
+
+def _asked(led: Ledger, head: Ledger, tid: str, kind: str) -> tuple[str, str, str | None]:
+    """(the head entry, the person asked, the session a replaced gate is logged by) of a question or a step."""
+    text, new, _ = _written_on(head, led, tid)
+    gate_ = _line(new, tid, "gate-added", "asked-again")["gate"]
+    got = re.fullmatch(rf"{kind} \((?P<who>.+)\)", gate_)
+    if got is None:
+        raise _Review("person-log", f"{tid}'s Log gains {gate_}, no {kind} gate")
+    return text, got["who"], next((r["by"] for r in new if r["kind"] == "gate-applied"), None)
+
+
+def _remake_ask(led: Ledger, head: Ledger, tid: str, day: str, also: dict, resolve: Resolve | None) -> Plan:
+    text, person, session = _asked(led, head, tid, "decision")
+    fields, sections = _head_parts(text)
+    if "scope" in fields:
+        raise _Review("person-scope", f"{tid}'s question stands under a Scope:, which a delegate may answer — only a "
+                      "reviewed pull request gives one")
+    question = [sections[k] for k in ("ask", "context", "recommended", "caveats", "covers", "lifts", "answers")
+                if k in sections]
+    if "ask" not in sections and fields.get("ask"):
+        question.insert(0, f"**Ask:** {fields['ask']}")
+    before = led.files[led.entry_file(tid)[0]]
+    left = [x for x in covered_parts(before, led.texts()[0], list(_open_parts(led, before).values()))
+            if _num(x) not in _listed_parts(text)]
+    if left:
+        raise _Review("person-release", f"the question leaves out {', '.join(left)}, which {tid}'s question covers: "
+                      "a release is a session's work, and takes ordinary review")
+    return plan_ask(led, tid, "\n\n".join(question), person=person, due=fields.get("due"), session=session,
+                    resolve=resolve, today=day)
+
+
+def _remake_step(led: Ledger, head: Ledger, tid: str, day: str, also: dict, resolve: Resolve | None) -> Plan:
+    text, person, session = _asked(led, head, tid, "step")
+    fields, sections = _head_parts(text)
+    last = "last step" in sections
+    return plan_step(led, tid, _words(sections.get("last step" if last else "step")), person=person, last=last,
+                     look="answers" in sections, context=_words(sections.get("context")), due=fields.get("due"),
+                     doer=fields.get("doer"), session=session, resolve=resolve, today=day)
+
+
+def _remake_done(led: Ledger, head: Ledger, tid: str, day: str, also: dict, resolve: Resolve | None) -> Plan:
+    _, new, _ = _written_on(head, led, tid)
+    why = _line(new, tid, "archived")["why"]
+    if not why.startswith("closed by "):
+        raise _Review("person-log", f"{tid} is archived by no Done…: {why}")
+    who, _, words = why[len("closed by "):].partition(" — ")
+    return plan_done(led, tid, words=words or None, also=also, resolve=resolve, today=day, **_who(who))
+
+
+def _remake_design(led: Ledger, head: Ledger, tid: str, day: str, also: dict, resolve: Resolve | None) -> Plan:
+    _, new, _ = _written_on(head, led, tid)
+    rec = _line(new, tid, "sent-back")
+    words, pr = rec.get("why") or "", None
+    if got := _SENT_PR_RE.search(words):
+        words, pr = words[:got.start()], int(got["pr"])
+    return plan_design(led, tid, words=words or None, pr=pr, resolve=resolve, today=day, **_who(rec["by"]))
+
+
+def _answered_for_archive(led: Ledger, tid: str) -> bool:
+    """Whether the base entry holds a person's answer to a question the home may archive it for: one that stands on
+    every decision it carries, with no step beside them, or, with no gate left, a question's lift by an answer as the
+    newest of its gates' Log lines. A step's answer is never one: its work goes on, or its Done archived it."""
+    text = led.files[led.entry_file(tid)[0]]
+    declared_off = ledger_not_answers(led.texts()[0])
+    g = parse_gates(entries(text)[0]["blocked_raw"], moved=True)
+    if g["steps"]:
+        return False
+    if gates := [f"decision ({p})" for p in g["decisions"]]:
+        stand = [answer_standing(text, x, declared_off) for x in gates]
+        return all(a is not None and not _answers_nothing(a["words"], declared_off) for a in stand)
+    last = next((r for r in reversed(log_lines(text)) if r["kind"] in _PERSON_GATE_LINES), None)
+    return last is not None and last["kind"] == "gate-lifted" and last.get("via") == "answer" \
+        and last["gate"].startswith("decision ")
+
+
+def _built_design(led: Ledger, tid: str) -> bool:
+    """Whether the base entry is a design whose parts are all archived, one at least."""
+    text = led.files[led.entry_file(tid)[0]]
+    if first_word(entries(text)[0]["fields"].get("kind")) != "design-first":
+        return False
+    num, parts = _num(tid), [[], []]
+    for place, ledger_text in enumerate(led.texts()):
+        for e in entries(ledger_text):
+            parent = parse_part_of(e["part_of_raw"])[0]
+            if parent and "#" not in parent and _num(parent) == num:
+                parts[place].append(e["id"])
+    return not parts[0] and bool(parts[1])
+
+
+def _remake_archive(led: Ledger, head: Ledger, tid: str, day: str, also: dict, resolve: Resolve | None) -> Plan:
+    text, new, archived = _written_on(head, led, tid)
+    if not archived:
+        raise _Review("person-log", f"{tid} is not archived at the head")
+    rec = _line(new, tid, "archived")
+    if not (_answered_for_archive(led, tid) or _built_design(led, tid)):
+        raise _Review("person-archive", f"{tid} holds no answer of the person's and is no design whose last part is "
+                      "done — the home archives no other entry")
+    if rec["word"] == "Dropped":
+        return plan_archive(led, tid, rec["why"], dropped=True, also=also, resolve=resolve, today=day)
+    sections = _head_parts(text)[1]
+    got = _RESOLVED_LINE_RE.fullmatch(sections.get("resolved", "").strip())
+    if rec["word"] != "Resolved" or got is None:
+        raise _Review("person-log", f"{tid} is not archived Resolved or Dropped")
+    return plan_archive(led, tid, rec["why"], pr=int(got["pr"]) if got["pr"] else None, pointer=got["pointer"],
+                        as_is="fix" in sections, also=also, resolve=resolve, today=day)
+
+
+def _remake_number(led: Ledger, head: Ledger, args: Sequence[str], day: str, also: dict,
+                   resolve: Resolve | None) -> Plan:
+    gives = []
+    for arg in args:
+        tid, _, stem = arg.partition("=")
+        was = led.files.get(_join(_join(led.path, UNNUMBERED_DIR), f"{stem}.md"))
+        if was is None:
+            raise _Review("person-files", f"the base holds no {UNNUMBERED_DIR}/{stem}.md")
+        take = entries(head.files[head.entry_file(tid)[0]])[0]["fields"].get("id take")
+        had = re.search(r"^\*\*Id take:\*\* *(\S+)", was, re.MULTILINE)
+        gives.append((f"{stem}.md", tid, None if had and had[1] == take else take))
+    return plan_number(led, gives, also=also, resolve=resolve, today=day)
+
+
+def _remake_check_build(led: Ledger, head: Ledger, args: Sequence[str], day: str, also: dict,
+                        resolve: Resolve | None) -> Plan:
+    waiting, tid = args
+    _, new, _ = _written_on(head, led, waiting)
+    rec = _line(new, waiting, "check-filed")
+    text = head.files[head.entry_file(tid)[0]]
+    fields, sections = _head_parts(text)
+    title = entries(text)[0]["title"]
+    wrong = next((k for k, (t, _) in CHECK_WRONG.items() if t == title), None)
+    if wrong is None:
+        raise _Review("person-log", f"{tid}'s title is none the gate sweep writes: {title!r}")
+    _, marker, evidence = (_words(sections.get("why")) or "").partition(" What the sweep read: ")
+    return plan_check_build(led, waiting, rec["gate"], wrong, rec["by"], tid, take=fields.get("id take"),
+                            evidence=evidence if marker else None, owner=fields.get("owner"), resolve=resolve,
+                            today=day)
+
+
+_REMAKES = {"answer": _remake_answer, "ask": _remake_ask, "step": _remake_step, "done": _remake_done,
+            "design": _remake_design, "archive": _remake_archive}
+
+
+def _closed_notes(base_tree: Mapping[str, str], head_tree: Mapping[str, str], ids: Sequence[str], first: date,
+                  last: date) -> dict[str, str]:
+    """The tree the sweep's closing of the board notes ``ids`` makes of ``base_tree``: each ``fyi`` item closed by
+    the ``done`` edit and moved under ``archive/``, and the links of the head's other changed files pointed at
+    them. A note is closed on a day ``NOTE_DAYS`` or more after it was added, as ``sweep()`` lists it."""
+    pre = BOARD_DIR + "/"
+    closing, moves = [], {}
+    for item_id_ in ids:
+        src = f"{pre}{item_id_}.md"
+        item = parse_item(base_tree.get(src, ""), f"{item_id_}.md")
+        if item is None or item.kind != "fyi" or item.closed is not None:
+            raise _Review("person-note", f"{src} is no open note (Kind: fyi) at the base")
+        heads = [p for p in head_tree if p.startswith(pre + BOARD_ARCHIVE + "/") and p.endswith(f"/{item_id_}.md")]
+        got = parse_item(head_tree[heads[0]], heads[0][len(pre):]) if len(heads) == 1 else None
+        if got is None or got.closed is None or got.closed[0] is None:
+            raise _Review("person-note", f"the head does not hold the note {item_id_} closed, once")
+        day, why = got.closed
+        if not first <= day <= last:
+            raise _Review("person-date", f"the Closed: date {day} is outside {first} .. {last}")
+        if item.added is None or (day - item.added).days < NOTE_DAYS:
+            raise _Review("person-note", f"{src} was not added {NOTE_DAYS} days or more before {day}")
+        want = pre + item_path(item_id_, day.isoformat())
+        closing.append((item_id_, src, want, day, why))
+        moves[src] = want
+    out = dict(base_tree)
+    for p, text in base_tree.items():
+        if p in head_tree and head_tree[p] != text:
+            out[p] = _repoint(text, p, moves)
+    for item_id_, src, want, day, why in closing:
+        text = relink_item(edit_item(base_tree[src], "done", why=why, today=day), f"{item_id_}.md", want[len(pre):])
+        del out[src]
+        out[want] = _repoint(text, want, {k: v for k, v in moves.items() if k != src})
+    return out
+
+
+def person_pr_verdict(base_tree: Mapping[str, str], head_tree: Mapping[str, str], subject: str,
+                      created_at: date | datetime | str | None = None,
+                      merged_at: date | datetime | str | None = None, *, resolve: Resolve | None = None) -> dict:
+    """The verdict of a person's write in a moved ledger (v4.0, SPEC *A person's write, judged*): ``{carve_out,
+    flags, review, events}``. The write its ``subject`` names (``person_subject()``, or a gate sweep's) is made again
+    from the base tree, and ``carve_out`` says the head tree is that, byte for byte, every file of it and no other.
+    Otherwise ``review`` names the first condition that fails, as ``[(kind, text)]``. ``events`` is a sweep's lifts'
+    checks to run again, as ``sweep_lifts_verdict()`` gives them; ``flags`` is always empty.
+
+    Trees map paths to texts, the ledger and the board at SPEC's paths, and hold **the whole ledger**, ``archive/``
+    and ``unnumbered/`` included, and every other path the PR changes: an entry a tree leaves out is not there to the
+    writers, so a live check missing from both is never seen to be left ungated.
+    ``created_at`` is the PR's opening day (the UTC clock's when None) and ``merged_at`` its merge's, None while
+    open: the write's date is within a day of them. ``resolve`` is ``pickable()``'s."""
+    created = _verdict_day(_today(None) if created_at is None else created_at, "created_at")
+    merged = None if merged_at is None else _verdict_day(merged_at, "merged_at")
+    if merged is not None and merged < created:
+        raise Refused(f"merged_at {merged} is before created_at {created}")
+    one = timedelta(days=1)
+    first, last = created - one, min(created + one, merged or created + one)
+
+    def answer(carve_out: bool, review: list, events: list = []) -> dict:  # noqa: B006  # never written to
+        return {"carve_out": carve_out, "flags": [], "review": review, "events": list(events)}
+    changed = {p for p in {*base_tree, *head_tree} if base_tree.get(p) != head_tree.get(p)}
+    try:
+        readme = base_tree.get(f"{LEDGER_DIR}/{LEDGER_README}", "")
+        if format_major(readme) < MOVED_MAJOR:
+            raise _Review("person-not-moved", f"the base ledger does not declare Ledgerboard: {MOVED_MAJOR} — the "
+                          "other verdicts judge its pull requests")
+        if sweep_subject_parts(subject or "") is not None:
+            got = _sweep_lifts(base_tree, head_tree, sorted(changed), subject, 1, created, merged, [])
+            return answer(got["carve_out"], got["review"], got["events"])
+        parts = person_subject_parts(subject or "")
+        if parts is None:
+            raise _Review("person-subject", f"the commit's subject is not a person's write: {subject!r}")
+        action, args = parts["action"], parts["args"]
+        if action == "notes":
+            want = _closed_notes(base_tree, head_tree, args, first, last)
+        else:
+            want = _remade(base_tree, head_tree, action, args, changed, first, last, created, resolve)
+        differ = sorted(p for p in {*want, *head_tree} if want.get(p) != head_tree.get(p))
+        if differ:
+            raise _Review("person-bytes", f"the head is not what the {action} writes, byte for byte: "
+                          f"{', '.join(differ)}")
+    except _Review as e:
+        return answer(False, [(e.kind, str(e))])
+    except (Refused, ValueError) as e:
+        return answer(False, [("person-refused", f"the writer refuses it: {e}")])
+    except (IndexError, KeyError) as e:  # a head file that holds no entry where one is named
+        return answer(False, [("person-unread", f"a file the write names cannot be read: {e!r}")])
+    return answer(True, [])
+
+
+def _new_log_dates(old: str | None, head: str) -> set[str]:
+    """The dates of the Log lines ``head`` has over ``old``, counted by date and not compared by text: a move
+    rewrites the relative links of lines the entry already had."""
+    more = Counter(r["date"] for r in log_lines(head)) - Counter(r["date"] for r in (log_lines(old) if old else []))
+    return {d for d in more if d}
+
+
+def _remade(base_tree: Mapping[str, str], head_tree: Mapping[str, str], action: str, args: Sequence[str],
+            changed: set[str], first: date, last: date, created: date, resolve: Resolve | None) -> dict[str, str]:
+    """``base_tree`` with a ledger write made again on it: the parameters read from the head, the bytes not."""
+    led, head = _tree_files(base_tree), _tree_files(head_tree)
+    with prefixed(_names(led)):
+        was = {}  # a number given: each entry's file at the base, by its number
+        if action == "number":
+            for tid, _, stem in (a.partition("=") for a in args):
+                was[_num(tid)] = _join(_join(led.path, UNNUMBERED_DIR), f"{stem}.md")
+        days = set()
+        for p in sorted(changed):
+            if p.startswith(LEDGER_DIR + "/") and p in head_tree and entries(head_tree[p]):
+                tid = entries(head_tree[p])[0]["id"]
+                if src := was.get(_num(tid)):  # headed with no id there, which log_lines() does not read
+                    old = f"## {tid}: " + led.files.get(src, "")[3:]
+                else:
+                    try:
+                        old = led.files[led.entry_file(tid)[0]]
+                    except Unusable:
+                        old = None
+                days |= _new_log_dates(old, head_tree[p])
+        if len(days) > 1:
+            raise _Review("person-date", f"the new Log lines carry more than one date: {', '.join(sorted(days))}")
+        day = days.pop() if days else created.isoformat()
+        if not _real_day(day) or not first <= date.fromisoformat(day) <= last:
+            raise _Review("person-date", f"the Log date {day} is outside {first} .. {last}")
+        also = {p: t for p, t in base_tree.items() if p in changed and p in head_tree
+                and not p.startswith(LEDGER_DIR + "/")}
+        if action in _REMAKES:
+            plan = _REMAKES[action](led, head, args[0], day, also, resolve)
+        else:
+            make = _remake_number if action == "number" else _remake_check_build
+            plan = make(led, head, args, day, also, resolve)
+    if plan.info.get("released") and action in ("ask", "step"):
+        raise _Review("person-release", f"the write lets go {', '.join(plan.info['released'])}: a release is a "
+                      "session's work, and takes ordinary review")
+    if plan.info.get("gone"):
+        raise _Review("person-files", f"no file at the base: {', '.join(plan.info['gone'])}")
+    want = dict(base_tree)
+    for p, text in plan.changes.items():
+        if text is None:
+            want.pop(p, None)
+        else:
+            want[p] = text
+    return want
 
 
 def apply(plan: Plan) -> list[str]:
