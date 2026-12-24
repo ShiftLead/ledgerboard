@@ -500,7 +500,7 @@ class Review(unittest.TestCase):
             rank = os.path.join(tmp, "rank.yml")
             with self.assertRaisesRegex(B.Refused, "prune removes"):
                 B.plan_rank(rank, "prune", {"TD-1": "5"})
-            with self.assertRaisesRegex(B.Refused, "join sets"):
+            with self.assertRaisesRegex(B.Refused, "join sets a line"):
                 B.plan_rank(rank, "join", {"TD-1": None})
             with self.assertRaisesRegex(B.Refused, "set twice"):
                 B._pairs(["TD-1=5", "TD-1=6"], [])
@@ -681,6 +681,18 @@ class Usage(unittest.TestCase):
             code, _, err = run("done", "--board", board, "--id", ID, "--today", "2026-1-5")
             self.assertEqual(code, 2)
             self.assertIn("--today", err)
+
+    def test_a_bad_to_is_refused_naming_to(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            board = make_board(tmp)
+            for action in ("due", "snooze"):
+                for to, said in (("soon", "--to is YYYY-MM-DD, not 'soon'"),
+                                 ("2026-13-01", "--to 2026-13-01 is not a date")):
+                    with self.subTest(action=action, to=to):
+                        code, _, err = run(action, "--board", board, "--id", ID, "--to", to, "--today", "2026-01-15")
+                        self.assertEqual(code, 2)
+                        self.assertIn(said, err)
+                        self.assertNotIn("--today", err)
 
     def test_plain_output_is_the_subject_then_the_paths(self):
         with tempfile.TemporaryDirectory() as tmp:

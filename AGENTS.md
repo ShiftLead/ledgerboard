@@ -27,10 +27,12 @@ This repo pins agent-cadence (`docs/cadence.toml`'s `[agent-cadence]`, agent-cad
 
 The working rules are `docs/cadence.md` — worktrees (§1), the ledger `docs/ledger/`
 (§2), the attention board `docs/user_attention/` (§3), and the review and merge loop (§4).
-Three procedures run on top of them, each a doc any agent follows (Claude Code also has each
+Four procedures run on top of them, each a doc any agent follows (Claude Code also has each
 as a skill of the same name): `docs/procedures/stranded-work.md` (the periodic sweep, §3.11),
-`docs/procedures/cadence.md` (check a PR before merging, §4.9) and
-`docs/procedures/attention.md` (every board on this machine, due first).
+`docs/procedures/cadence.md` (check a PR before merging, §4.9),
+`docs/procedures/attention.md` (every board on this machine, due first) and
+`docs/procedures/memory-harvest.md` (process rules saved in memories, carried to the person's
+layer, §7.13; only the person starts it).
 
 <!-- The repo's map goes below: quick-reference commands, a documentation table, and the few
      sections used constantly; everything else links out (cadence.md §7.6). A repo whose map is

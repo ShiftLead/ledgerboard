@@ -12,6 +12,56 @@ A ledger is a Markdown file (by convention `docs/technical_debt.md`) with an arc
 (`docs/technical_debt_archive.md`). HTML comments are not read: a seed's commented-out example
 entry is not an entry.
 
+**An entry's id** (v4.0, TD-389) is `<PREFIX>-<n>`: `TD-160`, or `SL-161` in a repo that has taken a short name of
+its own. **Where this text writes `TD-n` or `TD-NNN`, an entry's id is meant, whatever its prefix.**
+
+- **The line.** A preamble line in the ledger's `README.md`, `Prefix: SL`, or `Prefix: SHL, SL` with the current name
+  first and every name the repo has had after it. A name is two to six capital letters, `[A-Z]{2,6}`. `TD` is never
+  written on the line, since every ledger reads it. These are refused, being words that stand before a number in
+  ordinary text (`REFUSED_PREFIXES`): `AES BASE CP CVE CWE EC GMT GPT HTTP IEEE IPV ISO MD PEP PR RFC RSA SHA SSL
+  TLS USB UTC UTF`. `prefixes(ledger)` gives a ledger's, the current one first and `TD` last: `("TD",)` with no line.
+- **The version.** A ledger with the line declares `Ledgerboard: 4` (*Versions*). One that declares 4 with no line is
+  valid and is on `TD`. A ledger with no line reads and writes as before.
+- **The faults**, each an error of `check()`, never standing and never a skip: `prefix-line` (a second line, or a name
+  that is empty, not `[A-Z]{2,6}`, `TD`, refused or listed twice); `prefix-version` (a line under a major below 4);
+  `prefix-unlisted` (an entry, open or archived, spelled with a prefix the line does not list: it is read all the
+  same); `prefix-dropped`, in its place where the ledger before the edit (`old`) listed it, so a name leaves the line
+  only where no entry is spelled with it. A file whose heading's prefix is not its name's is `v2_problems()`'s, as a
+  number that is not its name's is.
+- **The number alone tells two entries of a repo apart.** Ids match by number, as `TD-7` and `TD-007` do, so one
+  ledger holds one entry per number whatever its prefix. The prefix is the entry's own spelling, the one its heading
+  and its file name carry.
+- **Where a field or a name can hold only an id** (a heading, a file name, `Blocked by`, `Part of`, `Parts:`, a rank
+  line, a take's subject, a queue, lift or question subject, a Log line's ids) it is read by its shape. A listed
+  prefix that is not its entry's finds that entry. `check()` flags it in `Blocked by`, `Part of` and a `Status`'s
+  successor, `wrong-prefix` (ℹ, an error on an entry the edit changed, and on one the edit archived), and on a rank
+  line (ℹ, kind `rank`). **A board's `Parts:`** is not `check()`'s to read: the board writer flags it as it decides
+  the item (an item note, `ℹ`), and lifts the entry it finds.
+- **A prefix the ledger never had finds nothing**, whatever its number, and is named with the prefixes there are: a
+  `Blocked by` item keeps its block (`blocked-unknown`) and no archive rewrites it, a `Part of` names no parent
+  (`part-of-item`), a successor is not followed (`wrong-prefix`, ⚠), a rank line is not read and hides no other line
+  (`rank`; `rank(text, names)` given `prefixes()`, as `pickable()` and `respace()` read it), a `Parts:` id is a fault of `parts_problems()` that `decide_lift()` refuses, and the writers refuse one
+  typed (`--parts`, `--while`, `rank --set` and `--drop`). It is no edge either: it joins no card, is on no waits-on
+  cycle and holds back no parent's archive.
+- **Prose** (a title, a body, a board's `Context`) reads a bare id only for `TD` and the ledger's own prefixes, in
+  capitals, so `UTF-8` and `SHA-256` are words, and so is `LB-4` where the ledger does not list `LB`. A name other
+  than `TD` is never read out of the tail of a longer capital word (`XSL-9`). `<repo>#<id>` is read by shape, the
+  repo saying what it is. The resolver answers one whose prefix that repo does not have as `unresolved`, naming the
+  ones it has; or its mapping gives that repo's `prefixes`, and the module does so for it.
+- **A board and an archive read alone** carry no line. `prefixed(names)` is a scope inside which prose reads those
+  names too: a caller passes what `prefixes()` gave. The functions that are given the ledger or its entries open one
+  themselves (the merge gate's verdicts from their trees; `sweep()`, `covers()`, `closes()`, `decide_lift()` and
+  `parts_problems()` from the entry texts' headings, so a listed name none of them is spelled with is the caller's
+  to open: `covers()` given a part spelled `TD` of an `SL` parent reads `SL-1` in a Context only inside one), and the
+  board writer opens one from `ledger/` beside the board, or
+  `--ledger`. A consumer that calls `context_refs()`, `item_file()`, `edit_item()`, `board_problems()` or
+  `title_problems()` itself opens it, and so does one of `edit_entry(…, "rename_ref")`, which rewrites `TD`, the old
+  id's prefix, the new one's and the scope's.
+- **Writing.** A writer spells an entry's id as its heading does. An id typed as an argument (`ledger.py`'s entry and
+  its `--blocked-by`, `--part-of`, `--superseded-by` and `--while`; the board writer's `--parts` and `rank --set`)
+  takes any case, and one typed with another of the ledger's prefixes is written with the entry's own. An id spelled
+  with its heading's prefix is written as given, its padding too.
+
 **Entries.** An entry starts at a `## TD-NNN: title` heading and runs to the next `## ` heading of
 any kind. `TD-` plus a number (zero-padded to three digits by convention), assigned in order, never
 reused. The title is the rest of the heading's own line: one that is empty, or only an HTML comment, reads as an
@@ -28,6 +78,14 @@ for it differ from its old self's: each field's name and its value as written, a
 reordering the header's lines, respelling a name (`blocked-by`), adding a line that is no field, or moving a field
 below the header where it is still read changes no field, and a line below the header that is not read (the header
 already says that field) changes none either.
+
+**A run** (TD-388) is one command, or in a long-running process one write. Inside one (`one_run()`) `entries()`
+parses each different text once, handing every caller records of its own, and `check()` judges once each state it is
+given: the same ledger, archive, `old`, rank text, day and resolver (the same object, not an equal one). Nothing kept
+outlives the run, since a resolver's answers may change between runs while every text stays the same; within a run
+they must not. `check()` and the ledger writer's `gate()` each open a run of their own, so a caller that judges a
+write itself, beside the writer, opens one around both to judge each state once. It changes no flag, note, refusal or
+written file.
 
 **The header block** is the entry's fields: the lines after the heading's blank lines, up to the
 next blank line. Each `**Name:** value` line there is one field, on one line. **A repeated field**
@@ -500,7 +558,7 @@ directory** (by convention `docs/ledger/`) with one file per entry, and no store
 
 ```
 docs/ledger/
-  README.md        # the opening prose, then the preamble lines: Ledgerboard: 2, Fields: …
+  README.md        # the opening prose, then the preamble lines: Ledgerboard: 2 (or 4), Fields: …, Prefix: …
   TD-160.md        # one entry: its `## TD-160: title` heading to the end of its text
   rank.yml         # the rank file (rank_path() of the directory)
   archive/
@@ -508,7 +566,8 @@ docs/ledger/
 ```
 
 - **An entry file** is named `TD-NNN.md`, the id spelled as its heading spells it (`TD-24.md`); the
-  title lives only in the heading, so a retitle never renames a file. An entry is a `TD-*.md` file
+  title lives only in the heading, so a retitle never renames a file. (From v4.0 the name may carry another prefix,
+  `SL-161.md`: *An entry's id*.) An entry is a `TD-*.md` file
   directly in the directory or in `archive/`; any other file there is not an entry.
 - **`README.md`** holds what a v1 ledger holds before its first `## ` heading, and declares
   `Ledgerboard: 2` on a preamble line.
@@ -556,7 +615,8 @@ A ledger's ids are handed out by **a counter**: the branch `cadence/ledger-ids` 
 merged and never checked out. Its tip's tree holds one file, `LAST`, the last id given as a number. **A take**
 is one commit whose parent is the tip it read, pushed as a fast-forward, so the server takes it only if nobody
 moved the tip. Its subject is the id, or the range it gives, then `[skip ci]`: `TD-125 [skip ci]`,
-`TD-126..TD-127 [skip ci]`. Its body is `name: value` lines: `by` (who took it: a name, or a hash of a session's
+`TD-126..TD-127 [skip ci]`, spelled with the prefix that was current (v4.0: `SL-128 [skip ci]`; a range's two ends
+carry one prefix). Its body is `name: value` lines: `by` (who took it: a name, or a hash of a session's
 id — the counter is public with its repo, so never the id or an address itself), `branch` (the branch the ids
 are for, left out when there is none), `host` (optional), and `take`, a 32-hex nonce, so no two takes are one
 commit. An entry carries its take's nonce as `**Id take:**`. Probing, fetching, pushing and retrying a refused
@@ -567,7 +627,8 @@ push are the consumer's; what the text means is the module's:
 - `next_id(last, ids, floor)` is `(n, warnings)`: one above the highest of `LAST` (absent or not a number is
   ignored, with a warning, as is one of more than 18 digits), the ids (the default branch's, and any the caller adds, such as open PRs' on a first
   take) and the floor (a front end's own last-given id).
-- `parse_take(subject, body)` reads one counter commit: `{ids, by, branch, host, take}`, the fields it has, or
+- `parse_take(subject, body)` reads one counter commit: `{ids, by, branch, host, take}`, the fields it has, and
+  from v4.0 `prefix` where it is not `TD`, or
   None for a commit that is not a take (another subject, a range that runs backwards, or one wider than 100 ids —
   the writers take at most 10; an id of more than nine digits is not read). A field's name is read as written,
   lower-case, the first of a name wins, and a `take` that is not 32 lower-case hex digits is left out.
@@ -582,6 +643,9 @@ push are the consumer's; what the text means is the module's:
     take, naming both ids, or of no take.
   - No `Id take` is `id-no-take` (fail). An entry's nonce is compared exactly.
   - An id whose entry is in none of `entries` is judged only as `id-untaken` or `id-before-counter`.
+  - `id-spelling` (fail, v4.0): a new entry is spelled as its take is, so an id taken as `TD-9` before a repo took a
+    name stays `TD-9`; one with no take carries the current prefix, read from whichever of `entries` holds a
+    `Prefix:` line.
   - `id-branch` (warn): the take names a branch that is neither `default` nor `branch`. `id-by-unhashed` (warn):
     its `by` is a bare session id or an email address.
   - A text names a take by its `by`, date and short sha, never its nonce.
@@ -812,7 +876,8 @@ vocabulary, a `Blocked by` item, a cycle) is `check()`'s, which the caller runs 
   dated `today`, making the Log at the end of the body if there is none (a Log that is not last is
   refused, as for `note`; the Status's notes are not lifted). A gate it keeps is not logged again, and a gate the value names twice is
   logged once, as first written. **The
-  gates the entry carried** are its `gate_items()`, compared by `_gate_key` (a person's name in any case), so
+  gates the entry carried** are the `gate_items()` of its `Blocked by` as read, HTML comments dropped (a comment
+  beside a gate hides none, and a gate inside a comment is not carried), compared by `_gate_key` (a person's name in any case), so
   `Decision (kim)` rewritten `decision (Kim)` is kept.
   From v2.8 `set` takes `title`, which replaces the heading's title, and `fields` may then be empty. The new title
   is stripped and refused when empty, more than one line, or holding `\r` or `<!--`. One equal to the entry's title
@@ -820,7 +885,10 @@ vocabulary, a `Blocked by` item, a cycle) is `check()`'s, which the caller runs 
   was "<old title>"`, dated `today`, which it then requires, ahead of any `gate added` line; the Log is made and
   refused as above. The file keeps its name. `set` refuses a non-empty value for a field named `Title` or `Log`.
   From v3.1 it refuses a non-empty `Ask` field it adds or changes when the `Blocked by` it leaves names no decision
-  (*The ledger*, `decision-missing`): an Ask is what a decision waits on, so the gate comes first.
+  (*The ledger*, `decision-missing`): an Ask is what a decision waits on, so the gate comes first. Every check `set`
+  or `edit` makes of the entry's `Blocked by` (the Ask's refusals and removals, and the `host-log` new wait below)
+  reads it with its HTML comments dropped, as *The gates the entry carried* does (v4.0, TD-387): a comment beside a
+  gate hides none, and a gate inside a comment is none.
 - **note** (`words`): lifts the Status's notes (above), then appends `- YYYY-MM-DD: words` to the
   Log, making it at the end of the body if there is none. It is refused if the words begin with a
   writer's prefix or are more than one line. (Before v2.4 it appended ` YYYY-MM-DD: words` to Status.)
@@ -950,8 +1018,8 @@ a caller orders entries of several repos together, the repo's name — joined by
 and lower-case letters after a shared prefix (a `|` only where nothing else fits), and a key it
 writes past the prefix never ends in `0`, so there is room again (one that only follows `b`'s own
 characters may). It refuses keys out of order and a pair with no key between
-them — `a` against `a` followed by `|`s alone, or nothing against `0` (a key starts with a letter or
-digit, so none sorts below `0`).
+them — `a` against `a|`, one separator more (against `a||` it returns `a|`), or nothing against `0`
+(a key starts with a letter or digit, so none sorts below `0`).
 
 **A card's key** is the best (lowest) key among its members that have a line, when any has one,
 else the best implicit key among them. So a card the person placed keeps its place: a Priority edit
@@ -977,12 +1045,15 @@ between two fixed points has no room for shorter keys of the form a respace writ
 as given (v4.0), places a new line at its key's place, and keeps
 every other line byte for byte (a new line takes the file's own line ending); it refuses one entry set under two
 spellings of its id (v4.0), and a result that does not read back with those ids so set or removed. A line for an archived entry is ignored — only open members carry a
-card's key — and harmless until its card is wholly archived.
+card's key — and harmless, whether or not its card is wholly archived: an entry reopened while its line stands
+takes its old place back.
 
 **Rank writes** are made by a tool, each in a commit (and PR) that changes the rank file alone,
 under a subject `queue: <action> TD-a, TD-b (<tool>)` (`queue_subject()`, ids in id order):
 `rank` sets a moved card's members' lines, `join` gives a card's newcomer the card's key, `prune`
-removes the lines of a card whose members are all archived, and (v2.3) `respace` rewrites the keys it
+removes the lines of a card whose members are all archived (and, v4.0, a `rank` or `join` may take such lines out
+in its own commit, its subject naming the moved or joined entries alone, so that no commit need be made only to
+tidy the file), and (v2.3) `respace` rewrites the keys it
 shortens (and a short key beside them, below). `subject_kind()` reads every one as `queue`.
 
 **A respace** (`respace(text, ledger, *, fixed, repo)`, v2.3) shortens the file's keys without moving any
@@ -1528,6 +1599,24 @@ From v3.6 (TD-152) two flags name their items: `tripwire-no-board-item`'s text e
 "; no board item", or "; board <repo>" for an answer on another repo's board)` when none covers it at either. An item with no id is left
 out, and when every covering item lacks one the text is as before v3.6.
 
+From v4.0 (TD-391) `tripwire-no-board-item`'s words after `<id> lifts <gate> with no board item, but ` follow the
+state of the covering items, so the flag asks for an answer only where an item is there to take one. Where it does,
+the lift already logged is taken back first (TD-392): answering with the gate gone writes no new lift line, so the
+last one would still end `; no board item`. The kind, when
+it is flagged and the ids are unchanged. Where several items cover the gate, the first case that fits any of them is
+used. An answer here is one the tripwire counts, and *gained* is as under **no suffix** above, a changed answer
+among them:
+
+| The covering item | The words | The cure |
+|---|---|---|
+| covers at the head unanswered, and covered at the base unanswered | `an open item on this repo's board asks it — …` | take back the lift, then decide that item, which logs the lift with no suffix |
+| any other that covers at the head unanswered, such as one the diff adds, or one the base holds that covers the gate only with the diff | `an open item on this repo's board asks it, and no item the base holds unanswered still does — …` | take back the lift, and first merge what makes that item cover the gate (the item, or a change to it, to the entry, such as its `Part of`, or to `People:`); the pull request that then decides the item lifts the gate |
+| covered at the base and gained its answer in this diff, closed or still open | `an item on this repo's board that asks it already holds an answer, and a later question on the same gate takes an item of its own — …` | take back the lift (remove its Log line and put the gate back in `Blocked by`), add an item for the new question, then decide it, which logs the lift with no suffix |
+| covered at the base unanswered and was closed in this diff with no answer | `an item on this repo's board that asks it was closed in this diff with no answer — …` | undo the close, take back the lift, then decide that item |
+| covered at the base with its answer | `an item on this repo's board that asks it already held its answer at the base — …` | take back the lift, and merge an item for the new question to the board first; the pull request that then decides that item lifts the gate, since an answer counts only on an item the base holds |
+| any other that covered at the base, such as one the diff deleted or whose Context it changed | `an item on this repo's board asked it at the base` | none named |
+| any other, such as an answered item the diff adds | `an item on this repo's board covers it` | none named |
+
 `lift_pr_verdict(base_tree, head_tree, files, subject, commits, created_at, merged_at, repo)` returns `{carve_out,
 flags, review}` for a PR whose one changed board item gains a `Decided:` and whose Context names a gate:
 `carve_out` says the person's answer is its review; otherwise `review` names the first condition that sends it to
@@ -1668,6 +1757,34 @@ board reader skips, or a `Refused` or `ValueError` from `edit_item()` or `item_p
 from `lift_gate()` is `ledger-lift-bytes`. The Log line stays forgeable, and nothing in the format
 re-reads the lift once it merges (the sweep's audit reads `; board <repo>` lifts alone): the consumer's own
 audit is its backstop, and a direct commit of this shape is the consumer's to refuse, as for the decide lift.
+
+`sweep_lifts_verdict(base_tree, head_tree, files, subject, commits, created_at, merged_at, repo)` (v4.0) returns
+`{carve_out, flags, review, events}` for a PR that lifts finished `until` and `event` gates on any number of
+entries, its arguments and `flags` as `ledger_lift_verdict()`'s. `carve_out` says the diff is exactly the writers'
+lifts that a sweep's own checks decide; otherwise `review` names the first condition that fails, in this order
+(entries in id order, each one's new Log lines in the head's order):
+- the subject is a gate sweep's (`sweep_subject_parts()`), and the PR is one commit (`sweep-subject`,
+  `sweep-commits`);
+- the base ledger is v2 (`sweep-v1`);
+- every path in `files`, and every path the trees change, is the file, directly in `LEDGER_DIR`, of an entry open
+  at the base and the head, and `files` names just what the trees change, at least one (`sweep-files`): a board,
+  rank or archive file, an entry archived or added, and any file outside the ledger take review. Nothing is
+  exempt as repointed, a sweep closing no item;
+- each changed entry's Log gains at least one line, and only `gate lifted` lines (`sweep-log`); none lifts a
+  decision (`sweep-decision`) and none is an answer's, so an `event` a person lifted, which has no evidence, takes
+  review (`sweep-answer`);
+- each new line's date `T` is a day, within a day of `created_at` and not after the merge (else
+  `created_at + 1`), the ledger lift's bound (`sweep-log-date`);
+- an `until`'s own day is not after `created_at`'s day, whatever its line is dated (`sweep-until`);
+- the head file is, byte for byte, `lift_gate()` of the base file applied once for each new line in turn, with
+  that line's gate, `by`, evidence and date, any refusal from `lift_gate()` failing too (`sweep-bytes`);
+- the subject's `<n>` is the number of new lines over all the entries (`sweep-count`). The subject's date is not
+  compared with the Log's.
+`events` is, on a pass, each `event` gate lifted as `{id, gate, evidence}`, the evidence as the Log line writes
+it, and `[]` otherwise. The verdict runs no check, so a line's evidence is only well formed (`lift_gate()`):
+that the gate passes on it is the caller's to run again while the PR is open. It reads no board but through
+`tripwire()`, and the diff, being forgeable, is one the caller's own checks must stand behind. A `Refused` from
+`tripwire()`, which runs first, or from the dates and `commits` escapes.
 
 `ask_pr_verdict(base_tree, head_tree, files, subject, commits, created_at, merged_at, repo)` (v3.6) returns
 `{carve_out, flags, review}` for a PR that asks a person about one entry, its arguments and `flags` as
@@ -2086,8 +2203,8 @@ Every edit rewrites one open item file, by one header line set or one Log line a
 two exceptions the actions below name: a **decide** with `close` sets two header lines, `Decided:` then `Closed:`,
 and a **reply** to an item with no Log opens the `**Log:**` section (a blank line and its lead) before its line.
 An edit is refused unless the reader reads back exactly what was meant (`edit_item(text, action, *, to, answer, why, reply,
-by, today, close)`, v3.0). A field it adds goes right after the last known field that precedes it in the header
-order (any unknown field between them stays where it is), or first in the header block when none does; a field it
+by, today, close, delegate)`, v3.0; `delegate` v3.4). A field it adds goes right after the last known field that precedes it in
+the header order (any unknown field between them stays where it is), or first in the header block when none does; a field it
 sets that is there is rewritten in place. A line it adds or rewrites ends as the file's first line does (`\r\n` or
 `\n`); every other byte is kept. An edit of a closed item is refused.
 - **snooze** hides the item: it sets its `Hide until:` and leaves its `Due:` alone;
@@ -2228,6 +2345,13 @@ not a bare `TD-n`, a gate that is no decision, and a tool or session that is not
 written (`n/a` too), or None.
 `edit_action()` and `subject_id()` read board writes alone, and are None for it.
 
+**The commit subject of a gate sweep's lifts** (v4.0) is one line, `ledger: gate sweep <date> — <n> gates
+lifted`, `1 gate lifted` for one: `<date>` the pass's UTC date, `<n>` the number of gates lifted (not of
+entries). `sweep_subject(day, n)` writes it, refusing a count that is not 1 to 999999999; `sweep_subject_parts(line)`
+reads it back as `{day, n}`, `n` a number, or None, a date that is no calendar day or a count in another form
+(`1 gates`, `2 gate`, `02 gates`) included. `subject_kind()` does not name it, so a consumer that passes a named
+kind does not pass this one: only `sweep_lifts_verdict()` does.
+
 **The commit subject of a tool's question** (v3.6) is one line, `<tool>: ask <p> on TD-n (session <name>)`.
 `ask_subject_parts(line)` reads it back as `{tool, person, id, session}`, each part as written, or None.
 `subject_kind()` does not name it, so a consumer that passes a named kind does not pass this one.
@@ -2275,7 +2399,8 @@ they are. Its actions:
   board declaring a newer major; a write to no v3 board; `--id`'s, or the draw's; the item's own and `--said`'s;
   the ledger's; then `board_problems()`;
 - **`snooze`, `due`, `done`, `decide`, `reply`** — the five edits (`edit_item()`) of the open item `--id` names,
-  refused when no open item has it; `done --why` strips the why's trailing `.`, `?` and `!` before the edit
+  refused when no open item has it; a `snooze`'s or `due`'s `--to` that is not a YYYY-MM-DD date is refused naming
+  `--to` (exit 2); `done --why` strips the why's trailing `.`, `?` and `!` before the edit
   (`edit_item()` collapses it); `done`, and a `decide` that closes the item, write its archived file, its
   relative links rewritten for there (`relink_item()`, v4.0, *The board as a directory*), and remove its open one
   as one write, and point each link to the item in the board's other files and in `--also <file>…`'s at the
@@ -2345,7 +2470,10 @@ they are. Its actions:
   archive left in place` (`warnings` in `--json`, each `{"path", "line", "text", "why"}`, the last with `line`
   null and `text` `""`, beside `files` and `removed`). It prints no subject;
 - **`rank`** — `set_rank()` of the rank file (created when missing), `--set TD-n=<key>` and `--drop TD-n`,
-  under `--action rank|join|prune`; or (v2.3) `--action respace --ledger <ledger> [--fixed <key>]… [--repo
+  under `--action rank|join|prune`: a `prune` only drops; a `rank` or `join` sets at least one line and (v4.0)
+  may drop others in the same write, which its subject does not name. `plan_rank()` works out no cards: that a
+  dropped line's card is wholly archived is the caller's to check, as for a `prune`. A write whose sets change
+  nothing writes nothing, its drops included, and one that only drops under `rank` or `join` is refused; or (v2.3) `--action respace --ledger <ledger> [--fixed <key>]… [--repo
   <name>]`, `respace()` of the rank file against that ledger (a file or a v2 directory), which sets and drops
   nothing itself.
 
@@ -2376,7 +2504,7 @@ gate faults read `<board>: <path>: <problem>`, `<path>` relative to the board's 
 lies outside the files: the date (`--today`, else the local clock), who replies or answered (`--by`), and the
 tool and session the subject names (`--tool`, `--session`). A file that declares a newer major is refused
 unread. Exit (v2.4), the ledger writer's table: 0 written (or nothing to change), 1 refused, 2 usage (a bad
-`--today` among it) or, for `decide` and `add --parts`, a ledger that cannot be used as asked,
+`--today` or `--to` among it) or, for `decide` and `add --parts`, a ledger that cannot be used as asked,
 4 a write failed (every file restored); it never exits 3, which is the ledger writer's `needs`.
 
 From v2.4, a write that leaves an open item also reports that item's notes, as the write leaves it
@@ -2391,7 +2519,7 @@ A note never changes the exit code.
 `ledger.py`, beside the module and `board.py` in the `ledgerboard/` package, is the ledger writer over files:
 an importable library (`Ledger.open(path)`, then `plan_new`, `plan_edit`, `plan_archive`, `plan_reopen`,
 `plan_renumber`, `plan_lift`, `plan_split`, `plan_relink`, `plan_fmt`, `plan_migrate_body` (v3.3), each returning a `Plan`, and
-`apply(plan)`) and a command line (`python3 -m ledgerboard.ledger …`, a consumer's wrapper being the
+`apply(plan)`; from v4.0 `plan_prefix` too) and a command line (`python3 -m ledgerboard.ledger …`, a consumer's wrapper being the
 command people run). It reads the files it is given, applies the module's edit, and writes the files back; it
 never runs git, the network or anything of a consumer's. A report reads a v1 file or a v2 directory (*The
 ledger as a directory*); a write takes a v2 directory, and a v1 file is refused (*split first*). Run as a command, it
@@ -2405,6 +2533,10 @@ bytes of the file it names.
   error for an archived entry the base holds and the ledger has lost (`archive-loss`; one back in the ledger is
   `archive-reopened`, ℹ) and for each entry file that differs from the base's and is not in canonical form
   (`not-canonical`);
+- **`prefix NAME`** (v4.0, `plan_prefix`) writes the `Prefix:` line with `NAME` first and the names it had after it,
+  and nothing else, never the version: it refuses a ledger that does not declare `Ledgerboard: 4`, naming the move to
+  it, since that move is a change of its own, and a name that is none (*An entry's id*) or a line it cannot read.
+  Naming the current one changes nothing. A new line goes below the `Ledgerboard:` line;
 - **`new`** — one entry (`entry_text()`) at `<ledger>/TD-NNN.md`, its id `--id`'s, taken by the caller and written
   at three digits or more (`TD-3` as `TD-003`), refused when the ledger or its archive holds it. A flag per field
   (`--priority`, required, `--type`, `--added` (default today), `--owner`, `--kind`, `--status` (default `Open`),
@@ -2731,7 +2863,9 @@ This package's own command lines do not run it: the writer that holds the caller
 ## Versions
 
 A ledger or board may declare its major version on a preamble line, `Ledgerboard: 1`; none means 1 for a ledger,
-and 2 for a board file (v3.0: a board's v1 and v2 are one format).
+and 2 for a board file (v3.0: a board's v1 and v2 are one format). A ledger's majors are 1, 2 and, from v4.0, 4
+(`FORMAT_MAJOR`), and a board's newest is 3 (`BOARD_MAJOR`): **no ledger declares 3**, which `version_problem()` and
+`ids_held()` refuse, as releases before v4.0 did for its being newer than they read.
 A v2 ledger declares it in its `README.md`, which `load()` puts first.
 A v3 board declares it in its `README.md`, on any line outside an HTML comment (`board_major()`); a README that
 declares none reads as 3, and is named (*Reading a board*).
@@ -3497,6 +3631,32 @@ changes.
 after the items, the new decision among them, where v3.6 deleted it. `ask_pr_verdict()` compares with that write, so
 a question's PR that drops the comment is no longer carved out. No parse changes.
 
+**v4.0 lets a repo give its entries a short name of its own** (TD-389; *An entry's id*): a `Prefix:` line in the
+ledger's preamble, ids of either form, `prefixes()` and `prefixed()`, the faults `prefix-line`, `prefix-version`,
+`prefix-unlisted`, `prefix-dropped`, `wrong-prefix` and `id-spelling`, and `ledger.py prefix`. A ledger with the line
+declares `Ledgerboard: 4`, which an older release refuses whole; an older release skips a file not named `TD-*.md`
+with nothing said, so the declaration is what keeps it from dropping entries. A ledger with no line reads and writes
+as before. What is read differently: a `## XY-4:` heading or an `XY-4.md` file, two to six capitals, is now an entry
+(and a fault where `XY` is not listed), and such an item in `Blocked by` is named as another prefix rather than as an
+item that cannot be read.
+
+**v4.0 no longer asks for an answer an item already has** (TD-391; *The merge gate's verdicts*):
+`tripwire-no-board-item`'s text says to answer an item only where one covers the gate unanswered at the head, and
+otherwise says what became of the item and, where there is one, the way out, where v3.6 always said to answer it.
+No kind, pass or fail, id or other flag changes; a consumer that reads the flag by kind reads as before.
+
+**v4.0 takes the lift back before an open item is answered** (TD-392; *The merge gate's verdicts*): the same flag's
+text for an unanswered item no longer says only to answer it, which left the flag standing. No kind, pass or fail,
+id or other flag changes.
+
+**v4.0 passes a gate sweep's lifts together** (TD-401; *The merge gate's verdicts*, *Edits*): `sweep_lifts_verdict()`,
+`sweep_subject()` and `sweep_subject_parts()`. `subject_kind()` does not name the subject, so an older or
+unchanged consumer passes nothing new.
+
+**v4.0 lets a move or a join take out done cards' rank lines** (TD-401; *The rank*, *The board writer*): no reader
+changes, and `prune` subjects read as before. `plan_rank()` (and `board.py rank`) under `rank` or `join` now takes
+removals beside at least one line set, where it refused any, and names the set ids alone in the subject.
+
 ## Appendix: grammar
 
 The grammars below are informative (v2.3: the open item line, a person's name and the rank file; v2.4: `Blocked by` and an Event section; v2.7: the entry header and the Log; v3.0: the item file; v3.3: the ledger lift's commit subject; later releases add the rest).
@@ -3539,7 +3699,7 @@ digit          ::= [0-9]
 text           ::= ( [^#x20#x9] words )? [.?!]
 context        ::= " Context: " ( [^.#x20#x9] | "."+ [^.] ) words "."
 parts          ::= " Parts: " entry-id ( ", " entry-id )* "."
-entry-id       ::= ( repo "#" )? "TD-" digit+
+entry-id       ::= ( repo "#" )? [A-Z] [A-Z] [A-Z]? [A-Z]? [A-Z]? [A-Z]? "-" digit+
 repo           ::= repo-part ( "/" repo-part )*
 repo-part      ::= [A-Za-z0-9_] [A-Za-z0-9_.-]* | "." [A-Za-z0-9_-] [A-Za-z0-9_.-]* | ".." [A-Za-z0-9_.-]+
 doer           ::= " Doer: " ( doer-repo | "team " person ) "."
@@ -3739,7 +3899,7 @@ rank-file      ::= comment-line* ( comment | rank-line* rank-entry? )
 comment-line   ::= comment eol
 comment        ::= "#" line-char*
 rank-line      ::= rank-entry eol
-rank-entry     ::= "TD-" [0-9]+ ":" [#x20#x9]+ key [#x20#x9]*
+rank-entry     ::= [A-Z] [A-Z] [A-Z]? [A-Z]? [A-Z]? [A-Z]? "-" [0-9]+ ":" [#x20#x9]+ key [#x20#x9]*
 key            ::= [0-9A-Za-z] [0-9A-Za-z_|./-]*
 eol            ::= #xD #xA | [#xA-#xD#x1C-#x1E#x85#x2028#x2029]
 line-char      ::= [^#xA-#xD#x1C-#x1E#x85#x2028#x2029]
@@ -3781,8 +3941,8 @@ log-lift-answer   ::= "gate lifted: " lift-gate " — by " log-token ( " for " l
                       char* '"' lift-suffix?
 lift-gate         ::= "decision (" person ")" | "event (" event-name ")"
 lift-suffix       ::= "; board " repo | "; no board item" | "; shared board item left open"
-lift-subject      ::= log-token ": lift decision (" person ") on TD-" digit+ " (session " log-token ")"
-ask-subject       ::= log-token ": ask " person " on TD-" digit+ " (session " log-token ")"
+lift-subject      ::= log-token ": lift decision (" person ") on " [A-Z] [A-Z] [A-Z]? [A-Z]? [A-Z]? [A-Z]? "-" digit+ " (session " log-token ")"
+ask-subject       ::= log-token ": ask " person " on " [A-Z] [A-Z] [A-Z]? [A-Z]? [A-Z]? [A-Z]? "-" digit+ " (session " log-token ")"
 log-lift-override ::= "gate lifted: decision (" person ") — by " log-token "; override: " nonspace char*
 log-lift-check    ::= "gate lifted: event (" event-name ") — by " log-token "; " [a-z0-9-]+ " passed; " nonspace+
 log-lift-date     ::= "gate lifted: until " date " — by " log-token "; date reached"

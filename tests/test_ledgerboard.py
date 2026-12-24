@@ -303,6 +303,12 @@ class Rank(unittest.TestCase):
                 self.assertLess(L.key_order(m), L.key_order(top))
             top = m
 
+    def test_a_midpoint_refuses_one_separator_more_and_not_two(self):  # TD-358: SPEC, The rank
+        for a in ("a", "1", "a|"):
+            with self.assertRaises(L.Refused):
+                L.midpoint(a, a + "|")
+            self.assertEqual(L.midpoint(a, a + "||"), a + "|")
+
     def test_a_midpoint_ends_in_zero_only_as_a_prefix_of_the_upper_key(self):  # TD-246
         self.assertEqual(L.midpoint("1", "10|"), "10")
         keys = ["".join(p) for n in (1, 2, 3) for p in itertools.product("01z|", repeat=n) if p[0] != "|"]
@@ -479,16 +485,28 @@ class Fixtures(unittest.TestCase):
         line = next(b for b in self.bullets if b.startswith("``sweep/"))
         self.assertEqual({s for s in sets if f"``{s}``" not in line and f"``{s}()``" not in line}, set())
 
-    def test_every_expected_file_is_as_write_leaves_it(self):  # TD-313: the runner compares parsed JSON, not bytes
-        spec = importlib.util.spec_from_file_location("_fixture_run", ROOT / "fixtures" / "run.py")
-        fixture_run = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(fixture_run)
+    def test_write_recreates_every_expected_file(self):  # TD-313, TD-366: the runner compares parsed JSON, not bytes
         inputs = {"cases.json", "case.json", "cmd.json", "resolved.json"}  # written by hand, as *.resolve.json is
-        expected = [p for p in sorted((ROOT / "fixtures").rglob("*.json"))
-                    if p.name not in inputs and not p.name.endswith(".resolve.json")]
-        self.assertIn(ROOT / "fixtures" / "ledger_edit" / "expected.json", expected)
-        differ = [str(p.relative_to(ROOT)) for p in expected
-                  if p.read_bytes() != fixture_run.expected_text(json.loads(p.read_bytes())).encode("utf-8")]
+        skip = shutil.ignore_patterns("__pycache__")
+
+        def files(root):
+            return {p.relative_to(root).as_posix(): p.read_bytes()
+                    for p in root.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
+
+        with tempfile.TemporaryDirectory() as tmp:  # a copy: --write writes beside the runner that is run
+            copy = Path(tmp) / "fixtures"
+            shutil.copytree(ROOT / "fixtures", copy, ignore=skip)
+            shutil.copytree(ROOT / "ledgerboard", Path(tmp) / "ledgerboard", ignore=skip)
+            expected = [p for p in copy.rglob("*.json")
+                        if p.name not in inputs and not p.name.endswith(".resolve.json")]
+            self.assertIn(copy / "ledger_edit" / "expected.json", expected)
+            for p in expected:  # so that each one compared below is one --write wrote
+                p.unlink()
+            r = subprocess.run([sys.executable, str(copy / "run.py"), "--write"],
+                               capture_output=True, text=True, encoding="utf-8", check=False)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            want, got = files(ROOT / "fixtures"), files(copy)
+        differ = sorted(n for n in want.keys() | got.keys() if want.get(n) != got.get(n))
         self.assertEqual(differ, [], "run fixtures/run.py --write")
 
     def test_fixtures_pass(self):
@@ -1169,6 +1187,12 @@ class EntryWriters(unittest.TestCase):  # v2.2: one entry's canonical form (ledg
         sig = re.search(r"`entry_text\(([^`]*)\)`\) is that form", spec).group(1)
         names = [p.split("=")[0].strip() for p in sig.split(",") if p.strip() != "*"]
         self.assertEqual(names, list(inspect.signature(L.entry_text).parameters))
+
+    def test_the_spec_names_the_parameters_edit_item_takes(self):  # TD-359
+        spec = (ROOT / "SPEC.md").read_text(encoding="utf-8")
+        sig = re.search(r"\(`edit_item\(([^`]*)\)`, v3\.0", spec).group(1)
+        names = [p.strip() for p in sig.split(",") if p.strip() != "*"]
+        self.assertEqual(names, list(inspect.signature(L.edit_item).parameters))
 
     def test_the_spec_names_every_kind_subject_kind_returns(self):  # TD-183
         spec = (ROOT / "SPEC.md").read_text(encoding="utf-8")
@@ -1866,7 +1890,7 @@ class MergeGateVerdicts(unittest.TestCase):  # v2.4: what the fixtures do not ca
         base, head = self.trees("no board item, but the base had one (read the head alone and it passes)")
         v3 = L.tripwire(base, head, subj, "acme/widgets")
         self.assertEqual([k for k, _ in v3], ["tripwire-no-board-item"])
-        self.assertTrue(v3[0][1].endswith("answer that item (2026-01-06-54236abb)"), v3[0][1])
+        self.assertTrue(v3[0][1].endswith(" (2026-01-06-54236abb)"), v3[0][1])
         line = ("- [ ] decide 2026-01-06 (session `w-1`) — Make the search fuzzy? Context: TD-150 decision (pat). "
                 "Due: 2026-01-20. Answers: Go | Not yet.\n")
         board = "# Needs the user\n\nKinds: decide | act | look | watch | fyi\nPeople: pat, sam\n\n" + line
@@ -1878,7 +1902,7 @@ class MergeGateVerdicts(unittest.TestCase):  # v2.4: what the fixtures do not ca
         self.assertEqual([k for k, _ in v2], ["tripwire-no-board-item"])
         item_id = L._tree_load(as_v2(base)).items[0].id  # a dated v2 line's id is derived from the line
         self.assertIsNotNone(item_id)
-        self.assertTrue(v2[0][1].endswith(f"answer that item ({item_id})"), v2[0][1])
+        self.assertTrue(v2[0][1].endswith(f"logs the lift with no suffix ({item_id})"), v2[0][1])
 
     def test_the_tripwire_reads_the_repo_it_is_given_in_any_case(self):  # TD-217
         base, head = self.trees("an answer said to be on this repo's own board")

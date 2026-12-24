@@ -436,7 +436,10 @@ class Relink(unittest.TestCase):
                      "- x\n# Head\n\n    ~~~\n\n[b](../go.md)\n",
                      "* * *\n\n    ~~~\n\n[b](../go.md)\n",  # a break, no item
                      "100. x\n    ~~~\n\n[b](../go.md)\n",  # the item's paragraph running on
-                     "    - x\n\n    ~~~\n\n[b](../go.md)\n"):  # an indented block, no item
+                     "    - x\n\n    ~~~\n\n[b](../go.md)\n",  # an indented block, no item
+                     "  1.\n   ~~~\n~~~\n\n     ~~~\n\n[b](../go.md)\n",  # a fence the text runs on to ends the item
+                     "- x\n  ~~~\n  ~~~\ny\n\n    ~~~\n\n[b](../go.md)\n",  # nothing runs on from a fence line
+                     "- x\n  # Head\ny\n\n    ~~~\n\n[b](../go.md)\n"):  # nor from a heading
             with self.subTest(text):
                 self.moves(text)
 
@@ -450,7 +453,15 @@ class Relink(unittest.TestCase):
                      "- - -\n\n    ```\n\n[b](../go.md)\n",  # a break, no item
                      "- x\n___\n\n    ```\n\n[b](../go.md)\n",  # a break ends the item
                      "- x\n> q\n\n    ```\n\n[b](../go.md)\n",  # as a quote does
-                     "    - x\n\n      ```\n\n[b](../go.md)\n"):  # an indented block, no item
+                     "    - x\n\n      ```\n\n[b](../go.md)\n",  # an indented block, no item
+                     "+ x" + fenced,
+                     "10. x" + fenced,  # a number of two or more digits
+                     "1234567890. x\n\n              ```\n\n[b](../go.md)\n",  # ten digits make no item
+                     "-\n    ```\n[a](../stay.md)\n",  # a marker alone on its line
+                     "- - - x\n\n    ```\n[a](../stay.md)\n",  # words after it: items, not a break
+                     "   -\n    ```\n\n[b](../go.md)\n",  # no text: the column is one after the marker's space
+                     "   - x" + fenced,  # a marker indented three
+                     " - - x\n\n    ```\n[a](../stay.md)\n"):  # a nested marker keeps the outer item's column
             with self.subTest(text):
                 self.moves(text)
 
@@ -461,7 +472,9 @@ class Relink(unittest.TestCase):
                      "```a``` b [b](../go.md)\n\n[b](../go.md)\n",
                      "`[a](../stay.md)` [b](../go.md) `[a](../stay.md)`",  # a run that closed a span opens none
                      "a ` b [b](../go.md) `` c",  # a longer run closes nothing
-                     "a ` b\r\n\r\n[b](../go.md) ` c"):  # a blank line of a CRLF file ends it too
+                     "a ` b\r\n\r\n[b](../go.md) ` c",  # a blank line of a CRLF file ends it too
+                     "a ` b\n   \n[b](../go.md) ` c",  # as does a line of spaces
+                     "a ` b\n\t\n[b](../go.md) ` c"):  # or of tabs
             with self.subTest(text):
                 self.moves(text)
 
