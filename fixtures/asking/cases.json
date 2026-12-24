@@ -2891,7 +2891,7 @@
    }
   },
   {
-   "name": "design_open_parts_refused",
+   "name": "design_open_parts",
    "writer": "ledger",
    "argv": [
     "design",
@@ -2907,7 +2907,7 @@
    "files": {
     "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person | designer; Kind = build | live-check | design-first\n",
     "ledger/TD-001.md": "## TD-1: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Part of:** TD-2\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n",
-    "ledger/TD-002.md": "## TD-2: The export design\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** design-first\n**Status:** Open\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n"
+    "ledger/TD-002.md": "## TD-2: Ship the whole export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n"
    }
   },
   {
@@ -3114,6 +3114,105 @@
     "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person | designer; Kind = build | live-check | design-first\n",
     "ledger/TD-001.md": "## TD-1: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Part of:** TD-2\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n",
     "ledger/TD-002.md": "## TD-2: The export design\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** design-first\n**Status:** Open\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n"
+   }
+  },
+  {
+   "name": "design_no_kind",
+   "writer": "ledger",
+   "argv": [
+    "design",
+    "TD-1",
+    "--by",
+    "pat",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person | designer; Kind = build | live-check | design-first\n",
+    "ledger/TD-001.md": "## TD-1: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Status:** Open\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n"
+   }
+  },
+  {
+   "name": "design_already_design_refused",
+   "writer": "ledger",
+   "argv": [
+    "design",
+    "TD-1",
+    "--by",
+    "pat",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person | designer; Kind = build | live-check | design-first\n",
+    "ledger/TD-001.md": "## TD-1: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** design-first\n**Status:** Open\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n"
+   }
+  },
+  {
+   "name": "design_other_kind_refused",
+   "writer": "ledger",
+   "argv": [
+    "design",
+    "TD-1",
+    "--by",
+    "pat",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person | designer; Kind = build | live-check | design-first | evaluation\n",
+    "ledger/TD-001.md": "## TD-1: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** evaluation\n**Status:** Open\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n"
+   }
+  },
+  {
+   "name": "design_design_entry_blocked_by_open",
+   "writer": "ledger",
+   "argv": [
+    "design",
+    "TD-1",
+    "--by",
+    "pat",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person | designer; Kind = build | live-check | design-first\n",
+    "ledger/TD-001.md": "## TD-1: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** design-first\n**Status:** Open\n**Blocked by:** TD-3, until 2026-03-01\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n",
+    "ledger/TD-003.md": "## TD-3: Build the reader\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n"
+   }
+  },
+  {
+   "name": "done_also",
+   "writer": "ledger",
+   "argv": [
+    "done",
+    "TD-1",
+    "--by",
+    "pat",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json",
+    "--also",
+    "notes.md"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person | designer; Kind = build | live-check | design-first\n",
+    "ledger/TD-001.md": "## TD-1: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n",
+    "notes.md": "See [the export](ledger/TD-001.md).\n"
    }
   }
  ]

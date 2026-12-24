@@ -848,10 +848,11 @@ def plan_design(led: Ledger, tid: str, *, by: str | None = None, session: str | 
     res = pickable(ledger_text, arch, resolve, today=day)
     rec = next(r for r in res["entries"] if r["id"] == found["id"])
     live = {_num(e["id"]) for e in entries(ledger_text)}
-    waits = any("#" not in b and _num(b) in live for b in parse_gates(found["blocked_raw"], moved=True)["ids"]) \
+    waits = bool(rec["parts_open"]) \
+        or any("#" not in b and _num(b) in live for b in parse_gates(found["blocked_raw"], moved=True)["ids"]) \
         or any(x["state"] == "open" for x in rec["cross_repo"])
-    out, sent = design_entry(text, ledger_text, today=day, pickable=rec["pickable"] or waits, by=by, session=session,
-                             words=words, pr=pr, parent=None if archived else above)
+    out, sent = design_entry(text, ledger_text, today=day, pickable=rec["pickable"], waits=waits, by=by,
+                             session=session, words=words, pr=pr, parent=None if archived else above)
     changes = {path: out}
     info = {"id": found["id"], "parent": None}
     if ppath is not None and ppath != path:

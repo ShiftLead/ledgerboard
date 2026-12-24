@@ -11549,13 +11549,14 @@ def done_entry(text: str, ledger: str, *, today: date | str, by: str | None = No
 
 
 @_moved_scoped
-def design_entry(text: str, ledger: str, *, today: date | str, pickable: bool, by: str | None = None,
-                 session: str | None = None, words: str | None = None, pr: int | None = None,
+def design_entry(text: str, ledger: str, *, today: date | str, pickable: bool, waits: bool,
+                 by: str | None = None, session: str | None = None, words: str | None = None, pr: int | None = None,
                  parent: str | None = None) -> tuple[str, str]:
     """**Back to design…** on one open entry (v4.0): ``(new_text, sent)``, the entry with ``Kind: design-first``,
     ``Owner: designer`` and its Log line, and ``sent back to design — by <who>[; <words>]``, what the entry it is
-    ``Part of`` logs after its id. ``pickable`` is whether it is pickable or blocked by an entry that is still open,
-    which only the whole ledger says; a live check is taken without it. ``pr`` is its open pull request."""
+    ``Part of`` logs after its id. ``pickable`` is whether it is pickable, and ``waits`` whether an entry that is
+    still open blocks it or is ``Part of`` it, which only the whole ledger says. One that waits is taken whatever its
+    ``Kind``; else a live check, or a pickable build or entry with no ``Kind``. ``pr`` is its open pull request."""
     e = _moved_entry(text, ledger)
     day = utc_day(today, "design_entry()'s today")
     who = _presser(ledger, by, session)
@@ -11566,9 +11567,10 @@ def design_entry(text: str, ledger: str, *, today: date | str, pickable: bool, b
     if _person_gates(e) or _names_decision(e["blocked_raw"]):
         raise Refused(f"{e['id']} waits on the person — it is not sent back to design while their question or step "
                       "is on it")
-    if not pickable and first_word(e["fields"].get("kind")) != "live-check":
-        raise Refused(f"{e['id']} is not pickable, a live check or blocked by an open entry — nothing sends it back "
-                      "to design")
+    kind = first_word(e["fields"].get("kind"))
+    if not (waits or kind == "live-check" or (pickable and kind in ("", "build"))):
+        raise Refused(f"{e['id']} is not a pickable build, a live check or blocked by an open entry — nothing sends "
+                      "it back to design")
     sent = f"sent back to design — by {who}" + (f"; {said}" if said else "")
     line = sent + (f"; open pull request #{pr}" if pr is not None else "")
     return _rewritten(text, "design", {"Kind": "design-first", "Owner": "designer"}, None, [line], day), sent

@@ -965,6 +965,14 @@
    "refused": "a question file takes Ask, Context, Recommended, Caveats, Lifts, Answers, not **Covers:**"
   }
  },
+ "design_already_design_refused": {
+  "changes": {},
+  "exit": 1,
+  "out": {
+   "action": "design",
+   "refused": "TD-1 is not a pickable build, a live check or blocked by an open entry — nothing sends it back to design"
+  }
+ },
  "design_blocked_by_open": {
   "changes": {
    "ledger/TD-001.md": "## TD-1: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** designer\n**Kind:** design-first\n**Status:** Open\n**Blocked by:** TD-3, until 2026-03-01\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-15: sent back to design — by Pat\n"
@@ -1031,9 +1039,41 @@
    "refused": "TD-1 waits on the person — it is not sent back to design while their question or step is on it"
   }
  },
+ "design_design_entry_blocked_by_open": {
+  "changes": {
+   "ledger/TD-001.md": "## TD-1: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** designer\n**Kind:** design-first\n**Status:** Open\n**Blocked by:** TD-3, until 2026-03-01\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-15: sent back to design — by Pat\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "design",
+   "id": "TD-1",
+   "notes": [],
+   "parent": null,
+   "paths": [
+    "ledger/TD-001.md"
+   ],
+   "subject": null
+  }
+ },
  "design_live_check_waiting": {
   "changes": {
    "ledger/TD-001.md": "## TD-1: Check the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** designer\n**Kind:** design-first\n**Status:** Open\n**Blocked by:** event (live-td3)\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-15: sent back to design — by Pat\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "design",
+   "id": "TD-1",
+   "notes": [],
+   "parent": null,
+   "paths": [
+    "ledger/TD-001.md"
+   ],
+   "subject": null
+  }
+ },
+ "design_no_kind": {
+  "changes": {
+   "ledger/TD-001.md": "## TD-1: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** designer\n**Kind:** design-first\n**Status:** Open\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-15: sent back to design — by Pat\n"
   },
   "exit": 0,
   "out": {
@@ -1071,12 +1111,28 @@
    "subject": null
   }
  },
- "design_open_parts_refused": {
+ "design_open_parts": {
+  "changes": {
+   "ledger/TD-002.md": "## TD-2: Ship the whole export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** designer\n**Kind:** design-first\n**Status:** Open\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-15: sent back to design — by Pat\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "design",
+   "id": "TD-2",
+   "notes": [],
+   "parent": null,
+   "paths": [
+    "ledger/TD-002.md"
+   ],
+   "subject": null
+  }
+ },
+ "design_other_kind_refused": {
   "changes": {},
   "exit": 1,
   "out": {
    "action": "design",
-   "refused": "TD-2 is not pickable, a live check or blocked by an open entry — nothing sends it back to design"
+   "refused": "TD-1 is not a pickable build, a live check or blocked by an open entry — nothing sends it back to design"
   }
  },
  "design_other_repo_needs": {
@@ -1167,7 +1223,7 @@
   "exit": 1,
   "out": {
    "action": "design",
-   "refused": "TD-1 is not pickable, a live check or blocked by an open entry — nothing sends it back to design"
+   "refused": "TD-1 is not a pickable build, a live check or blocked by an open entry — nothing sends it back to design"
   }
  },
  "design_vocabulary_refused": {
@@ -1176,6 +1232,29 @@
   "out": {
    "action": "design",
    "refused": "⚠ TD-1: owner 'designer' is not in the preamble's Fields: vocabulary (grinder | person)"
+  }
+ },
+ "done_also": {
+  "changes": {
+   "ledger/TD-001.md": null,
+   "ledger/archive/TD-001.md": "## TD-1: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Resolved 2026-01-15\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Resolved:** 2026-01-15 — closed by Pat\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-15: archived: Resolved — closed by Pat\n",
+   "notes.md": "See [the export](ledger/archive/TD-001.md).\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "done",
+   "id": "TD-1",
+   "moved": {
+    "from": "ledger/TD-001.md",
+    "to": "ledger/archive/TD-001.md"
+   },
+   "notes": [],
+   "paths": [
+    "ledger/TD-001.md",
+    "ledger/archive/TD-001.md",
+    "notes.md"
+   ],
+   "subject": null
   }
  },
  "done_archived_refused": {

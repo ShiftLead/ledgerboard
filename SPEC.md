@@ -2982,9 +2982,11 @@ pull request, which stays open. Everything else stays, its `Part of` and its oth
 `Part of` gains the Log line `TD-n sent back to design — by <who>; <words>`, in the same write, open or archived; a
 `Part of` that names no entry of this ledger gains none.
 
-It takes an entry that is pickable, or a live check (`Kind: live-check`), or blocked by an entry that is still open,
-this ledger's or another repo's (which `--resolved` answers, as for `archive`). It is refused on any other, one that
-waits on a date or an event alone among them, and on an entry with a gate of a person's on it. A ledger whose
+It takes an entry that waits on an entry that is still open, whatever its `Kind`: one `Blocked by` it, this ledger's
+or another repo's (which `--resolved` answers, as for `archive`), or one `Part of` this entry. Open parts keep naming
+it and stay open. It takes, too, a live check (`Kind: live-check`), and a pickable entry of `Kind: build` or none. It
+is refused on any other: one that waits on a date or an event alone, one already at its design (`Kind: design-first`)
+that nothing open holds, any other `Kind` that nothing open holds, and one with a gate of a person's on it. A ledger whose
 `Fields:` gives `Kind` or `Owner` a vocabulary must list `design-first` and `designer`, or the write is refused as any
 gated write is.
 
