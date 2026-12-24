@@ -293,10 +293,49 @@
    ]
   }
  },
+ "a note closed a day short of 30": {
+  "verdict": {
+   "carve_out": false,
+   "events": [],
+   "flags": [],
+   "review": [
+    [
+     "person-note",
+     "docs/user_attention/2025-12-01-0123abcd.md was not added 30 days or more before 2026-01-15"
+    ]
+   ]
+  }
+ },
+ "a note closed the day after the merge": {
+  "verdict": {
+   "carve_out": false,
+   "events": [],
+   "flags": [],
+   "review": [
+    [
+     "person-date",
+     "the Closed: date 2026-01-16 is outside 2026-01-14 .. 2026-01-15"
+    ]
+   ]
+  }
+ },
  "a number given": {
   "a byte changed": {
    "docs/ledger/TD-001.md": "person-bytes",
    "docs/ledger/TD-002.md": "person-bytes"
+  },
+  "a file beside them": "person-bytes",
+  "a file outside the ledger": "person-bytes",
+  "verdict": {
+   "carve_out": true,
+   "events": [],
+   "flags": [],
+   "review": []
+  }
+ },
+ "a number given to a file whose Log is days old": {
+  "a byte changed": {
+   "docs/ledger/TD-001.md": "person-bytes"
   },
   "a file beside them": "person-bytes",
   "a file outside the ledger": "person-bytes",
@@ -464,6 +503,19 @@
    ]
   }
  },
+ "a sweep's closing of a note 30 days old": {
+  "a byte changed": {
+   "docs/user_attention/archive/2026-01/2025-12-01-0123abcd.md": "person-bytes"
+  },
+  "a file beside them": "person-bytes",
+  "a file outside the ledger": "person-bytes",
+  "verdict": {
+   "carve_out": true,
+   "events": [],
+   "flags": [],
+   "review": []
+  }
+ },
  "a sweep's closing of an old note": {
   "a byte changed": {
    "docs/user_attention/archive/2026-01/2025-12-01-0123abcd.md": "person-bytes"
@@ -584,6 +636,20 @@
    ]
   }
  },
+ "an archive that rewrites links in Log lines the entries had": {
+  "a byte changed": {
+   "docs/ledger/TD-002.md": "person-bytes",
+   "docs/ledger/archive/TD-001.md": "person-bytes"
+  },
+  "a file beside them": "person-bytes",
+  "a file outside the ledger": "person-bytes",
+  "verdict": {
+   "carve_out": true,
+   "events": [],
+   "flags": [],
+   "review": []
+  }
+ },
  "an archive with no answer and no parts": {
   "verdict": {
    "carve_out": false,
@@ -608,6 +674,20 @@
      "TD-001's Log gains no gate-added or asked-again line"
     ]
    ]
+  }
+ },
+ "numbers given to two files of different days": {
+  "a byte changed": {
+   "docs/ledger/TD-001.md": "person-bytes",
+   "docs/ledger/TD-002.md": "person-bytes"
+  },
+  "a file beside them": "person-bytes",
+  "a file outside the ledger": "person-bytes",
+  "verdict": {
+   "carve_out": true,
+   "events": [],
+   "flags": [],
+   "review": []
   }
  },
  "the archive for an answer that lifted": {

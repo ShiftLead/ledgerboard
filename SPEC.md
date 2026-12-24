@@ -3221,9 +3221,13 @@ in a moved repo, of the board edit, decide lift, ledger lift and question verdic
 which judge a repo that has not moved as before. It proves the shape of a write, never who pressed: whose pull
 request it is, is the consumer's to check.
 
-The trees map paths to texts and hold **every path the pull request changes**: a file they leave out is not judged.
-`created_at` is the pull request's opening day, the UTC clock's when not given, and `merged_at` its merge's. The new
-Log lines carry one date, and it and a note's `Closed:` are within a day of them. `resolve` is `pickable()`'s.
+The trees map paths to texts and hold **the whole ledger**, `archive/` and `unnumbered/` included, **and every other
+path the pull request changes**. A file they leave out is not judged, and to the writers is not there: with a waiting
+live check missing from both, an archive that leaves it ungated passes. `created_at` is the pull request's opening day,
+the UTC clock's when not given, and `merged_at` its merge's. The new Log lines carry one date, and it and a note's
+`Closed:` are no more than a day before the first and a day after it, and no later than the second. A line an entry
+already had is not new, under the file name a number takes from it or with its relative links rewritten by a move.
+`resolve` is `pickable()`'s.
 
 **The commit subject of a person's write** is written by `person_subject(tool, action, args, session=None)` and
 read by `person_subject_parts()`: `<tool>: person <action> <args> (session <name>)`, `session` else `n/a`. One
@@ -3237,7 +3241,7 @@ subject is one write. A gate sweep's lifts keep their own subject (`sweep_subjec
 | `archive` | the entry's id | `archive`, Resolved or Dropped, as the tool makes it for a person's answer or a design's last part |
 | `number` | `TD-n=<file name without .md>`, one each | `number` |
 | `check-build` | the waiting entry's id, the new entry's | the sweep's `check-build` |
-| `notes` | the items' ids | each a `Kind: fyi` item closed by the board's `done` edit and moved under `archive/` |
+| `notes` | the items' ids | each a `Kind: fyi` item added 30 days (`NOTE_DAYS`) or more before the day it is closed, closed by the board's `done` edit, its why any words, and moved under `archive/` |
 
 Each passes with the other files the same write changes and no more: the covered parts', the files a move repoints,
 and at an archive the live checks that waited, gated by the base's `Live ref:` line.
@@ -3250,6 +3254,11 @@ and at an archive the live checks that waited, gated by the base's `Live ref:` l
   each `decision` it carries, with no `step` beside; or, with no gate left, a `decision` lifted by an answer as the
   newest of its gates' Log lines), and is no `Kind: design-first` entry whose parts, one at least, are all archived;
 - a step found done, `applied`, and every write the table does not name.
+
+**An `archive`'s ground is coarser than the answer.** Which answer asks for an archive is in the home's record, not in
+the ledger, so any lifting answer to a `decision` that is still the newest of its gates' Log lines is ground, whatever
+it said and however old: after a *Go* that sent the work to be built, an archive as Resolved passes with nothing built.
+Whether to archive is the caller's to have right.
 
 `review` names the first of these that holds, or `person-not-moved` (the base ledger declares less than 4),
 `person-subject`, `person-date`, `person-log` (the head's Log or files hold no such write), `person-refused` (a

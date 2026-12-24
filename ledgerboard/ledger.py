@@ -104,6 +104,7 @@ from . import (
     LEDGER_ARCHIVE,
     LEDGER_README,
     MOVED_MAJOR,
+    NOTE_DAYS,
     PREFIX_SHAPE,
     REFUSED_PREFIXES,
     TD_PREFIX,
@@ -1973,7 +1974,7 @@ def _closed_notes(base_tree: Mapping[str, str], head_tree: Mapping[str, str], id
                   last: date) -> dict[str, str]:
     """The tree the sweep's closing of the board notes ``ids`` makes of ``base_tree``: each ``fyi`` item closed by
     the ``done`` edit and moved under ``archive/``, and the links of the head's other changed files pointed at
-    them."""
+    them. A note is closed on a day ``NOTE_DAYS`` or more after it was added, as ``sweep()`` lists it."""
     pre = BOARD_DIR + "/"
     closing, moves = [], {}
     for item_id_ in ids:
@@ -1988,6 +1989,8 @@ def _closed_notes(base_tree: Mapping[str, str], head_tree: Mapping[str, str], id
         day, why = got.closed
         if not first <= day <= last:
             raise _Review("person-date", f"the Closed: date {day} is outside {first} .. {last}")
+        if item.added is None or (day - item.added).days < NOTE_DAYS:
+            raise _Review("person-note", f"{src} was not added {NOTE_DAYS} days or more before {day}")
         want = pre + item_path(item_id_, day.isoformat())
         closing.append((item_id_, src, want, day, why))
         moves[src] = want
@@ -2011,7 +2014,9 @@ def person_pr_verdict(base_tree: Mapping[str, str], head_tree: Mapping[str, str]
     Otherwise ``review`` names the first condition that fails, as ``[(kind, text)]``. ``events`` is a sweep's lifts'
     checks to run again, as ``sweep_lifts_verdict()`` gives them; ``flags`` is always empty.
 
-    Trees map paths to texts and hold **every path the PR changes**, the ledger and the board at SPEC's paths.
+    Trees map paths to texts, the ledger and the board at SPEC's paths, and hold **the whole ledger**, ``archive/``
+    and ``unnumbered/`` included, and every other path the PR changes: an entry a tree leaves out is not there to the
+    writers, so a live check missing from both is never seen to be left ungated.
     ``created_at`` is the PR's opening day (the UTC clock's when None) and ``merged_at`` its merge's, None while
     open: the write's date is within a day of them. ``resolve`` is ``pickable()``'s."""
     created = _verdict_day(_today(None) if created_at is None else created_at, "created_at")
@@ -2037,7 +2042,7 @@ def person_pr_verdict(base_tree: Mapping[str, str], head_tree: Mapping[str, str]
             raise _Review("person-subject", f"the commit's subject is not a person's write: {subject!r}")
         action, args = parts["action"], parts["args"]
         if action == "notes":
-            want = _closed_notes(base_tree, head_tree, args, first, created + one)
+            want = _closed_notes(base_tree, head_tree, args, first, last)
         else:
             want = _remade(base_tree, head_tree, action, args, changed, first, last, created, resolve)
         differ = sorted(p for p in {*want, *head_tree} if want.get(p) != head_tree.get(p))
@@ -2053,20 +2058,34 @@ def person_pr_verdict(base_tree: Mapping[str, str], head_tree: Mapping[str, str]
     return answer(True, [])
 
 
+def _new_log_dates(old: str | None, head: str) -> set[str]:
+    """The dates of the Log lines ``head`` has over ``old``, counted by date and not compared by text: a move
+    rewrites the relative links of lines the entry already had."""
+    more = Counter(r["date"] for r in log_lines(head)) - Counter(r["date"] for r in (log_lines(old) if old else []))
+    return {d for d in more if d}
+
+
 def _remade(base_tree: Mapping[str, str], head_tree: Mapping[str, str], action: str, args: Sequence[str],
             changed: set[str], first: date, last: date, created: date, resolve: Resolve | None) -> dict[str, str]:
     """``base_tree`` with a ledger write made again on it: the parameters read from the head, the bytes not."""
     led, head = _tree_files(base_tree), _tree_files(head_tree)
     with prefixed(_names(led)):
+        was = {}  # a number given: each entry's file at the base, by its number
+        if action == "number":
+            for tid, _, stem in (a.partition("=") for a in args):
+                was[_num(tid)] = _join(_join(led.path, UNNUMBERED_DIR), f"{stem}.md")
         days = set()
         for p in sorted(changed):
             if p.startswith(LEDGER_DIR + "/") and p in head_tree and entries(head_tree[p]):
                 tid = entries(head_tree[p])[0]["id"]
-                try:
-                    old = led.files[led.entry_file(tid)[0]]
-                except Unusable:
-                    old = None
-                days |= {r["date"] for r in _new_log(old, head_tree[p]) if r["date"]}
+                if src := was.get(_num(tid)):  # headed with no id there, which log_lines() does not read
+                    old = f"## {tid}: " + led.files.get(src, "")[3:]
+                else:
+                    try:
+                        old = led.files[led.entry_file(tid)[0]]
+                    except Unusable:
+                        old = None
+                days |= _new_log_dates(old, head_tree[p])
         if len(days) > 1:
             raise _Review("person-date", f"the new Log lines carry more than one date: {', '.join(sorted(days))}")
         day = days.pop() if days else created.isoformat()
