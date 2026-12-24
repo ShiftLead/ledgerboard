@@ -1,0 +1,12 @@
+{
+ "exit": 0,
+ "out": {
+  "action": "applied",
+  "subject": null,
+  "paths": [
+   "ledger/TD-001.md"
+  ],
+  "id": "TD-001",
+  "notes": []
+ }
+}

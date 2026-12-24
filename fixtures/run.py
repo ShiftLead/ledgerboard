@@ -230,6 +230,11 @@ Fixtures, each an invented input and its expected JSON:
   ``expected_stdout.txt`` (v3.0, ``show``) has its stdout compared with that file byte for byte, never stripped
   or parsed, and its ``expected.json``'s ``out`` is null. A ``before/`` holds no empty directory (git keeps
   none): an empty board is ``tests/``'.
+- v4.0 (TD-408), *Asking, stepping and answering*: ``ledger_writer/``'s ``answer_*`` (each row of the answer table,
+  who may answer, a delegate's answer and its refusals, a last step's answer archiving the entry), ``ask_moved_*``,
+  ``step_*``, ``applied_*``, ``new_last_step*``, ``new_step*``, ``new_question*``, ``left_answer_*``,
+  ``set_moved_drop_step_refused`` and ``lift_moved_board_flag_refused``; ``board_writer/add_moved_*``; and
+  ``delegates/``'s ``delegate_problem`` cases over a ledger and an entry.
 - ``ledger_writer/<case>/`` (v2.4): the ledger writer, ``ledger.py`` — laid out as ``board_writer/``'s cases, each
   ``argv`` carrying ``--json`` so what it prints is one object: a report, the paths written, the plan, why it
   refused, or the ids it ``needs`` — except ``report_*_plain*``, each report's plain text in
@@ -981,6 +986,8 @@ def delegates_cases(L, spec: dict) -> dict:
             return L.delegation_covers(board(c["board"]), c["delegate"], c["person"], c["scope"])
         if fn == "delegates_changed":
             return L.delegates_changed(board(c["base"]), board(c["head"]))
+        if fn == "delegate_problem" and "ledger" in c:  # v4.0: a moved ledger's entry
+            return L.delegate_problem(c["ledger"], c["entry"], c["delegate"], c["person"])
         if fn == "delegate_problem":
             b = board(c["board"])
             return L.delegate_problem(b, next(i for i in b.items if i.path == c["item"]), c["delegate"], c["person"])

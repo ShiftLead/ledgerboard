@@ -1,0 +1,7 @@
+{
+ "exit": 1,
+ "out": {
+  "action": "answer",
+  "refused": "'Not yet' is the person's alone: a delegate never gives it"
+ }
+}

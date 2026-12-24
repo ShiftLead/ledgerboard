@@ -1,0 +1,15 @@
+{
+ "argv": [
+  "step",
+  "TD-1",
+  "--last-step",
+  "Deploy it.",
+  "--person",
+  "Pat",
+  "--ledger",
+  "ledger",
+  "--today",
+  "2026-01-15",
+  "--json"
+ ]
+}

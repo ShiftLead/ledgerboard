@@ -1,0 +1,22 @@
+{
+ "argv": [
+  "left-answer",
+  "--person",
+  "Pat",
+  "--file",
+  "q.md",
+  "--answer",
+  "Link",
+  "--about",
+  "TD-1",
+  "--id",
+  "TD-10",
+  "--title",
+  "What Pat said about the export",
+  "--ledger",
+  "ledger",
+  "--today",
+  "2026-01-15",
+  "--json"
+ ]
+}

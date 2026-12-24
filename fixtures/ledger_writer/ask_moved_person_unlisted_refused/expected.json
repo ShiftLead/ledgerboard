@@ -1,0 +1,7 @@
+{
+ "exit": 1,
+ "out": {
+  "action": "ask",
+  "refused": "'Kim' is not on the ledger's `People:` (Pat, Robin)"
+ }
+}

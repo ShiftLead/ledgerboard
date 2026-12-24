@@ -1,0 +1,14 @@
+{
+ "argv": [
+  "answer",
+  "TD-1",
+  "Ship it as a link instead",
+  "--by",
+  "Pat",
+  "--ledger",
+  "ledger",
+  "--today",
+  "2026-01-15",
+  "--json"
+ ]
+}

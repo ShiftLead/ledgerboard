@@ -1,0 +1,7 @@
+{
+ "exit": 1,
+ "out": {
+  "action": "add",
+  "refused": "the ledger declares Ledgerboard: 4, so the board holds notes alone (--kind fyi, with no --due, --said or --decided) — put a question or a step on its entry: ledger.py ask or step, or ledger.py new --question or --last-step"
+ }
+}

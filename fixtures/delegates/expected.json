@@ -316,5 +316,29 @@
  },
  "rule: covered": {
   "ok": null
+ },
+ "an entry the grant covers": {
+  "ok": null
+ },
+ "an entry with no decision": {
+  "ok": "not a decision"
+ },
+ "an entry with no Scope": {
+  "ok": "no Scope"
+ },
+ "an entry under another scope": {
+  "ok": "rule 2: no faultless Delegates: grant covers Sam for Pat (money)"
+ },
+ "an entry and a ledger with no grant": {
+  "ok": "rule 2: no faultless Delegates: grant covers Sam for Pat (copy)"
+ },
+ "an entry and a faulty Delegates line": {
+  "ok": "rule 2: no faultless Delegates: grant covers Sam for Pat (copy)"
+ },
+ "an entry whose gate is another person's": {
+  "ok": "rule 3: Pat may not answer this item"
+ },
+ "an entry another may answer under Answered by any": {
+  "ok": null
  }
 }

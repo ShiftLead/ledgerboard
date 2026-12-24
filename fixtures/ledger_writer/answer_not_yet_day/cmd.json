@@ -1,0 +1,16 @@
+{
+ "argv": [
+  "answer",
+  "TD-1",
+  "Not yet",
+  "--by",
+  "Pat",
+  "--until",
+  "2026-01-16",
+  "--ledger",
+  "ledger",
+  "--today",
+  "2026-01-15",
+  "--json"
+ ]
+}

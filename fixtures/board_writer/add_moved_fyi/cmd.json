@@ -1,0 +1,16 @@
+{
+ "argv": [
+  "add",
+  "--board",
+  "user_attention",
+  "--text",
+  "**The export is on** since today.",
+  "--id",
+  "2026-01-15-0123abcd",
+  "--today",
+  "2026-01-15",
+  "--json",
+  "--kind",
+  "fyi"
+ ]
+}

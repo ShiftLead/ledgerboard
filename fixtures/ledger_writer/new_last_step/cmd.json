@@ -1,0 +1,20 @@
+{
+ "argv": [
+  "new",
+  "--id",
+  "TD-10",
+  "--title",
+  "Turn the export on",
+  "--why",
+  "why.md",
+  "--last-step",
+  "Turn the switch on.",
+  "--person",
+  "Pat",
+  "--ledger",
+  "ledger",
+  "--today",
+  "2026-01-15",
+  "--json"
+ ]
+}

@@ -1,0 +1,21 @@
+{
+ "argv": [
+  "step",
+  "TD-1",
+  "--step",
+  "Make the account.",
+  "--due",
+  "2026-01-20",
+  "--doer",
+  "team ops",
+  "--context",
+  "c.md",
+  "--person",
+  "Pat",
+  "--ledger",
+  "ledger",
+  "--today",
+  "2026-01-15",
+  "--json"
+ ]
+}

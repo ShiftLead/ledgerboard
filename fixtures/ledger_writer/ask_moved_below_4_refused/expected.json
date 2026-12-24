@@ -1,0 +1,7 @@
+{
+ "exit": 1,
+ "out": {
+  "action": "ask",
+  "refused": "the ledger does not declare Ledgerboard: 4 — a person's question, step and answer are written on an entry only in a moved ledger"
+ }
+}

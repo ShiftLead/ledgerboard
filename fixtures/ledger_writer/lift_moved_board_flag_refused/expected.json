@@ -1,0 +1,7 @@
+{
+ "exit": 2,
+ "out": {
+  "action": "lift",
+  "unusable": "--board, --no-board-item and --shared-item are not written in a ledger at 4: there is no board item to name"
+ }
+}

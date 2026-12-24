@@ -1,0 +1,7 @@
+{
+ "exit": 2,
+ "out": {
+  "action": "left-answer",
+  "unusable": "TD-001 asks something else already: the question takes an entry of its own — give --id, taken from the counter, and --title"
+ }
+}

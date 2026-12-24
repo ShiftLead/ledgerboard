@@ -1,0 +1,53 @@
+{
+ "exit": 0,
+ "out": {
+  "pickable": [
+   {
+    "id": "TD-001",
+    "title": "Ship the export",
+    "priority": "High",
+    "type": "feature",
+    "blocked_by": [],
+    "cross_repo": [],
+    "pickable": true,
+    "fields": {
+     "priority": "High",
+     "type": "feature",
+     "added": "2026-01-02",
+     "owner": "grinder",
+     "kind": "build",
+     "status": "Open"
+    },
+    "key": "1|1|000001",
+    "card_key": "1|1|000001",
+    "part_of": null,
+    "parts_open": [],
+    "parts_gates": {}
+   },
+   {
+    "id": "TD-010",
+    "title": "What Pat said about the export",
+    "priority": "Medium",
+    "type": "debt",
+    "blocked_by": [],
+    "cross_repo": [],
+    "pickable": true,
+    "fields": {
+     "priority": "Medium",
+     "type": "debt",
+     "added": "2026-01-15",
+     "owner": "grinder",
+     "kind": "build",
+     "status": "Open"
+    },
+    "key": "2|0|000010",
+    "card_key": "2|0|000010",
+    "part_of": null,
+    "parts_open": [],
+    "parts_gates": {}
+   }
+  ],
+  "blocked": [],
+  "flags": []
+ }
+}

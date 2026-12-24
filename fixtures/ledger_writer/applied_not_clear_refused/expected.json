@@ -1,0 +1,7 @@
+{
+ "exit": 1,
+ "out": {
+  "action": "applied",
+  "refused": "the answer on decision (Pat) is 'Not clear', which answers nothing — ask again"
+ }
+}

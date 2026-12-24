@@ -1,0 +1,7 @@
+{
+ "exit": 2,
+ "out": {
+  "action": "answer",
+  "unusable": "say who (--person, or --by): the ledger's People: does not list just one name"
+ }
+}

@@ -1,0 +1,7 @@
+{
+ "exit": 1,
+ "out": {
+  "action": "answer",
+  "refused": "a delegate answers with one of the entry's own answers, word for word, never a form (Go | Hold: <why>), not 'Ship it'"
+ }
+}
