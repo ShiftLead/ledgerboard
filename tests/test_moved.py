@@ -57,7 +57,7 @@ class Writers(unittest.TestCase):
 
     def test_a_note_takes_no_new_writers_prefix(self):
         for words in ("answered: yes", "asked again: x", "gate applied: x", "gate found done: x",
-                      "sent back to design"):
+                      "sent back to design", "check filed: x"):
             with self.subTest(words=words), self.assertRaises(L.Refused):
                 L.edit_entry(entry(1), "note", words=words, today=TODAY)
 

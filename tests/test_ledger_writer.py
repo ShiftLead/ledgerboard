@@ -52,6 +52,76 @@ class Boundary(unittest.TestCase):
         self.assertIn("SYNCED FILE — canonical copy: ShiftLead/ledgerboard ledgerboard/ledger.py", first[1])
 
 
+class CheckBuild(unittest.TestCase):
+    """The gate sweep's entry about a stuck check (SPEC *A moved ledger's sweep*)."""
+    WAITS = ("## TD-002: A weekly report\n\n**Priority:** Low\n**Added:** 2026-01-03\n**Status:** Open\n"
+             "**Blocked by:** event (feed)\n\n**Why:** invented.\n\n**Event (feed):** The feed ships.\n"
+             "check: pr-merged acme/other#1\n")
+    MOVED = "# Ledger\n\nLedgerboard: 4\nPeople: pat\n"
+
+    def file(self, d: str, tid: str, *extra: str) -> tuple[int, str, str]:
+        return run("check-build", "TD-2", "--gate", "event (feed)", "--wrong", "broken", "--by", "host", "--id", tid,
+                   "--ledger", d, "--today", "2026-02-01", *extra)
+
+    def test_one_write_files_the_entry_and_logs_it(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = ledger(tmp, **{"README.md": self.MOVED, "TD-002.md": self.WAITS})
+            code, _, err = self.file(d, "TD-3", "--evidence", "the repo is gone")
+            self.assertEqual((code, err), (0, ""))
+            filed = Path(d, "TD-003.md").read_text(encoding="utf-8")
+            for words in ("**Kind:** build", "**Why:** TD-002 (\"A weekly report\") waits on `event (feed)`",
+                          "What the sweep read: the repo is gone", "**Fix:** Repair the check"):
+                self.assertIn(words, filed)
+            self.assertNotIn("Blocked by", filed)
+            self.assertIn("- 2026-02-01: check filed: event (feed) — by host; TD-003",
+                          Path(d, "TD-002.md").read_text(encoding="utf-8"))
+
+    def test_no_second_while_the_first_is_open_and_one_after_it(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = ledger(tmp, **{"README.md": self.MOVED, "TD-002.md": self.WAITS})
+            self.assertEqual(self.file(d, "TD-3")[0], 0)
+            code, _, err = self.file(d, "TD-4")
+            self.assertEqual(code, 1)
+            self.assertIn("TD-003 was filed about event (feed) and is still open", err)
+            W.apply(W.plan_archive(W.Ledger.open(d), "TD-3", why="done", today="2026-02-02"))
+            self.assertEqual(self.file(d, "TD-4")[0], 0)
+
+    def test_a_closed_lift_is_marked_and_a_renumber_keeps_the_mark(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = ledger(tmp, **{"README.md": self.MOVED, "TD-002.md": self.WAITS})
+            self.assertEqual(self.file(d, "TD-3", "--wrong", "closed")[0], 0)
+            W.apply(W.plan_renumber(W.Ledger.open(d), "TD-3", "TD-9", today="2026-02-02"))
+            self.assertIn("check filed: event (feed) — by host; TD-009, lift closed\n",
+                          Path(d, "TD-002.md").read_text(encoding="utf-8"))
+
+    def test_evidence_that_opens_an_html_comment_is_filed_and_shown(self):
+        for evidence in ("<html><!-- error", "<!-- gone --> 502"):
+            with self.subTest(evidence=evidence), tempfile.TemporaryDirectory() as tmp:
+                d = ledger(tmp, **{"README.md": self.MOVED, "TD-002.md": self.WAITS})
+                code, _, err = self.file(d, "TD-3", "--evidence", evidence)
+                self.assertEqual((code, err), (0, ""))
+                self.assertIn(evidence.replace("<!--", "<! --"),
+                              Path(d, "TD-003.md").read_text(encoding="utf-8"))
+
+    def test_a_renumber_rewrites_the_line(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = ledger(tmp, **{"README.md": self.MOVED, "TD-002.md": self.WAITS})
+            self.assertEqual(self.file(d, "TD-3")[0], 0)
+            W.apply(W.plan_renumber(W.Ledger.open(d), "TD-3", "TD-9", today="2026-02-02"))
+            self.assertIn("by host; TD-009", Path(d, "TD-002.md").read_text(encoding="utf-8"))
+
+    def test_refused(self):
+        for readme, gate, said in ((README, "event (feed)", "does not declare Ledgerboard: 4"),
+                                   (self.MOVED, "event (other)", "is not Blocked by")):
+            with self.subTest(said=said), tempfile.TemporaryDirectory() as tmp:
+                d = ledger(tmp, **{"README.md": readme, "TD-002.md": self.WAITS})
+                code, _, err = run("check-build", "TD-2", "--gate", gate, "--wrong", "broken", "--by", "host",
+                                   "--id", "TD-3", "--ledger", d)
+                self.assertIn(said, err)
+                self.assertNotEqual(code, 0)
+                self.assertFalse(Path(d, "TD-003.md").exists())
+
+
 class Notes(unittest.TestCase):
     """The notes a gated write prints (SPEC *The ledger writer*, a gated write), on entries it did not change (TD-255)."""
     WAITS = ("## TD-002: A weekly report\n\n**Priority:** Low\n**Added:** 2026-01-03\n**Status:** Open\n"
