@@ -1149,6 +1149,14 @@
    "refused": "TD-1 waits on the person — it is not sent back to design while their question or step is on it"
   }
  },
+ "design_two_lines_refused": {
+  "changes": {},
+  "exit": 1,
+  "out": {
+   "action": "design",
+   "refused": "the press's line is one line (cadence.md §2.12)"
+  }
+ },
  "design_two_who_refused": {
   "changes": {},
   "exit": 2,
@@ -1306,6 +1314,35 @@
    "refused": "⚠ TD-2: left the ledger while TD-1 is still Part of it — archive its parts first, or point their Part of at its new id or another parent"
   }
  },
+ "done_other_person_any": {
+  "changes": {
+   "ledger/TD-001.md": null,
+   "ledger/archive/TD-001.md": "## TD-1: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Resolved 2026-01-15\n**Blocked by:** until 2026-03-01\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Lifts:** Go\n\n**Answers:** Go (default) — I ship it | Hold — I wait\n\n**Fix:** Write it.\n\n**Resolved:** 2026-01-15 — closed by Robin — no longer needed\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n- 2026-01-15: gate lifted: decision (Pat) — by Robin; answer \"done — no longer needed\"\n- 2026-01-15: archived: Resolved — closed by Robin — no longer needed\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "done",
+   "id": "TD-1",
+   "moved": {
+    "from": "ledger/TD-001.md",
+    "to": "ledger/archive/TD-001.md"
+   },
+   "notes": [],
+   "paths": [
+    "ledger/TD-001.md",
+    "ledger/archive/TD-001.md"
+   ],
+   "subject": null
+  }
+ },
+ "done_other_person_refused": {
+  "changes": {},
+  "exit": 1,
+  "out": {
+   "action": "done",
+   "refused": "only Pat answers decision (Pat) where the ledger's `Answered by:` is owner, not Robin"
+  }
+ },
  "done_pickable": {
   "changes": {
    "ledger/TD-001.md": null,
@@ -1370,6 +1407,22 @@
   "out": {
    "action": "done",
    "refused": "TD-1 carries a step, which has its own Done — answer it"
+  }
+ },
+ "done_two_lines_refused": {
+  "changes": {},
+  "exit": 1,
+  "out": {
+   "action": "done",
+   "refused": "the press's line is one line (cadence.md §2.12)"
+  }
+ },
+ "done_two_people_refused": {
+  "changes": {},
+  "exit": 1,
+  "out": {
+   "action": "done",
+   "refused": "only Robin answers decision (Robin) where the ledger's `Answered by:` is owner, not Pat"
   }
  },
  "done_unlisted_person_refused": {

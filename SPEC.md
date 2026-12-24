@@ -2963,12 +2963,15 @@ is made on an entry with no number yet.
 (`--also` for the caller's other files):
 - `**Resolved:** <date> — closed by <who> — <words>`, and the Log line `archived: Resolved — closed by <who> —
   <words>`;
-- a `decision` on it goes with it, with `Due`, `Asks again` and `Scope`, logged before that line as `gate lifted:
+- a `decision` on it goes with it (under `Answered by: owner` only the person it names presses), with `Due`, `Asks again` and `Scope`, logged before that line as `gate lifted:
   decision (<person>) — by <who>; answer "done — <words>"` (`answer "done"` with no words). Its other blockers stay in
   the header.
 
 It is refused, beside what `archive` refuses (an open part among them):
 - on an entry with a `step`, whose own **Done** answers it;
+- for `--by`, on an entry with a `decision` of another person's, unless the ledger's `Answered by:` is `any`: closing
+  it lifts that decision, so who may press is who may answer it (*The person's answer*). With two people's decisions
+  on one entry, only `any` lets either press;
 - for a person's session, on an entry with any gate of the person's, a retired item standing for a decision among
   them: the question is theirs to answer;
 - where the words hold `#<digits>`, which a reader of the `Resolved` line would take for its pull request.

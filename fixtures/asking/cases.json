@@ -3007,6 +3007,114 @@
     "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person | designer; Kind = build | live-check | design-first\n",
     "ledger/TD-001.md": "## TD-1: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n"
    }
+  },
+  {
+   "name": "done_other_person_refused",
+   "writer": "ledger",
+   "argv": [
+    "done",
+    "TD-1",
+    "--by",
+    "Robin",
+    "--words",
+    "no longer needed",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person | designer; Kind = build | live-check | design-first\n",
+    "ledger/TD-001.md": "## TD-1: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Due:** 2026-01-20\n**Scope:** release\n**Blocked by:** until 2026-03-01, decision (Pat)\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Lifts:** Go\n\n**Answers:** Go (default) — I ship it | Hold — I wait\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n"
+   }
+  },
+  {
+   "name": "done_other_person_any",
+   "writer": "ledger",
+   "argv": [
+    "done",
+    "TD-1",
+    "--by",
+    "Robin",
+    "--words",
+    "no longer needed",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nAnswered by: any\nFields: Owner = grinder | person | designer; Kind = build | live-check | design-first\n",
+    "ledger/TD-001.md": "## TD-1: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Due:** 2026-01-20\n**Scope:** release\n**Blocked by:** until 2026-03-01, decision (Pat)\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Lifts:** Go\n\n**Answers:** Go (default) — I ship it | Hold — I wait\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n"
+   }
+  },
+  {
+   "name": "done_two_people_refused",
+   "writer": "ledger",
+   "argv": [
+    "done",
+    "TD-1",
+    "--by",
+    "pat",
+    "--words",
+    "no longer needed",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person | designer; Kind = build | live-check | design-first\n",
+    "ledger/TD-001.md": "## TD-1: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Due:** 2026-01-20\n**Scope:** release\n**Blocked by:** until 2026-03-01, decision (Pat), decision (Robin)\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Lifts:** Go\n\n**Answers:** Go (default) — I ship it | Hold — I wait\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n"
+   }
+  },
+  {
+   "name": "done_two_lines_refused",
+   "writer": "ledger",
+   "argv": [
+    "done",
+    "TD-1",
+    "--by",
+    "pat",
+    "--words",
+    "one\ntwo",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person | designer; Kind = build | live-check | design-first\n",
+    "ledger/TD-001.md": "## TD-1: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Due:** 2026-01-20\n**Scope:** release\n**Blocked by:** until 2026-03-01, decision (Pat)\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Lifts:** Go\n\n**Answers:** Go (default) — I ship it | Hold — I wait\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-10: gate added: decision (Pat)\n"
+   }
+  },
+  {
+   "name": "design_two_lines_refused",
+   "writer": "ledger",
+   "argv": [
+    "design",
+    "TD-1",
+    "--by",
+    "pat",
+    "--words",
+    "one\ntwo",
+    "--pr",
+    "12",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\nFields: Owner = grinder | person | designer; Kind = build | live-check | design-first\n",
+    "ledger/TD-001.md": "## TD-1: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Part of:** TD-2\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n",
+    "ledger/TD-002.md": "## TD-2: The export design\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** design-first\n**Status:** Open\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n"
+   }
   }
  ]
 }

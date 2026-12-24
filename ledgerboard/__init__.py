@@ -11402,8 +11402,7 @@ def answer_entry(text: str, ledger: str, words: str, by: str, *, today: date | s
     kind, holder, gate = _chosen_gate(e, gate)
     said = _log_words("answer", _one_line("the answer", words))
     by = _listed_person(ledger, by)
-    if by.lower() != holder.lower() and (ledger_answered_by(ledger) or "owner").lower() != "any":
-        raise Refused(f"only {holder} answers {gate} where the ledger's `Answered by:` is owner, not {by}")
+    _may_answer(ledger, holder, gate, by)
     written = _gate_written(text, e, kind)
     offered = written["answers"] or {"answers": [], "lifts": None}
     who = by
@@ -11491,6 +11490,12 @@ def _presser(ledger: str, by: str | None, session: str | None) -> str:
     return f"the person's session {name}"
 
 
+def _may_answer(ledger: str, holder: str, gate: str, by: str) -> None:
+    """Refused where ``by``, as ``People:`` spells them, may not lift ``holder``'s ``gate``."""
+    if by.lower() != holder.lower() and (ledger_answered_by(ledger) or "owner").lower() != "any":
+        raise Refused(f"only {holder} answers {gate} where the ledger's `Answered by:` is owner, not {by}")
+
+
 def _not_covered(e: Mapping, parent: str | None) -> None:
     """Refused where ``e`` is a covered part of ``parent``, its ``Part of`` entry's text."""
     if parent is None:
@@ -11502,8 +11507,9 @@ def _not_covered(e: Mapping, parent: str | None) -> None:
 
 
 def _press_words(words: str | None) -> str:
-    said = " ".join(str(words or "").split())
-    return _log_words("press", _one_line("the words", said)) if said else ""
+    if not str(words or "").strip():
+        return ""
+    return _log_words("press", _one_line("the press's line", words))
 
 
 @_moved_scoped
@@ -11512,8 +11518,9 @@ def done_entry(text: str, ledger: str, *, today: date | str, by: str | None = No
     """**Done…** on one open entry, before it is archived (v4.0, SPEC *Closing by hand and sending back to design*):
     ``(new_text, closed)``, the entry with a ``decision`` on it lifted, and ``closed by <who>[ — <words>]``, what its
     ``Resolved`` line and its ``archived`` Log line say. ``by`` is the person who pressed, or ``session`` their own
-    session; ``parent`` the text of the open entry it is ``Part of``. Refused on a step, a covered part, and for a
-    session on an entry with a gate of the person's. An open part is the archive's to refuse."""
+    session; ``parent`` the text of the open entry it is ``Part of``. Refused on a step, a covered part, for ``by`` on
+    an entry with a ``decision`` they may not answer (``Answered by:``), and for a session on an entry with a gate of
+    the person's. An open part is the archive's to refuse."""
     e = _moved_entry(text, ledger)
     day = utc_day(today, "done_entry()'s today")
     who = _presser(ledger, by, session)
@@ -11528,6 +11535,8 @@ def done_entry(text: str, ledger: str, *, today: date | str, by: str | None = No
     if session is not None and (gates or _names_decision(e["blocked_raw"])):
         raise Refused(f"{e['id']} waits on the person, whose question is theirs to answer — a person's session does "
                       "not close it")
+    for _, holder, gate in gates:  # by a person alone: a session is refused above on any gate
+        _may_answer(ledger, holder, gate, who)
     closed = f"closed by {who}" + (f" — {said}" if said else "")
     if not gates:
         return text, closed
