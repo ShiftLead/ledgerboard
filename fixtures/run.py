@@ -71,6 +71,9 @@ Fixtures, each an invented input and its expected JSON:
 - ``needs/cases.json`` → ``needs/expected.json`` (v4.0): ``person_needs()`` over ``needs/``'s ``ledger.md`` and
   ``archive.md`` — a *Not yet* at its 29th and 30th day, a work order's line alone and after one, *Later*, a gate added
   or reassigned after one, each kind of deferred gate, a gate with no sentence, and the gates that name no person.
+  ``moved`` (TD-413) is the same over ``moved.md``, a ledger at 4, on ``moved_days``: each of the five states, an
+  answer two and three days old, a returned one behind a blocker, a *Not yet* on a returned answer and after **Not
+  clear**, covered parts, steps, gates with no sentence, and a record of each kind with every field filled.
 - ``sweep/cases.json`` → ``sweep/expected.json`` (v2.4): ``sweep()`` (``runs``, each on its own dates) and
   ``covers()`` over ``sweep/``'s ledger and boards, each read whole through ``load_board()`` (v3.0: a board
   names its file, its archive beside it as ``<stem>_archive.md``, or a ``dir``; ``to_close`` lists ids, ``covers()``
@@ -1302,7 +1305,9 @@ def needs_cases(L, spec: dict, root: Path = HERE) -> dict:
 
     def resolve(item):
         return tuple(answers[item])
-    return {"days": {day: L.person_needs(texts, day, resolve) for day in spec["days"]},
+    moved = [(root / "needs" / "moved.md").read_text(encoding="utf-8"), texts[1]]
+    return {"moved": {day: L.person_needs(moved, day, resolve) for day in spec["moved_days"]},
+            "days": {day: L.person_needs(texts, day, resolve) for day in spec["days"]},
             "no_resolver": L.person_needs(texts, spec["days"][0]),
             "refused": {day: _refused(lambda day=day: L.person_needs(texts, day)) for day in spec["refused"]}}
 
