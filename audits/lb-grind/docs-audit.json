@@ -1,8 +1,24 @@
 {
  "base": "0d4c277459e2638b6eff401a7a765c3258bd7c89",
- "ended": null,
- "holder": "ao-ledgerboard-audit-lb-grind-docs-audit",
+ "ended": {
+  "at": "2026-12-24T01:41:32Z",
+  "by": "ao-ledgerboard-audit-lb-grind-docs-audit",
+  "outcome": "findings-filed",
+  "reason": "TD-402, TD-403"
+ },
+ "filing": 759,
+ "filing_head": "31a9ad8b113dd298920b8c267961fb1d3899b219",
+ "filing_merge": {
+  "since": "2026-12-24T01:41:32Z"
+ },
+ "handed": [
+  {
+   "pr": 759,
+   "read_from": "540c0fdb4858182899b6bae647e71b5474e3adaf"
+  }
+ ],
+ "holder": null,
  "offers": 1,
- "read_from": "540c0fdb4858182899b6bae647e71b5474e3adaf",
+ "read_from": "0d4c277459e2638b6eff401a7a765c3258bd7c89",
  "started_at": "2026-12-24T01:35:40Z"
 }
