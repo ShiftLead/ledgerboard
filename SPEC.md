@@ -624,6 +624,29 @@ edit changed:
 - `owner-no-step` (ℹ alone): an entry whose `Owner` is `person` or a name of `People:` and which carries no gate,
   since an owner holds nothing: say what the step is.
 
+**An entry with no number yet.** A writer that cannot take an id from the counter (a cloud session, a contributor's
+fork, a bot, a script) writes the entry whole and leaves the number out: a file
+`unnumbered/<YYYY-MM-DD>-<8 hex>.md` in the ledger directory, the day it was written and eight lower-case hex digits
+drawn for it.
+
+- **The file** holds one entry, headed `## <title>` with no id; its header fields, sections, gates and Log are any
+  entry's. It has no `Id take`. `unnumbered_problem(text)` says why a text is not one: it does not open with that
+  heading, the heading reads as an id's, an HTML comment is not closed, or there is a second `## ` heading.
+  `v2_problems()` names such a file, and a `.md` file there under another name (`README.md` aside).
+- **Reading.** `load()` of a ledger that declares 4 ends the ledger text with these files, in name order, each with a
+  comment below its heading, `<!-- ledgerboard: unnumbered/<name>.md -->`, which the module alone writes; no line of
+  them is read as the preamble's. A file `unnumbered_problem()` faults is left out. Below 4 none is read.
+- **Who reads it.** `person_needs()` and `check()`, each giving `unnumbered/<name>.md` where an entry's id
+  stands: it has its records, and it is judged as an open entry is (so a parent it is `Part of` is not archived from
+  under it). `pickable()` gives it no record, so it is never pickable or offered; it is an open part all the same, so
+  the entry it is `Part of` is not picked, and that one's `parts_open` names the file. Every other reader reads
+  headings with ids and passes it by: it is not ranked or swept.
+- **Nothing may name it**, since its name goes when its number is given: `check()` flags an open entry that writes
+  the name (`names-unnumbered`, an error on an entry the edit changed, ℹ and standing on one it left alone).
+- **It takes no press.** Every writer of a gate, an answer or an edit names an entry by its id, so a question or a
+  step on it is drawn and answered once it has one.
+- **Giving the number** is *The ledger writer*'s `number`.
+
 **No sentence is left behind.** An Ask with no decision is no `decision-missing` where a `step` holds the entry, or
 where the last of the Log's lines about a person's gate takes one off (`gate lifted`, `gate applied`, `gate found
 done`): it is the record of what was asked.
@@ -641,6 +664,8 @@ docs/ledger/
   rank.yml         # the rank file (rank_path() of the directory)
   archive/
     TD-121.md      # an archived entry: the same file, moved
+  unnumbered/      # a moved ledger's entries with no number yet (v4.0, *An entry with no number yet*)
+    2026-12-24-1a2b3c4d.md
 ```
 
 - **An entry file** is named `TD-NNN.md`, the id spelled as its heading spells it (`TD-24.md`); the
@@ -1087,7 +1112,8 @@ sweep*), and an entry is open as it is there. `today` is the UTC date. `resolve`
 one of the texts declares `Ledgerboard: 4`, so the ledger is passed with its preamble, as `load()` gives it; its
 `Not answers:` line is read from the same text.
 
-It returns one record for each gate of an open entry that names a person, in entry-number order, then the gate order:
+It returns one record for each gate of an open entry that names a person, in entry-number order, then the gate order
+(an entry with no number yet, *A moved ledger*, after the numbered ones, in file-name order):
 `decision (<person>)`, and in a moved ledger `step (<person>)` too. A gate written twice for one person is one, and a
 retired item (`hold`, a role in `decision (…)`) or the old decision form names none. An entry with two persons' gates,
 which `check()` flags, gives a record for each. **A covered part gives none** (*A moved ledger*): its question's
@@ -1098,7 +1124,7 @@ A record holds what a surface draws or a rule reads. Every key is there in every
 
 | Key | What it holds |
 |---|---|
-| `id` | the entry's id as its heading spells it |
+| `id` | the entry's id as its heading spells it, or for one with no number yet its file, `unnumbered/<name>.md` |
 | `person` | the name as the gate writes it |
 | `kind` | `decision` or `step` |
 | `state` | whose move it is (below) |
@@ -2695,6 +2721,19 @@ bytes of the file it names.
   the `**Context:**` section right after the Ask section, or beside a header Ask where `edit` adds a section
   (*Edits*), so before the `**Location:**`; the refusal names the Ask the ledger takes, as `set`'s does. With `--by`, `--session` and `--words` (and optionally `--while`), all three or none, it writes the
   Log's `filed by` line and a `gate added` line per gate it is filed with;
+- **`new --unnumbered`** (v4.0, `plan_new(led, None, …)`, a ledger at 4 alone) — the same entry with no number, at
+  `<ledger>/unnumbered/<today>-<8 hex>.md` (*An entry with no number yet*), in place of `--id`; `--take` is refused,
+  and `--nonce` gives the eight hex digits where the caller will not have them drawn. It takes `--step`,
+  `--last-step` and `--question` as `new` does, and prints the file as its `id`. A title that reads as an id's
+  heading is refused;
+- **`number --give FILE TD-n [NONCE]`** (v4.0, `plan_number`, a ledger at 4 alone), `--give` once per file — the
+  numbers given, **one write for every file**. `FILE` is the name under `unnumbered/` or a path ending in it, `TD-n`
+  the id the caller took and `NONCE` that take's, written as `Id take`. Each file moves to `<ledger>/TD-n.md` headed
+  `## TD-n: <title>`, its relative links rewritten for there and every link to it, in the ledger's files and
+  `--also`'s, pointed at it. An id the ledger or its archive holds, or given twice, refuses the whole write. **A file
+  that is gone is passed over**, its id unused, so a second caller writes nothing and exits 0. A flag the file had
+  with no number never refuses it (`gate(renamed=)`). It prints `numbered` (`{file, id}` each) and `gone`. Taking
+  the ids, git and the pull request are the caller's;
 - **`set`, `note`, `edit`** — one edit of an open entry, or for `note` (v2.8) of an archived one too
   (`edit_entry()`): `set TD-n` takes `new`'s field flags (an
   empty value removes the field, but a `set` that lifts or reassigns keeps the `Blocked by`'s comments, *Lifting
@@ -3946,6 +3985,10 @@ whose bold opening runs on into its paragraph or whose closing `**` opens anothe
 it, putting a colon into the sentence and making the paragraph a section (`**12 open orders:** wait`). So
 `**Why?** because.`, respelled before, is refused. No reading changes. A ledger migrated by an earlier copy keeps
 what that copy wrote, which nothing flags: read its diff.
+
+**v4.0 files an entry with no number** (TD-409; *A moved ledger*): `unnumbered/` in a ledger at 4, which `load()`,
+`person_needs()`, `check()`, `pickable()` and `v2_problems()` read; `ledger.py new --unnumbered` and `number`; the flag
+`names-unnumbered`. A ledger below 4 is read and written as before.
 
 ## Appendix: grammar
 

@@ -25,7 +25,7 @@ ALLOWED = {
                     "functools": {"lru_cache", "wraps"}},  # TD-389: the prefix scope's decorators
     "board.py": {**TEXT, **CLI, "secrets": ANY, "functools": {"wraps"}, "tempfile": {"mkstemp"}, "ledgerboard": ANY, "ledgerboard.ledger": ANY,
                  "os": {"chmod", "fdopen", "listdir", "mkdir", "replace", "rmdir", "sep", "stat", "umask", "unlink"}},
-    "ledger.py": {**TEXT, **CLI, "ledgerboard": ANY, "ledgerboard.board": ANY, "os": {"listdir", "sep"}},
+    "ledger.py": {**TEXT, **CLI, "secrets": {"token_hex"}, "ledgerboard": ANY, "ledgerboard.board": ANY, "os": {"listdir", "sep"}},
 }
 # Builtins that run code the source does not show, or reach every other builtin by name; and the ones that read.
 HIDDEN = {"__builtins__", "__import__", "__loader__", "__spec__", "breakpoint", "compile", "eval", "exec", "globals"}
