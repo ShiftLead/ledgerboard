@@ -6578,10 +6578,14 @@ def archive_plan(ledger: str, archive: str, tid: str, *, superseded_by: str | No
       dependents, each to get ``edit_entry(…, "rename_ref", old=tid, new=successor)`` in the same change.
 
     A dependent with no number yet (v4.0) is named, in ``rewire`` and in a refusal, by its file,
-    ``unnumbered/<name>.md``."""
+    ``unnumbered/<name>.md``.
+
+    In a moved ledger (v4.0) every way of archiving is refused while ``tid`` carries a person's gate on which no
+    answer stands, or only **Not clear**: ``_held_by_person()``."""
     ledger, files = _placeheld(ledger)
     if not _is_id(tid) or not any(_num(e["id"]) == _num(tid) for e in entries(ledger)):
         raise Refused(f"{tid!r} names no open entry")
+    _held_by_person(ledger, tid)
     deps = dependents(ledger, tid)
     named = [files.get(d, d) for d in deps]
     if dropped and superseded_by is not None:
@@ -6632,6 +6636,25 @@ def archive_plan(ledger: str, archive: str, tid: str, *, superseded_by: str | No
                     seen.add(m)
                     todo.append(m)
     return {"successor": end, "rewire": named}
+
+
+def _held_by_person(ledger: str, tid: str) -> None:
+    """Refused when open entry ``tid`` of a moved ledger carries a person's gate that nothing the person said ends
+    (v4.0, SPEC *A moved ledger*): a step is taken off first by ``found``, a gate with an answer on it may go."""
+    if format_major(ledger) < MOVED_MAJOR:
+        return
+    with prefixed(set(prefixes(ledger)) | _spelled_names([ledger])):
+        e = next(x for x in entries(ledger) if _num(x["id"]) == _num(tid))
+        text = next(t for i, t in _entry_texts(ledger).items() if _num(i) == _num(tid))
+        g = parse_gates(e["blocked_raw"], moved=True)
+        declared_off = ledger_not_answers(ledger)
+        for kind, who in [("decision", w) for w in g["decisions"]] + [("step", w) for w in g["steps"]]:
+            gate = f"{kind} ({who})"
+            got = answer_standing(text, gate, declared_off)
+            if got is None or _answers_nothing(got["words"], declared_off):
+                raise Refused(f"{e['id']} waits on {gate}, on which no answer of the person's stands — it is not "
+                              "archived from under them" + (": a step found done is closed with found"
+                                                            if kind == "step" else ": the question is theirs"))
 
 
 # ---------------------------------------------------------------------------------------------
@@ -11636,6 +11659,36 @@ def applied_gate(text: str, ledger: str, by: str, why: str, *, today: date | str
     if len(_person_gates(e)) == 1:
         fields.update({"Due": None, "Asks again": None, "Doer": None, "Scope": None})
     return _rewritten(text, "applied", fields, None, [f"gate applied: {gate} — by {session}; {said}"], day)
+
+
+@_moved_scoped
+def found_gate(text: str, ledger: str, by: str, why: str, *, today: date | str, gate: str | None = None
+               ) -> tuple[str, dict]:
+    """One open entry's text with a step a session has found done taken off (v4.0, SPEC *Asking, stepping and
+    answering*): ``(new_text, {"gate", "last"})``, logged ``gate found done: <gate> — by <by>; <why>``, in any state
+    of the gate. Refused on a ``decision``, on a look, and where an answer other than **Not clear** stands."""
+    e = _moved_entry(text, ledger)
+    day = utc_day(today, "found_gate()'s today")
+    kind, _, gate = _chosen_gate(e, gate)
+    if kind != "step":
+        raise Refused(f"{gate} is a question, the person's alone: only a step is found done")
+    written = _gate_written(text, e, kind)
+    sections = _sections_of(text)
+    if written["look"] or "answers" in sections or "lifts" in sections:
+        raise Refused(f"{gate} is a look: whether it is right is the person's to say")
+    declared_off = ledger_not_answers(ledger)
+    got = answer_standing(text, gate, declared_off)
+    if got is not None and not _answers_nothing(got["words"], declared_off):
+        raise Refused(f"an answer stands on {gate}: applied takes off a gate whose answer was acted on")
+    session = " ".join(str(by or "").split())
+    if not LOG_TOKEN_RE.fullmatch(session):
+        raise Refused(f"who found it, {session!r}, is a session's name of [A-Za-z0-9_.@/-]")
+    said = _one_line("why", why)
+    fields: dict[str, str | None] = {"Blocked by": _written_blocked(", ".join(_blocked_without(e, [gate]))) or None}
+    if len(_person_gates(e)) == 1:
+        fields.update({"Due": None, "Asks again": None, "Doer": None, "Scope": None})
+    out = _rewritten(text, "found", fields, None, [f"gate found done: {gate} — by {session}; {said}"], day)
+    return out, {"gate": gate, "last": written["last"]}
 
 
 def _entry_delegate_problem(ledger: str, entry: str, delegate: str, person: str) -> str | None:
