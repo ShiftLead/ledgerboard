@@ -111,6 +111,10 @@ Fixtures, each an invented input and its expected JSON:
   ``decision`` with a ``Scope``, each kind of ``step``, a look, a question with ``Covers``, a covered part with no Ask,
   an Ask left behind by ``gate applied`` and by a step, and each flag. ``ledger/unmoved.md`` is its like below 4,
   whose expected JSON is what the reader before this format wrote.
+- ``gates/cases.json`` → ``gates/expected.json`` (v4.0, TD-418): the merge check where the base declares 4, and of
+  the pull request that moves a repo — ``tripwire()`` on each gate that goes away and ``uncovered_decisions()`` on
+  each one added: each road passed and refused, a covered part's rows, the person's own road with its bytes changed,
+  and a ledger below 4 read as before.
 - ``person_verdict/cases.json`` → ``person_verdict/expected.json`` (v4.0, TD-415): ``person_pr_verdict()`` of each
   case's base tree and head (the base with the case's ``head`` files written, a null one removed): each press and
   sweep write as the writers make it, and the heads that take review. For each case that passes, the head is judged
@@ -1935,6 +1939,30 @@ def cases(L, root: Path):
     yield root / "moved" / "expected.json", moved_cases(L, spec, root)  # v4.0
     spec = json.loads((root / "person_verdict" / "cases.json").read_text(encoding="utf-8"))
     yield root / "person_verdict" / "expected.json", person_verdict_cases(L, spec)  # v4.0
+    spec = json.loads((root / "gates" / "cases.json").read_text(encoding="utf-8"))
+    yield root / "gates" / "expected.json", gates_cases(L, spec)  # v4.0
+
+
+def gates_cases(L, spec: dict) -> dict:
+    """The merge check of a moved ledger, and of the pull request that moves a repo (v4.0): each case's
+    ``tripwire()`` flags, and ``uncovered_decisions()``'s refusals and flags, over its base tree and head (the base
+    with ``head``'s files written, a null one removed)."""
+    if not hasattr(L, "person_needs"):
+        return {"missing": "the module has no person_needs — older than v4.0"}
+    out = {}
+    for c in spec["cases"]:
+        base = c["base"]
+        head = dict(base)
+        for path, text in c["head"].items():
+            if text is None:
+                del head[path]
+            else:
+                head[path] = text
+        gone = L.tripwire(base, head, c["subject"], spec["repo"])
+        refusals, flags = L.uncovered_decisions(base, head, [], spec["repo"])
+        out[c["name"]] = {"tripwire": [list(x) for x in gone], "refused": [list(x) for x in refusals],
+                          "flags": [list(x) for x in flags]}
+    return out
 
 
 def person_verdict_cases(L, spec: dict) -> dict:
