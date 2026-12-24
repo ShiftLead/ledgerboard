@@ -114,7 +114,7 @@ Fixtures, each an invented input and its expected JSON:
 - ``person_verdict/cases.json`` → ``person_verdict/expected.json`` (v4.0, TD-415): ``person_pr_verdict()`` of each
   case's base tree and head (the base with the case's ``head`` files written, a null one removed): each press and
   sweep write as the writers make it, and the heads that take review. For each case that passes, the head is judged
-  again with a byte of each file changed, a file beside them, each live check it gates left out or gated on another
+  again with a byte of each file changed (of an entry newly filed, a byte its writer writes), a file beside them, each live check it gates left out or gated on another
   ref, and a ``Live ref:`` line only the head has; each must give a review's kind.
 - ``moved/cases.json`` → ``moved/expected.json`` (v4.0, TD-407): ``person_gate()`` and ``answer_standing()`` of
   ``ledger/moved.md``'s entries (an answer that stands, one after **Not clear**, one with a ``kept waiting`` after
@@ -1959,7 +1959,11 @@ def person_verdict_cases(L, spec: dict) -> dict:
         record = {"verdict": first}
         if first["carve_out"]:
             written = [p for p in c["head"] if p in head]
-            record["a byte changed"] = {p: sent({**head, p: head[p].replace("e", "E", 1)}) for p in written}
+            # A new entry's title and words are the head's, so there the byte is one of the writer's.
+            filed = c["subject"].split(" ")[2] in ("new", "left-answer")
+            record["a byte changed"] = {p: sent({**head, p: head[p].replace("**Status:** Open", "**Status:** open")
+                                                 if filed and p not in base else head[p].replace("e", "E", 1)})
+                                        for p in written}
             record["a file beside them"] = sent({**head, "docs/ledger/TD-900.md": "## TD-900: Extra\n"})
             record["a file outside the ledger"] = sent({**head, "tool.py": "pass\n"})
             gated = [p for p in written if p in base and "gate added: event (live" in head[p]

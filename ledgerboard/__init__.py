@@ -3736,7 +3736,8 @@ SUBJECT_ID_RE = re.compile(r"^\S+: (?:snooze|due|done|decide|reply|append) "
 
 # The writes person_pr_verdict() passes (v4.0, SPEC *The commit subject of a person's write*), each with what its
 # subject names: the entry written, the files numbered, or the board notes closed.
-PERSON_ACTIONS = ("answer", "ask", "step", "done", "design", "archive", "number", "check-build", "notes")
+PERSON_ACTIONS = ("answer", "ask", "step", "new", "left-answer", "done", "design", "archive", "number", "check-build",
+                  "notes")
 _PERSON_ARGS = {"number": rf"{PREFIX_SHAPE}-[0-9]{{1,18}}=[0-9]{{4}}-[0-9]{{2}}-[0-9]{{2}}-[0-9a-f]{{8}}",
                 "notes": r"[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9a-f]{8}"}
 _PERSON_ARGS.update({a: rf"{PREFIX_SHAPE}-[0-9]{{1,18}}" for a in PERSON_ACTIONS if a not in _PERSON_ARGS})
@@ -7741,8 +7742,8 @@ SWEEP_SUBJECT_RE = re.compile(r"ledger: gate sweep (?P<day>[0-9]{4}-[0-9]{2}-[0-
 ASK_SUBJECT_RE = re.compile(rf"(?P<tool>{LOG_TOKEN}): ask (?P<person>{PERSON}) on "
                             rf"(?P<id>[A-Z]{{2,6}}-[0-9]{{1,18}}) \(session (?P<session>{LOG_TOKEN})\)")
 # The commit subject of a person's write (v4.0, person_subject()), matched whole; subject_kind() does not name it.
-PERSON_SUBJECT_RE = re.compile(rf"(?P<tool>{LOG_TOKEN}): person (?P<action>answer|ask|step|done|design|archive|"
-                               rf"number|check-build|notes) (?P<args>[^ ()]+(?: [^ ()]+)*) "
+PERSON_SUBJECT_RE = re.compile(rf"(?P<tool>{LOG_TOKEN}): person (?P<action>answer|ask|step|new|left-answer|"
+                               rf"done|design|archive|number|check-build|notes) (?P<args>[^ ()]+(?: [^ ()]+)*) "
                                rf"\(session (?P<session>{LOG_TOKEN})\)")
 ASK_NOTE = "asked by the stage record: "  # the Log note ask_gate() ends on, before its nonce
 ASK_NOTE_LINE_RE = re.compile(rf"- (?P<day>[0-9]{{4}}-[0-9]{{2}}-[0-9]{{2}}): {ASK_NOTE}(?P<nonce>\S+)")
