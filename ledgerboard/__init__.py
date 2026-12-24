@@ -13532,13 +13532,16 @@ def moved_since(then_tree: Mapping[str, str], now_tree: Mapping[str, str], repo:
         found = {}
         for num, (name, text) in held.items():
             sections = _sections_of(text)
-            g = parse_gates(entries(text)[0]["blocked_raw"], moved=True)
+            e = entries(text)[0]
+            g = parse_gates(e["blocked_raw"], moved=True)
+            header_ask = (e["fields"].get("ask") or "").strip()  # SPEC counts it as the Ask, and ``set`` logs no line
             # one read as no gate is compared as written, never refused: nobody can mend a past commit
             for gate in [*(f"decision ({w})" for w in g["decisions"]), *(f"step ({w})" for w in g["steps"]),
                          *_unread_gates(g)]:
                 head = re.match(rf"(?:decision|step) \({PERSON}\)", gate, re.IGNORECASE)
                 said = (head[0] if head else gate).lower()
                 found[(num, name, _gate_key(gate))] = (
+                    header_ask,
                     tuple((k, tuple(sections[k])) for k, _ in GATE_SECTIONS if k in sections),
                     tuple((r["date"], r["text"]) for r in log_lines(text) if said in r["text"].lower()))
         return found

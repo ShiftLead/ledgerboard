@@ -3359,7 +3359,7 @@ writer reads no git.
 | `what` | Compared |
 |---|---|
 | `item` | an open board item that is no note: its whole file |
-| `gate` | a person's gate on an open entry: its gate sections and the Log lines that name it |
+| `gate` | a person's gate on an open entry: its header `Ask:`, its gate sections and the Log lines that name it |
 | `entry` | of an entry an open item goes by, whether it is open, and its `Owner:` |
 | `line` | the board's `People:`, `Answered by:`, `Delegates:` and `Not answers:`, by the values read, a missing line being its default |
 

@@ -196,6 +196,31 @@ class PutBack(Repo):
                 self.take("TD-013", "TD-014")
                 self.assertIn(kept, self.read("ledger/TD-001.md"))
 
+    def test_a_question_changed_in_the_header_takes_its_group_back(self):
+        iid = "2026-01-05-00000001"
+        name = f"user_attention/{iid}.md"
+        then = {**self.THEN,
+                "ledger/TD-001.md": entry("TD-001", owner="person",
+                                          gate="**Ask:** Ship the export?\n**Blocked by:** decision (Pat)\n"),
+                name: item("Ship the export?", context="TD-001",
+                           more="**Kind:** decide\n\n**Log:**\n- 2026-01-10: Pat: Yes, do it.\n")}
+        head = self.move(then, "TD-011")
+        self.assertIn('answer "Yes, do it."', head["ledger/TD-001.md"])
+        lay(self.work, then)  # the default branch asks another question, with the ledger's writer, which logs no line
+        self.run_("set", "TD-001", "--ledger", "ledger", "--field", "Ask=Delete all old exports?")
+        now = files(self.work)
+        self.assertIn("**Ask:** Delete all old exports?", now["ledger/TD-001.md"])
+        got = self.put_back(then, head, now)
+        self.assertEqual([(d["what"], d["id"], d["change"]) for d in got["differs"]], [("gate", "TD-001", "changed")])
+        self.assertIn(iid, got["items"])
+        self.assertEqual(self.read("ledger/TD-001.md"), now["ledger/TD-001.md"])
+        self.assertEqual(self.read(name), now[name])
+        self.migrate()
+        self.take("TD-012", "TD-013")
+        self.assertNotIn("Yes, do it.", self.read("ledger/TD-001.md"))
+        self.assertIn("Ship the export?", self.read("ledger/TD-012.md"))
+        self.assertIn('answer "Yes, do it."', self.read("ledger/TD-012.md"))
+
     def test_an_entry_made_to_wait_on_one_the_move_made_goes_back(self):
         head = self.move(self.THEN, "TD-011")
         head["ledger/TD-002.md"] = entry("TD-002", gate="**Blocked by:** TD-011\n")
