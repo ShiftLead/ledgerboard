@@ -2,18 +2,19 @@
  "id": "TD-446",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-446",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-446",
  "pr": 798,
- "entered_at": "2026-12-24T23:10:31Z",
+ "entered_at": "2026-12-24T23:19:22Z",
  "counts": {
   "build:work-pushed": 2,
   "review:changes-wanted": 1,
-  "review:ship": 1
+  "review:ship": 1,
+  "protected-read:changes-wanted": 1
  },
- "moves": 4,
- "offers": 1,
+ "moves": 5,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -24,6 +25,11 @@
    "head": "1e8b4b8ba12c1f3b9b2b26a739142b0851114282",
    "stage": "review",
    "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "1e8b4b8ba12c1f3b9b2b26a739142b0851114282",
+   "stage": "protected-read",
+   "outcome": "changes-wanted"
   }
  },
  "history": [
@@ -206,6 +212,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T23:10:31Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "changes-wanted",
+   "reason": "Read at 1e8b4b8b. The code does what the entry asks and I found no fault in its behaviour: at this head all 22 test modules, the 631 fixtures and ruff pass, and my own runs of take-board with no answers, one answer, waiting-only answers, forms only, a bad Lifts and decided items all pass the merge check. Blocking (1): the branch no longer merges, and resolving the text conflict is not enough. TD-445 (#796) reached main (cbc2def9) after this branch last merged it. fixtures/move/cases.json conflicts, and with both sides' cases kept, tests/test_move.py fails (2 failures, 5 errors) and the move fixtures fail, because take-board now refuses a ledger with no 'Moved from:' line and a board whose 'People:' differs from the ledger's. What to change: merge origin/main, keeping both sides' cases. In decide_no_answers, decide_one_answer and migrate_parts_no_answers add 'Moved from: <40 hex>' to ledger/README.md. In the two decide_ cases make the ledger's 'People:' the board's ('Pat'). Then regenerate with 'python3 fixtures/run.py --write': the two filed entries gain the Log line 'moved from board item ...' and the board README loses its 'People:'. I tried exactly this in a scratch copy: tests/test_move.py passes (17 tests) with no change to ledgerboard/ beyond git's own merge, and my take-board runs still pass the merge check. Run the whole precheck on the new head.",
+   "by": "ao-ledgerboard-protected-read-td-446",
+   "to": "build",
+   "head": "1e8b4b8ba12c1f3b9b2b26a739142b0851114282",
+   "findings": {
+    "all": 1,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-446",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T23:10:58Z",
+    "ended": "2026-12-24T23:19:22Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 1123871,
+      "cache_write": 113566,
+      "input": 24,
+      "output": 8994,
+      "turns": 12,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.3133
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T23:19:22Z"
   }
  ],
  "intent": null,
