@@ -2,19 +2,19 @@
  "id": "TD-416",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-416",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-416",
  "pr": 791,
- "entered_at": "2026-12-24T19:19:16Z",
+ "entered_at": "2026-12-24T19:24:37Z",
  "counts": {
   "build:work-pushed": 5,
   "review:changes-wanted": 3,
-  "review:ship": 1,
+  "review:ship": 2,
   "protected-read:changes-wanted": 1
  },
- "moves": 10,
- "offers": 1,
+ "moves": 11,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -22,7 +22,7 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "4cf8dae10d58d6adb137db7ef9d0501381464f16",
+   "head": "ad5db84538830d5492e9ac379b60278f6a52c636",
    "stage": "review",
    "outcome": "ship"
   },
@@ -506,6 +506,59 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T19:19:16Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Fifth read of #791, at ad5db845 (it contains main at 97894303), against TD-416 and ShiftLead's design \u00a74.4b at b1d0232a4. The suite (675), the fixtures (630) and ruff pass. All 4 findings of the protected read are fixed: an item's differing answers, Recommended, Caveats, Lifts, Due, Scope and Parts go into the entry's Context; an unreadable Decided is listed; Log lines that are no reply are carried as notes; the 'lifted' row tests what the person said. Undoing each of these makes a move fixture differ, except as in finding 2. 2 new findings, neither blocking. 1. A header field that reads, but sits on a kind that does not take it, is dropped in silence. A `watch` with `Answers: Fine | Broken`, `Doer: team core` and `Parts: TD-4` is filed with none of them; so are an `act`'s `Scope` and `Parts`, and a `Doer` on a `decide` that goes onto its entry's question. The run exits 0 and lists nothing. SPEC says the new entry's Context holds 'anything of the item that has no other place'. TD-444 covers only values the reader cannot read, so it does not name this case. None of the 376 open items on the ten boards I read has such a field, so it does not block. Fix: add these to TD-444, or write them in the Context. 2. No fixture holds a `watch` whose Log has a line that is no reply: with that carrying removed from _check_entry(), every move fixture still gives the same result. The behaviour is in the code. Add the case.",
+   "by": "ao-ledgerboard-review-td-416",
+   "to": "protected-read",
+   "head": "ad5db84538830d5492e9ac379b60278f6a52c636",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-416",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T19:19:36Z",
+    "ended": "2026-12-24T19:24:37Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 1272537,
+      "cache_write": 125112,
+      "input": 24,
+      "output": 10845,
+      "turns": 12,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.4724
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-6": {
+      "input": 80,
+      "output": 57288,
+      "cache_read": 3719914,
+      "cache_write": 474695,
+      "turns": 40,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 5.6876
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T19:24:37Z"
   }
  ],
  "intent": null,
