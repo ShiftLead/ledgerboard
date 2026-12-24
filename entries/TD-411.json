@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-411",
+ "holder": null,
  "branch": "build-td-411",
  "pr": 783,
  "entered_at": "2026-12-24T10:45:31Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "b4243f8ffb92737002e0b4e5387b653e748835f0",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "b4243f8ffb92737002e0b4e5387b653e748835f0",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T10:45:31Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at b4243f8f against the entry, ShiftLead 4.4b and 4.9b at b1d0232a4 and the TD-3594 fixture list at 6660cf499. At that head the suite (654 tests) and the fixtures (626) pass on this machine's Python; I did not run 3.10 or ruff. Every case in Done when has a fixture, and every writer that archives goes through plan_archive. Five findings, none blocking; 1 is new, 2-5 are the first read's, each confirmed again here. 1. live_gate_entry(): waited() matches a blocker by number alone, where dependents() also tests that its prefix is one of the ledger's. With `Blocked by: TD-001, ZZ-001` on a live check, archiving TD-001 drops both and leaves `event (live-td001)`. --check flags ZZ-001 as \"no prefix of this ledger ... the block stays\", so the write removes a blocker that should stay, and its flag with it. It needs an already flagged entry with the same number under an unlisted prefix, so it is rare; testing _prefix_of(x) against prefixes(ledger) in waited() would fix it. 2. renumber leaves the old path in a gated check: TD-002 renumbered TD-020 still reads docs/ledger/TD-002.md, so a gate not yet lifted never passes once that is live. plan_number rewrites this path and plan_renumber does not. Hand-written gates have the same fault on main. Worth a follow-up entry. 3. fixtures/run.py: the live_gate_* text sits inside the TD-409 sentence, splitting new_unnumbered_* from number_*. 4. Superseded by an archived entry, a check is listed in both rewired and gated, though it is only gated. 5. SPEC says the command prints them as `gated`; only --json does, and plain output lists paths alone.",
+   "by": "ao-ledgerboard-protected-read-td-411",
+   "to": "merge",
+   "head": "b4243f8ffb92737002e0b4e5387b653e748835f0",
+   "findings": {
+    "all": 5,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-411",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T10:46:01Z",
+    "ended": "2026-12-24T10:49:40Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 175114,
+      "cache_write": 47869,
+      "input": 8,
+      "output": 2482,
+      "turns": 4,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.4676
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T10:49:40Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-411": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "b4243f8ffb92737002e0b4e5387b653e748835f0",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
