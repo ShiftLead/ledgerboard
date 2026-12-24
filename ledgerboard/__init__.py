@@ -11789,6 +11789,39 @@ def design_entry(text: str, ledger: str, *, today: date | str, pickable: bool, w
     return _rewritten(text, "design", {"Kind": "design-first", "Owner": "designer"}, None, [line], day), sent
 
 
+def live_checks(ledger: str, tid: str) -> list[str]:
+    """The open entries of ``ledger`` that are live checks (``Kind: live-check``) and ``Blocked by`` ``tid``, those
+    ``dependents()`` gives; one with no number yet is named by its file."""
+    ledger, files = _placeheld(ledger)
+    waiting = set(dependents(ledger, tid))
+    return [files.get(e["id"], e["id"]) for e in entries(ledger)
+            if e["id"] in waiting and first_word(e["fields"].get("kind")) == "live-check"]
+
+
+@_moved_scoped
+def live_gate_entry(text: str, ledger: str, fixed: str, ref: str, path: str, *, today: date | str) -> str:
+    """One live check's text with the archived entry ``fixed`` in its ``Blocked by`` replaced by a gate that waits
+    for that entry's work to be live (v4.0, SPEC *An archive gates the live checks that waited*): ``event (<name>)``,
+    its section, whose check reads the live check's own file at ``path`` of the live ref ``ref``, and the Log's
+    ``gate added``. ``<name>`` is ``live-`` and ``fixed``'s id, or the next free ``live-<digits>``."""
+    e = _moved_entry(text, ledger)
+    day = utc_day(today, "live_gate_entry()'s today")
+    taken = set(_sections_of(text))
+    taken |= {_section_key(f"Event ({n}):") for n in parse_gates(e["blocked_raw"], moved=True)["events"]}
+    name, n = f"live-{fixed.replace('-', '').lower()}", 2
+    while _section_key(f"Event ({name}):") in taken:  # a section stays after its lift, and its text would pass at once
+        name, n = f"live-{n}", n + 1
+    words = f'the build is live\ncheck: file-contains {ref} {path} "**Event ({name}):**"'
+    out = edit_entry(text, "edit", section=f"Event ({name})", words=words, today=day)
+
+    def waited(item: str) -> bool:
+        ids = parse_gates(item, moved=True)["ids"]
+        return len(ids) == 1 and "#" not in ids[0] and _num(ids[0]) == _num(fixed)
+    items = [x for x in _blocked_items(e["blocked_raw"]) if not waited(x)]
+    blocked = _written_blocked(", ".join([*items, f"event ({name})"]))
+    return _rewritten(out, "live gate", {"Blocked by": blocked}, None, [f"gate added: event ({name})"], day)
+
+
 def _entry_delegate_problem(ledger: str, entry: str, delegate: str, person: str) -> str | None:
     """``delegate_problem()`` over a moved ledger's entry (v4.0): the rules that have something to test."""
     with prefixed(_spelled_names([entry]) | set(prefixes(ledger))):

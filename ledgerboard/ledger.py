@@ -141,6 +141,9 @@ from . import (
     is_form,
     ledger_people,
     lift_gate,
+    live_checks,
+    live_gate_entry,
+    live_ref,
     load,
     log_line,
     migrate_body,
@@ -621,7 +624,7 @@ def plan_number(led: Ledger, gives: Sequence[tuple[str, str, str | None]], *, al
     ``unnumbered/`` (its name, or a path ending in it), the id the caller took and that take's nonce or None. Each
     file moves to ``<ledger>/<id>.md``, headed ``## <id>: <title>``, with ``Id take`` where there is a nonce; its
     relative links are rewritten for there, and every link to it, in the ledger and in ``also``, pointed at its new
-    path. A file that is gone is passed over, its id unused, so a second run writes nothing. A flag the file had with
+    path. The check of a live gate that reads the file itself reads it under its new name. A file that is gone is passed over, its id unused, so a second run writes nothing. A flag the file had with
     no number never refuses the write: one too faulty to be rendered, or with an ``Id take`` of its own, gets the
     take's line and is otherwise left as written. ``Plan.info`` holds ``numbered`` ([{file, id}]) and ``gone`` (files)."""
     _writable(led)
@@ -667,6 +670,8 @@ def plan_number(led: Ledger, gives: Sequence[tuple[str, str, str | None]], *, al
                     entry = _render(tid, title, [*header, ("Id take", take)], body)
                 except Refused:  # a fault it had is no reason to leave it, and the others, with no number
                     entry = _with_take(entry, take)
+        # a live check gated with no number reads its own file, which moves (``_gate_live()``)
+        entry = entry.replace(f' {LEDGER_DIR}/{file} "**Event (live', f' {LEDGER_DIR}/{tid}.md "**Event (live')
         dst = _join(led.path, f"{tid}.md")
         changes[src], changes[dst] = None, entry
         moved[src] = dst
@@ -960,7 +965,8 @@ def _archived_by_step(led: Ledger, action: str, tid: str, path: str, out: str, w
                          resolve=resolve, today=day)
     changes = {path: None, **moved.changes}
     notes = _gated(led, changes, also, base=base, resolve=resolve, today=day)
-    return Plan(action, None, changes, {"id": tid, "moved": moved.info["moved"], "notes": notes, **info})
+    return Plan(action, None, changes, {"id": tid, "moved": moved.info["moved"], "notes": notes,
+                                        **_live_info(moved), **info})
 
 
 def plan_answer(led: Ledger, tid: str, words: str, by: str | None = None, *, gate_: str | None = None,
@@ -1043,7 +1049,7 @@ def plan_done(led: Ledger, tid: str, *, by: str | None = None, session: str | No
                          today=day)
     changes = {path: None, **moved.changes}
     notes = _gated(led, changes, also, base=base, resolve=resolve, today=day)
-    return Plan("done", None, changes, {"id": tid, "moved": moved.info["moved"], "notes": notes})
+    return Plan("done", None, changes, {"id": tid, "moved": moved.info["moved"], "notes": notes, **_live_info(moved)})
 
 
 def plan_design(led: Ledger, tid: str, *, by: str | None = None, session: str | None = None,
@@ -1219,7 +1225,9 @@ def plan_archive(led: Ledger, tid: str, why: str, *, pr: int | None = None, poin
     ``pointer``, ``as_is``), Superseded by ``superseded_by`` (followed to the end of its chain, and each
     dependent's Blocked by rewired to it) or ``dropped`` (refused while an entry is Blocked by it). The file
     moves to ``archive/``, its relative links rewritten for there, and every link to it, in the ledger and
-    in ``also`` (path → text, the caller's other files), pointed at its new path."""
+    in ``also`` (path → text, the caller's other files), pointed at its new path. In a moved ledger (v4.0) each
+    live check that waited is gated in the same write (``_gate_live()``); ``Plan.info`` then holds ``gated``, or,
+    with no ``Live ref:`` line, ``let_go``."""
     path, text = _open_entry(led, tid, "archived already")
     tid = entries(text)[0]["id"] if entries(text) else tid
     also = _also(also, led)
@@ -1246,11 +1254,45 @@ def plan_archive(led: Ledger, tid: str, why: str, *, pr: int | None = None, poin
             except Refused as e:
                 raise Refused(f"{p} names {tid}, and {e}") from None
         changes[p] = _as_file(p, got)
+    live = {} if dropped else _gate_live(led, changes, tid, plan["successor"], day)
     changes = _relinked(led, changes, also, {path: dst})
     _parts_left(led, changes)
     notes = _gated(led, changes, also, base=base, resolve=resolve, today=day)
     return Plan("archive", None, changes, {"id": tid, "moved": {"from": path, "to": dst}, "successor": plan["successor"],
-                                           "rewired": plan["rewire"], "notes": notes})
+                                           "rewired": plan["rewire"], "notes": notes, **live})
+
+
+def _gate_live(led: Ledger, changes: dict[str, str | None], tid: str, successor: str | None, day: str) -> dict:
+    """The live checks of a moved ledger that waited on ``tid``, which is being archived, gated into ``changes``
+    (``live_gate_entry()``): ``{gated}``, or with no ``Live ref:`` line ``{let_go}``, or ``{}`` where none waited.
+    One that now waits on an open successor, or another repo's, is left to wait on it."""
+    ledger_text = led.texts()[0]
+    if format_major(ledger_text) < MOVED_MAJOR:
+        return {}
+    if successor is not None:
+        if "#" in successor or not led.entry_file(successor)[1]:
+            return {}
+    checks = live_checks(ledger_text, tid)
+    if not checks:
+        return {}
+    ref = live_ref(ledger_text)
+    if ref is None:
+        return {"let_go": checks}
+    for name in checks:
+        p = _join(led.path, name) if name.startswith(f"{UNNUMBERED_DIR}/") else led.entry_file(name)[0]
+        at = name if name.startswith(f"{UNNUMBERED_DIR}/") else os.path.basename(p)
+        try:
+            with prefixed(_names(led)):
+                got = live_gate_entry(_as_entry(p, led.files[p]), ledger_text, tid, ref, f"{LEDGER_DIR}/{at}",
+                                      today=day)
+        except Refused as e:
+            raise Refused(f"{p} waits on {tid}, and {e}") from None
+        changes[p] = _as_file(p, got)
+    return {"gated": checks}
+
+
+def _live_info(moved: Plan) -> dict:
+    return {k: moved.info[k] for k in ("gated", "let_go") if k in moved.info}
 
 
 def plan_reopen(led: Ledger, tid: str, why: str, *, also: Mapping[str, str] | None = None,
@@ -2083,6 +2125,9 @@ def run_write(cmd: str, argv: list[str]) -> int:
     else:
         for p in paths:
             print(p)
+        for t in plan.info.get("let_go", []):
+            print(f"check — let go: the live check {t} waited on {plan.info['id']}, and the ledger has no Live ref: "
+                  "line to hold it until the build is live", file=sys.stderr)
         for n in plan.info.get("notes", []):
             print(f"note — {n}", file=sys.stderr)
         if on := plan.info.get("waiting_on"):
