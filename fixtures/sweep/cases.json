@@ -3781,5 +3781,93 @@
     "2026-11-03"
    ]
   }
- ]
+ ],
+ "moved": {
+  "ledger": "moved/ledger.md",
+  "archive": "moved/archive.md",
+  "board": "moved/board",
+  "url": "git@example.com:acme/widgets.git",
+  "basename": "widgets",
+  "repo": "acme/widgets",
+  "today_utc": "2026-11-03",
+  "today_local": "2026-11-03",
+  "results": [
+   [
+    "TD-4",
+    "alpha",
+    "passed",
+    "acme/other#1"
+   ],
+   [
+    "TD-5",
+    "beta",
+    "error"
+   ],
+   [
+    "TD-6",
+    "gamma",
+    "impossible"
+   ],
+   [
+    "TD-7",
+    "delta",
+    "not yet"
+   ],
+   [
+    "TD-8",
+    "epsilon",
+    "not yet"
+   ],
+   [
+    "TD-10",
+    "eta",
+    "error"
+   ],
+   [
+    "TD-12",
+    "theta",
+    "error"
+   ],
+   [
+    "TD-14",
+    "iota",
+    "error"
+   ],
+   [
+    "TD-17",
+    "kappa",
+    "passed",
+    "acme/other#1"
+   ],
+   [
+    "TD-18",
+    "lambda",
+    "not yet"
+   ],
+   [
+    "TD-20",
+    "mu",
+    "not yet"
+   ],
+   [
+    "TD-22",
+    "nu",
+    "error"
+   ]
+  ],
+  "closed_lifts": [
+   [
+    "TD-16",
+    "until 2026-11-01",
+    "acme/widgets#7 was closed."
+   ],
+   [
+    "TD-17",
+    "event (kappa)",
+    "acme/widgets#8 was closed."
+   ]
+  ],
+  "by": "host",
+  "first_id": 30
+ }
 }

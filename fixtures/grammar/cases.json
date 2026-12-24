@@ -980,6 +980,17 @@
         "- 2026-01-05: gate found done: decision (pat) — by build-1; settled"
       ]
     },
+    "log-check-filed": {
+      "accept": [
+        "- 2026-01-05: check filed: event (feed) — by host; TD-12",
+        "- 2026-01-05: check filed: until 2026-01-04 — by gate-sweep; TD-9"
+      ],
+      "refuse": [
+        "- 2026-01-05: check filed: decision (pat) — by host; TD-12",
+        "- 2026-01-05: check filed: event (feed) — by host",
+        "- 2026-01-05: check filed: event (feed) — by host; acme/other#TD-12"
+      ]
+    },
     "log-sent-back": {
       "accept": [
         "- 2026-01-05: sent back to design — by pat",
