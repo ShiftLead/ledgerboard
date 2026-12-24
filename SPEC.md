@@ -3237,22 +3237,35 @@ subject is one write. A gate sweep's lifts keep their own subject (`sweep_subjec
 |---|---|---|
 | `answer` | the entry's id | `answer` (*Asking, stepping and answering*): a lifting answer, *Done*, *Works*, **Lift the hold**, a *Not yet* with its day, any other words, a delegate's answer |
 | `ask`, `step` | the entry's id | `ask`, `step` |
+| `new` | the new entry's id | `new` with a step (a last step or not, a look or not) or a question: an entry filed for the person, as their *Make it an entry* files one |
+| `left-answer` | the id of the entry written | `left-answer`, on the entry the question was about or on a new one |
 | `done`, `design` | the entry's id | **Done…** and **Back to design…** (*Closing by hand and sending back to design*) |
 | `archive` | the entry's id | `archive`, Resolved or Dropped, as the tool makes it for a person's answer or a design's last part |
 | `number` | `TD-n=<file name without .md>`, one each | `number` |
 | `check-build` | the waiting entry's id, the new entry's | the sweep's `check-build` |
 | `notes` | the items' ids | each a `Kind: fyi` item added 30 days (`NOTE_DAYS`) or more before the day it is closed, closed by the board's `done` edit, its why any words, and moved under `archive/` |
 
+**What a `new` or a `left-answer` reads from the head** is what the writer was given. Of a `new` entry: its title; its
+`Why`, `Fix`, `Done when` and `Location`; its header fields but those the writers write; what its `Blocked by` waits on
+besides the person; its step or question and that gate's person; its `filed by` line; its number and take. Of a
+`left-answer`: the question, the person's words and who gave them, and of an entry of its own its title, number, take,
+`Owner` and the entry its `Why` says the question was about. So a byte changed in any of these words is still the
+write, and a byte of what a writer writes is not. Any other section or line is in no write made again: it takes review.
+
 Each passes with the other files the same write changes and no more: the covered parts', the files a move repoints,
 and at an archive the live checks that waited, gated by the base's `Live ref:` line.
 
 **What takes ordinary review**, though a writer could make it:
 - **a delegate's answer** no grant of the base ledger covers, over the base entry's `Scope:`;
-- **a question that stands under a `Scope:`** at the head: only a reviewed pull request gives an entry one;
+- **a question that stands under a `Scope:`** at the head, a new entry's too: only a reviewed pull request gives an
+  entry one (an answer whose asker is gone is written on an entry that has one, which keeps it);
 - **a release**: an `ask` or a `step` that lets a covered part go is a session's work;
 - **an `archive` with no ground**: the base entry holds no answer of the person's to a question (one standing on
   each `decision` it carries, with no `step` beside; or, with no gate left, a `decision` lifted by an answer as the
   newest of its gates' Log lines), and is no `Kind: design-first` entry whose parts, one at least, are all archived;
+- **a `new` with no step and no question**, and `new --unnumbered`;
+- **a board note added, replied to, snoozed or closed by a press**: a moved repo's board takes only the sweep's
+  closing (`notes`);
 - a step found done, `applied`, and every write the table does not name.
 
 **An `archive`'s ground is coarser than the answer.** Which answer asks for an archive is in the home's record, not in
@@ -4300,7 +4313,8 @@ the Log line's `, lift closed`, built for TD-417 and in no release, are gone.
 `names-unnumbered`. A ledger below 4 is read and written as before: its `unnumbered/` is not read.
 
 **v4.0 judges a person's write** (TD-415; *A person's write, judged*): `person_pr_verdict()` in `ledger.py`,
-`person_subject()` and `person_subject_parts()`. The other verdicts are unchanged.
+`person_subject()` and `person_subject_parts()`. The other verdicts are unchanged. Its actions `new` and
+`left-answer` (TD-438) pass an entry filed with a step or a question, and the answer whose asker is gone.
 
 ## Appendix: grammar
 
