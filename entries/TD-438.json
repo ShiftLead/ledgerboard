@@ -2,22 +2,29 @@
  "id": "TD-438",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-438",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-438",
  "pr": 793,
- "entered_at": "2026-12-24T18:11:15Z",
+ "entered_at": "2026-12-24T18:15:39Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "f74c8c62382d520658613094e9fa44ba87221687",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T18:11:15Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Ready at f74c8c62: suite, 627 fixtures and ruff pass; about 200 writer-made writes round-trip and 894 altered heads crash nothing. Two non-blocking: (1) ledger.py _remake_new strips HTML comments, so a new entry the writer accepts with a comment in its title or Why takes review as person-bytes, not named in SPEC.md; (2) SPEC.md says an entry with a Scope: keeps it under a left answer, but one with a Scope: and no gate loses it.",
+   "by": "ao-ledgerboard-review-td-438",
+   "to": "protected-read",
+   "head": "f74c8c62382d520658613094e9fa44ba87221687",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-438",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T18:11:54Z",
+    "ended": "2026-12-24T18:15:39Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 285355,
+      "cache_write": 81530,
+      "input": 10,
+      "output": 6252,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.8344
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T18:15:39Z"
   }
  ],
  "intent": null,
