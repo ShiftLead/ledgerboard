@@ -2442,6 +2442,7 @@ def _v2_fill(it: BoardItem, line: str) -> BoardItem:
 # The answers that only keep a gate waiting (v2.4): they never lift, and an item whose Context names
 # exactly one gate is closed by one (SPEC *Closing on the answer*).
 WAITING_ONLY = ("keep waiting", "not yet")
+NOT_YET_DAYS = 30  # how long a *Not yet* holds a gate waiting (v4.0, SPEC *What waits on a person*)
 ANSWERED_BY_RE = re.compile(r"^Answered by:(?P<value>.*)$")
 ANSWERED_BY = ("owner", "any")  # who may give a lifting answer on the board; absent means owner
 
@@ -8606,6 +8607,22 @@ def _kept_waiting_within(text: str, gate: str, today: date, days: int) -> bool:
     return False
 
 
+def _not_yet_given(text: str, gate: str, today: date) -> date | None:
+    """The day of a *Not yet* that still stands on ``gate``, on one entry (v4.0, SPEC *What waits on a person*), or
+    None: of the Log's ``gate added``, ``gate reassigned`` (to it) and ``kept waiting`` lines for the gate the last,
+    in file order, is a ``kept waiting`` under ``NOT_YET_DAYS`` old whose answer is waiting-only
+    (``waiting_only()``). A work order logs ``kept waiting`` too, and that is no wait. A Log that cannot be read
+    gives None, as does a last line dated on no day of the calendar."""
+    key, last = _gate_key(gate), None
+    for rec in _log(text):
+        if rec["kind"] in LOG_AGE_KINDS and _gate_key(rec.get("to") or rec["gate"]) == key:
+            last = rec
+    if last is None or last["kind"] != "kept-waiting" or not waiting_only(last["label"]) or not _real_day(last["date"]):
+        return None
+    given = date.fromisoformat(last["date"])
+    return given if (today - given).days < NOT_YET_DAYS else None
+
+
 def _gone(reads_num: int, gate: str, parts: list[str], own: bool, repo: str,
           open_texts: Mapping[int, str], known: set[int]) -> bool | None:
     """Whether the gate is gone from an item's Context entry and every listed part: True, False, or None when
@@ -8917,6 +8934,27 @@ def _texts_scoped(fn):
     return run
 
 
+def _read_entry_texts(entries: Sequence[str]) -> tuple[dict[int, str], dict[int, str], dict[int, str]]:
+    """The ledger's and archive's texts read by entry number: ``(texts, raws, open_texts)``, each entry's text with
+    its HTML comments dropped, its raw text (which its Ask is read from, v3.3), and the open entries' texts, those
+    whose Status is no archived one. Of two copies of a number the ledger's open one is read."""
+    texts: dict[int, str] = {}
+    open_texts: dict[int, str] = {}
+    raws: dict[int, str] = {}
+    for t in entries:
+        raw = _raw_entry_texts(str(t or ""))
+        for tid, body in _entry_texts(str(t or "")).items():
+            n = _num(tid)
+            if n in open_texts:
+                continue  # the ledger's open copy is read over an archived one
+            texts[n] = body
+            raws[n] = raw.get(tid, body)
+            e = _entries(body)[0]
+            if first_word(e["fields"].get("status")) not in ARCHIVED_WORDS:
+                open_texts[n] = body
+    return texts, raws, open_texts
+
+
 @_texts_scoped
 def sweep(entries: Iterable[str], boards: Sequence[Sequence], results: Mapping, today_utc: date | str,
           today_local: date | str, reask_days: int = SWEEP_REASK_DAYS, event_age_days: int = SWEEP_EVENT_AGE_DAYS,
@@ -8954,20 +8992,7 @@ def sweep(entries: Iterable[str], boards: Sequence[Sequence], results: Mapping, 
     if own is None:
         raise Refused(f"boards holds no board of {repo}: its own board is where event items go")
     own_name = _board_name(own)
-    texts: dict[int, str] = {}
-    open_texts: dict[int, str] = {}
-    raws: dict[int, str] = {}  # v3.3: each entry's raw text, which its Ask is read from
-    for t in entries:
-        raw = _raw_entry_texts(str(t or ""))
-        for tid, body in _entry_texts(str(t or "")).items():
-            n = _num(tid)
-            if n in open_texts:
-                continue  # the ledger's open copy is read over an archived one
-            texts[n] = body
-            raws[n] = raw.get(tid, body)
-            e = _entries(body)[0]
-            if first_word(e["fields"].get("status")) not in ARCHIVED_WORDS:
-                open_texts[n] = body
+    texts, raws, open_texts = _read_entry_texts(entries)
     known = set(texts)
     reads = _read_boards(boards, repo)
     to_file: dict[str, list[dict]] = {}
@@ -10688,3 +10713,40 @@ def version_problem(text: Board | str) -> str | None:
         return (f"this file declares Ledgerboard: {major}, newer than this ledgerboard.py reads "
                 f"({FORMAT_MAJOR}) — vendor a newer release; nothing was read")
     return None
+
+
+@_texts_scoped
+def person_needs(entries: Iterable[str], today: date | str, resolve: Resolve | None = None) -> list[dict]:
+    """What waits on a person, read from the ledger's entries alone (v4.0, SPEC *What waits on a person*): one
+    record ``{id, person, kind, state, sentence}`` for each ``decision (<person>)`` gate of an open entry, in
+    entry-number order, then the gate order. ``kind`` is ``decision``. ``state`` is the first that holds of
+    ``waiting`` (the person said *Not yet* under 30 days ago, ``_not_yet_given()``), ``early`` (the gate is
+    deferred behind a blocker in flight, ``_deferred()``) and ``now``. ``sentence`` is the entry's Ask, else its
+    title, so a gate with no sentence gives a record too.
+
+    ``entries`` are the ledger's and the archive's texts, as ``sweep()`` takes them. ``today`` is the UTC date;
+    ``resolve`` is ``pickable()``'s resolver, asked whether a ``<repo>#TD-n`` blocker is in flight (one that raises
+    propagates; with none, another repo's entry is not)."""
+    day = date.fromisoformat(utc_day(today, "person_needs()'s today"))
+    with one_run():
+        texts, raws, open_texts = _read_entry_texts(entries)
+        gone = _archived_status("\n\n".join(texts[n] for n in sorted(texts) if n not in open_texts))
+        out = []
+        for num in sorted(open_texts):
+            text = open_texts[num]
+            e = _entries(text)[0]
+            seen: set[str] = set()
+            for who in parse_gates(e["blocked_raw"])["decisions"]:
+                gate = f"decision ({who})"
+                if _gate_key(gate) in seen:
+                    continue  # a gate written twice is one gate
+                seen.add(_gate_key(gate))
+                if _not_yet_given(text, gate, day):
+                    state = "waiting"
+                elif _deferred(num, gate, open_texts, gone, resolve):
+                    state = "early"
+                else:
+                    state = "now"
+                sentence = _entry_ask(raws[num], e["title"]) or f"{e['id']} waits on {gate}"
+                out.append({"id": e["id"], "person": who, "kind": "decision", "state": state, "sentence": sentence})
+    return out
