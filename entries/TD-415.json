@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-415",
+ "holder": null,
  "branch": "build-td-415",
  "pr": 789,
  "entered_at": "2026-12-24T17:35:43Z",
@@ -14,7 +14,7 @@
  },
  "moves": 4,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -23,6 +23,11 @@
   "review": {
    "head": "ea05dda2ef16b402a50fd1b8746d24904e8a7904",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "ea05dda2ef16b402a50fd1b8746d24904e8a7904",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -206,6 +211,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T17:35:43Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at ea05dda2 against TD-415, its Done when and ShiftLead section 4.4b. The suite (657 tests) passes in my clone; for the fixtures and Python 3.10 I rely on the head's green cadence/precheck. My clone's own fixtures run had printed no result when I ended. Every item of the Done when has its fixture. I altered the head of every passing case about 490 ways (a file dropped, emptied, reverted, given a newline or CRLF) and judged them under about 200 other subjects: none passed wrongly and none raised. One reverted file does pass, a file outside the ledger whose link is left unrepointed, which SPEC excludes, as the pull request does not change it. About 170 writes by the real planners with awkward words passed, or were refused by the writer, apart from the cases below. Two findings, neither blocking, both erring to the safe side (a person's press waits for a review; nothing passes that should not). 1. New: a Done\u2026 whose words hold a relative markdown link, or an archive whose why or pointer does, is sent to review as person-bytes. plan_archive() relinks the words when the file moves, so the head's Log holds '../TD-002.md' for 'TD-002.md'; _remake_done() and _remake_archive() read that back and the planner relinks it again. A full URL or a bare path passes. The remake could undo the move's relink on the words it reads, or SPEC could say so. 2. Seen by the last review and confirmed: a Back to design\u2026 whose words end 'open pull request #4', with no --pr, on an entry that is Part of another, is sent to review (person-bytes on the parent). With --pr given, or with no parent, it passes.",
+   "by": "ao-ledgerboard-protected-read-td-415",
+   "to": "merge",
+   "head": "ea05dda2ef16b402a50fd1b8746d24904e8a7904",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-415",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T17:36:47Z",
+    "ended": "2026-12-24T17:41:08Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 511720,
+      "cache_write": 108277,
+      "input": 14,
+      "output": 9680,
+      "turns": 7,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.1622
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T17:41:08Z"
   }
  ],
  "intent": null,
@@ -240,5 +286,10 @@
   "ao-ledgerboard-protected-read-td-415": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "ea05dda2ef16b402a50fd1b8746d24904e8a7904",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
