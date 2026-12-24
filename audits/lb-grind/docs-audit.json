@@ -7,10 +7,12 @@
   "reason": "TD-402, TD-403"
  },
  "filing": 759,
- "filing_head": "31a9ad8b113dd298920b8c267961fb1d3899b219",
- "filing_merge": {
-  "since": "2026-12-24T01:41:32Z"
+ "filing_gate": {
+  "at": "2026-12-24T02:42:15Z",
+  "outcome": "unread",
+  "reason": "no reading for an hour: the merge gate gave no reading"
  },
+ "filing_head": "31a9ad8b113dd298920b8c267961fb1d3899b219",
  "handed": [
   {
    "pr": 759,
