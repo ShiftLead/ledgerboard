@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "review",
- "holder": null,
+ "holder": "ao-ledgerboard-review-td-412",
  "branch": "build-td-412",
  "pr": 785,
  "entered_at": "2026-12-24T15:58:12Z",
@@ -14,7 +14,7 @@
   "protected-read:changes-wanted": 1
  },
  "moves": 6,
- "offers": 0,
+ "offers": 1,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -322,14 +322,14 @@
   },
   "ao-ledgerboard-review-td-412": {
    "claude-opus-5-6": {
-    "input": 20,
-    "output": 14515,
-    "cache_read": 879544,
-    "cache_write": 120078,
-    "turns": 10,
+    "input": 40,
+    "output": 24478,
+    "cache_read": 1733846,
+    "cache_write": 225657,
+    "turns": 20,
     "unweighed": 0,
     "figure": {
-     "\u2248$": 1.4269
+     "\u2248$": 2.6417
     }
    }
   },
