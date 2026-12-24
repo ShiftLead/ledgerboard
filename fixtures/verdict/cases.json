@@ -2148,6 +2148,14 @@
    ]
   },
   {
+   "name": "a decided item whose answer links to an item the diff closes, closed by hand with a backtick added above that keeps the link as code, so only the item's own move matches",
+   "subject": "ledger: set TD-100 (session w-1)",
+   "delete": [
+    "docs/user_attention/2026-01-06-be7088b5.md",
+    "docs/user_attention/2026-01-06-85a7b461.md"
+   ]
+  },
+  {
    "name": "a decided item whose answer holds a link, closed for another reason",
    "subject": "ledger: set TD-100 (session w-1)",
    "delete": [
