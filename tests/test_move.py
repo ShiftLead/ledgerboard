@@ -112,6 +112,18 @@ class Moved(unittest.TestCase):
                     self.assertNotIn("Asks again", text)
                 os.chdir("/")
 
+    def test_a_not_yet_on_a_parted_gate_outlasts_an_earlier_reply(self):
+        self.assertEqual(self.run_case("migrate_parts_not_yet")[0], 0)
+        Path("user_attention").mkdir()
+        Path("user_attention/README.md").write_text("# Board\n\nLedgerboard: 3\nPeople: Pat\n", "utf-8")
+        Path("user_attention/2026-01-05-00000001.md").write_text(
+            "## Should the export ship now?\n\n**Kind:** decide\n**Added:** 2026-01-05\n"
+            "**Context:** TD-1 decision (Robin)\n**Answers:** Go | No\n\n"
+            "**Log:**\n- 2026-01-06: Robin: what does it cost?\n", "utf-8")
+        code, got = self.run_writer(*CASES["own_question_decided"]["argv"])
+        self.assertEqual((code, got["rows"][0]["id"]), (0, "TD-011"))
+        self.assertIn("**Asks again:** 2026-02-08\n", self.files()["ledger/TD-011.md"])
+
     def test_what_was_filed_is_finished_by_the_answer(self):
         # a step filed on its own carries a Last step, so Done (a look's Works) archives it
         for name, word in (("step_no_entry", "Done"), ("look_own", "Works")):

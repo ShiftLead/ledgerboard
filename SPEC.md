@@ -3215,7 +3215,8 @@ gated write is.
 A repo moves once, in one pull request of its own (ShiftLead's design §4.4b, *How a repo moves*): it declares
 `Ledgerboard: 4` in the ledger's `README.md`, with its `People:` line and, where it has a live ref, `Live ref:`; runs
 `ledger.py migrate-body`; then `ledger.py take-board --board <dir>`. Both take `--id TD-n [NONCE]`, repeated: an id
-the caller took from the counter, with that take's nonce, used in order for each entry to file. Where ids are wanting
+the caller took from the counter, with that take's nonce, used in order for each entry to file (an item that is then
+refused uses none). Where ids are wanting
 the command says how many and writes nothing.
 
 **`migrate-body` in a ledger that declares 4** also does two things to each open entry:
@@ -3224,7 +3225,8 @@ the command says how many and writes nothing.
   title where it has no Ask; with no Lifts, those of a question's own entry, below), `Kind: build`, the question's Fix
   and Done when (below), and the Log note `parted from TD-n, which carried two people's gates`. The part's `gate added`
   is dated as the gate was last added or asked again (else the entry's `Added`), so what was said on it since is not
-  older than it. The first entry loses that gate and logs `parted: <gate> is asked on TD-m`. Each is printed for the
+  older than it. A *Not yet* that stands on the gate goes with its `kept waiting` line, under the date it has, so a reply
+  given before it leaves the part's `Asks again:` standing. The first entry loses that gate and logs `parted: <gate> is asked on TD-m`. Each is printed for the
   session to read.
 - **A *Not yet* already given** on its decision is written `Asks again:`, 30 days after the day it was given, by the
   test `person_needs()` reads a ledger below 4 by (*What waits on a person*), one function for both. Not where the
@@ -3233,8 +3235,9 @@ the command says how many and writes nothing.
 **`take-board`** (`take_board()`, a pure function of the board's items and the ledger's texts) moves each open item of
 a v3 board, in the order they were added. It closes each it moves, as `board.py done` does, the `Closed:` why naming
 where it went, and follows links to it; entries and board are one write. An item's **entry** is the first its
-`Context:` names, `<repo>#TD-n` being this ledger's where `--repo` gives that name; where that entry no longer carries
-the gate the item names because `migrate-body` parted it, the entry is the part it went to. A bare id in an item is
+`Context:` names, `<repo>#TD-n` being this ledger's where `--repo` gives that name. Where `migrate-body` parted a gate
+from that entry, the entry is the part that took the gate the item names; for a question that names none, where the
+entry carries no `decision` of its person, the part that took theirs. A bare id in an item is
 read with the ledger's own prefixes (*An entry's id*), and a relative link in an item's text is rewritten from the
 board's directory to the ledger's. Its **kind** is its `Kind`,
 or with none `decide` where it has answers and `act` where it has none. A **look** is a `look`, or a `decide` or
@@ -3265,8 +3268,8 @@ every answer but a form and a waiting-only label where no `Go` is among them: a 
 The two home lines are recognised by their words: *The built-in seat for … stopped on …: … Close this line to have it
 offered again.* and *The audit … of team … stopped in its run…: … Its next run comes on its clock.*
 
-**Onto a question's entry** goes what only the item has: its answers and `Lifts` where the entry has none (else its
-`(default)` mark), **Recommended** and **Caveats** where the entry has none (a Recommended keeps the answer's label it
+**Onto a question's entry** goes what only the item has: its answers and their `Lifts` where the entry has no Answers
+(else its `(default)` mark, and its own `Lifts` where the entry has none), **Recommended** and **Caveats** where the entry has none (a Recommended keeps the answer's label it
 opens with where the entry marks another answer `(default)`), its context, `Due:` and `Scope:`, and of
 its `Parts:` those that are open parts of the entry and carry the gate, as **Covers**. **An entry's step** takes all
 the item has.

@@ -459,6 +459,34 @@
    "unusable": "1 more id needed, for the entries that two people's gates are parted onto: take them, and give each as --id TD-n [NONCE]"
   }
  },
+ "migrate_parts_not_yet": {
+  "changes": {
+   "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Context:** It is built.\n\n**Answers:** Go | No\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-02: gate added: decision (Pat)\n- 2026-01-03: gate added: decision (Robin)\n- 2026-01-09: kept waiting: decision (Robin) — by Robin; answer \"Not yet\"\n- 2026-01-15: parted: decision (Robin) is asked on TD-011\n",
+   "ledger/TD-011.md": "## TD-011: Ship the export (asked of Robin)\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-15\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Robin)\n**Part of:** TD-001\n**Asks again:** 2026-02-08\n\n**Why:** Parted from TD-001, which carried two people's gates: one entry takes one person's.\n\n**Ask:** Should the export ship now?\n\n**Context:** It is built.\n\n**Lifts:** Go | No\n\n**Answers:** Go | No\n\n**Fix:** Do what the person answered: the answer is in the Log, and what it means is in the Answers.\n\n**Done when:** What the answer asks for is done, or it asks for nothing.\n\n**Log:**\n- 2026-01-03: gate added: decision (Robin)\n- 2026-01-09: kept waiting: decision (Robin) — by Robin; answer \"Not yet\"\n- 2026-01-15: parted from TD-001, which carried two people's gates\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "migrate-body",
+   "entries": 1,
+   "migrated": [
+    "ledger/TD-011.md",
+    "ledger/TD-001.md"
+   ],
+   "parted": [
+    {
+     "from": "TD-001",
+     "id": "TD-011",
+     "person": "Robin"
+    }
+   ],
+   "paths": [
+    "ledger/TD-011.md",
+    "ledger/TD-001.md"
+   ],
+   "refused": [],
+   "subject": null
+  }
+ },
  "migrate_parts_two_people": {
   "changes": {
    "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Context:** It is built.\n\n**Answers:** Go | No\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-02: gate added: decision (Pat)\n- 2026-01-03: gate added: decision (Robin)\n- 2026-01-15: parted: decision (Robin) is asked on TD-011\n",
@@ -747,6 +775,33 @@
    "unused": []
   }
  },
+ "own_question_item_lifts": {
+  "changes": {
+   "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n**Due:** 2026-01-20\n**Scope:** release\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Context:** The export is built.\n\n**Recommended:** Go — it is tested.\n\n**Caveats:** A wrong total reaches people.\n\n**Lifts:** Go | Hold: <why>\n\n**Answers:** Go (default) — I ship it | Hold: <why> — I wait\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-02: gate added: decision (Pat)\n- 2026-01-06: answered: decision (Pat) — by Pat; answer \"not before the totals are right\"\n- 2026-01-06: answered: decision (Pat) — by Pat; answer \"Hold: the totals are wrong\"\n- 2026-01-15: moved from board item 2026-01-05-00000001\n",
+   "user_attention/2026-01-05-00000001.md": null,
+   "user_attention/archive/2026-01/2026-01-05-00000001.md": "## Should the export ship now?\n\n**Kind:** decide\n**Added:** 2026-01-05\n**Context:** TD-1\n**Due:** 2026-01-20\n**Scope:** release\n**Answers:** Go — I ship it | Hold: <why> — I wait\n**Lifts:** Go | Hold: <why>\n**Decided:** 2026-01-06 by Pat — Hold: the totals are wrong\n**Closed:** 2026-01-15 — moved onto TD-001's decision (Pat)\n\n- **Context:** The export is built.\n- **Question:** Should the export ship now?\n- **Caveats:** A wrong total reaches people.\n- **Recommended:** Go — it is tested.\n\n**Log:**\n- 2026-01-06: Pat: not before the totals are right\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "take-board",
+   "listed": [],
+   "notes": [],
+   "paths": [
+    "ledger/TD-001.md",
+    "user_attention/archive/2026-01/2026-01-05-00000001.md",
+    "user_attention/2026-01-05-00000001.md"
+   ],
+   "rows": [
+    {
+     "id": "TD-001",
+     "item": "2026-01-05-00000001",
+     "row": "question"
+    }
+   ],
+   "subject": null,
+   "unused": []
+  }
+ },
  "own_question_no_answers_on_entry": {
   "changes": {
    "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n**Due:** 2026-01-20\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Answers:** Go — I ship it | Hold: <why> — I wait\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-02: gate added: decision (Pat)\n- 2026-01-15: moved from board item 2026-01-05-00000001\n",
@@ -826,6 +881,36 @@
    ],
    "subject": null,
    "unused": []
+  }
+ },
+ "parted_gate_by_person": {
+  "changes": {
+   "ledger/TD-011.md": "## TD-011: Ship the export (asked of Robin)\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Robin)\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Answers:** Go | No\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-03: gate added: decision (Robin)\n- 2026-01-15: parted from TD-001, which carried two people's gates\n- 2026-01-07: answered: decision (Robin) — by Robin; answer \"No\"\n- 2026-01-15: moved from board item 2026-01-05-00000001\n",
+   "user_attention/2026-01-05-00000001.md": null,
+   "user_attention/archive/2026-01/2026-01-05-00000001.md": "## Should the export ship now?\n\n**Kind:** decide\n**Added:** 2026-01-05\n**Context:** TD-1\n**Answers:** Go | No\n**Decided:** 2026-01-07 by Robin — No\n**Closed:** 2026-01-15 — moved onto TD-011's decision (Robin)\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "take-board",
+   "listed": [],
+   "notes": [],
+   "paths": [
+    "ledger/TD-011.md",
+    "user_attention/archive/2026-01/2026-01-05-00000001.md",
+    "user_attention/2026-01-05-00000001.md"
+   ],
+   "rows": [
+    {
+     "id": "TD-011",
+     "item": "2026-01-05-00000001",
+     "row": "question"
+    }
+   ],
+   "subject": null,
+   "unused": [
+    "TD-012",
+    "TD-013"
+   ]
   }
  },
  "parted_gate_decided": {
@@ -1003,6 +1088,42 @@
    "subject": null,
    "unused": [
     "TD-011",
+    "TD-012",
+    "TD-013",
+    "TD-014"
+   ]
+  }
+ },
+ "refused_item_uses_no_id": {
+  "changes": {
+   "ledger/TD-011.md": "## TD-011: Deploy the site\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-15\n**Status:** Open\n**Blocked by:** step (Pat)\n**Due:** 2026-01-20\n\n**Why:** Moved from the board when the repo moved what waits on a person onto the ledger.\n\n**Last step:** Deploy the site.\n\n**Context:** Moved from board item 2026-01-06-00000002\n\n**Log:**\n- 2026-01-06: gate added: step (Pat)\n",
+   "user_attention/2026-01-06-00000002.md": null,
+   "user_attention/archive/2026-01/2026-01-06-00000002.md": "## Deploy the site.\n\n**Kind:** act\n**Added:** 2026-01-06\n**Due:** 2026-01-20\n**Closed:** 2026-01-15 — moved to TD-011\n"
+  },
+  "exit": 1,
+  "out": {
+   "action": "take-board",
+   "listed": [
+    {
+     "item": "2026-01-05-00000001",
+     "why": "an HTML comment is not closed in the entry — close it first"
+    }
+   ],
+   "notes": [],
+   "paths": [
+    "ledger/TD-011.md",
+    "user_attention/archive/2026-01/2026-01-06-00000002.md",
+    "user_attention/2026-01-06-00000002.md"
+   ],
+   "rows": [
+    {
+     "id": "TD-011",
+     "item": "2026-01-06-00000002",
+     "row": "filed"
+    }
+   ],
+   "subject": null,
+   "unused": [
     "TD-012",
     "TD-013",
     "TD-014"

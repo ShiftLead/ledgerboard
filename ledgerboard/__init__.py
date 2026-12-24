@@ -12545,9 +12545,11 @@ def _onto_question(move: _Move, item: BoardItem, num: int, gate: str, person: st
         if offered is None:
             raise Refused("its answers cannot be offered on an entry")
         new.update(offered)
-    elif item.default and "answers" in have:
+    elif "answers" in have:
+        if item.lifts and "lifts" not in have:
+            new["lifts"] = " | ".join(x.replace("|", "\\|") for x in item.lifts)
         got = entry_answers(text)
-        if got and got["default"] is None:
+        if item.default and got and got["default"] is None:
             new["answers"] = " | ".join(
                 _written_answer(label, cons, label == item.default)
                 for label, cons, _ in map(split_answer, got["answers"]))
@@ -12667,7 +12669,11 @@ def take_board(items: Sequence[BoardItem], closed: Sequence[BoardItem], entry_te
         if got is None:
             return
         tid = got[0]
-        move.filed[tid] = make(tid, got[1])
+        try:
+            move.filed[tid] = make(tid, got[1])
+        except Refused:
+            move.ids.insert(0, got)
+            raise
         done(item, "filed", f"moved to {tid}", tid)
 
     for item in sorted(items, key=lambda i: (i.added or date.max, i.id or "", i.path)):
@@ -12705,10 +12711,11 @@ def take_board(items: Sequence[BoardItem], closed: Sequence[BoardItem], entry_te
                 continue
             named = re.search(rf"\b(?:decision|step) \({PERSON}\)", item.context or "")
             named = named[0] if named else None
-            if text is not None and named and not any(_gate_key(g) == _gate_key(named) for _, _, g in move.gates(num)):
+            want = named or (f"decision ({whom})" if question else None)
+            if text is not None and want and not any(_gate_key(g) == _gate_key(want) for _, _, g in move.gates(num)):
                 # a second person's gate that migrate-body parted from this entry is on the part
                 note = PARTED_NOTE.format(tid=move.record(num)["id"])
-                part = next((n for n, t in move.live.items() if note in t and _carried(t, named, True) is not None),
+                part = next((n for n, t in move.live.items() if note in t and _carried(t, want, True) is not None),
                             None)
                 if part is not None:
                     num, text = part, move.live[part]
@@ -12803,6 +12810,10 @@ def part_gates(text: str, ledger: str, ids: Sequence[tuple[str, str | None]], *,
         given = _not_yet_given(text, gate, date.fromisoformat(day))
         notes = [PARTED_NOTE.format(tid=e["id"])]
         fields = {"Asks again": (given + timedelta(days=NOT_YET_DAYS)).isoformat()} if given else {}
+        if given:  # its line too, dated: what take-board reads, so an earlier reply leaves Asks again standing
+            kept = next(r for r in reversed(_log(text))
+                        if r["kind"] == "kept-waiting" and _gate_key(r["gate"]) == _gate_key(gate))
+            notes.insert(0, (kept["date"], kept["text"]))
         new[tid] = _rewritten(entry, "move", fields, None, notes, day)
         said.append({"id": tid, "from": e["id"], "person": who})
         lines.append(f"parted: {gate} is asked on {tid}")
