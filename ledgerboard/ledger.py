@@ -89,6 +89,7 @@ from . import (
     Resolve,
     _entry_parts,
     _entry_sections,
+    _keep_blocked_comments,
     _keyed,
     _left_with_open_parts,
     _num,
@@ -548,7 +549,8 @@ def plan_edit(led: Ledger, action: str, tid: str, *, fields: Mapping[str, str] |
               ask: str | None = None, context: str | None = None, delegate: str | None = None,
               scope: str | None = None) -> Plan:
     """One edit of an open entry, or for ``note`` (v2.8) of an archived one too (``_noted_entry()``;
-    ``edit_entry()``): ``set`` (``fields``, an empty value removing one; from v2.8
+    ``edit_entry()``): ``set`` (``fields``, an empty value removing one, though a lift or a reassign
+    keeps the Blocked by's comments; from v2.8
     ``title``, the heading's), ``note`` (``words``, a dated Log line) or ``edit`` (``section`` replaced by
     ``words``, or from v2.8 a misplaced one removed with ``remove``; the ledger's ``Fields:`` names are passed as
     ``declared_fields``). A ``set`` whose Blocked by
@@ -589,6 +591,8 @@ def plan_edit(led: Ledger, action: str, tid: str, *, fields: Mapping[str, str] |
         out = lifted if not fields and title is None and context is not None else edit_entry(  # v3.3: a Context alone
             lifted, "set", fields=dict(fields or {}), today=day,  # v2.5: dates a gate it adds
             **({"title": title} if title is not None else {}))  # v2.8: and a retitle
+        if lifted is not text:  # v4.0 (TD-385): a lift or a reassign; set wrote the value over the comments it kept
+            out = _keep_blocked_comments(out, text)
         if ask is not None:
             out = edit_entry(out, "edit", section="Ask", words=ask, today=day,
                              declared_fields=tuple(declared(led.texts()[0])[0]))
@@ -1119,7 +1123,8 @@ def _write_parser(cmd: str) -> argparse.ArgumentParser:
         "migrate-body": "rewrite each entry of a v2 ledger so check() flags no lead-form, glued-lead or field-lines "
                         "(v3.3)",
         "new": "file a new entry in a v2 ledger, in canonical form, under an id the caller took",
-        "set": "set an open entry's header fields (an empty value removes one), or (v2.8) its title",
+        "set": "set an open entry's header fields (an empty value removes one; a lift or a reassign keeps the "
+               "Blocked by's comments), or (v2.8) its title",
         "note": "append a dated line to an entry's Log (v2.8: an archived one too, in place)",
         "edit": "replace one section of an open entry (or add it where SPEC puts it), or remove a misplaced one (v2.8) "
                 "or the Ask (v3.1), Answers, Lifts or Context (v3.6) of an entry with no decision",
