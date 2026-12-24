@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-410",
+ "holder": null,
  "branch": "build-td-410",
  "pr": 779,
  "entered_at": "2026-12-24T09:04:39Z",
@@ -14,7 +14,7 @@
  },
  "moves": 6,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -23,6 +23,11 @@
   "review": {
    "head": "ae69df562260b204a5a592250aeef5de9bf985f4",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "ae69df562260b204a5a592250aeef5de9bf985f4",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -308,6 +313,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-24T09:04:39Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at ae69df562260b204a5a592250aeef5de9bf985f4. The work is ready. Two findings, neither blocking. 1. (not blocking, needed before the merge) The branch still conflicts with main (1b21ae22, TD-409) in two places in ledgerboard/ledger.py: the WRITES tuple and the help dict in _write_parser(). Keep every name from both sides. In WRITES the two sides rewrite the same line, so it must be joined by hand (\"left-answer\", \"number\", \"done\", \"design\"): keeping both hunks as they stand does not compile. Merged that way in a scratch clone, the suite (645 tests), the 614 fixtures and ruff pass. 2. (minor) The list at the top of fixtures/run.py, which AGENTS.md says describes each fixture group, does not mention the new done_* and design_* cases under asking/. One line there, best added with the conflict fix. Checked and found right: the code and SPEC against design 4.4b's table and its list of refusals, and every case in Done when has a fixture with the outcome it names. Eight deliberate breaks each failed a fixture: the covered-part check, the step refusal, the session's refusal, the #<digits> refusal, the gate's header fields coming off, the Fix kept, the person's-gate refusal of Back to design, and the line on the Part of entry. 23 cases tried by hand on both presses behaved as SPEC says. At this head the suite (645 tests), the fixtures (591) and ruff pass on this machine's Python, and the suite and the fixtures pass on Python 3.10.",
+   "by": "ao-ledgerboard-protected-read-td-410",
+   "to": "merge",
+   "head": "ae69df562260b204a5a592250aeef5de9bf985f4",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-410",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-24T09:05:12Z",
+    "ended": "2026-12-24T09:14:03Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 375651,
+      "cache_write": 90456,
+      "input": 12,
+      "output": 9796,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.9947
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-24T09:14:03Z"
   }
  ],
  "intent": null,
@@ -342,5 +388,10 @@
   "ao-ledgerboard-protected-read-td-410": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "ae69df562260b204a5a592250aeef5de9bf985f4",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
