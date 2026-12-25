@@ -1014,6 +1014,19 @@
    ]
   }
  },
+ "an entry filed with a step behind another gate": {
+  "a byte changed": {
+   "docs/ledger/TD-002.md": "person-bytes"
+  },
+  "a file beside them": "person-bytes",
+  "a file outside the ledger": "person-bytes",
+  "verdict": {
+   "carve_out": true,
+   "events": [],
+   "flags": [],
+   "review": []
+  }
+ },
  "an entry filed with no step and no question": {
   "verdict": {
    "carve_out": false,
