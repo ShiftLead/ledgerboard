@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-462",
+ "holder": null,
  "branch": "build-td-462",
  "pr": 845,
  "entered_at": "2026-12-25T13:22:32Z",
@@ -14,7 +14,7 @@
  },
  "moves": 4,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -23,6 +23,11 @@
   "review": {
    "head": "bd92f5cddf54aedef370c344f463f9e47a8896fd",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "bd92f5cddf54aedef370c344f463f9e47a8896fd",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -206,6 +211,47 @@
     "flow_hash": "07357354479158005ade05f857e6908e072f1ee258c9e40aef009e3a8b978edd"
    },
    "at": "2026-12-25T13:22:32Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at bd92f5cd. Ready: each of the entry's five findings is held by a test. In a copy I broke the code each one names, one break at a time, about 30 breaks over moved_since(), put_back() and the preamble functions; every break of a listed finding fails tests.test_put_back. On the head the suite (874 tests), the fixtures (631) and ruff pass, the branch merges into main without a conflict, and the diff is tests and the archived entry only. Two findings, neither blocking and both outside the entry's five, each a break that tests.test_put_back, tests.test_move and the fixtures still pass (the test modules that name this code). 1. ledgerboard/__init__.py, put_back(): the test that a part's Why opens with the parted note can be dropped, so nothing holds that a branch's own new part, which no move made, stays out of the group (the earlier review named this too). 2. Same function, 'head.keys() - then.keys() - now.keys()': the '- then.keys()' can be dropped, so nothing holds that an entry the default branch has removed since, and the branch still has, is not taken for one the move made.",
+   "by": "ao-ledgerboard-protected-read-td-462",
+   "to": "merge",
+   "head": "bd92f5cddf54aedef370c344f463f9e47a8896fd",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-462",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-25T13:23:12Z",
+    "ended": "2026-12-25T13:31:27Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 191064,
+      "cache_write": 56841,
+      "input": 8,
+      "output": 5000,
+      "turns": 4,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.593
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "07357354479158005ade05f857e6908e072f1ee258c9e40aef009e3a8b978edd"
+   },
+   "at": "2026-12-25T13:31:27Z"
   }
  ],
  "intent": null,
@@ -240,5 +286,10 @@
   "ao-ledgerboard-protected-read-td-462": {}
  },
  "flow_hash": "07357354479158005ade05f857e6908e072f1ee258c9e40aef009e3a8b978edd",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "bd92f5cddf54aedef370c344f463f9e47a8896fd",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
