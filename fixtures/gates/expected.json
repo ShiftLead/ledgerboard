@@ -178,6 +178,21 @@
   "refused": [],
   "tripwire": []
  },
+ "a ledger new at 4, a question with no sentence": {
+  "flags": [],
+  "refused": [
+   [
+    "gate-no-sentence",
+    "TD-001 gains decision (pat) with no sentence — write its **Ask:**"
+   ]
+  ],
+  "tripwire": []
+ },
+ "a ledger new at 4, no move": {
+  "flags": [],
+  "refused": [],
+  "tripwire": []
+ },
  "a lift logged by someone else": {
   "flags": [],
   "refused": [],
@@ -238,6 +253,11 @@
   ],
   "tripwire": []
  },
+ "a move that closes an item onto an archived entry that logs it": {
+  "flags": [],
+  "refused": [],
+  "tripwire": []
+ },
  "a move that drops a person's gate": {
   "flags": [],
   "refused": [],
@@ -269,6 +289,11 @@
   ]
  },
  "a move that files an entry for an item and logs it": {
+  "flags": [],
+  "refused": [],
+  "tripwire": []
+ },
+ "a move that gives an entry with a question another number": {
   "flags": [],
   "refused": [],
   "tripwire": []
@@ -353,6 +378,11 @@
    ]
   ]
  },
+ "a move that parts a gate that had no sentence": {
+  "flags": [],
+  "refused": [],
+  "tripwire": []
+ },
  "a move that parts no second gate and drops it": {
   "flags": [],
   "refused": [],
@@ -360,6 +390,16 @@
    [
     "tripwire-move",
     "TD-001 held decision (robin) at the base and holds it no longer — a move takes no gate off and archives no entry that has one: keep it, and lift it before the move or after it"
+   ]
+  ]
+ },
+ "a move that parts the listed gate that stood and replaces nothing": {
+  "flags": [],
+  "refused": [],
+  "tripwire": [
+   [
+    "tripwire-move",
+    "TD-001 held decision (lee) at the base and holds it no longer — a move takes no gate off and archives no entry that has one: keep it, and lift it before the move or after it"
    ]
   ]
  },
@@ -373,12 +413,27 @@
    ]
   ]
  },
+ "a move that replaces an unlisted person's gate on an entry parted from it": {
+  "flags": [],
+  "refused": [],
+  "tripwire": []
+ },
  "a move that replaces an unlisted person's gate with a listed person's": {
   "flags": [],
   "refused": [],
   "tripwire": []
  },
  "a move that replaces an unlisted person's gate with no gate applied line": {
+  "flags": [],
+  "refused": [],
+  "tripwire": [
+   [
+    "tripwire-move",
+    "TD-001 held decision (lee) at the base and holds it no longer — a move takes no gate off and archives no entry that has one: keep it, and lift it before the move or after it"
+   ]
+  ]
+ },
+ "a move that takes an unlisted person's gate off beside a listed one that stood": {
   "flags": [],
   "refused": [],
   "tripwire": [
@@ -429,6 +484,16 @@
   "behind": [],
   "flags": [],
   "refused": [],
+  "tripwire": []
+ },
+ "a move whose archived entry logged the item before it": {
+  "flags": [],
+  "refused": [
+   [
+    "move-log",
+    "2026-01-07-1a2b3c4d is closed as moved to TD-001, and TD-001's Log has no line of this move's that names it — run take-board --put-back, or, where a session closed the item by hand and the entry has what it had, write the line"
+   ]
+  ],
   "tripwire": []
  },
  "a move whose entry logged the item before it": {
@@ -584,6 +649,16 @@
   "flags": [],
   "refused": [],
   "tripwire": []
+ },
+ "a question taken off an unlisted person beside a listed one that stood": {
+  "flags": [],
+  "refused": [],
+  "tripwire": [
+   [
+    "tripwire-applied",
+    "TD-001 takes decision (sam) off as gate applied, and no answer of the person's stood on it at the base"
+   ]
+  ]
  },
  "a question with no answer that lifts": {
   "flags": [],

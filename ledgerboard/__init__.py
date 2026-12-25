@@ -10131,11 +10131,12 @@ def _person_road(base: _Tree, head: _Tree, num: int, gate: str, rec: Mapping,
 
 
 def _replaced_unlisted(base: _Tree, head: _Tree, num: int, person: str) -> bool:
-    """Whether ``person``, whom the base's ``People:`` does not list, gave way on entry ``num`` to one the head's
-    lists."""
+    """Whether ``person``, whom the base's ``People:`` does not list, gave way on entry ``num`` to a gate the base's
+    entry did not hold, of one the head's lists."""
     was = {p.lower() for p in ledger_people(base.readme) or []}
     now = {p.lower() for p in ledger_people(head.readme) or []}
-    return person.lower() not in was and any(who.lower() in now for _, who, _ in _gates_of(head.live.get(num)))
+    return person.lower() not in was and any(
+        who.lower() in now and not _holds(base.live[num], gate) for _, who, gate in _gates_of(head.live.get(num)))
 
 
 def _account(base: _Tree, head: _Tree, num: int, kind: str, person: str, gate: str) -> tuple[str, str] | None:
@@ -10261,9 +10262,10 @@ def _move_tripwire(base: _Tree, head: _Tree) -> list[tuple[str, str]]:
                 continue
             key = _gate_key(gate)
             unlisted = GATE_DECISION_RE.match(gate).group("who").strip().lower() not in listed
-            if unlisted and any(
-                    any(r["kind"] == "gate-applied" and _gate_key(r["gate"]) == key for r in _new_log(text, t))
-                    and any(who.lower() in listed for _, who, _ in _gates_of(t)) for t in holders):
+            logged = any(r["kind"] == "gate-applied" and _gate_key(r["gate"]) == key
+                         for t in holders for r in _new_log(text, t))
+            stands = any(who.lower() in listed and not _holds(text, g) for t in holders for _, who, g in _gates_of(t))
+            if unlisted and logged and stands:
                 continue
             flags.append(("tripwire-move", f"{tid} held {gate} at the base and holds it no longer — a move takes no "
                           "gate off and archives no entry that has one: keep it, and lift it before the move or "
@@ -10492,7 +10494,8 @@ def uncovered_decisions(base_tree: Mapping[str, str], head_tree: Mapping[str, st
     that lacks what such a gate needs, or that is an entry's second; on the pull request that moves a repo, a
     missing ``Moved from:`` line, a board that still holds more than notes or one of the lines a move takes to the
     ledger, and an item closed as moved that its entry's Log does not name; and a ledger that declares less than
-    ``MOVED_MAJOR`` at the head where the base declares it. ``moved_behind()`` says what a move has fallen behind.
+    ``MOVED_MAJOR`` at the head where the base declares it. A ledger new at the head (the base holds none) moves
+    nothing: only what it adds is judged. ``moved_behind()`` says what a move has fallen behind.
     ``flags`` is then empty. What follows is a repo that has not moved. ``boards`` are the other repos' boards read (the sweep's triples); this repo's own board is
     read from ``head_tree`` in place of any that names it. A `decision (<p>)` an open entry gains in the diff
     (v3.0: one a base entry held in the old form, ``decision (<p>) <text>``, is gained) is refused when this
@@ -10514,7 +10517,8 @@ def uncovered_decisions(base_tree: Mapping[str, str], head_tree: Mapping[str, st
                      "— the old rules would find no board item behind any question: going back is the person's to "
                      "merge")], []
         refused = _moved_additions(base, head)
-        if base.major < MOVED_MAJOR:
+        held = _tree_ls(base_tree)(LEDGER_DIR) is not None or LEDGER_V1_PATH in base_tree
+        if base.major < MOVED_MAJOR and held:  # a ledger new at the head was moved from nothing
             refused += _move_left(base_tree, head_tree, base, head)
         return refused, []
     own = _tree_board(head_tree, repo)

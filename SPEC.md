@@ -3476,7 +3476,7 @@ the gate among `gate applied`, `gate found done` and `gate lifted`:
 
 | What accounts for it | It passes where | Flagged otherwise |
 |---|---|---|
-| `gate applied` | an answer of the person's stood on the gate at the base, and not **Not clear** or a `Not answers:` text; or the base's `People:` did not list the gate's person and the head's entry carries a gate of one its `People:` lists | `tripwire-applied` |
+| `gate applied` | an answer of the person's stood on the gate at the base, and not **Not clear** or a `Not answers:` text; or the base's `People:` did not list the gate's person and the head's entry carries a gate, one the base's did not hold, of a person its `People:` lists | `tripwire-applied` |
 | `gate found done`, with its why | the base's gate is a `step`, and no look | `tripwire-found` |
 | `gate lifted … answer` | it is the person's own write (below) | `tripwire-road` |
 | the entry archived | an answer of the person's stood on the gate at the base, not **Not clear**: the archive ends it | — |
@@ -3503,7 +3503,7 @@ Log line or a section may be written as an archive's move rewrites it.
   and at the head that gate is gone, or the covering entry logs it `asked again` or `gate applied` (another question
   asked after it) and names the part no longer;
 - `gate applied` also passes where the base's `People:` did not list the gate's person and the part, at the head,
-  carries a gate of one its `People:` lists, as in the table above;
+  carries a gate, one it did not hold at the base, of a person the head's `People:` lists, as in the table above;
 - `gate lifted` passes where the covering entry, at the head, takes an answer that lifts, and that answer, written
   again from the covering entry at the base, takes the part's gate off, whether or not the head then asks a new
   question on the covering entry;
@@ -3527,14 +3527,17 @@ the base are `check()`'s to flag.
 request (`move-back`) and judges nothing else: the old rules would find no board item behind any question, so going
 back is a person's to merge.
 
-**The pull request that moves a repo** has a base below 4 and a head at 4. No commit subject exempts it, the migrate
+**The pull request that moves a repo** has a base ledger below 4 and a head at 4. A ledger new at the head (the base
+holds neither `docs/ledger/` nor `docs/technical_debt.md`) is no move: it has no gate to keep, none of the refusals of
+a move applies, and what it adds is judged as above. No commit subject exempts it, the migrate
 commit's included. Whether each board item was carried over rightly is the review's to compare.
 
 **A move takes no gate off.** Each `decision` an open entry had at the base is still on that entry, under its number or
 the one it was given, or on an entry `migrate-body` parted from it: new at the head, `Part of` it, its Why opening
 *parted from TD-n, which carried two people's gates*. The one exception is a gate of a person the head's `People:` does
 not list: it passes where the new Log lines of that entry, or of one parted from it, have its `gate applied` line and
-one of them carries a gate of a listed person. Anything else is flagged by `tripwire()` (`tripwire-move`), an archive
+that entry, or one parted from it, carries a gate of a listed person that the base's entry did not hold. A gate that
+already stood beside it takes no question's place. Anything else is flagged by `tripwire()` (`tripwire-move`), an archive
 of an entry that had a gate among it; no lift of the old rules passes, so an answered gate is lifted before the move or
 after it. A gate the pull request adds is judged as above; one an entry parted from another takes with it was there
 and is not.
