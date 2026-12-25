@@ -42,12 +42,15 @@
                                        [--doer D] [--person P] [--session S]
     python3 -m ledgerboard.ledger answer TD-n "words" [--by P] [--gate G] [--until D] [--delegate D] [--also FILE...]
     python3 -m ledgerboard.ledger applied TD-n --why W --session S [--gate G]
+    python3 -m ledgerboard.ledger found TD-n --why W --session S [--gate G] [--also FILE...]
     python3 -m ledgerboard.ledger left-answer --person P --file FILE|- --answer "words" [--about TD-n]
                                        [--id TD-m --title T [--take NONCE] [--owner O]]
     python3 -m ledgerboard.ledger done   TD-n (--by P | --session S) [--words W] [--also FILE...]
     python3 -m ledgerboard.ledger design TD-n (--by P | --session S) [--words W] [--pr N]
     python3 -m ledgerboard.ledger new  --id TD-n --title T --why FILE|- (--last-step S [--look] | --step S |
                                        --question FILE|-) [--person P] [--due D] [--doer D] [--scope S] ...
+    python3 -m ledgerboard.ledger new  --unnumbered [--nonce HEX] --title T ...   (as new --id, but no --take)
+    python3 -m ledgerboard.ledger number --give FILE TD-n [NONCE] [--give FILE TD-n [NONCE]]... [--also FILE...]
     python3 -m ledgerboard.ledger check-build TD-n --gate "event (x)" --wrong broken|impossible|waited|unwritten
                                        --by HOST --id TD-m [--evidence E] [--take NONCE] [--owner O]
         every command: [--ledger PATH] [--resolved FILE] [--today D] [--json]; every write: [--plan];
