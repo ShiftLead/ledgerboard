@@ -273,6 +273,52 @@ class Writers(unittest.TestCase):
             self.assertEqual(code, 2)
             self.assertIn("XY is no prefix of this ledger, which has SL, TD", err)
 
+    def test_a_typed_blocker_or_parent_that_is_not_to_be_respelled(self):
+        # (flag, typed, the exit, what is said of the id): none becomes one of this ledger's entries
+        another = "its Part of names {}, another repo's entry"
+        cases = (("--blocked-by", "lb-1", 1, "cannot read Blocked by item 'lb-1'"),  # never had: as typed
+                 ("--part-of", "lb-1", 1, "its Part of cannot read 'lb-1'"),
+                 ("--blocked-by", "o/x#lb-1", 3, "needs: o/x#LB-1"),  # another repo's: its capitals, its repo kept
+                 ("--part-of", "o/x#lb-1", 1, another.format("o/x#LB-1")),
+                 ("--blocked-by", "o/x#td-1", 3, "needs: o/x#TD-1"),  # though this ledger has that number
+                 ("--part-of", "o/x#td-1", 1, another.format("o/x#TD-1")))
+        for flag, typed, exit_code, said in cases:
+            with self.subTest(flag=flag, typed=typed), tempfile.TemporaryDirectory() as tmp:
+                d = ledger(tmp, {"TD-001.md": entry("TD-001"), "SL-002.md": entry("SL-002")})
+                before = files(d)
+                code, _, err = run(W.main, "set", "sl-2", flag, typed, "--ledger", d, "--today", TODAY)
+                self.assertEqual(code, exit_code, err)
+                self.assertIn(said, err)
+                self.assertEqual(files(d), before)
+
+    def test_an_id_spelled_as_its_heading_keeps_its_padding(self):
+        for flag, field in (("--blocked-by", "Blocked by"), ("--part-of", "Part of")):
+            with self.subTest(flag=flag), tempfile.TemporaryDirectory() as tmp:
+                d = ledger(tmp, {"TD-001.md": entry("TD-001"), "SL-002.md": entry("SL-002")})
+                code, _, err = run(W.main, "set", "sl-2", flag, "TD-0001", "--ledger", d, "--today", TODAY)
+                self.assertEqual(code, 0, err)
+                self.assertIn(f"**{field}:** TD-0001\n", read(d, "SL-002.md"))
+
+    def test_an_unlisted_successor_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = mixed(tmp)
+            before = files(d)
+            code, _, err = run(W.main, "archive", "sl-2", "--why", "moved", "--superseded-by", "LB-1", "--ledger", d,
+                               "--today", TODAY)
+            self.assertEqual(code, 2, err)
+            self.assertIn("LB is no prefix of this ledger, which has SL, TD", err)
+            self.assertEqual(files(d), before)
+
+    def test_what_is_no_id_is_refused(self):
+        for typed in ("nonsense", "\u017fl-1"):  # the long s is SL's S in capitals
+            with self.subTest(typed=typed), tempfile.TemporaryDirectory() as tmp:
+                d = mixed(tmp)
+                before = files(d)
+                code, _, err = run(W.main, "note", typed, "words", "--ledger", d)
+                self.assertEqual(code, 2, err)
+                self.assertIn(f"an entry's id is TD-n, n from 1, not {typed!r}", err)
+                self.assertEqual(files(d), before)
+
     def test_an_archive_leaves_a_blocker_with_an_unlisted_prefix(self):
         with tempfile.TemporaryDirectory() as tmp:
             d = ledger(tmp, {"SL-001.md": entry("SL-001"), "SL-002.md": entry("SL-002"),
