@@ -204,6 +204,54 @@ class Presses(unittest.TestCase):
             L.design_entry(part, ledger(), by="pat", pickable=True, waits=False, parent=parent, today=TODAY)
 
 
+class Sweep(unittest.TestCase):
+    """Which gates a moved ledger's sweep files a build entry for, and lifts (TD-431)."""
+
+    def sweep(self, gates: str, results: dict) -> dict:
+        text = ledger(entry(1, f"**Blocked by:** {gates}\n"))
+        return L.sweep([text, ""], [], results, TODAY, TODAY, repo="acme/widgets")
+
+    def test_an_entry_with_the_person_by_a_step_or_a_decision_files_no_build(self):
+        results = {("TD-001", "feed"): "error"}
+        for held in ("step (pat)", "decision (pat)"):
+            with self.subTest(held=held):
+                self.assertEqual(self.sweep(f"{held}, event (feed)", results)["builds"], [])
+        self.assertEqual([b["gate"] for b in self.sweep("event (feed)", results)["builds"]], ["event (feed)"])
+
+    def test_a_persons_gate_is_never_read_as_an_event(self):
+        # an event named by the tail of the person's gate, cut as an event's is: the step is still not lifted by it
+        got = self.sweep("step (pat), event (at)", {("TD-001", "at"): "passed"})
+        self.assertEqual([x["gate"] for x in got["lifts"]], ["event (at)"])
+
+    def test_a_gate_written_twice_is_run_once(self):
+        for gate in ("until 2026-01-10", "event (feed)"):
+            with self.subTest(lift=gate):
+                got = self.sweep(f"{gate}, {gate}", {("TD-001", "feed"): "passed"})
+                self.assertEqual([x["gate"] for x in got["lifts"]], [gate])
+        got = self.sweep("event (feed), event (feed)", {("TD-001", "feed"): "error"})
+        self.assertEqual([b["gate"] for b in got["builds"]], ["event (feed)"])
+
+    def test_a_check_that_gave_no_evidence_has_none_written(self):
+        got = self.sweep("event (feed)", {("TD-001", "feed"): "error"})["builds"]
+        direct = L.check_build(entry(1), "event (feed)", "unwritten")
+        for b in (*got, direct):
+            with self.subTest(wrong=b["wrong"]):
+                self.assertIsNone(b["evidence"])
+                self.assertNotIn("What the sweep read", b["why"])
+                self.assertNotIn("None", b["why"])
+
+    def test_an_unknown_wrong_is_refused(self):
+        with self.assertRaisesRegex(L.Refused, "not 'slow'"):
+            L.check_build(entry(1), "event (feed)", "slow")
+
+    def test_check_filed_gives_the_ids_of_its_own_gate_alone(self):
+        text = entry(1)
+        for gate, tid in (("event (feed)", "TD-7"), ("event (other)", "TD-8"), ("event (feed)", "TD-9")):
+            text = L.log_check_filed(text, gate, tid, "host", TODAY)
+        self.assertEqual(L.check_filed(text, "event (feed)"), ["TD-7", "TD-9"])
+        self.assertEqual(L.check_filed(text, "event (other)"), ["TD-8"])
+
+
 class Writers(unittest.TestCase):
     def test_a_step_gate_is_ordered_and_logged_as_a_gate(self):
         text = L.entry_text("TD-1", "x", {"Blocked by": "until 2026-02-01, step (pat)"}, {"Step": "Send it."},
