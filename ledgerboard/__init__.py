@@ -697,8 +697,8 @@ def _written_blocked(value: str) -> str:
 def ref_key(ref: str) -> str:
     """A ref as compared (v2.4): ``<repo>#TD-n`` with its repo lowercased, any other ref as written.
     Only the comparison folds case; the text, and an item's key, keep the repo as written."""
-    repo, sep, rest = ref.rpartition("#")
-    return f"{repo.lower()}#{rest}" if sep and ID_ITEM_RE.match(rest) and REPO_RE.fullmatch(repo) else ref
+    repo, _, rest = ref.rpartition("#")
+    return f"{repo.lower()}#{rest}" if ID_ITEM_RE.match(rest) and REPO_RE.fullmatch(repo) else ref
 
 
 ORIGIN_SCP_RE = re.compile(r"^(?:[^@/:\s]+@)?(?P<host>[A-Za-z0-9][A-Za-z0-9.-]*):(?P<path>[^/\s][^\s]*)$")
