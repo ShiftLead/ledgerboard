@@ -2,22 +2,29 @@
  "id": "TD-456",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-456",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-456",
  "pr": 836,
- "entered_at": "2026-12-25T10:21:05Z",
+ "entered_at": "2026-12-25T10:27:37Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:changes-wanted": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "ec927584ea8bdb8fbaac24e54a2363c8fc2fddb9",
+   "stage": "review",
+   "outcome": "changes-wanted"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "07357354479158005ade05f857e6908e072f1ee258c9e40aef009e3a8b978edd"
    },
    "at": "2026-12-25T10:21:05Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Read at ec927584. The new tests are sound for the examples the entry spells out: I broke 26 checks in a copy, one at a time, and the person_subject(), person_subject_parts() and person-note checks all failed the new tests when broken, as did most of the archive-ground checks. Two parts of the archive ground, inside the line ranges the entry lists, can still be broken with every person_verdict case and tests/test_person_subject.py passing (nothing else in fixtures or tests calls person_pr_verdict()). In both, an archive with no ground then gets carve_out: true; I confirmed each with a constructed case that the present code correctly refuses as person-archive. The entry would be archived as covering its five findings with these open. 1. (blocking) ledgerboard/ledger.py:2219, _answered_for_archive(): nothing tests that the lift must be the NEWEST of the gates' Log lines (SPEC, \"an archive with no ground\"). Changing the filter to `r[\"kind\"] == \"gate-lifted\" and r[\"gate\"].startswith(\"decision \")` passes. Then a decision lifted by \"Go\", followed by a step added and lifted by \"Done\", is taken as the person's answer to archive. \"an archive for a lifted step\" has only the step in its Log, so it does not catch this. Add a case whose Log has the answered decision's lift first and the step's lift after it, expecting person-archive. 2. (blocking) ledgerboard/ledger.py, _built_design(): nothing tests that the archived parts are this design's own. Dropping `and _num(parent) == num` passes. Then a design with no parts is archived because another design (TD-009) has an archived part. \"an archive of a design with no parts\" has no other entry in its base, so it does not catch this. Add an archived entry that is `Part of:` another design to that base (or a new case), expecting person-archive. No code change is needed: two fixture cases and their expected JSON.",
+   "by": "ao-ledgerboard-review-td-456",
+   "to": "build",
+   "head": "ec927584ea8bdb8fbaac24e54a2363c8fc2fddb9",
+   "findings": {
+    "all": 2,
+    "blocking": 2
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-456",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-25T10:21:55Z",
+    "ended": "2026-12-25T10:27:37Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 612847,
+      "cache_write": 71622,
+      "input": 18,
+      "output": 7590,
+      "turns": 9,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.8474
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "07357354479158005ade05f857e6908e072f1ee258c9e40aef009e3a8b978edd"
+   },
+   "at": "2026-12-25T10:27:37Z"
   }
  ],
  "intent": null,
