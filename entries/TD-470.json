@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-470",
+ "holder": null,
  "branch": "build-td-470",
  "pr": 854,
  "entered_at": "2026-12-25T15:29:23Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "758e783b6199ac023f6a90b944726e2fb1710a16",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "758e783b6199ac023f6a90b944726e2fb1710a16",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "07357354479158005ade05f857e6908e072f1ee258c9e40aef009e3a8b978edd"
    },
    "at": "2026-12-25T15:29:23Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 758e783b. The change is one test and the archived entry, and it closes TD-470's one finding. The test fails for both lift and set when _gate_fields_gone() stops counting steps, and again when it stops reading the entry after the write; unchanged, it passes. It checks all four fields and agrees with SPEC 'Lifting a gate'. 905 tests, 631 fixtures, ruff and the ledger check pass here. On Python 3.10 I saw the fixtures pass but not the suite's own result; the recorded cadence/precheck success at this head covers it. Merges cleanly with main.",
+   "by": "ao-ledgerboard-protected-read-td-470",
+   "to": "merge",
+   "head": "758e783b6199ac023f6a90b944726e2fb1710a16",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-470",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-25T15:30:18Z",
+    "ended": "2026-12-25T15:38:32Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 332795,
+      "cache_write": 62336,
+      "input": 14,
+      "output": 3161,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6285
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "07357354479158005ade05f857e6908e072f1ee258c9e40aef009e3a8b978edd"
+   },
+   "at": "2026-12-25T15:38:32Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-470": {}
  },
  "flow_hash": "07357354479158005ade05f857e6908e072f1ee258c9e40aef009e3a8b978edd",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "758e783b6199ac023f6a90b944726e2fb1710a16",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
