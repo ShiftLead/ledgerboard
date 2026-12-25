@@ -161,6 +161,49 @@ class PersonsOwn(unittest.TestCase):
         self.assertIn("**Blocked by:** decision (robin)\n", plan.changes["ledger/TD-001.md"])
 
 
+class Presses(unittest.TestCase):
+    """Who may press **Done…** and **Back to design…**, and which presses are refused (TD-429)."""
+
+    def presses(self, text: str, **kw):
+        """Each press, as ``(name, fn)``."""
+        return (("done_entry", lambda: L.done_entry(text, ledger(), today=TODAY, **kw)),
+                ("design_entry", lambda: L.design_entry(text, ledger(), today=TODAY, pickable=True, waits=False,
+                                                        **kw)))
+
+    def refused(self, message: str, text: str = entry(1), **kw):
+        for name, press in self.presses(text, **kw):
+            with self.subTest(press=name, **kw), self.assertRaisesRegex(L.Refused, message):
+                press()
+
+    def test_exactly_one_of_by_and_session_says_who_pressed(self):
+        for who in ({}, {"by": "pat", "session": "s"}):
+            self.refused("say who pressed", **who)
+
+    def test_a_session_name_of_two_words_is_not_who_pressed(self):
+        self.refused("a session's name is of .*, not 'two words'", session="two words")
+
+    def test_a_pr_that_is_not_the_forges_number_is_not_logged(self):
+        for pr in (0, -1, True, "7", 7.0):
+            with self.subTest(pr=pr), self.assertRaisesRegex(L.Refused, "a PR is the forge's number"):
+                L.design_entry(entry(1), ledger(), by="pat", pickable=True, waits=False, pr=pr, today=TODAY)
+
+    def test_design_writes_nothing_over_an_archived_parent_with_an_unknown_status(self):
+        files = {"ledger/README.md": ledger(),
+                 "ledger/TD-002.md": entry(2, "**Part of:** TD-001\n**Kind:** live-check\n"),
+                 "ledger/archive/TD-001.md": entry(1).replace("Open", "Paused")}
+        led = W.Ledger("ledger", files, v2=True)
+        with self.assertRaisesRegex(L.Refused, "a Status outside the closed set, so it takes no Log line"):
+            W.plan_design(led, "TD-002", by="pat", today=TODAY)
+
+    def test_a_covered_part_with_a_step_alone_is_refused_for_its_step(self):
+        parent = entry(1, "**Blocked by:** decision (pat)\n", "\n**Ask:** Build it?\n\n**Covers:** TD-002\n")
+        part = entry(2, "**Part of:** TD-001\n**Blocked by:** step (pat)\n", "\n**Step:** Send it.\n")
+        with self.assertRaisesRegex(L.Refused, "carries a step, which has its own Done"):
+            L.done_entry(part, ledger(), by="pat", parent=parent, today=TODAY)
+        with self.assertRaisesRegex(L.Refused, "waits on the person"):
+            L.design_entry(part, ledger(), by="pat", pickable=True, waits=False, parent=parent, today=TODAY)
+
+
 class Writers(unittest.TestCase):
     def test_a_step_gate_is_ordered_and_logged_as_a_gate(self):
         text = L.entry_text("TD-1", "x", {"Blocked by": "until 2026-02-01, step (pat)"}, {"Step": "Send it."},
