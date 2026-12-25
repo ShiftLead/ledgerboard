@@ -157,16 +157,18 @@ consumer's.
 
 **`Fields:`** — a ledger may declare its own fields' vocabularies once, on one preamble line before
 the first entry: `Fields: Owner = builder | designer; Kind = build | design-first`. A declared
-field's value outside its vocabulary is an error. The format's own fields are never redeclared: a part
-naming one is flagged and ignored. **An undeclared field**, neither the format's own nor on the line, is always
+field's value outside its vocabulary is an error, `Ask` excepted: declaring it says that the ledger holds its
+Ask in the header field, and a question is free words, so no value of it is checked. The line still lists a
+value for it, as for any field (`Ask = text`), which no reader reads. The format's own fields are never
+redeclared: a part naming one is flagged and ignored. **An undeclared field**, neither the format's own nor on the line, is always
 read, and its value is never validated. In a ledger that declares no field it is not flagged. In one that
 declares any, `check()` flags it (`undeclared-field`): an error on a new entry or one whose fields the edit
 changed (*An entry an edit changed*), ℹ on a standing one. The ledger writer refuses a write that makes the flag (*The ledger writer*, a
 gated write): a `new`, or a `set`, that brings such a field, and a `reopen` or a `renumber` of an entry that
 carries one, since under its new place or number the entry is new to the ledger. Declare the field first, or take it
 off a standing entry with `set`. No other write to a standing entry that carries one is refused for it. A field
-whose values are free cannot be declared, since the line takes only a list of values; in such a ledger, what it
-would say goes in the entry's body.
+whose values are free cannot be declared (`Ask`, above, apart), since the line takes only a list of values; in
+such a ledger, what it would say goes in the entry's body.
 
 **`Blocked by`** — comma-separated items: ids, each `TD-NNN` or `<repo>#TD-NNN` (another repo's
 entry; `<repo>` as below), then **gates** (v2.4), each one of
@@ -4644,6 +4646,11 @@ the Log line's `, lift closed`, built for TD-417 and in no release, are gone.
 item's header block that the reader takes nothing from into the Context of the entry the item goes to, where only the
 archived item file held it, and lists an open item whose `Closed` does not read, where it wrote over the line. No
 reading changes. An item already moved is not changed.
+
+**v4.2 checks no value of a declared `Ask`** (TD-448; *The ledger*, `Fields:`): a ledger that declares `Ask` can
+hold any question in the header field, so `set`, `new`, `ask` and `ask_entry()` write one that `check()` passes,
+where it flagged, and a writer refused, a question whose first word the line did not list. The line is written and
+read as before.
 
 ## Appendix: grammar
 
