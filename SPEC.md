@@ -3323,7 +3323,7 @@ a decision by one who may answer the gate it goes to (the gate's person, or any 
 `Answered by:` is `any`) is an `answered` line; a delegated decision keeps the delegated form. The **person has said**
 something on an item, in the rows above, where one of these has. A
 waiting-only decision is never `answered`: it logs `kept waiting` and writes `Asks again:` 30 days after it was given,
-or nothing where that day has passed. An answer given on or after the entry's *Not yet* takes its `Asks again:` off, and
+or nothing where that day has come. An answer given on or after the entry's *Not yet* takes its `Asks again:` off, and
 a *Not yet* of the item's writes the field only where it is not older than the entry's last. A reply or a decision by
 anyone else, on `People:` or not, is a note. So is each line of an item's Log that is no reply (no name before its
 words, or a second line of one), comments aside: *on the board's Log: <line>*. A `Hide until:` is not carried over: a note says *the board hid this until

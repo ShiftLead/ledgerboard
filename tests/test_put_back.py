@@ -11,6 +11,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import ledgerboard  # noqa: E402
 from ledgerboard import ledger, move_preamble, moved_since  # noqa: E402
 
 OLD, NEW = "a" * 40, "b" * 40
@@ -148,13 +149,41 @@ class PutBack(Repo):
                 got = moved_since(*({f"docs/{k}": v for k, v in t.items()} for t in (then, now)))
                 self.assertEqual(got, [{"what": "entry", "id": "TD-001", "change": change}])
 
+    def test_an_item_on_one_side_alone_still_has_its_entry_compared(self):
+        iid, name = "2026-01-05-00000003", "user_attention/2026-01-05-00000003.md"
+        other = {**self.THEN, "ledger/TD-002.md": entry("TD-002", owner="person")}
+        asked = {name: item("Check the import ran.", context="TD-002")}
+        for change, then, now in (("added", self.THEN, {**other, **asked}), ("gone", {**self.THEN, **asked}, other)):
+            with self.subTest(item=change):
+                got = moved_since(*({f"docs/{k}": v for k, v in t.items()} for t in (then, now)))
+                self.assertEqual(got, [{"what": "item", "id": iid, "change": change},
+                                       {"what": "entry", "id": "TD-002", "change": "changed"}])
+
     def test_an_owner_that_changed_since_takes_the_group_back(self):
         head = self.move(self.THEN, "TD-011")
         now = {**self.THEN, "ledger/TD-001.md": entry("TD-001", owner="grinder")}
-        got = self.put_back(self.THEN, head, now)
+        # a real rebase keeps both sides here: what the move wrote on the entry, and the new owner
+        head["ledger/TD-001.md"] = head["ledger/TD-001.md"].replace("**Owner:** person", "**Owner:** grinder")
+        got = self.put_back(self.THEN, head, now, settled=["ledger/TD-001.md"])
+        self.assertEqual(got["entries"], ["TD-001", "TD-011"])
         self.assertEqual(sorted(got["items"]), ["2026-01-05-00000001", "2026-01-06-00000002"])
         self.assertEqual(self.read("ledger/TD-001.md"), now["ledger/TD-001.md"])
-        self.assertNotIn("ledger/TD-011.md", files(self.work))
+        after = files(self.work)
+        self.assertNotIn("ledger/TD-011.md", after)
+        for name in ("user_attention/2026-01-05-00000001.md", "user_attention/2026-01-06-00000002.md"):
+            self.assertEqual(after[name], now[name])
+
+    def test_an_entry_that_named_the_item_or_the_made_entry_before_the_move_stays_out_of_the_group(self):
+        name = "user_attention/2026-01-06-00000002.md"
+        for said, more in (("the item, in its Log", "\n**Log:**\n- 2026-01-04: see 2026-01-06-00000002\n"),
+                           ("the made entry, in its text", "\n**Context:** TD-011 is the next id.\n")):
+            with self.subTest(said):
+                then = {**self.THEN, "ledger/TD-002.md": entry("TD-002", more=more)}
+                head = self.move(then, "TD-011")
+                head["ledger/TD-002.md"] += "\n**Note:** The branch's own.\n"
+                got = self.put_back(then, head, {**then, name: then[name].replace("ran", "has run")})
+                self.assertEqual(got["entries"], ["TD-001", "TD-011"])
+                self.assertEqual(self.read("ledger/TD-002.md"), head["ledger/TD-002.md"])
 
     def test_an_entry_only_a_closed_copy_goes_by_is_in_the_items_group(self):
         iid = "2026-01-05-00000001"
@@ -367,6 +396,22 @@ class Lines(Repo):
         self.take()
         self.assertNotIn("People", self.read("user_attention/README.md"))
 
+    def test_the_same_names_and_grants_in_another_order_say_the_same(self):
+        lay(self.work, {"ledger/README.md": f"# Ledger\n\nLedgerboard: 4\nMoved from: {OLD}\nPeople: robin, pat\n"
+                                            "Delegates: aide for Robin (rank); helper for Pat (build, rank)\n",
+                        "user_attention/README.md": BOARD.replace("Pat", "Pat, Robin")
+                                                    + "Delegates: helper for Pat (rank, build); aide for Robin (rank)\n"})
+        self.take()
+        self.assertEqual(self.read("user_attention/README.md"), "# Board\n\nLedgerboard: 3\n")
+
+    def test_differing_grants_are_refused_and_nothing_is_written(self):
+        for held in ("helper for Pat (build)", "aide for Pat (rank)", "helper for Robin (rank)"):
+            with self.subTest(ledger=held):
+                self.moved("Delegates: helper for Pat (rank)\n", f"Delegates: {held}\n")
+                before = files(self.work)
+                self.assertIn("say different things", self.take(code=1)["refused"])
+                self.assertEqual(files(self.work), before)
+
     def test_a_board_with_no_people_line_is_refused(self):
         lay(self.work, {"ledger/README.md": f"# Ledger\n\nLedgerboard: 4\nMoved from: {OLD}\n",
                         "user_attention/README.md": "# Board\n\nLedgerboard: 3\n"})
@@ -419,6 +464,14 @@ class TwoPeople(Repo):
         got = self.put_back(self.THEN, head, self.THEN)
         self.assertEqual((got["differs"], got["entries"]), ([], ["TD-011"]))
         self.assertNotIn("ledger/TD-011.md", files(self.work))
+
+    def test_a_part_stays_where_the_entry_it_left_is_as_the_move_wrote_it(self):
+        self.declare(self.THEN)
+        self.parted("TD-011")
+        head = files(self.work)
+        got = self.put_back(self.THEN, head, self.THEN)
+        self.assertEqual((got["differs"], got["entries"], got["items"]), ([], [], []))
+        self.assertEqual(self.read("ledger/TD-011.md"), head["ledger/TD-011.md"])
 
     def test_a_part_goes_back_with_the_entry_it_left_though_that_entry_no_longer_names_it(self):
         self.declare(self.THEN)
@@ -478,6 +531,55 @@ class NoBoardThere(Repo):
             self.assertEqual(files(self.work), head)
 
 
+class Arguments(Repo):
+    """What ``take-board`` and its ``--put-back`` refuse of their arguments and directories: exit 2, nothing written."""
+
+    def setUp(self):
+        super().setUp()
+        self.head = self.move(PutBack.THEN, "TD-011")
+        lay(self.tmp / "then", PutBack.THEN)
+        lay(self.tmp / "now", PutBack.THEN)
+
+    def unusable(self, *argv):
+        why = self.run_("take-board", *argv, code=2)["unusable"]
+        self.assertEqual(files(self.work), self.head)
+        return why
+
+    def back(self, *more, ledger_="ledger", board="user_attention"):
+        return ("--put-back", "--ledger", ledger_, "--board", board, "--then", str(self.tmp / "then"),
+                "--now", str(self.tmp / "now"), "--moved-from", NEW, *more)
+
+    def test_then_and_now_each_hold_a_ledger_directory(self):
+        for side in ("then", "now"):
+            with self.subTest(side=side):
+                lay(self.tmp / side, {"user_attention/README.md": BOARD})
+                self.assertIn(f"{self.tmp / side / 'ledger'}: no ledger directory", self.unusable(*self.back()))
+                lay(self.tmp / side, PutBack.THEN)
+
+    def test_put_back_takes_the_ledger_and_board_as_relative_paths(self):
+        for given in ({"ledger_": str(self.work / "ledger")}, {"board": str(self.work / "user_attention")}):
+            with self.subTest(**given):
+                self.assertIn("as a relative path", self.unusable(*self.back(**given)))
+
+    def test_put_back_takes_neither_id_nor_own(self):
+        for more in (("--id", "TD-012"), ("--own", "2026-01-05-00000001")):
+            with self.subTest(given=more[0]):
+                self.assertIn("neither --id nor --own", self.unusable(*self.back(*more)))
+
+    def test_put_back_takes_then_now_and_moved_from_together(self):
+        for left_out in ("--then", "--now", "--moved-from"):
+            with self.subTest(left_out=left_out):
+                argv = list(self.back())
+                del argv[argv.index(left_out):argv.index(left_out) + 2]
+                self.assertIn("--put-back takes", self.unusable(*argv))
+
+    def test_a_plain_take_board_takes_none_of_put_backs(self):
+        for more in (("--then", str(self.tmp / "then")), ("--now", str(self.tmp / "now")), ("--moved-from", NEW)):
+            with self.subTest(given=more[0]):
+                self.assertIn("go with --put-back",
+                              self.unusable("--ledger", "ledger", "--board", "user_attention", *more))
+
+
 class Before(Repo):
     def lay_(self, readme):
         lay(self.work, {"ledger/README.md": readme, "user_attention/README.md": BOARD,
@@ -490,6 +592,32 @@ class Before(Repo):
     def test_take_board_refuses_while_migrate_body_has_something_to_do(self):
         self.lay_(f"# Ledger\n\nLedgerboard: 4\nMoved from: {OLD}\n")
         self.assertIn("migrate-body still has TD-001.md", self.take(code=1)["refused"])
+
+    def test_take_board_refuses_while_a_not_yet_is_unwritten(self):
+        said = ('\n**Log:**\n- 2026-01-02: gate added: decision (Pat)\n'
+                '- 2026-01-05: kept waiting: decision (Pat) — by Pat; answer "Not yet"\n')
+        ask = "\n**Ask:** Should it ship?\n\n**Answers:** Go (default) — I ship it | Hold: <why> — I wait\n"
+        self.lay_(f"# Ledger\n\nLedgerboard: 4\nMoved from: {OLD}\n")
+        (self.work / "ledger/TD-001.md").write_text(entry("TD-001", gate="**Blocked by:** decision (Pat)\n",
+                                                          more=ask + said))
+        before = files(self.work)
+        self.assertIn("migrate-body still has TD-001.md", self.take(code=1)["refused"])
+        self.assertEqual(files(self.work), before)
+
+    def test_take_board_refuses_over_an_entry_migrate_body_refuses(self):
+        self.lay_(f"# Ledger\n\nLedgerboard: 4\nMoved from: {OLD}\n")
+        (self.work / "ledger/TD-001.md").write_text(entry("TD-001", more="\n```\nnever closed\n"))
+        self.assertIn("fence-open", self.migrate(code=1)["refused"][0]["why"])
+        before = files(self.work)
+        self.assertIn("migrate-body still has TD-001.md", self.take(code=1)["refused"])
+        self.assertEqual(files(self.work), before)
+
+    def test_moved_from_takes_7_to_64_lower_case_hex_digits(self):
+        for commit in ("0123abc", "f" * 64):
+            self.assertIn(f"Moved from: {commit}\n", ledgerboard.write_moved_from("# Ledger\n", commit))
+        for commit in ("0123ab", "f" * 65, "0123ABC", "0123abg", "0123abc ", "", None):
+            with self.subTest(commit=commit), self.assertRaisesRegex(ledgerboard.Refused, "7 to 64 hex digits"):
+                ledgerboard.write_moved_from("# Ledger\n", commit)
 
     def test_moved_from_is_written_below_4_and_left_alone_after(self):
         self.lay_("# Ledger\n\nLedgerboard: 2\n")

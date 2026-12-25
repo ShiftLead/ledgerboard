@@ -1737,8 +1737,6 @@ def plan_migrate_body(led: Ledger, ids: Sequence[str] = (), *, takes: Sequence[t
     fields = tuple(declared(text)[0])
     moved = format_major(text) >= MOVED_MAJOR
     if moved and board is not None:
-        if not led.v2:
-            raise Unusable("--board: a repo moves from a ledger directory; run split first")
         there, readme = os.path.join(board, BOARD_README), _join(led.path, LEDGER_README)
         if not os.path.isfile(there):
             raise Unusable(f"{there}: no board README")
@@ -1779,8 +1777,6 @@ def plan_migrate_body(led: Ledger, ids: Sequence[str] = (), *, takes: Sequence[t
                        "parted onto: take them, and give each as --id TD-n [NONCE]")
     info = {"entries": len(paths), "migrated": list(changes), "refused": refused}
     if moved_from_commit is not None and moved_from(text) is None:
-        if not led.v2:
-            raise Unusable("--moved-from: a repo moves from a ledger directory; run split first")
         if moved:
             raise Unusable(f"--moved-from: the ledger declares {MOVED_MAJOR} and has no Moved from: line, which is "
                            "written while it declares less: take the declaration off, run this, and declare it again")
@@ -1801,8 +1797,6 @@ def plan_take_board(led: Ledger, board: str, *, takes: Sequence[tuple[str, str |
     files, all in one write. Refused, nothing written, where ids are wanting. ``Plan.info`` holds ``rows``,
     ``listed`` (left for the session) and ``unused`` (ids given and not used)."""
     _writable(led)
-    if not led.v2:
-        raise Unusable("take-board moves a board onto a ledger directory; run split first")
     text, _ = led.texts()
     day = _today(today)
     also = _also(also, led)
