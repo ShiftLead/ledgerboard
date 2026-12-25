@@ -3171,7 +3171,8 @@ about (or none), the person, the question and the answer's words, and writes the
 
 **The endings `; no board item`, `; board <repo>` and `; shared board item left open` are written no more** in a
 moved ledger: `lift` and `set` refuse `--board`, `--no-board-item` and `--shared-item` there. Old lines are still
-read. In a moved ledger `set` also refuses to drop a `step`: it comes off by `answer` or `applied`.
+read. In a moved ledger `set` also refuses to drop a `step`: it comes off by `answer`, with the person's words; by
+`applied`, once their answer was acted on; or, a plain step, by `found`, once a session has verified it done.
 
 ### Closing by hand and sending back to design (v4.0)
 

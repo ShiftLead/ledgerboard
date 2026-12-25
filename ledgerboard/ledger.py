@@ -1018,8 +1018,9 @@ def _moved_set(led: Ledger, text: str, fields: Mapping[str, str], suffix: str | 
     now = {p.lower() for p in parse_gates(value, moved=True)["steps"]}
     gone = [p for p in parse_gates(entries(text)[0]["blocked_raw"], moved=True)["steps"] if p.lower() not in now]
     if gone:
-        raise Refused(f"set does not drop step ({gone[0]}): it comes off by answer, or by applied once its answer "
-                      "was acted on")
+        raise Refused(f"set does not drop step ({gone[0]}): it comes off by answer, with the person's words; by "
+                      "applied, once their answer was acted on; or, a plain step, by found, once a session has "
+                      "verified it done")
 
 
 # -- asking, stepping and answering (v4.0), each one write to one entry ------------------------------------
