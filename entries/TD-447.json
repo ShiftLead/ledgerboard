@@ -2,17 +2,18 @@
  "id": "TD-447",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-447",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-447",
  "pr": 806,
- "entered_at": "2026-12-25T03:12:47Z",
+ "entered_at": "2026-12-25T03:18:40Z",
  "counts": {
   "build:work-pushed": 2,
-  "review:changes-wanted": 1
+  "review:changes-wanted": 1,
+  "review:ship": 1
  },
- "moves": 3,
- "offers": 1,
+ "moves": 4,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -20,9 +21,9 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "ba9e88676f9df2871bae0ecac598a07a9e89659a",
+   "head": "d6a17fcd1c8a2d9ce244bfb1637998d309c0d5a5",
    "stage": "review",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -152,6 +153,59 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-25T03:12:47Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at d6a17fcd. Ready: the four findings of the review at ba9e8867 are all fixed, and the code agrees with SPEC and ShiftLead \u00a74.4b on each refusal. Four findings, none blocking. 1. No fixture now notices the rule that only an unlisted person's gate may be replaced. With `unlisted and` taken out of `_move_tripwire()`'s exception, every gates fixture still passes: in \"a move that replaces a listed person's gate\" the gate that stays (pat's) already stood at the base, so the new \"one the base did not hold\" test flags it first. The code is right; a head that puts a new listed person's gate in place of a listed one's would pin it. 2. No fixture has a one-file base (`docs/technical_debt.md`) for a move: with `or LEDGER_V1_PATH in base_tree` taken out, the gates fixtures still pass. Tried by hand, the code is right (`move-board` is returned). 3. An entry that a move both parts and gives another number is refused wrongly: base TD-001 with pat's and robin's gates, head TD-005 with pat's and TD-002 `Part of` TD-005 with robin's gives `tripwire-move` for robin's. `_parted_from()` compares the parent with the base's number only, though SPEC allows both. It is rare, and it refuses rather than letting a gate go. 4. A repo with a board but no ledger, whose pull request adds a ledger at 4, now passes with a `decide` item still on the board, which nobody would then read. This follows the design's words on a new ledger, so it is a gap to weigh there, not a fault of this change. Checked: 727 unit tests OK, 631 fixture checks pass, ruff clean; 18 conditions of the new code taken out one at a time against the gates fixtures, 16 noticed, the other two being findings 1 and 2. It merges cleanly with main as it stands.",
+   "by": "ao-ledgerboard-review-td-447",
+   "to": "protected-read",
+   "head": "d6a17fcd1c8a2d9ce244bfb1637998d309c0d5a5",
+   "findings": {
+    "all": 4,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-447",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-25T03:13:38Z",
+    "ended": "2026-12-25T03:18:40Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 476233,
+      "cache_write": 78740,
+      "input": 14,
+      "output": 7345,
+      "turns": 7,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.8722
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-6": {
+      "input": 30,
+      "output": 12444,
+      "cache_read": 1288550,
+      "cache_write": 108279,
+      "turns": 14,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.3729
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-25T03:18:40Z"
   }
  ],
  "intent": null,
