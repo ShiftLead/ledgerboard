@@ -9,10 +9,11 @@ PATH = "docs/ledger/TD-001.md"
 BASE = {"docs/ledger/README.md": "# Ledger\n\nLedgerboard: 2\n", PATH: ENTRY}
 
 
-def verdict(n: int = 1, day: str = "2026-01-15", merged: str = "2026-01-15") -> dict:
+def verdict(n: int = 1, day: str = "2026-01-15", merged: str = "2026-01-15",
+            commits: object = 1) -> dict:
     head = {**BASE, PATH: L.lift_gate(ENTRY, "until 2026-01-10", "host", today=day)}
-    return L.sweep_lifts_verdict(BASE, head, [PATH], L.sweep_subject("2026-01-15", n), 1, "2026-01-15", merged,
-                                 "acme/widgets")
+    return L.sweep_lifts_verdict(BASE, head, [PATH], L.sweep_subject("2026-01-15", n), commits, "2026-01-15",
+                                 merged, "acme/widgets")
 
 
 class SweepLifts(unittest.TestCase):
@@ -32,6 +33,24 @@ class SweepLifts(unittest.TestCase):
     def test_a_log_line_dated_after_the_merge(self):
         self.assertTrue(verdict(day="2026-01-16", merged=None)["carve_out"])
         self.assertEqual(verdict(day="2026-01-16")["review"][0][0], "sweep-log-date")
+
+    def test_merged_before_created_is_refused(self):
+        with self.assertRaisesRegex(L.Refused, "is before created_at"):
+            verdict(merged="2026-01-14")
+
+    def test_commits_that_are_no_count_are_refused(self):
+        for commits in (True, False, -1, 1.0, "1", None):
+            with self.subTest(commits=commits), self.assertRaisesRegex(L.Refused, "commit count"):
+                verdict(commits=commits)
+
+    def test_a_v1_ledger_is_named_before_its_files(self):
+        # a v1 ledger has no entry files, so without its own reason the PR's one file would fail `sweep-files`
+        path = "docs/technical_debt.md"
+        base = {path: "# Technical debt\n\n" + ENTRY}
+        head = {path: base[path] + "\nchanged\n"}
+        got = L.sweep_lifts_verdict(base, head, [path], L.sweep_subject("2026-01-15", 1), 1, "2026-01-15",
+                                    "2026-01-15", "acme/widgets")
+        self.assertEqual((got["carve_out"], [k for k, _ in got["review"]]), (False, ["sweep-v1"]))
 
 
 if __name__ == "__main__":
