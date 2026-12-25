@@ -215,6 +215,22 @@ class PersonsOwn(unittest.TestCase):
         self.assertIn("**Blocked by:** decision (robin)\n", out)
         self.assertIn(kept, out)
 
+    def test_a_decision_taken_off_beside_a_step_keeps_what_was_written_with_them(self):
+        readme = "# Ledger\n\nLedgerboard: 4\nPeople: pat, robin\n"
+        kept = "**Due:** 2026-02-01\n**Asks again:** 2026-01-20\n**Doer:** infra\n**Scope:** docs\n"
+        text = entry(1, f"**Blocked by:** decision (robin), step (pat)\n{kept}", self.STEP)
+        led = W.Ledger("ledger", {"ledger/README.md": readme, "ledger/TD-001.md": text}, v2=True)
+        left = {"Blocked by": "step (pat)"}
+        writes = (
+            ("lift", lambda: W.plan_lift(led, "TD-001", "decision (robin)", "robin", answer="Go", today=TODAY)),
+            ("set", lambda: W.plan_edit(led, "set", "TD-001", fields=left, by="robin", today=TODAY)))
+        for name, write in writes:
+            with self.subTest(write=name):
+                out = write().changes["ledger/TD-001.md"]
+                self.assertIn("**Blocked by:** step (pat)\n", out)
+                for line in kept.splitlines(keepends=True):
+                    self.assertIn(line, out)
+
     def test_a_last_step_found_done_leaves_an_entry_with_another_gate_open(self):
         readme = "# Ledger\n\nLedgerboard: 4\nPeople: pat, robin\n"
         text = entry(1, "**Blocked by:** decision (robin), step (pat)\n", "\n**Last step:** Send it.\n")
