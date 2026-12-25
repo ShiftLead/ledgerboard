@@ -211,6 +211,25 @@ class Moved(unittest.TestCase):
                     self.assertNotIn("Asks again", text)
                 os.chdir("/")
 
+    def test_asks_again_is_not_written_over_the_field_or_where_an_answer_stands(self):
+        field = ("ledger/TD-001.md", "**Blocked by:** decision (Pat)\n",
+                 "**Blocked by:** decision (Pat)\n**Asks again:** 2026-01-20\n")
+        nothing = ("ledger/README.md", "People: Pat, Robin\n", "People: Pat, Robin\nNot answers: Say again\n")
+
+        def answered(words):
+            line = "- 2026-01-05: kept waiting:"
+            return ("ledger/TD-001.md", line,
+                    f'- 2026-01-04: answered: decision (Pat) — by Pat; answer "{words}"\n{line}')
+
+        for name, edits, days in (("the field", (field,), ["2026-01-20"]),
+                                  ("an answer", (answered("Go"),), []),
+                                  ("an answer that answers nothing", (nothing, answered("Say again")),
+                                   ["2026-02-04"])):
+            with self.subTest(name):
+                self.assertEqual(self.run_writer(*self.lay("migrate_not_yet", *edits))[0], 0)
+                got = Path("ledger/TD-001.md").read_text("utf-8")
+                self.assertEqual(re.findall(r"^\*\*Asks again:\*\* (.*)$", got, re.M), days)
+
     def test_a_not_yet_on_a_parted_gate_outlasts_an_earlier_reply(self):
         self.assertEqual(self.run_case("migrate_parts_not_yet")[0], 0)
         Path("user_attention").mkdir()
@@ -455,6 +474,37 @@ class Written(unittest.TestCase):
                             open_entry("TD-001", answers="**Answers:** Go — I ship it | Hold: <why> — I wait\n\n"))
         self.assertIn("**Answers:** Go (default) — I ship it | Hold: <why> — I wait\n", text)
         self.assertNotIn("The board item offered", text)
+
+    def test_the_items_recommended_keeps_one_label_where_the_entry_marks_another_answer(self):
+        item = self.question("**Answers:** Go (default) — I ship it | Hold — I wait",
+                             detail="- **Recommended:** Go — it is tested\n")
+        marks_hold = "**Answers:** Go — I ship it | Hold (default) — I wait\n\n"
+        for name, own, line in (
+                ("none of its own", "", "**Recommended:** Go — it is tested\n"),
+                ("its own", "**Recommended:** wait for the audit\n\n",
+                 "The board item recommended: Go — it is tested\n")):
+            with self.subTest(name), tempfile.TemporaryDirectory() as d:
+                os.chdir(d)
+                text = self.written("TD-001", item, open_entry("TD-001", own, answers=marks_hold))
+                self.assertIn(line, text)
+                self.assertNotIn("Go — Go", text)
+                os.chdir("/")
+
+    def test_a_recommended_written_without_its_label_is_kept_with_it(self):
+        item = self.question("**Answers:** Go (default) — I ship it | Hold — I wait",
+                             detail="- **Recommended:** Good coverage — it is tested\n")
+        text = self.written("TD-001", item, open_entry(
+            "TD-001", "**Recommended:** wait for the audit\n\n",
+            answers="**Answers:** Go — I ship it | Hold (default) — I wait\n\n"))
+        self.assertIn("The board item recommended: Go — Good coverage — it is tested\n", text)
+
+    def test_the_default_the_item_brings_to_an_entry_leads_its_recommended_too(self):
+        text = self.written(
+            "TD-001", self.question("**Answers:** Go (default) — I ship it | Hold — I wait",
+                                    detail="- **Recommended:** Go — it is tested\n"),
+            open_entry("TD-001", "**Recommended:** it is tested\n\n", answers=""))
+        self.assertIn("**Answers:** Go (default) — I ship it | Hold — I wait\n", text)
+        self.assertNotIn("The board item", text)
 
     def test_answers_an_entry_cannot_offer_leave_the_item_listed(self):
         entry = open_entry("TD-001", answers="")
