@@ -14,7 +14,7 @@
  },
  "moves": 5,
  "offers": 1,
- "waits": "merging",
+ "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -317,7 +317,7 @@
   }
  ],
  "intent": null,
- "closed_at": null,
+ "closed_at": "2026-12-25T09:29:03Z",
  "spent_before": {
   "ao-ledgerboard-build-td-397": {
    "claude-sonnet-5-6": {
