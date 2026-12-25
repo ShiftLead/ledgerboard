@@ -480,6 +480,11 @@
   ],
   "tripwire": []
  },
+ "a move that renumbers an entry, logs a line of its gate and keeps it with no sentence": {
+  "flags": [],
+  "refused": [],
+  "tripwire": []
+ },
  "a move that replaces a listed person's gate": {
   "flags": [],
   "refused": [],
@@ -900,6 +905,11 @@
     "TD-001 is archived with decision (pat) with no answer logged — a person's gate goes by their own answer, by gate applied once they have answered, or a plain step by gate found done"
    ]
   ]
+ },
+ "an entry renumbered with a new line of its gate, which had no sentence": {
+  "flags": [],
+  "refused": [],
+  "tripwire": []
  },
  "an entry with a question, its file deleted": {
   "flags": [],

@@ -10329,8 +10329,9 @@ def _moved_additions(base: _Tree, head: _Tree) -> list[tuple[str, str]]:
         text = head.live[num]
         e = _record(text)
         was = base.live.get(num)
-        if was is None:
-            was = _twin(num, text, base.live, head)
+        if was is None:  # renumbered: matched as tripwire() matches it, so a gate line it has gained is no bar
+            was = _twin(num, text, base.live, head) or next(
+                (t for n, t in sorted(base.live.items()) if _number_at_head(base, head, n) == num), None)
         kept = None  # the head's copy of the entry this one was parted from
         if was is None and base.major < MOVED_MAJOR and (parted := _parted_from(head, base, num)):
             was, kept = base.live[parted[0]], head.live.get(parted[1])
