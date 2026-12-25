@@ -2,22 +2,29 @@
  "id": "TD-471",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-471",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-471",
  "pr": 855,
- "entered_at": "2026-12-25T16:29:19Z",
+ "entered_at": "2026-12-25T16:34:57Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "6132253fbe62b684391b3b1706e3b4dfbf3b7d07",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "07357354479158005ade05f857e6908e072f1ee258c9e40aef009e3a8b978edd"
    },
    "at": "2026-12-25T16:29:19Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 6132253f. All three findings of TD-471 are held. In a copy I changed the item-answers check, the default's label check (three ways), the Recommended strip, and the Asks again guards (field, standing answer, Not answers) one at a time: each fails tests/test_move.py. An item with no answer an entry can offer, on a part with the plain answers, is held by existing tests, as the pull request says. Full suite 908 OK, fixtures 631 passed, ruff and the ledger check clean. One minor finding, not blocking: at ledgerboard/__init__.py:13116, reading the new text only where answers are written (the first survivor the pull request lists) still passes. The difference is real: an item whose Lifts names an answer it does not offer is now left listed while the run goes on, and with that change take-board refuses the whole run. A case with such a Lifts onto an entry with answers and no Lifts would hold it.",
+   "by": "ao-ledgerboard-review-td-471",
+   "to": "protected-read",
+   "head": "6132253fbe62b684391b3b1706e3b4dfbf3b7d07",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-471",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-25T16:30:11Z",
+    "ended": "2026-12-25T16:34:57Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 279462,
+      "cache_write": 71840,
+      "input": 10,
+      "output": 4802,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.7267
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "07357354479158005ade05f857e6908e072f1ee258c9e40aef009e3a8b978edd"
+   },
+   "at": "2026-12-25T16:34:57Z"
   }
  ],
  "intent": null,
