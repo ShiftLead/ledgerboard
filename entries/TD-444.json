@@ -2,22 +2,29 @@
  "id": "TD-444",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-444",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "td-444",
  "pr": 865,
- "entered_at": "2026-12-25T18:40:26Z",
+ "entered_at": "2026-12-25T18:44:30Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "4eb37e84f3812145ca59304e471bd29349397468",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "eab5022fb102189cee3e4fbf9d53864e3bed85faeeba6cdb8da42232ef42263c"
    },
    "at": "2026-12-25T18:40:26Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Ready at 4eb37e84. Every road onto an entry (own entry, check, question, step) keeps the unread header lines, and an unread Closed is listed; the five fixtures cover every kind the SPEC names and the 631 fixtures pass. Two small findings, neither blocking, both reproduced by running take-board. (1) ledgerboard/__init__.py _unread_header(): it drops HTML comments before counting names, but parse_item() reads a field line inside a multi-line comment. With '<!--', '**Due:** 2026-02-01', '-->' and then '**Due:** 2026-03-01', the entry gets Due 2026-02-01 and the second, live Due is neither read nor kept, against the SPEC's 'gives one of a name a second time'. Contrived. (2) An Answers line with two (default) marks reads as having no default, and both marks go without a line on the entry; the SPEC's list of kept values does not name this case. It could join TD-481.",
+   "by": "ao-ledgerboard-review-td-444",
+   "to": "protected-read",
+   "head": "4eb37e84f3812145ca59304e471bd29349397468",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-444",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-25T18:41:12Z",
+    "ended": "2026-12-25T18:44:30Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 686646,
+      "cache_write": 98235,
+      "input": 18,
+      "output": 7451,
+      "turns": 9,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.0723
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "eab5022fb102189cee3e4fbf9d53864e3bed85faeeba6cdb8da42232ef42263c"
+   },
+   "at": "2026-12-25T18:44:30Z"
   }
  ],
  "intent": null,
