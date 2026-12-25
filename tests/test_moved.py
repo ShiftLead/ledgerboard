@@ -4,6 +4,7 @@ writers log."""
 import unittest
 
 import ledgerboard as L
+from ledgerboard import ledger as W
 
 TODAY = "2026-01-15"
 
@@ -117,6 +118,47 @@ class WriterRefusals(unittest.TestCase):
         for name in ("ask_entry", "step_entry", "answer_entry", "done_entry", "design_entry"):
             with self.subTest(writer=name), self.assertRaisesRegex(L.Refused, "has no `People:` line"):
                 self.writers()[name](entry(1) if name == "design_entry" else text, led)
+
+
+class PersonsOwn(unittest.TestCase):
+    """What keeps a session from taking off what is the person's (TD-430)."""
+
+    STEP = "\n**Step:** Send it.\n"
+
+    def found(self, text: str, by: str = "s", gate: str | None = None):
+        return L.found_gate(text, ledger(people="pat, robin"), by, "done", today=TODAY, gate=gate)
+
+    def test_below_4_an_entry_with_a_decision_is_archived_as_before(self):
+        one = entry(1, "**Blocked by:** decision (pat)\n")
+        self.assertEqual(L.archive_plan(ledger(one, major=2), "", "TD-001"), {"successor": None, "rewire": []})
+        with self.assertRaisesRegex(L.Refused, "the question is theirs"):
+            L.archive_plan(ledger(one), "", "TD-001")
+
+    def test_a_step_with_answers_or_lifts_alone_is_a_look(self):
+        for lead in ("**Answers:** Works | Not right: <what>", "**Lifts:** Works"):
+            text = entry(1, "**Blocked by:** step (pat)\n", f"{self.STEP}\n{lead}\n")
+            with self.subTest(lead=lead), self.assertRaisesRegex(L.Refused, "is a look"):
+                self.found(text)
+
+    def test_found_takes_no_session_name_of_two_words(self):
+        with self.assertRaisesRegex(L.Refused, "who found it, 'two words', is a session's name"):
+            self.found(entry(1, "**Blocked by:** step (pat)\n", self.STEP), by="two words")
+
+    def test_found_of_one_of_two_gates_keeps_what_was_written_with_them(self):
+        kept = "**Due:** 2026-02-01\n**Asks again:** 2026-01-20\n**Doer:** infra\n**Scope:** docs\n"
+        text = entry(1, f"**Blocked by:** decision (robin), step (pat)\n{kept}", self.STEP)
+        out, _ = self.found(text, gate="step (pat)")
+        self.assertIn("**Blocked by:** decision (robin)\n", out)
+        self.assertIn(kept, out)
+
+    def test_a_last_step_found_done_leaves_an_entry_with_another_gate_open(self):
+        readme = "# Ledger\n\nLedgerboard: 4\nPeople: pat, robin\n"
+        text = entry(1, "**Blocked by:** decision (robin), step (pat)\n", "\n**Last step:** Send it.\n")
+        led = W.Ledger("ledger", {"ledger/README.md": readme, "ledger/TD-001.md": text}, v2=True)
+        plan = W.plan_found(led, "TD-001", "done", "s", gate_="step (pat)", today=TODAY)
+        self.assertFalse(plan.info["archived"])
+        self.assertEqual(list(plan.changes), ["ledger/TD-001.md"])
+        self.assertIn("**Blocked by:** decision (robin)\n", plan.changes["ledger/TD-001.md"])
 
 
 class Writers(unittest.TestCase):
