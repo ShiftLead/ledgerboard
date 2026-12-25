@@ -276,6 +276,152 @@ class Moved(unittest.TestCase):
                     self.assertEqual(self.run_writer("--check", "--ledger", "ledger", "--json")[0], 0)
                 os.chdir("/")
 
+def open_entry(tid, more="", *, answers=None, owner="grinder", gate="decision (Pat)", part_of=None):
+    """An open entry of a moved ledger; with ``answers`` (their lines, "" for none) it asks the export's question."""
+    head = [f"## {tid}: Ship the export", "", "**Priority:** High", "**Type:** feature", "**Added:** 2026-01-02",
+            f"**Owner:** {owner}", "**Kind:** build", "**Status:** Open",
+            *([f"**Blocked by:** {gate}"] if gate else []), *([f"**Part of:** {part_of}"] if part_of else [])]
+    asks = "" if answers is None else f"**Ask:** Should the export ship now?\n\n{answers}"
+    log = f"\n**Log:**\n- 2026-01-02: gate added: {gate}\n" if gate else ""
+    return "\n".join(head) + f"\n\n**Why:** It is wanted.\n\n{asks}{more}**Fix:** Write it.\n{log}"
+
+
+def board_item(words, *fields, detail=""):
+    return (f"## {words}\n\n**Added:** 2026-01-05\n" + "".join(f"{f}\n" for f in fields)
+            + (f"\n{detail}" if detail else ""))
+
+
+OFFERED = "**Answers:** Go (default) — I ship it | Hold: <why> — I wait\n\n"
+
+
+class Written(unittest.TestCase):
+    """What a moved item writes onto an entry: what only the item has, and what differs (SPEC *Moving a repo*)."""
+
+    setUp, run_writer = Moved.setUp, Moved.run_writer
+
+    def take(self, item, *entries, ids=()):
+        files = {"ledger/README.md": "# Ledger\n\nLedgerboard: 4\nMoved from: 0123abc\nPeople: Pat\n"
+                                     "Fields: Owner = grinder | person; Kind = build | live-check\n",
+                 "user_attention/README.md": "# Board\n\nLedgerboard: 3\n",
+                 "user_attention/2026-01-05-00000001.md": item}
+        files.update({f"ledger/TD-{n:03}.md": t for n, t in enumerate(entries, 1)})
+        for rel, text in files.items():
+            Path(rel).parent.mkdir(parents=True, exist_ok=True)
+            Path(rel).write_text(text, "utf-8")
+        return self.run_writer("take-board", "--board", "user_attention", "--ledger", "ledger", "--today", "2026-01-15",
+                               "--json", *(a for i in ids for a in ("--id", i)))
+
+    def written(self, tid, item, *entries, ids=()):
+        code, got = self.take(item, *entries, ids=ids)
+        self.assertEqual((code, got["listed"]), (0, []), got)
+        return Path(f"ledger/{tid}.md").read_text("utf-8")
+
+    def test_a_question_of_its_own_keeps_what_has_no_other_place(self):
+        text = self.written("TD-011", board_item(
+            "Decide the export colour.", "**Kind:** decide", "**Answers:** Blue — it is painted blue",
+            "**Parts:** TD-9, TD-10", "**Doer:** team core",
+            detail="- **Question:** Which colour should the export be?\n"), ids=["TD-11"])
+        self.assertIn("**Ask:** Which colour should the export be?\n", text)
+        self.assertIn("**Context:** The board item's words: Decide the export colour.\n"
+                      "The board offered: Blue — it is painted blue\n"
+                      "The board item's Parts: TD-9, TD-10\n"
+                      "The board item's Doer: team core\n"
+                      "Moved from board item 2026-01-05-00000001\n", text)
+        self.assertIn("**Answers:** Go | Not yet\n", text)
+
+    def test_a_step_of_its_own_keeps_the_answers_and_question(self):
+        text = self.written("TD-011", board_item(
+            "Deploy the worker.", "**Kind:** act", "**Answers:** Done — it is up | Failed — it is not",
+            detail="- **Question:** Did it come up?\n"), ids=["TD-11"])
+        self.assertIn("**Last step:** Deploy the worker.\n", text)
+        self.assertIn("**Context:** The board offered: Done — it is up | Failed — it is not\n"
+                      "The board item asked: Did it come up?\n"
+                      "Moved from board item 2026-01-05-00000001\n", text)
+
+    def test_a_step_on_an_entry_keeps_the_answers_and_question(self):
+        text = self.written("TD-001", board_item(
+            "Deploy the worker.", "**Kind:** act", "**Context:** TD-1",
+            "**Answers:** Done — it is up | Failed — it is not", detail="- **Question:** Did it come up?\n"),
+            open_entry("TD-001", "**Context:** The worker is built.\n\n", owner="person", gate=None))
+        self.assertIn("**Step:** Deploy the worker.\n", text)
+        self.assertIn("**Context:** The worker is built.\n"
+                      "The board offered: Done — it is up | Failed — it is not\n"
+                      "The board item asked: Did it come up?\n", text)
+
+    def question(self, *fields, detail=""):
+        return board_item("Should the export ship now?", "**Kind:** decide", "**Context:** TD-1", *fields,
+                          detail=detail)
+
+    def test_the_items_default_mark_is_written_on_unmarked_answers(self):
+        text = self.written("TD-001", self.question("**Answers:** Go (default) — I ship it | Hold: <why> — I wait"),
+                            open_entry("TD-001", answers="**Answers:** Go — I ship it | Hold: <why> — I wait\n\n"))
+        self.assertIn("**Answers:** Go (default) — I ship it | Hold: <why> — I wait\n", text)
+        self.assertNotIn("The board item offered", text)
+
+    def test_answers_an_entry_cannot_offer_leave_the_item_listed(self):
+        entry = open_entry("TD-001", answers="")
+        code, got = self.take(self.question("**Answers:** Go — I ship it"), entry)
+        self.assertEqual((code, got["listed"]), (1, [{"item": "2026-01-05-00000001",
+                                                      "why": "its answers cannot be offered on an entry"}]), got)
+        self.assertEqual(Path("ledger/TD-001.md").read_text("utf-8"), entry)
+
+    def test_a_consequence_that_differs_is_kept_in_the_context(self):
+        text = self.written(
+            "TD-001", self.question("**Answers:** Go (default) — it ships on Monday | Hold: <why> — I wait"),
+            open_entry("TD-001", answers=OFFERED))
+        self.assertIn(OFFERED, text)
+        self.assertIn("**Context:** The board item offered: Go (default) — it ships on Monday | Hold: <why> — I wait\n",
+                      text)
+
+    def test_the_same_lifts_in_another_order_are_not_written(self):
+        text = self.written(
+            "TD-001", self.question("**Answers:** Go (default) — I ship it | Hold: <why> — I wait",
+                                    "**Lifts:** Hold: <why> | Go"),
+            open_entry("TD-001", answers=OFFERED + "**Lifts:** Go | Hold: <why>\n\n"))
+        self.assertIn("**Lifts:** Go | Hold: <why>\n", text)
+        self.assertNotIn("The board item", text)
+
+    def stood_in(self):
+        """A part whose answers are still the plain ones it was given for none."""
+        return (open_entry("TD-001", answers="**Answers:** Go | Not yet\n\n**Lifts:** Go\n\n")
+                + f"- 2026-01-02: {L.STAND_IN_NOTE}\n")
+
+    def test_lifts_the_entry_takes_from_the_item_are_not_also_written_as_differing(self):
+        text = self.written("TD-001", self.question("**Answers:** Ship — I ship it | Hold — I wait", "**Lifts:** Ship"),
+                            self.stood_in())
+        self.assertIn("**Lifts:** Ship\n", text)
+        self.assertNotIn("The board item", text)
+
+    def test_answers_that_take_no_place_of_the_plain_ones_are_kept_once(self):
+        text = self.written("TD-001", self.question("**Answers:** Not yet — I wait"), self.stood_in())
+        self.assertEqual(text.count("The board item offered: Not yet — I wait\n"), 1, text)
+
+    def test_answers_with_no_consequences_differ_from_none(self):
+        text = self.written("TD-001", self.question("**Answers:** Go (default) | Hold: <why>"),
+                            open_entry("TD-001", answers=OFFERED))
+        self.assertNotIn("The board item offered", text)
+
+    def test_a_part_named_in_another_repo_is_not_covered(self):
+        text = self.written(
+            "TD-001", self.question("**Answers:** Go (default) — I ship it | Hold: <why> — I wait",
+                                    "**Parts:** acme/other#TD-2"),
+            open_entry("TD-001", answers=OFFERED),
+            open_entry("TD-002", part_of="TD-001"))  # the same number here, a part the item does not list
+        self.assertNotIn("**Covers:**", text)
+        self.assertIn("**Context:** The board item's Parts: acme/other#TD-2\n", text)
+
+    def test_only_open_parts_of_the_entry_that_carry_the_gate_are_covered(self):
+        text = self.written(
+            "TD-001", self.question("**Answers:** Go (default) — I ship it | Hold: <why> — I wait",
+                                    "**Parts:** TD-2, TD-3, TD-4, TD-5, TD-9, acme/other#TD-2"),
+            open_entry("TD-001", answers=OFFERED),
+            open_entry("TD-002", part_of="TD-001"),
+            open_entry("TD-003", part_of="TD-002"),  # a part of another entry
+            open_entry("TD-004", part_of="TD-001", gate=None),  # carries no such gate
+            open_entry("TD-005"))  # part of nothing; TD-9 is not open
+        self.assertIn("**Covers:** TD-002\n", text)
+        self.assertIn("**Context:** The board item's Parts: TD-3, TD-4, TD-5, TD-9, acme/other#TD-2\n", text)
+
 
 if __name__ == "__main__":
     unittest.main()
