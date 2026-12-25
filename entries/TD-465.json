@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-465",
+ "holder": null,
  "branch": "build-td-465",
  "pr": 849,
  "entered_at": "2026-12-25T14:18:47Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "ccf64d1334c10279e6a61731fc2bcb61343168fd",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "ccf64d1334c10279e6a61731fc2bcb61343168fd",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "07357354479158005ade05f857e6908e072f1ee258c9e40aef009e3a8b978edd"
    },
    "at": "2026-12-25T14:18:47Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at ccf64d13. The suite (882), the fixtures (631) and ruff pass. Breaking each of the six conditions in _stands_in one at a time fails tests.test_move for five of them, and the three cases TD-465 names (answers, default or Lifts since written) are each held by their own subtest. One finding, not blocking, the same as the review stage's: reading a part with no answers as standing in ('not got or' for 'bool(got) and') passes the suite and the fixtures. I ran it: with that change an item offering only 'Go \u2014 it ships today', or only 'Not yet \u2014 I wait', is moved onto such a part, where the code now leaves it listed (its answers cannot be offered on an entry). One case in tests/test_move.py asserting it stays listed would hold it. It is outside the three cases TD-465 names, and the code's behaviour is right today.",
+   "by": "ao-ledgerboard-protected-read-td-465",
+   "to": "merge",
+   "head": "ccf64d1334c10279e6a61731fc2bcb61343168fd",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-465",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-25T14:19:11Z",
+    "ended": "2026-12-25T14:24:13Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 180928,
+      "cache_write": 54274,
+      "input": 8,
+      "output": 3637,
+      "turns": 4,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.5432
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "07357354479158005ade05f857e6908e072f1ee258c9e40aef009e3a8b978edd"
+   },
+   "at": "2026-12-25T14:24:13Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-465": {}
  },
  "flow_hash": "07357354479158005ade05f857e6908e072f1ee258c9e40aef009e3a8b978edd",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "ccf64d1334c10279e6a61731fc2bcb61343168fd",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
