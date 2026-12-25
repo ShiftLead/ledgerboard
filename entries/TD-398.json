@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-398",
+ "holder": null,
  "branch": "build-td-398",
  "pr": 833,
  "entered_at": "2026-12-25T09:07:00Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "0d5fafae21d188ff08df9b2d6c13c2d16d890a73",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "0d5fafae21d188ff08df9b2d6c13c2d16d890a73",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-25T09:07:00Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 0d5fafae. Each of the entry's five breaks, applied in a clone (eight variants), fails one of the new tests; unbroken, the whole suite, the 631 fixtures and ruff pass. ref_key()'s 'sep and' guarded nothing: with no '#' the repo part is empty and REPO_RE.fullmatch refuses it, so removing it changes no result. One minor finding, not blocking: docs/ledger/archive/TD-398.md's Resolved line has no '(PR #833)', which cadence.md \u00a72.8 asks for and TD-394, TD-396, TD-435 and TD-440 carry.",
+   "by": "ao-ledgerboard-protected-read-td-398",
+   "to": "merge",
+   "head": "0d5fafae21d188ff08df9b2d6c13c2d16d890a73",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-398",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-25T09:08:08Z",
+    "ended": "2026-12-25T09:14:20Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 485010,
+      "cache_write": 82385,
+      "input": 16,
+      "output": 4202,
+      "turns": 7,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.8402
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-25T09:14:20Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-398": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "0d5fafae21d188ff08df9b2d6c13c2d16d890a73",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
