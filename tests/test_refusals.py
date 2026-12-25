@@ -371,6 +371,75 @@ class BoardWriter(Case):
         self.refused("declares Ledgerboard: 9, newer than", B.plan_rank, str(rank), "rank", {"TD-1": "5"})
 
 
+class PersonVerdict(Case):
+    """``person_pr_verdict()``'s refusals (TD-457): each breaks one thing of a passing case of
+    ``fixtures/person_verdict``."""
+    CASES = {c["name"]: c for c in json.loads(
+        (ROOT / "fixtures" / "person_verdict" / "cases.json").read_text(encoding="utf-8"))["cases"]}
+    OPEN, DONE = "docs/ledger/TD-001.md", "docs/ledger/archive/TD-001.md"
+
+    def trees(self, name: str) -> tuple[dict, dict, str]:
+        """(base, head, subject) of a case, checked to pass as it stands."""
+        c = self.CASES[name]
+        base = c["base"]
+        head = {p: t for p, t in {**base, **c["head"]}.items() if t is not None}
+        self.assertTrue(self.verdict(base, head, c["subject"])["carve_out"], name)
+        return base, head, c["subject"]
+
+    def verdict(self, base: dict, head: dict, subject: str) -> dict:
+        return W.person_pr_verdict(base, head, subject, "2026-01-15")
+
+    def sent(self, name: str, path: str, old: str, new: str, kind: str, why: str):
+        """The case with ``old`` in its head's ``path`` written ``new`` takes review for exactly that."""
+        base, head, subject = self.trees(name)
+        self.assertEqual(head[path].count(old), 1, old)
+        got = self.verdict(base, {**head, path: head[path].replace(old, new)}, subject)
+        self.assertEqual((got["carve_out"], got["review"]), (False, [(kind, why)]))
+
+    def test_a_merge_before_the_pull_request_opened_is_refused(self):
+        base, head, subject = self.trees("an answer that lifts")
+        self.refused("merged_at 2026-01-14 is before created_at 2026-01-15", W.person_pr_verdict, base, head,
+                     subject, "2026-01-15", "2026-01-14")
+
+    def test_an_answer_whose_log_gains_no_answer(self):
+        line = 'gate lifted: decision (pat) — by pat; answer "Go"'
+        self.sent("an answer that lifts", self.OPEN, line, "gate added: decision (pat)", "person-log",
+                  "TD-001's Log gains no answered or kept-waiting or gate-lifted line")
+        over = "gate lifted: decision (pat) — by pat; override: no need"
+        self.sent("an answer that lifts", self.OPEN, line, over, "person-log",
+                  f"TD-001's Log line is no answer: {over}")
+
+    def test_a_question_or_a_step_whose_log_gains_no_gate_of_its_kind(self):
+        for name, kind, other in (("a question", "decision", "step"), ("a step", "step", "decision")):
+            with self.subTest(name=name):
+                line = f"gate added: {kind} (pat)"
+                self.sent(name, self.OPEN, line, f"gate added: {other} (pat)", "person-log",
+                          f"TD-001's Log gains {other} (pat), no {kind} gate")
+                self.sent(name, self.OPEN, line, "reopened — once more", "person-log",
+                          "TD-001's Log gains no gate-added or asked-again line")
+
+    def test_an_archive_whose_head_entry_is_not_archived(self):
+        base, head, subject = self.trees("the archive for an answer that stands, Dropped")
+        head = dict(head)
+        head[self.OPEN] = head.pop(self.DONE)
+        got = self.verdict(base, head, subject)
+        self.assertEqual(got["review"], [("person-log", "TD-001 is not archived at the head")])
+
+    def test_an_archive_that_is_neither_resolved_nor_dropped(self):
+        why = "TD-001 is not archived Resolved or Dropped"
+        self.sent("the archive for an answer that stands, Dropped", self.DONE, "archived: Dropped",
+                  "archived: Superseded", "person-log", why)
+        self.sent("the archive for an answer that lifted", self.DONE, "**Resolved:** 2026-01-15\n\n", "",
+                  "person-log", why)
+        self.sent("the archive for an answer that lifted", self.DONE, "archived: Resolved", "archived: Superseded",
+                  "person-log", why)
+
+    def test_a_number_given_to_a_file_the_base_does_not_hold(self):
+        base, head, subject = self.trees("a number given")
+        got = self.verdict(base, head, subject.replace("0123abcd", "0123abce"))
+        self.assertEqual(got["review"], [("person-files", "the base holds no unnumbered/2026-01-14-0123abce.md")])
+
+
 E1 = ("## TD-001: The parser drops a trailing comment\n\n**Priority:** Medium\n**Added:** 2026-01-02\n"
       "**Status:** Open\n{blocked}\n**Why:** a comment at the end of a file is lost.\n")
 
