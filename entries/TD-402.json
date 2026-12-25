@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-402",
+ "holder": null,
  "branch": "build-td-402",
  "pr": 856,
  "entered_at": "2026-12-25T16:44:25Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "1490b7e9552532199bf1333ca4b240077771bf6f",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "1490b7e9552532199bf1333ca4b240077771bf6f",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -91,6 +96,35 @@
     "flow_hash": "07357354479158005ade05f857e6908e072f1ee258c9e40aef009e3a8b978edd"
    },
    "at": "2026-12-25T16:44:25Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 1490b7e9. The five sentences TD-402 lists now agree with the code: the id shape (HEADING_RE), an entry's file name (ENTRY_FILE_RE), the README's version with a Prefix line (prefix-version), and the ids of a decide's parts and of the entries keys (PART_ID_RE, 1 to 18 ASCII digits). A search of SPEC.md found only the label pattern still tied to TD, which is TD-403's. Wording only, so no test is owed; the precheck passed on this head and it merges cleanly with main. One minor finding, not blocking, the same as the first review's: the archived entry's Resolved line names the section An entry's id, which this change did not edit, and leaves out the Entries paragraph and the two parts sentences, which it did.",
+   "by": "ao-ledgerboard-protected-read-td-402",
+   "to": "merge",
+   "head": "1490b7e9552532199bf1333ca4b240077771bf6f",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-402",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-25T16:48:56Z",
+    "ended": "2026-12-25T16:49:41Z",
+    "models": {},
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "07357354479158005ade05f857e6908e072f1ee258c9e40aef009e3a8b978edd"
+   },
+   "at": "2026-12-25T16:49:41Z"
   }
  ],
  "intent": null,
@@ -101,5 +135,10 @@
   "ao-ledgerboard-protected-read-td-402": {}
  },
  "flow_hash": "07357354479158005ade05f857e6908e072f1ee258c9e40aef009e3a8b978edd",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "1490b7e9552532199bf1333ca4b240077771bf6f",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
