@@ -12713,6 +12713,8 @@ MACHINE_LINE_RES = (
     re.compile(r"The audit \S+ of team \S+ stopped in its run.*: .+ Its next run comes on its clock\."),
 )
 PARTED_NOTE = "parted from {tid}, which carried two people's gates"
+# a part's plain answers stand in for none written: what tells them from a pair the entry it left really wrote
+STAND_IN_NOTE = "offers the plain answers, none being written on the entry it was parted from"
 QUESTION_FIX = ("Do what the person answered: the answer is in the Log, and what it means is in the Answers.")
 QUESTION_DONE = "What the answer asks for is done, or it asks for nothing."
 CHECK_A_DAY_DONE = "The check is made, and what it found is in the Log or in an entry of its own."
@@ -12760,6 +12762,12 @@ def _item_answers(item: BoardItem) -> list[str]:
 def _every_lifting(labels: Sequence[str]) -> list[str]:
     """Every answer but a form and a waiting-only label: the ``Lifts`` of an entry that is only a question."""
     return [x for x in labels if not is_form(x) and not waiting_only(x)]
+
+
+def _plain_answers() -> dict[str, str]:
+    """The ``answers`` and ``lifts`` of a moved question that has none an entry can offer (SPEC *Moving a repo*):
+    the gate sweep's own, since a ``decision`` a pull request adds needs an answer that lifts it."""
+    return {"answers": " | ".join(SWEEP_DECISION_ANSWERS), "lifts": " | ".join(_every_lifting(SWEEP_DECISION_ANSWERS))}
 
 
 def _answers_line(item: BoardItem, tid: str, *, alone: bool) -> dict[str, str] | None:
@@ -12955,13 +12963,10 @@ def _own_entry(move: _Move, item: BoardItem, question: bool, look: bool, person:
         ask = " ".join(parts.get("question", "").split()) or words
         if _said(ask) != _said(words):
             more.append(f"The board item's words: {words}")
-        written = {"ask": ask}
-        if item.answers:
-            offered = _answers_line(item, tid, alone=True)
-            if offered is None:
-                more.append(f"The board offered: {' | '.join(_item_answers(item))}")
-            else:
-                written.update(offered)
+        offered = _answers_line(item, tid, alone=True) if item.answers else None
+        if item.answers and offered is None:
+            more.append(f"The board offered: {' | '.join(_item_answers(item))}")
+        written = {"ask": ask, **(offered or _plain_answers())}
         if item.parts:
             more.append(f"The board item's Parts: {', '.join(item.parts)}")
         if item.doer:
@@ -13004,10 +13009,22 @@ def _check_entry(move: _Move, item: BoardItem, tid: str, nonce: str | None) -> s
     return _rewritten(text, "move", {}, None, lines, move.day) if lines else text
 
 
+def _stands_in(text: str) -> bool:
+    """Whether a part's answers are still the plain ones ``part_gates()`` gave it for none."""
+    if STAND_IN_NOTE not in text:
+        return False
+    try:
+        got = entry_answers(text)
+    except Refused:
+        return False
+    return bool(got) and got["default"] is None and got["answers"] == list(SWEEP_DECISION_ANSWERS) \
+        and got["lifts"] == _every_lifting(SWEEP_DECISION_ANSWERS)
+
+
 def _asks_its_question(move: _Move, item: BoardItem, num: int, person: str) -> bool:
     """Whether a ``decide`` item asks the entry's own question: the entry carries a ``decision`` of its person, the
     question is the entry's Ask word for word, and its answers have the labels of the entry's, in order, or the
-    entry has none written."""
+    entry has none written, or only the plain ones standing in for none."""
     text = move.live[num]
     if not any(kind == "decision" and who.lower() == person.lower() for kind, who, _ in move.gates(num)):
         return False
@@ -13017,7 +13034,7 @@ def _asks_its_question(move: _Move, item: BoardItem, num: int, person: str) -> b
     question = _item_parts(item).get("question") or item.words
     if _said(ask) != _said(question):
         return False
-    if "answers" not in sections:
+    if "answers" not in sections or _stands_in(text):
         return True
     try:
         got = entry_answers(text)
@@ -13053,7 +13070,15 @@ def _onto_question(move: _Move, item: BoardItem, num: int, gate: str, person: st
     have = _sections_of(text)
     new: dict[str, str] = {}
     fields: dict[str, str | None] = {}
-    if item.answers and "answers" not in have:
+    other: list[str] = []  # what the entry has its own of, where the item's differs: for its Context
+    stand_in = _stands_in(text)
+    if stand_in:  # the item's answers take the plain ones' place, where one of them lifts
+        theirs = _answers_line(item, record["id"], alone=True) if item.answers else None
+        if theirs and "lifts" in theirs:
+            new.update(theirs)
+        elif item.answers:
+            other.append(f"The board item offered: {' | '.join(_item_answers(item))}")
+    elif item.answers and "answers" not in have:
         offered = _answers_line(item, record["id"], alone=False)
         if offered is None:
             raise Refused("its answers cannot be offered on an entry")
@@ -13077,8 +13102,7 @@ def _onto_question(move: _Move, item: BoardItem, num: int, gate: str, person: st
     rec = parts.get("recommended")
     if marked is None or marked == item.default:
         rec = _recommended(item, rec)
-    other: list[str] = []  # what the entry has its own of, where the item's differs: for its Context
-    if offered and ((item.default and item.default != marked) or any(
+    if offered and not (stand_in and other) and ((item.default and item.default != marked) or any(
             cons and _said(cons) != _said(offered.get(label, ""))
             for label, cons in zip(item.answers, item.consequences))):
         other.append(f"The board item offered: {' | '.join(_item_answers(item))}")
@@ -13099,7 +13123,7 @@ def _onto_question(move: _Move, item: BoardItem, num: int, gate: str, person: st
         lead = f"{marked}{CONSEQUENCE_SEP}" if marked else ""  # the entry's default may go unwritten on either side
         if _said(theirs.removeprefix(lead)) != _said(full.removeprefix(lead)):
             other.append(f"The board item recommended: {full}")
-    if item.lifts is not None and "lifts" in have \
+    if item.lifts is not None and "lifts" in have and "lifts" not in new \
             and sorted(item.lifts) != sorted(entry_answers(text)["lifts"] or []):
         other.append(f"The board item's Lifts: {' | '.join(item.lifts)}")
     if item.due and "due" not in record["fields"]:
@@ -13355,7 +13379,10 @@ def part_gates(text: str, ledger: str, ids: Sequence[tuple[str, str | None]], *,
         written = {k: (_line_of(v[0]) if k in ONE_LINE_SECTIONS else _paragraph(v))
                    for k, v in have.items() if k in QUESTION_SECTIONS and k != "covers" and v and v[0]}
         written.setdefault("ask", e["fields"].get("ask") or e["title"])
-        if "answers" in written and "lifts" not in written:
+        stand_in = "answers" not in written
+        if stand_in:
+            written.update(_plain_answers())
+        elif "lifts" not in written:
             labels = [split_answer(x)[0] for x in parse_answers_value(written["answers"])]
             if lifts := _every_lifting(labels):
                 written["lifts"] = " | ".join(x.replace("|", "\\|") for x in lifts)
@@ -13371,7 +13398,7 @@ def part_gates(text: str, ledger: str, ids: Sequence[tuple[str, str | None]], *,
         asked = _asked_on(text, gate) or first_word(e["fields"].get("added"))
         entry = ask_entry(entry, ledger, who, written, today=min(asked, day) if _real_day(asked) else day)
         given = _not_yet_given(text, gate, date.fromisoformat(day))
-        notes = [PARTED_NOTE.format(tid=e["id"])]
+        notes = [PARTED_NOTE.format(tid=e["id"]), *([STAND_IN_NOTE] if stand_in else [])]
         fields = {"Asks again": (given + timedelta(days=NOT_YET_DAYS)).isoformat()} if given else {}
         if given:  # its line too, dated: what take-board reads, so an earlier reply leaves Asks again standing
             kept = next(r for r in reversed(_log(text))

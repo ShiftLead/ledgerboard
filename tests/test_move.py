@@ -164,6 +164,87 @@ class Moved(unittest.TestCase):
                 self.assertTrue(self.picked("TD-011"))
                 os.chdir("/")
 
+    def test_the_merge_check_passes_a_move_of_a_question_with_no_answers(self):
+        # TD-446: each moved question with no answers an entry can offer gets one that lifts, so no hand-written one
+        for name in ("decide_no_answers", "decide_one_answer", "migrate_parts_no_answers"):
+            with self.subTest(name), tempfile.TemporaryDirectory() as d:
+                os.chdir(d)
+                base = dict(CASES[name]["files"])
+                base["ledger/README.md"] = base["ledger/README.md"].replace("Ledgerboard: 4\n", "")
+                self.assertEqual(self.run_case(name)[0], 0)
+                head = self.files()
+                head.setdefault("user_attention/README.md", "# Board\n\nLedgerboard: 3\nPeople: Pat\n")
+                base, head = ({f"docs/{p}": t for p, t in tree.items()} for tree in (base, head))
+                self.assertEqual(L.uncovered_decisions(base, head, [], "acme/widgets"), ([], []))
+                self.assertIn("**Answers:** Go | Not yet\n", head["docs/ledger/TD-011.md"])
+                who = "Robin" if name == "migrate_parts_no_answers" else "Pat"
+                code, got = self.run_writer("answer", "TD-11", "Go", "--by", who, "--ledger", "ledger",
+                                            "--today", "2026-01-16", "--json")
+                self.assertEqual((code, got["outcome"]), (0, "lifted"), got)
+                os.chdir("/")
+
+    def part_then_take(self, more="", answers=""):
+        """``migrate-body`` parts Robin's gate, then ``take-board`` moves Robin's board question about the entry."""
+        case = CASES["migrate_parts_no_answers"]
+        for rel, text in case["files"].items():
+            Path(rel).parent.mkdir(parents=True, exist_ok=True)
+            if rel == "ledger/TD-001.md" and answers:
+                text = text.replace("**Ask:**", f"**Answers:** {answers}\n\n**Ask:**")
+            Path(rel).write_text(text, "utf-8")
+        base = {f"docs/{p}": t for p, t in self.files().items()}
+        base["docs/ledger/README.md"] = base["docs/ledger/README.md"].replace("Ledgerboard: 4\n", "")
+        words = next(ln.removeprefix("**Ask:** ") for ln in case["files"]["ledger/TD-001.md"].splitlines()
+                     if ln.startswith("**Ask:** "))
+        self.assertEqual(self.run_writer(*case["argv"])[0], 0)
+        Path("user_attention").mkdir(exist_ok=True)
+        Path("user_attention/README.md").write_text("# Board\n\nLedgerboard: 3\nPeople: Pat, Robin\n", "utf-8")
+        Path("user_attention/2026-01-05-00000001.md").write_text(
+            f"## {words}\n\n**Kind:** decide\n**Added:** 2026-01-05\n**Due:** 2026-01-20\n{more}"
+            "**Context:** TD-1 decision (Robin)\n", "utf-8")
+        code, got = self.run_writer("take-board", "--board", "user_attention", "--ledger", "ledger", "--id", "TD-012",
+                                    "--today", "2026-01-15", "--json")
+        head = {f"docs/{p}": t for p, t in self.files().items()}
+        self.assertEqual((code, got["listed"]), (0, []), got)
+        self.assertEqual([(r["row"], r["id"]) for r in got["rows"]], [("question", "TD-011")])
+        self.assertNotIn("docs/ledger/TD-012.md", head)
+        self.assertEqual(L.uncovered_decisions(base, head, [], "acme/widgets"), ([], []))
+        return head["docs/ledger/TD-011.md"]
+
+    def test_a_parted_gate_takes_its_board_question_over_the_plain_answers(self):
+        offers = "**Answers:** File | Link\n"
+        for name, more, answers, lifts in (
+                ("undecided", offers, "File | Link", "File | Link"),
+                ("decided", offers + "**Decided:** 2026-01-10 by Robin — Link\n", "File | Link", "File | Link"),
+                ("no answers", "", "Go | Not yet", "Go"),
+                ("one answer", "**Answers:** File\n", "Go | Not yet", "Go")):
+            with self.subTest(name), tempfile.TemporaryDirectory() as d:
+                os.chdir(d)
+                part = self.part_then_take(more)
+                self.assertIn(f"**Answers:** {answers}\n", part)
+                self.assertIn(f"**Lifts:** {lifts}\n", part)
+                if name == "decided":
+                    self.assertRegex(part, "answered.*Link")
+                if name == "one answer":
+                    self.assertIn("The board item offered: File", part)
+                os.chdir("/")
+
+    def test_a_pair_the_parted_entry_really_wrote_is_still_compared(self):
+        with self.assertRaises(AssertionError) as raised:
+            self.part_then_take("**Answers:** File | Link\n", answers="Go | Not yet")
+        self.assertIn("in other words or other answers", str(raised.exception))
+
+    def test_the_gate_of_a_left_answer_with_no_answers_has_one_that_lifts(self):
+        asking = json.loads((ROOT / "fixtures" / "asking" / "cases.json").read_text("utf-8"))["cases"]
+        case = next(c for c in asking if c["name"] == "left_answer_no_answers")
+        for rel, text in case["files"].items():
+            Path(rel).parent.mkdir(parents=True, exist_ok=True)
+            Path(rel).write_text(text, "utf-8")
+        base = {f"docs/{p}": t for p, t in self.files().items() if p.startswith("ledger/")}
+        self.assertEqual(self.run_writer(*case["argv"])[0], 0)
+        head = {f"docs/{p}": t for p, t in self.files().items() if p.startswith("ledger/")}
+        self.assertIn("**Lifts:** Go\n", head["docs/ledger/TD-010.md"])
+        self.assertEqual(L.uncovered_decisions(base, head, [], "acme/widgets"), ([], []))
+
     def test_a_file_the_board_skips_keeps_the_run_failing(self):
         code, got = self.run_case("skipped_item_files")
         self.assertEqual(code, 1)
