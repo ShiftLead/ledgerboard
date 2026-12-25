@@ -208,13 +208,43 @@
    ]
   ]
  },
+ "a move that archives an entry that had a gate": {
+  "flags": [],
+  "refused": [],
+  "tripwire": [
+   [
+    "tripwire-move",
+    "TD-001 held decision (pat) at the base and holds it no longer — a move takes no gate off and archives no entry that has one: keep it, and lift it before the move or after it"
+   ]
+  ]
+ },
+ "a move that closes an item and whose entry does not log it": {
+  "flags": [],
+  "refused": [
+   [
+    "move-log",
+    "2026-01-07-1a2b3c4d is closed as moved to TD-001, and TD-001's Log has no line of this move's that names it — run take-board --put-back, or, where a session closed the item by hand and the entry has what it had, write the line"
+   ]
+  ],
+  "tripwire": []
+ },
+ "a move that closes an item by hand onto an entry that is not there": {
+  "flags": [],
+  "refused": [
+   [
+    "move-log",
+    "2026-01-07-1a2b3c4d is closed as moved to TD-009, and TD-009's Log has no line of this move's that names it — run take-board --put-back, or, where a session closed the item by hand and the entry has what it had, write the line"
+   ]
+  ],
+  "tripwire": []
+ },
  "a move that drops a person's gate": {
   "flags": [],
   "refused": [],
   "tripwire": [
    [
-    "tripwire-unanswered",
-    "TD-001 drops decision (pat) with no answer logged — a gate is lifted by its person's answer, reassigned (gate reassigned) or overridden (override:)"
+    "tripwire-move",
+    "TD-001 held decision (pat) at the base and holds it no longer — a move takes no gate off and archives no entry that has one: keep it, and lift it before the move or after it"
    ]
   ]
  },
@@ -223,10 +253,35 @@
   "refused": [],
   "tripwire": [
    [
-    "tripwire-unanswered",
-    "TD-001 drops decision (pat) with no answer logged — a gate is lifted by its person's answer, reassigned (gate reassigned) or overridden (override:)"
+    "tripwire-move",
+    "TD-001 held decision (pat) at the base and holds it no longer — a move takes no gate off and archives no entry that has one: keep it, and lift it before the move or after it"
    ]
   ]
+ },
+ "a move that drops an unlisted person's gate": {
+  "flags": [],
+  "refused": [],
+  "tripwire": [
+   [
+    "tripwire-move",
+    "TD-001 held decision (lee) at the base and holds it no longer — a move takes no gate off and archives no entry that has one: keep it, and lift it before the move or after it"
+   ]
+  ]
+ },
+ "a move that files an entry for an item and logs it": {
+  "flags": [],
+  "refused": [],
+  "tripwire": []
+ },
+ "a move that leaves a board file that does not read": {
+  "flags": [],
+  "refused": [
+   [
+    "move-board",
+    "the pull request moves the repo and the board holds notes.md, which does not read as an item (name: not an item file, `<id>.md`; not read) — it may still ask: mend it, then take-board"
+   ]
+  ],
+  "tripwire": []
  },
  "a move that leaves a question on the board": {
   "flags": [],
@@ -248,15 +303,203 @@
   ],
   "tripwire": []
  },
+ "a move that leaves one stamp on the board": {
+  "flags": [],
+  "refused": [
+   [
+    "move-board-line",
+    "the pull request moves the repo and the board still has its `Swept:` line — take-board moves it to the ledger's README.md"
+   ]
+  ],
+  "tripwire": []
+ },
+ "a move that leaves the six lines on the board": {
+  "flags": [],
+  "refused": [
+   [
+    "move-board-line",
+    "the pull request moves the repo and the board still has its `People:` line — take-board moves it to the ledger's README.md"
+   ],
+   [
+    "move-board-line",
+    "the pull request moves the repo and the board still has its `Answered by:` line — take-board moves it to the ledger's README.md"
+   ],
+   [
+    "move-board-line",
+    "the pull request moves the repo and the board still has its `Delegates:` line — take-board moves it to the ledger's README.md"
+   ],
+   [
+    "move-board-line",
+    "the pull request moves the repo and the board still has its `Not answers:` line — take-board moves it to the ledger's README.md"
+   ],
+   [
+    "move-board-line",
+    "the pull request moves the repo and the board still has its `Swept:` line — take-board moves it to the ledger's README.md"
+   ],
+   [
+    "move-board-line",
+    "the pull request moves the repo and the board still has its `Swept-deep:` line — take-board moves it to the ledger's README.md"
+   ]
+  ],
+  "tripwire": []
+ },
+ "a move that lifts a gate by the old rules": {
+  "flags": [],
+  "refused": [],
+  "tripwire": [
+   [
+    "tripwire-move",
+    "TD-001 held decision (pat) at the base and holds it no longer — a move takes no gate off and archives no entry that has one: keep it, and lift it before the move or after it"
+   ]
+  ]
+ },
  "a move that parts no second gate and drops it": {
   "flags": [],
   "refused": [],
   "tripwire": [
    [
-    "tripwire-unanswered",
-    "TD-001 drops decision (robin) with no answer logged — a gate is lifted by its person's answer, reassigned (gate reassigned) or overridden (override:)"
+    "tripwire-move",
+    "TD-001 held decision (robin) at the base and holds it no longer — a move takes no gate off and archives no entry that has one: keep it, and lift it before the move or after it"
    ]
   ]
+ },
+ "a move that replaces a listed person's gate": {
+  "flags": [],
+  "refused": [],
+  "tripwire": [
+   [
+    "tripwire-move",
+    "TD-001 held decision (robin) at the base and holds it no longer — a move takes no gate off and archives no entry that has one: keep it, and lift it before the move or after it"
+   ]
+  ]
+ },
+ "a move that replaces an unlisted person's gate with a listed person's": {
+  "flags": [],
+  "refused": [],
+  "tripwire": []
+ },
+ "a move that replaces an unlisted person's gate with no gate applied line": {
+  "flags": [],
+  "refused": [],
+  "tripwire": [
+   [
+    "tripwire-move",
+    "TD-001 held decision (lee) at the base and holds it no longer — a move takes no gate off and archives no entry that has one: keep it, and lift it before the move or after it"
+   ]
+  ]
+ },
+ "a move the default branch changed a gate and a line since": {
+  "behind": [
+   [
+    "move-behind",
+    "the default branch has changed since this move was made: TD-001's gate changed — rebase, and put back what changed (take-board --put-back)"
+   ],
+   [
+    "move-behind",
+    "the default branch has changed since this move was made: the board's `Answered by:` line changed — rebase, and put back what changed (take-board --put-back)"
+   ]
+  ],
+  "flags": [],
+  "refused": [],
+  "tripwire": []
+ },
+ "a move the default branch gained a question since": {
+  "behind": [
+   [
+    "move-behind",
+    "the default branch has changed since this move was made: board item 2026-01-08-5e6f7a8b added — rebase, and put back what changed (take-board --put-back)"
+   ]
+  ],
+  "flags": [],
+  "refused": [],
+  "tripwire": []
+ },
+ "a move the default branch gained a reply since": {
+  "behind": [
+   [
+    "move-behind",
+    "the default branch has changed since this move was made: board item 2026-01-07-1a2b3c4d changed — rebase, and put back what changed (take-board --put-back)"
+   ]
+  ],
+  "flags": [],
+  "refused": [],
+  "tripwire": []
+ },
+ "a move the default branch gained only a note and a stamp since": {
+  "behind": [],
+  "flags": [],
+  "refused": [],
+  "tripwire": []
+ },
+ "a move whose entry logged the item before it": {
+  "flags": [],
+  "refused": [
+   [
+    "move-log",
+    "2026-01-07-1a2b3c4d is closed as moved to TD-001, and TD-001's Log has no line of this move's that names it — run take-board --put-back, or, where a session closed the item by hand and the entry has what it had, write the line"
+   ]
+  ],
+  "tripwire": []
+ },
+ "a move whose entry named the item before it and logs it again": {
+  "flags": [],
+  "refused": [],
+  "tripwire": []
+ },
+ "a move whose only change to an entry is the Log line naming its item": {
+  "flags": [],
+  "refused": [],
+  "tripwire": []
+ },
+ "a move with an empty Moved from line": {
+  "flags": [],
+  "refused": [
+   [
+    "move-from",
+    "the pull request moves the repo and the ledger's README.md has no `Moved from:` line — nothing says what the move was made from: run migrate-body --moved-from <commit>"
+   ]
+  ],
+  "tripwire": []
+ },
+ "a move with an item closed as moved before it": {
+  "flags": [],
+  "refused": [],
+  "tripwire": []
+ },
+ "a move with no Moved from line": {
+  "flags": [],
+  "refused": [
+   [
+    "move-from",
+    "the pull request moves the repo and the ledger's README.md has no `Moved from:` line — nothing says what the move was made from: run migrate-body --moved-from <commit>"
+   ]
+  ],
+  "tripwire": []
+ },
+ "a moved ledger declared below 4": {
+  "flags": [],
+  "refused": [
+   [
+    "move-back",
+    "the ledger declares `Ledgerboard: 4` at the base and less at the head — the old rules would find no board item behind any question: going back is the person's to merge"
+   ]
+  ],
+  "tripwire": []
+ },
+ "a moved ledger with its version line taken out": {
+  "flags": [],
+  "refused": [
+   [
+    "move-back",
+    "the ledger declares `Ledgerboard: 4` at the base and less at the head — the old rules would find no board item behind any question: going back is the person's to merge"
+   ]
+  ],
+  "tripwire": []
+ },
+ "a moved ledger, its README edited and still at 4": {
+  "flags": [],
+  "refused": [],
+  "tripwire": []
  },
  "a number given to an entry with a question": {
   "flags": [],

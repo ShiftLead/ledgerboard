@@ -74,4 +74,6 @@ repo*). In it:
 Where the default branch has since changed what the move carries over, rebase, put the changed part back with
 `take-board --put-back` (`SPEC.md`, *Moving a repo*), and run steps 4 and 5 again.
 
-The pull request takes ordinary review.
+The pull request takes ordinary review, and its merge check refuses what `SPEC.md`, *The merge check of a moved
+ledger*, names: among them a gate taken off, a board line or item left behind, and, by `moved_behind()`, a default
+branch that has changed since the `Moved from:` commit.

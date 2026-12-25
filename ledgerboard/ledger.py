@@ -149,7 +149,6 @@ from . import (
     archive_plan,
     ask_entry,
     asks_again_given,
-    board_dir_problems,
     board_people,
     canonical,
     check,
@@ -211,6 +210,7 @@ from . import (
     sweep_subject_parts,
     take_board,
     unnumbered_problem,
+    unread_board_files,
     utc_day,
     v2_problems,
     version_problem,
@@ -1857,9 +1857,7 @@ def plan_take_board(led: Ledger, board: str, *, takes: Sequence[tuple[str, str |
             if new != cur:
                 changes[p] = new
     # a file the read skipped may be an item still asking: it is listed, never passed over
-    skipped = [{"item": p, "why": why} for p, why in board_dir_problems(old.path, fs_ls, fs_read)
-               if "/" not in p and p.endswith(".md") and p != BOARD_README
-               and why.startswith(("no item:", "unreadable:", "name:"))]
+    skipped = [{"item": p, "why": why} for p, why in unread_board_files(old.path, fs_ls, fs_read)]
     info = {"rows": got["rows"], "listed": got["listed"] + skipped, "unused": got["unused"], "notes": notes}
     return Plan("take-board", None, changes, info)
 

@@ -114,7 +114,9 @@ Fixtures, each an invented input and its expected JSON:
 - ``gates/cases.json`` → ``gates/expected.json`` (v4.0, TD-418): the merge check where the base declares 4, and of
   the pull request that moves a repo — ``tripwire()`` on each gate that goes away and ``uncovered_decisions()`` on
   each one added: each road passed and refused, a covered part's rows, the person's own road with its bytes changed,
-  and a ledger below 4 read as before.
+  and a ledger below 4 read as before. Of a move (TD-447): no gate taken off, but an unlisted person's replaced; no
+  going back below 4; ``Moved from:``, the board's lines and the Log line of each item closed as moved; and
+  ``moved_behind()`` over a case's ``behind`` trees.
 - ``person_verdict/cases.json`` → ``person_verdict/expected.json`` (v4.0, TD-415): ``person_pr_verdict()`` of each
   case's base tree and head (the base with the case's ``head`` files written, a null one removed): each press and
   sweep write as the writers make it, and the heads that take review. For each case that passes, the head is judged
@@ -1947,7 +1949,8 @@ def cases(L, root: Path):
 def gates_cases(L, spec: dict) -> dict:
     """The merge check of a moved ledger, and of the pull request that moves a repo (v4.0): each case's
     ``tripwire()`` flags, and ``uncovered_decisions()``'s refusals and flags, over its base tree and head (the base
-    with ``head``'s files written, a null one removed)."""
+    with ``head``'s files written, a null one removed). A case with ``behind`` also holds ``moved_behind()`` of its
+    ``then`` and ``now`` trees."""
     if not hasattr(L, "person_needs"):
         return {"missing": "the module has no person_needs — older than v4.0"}
     out = {}
@@ -1963,6 +1966,9 @@ def gates_cases(L, spec: dict) -> dict:
         refusals, flags = L.uncovered_decisions(base, head, [], spec["repo"])
         out[c["name"]] = {"tripwire": [list(x) for x in gone], "refused": [list(x) for x in refusals],
                           "flags": [list(x) for x in flags]}
+        if "behind" in c:
+            out[c["name"]]["behind"] = [list(x) for x in L.moved_behind(c["behind"]["then"], c["behind"]["now"],
+                                                                        spec["repo"])]
     return out
 
 
