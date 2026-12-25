@@ -7,10 +7,12 @@
   "reason": "Filed TD-475, TD-476, TD-477, TD-478, TD-479, TD-480 from the pull requests merged after 9e5f2745 up to 9858effb; fact-checked, open as #863."
  },
  "filing": 863,
- "filing_head": "34c031d875b12d030e1b74d508cea1c23e6183cd",
- "filing_merge": {
-  "since": "2026-12-25T18:05:19Z"
+ "filing_gate": {
+  "at": "2026-12-25T19:05:53Z",
+  "outcome": "unread",
+  "reason": "no reading for an hour: the merge gate gave no reading"
  },
+ "filing_head": "34c031d875b12d030e1b74d508cea1c23e6183cd",
  "handed": [
   {
    "pr": 863,
