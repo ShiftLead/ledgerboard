@@ -506,6 +506,11 @@ class PlanAndBase(unittest.TestCase):  # v3.6 (TD-192): every write takes --plan
                 self.assertIn("--plan", flags)
                 self.assertEqual("--base" in flags, cmd not in self.UNGATED)
 
+    def test_the_usage_text_lists_every_write_and_new_unnumbered(self):  # TD-439
+        lines = [ln.split() for ln in W.__doc__.splitlines() if ln.startswith("    python3 -m ledgerboard.ledger ")]
+        self.assertEqual(set(W.WRITES) - {words[3] for words in lines}, set())
+        self.assertIn(["new", "--unnumbered"], [words[3:5] for words in lines])
+
     def test_the_usage_text_names_the_ungated_writes(self):
         self.assertIn("every write: [--plan]", W.__doc__)
         self.assertIn("a gated write (every write but fmt, migrate-body, split and relink): [--base PATH]", W.__doc__)
