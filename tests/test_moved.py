@@ -502,5 +502,90 @@ class ActMissing(unittest.TestCase):
         self.assertEqual(self.missing(moved), "the context section as that write leaves it")
 
 
+
+class MoveTakesNoGateOff(unittest.TestCase):
+    """The limits of the move check's one excuse, and of what it takes for a parted entry (TD-467)."""
+
+    OLD = "# Ledger\n\nLedgerboard: 2\n"
+    NEW = "# Ledger\n\nLedgerboard: 4\nMoved from: 0123abc\nPeople: pat\n"
+    SAM = "decision (sam)"
+    APPLIED = "2026-01-15: gate applied: decision (sam) — by s-1; did it"
+
+    def tree(self, readme: str, *entries: str) -> dict[str, str]:
+        return {"docs/ledger/README.md": readme,
+                **{f"docs/ledger/{e.split()[1].rstrip(':')}.md": e for e in entries}}
+
+    def held(self, n: int, *gates: str, log: tuple[str, ...] = (), fields: str = "", why: str = "Invented.") -> str:
+        blocked = f"**Blocked by:** {', '.join(gates)}\n" if gates else ""
+        text = entry(n, fields + blocked, "\n**Log:**\n" + "".join(f"- {x}\n" for x in log) if log else "")
+        return text.replace("Invented.", why)
+
+    def flagged(self, base: tuple[str, ...], head: tuple[str, ...]) -> list[str]:
+        got = L.tripwire(self.tree(self.OLD, *base), self.tree(self.NEW, *head), "ledger: move", "acme/widgets")
+        self.assertEqual({k for k, _ in got} - {"tripwire-move"}, set(), got)
+        return [words.split(" at the base")[0] for _, words in got]
+
+    def test_an_unlisted_persons_gate_goes_for_a_listed_persons_once_applied(self):
+        head = self.held(1, "decision (pat)", log=(self.APPLIED,))
+        self.assertEqual(self.flagged((self.held(1, self.SAM),), (head,)), [])
+
+    def test_the_applied_line_is_a_new_one_for_that_gate(self):
+        lost = [f"TD-001 held {self.SAM}"]
+        for name, log in (("another person's gate", "2026-01-15: gate applied: decision (alex) — by s-1; did it"),
+                          ("another kind of gate", "2026-01-15: gate applied: step (sam) — by s-1; did it"),
+                          ("another act on the gate", "2026-01-15: gate lifted: decision (sam) — by sam; override: no time")):
+            with self.subTest(name):
+                head = self.held(1, "decision (pat)", log=(log,))
+                self.assertEqual(self.flagged((self.held(1, self.SAM),), (head,)), lost)
+        with self.subTest("a line the base had"):
+            head = self.held(1, "decision (pat)", log=(self.APPLIED,))
+            self.assertEqual(self.flagged((self.held(1, self.SAM, log=(self.APPLIED,)),), (head,)), lost)
+
+    def test_what_stands_in_its_place_is_a_listed_persons_and_new(self):
+        with self.subTest("another unlisted person's"):
+            head = self.held(1, "decision (alex)", log=(self.APPLIED,))
+            self.assertEqual(self.flagged((self.held(1, self.SAM),), (head,)), [f"TD-001 held {self.SAM}"])
+        with self.subTest("a gate that already stood beside it"):
+            base = self.held(1, self.SAM, "step (pat)")
+            head = self.held(1, "step (pat)", log=(self.APPLIED,))
+            self.assertEqual(self.flagged((base,), (head,)), [f"TD-001 held {self.SAM}"])
+
+    def test_a_listed_persons_gate_has_no_such_excuse(self):
+        base = self.held(1, "decision (pat)")
+        head = self.held(1, "step (pat)", log=("2026-01-15: gate applied: decision (pat) — by s-1; did it",))
+        self.assertEqual(self.flagged((base,), (head,)), ["TD-001 held decision (pat)"])
+
+    def parted(self, part_of: str) -> str:
+        return self.held(2, "decision (pat)", fields=f"**Part of:** {part_of}\n",
+                         why=f"Parted from {part_of}, which carried two people's gates: one entry takes one person's.")
+
+    def test_a_gate_parted_onto_a_new_entry_is_held(self):
+        base = (self.held(1, "decision (pat)"),)
+        self.assertEqual(self.flagged(base, (self.held(1), self.parted("TD-001"))), [])
+
+    def test_an_entry_the_base_had_is_no_parted_one(self):
+        base = (self.held(1, "decision (pat)"), self.parted("TD-001"))
+        self.assertEqual(self.flagged(base, (self.held(1), self.parted("TD-001"))), ["TD-001 held decision (pat)"])
+
+    def test_a_part_of_another_repos_entry_is_no_parted_one(self):
+        base = (self.held(1, "decision (pat)"),)
+        self.assertEqual(self.flagged(base, (self.held(1), self.parted("gadgets#TD-001"))),
+                         ["TD-001 held decision (pat)"])
+
+
+class UnreadBoardFiles(unittest.TestCase):
+    """Which files of a board directory count as unread items (TD-467)."""
+
+    def test_only_an_md_file_of_the_board_itself_that_is_not_the_readme(self):
+        listing = {"b": ["README.md", "notes.md", "notes.txt", "old.md/", "archive/", "2026-01-05-00000001.md"],
+                   "b/archive": ["stray.md", "2026-01/"], "b/archive/2026-01": ["notes.md"]}
+        files = {"b/notes.md": "x", "b/notes.txt": "x", "b/archive/stray.md": "x", "b/archive/2026-01/notes.md": "x"}
+        skipped = {p for p, _ in L.board_dir_problems("b", listing.get, files.get)}
+        self.assertLessEqual({"README.md", "notes.txt", "old.md/", "archive/stray.md", "archive/2026-01/notes.md"},
+                             skipped)  # each is skipped or unreadable, and still not one of these
+        self.assertEqual([p for p, _ in L.unread_board_files("b", listing.get, files.get)],
+                         ["2026-01-05-00000001.md", "notes.md"])
+
+
 if __name__ == "__main__":
     unittest.main()
