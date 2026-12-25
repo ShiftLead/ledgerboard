@@ -7,10 +7,12 @@
   "reason": "TD-483: the ledger writer's usage text omits the session flag for left-answer. The other finding was already filed by an earlier run, in the still-open #822."
  },
  "filing": 868,
- "filing_head": "0afe5f9cf1e91c0f0e08d1fd115bbf45fcac0f6c",
- "filing_merge": {
-  "since": "2026-12-25T19:34:19Z"
+ "filing_gate": {
+  "at": "2026-12-25T20:34:43Z",
+  "outcome": "unread",
+  "reason": "no reading for an hour: the merge gate gave no reading"
  },
+ "filing_head": "0afe5f9cf1e91c0f0e08d1fd115bbf45fcac0f6c",
  "handed": [
   {
    "pr": 822,
