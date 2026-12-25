@@ -13,12 +13,6 @@
   "reason": "merged at 9ceda2e9ef67"
  },
  "filing_head": "9ceda2e9ef672ff0ef73df36f61ac51301d72261",
- "handed": [
-  {
-   "pr": 829,
-   "read_from": "98829c4507b49e7f966c15f3e96c0a0f37920186"
-  }
- ],
  "holder": null,
  "offers": 1,
  "read_from": "3d333dd4c5b12552de5aebdfb9ad409daedf4040",
