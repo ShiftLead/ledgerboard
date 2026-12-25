@@ -1,4 +1,4 @@
-# ledgerboard v3.5 sha256:73e21e10dc6f4cb211b15796cdbbce75657cccd148cb777e13fcbd13235b56b7
+# ledgerboard v4.0 sha256:0008a31ce5227b124bc59572c604a5678fd73a7ded868471667227795027fe55
 # SYNCED FILE — canonical copy: ShiftLead/ledgerboard ledgerboard/ledger.py (vendored by agent-cadence as files/scripts/ledgerboard/ledger.py)
 # Edit it there and release; an edit made in a consumer's copy is overwritten by the next vendor or sync.
 """The ledger writer: the module's ledger edits, read from and written to files (SPEC *The ledger writer*).
