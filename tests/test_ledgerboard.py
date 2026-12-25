@@ -85,6 +85,18 @@ class PickableDocNamesEveryHold(unittest.TestCase):  # TD-290: the docstring nam
                       "in neither the ledger nor the archive, or another repo's entry the reader cannot resolve keeps "
                       "the block.", doc)
 
+    def test_a_step_gate_holds_in_a_ledger_at_4(self):
+        ledger = ("# Ledger\n\nLedgerboard: 4\n\nPeople: pat\n\n"
+                  "## TD-001: One\n\n**Priority:** High\n**Blocked by:** step (pat)\n")
+        r = L.pickable(ledger, "", today=TODAY)
+        self.assertEqual([(e["id"], e["blocked_by"]) for e in r["blocked"]], [("TD-001", ["step (pat)"])])
+
+    def test_the_spec_and_the_docstring_name_the_step_gate(self):
+        rule = "no ``until`` after ``today`` (v2.4) and, in a ledger at 4, no ``step`` (v4.0)"
+        self.assertIn(rule, " ".join(L.pickable.__doc__.split()))
+        spec = " ".join((ROOT / "SPEC.md").read_text(encoding="utf-8").split())
+        self.assertIn("no `until` after today and, in a ledger at 4, no `step` (*A moved ledger*)", spec)
+
 
 class QueueSubjectDocNamesEveryAction(unittest.TestCase):  # TD-296: the docstring names each queue action
     def test_each_action_is_named(self):
