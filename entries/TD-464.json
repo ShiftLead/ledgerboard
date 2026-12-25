@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-464",
+ "holder": null,
  "branch": "build-td-464",
  "pr": 848,
  "entered_at": "2026-12-25T13:53:28Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "cda00502b5c328107b637df8956377571c855ae2",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "cda00502b5c328107b637df8956377571c855ae2",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "07357354479158005ade05f857e6908e072f1ee258c9e40aef009e3a8b978edd"
    },
    "at": "2026-12-25T13:53:28Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read cda00502. Tests only, and each of TD-464's three findings now has tests that fail when the lines it names are broken. I broke 30 conditions in _act_missing() and _covered_account() one at a time against tests/test_moved.py and fixtures/run.py: 26 are caught, one survivor is equivalent (the gate-lifted kind at line 10203: via is set only on those lines), and three are the findings below. The PR's claim that no writer on the person's road changes a gate's section holds: answer_entry(), done_entry() and covered_writes() all rewrite with no sections. Merged with today's main (#845, #846), which merges clean, every test module and all 631 fixtures pass; ruff passes on the head. 1 (not blocking, confirms the earlier review's): test_a_part_drops_its_gate_only_with_a_line_that_says_how tries no other kind of line on the same gate. Without the r[\"kind\"] condition at line 10194, a part whose only new line is \"asked again: decision (pat)\" or \"answered: decision (pat) ...\" passes once TD-001 is asked again without it; the code as it stands refuses both. 2 (not blocking): two conditions in _act_missing() still go untested, inside the lines the third finding names. Line 10055: without \"key in dict(GATE_SECTIONS)\", a head that asks anew may lack any section the write changed, such as Why. Line 10058: without \"said is not None\", an archived entry whose section the write took off raises TypeError. No current writer reaches either; two more direct calls in ActMissing would hold them.",
+   "by": "ao-ledgerboard-protected-read-td-464",
+   "to": "merge",
+   "head": "cda00502b5c328107b637df8956377571c855ae2",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-464",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-25T13:54:27Z",
+    "ended": "2026-12-25T14:10:05Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 244169,
+      "cache_write": 56565,
+      "input": 10,
+      "output": 5856,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6185
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "07357354479158005ade05f857e6908e072f1ee258c9e40aef009e3a8b978edd"
+   },
+   "at": "2026-12-25T14:10:05Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-464": {}
  },
  "flow_hash": "07357354479158005ade05f857e6908e072f1ee258c9e40aef009e3a8b978edd",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "cda00502b5c328107b637df8956377571c855ae2",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
