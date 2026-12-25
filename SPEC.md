@@ -233,8 +233,8 @@ changed — its whole text — ℹ on a standing ledger). The gate sweep offers 
 **Pickable is derived, never written:** `pickable(…, *, today)` takes `today`, the UTC date, always.
 An entry is pickable when it has no `Blocked by`, or every entry it names is archived in a way that
 releases it (*Superseded and dropped*, below: not Dropped, not a Status word this reader does not know, and
-not superseded by a chain that does not end Resolved) and it has no `decision`, no `event` and no `until`
-after today — and no open entry is `Part of` it (below).
+not superseded by a chain that does not end Resolved) and it has no `decision`, no `event`, no `until`
+after today and, in a ledger at 4, no `step` (*A moved ledger*) — and no open entry is `Part of` it (below).
 An item that cannot be read, a retired item (below), an entry in neither the ledger nor the
 archive, or another repo's entry the reader cannot resolve keeps the block. Each record's
 `blocked_by` lists what holds it: its open ids, then its gates that hold, then each item that keeps the
