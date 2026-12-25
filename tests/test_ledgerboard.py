@@ -973,6 +973,13 @@ class LedgerDirectory(unittest.TestCase):
         files = L.split("# L\n\n## TD-002: Two\n\n## TD-001: One\n", "")
         self.assertEqual(sorted(files), ["README.md", "TD-001.md", "TD-002.md"])
 
+    def test_v2_problems_names_a_file_that_does_not_open_with_its_one_heading(self):
+        for why, text, found in (("a second heading", "## TD-001: One\n\n## TD-002: Two\n", "TD-001, TD-002"),
+                                 ("text above the heading", "Above.\n\n## TD-001: One\n", "TD-001")):
+            with self.subTest(why):
+                got = L.v2_problems("", *self.io({"README.md": "# L\n\nLedgerboard: 2\n", "TD-001.md": text}))
+                self.assertEqual(got, [f"TD-001.md: must open with its one `## TD-1:` heading (found {found})"])
+
     def test_v2_problems_names_a_file_that_would_not_read_as_itself(self):
         bad = {"README.md": "# L\n\nLedgerboard: 2\n",
                "TD-001.md": "## TD-001: One\n\n<!-- never closed\n",

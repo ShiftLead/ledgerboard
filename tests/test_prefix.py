@@ -355,6 +355,27 @@ class Writers(unittest.TestCase):
             self.assertEqual(L.subject_kind(said), "queue")
             self.assertEqual(L.rank(read(rank))[0], {"SL-002": "1", "TD-001": "2"})
 
+    def test_a_rank_file_named_from_inside_the_ledger_takes_the_entrys_spelling(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = mixed(tmp)
+            here = os.getcwd()
+            os.chdir(d)
+            try:
+                code, _, err = run(B.main, "rank", "--rank", "rank.yml", "--action", "rank", "--set", "td-2=1",
+                                   "--tool", "t")
+            finally:
+                os.chdir(here)
+            self.assertEqual(code, 0, err)
+            self.assertEqual(L.rank(read(d, "rank.yml"))[0], {"SL-002": "1"})
+
+    def test_a_one_file_ledgers_rank_file_reads_that_ledgers_prefixes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, "technical_debt.md").write_text(README + "\n" + entry("SL-001"), encoding="utf-8")
+            rank = os.path.join(tmp, "technical_debt_rank.yml")
+            code, _, err = run(B.main, "rank", "--rank", rank, "--action", "rank", "--set", "sl-1=2", "--tool", "t")
+            self.assertEqual(code, 0, err)
+            self.assertEqual(L.rank(read(rank))[0], {"SL-1": "2"})
+
     def test_the_lift_subject(self):
         said = L.lift_subject("SL-002", "decision (pat)", "t")
         self.assertEqual(said, "t: lift decision (pat) on SL-002 (session n/a)")
@@ -441,6 +462,12 @@ class Takes(unittest.TestCase):
             texts = [README + "\n" + entry("SL-007"), entry("SL-009")]
             fails = L.judge_takes([new], [self.take("SL-7 [skip ci]")], texts, None, "main")[0]
             self.assertTrue(any(said in why for _, why in fails), fails)
+
+    def test_the_first_take_is_named_with_its_own_prefix(self):
+        takes = [self.take("TD-7 [skip ci]")]
+        warns = L.judge_takes([3], takes, [README + "\n" + entry("SL-003")], None, "main")[1]
+        self.assertEqual(warns, [("id-before-counter", "SL-003 below the counter's first take (TD-007): older than "
+                                  "the counter, not judged against it")])
 
     def test_with_no_take_the_current_prefix(self):
         later = [self.take("SL-9 [skip ci]")]
