@@ -47,6 +47,66 @@ class Edits(unittest.TestCase):
         self.assertEqual([r["kind"] for r in L.check(text, "", today=TODAY)], ["blocked-item"])
 
 
+class GateReading(unittest.TestCase):
+    """How a person's gate and its sections are read off an entry (TD-435)."""
+
+    STEP = "\n**Step:** Send it.\n"
+
+    def held(self, body: str = "", fields: str = "", gate: str = "step (pat)") -> str:
+        return entry(1, f"**Blocked by:** {gate}\n{fields}", body)
+
+    def flag_texts(self, text: str, kind: str) -> list[str]:
+        return [r["text"] for r in L.check(text, "", today=TODAY) if r["kind"] == kind]
+
+    def test_only_a_moved_ledger_has_a_steps_key(self):
+        for raw in (None, "step (pat)"):
+            with self.subTest(raw=raw):
+                self.assertNotIn("steps", L.parse_gates(raw))
+                self.assertIn("steps", L.parse_gates(raw, moved=True))
+
+    def test_a_moved_ledger_flags_an_undeclared_field_but_no_gate_field(self):
+        fields = "**Due:** 2026-02-01\n**Asks again:** 2026-01-20\n**Doer:** infra\n**Scope:** pat\n**Area:** x\n"
+        text = "# Ledger\n\nLedgerboard: 4\nPeople: pat\nFields: Owner = a | b\n\n" + self.held(self.STEP, fields)
+        flags = self.flag_texts(text, "undeclared-field")
+        self.assertEqual(len(flags), 1, flags)
+        self.assertIn("field 'area'", flags[0])
+
+    def test_a_step_inside_a_comment_is_not_read(self):
+        text = self.held("\n<!--\n\n**Step:** Hidden.\n\n-->\n" + self.STEP)  # its lead starts a section
+        self.assertEqual(L.person_gate(text)["sentence"], "Send it.")
+        self.assertEqual(self.flag_texts(ledger(text), "gate-no-sentence"), [])
+
+    def test_a_day_that_is_no_date_is_not_given(self):
+        for value in ("soon", "2026-02-30"):
+            got = L.person_gate(self.held(self.STEP, f"**Due:** {value}\n**Asks again:** {value}\n"))
+            with self.subTest(value=value):
+                self.assertEqual((got["due"], got["asks_again"]), (None, None))
+        got = L.person_gate(self.held(self.STEP, "**Due:** 2026-02-01\n**Asks again:** 2026-01-20\n"))
+        self.assertEqual((got["due"], got["asks_again"]), ("2026-02-01", "2026-01-20"))
+
+    def test_a_step_with_no_words_has_no_sentence_and_is_flagged(self):
+        for lead in ("Step", "Last step"):
+            text = self.held(f"\n**{lead}:**\n")
+            with self.subTest(lead=lead):
+                self.assertIsNone(L.person_gate(text)["sentence"])
+                self.assertEqual(len(self.flag_texts(ledger(text), "gate-no-sentence")), 1)
+
+    def test_covers_are_a_decisions_alone(self):
+        body = self.STEP + "\n**Ask:** Build it?\n\n**Covers:** TD-002\n"
+        self.assertEqual(L.person_gate(self.held(body))["covers"], [])
+        self.assertEqual(L.person_gate(self.held(body, gate="decision (pat)"))["covers"], ["TD-002"])
+
+    def test_an_unknown_person_is_blamed_on_the_people_line_only_where_there_is_one(self):
+        one = self.held(self.STEP)
+        for text, why in (("# Ledger\n\nLedgerboard: 4\n\n" + one, "the ledger's README has no `People:` line"),
+                          (ledger(one, people="robin"), "the ledger's `People:` does not list pat"),
+                          (ledger(one, people=""), "the ledger's `People:` does not list pat")):
+            flags = self.flag_texts(text, "gate-person-unknown")
+            with self.subTest(why=why):
+                self.assertEqual(len(flags), 1, flags)
+                self.assertIn(why, flags[0])
+
+
 class CoveredWrites(unittest.TestCase):
     def test_a_release_with_no_question_asked_again_is_refused(self):
         # no writer reaches this: ``ask`` alone takes --release, and it always asks
