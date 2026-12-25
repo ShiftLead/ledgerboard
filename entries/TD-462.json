@@ -2,17 +2,18 @@
  "id": "TD-462",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-462",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-462",
  "pr": 845,
- "entered_at": "2026-12-25T13:10:47Z",
+ "entered_at": "2026-12-25T13:22:32Z",
  "counts": {
   "build:work-pushed": 2,
-  "review:changes-wanted": 1
+  "review:changes-wanted": 1,
+  "review:ship": 1
  },
- "moves": 3,
- "offers": 1,
+ "moves": 4,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -20,9 +21,9 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "5b8911ed58d288707a2abdf23691258df8645563",
+   "head": "bd92f5cddf54aedef370c344f463f9e47a8896fd",
    "stage": "review",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -152,6 +153,59 @@
     "flow_hash": "07357354479158005ade05f857e6908e072f1ee258c9e40aef009e3a8b978edd"
    },
    "at": "2026-12-25T13:10:47Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at bd92f5cd. The first round's three findings are fixed, and each of the entry's five findings is held: I broke the code 22 ways in a copy, one at a time, and 21 failed tests.test_put_back, the breaks the first review named among them. On the head the suite (874 tests), the fixtures (631) and ruff pass; the diff is tests and the archived entry only. 1 (not blocking, outside the entry's findings). ledgerboard/__init__.py:13775: put_back() counts a branch-only entry with a Part of: as parted by the move only where its Why opens with the parted note. With that Why test dropped, the whole suite and the fixtures still pass, so nothing holds that a branch's own new part, which no move made, stays out of the group.",
+   "by": "ao-ledgerboard-review-td-462",
+   "to": "protected-read",
+   "head": "bd92f5cddf54aedef370c344f463f9e47a8896fd",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-462",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-25T13:13:45Z",
+    "ended": "2026-12-25T13:22:32Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 276974,
+      "cache_write": 59980,
+      "input": 10,
+      "output": 4917,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6336
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-6": {
+      "input": 20,
+      "output": 11230,
+      "cache_read": 692828,
+      "cache_write": 71586,
+      "turns": 10,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.9359
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "07357354479158005ade05f857e6908e072f1ee258c9e40aef009e3a8b978edd"
+   },
+   "at": "2026-12-25T13:22:32Z"
   }
  ],
  "intent": null,
