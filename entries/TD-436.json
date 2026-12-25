@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-436",
+ "holder": null,
  "branch": "build-td-436",
  "pr": 860,
  "entered_at": "2026-12-25T17:32:03Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "ad878ed898fa3554aad717f6328863db5b927c8d",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "ad878ed898fa3554aad717f6328863db5b927c8d",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "07357354479158005ade05f857e6908e072f1ee258c9e40aef009e3a8b978edd"
    },
    "at": "2026-12-25T17:32:03Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at ad878ed8. Both findings of TD-436 are held: 14 changes to the clauses of _closer_opens() in a copy (each clause removed, narrowed or widened) fail tests/test_body_shape.py, and the table agrees with SPEC migrate-body refusal 2. Two findings, neither blocking, both confirmed from the earlier review. (1) The PR text says mutating how the caller builds the paragraph now fails; reading the first line only, or running past the paragraph, does fail, but dropping \"and not rows[i][\"hidden\"]\" where migrate_body() finds the paragraph stop passes the whole suite and the fixtures, while \"**Measured: **14 tests. <!-- a / blank line / b --> and **c**.\" goes from refused to respelled. The entry does not list this. (2) The table has no \"<\", single quote or dash before the closer with punctuation after it, so adding those to the opening brackets \"([{\" passes every run; for \"**Step <**.x** y\" the entry is refused either way and only the reason given changes.",
+   "by": "ao-ledgerboard-protected-read-td-436",
+   "to": "merge",
+   "head": "ad878ed898fa3554aad717f6328863db5b927c8d",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-436",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-25T17:34:11Z",
+    "ended": "2026-12-25T17:43:38Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 608458,
+      "cache_write": 56195,
+      "input": 20,
+      "output": 8261,
+      "turns": 10,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.7366
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "07357354479158005ade05f857e6908e072f1ee258c9e40aef009e3a8b978edd"
+   },
+   "at": "2026-12-25T17:43:38Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-436": {}
  },
  "flow_hash": "07357354479158005ade05f857e6908e072f1ee258c9e40aef009e3a8b978edd",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "ad878ed898fa3554aad717f6328863db5b927c8d",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
