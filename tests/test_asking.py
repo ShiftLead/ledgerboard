@@ -69,5 +69,69 @@ class Refusals(unittest.TestCase):
         self.refused("Answers", ask, {**ASK, "lifts": "Go"})
 
 
+class HeaderFields(unittest.TestCase):
+    """The header fields the question, step and answer writers set or keep (TD-426)."""
+
+    STEP = "\n**Step:** Send it.\n"
+    HELD = "**Due:** 2026-02-01\n**Asks again:** 2026-01-20\n**Doer:** infra\n**Scope:** docs\n"
+
+    def test_a_due_that_is_no_date_is_refused(self):
+        for write in (ask, step):
+            with self.subTest(writer=write.__name__):
+                with self.assertRaisesRegex(L.Refused, "Due is a date, YYYY-MM-DD, not 'soon'"):
+                    write(due="soon")
+                self.assertIn("**Due:** 2026-02-01\n", write(due="2026-02-01"))
+
+    def test_a_header_ask_takes_the_new_sentence(self):
+        entry = ENTRY.replace("**Status:** Open\n", "**Status:** Open\n**Ask:** Should it wait?\n")
+        out = ask(entry=entry)
+        self.assertIn("**Ask:** Should it ship?\n", out.split("**Why:**")[0])
+        self.assertNotIn("Should it wait?", out)
+
+    def test_a_step_takes_the_header_ask_off(self):
+        entry = ENTRY.replace("**Status:** Open\n", "**Status:** Open\n**Ask:** Should it wait?\n")
+        out = L.step_entry(entry, LEDGER, "Pat", "Turn it on.", today=TODAY)
+        self.assertNotIn("**Ask:**", out)
+
+    def answered(self, gates: str) -> str:
+        """An entry waiting on ``gates``, an answer standing on ``decision (Pat)``."""
+        entry = ENTRY.replace("**Status:** Open\n", f"**Status:** Open\n**Blocked by:** {gates}\n{self.HELD}")
+        return f"{entry}{self.STEP}\n**Log:**\n\n- 2026-01-14: answered: decision (Pat) — by Pat; answer \"yes\"\n"
+
+    def applied(self, gates="decision (Pat)", by="s", why="done"):
+        return L.applied_gate(self.answered(gates), LEDGER, by, why, today=TODAY, gate="decision (Pat)")
+
+    def test_applied_takes_no_session_name_of_two_words(self):
+        with self.assertRaisesRegex(L.Refused, "who applied it, 'two words', is a session's name"):
+            self.applied(by="two words")
+
+    def test_applied_takes_no_why_that_names_a_covering_entry(self):
+        with self.assertRaisesRegex(L.Refused, "a why may not begin `covered by `"):
+            self.applied(why="covered by TD-002")
+
+    def test_applied_of_the_one_gate_takes_off_what_was_written_with_it(self):
+        out = self.applied()
+        for name in ("Blocked by", "Due", "Asks again", "Doer", "Scope"):
+            self.assertNotIn(f"**{name}:**", out)
+
+    def test_applied_of_one_of_two_gates_keeps_what_was_written_with_them(self):
+        out = self.applied("decision (Pat), step (Pat)")
+        self.assertIn("**Blocked by:** step (Pat)\n", out)
+        self.assertIn(self.HELD, out)
+
+    def test_a_delegate_is_refused_as_waiting_only_before_the_not_yets_day(self):
+        ledger = LEDGER + "\nDelegates: helper for Pat (docs)\n"
+        entry = ask({**ASK, "answers": "Ship | Wait", "lifts": "Ship"}, scope="docs")
+        waiting, _ = L.answer_entry(entry, ledger, "Not yet", "Pat", today=TODAY, until="2026-01-20")
+
+        def delegated(day: str):
+            return L.answer_entry(waiting, ledger, "Ship", "Pat", today=day, delegate="helper")[1]["outcome"]
+
+        with self.assertRaisesRegex(L.Refused, "waiting until 2026-01-20"):
+            delegated("2026-01-19")
+        self.assertEqual(delegated("2026-01-20"), "lifted")
+        self.assertEqual(delegated("2026-01-21"), "lifted")
+
+
 if __name__ == "__main__":
     unittest.main()
