@@ -2,18 +2,18 @@
  "id": "TD-481",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-481",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-481",
  "pr": 870,
- "entered_at": "2026-12-25T21:07:23Z",
+ "entered_at": "2026-12-25T21:12:32Z",
  "counts": {
   "build:work-pushed": 2,
-  "review:ship": 1,
+  "review:ship": 2,
   "protected-read:refused": 1
  },
- "moves": 4,
- "offers": 1,
+ "moves": 5,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -21,7 +21,7 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "e43c08fc1d3a717fa2adf1cfc87e02386457d92a",
+   "head": "150d9b72cf1cbedb77545f0982aabcdd3a99366b",
    "stage": "review",
    "outcome": "ship"
   },
@@ -208,6 +208,59 @@
     "flow_hash": "04f3e321f3851539e81477033c9b5670faff1f75917340508f7cebaa0ec8aed1"
    },
    "at": "2026-12-25T21:07:23Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 150d9b72. Suite (921), fixtures (633) and ruff pass there; with main's module in place of the change the move fixtures fail. Both findings of the earlier reviews are fixed, and five extra probes (a watch that is a look, a look with a consequence, a question with unofferable answers, one with every field, a watch past its day) keep or leave out each value as SPEC says. One finding, not blocking: the docstring of _uncarried() says a look carries a (default) on Works; step_entry() writes the fixed pair with no mark, so the mark is left out, not carried. SPEC is right that only a mark on 'Not right' is written; only the docstring is wrong.",
+   "by": "ao-ledgerboard-review-td-481",
+   "to": "protected-read",
+   "head": "150d9b72cf1cbedb77545f0982aabcdd3a99366b",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-481",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-25T21:08:11Z",
+    "ended": "2026-12-25T21:12:32Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 507270,
+      "cache_write": 58775,
+      "input": 16,
+      "output": 5073,
+      "turns": 8,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6732
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-6": {
+      "input": 20,
+      "output": 6287,
+      "cache_read": 773732,
+      "cache_write": 86541,
+      "turns": 10,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.9729
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "04f3e321f3851539e81477033c9b5670faff1f75917340508f7cebaa0ec8aed1"
+   },
+   "at": "2026-12-25T21:12:32Z"
   }
  ],
  "intent": null,
