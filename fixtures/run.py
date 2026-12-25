@@ -253,7 +253,11 @@ Fixtures, each an invented input and its expected JSON:
   and what it is refused on. ``set_moved_lift_*`` and ``lift_moved_*_gate_fields`` (TD-419): the gate's header
   fields, off once no person's gate is left.
 - ``move/cases.json`` → ``move/expected.json`` (v4.0, TD-416), *Moving a repo*: ``take-board``'s table row by row and
-  by each of the board's kinds, and what ``migrate-body`` does in a ledger at 4; cases as ``asking/``'s.
+  by each of the board's kinds, and what ``migrate-body`` does in a ledger at 4; (TD-445) the preamble's lines, the
+  ``Moved from:`` line and ``take-board --put-back``, a case's ``then/`` and ``now/`` its two other trees; two
+  people's gates parted with ``People:`` on the board alone, a gate read as none in ``then/``, a put-back whose
+  board is missing or not given, one over an entry whose Log named the item before the move, and one over a question
+  changed in the header; cases as ``asking/``'s.
 - ``ledger_writer/<case>/`` (v2.4): the ledger writer, ``ledger.py`` — laid out as ``board_writer/``'s cases, each
   ``argv`` carrying ``--json`` so what it prints is one object: a report, the paths written, the plan, why it
   refused, or the ids it ``needs`` — except ``report_*_plain*``, each report's plain text in

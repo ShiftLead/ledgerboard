@@ -592,7 +592,7 @@ it (*A covered part's gate goes with the question*), and it takes no write of it
 `ledger_answered_by()`, `ledger_delegates()`, `ledger_not_answers()`) and its faults flagged the same
 (`preamble-line`; a missing line is no fault); and `Live ref: <repo>@<ref>`, which `live_ref()` gives as written; an archive copies it into the gate it writes (below),
 and the package otherwise does not read it. The sweeps' `Swept:` and `Swept-deep:` stamps stand there too: the package
-reads none and flags none.
+reads none and flags none; a move carries them over by name (*Moving a repo*), with `Moved from:`.
 
 **The Log's lines**, beside those of *The Log*, the gate a `decision` or a `step` of a person:
 - `answered: <gate> — by <who>; answer "<words>"`, with the delegated form of `by` as a lift's;
@@ -2801,7 +2801,7 @@ A note never changes the exit code.
 `ledger.py`, beside the module and `board.py` in the `ledgerboard/` package, is the ledger writer over files:
 an importable library (`Ledger.open(path)`, then `plan_new`, `plan_edit`, `plan_archive`, `plan_reopen`,
 `plan_renumber`, `plan_lift`, `plan_split`, `plan_relink`, `plan_fmt`, `plan_migrate_body` (v3.3), each returning a `Plan`, and
-`apply(plan)`; from v4.0 `plan_prefix`, `plan_take_board` (*Moving a repo*), the writers of *Asking, stepping and answering* and those of *Closing by
+`apply(plan)`; from v4.0 `plan_prefix`, `plan_take_board` and `plan_put_back` (*Moving a repo*), the writers of *Asking, stepping and answering* and those of *Closing by
 hand and sending back to design*, too) and a command line (`python3 -m ledgerboard.ledger …`, a consumer's wrapper being the
 command people run). It reads the files it is given, applies the module's edit, and writes the files back; it
 never runs git, the network or anything of a consumer's. A report reads a v1 file or a v2 directory (*The
@@ -3223,14 +3223,24 @@ gated write is.
 
 ### Moving a repo (v4.0)
 
-A repo moves once, in one pull request of its own (ShiftLead's design §4.4b, *How a repo moves*): it declares
-`Ledgerboard: 4` in the ledger's `README.md`, with its `People:` line and, where it has a live ref, `Live ref:`; runs
-`ledger.py migrate-body`; then `ledger.py take-board --board <dir>`. Both take `--id TD-n [NONCE]`, repeated: an id
+A repo moves once, in one pull request of its own (ShiftLead's design §4.4b, *How a repo moves*). In order it runs
+`ledger.py migrate-body --moved-from <commit>`; declares `Ledgerboard: 4` in the ledger's `README.md`, with
+`Live ref:` where it has a live ref; runs `ledger.py migrate-body` again; then `ledger.py take-board --board <dir>`.
+`migrate-body` and `take-board` take `--id TD-n [NONCE]`, repeated: an id
 the caller took from the counter, with that take's nonce, used in order for each entry to file (an item that is then
 refused uses none). Where ids are wanting
 the command says how many and writes nothing.
 
-**`migrate-body` in a ledger that declares 4** also does two things to each open entry:
+**The move records where it was made from**: `Moved from: <commit>`, a line of the ledger's `README.md`, naming the
+commit of the default branch its content was taken from (7 to 64 hex digits). `migrate-body --moved-from <commit>`,
+the commit where the branch left the default branch, writes it where the ledger declares less than 4 and has none. A
+line the ledger has stands, whatever is given; a ledger that declares 4 and has none is refused (exit 2). After that
+only `--put-back` changes it; a rebase does not. Once the move has merged nothing acts on it. `moved_from()` reads it.
+
+**`migrate-body` in a ledger that declares 4** also does two things to each open entry. `take-board`, which moves the
+board's preamble lines, has not run yet, so `--board <dir>` has `migrate-body` read them: the ledger's `README.md` is
+read as `move_preamble()` would leave it, and refused as it refuses, and neither file is written. A repo with no board,
+or whose ledger has the lines, needs no `--board`.
 - **Two people's gates** are parted (`part_gates()`): the first stays, and each other person's becomes an entry `Part
   of` it, `<title> (asked of <person>)`, with the entry's Ask, Context, Recommended, Caveats, Lifts and Answers (its
   title where it has no Ask; with no Lifts, those of a question's own entry, below; with no Answers, the plain
@@ -3245,9 +3255,22 @@ the command says how many and writes nothing.
   test `person_needs()` reads a ledger below 4 by (*What waits on a person*), one function for both. Not where the
   entry has the field or an answer stands on the gate.
 
-**`take-board`** (`take_board()`, a pure function of the board's items and the ledger's texts) moves each open item of
-a v3 board, in the order they were added. It closes each it moves, as `board.py done` does, the `Closed:` why naming
-where it went, and follows links to it; entries and board are one write. An item's **entry** is the first its
+**`take-board` refuses** where the ledger has no `Moved from:` line, and while `migrate-body` has anything to do (an
+entry it would change or refuses), so no entry is left with two people's gates or a *Not yet* unread.
+
+**`take-board` moves the preamble's lines first** (`move_preamble()`): `People:`, `Answered by:`, `Delegates:`,
+`Not answers:` and the `Swept:` and `Swept-deep:` stamps leave the board's `README.md` for the ledger's, as they are
+written. Where the ledger already has one of the first four that says something else (names, grants and texts compared
+as sets, ignoring case; `Answered by:` by its value), it refuses, naming both. Of two stamps the later stays, by its
+date, the board's where the dates are the same, one with no date that reads counting as the earlier; so a sweep that
+stamped the board after the move was made is taken by running `take-board` again. Where neither file has `People:` it
+refuses, as no gate could name anyone: the board gains the line first, in a pull request of its own, which the person
+merges. A repo with no board writes it on its ledger.
+
+**`take-board` then moves each open item** (`take_board()`, a pure function of the board's items and the ledger's
+texts) of the v3 board, in the order they were added. It closes each it moves, as `board.py done` does, the `Closed:`
+why naming where it went (*moved to TD-n*, *moved onto TD-n …*), and follows links to it; the lines, the entries and
+the board are one write. An item's **entry** is the first its
 `Context:` names, `<repo>#TD-n` being this ledger's where `--repo` gives that name. Where `migrate-body` parted a gate
 from that entry, the entry is the part that took the gate the item names; for a question that names none, where the
 entry carries no `decision` of its person, the part that took theirs. A bare id in an item is
@@ -3306,6 +3329,10 @@ words, or a second line of one), comments aside: *on the board's Log: <line>*. A
 <date>*. A gate the move writes is logged `gate added` on the day its item was added. Each entry an item went onto
 logs `moved from board item <id>`.
 
+**Every entry an item is closed onto logs `moved from board item <id>`**, one filed for it among them, even where
+the entry already had all the item had and nothing else on it changes. An item closed as answered (`lifted`) or as a
+home's own line (`machine`) is closed onto none.
+
 **An entry of its own** is `Priority: Medium`, `Type: debt`, `Part of` nothing and blocking nothing, and its Context
 holds the item's context, anything of the item that has no other place, and the item's id and `Context:`.
 - A **step or look** is a `**Last step:**`, so its **Done** or *Works* archives it.
@@ -3325,7 +3352,47 @@ to write it in its form or take it off (nothing else of the item is moved before
 wrote is asked the same on its entry or on a part parted from it, for the session to name the gate; a question in other words, which the session either writes once
 with `ledger.py ask` and closes with `board.py done`, or files with `--own`; one it cannot write, for the session to
 mend; or a `.md` file in the board's directory that the read skipped (no header fields, no `## ` line, unreadable, or
-not named `<id>.md`), listed by its file name. So it exits 0 only when the board holds notes alone.
+not named `<id>.md`), listed by its file name. So it exits 0 only when the board holds notes alone and none of the six lines. A listed item the session settles by
+hand is closed with a why that opens `moved to TD-n`, and the entry's Log names it by its id.
+
+**A move that has fallen behind is made again only where something changed.** The session rebases, then runs
+`take-board --put-back --then <dir> --now <dir> --moved-from <commit> [--board <dir>]`, `migrate-body` and
+`take-board`. `--then` is a directory holding the files of the commit that `Moved from:` names, `--now` those of the
+commit the rebased branch now leaves the default branch at, whose id `--moved-from` gives; each holds the ledger and
+the board at the relative paths `--ledger` and `--board` give (`git archive <commit> docs | tar -x -C <dir>`). The
+writer reads no git.
+
+**What has come since** is `moved_since(then_tree, now_tree, repo=None)`, `[{what, id, change}]`, `change` `added`,
+`changed` or `gone`:
+
+| `what` | Compared |
+|---|---|
+| `item` | an open board item that is no note: its whole file |
+| `gate` | a person's gate on an open entry: its header `Ask:`, its gate sections and the Log lines that name it |
+| `entry` | of an entry an open item goes by, whether it is open, and its `Owner:` |
+| `line` | the board's `People:`, `Answered by:`, `Delegates:` and `Not answers:`, by the values read, a missing line being its default |
+
+A note, a stamp and any other change to an entry are not named. A comparison refuses nothing: a `Blocked by` item that
+opens as a person's gate and is read as none (`decision (Pat) about the export`, `decision Pat`) is a `gate` too,
+compared as written, since the commit `Moved from:` names cannot be mended.
+
+**What goes back** (`put_back()`) is everything that names, **each with its whole group**: an entry; every item that
+goes by it or has it in its `Parts:`; every entry the move made from any of these (one the branch alone has whose Log
+names an item, or that was parted from an entry); and any entry on which the move wrote the name of one it made. An
+item or an entry in two groups makes them one, and an item that goes by no entry is a group with what was made from
+it. Every item and entry of a group is written as `--now` has it, an item's closed copy goes from the board's archive,
+the entries the move made go, and links to an item reopened are followed back. So are the group of an entry that has
+lost what the move wrote for an item closed onto it, and of each the move parted that now stands as `--now` has it: a
+conflict resolved to the default branch's copy drops what the move had written. An entry has lost it where **no Log
+line that `--now`'s copy of the entry lacks** names the item (every line counts where `--now` has no such entry): an
+entry may name an item before the move, and such a line says nothing of what the move wrote. **Where one of the four lines changed,
+everything goes back**, those lines in both `README.md` files too; the stamps stay as they stand. The same write sets
+`Moved from:` to `--moved-from`, so the line never passes a change that was not put back; with nothing to put back it
+is all the write does. It runs no `gate()`, takes neither `--id` nor `--own`, and is refused where the ledger has no
+`Moved from:` line. A repo with no board runs it, without `--board`, for its entries alone. It is refused (exit 2), nothing
+written, where `--board` is given and `--now` holds no such directory, and where none is given and an entry's Log says
+it took an item from a board, or `--then` or `--now` holds a `user_attention` directory beside the ledger's: a board
+read as empty would take back what the move made of it, or miss a line of its `README.md` that changed.
 
 ### A person's write, judged (v4.0)
 
