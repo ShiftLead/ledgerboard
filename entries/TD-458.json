@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-458",
+ "holder": null,
  "branch": "build-td-458",
  "pr": 839,
  "entered_at": "2026-12-25T12:02:39Z",
@@ -14,7 +14,7 @@
  },
  "moves": 4,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -23,6 +23,11 @@
   "review": {
    "head": "c505ad90d7a56fa47ff338c12d19983416318743",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "c505ad90d7a56fa47ff338c12d19983416318743",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -206,6 +211,47 @@
     "flow_hash": "07357354479158005ade05f857e6908e072f1ee258c9e40aef009e3a8b978edd"
    },
    "at": "2026-12-25T12:02:39Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at c505ad90. Tests and the archived entry only; no change to ledgerboard/. At this head the suite (846) and the fixtures (631) pass on this machine's python3. I broke the lines of the entry's five findings again, 27 breaks, each in its own copy: 24 fail class Written; two more (the item's words always written; a differing Lifts never written) pass tests.test_move but fail a fixture. The one left is the finding. NOT BLOCKING, 1 finding, the same one the last review raised, a missing test and no fault in the code: in _onto_question, 'covers = dict(_listed_parts(text))' changed to '{}' passes tests.test_move and the fixtures (I did not run the whole suite on that break; the last review did, and it passed). No test moves an item onto an entry that already has Covers. It is not the fault the entry's fifth finding describes (Parts wrongly becoming Covers), which is held, so the entry's Findings are met; the archive Log's 'tests hold each listed line' is wider than the tests by that one line. A case with Covers already on the entry would hold it.",
+   "by": "ao-ledgerboard-protected-read-td-458",
+   "to": "merge",
+   "head": "c505ad90d7a56fa47ff338c12d19983416318743",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-458",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-25T12:03:34Z",
+    "ended": "2026-12-25T12:15:57Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 196162,
+      "cache_write": 61731,
+      "input": 8,
+      "output": 3302,
+      "turns": 4,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.5992
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "07357354479158005ade05f857e6908e072f1ee258c9e40aef009e3a8b978edd"
+   },
+   "at": "2026-12-25T12:15:57Z"
   }
  ],
  "intent": null,
@@ -240,5 +286,10 @@
   "ao-ledgerboard-protected-read-td-458": {}
  },
  "flow_hash": "07357354479158005ade05f857e6908e072f1ee258c9e40aef009e3a8b978edd",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "c505ad90d7a56fa47ff338c12d19983416318743",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
