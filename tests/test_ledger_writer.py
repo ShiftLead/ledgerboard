@@ -806,6 +806,84 @@ class KeepsTheFiles(unittest.TestCase):  # TD-221: each refusal that stops a wri
             self.assertEqual([m.rsplit(": ", 1)[1] for m in plan.info["mentions"]], ["See TD-001."])
 
 
+class Numbering(unittest.TestCase):  # TD-422: what filing with no number, and giving one, refuse
+    MOVED = "# Ledger\n\nLedgerboard: 4\nPeople: pat\n"
+    NAME = "2026-01-02-0a0a0a0a.md"
+    FILE = f"unnumbered/{NAME}"
+    BARE = "## A file with no number\n\n**Added:** 2026-01-02\n**Status:** Open\n\n**Why:** invented.\n"
+
+    def moved(self, tmp: str, readme: str = MOVED, name: str = NAME) -> str:
+        d = ledger(tmp, **{"README.md": readme})
+        Path(d, "unnumbered").mkdir()
+        Path(d, "unnumbered", name).write_text(self.BARE, encoding="utf-8")
+        return d
+
+    def refused(self, d: str, words: str, *argv: str) -> None:
+        before = tree(d)
+        code, _, err = run(*argv, "--ledger", d, "--today", "2026-01-02")
+        self.assertEqual(code, 2, err)
+        self.assertIn(words, err)
+        self.assertEqual(tree(d), before)
+
+    def new(self, d: str, *extra: str) -> tuple[int, str, str]:
+        why = Path(d).parent / "why.md"
+        why.write_text("invented.\n", encoding="utf-8")
+        return run("new", "--title", "Another file", "--why", str(why), "--priority", "Low",
+                   "--type", "debt", "--fix", str(why), "--done-when", str(why), "--ledger", d, "--today", "2026-01-02", "--json", *extra)
+
+    def test_number_refuses_a_ledger_below_4(self):
+        with tempfile.TemporaryDirectory() as tmp:  # without the refusal the file is passed over as gone
+            d = self.moved(tmp, "# Ledger\n\nLedgerboard: 2\n")
+            self.refused(d, "does not declare Ledgerboard: 4", "number", "--give", self.FILE, "TD-2")
+
+    def test_number_refuses_a_file_not_named_as_one_with_no_number(self):
+        # no such file is on disk (the reader refuses one): without the refusal the name is passed over as gone
+        for name in ("notes.md", "2026-01-02-0A0A0A0A.md", "2026-01-02-0a0a.md", "TD-001.md"):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:
+                d = self.moved(tmp)
+                self.refused(d, "not a file of unnumbered/", "number", "--give", name, "TD-2")
+
+    def test_number_refuses_one_file_given_twice(self):
+        for again in (self.FILE, self.NAME):
+            with self.subTest(again=again), tempfile.TemporaryDirectory() as tmp:
+                d = self.moved(tmp)
+                self.refused(d, f"{self.FILE} is given twice",
+                             "number", "--give", self.FILE, "TD-2", "--give", again, "TD-3")
+
+    def test_give_takes_two_words_or_three(self):
+        for words in ((self.FILE,), (self.FILE, "TD-2", "n1", "more")):
+            with self.subTest(words=len(words)), tempfile.TemporaryDirectory() as tmp:
+                d = self.moved(tmp)
+                self.refused(d, "--give takes FILE TD-n [NONCE]", "number", "--give", *words)
+
+    def test_new_refuses_a_nonce_without_unnumbered(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = self.moved(tmp)
+            why = Path(tmp, "why.md")
+            why.write_text("invented.\n", encoding="utf-8")
+            self.refused(d, "--nonce names an --unnumbered file", "new", "--id", "TD-2", "--nonce", "0b0b0b0b",
+                         "--title", "Another file", "--why", str(why))
+
+    def test_new_does_not_write_over_a_name_already_held(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = self.moved(tmp)
+            before = tree(d)
+            code, out, _ = self.new(d, "--unnumbered", "--nonce", "0a0a0a0a")
+            self.assertEqual(code, 2, out)
+            self.assertIn(f"{self.FILE} exists already", json.loads(out)["unusable"])
+            self.assertEqual(tree(d), before)
+
+    def test_a_drawn_name_already_held_is_drawn_again(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = self.moved(tmp)
+            with mock.patch.object(W.secrets, "token_hex", side_effect=["0a0a0a0a", "0a0a0a0a", "0b0b0b0b"]) as draw:
+                code, out, err = self.new(d, "--unnumbered")
+            self.assertEqual(code, 0, err)
+            self.assertEqual(json.loads(out)["id"], "unnumbered/2026-01-02-0b0b0b0b.md")
+            self.assertEqual(draw.call_args_list, [mock.call(4)] * 3)
+            self.assertEqual(Path(d, self.FILE).read_text(encoding="utf-8"), self.BARE)
+
+
 class Split(unittest.TestCase):
     def test_a_split_ledger_reads_as_the_file_did(self):
         from ledgerboard import pickable
