@@ -10,36 +10,13 @@
  "counts": {},
  "moves": 0,
  "offers": 1,
- "waits": "person",
+ "waits": null,
  "blocked": null,
  "answers": {
   "Flow session cuts it": "build",
   "Something else: <what>": null
  },
- "asked": {
-  "nonce": "ef8e06f5a466-dcd8679285020c19",
-  "ask": "Should the triage session be the one to cut release 4.0, once the last two fixes have merged?",
-  "context": "TD-373 waits on other entries, TD-446 and TD-447. The triage session says Paul told it to cut 4.0, so this build does not. #804 records the block; precheck green, it needs a review comment before it can merge.",
-  "answers": {
-   "Not yet \u2014 Nobody in this flow works on it; the triage session cuts the release after both fixes merge, and you are asked again in 30 days.": {
-    "wait": true
-   },
-   "Flow session cuts it \u2014 A session takes this entry up again once it is unblocked and cuts the release; you tell the triage session not to.": "build",
-   "Something else: <what> \u2014 a session takes your words back to the stage that asked": null
-  },
-  "parts": {
-   "about": "Release 4.0 changes the format every repo's ledger uses. It is to be cut only after the last fixes to how a repo moves have merged.",
-   "rounds": [],
-   "open": "TD-446 and TD-447 are not merged. Pull request #804 records that TD-373 waits on them; it passes tests but has no review, so it cannot merge yet.",
-   "links": [],
-   "full": "TD-373 waits on other entries, TD-446 and TD-447. The triage session says Paul told it to cut 4.0, so this build does not. #804 records the block; precheck green, it needs a review comment before it can merge.",
-   "recommend": "Not yet",
-   "because": "The triage session reports that you already told it to cut the release, and waiting here blocked the fixes it depends on.",
-   "by": "ao-ledgerboard-build-td-373"
-  },
-  "at": "2026-12-25T01:44:18Z",
-  "after_merge": false
- },
+ "asked": null,
  "answer": null,
  "verdicts": {},
  "history": [
@@ -140,7 +117,7 @@
   }
  ],
  "intent": null,
- "closed_at": null,
+ "closed_at": "2026-12-25T04:50:18Z",
  "spent_before": {
   "ao-ledgerboard-build-td-373": {
    "claude-sonnet-5-6": {
