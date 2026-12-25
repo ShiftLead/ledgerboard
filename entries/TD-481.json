@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "review",
- "holder": null,
+ "holder": "ao-ledgerboard-review-td-481",
  "branch": "build-td-481",
  "pr": 870,
  "entered_at": "2026-12-25T20:25:22Z",
@@ -11,7 +11,7 @@
   "build:work-pushed": 1
  },
  "moves": 1,
- "offers": 0,
+ "offers": 1,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -60,7 +60,8 @@
  "intent": null,
  "closed_at": null,
  "spent_before": {
-  "ao-ledgerboard-build-td-481": {}
+  "ao-ledgerboard-build-td-481": {},
+  "ao-ledgerboard-review-td-481": {}
  },
  "flow_hash": "04f3e321f3851539e81477033c9b5670faff1f75917340508f7cebaa0ec8aed1",
  "check_waits": null
