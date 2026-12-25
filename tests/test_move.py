@@ -5,6 +5,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -36,6 +37,103 @@ class Moved(unittest.TestCase):
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
             code = ledger.main(list(argv))
         return code, json.loads(out.getvalue() or "null")
+
+    def lay(self, name, *edits, today=None):
+        """A case's files with each ``(path, old, new)`` of ``edits`` made (``old`` None: ``new`` is a whole file
+        added), and its command line, not yet run."""
+        case = CASES[name]
+        files = dict(case["files"])
+        for path, old, new in edits:
+            if old is not None:
+                self.assertIn(old, files[path])
+            files[path] = new if old is None else files[path].replace(old, new)
+        for rel, text in files.items():
+            Path(rel).parent.mkdir(parents=True, exist_ok=True)
+            Path(rel).write_text(text, "utf-8")
+        argv = list(case["argv"])
+        if today:
+            argv[argv.index("--today") + 1] = today
+        return argv
+
+    def refused(self, why, code, *argv):
+        before = self.files()
+        got, out = self.run_writer(*argv)
+        self.assertEqual(got, code, out)
+        self.assertIn(why, out["refused" if code == 1 else "unusable"])
+        self.assertEqual(self.files(), before)
+
+    ITEM = "user_attention/2026-01-05-00000001.md"
+    DECIDED = "**Decided:** 2026-01-06 by Pat — Not yet\n"
+    KEPT = 'kept waiting: decision (Pat) — by Pat; answer "Not yet"'
+
+    def test_a_reply_in_waiting_only_words_is_a_reply(self):
+        for words in ("Not yet", "Keep waiting"):
+            with self.subTest(words):
+                argv = self.lay("decision_waiting_only",
+                                (self.ITEM, self.DECIDED, f"\n**Log:**\n- 2026-01-06: Pat: {words}\n"))
+                self.assertEqual(self.run_writer(*argv)[0], 0)
+                got = Path("ledger/TD-001.md").read_text("utf-8")
+                self.assertIn(f'answered: decision (Pat) — by Pat; answer "{words}"', got)
+                self.assertNotIn("kept waiting", got)
+                self.assertNotIn("Asks again", got)
+                Path("user_attention/archive/2026-01/2026-01-05-00000001.md").unlink()
+
+    def test_a_not_yet_thirty_days_old_asks_again_no_longer(self):
+        for today, again in (("2026-02-04", True), ("2026-02-05", False)):
+            with self.subTest(today):
+                self.assertEqual(self.run_writer(*self.lay("decision_waiting_only", today=today))[0], 0)
+                got = Path("ledger/TD-001.md").read_text("utf-8")
+                self.assertIn("2026-01-06: " + self.KEPT, got)
+                self.assertEqual("**Asks again:** 2026-02-05" in got, again)
+                self.assertEqual("asks again 2026-02-05" in got, again)
+                Path(f"user_attention/archive/{today[:7]}/2026-01-05-00000001.md").unlink()
+
+    def test_what_was_said_the_day_of_the_entrys_not_yet_is_not_older_than_it(self):
+        earlier = ("ledger/TD-001.md", "**Blocked by:** decision (Pat)\n",
+                   "**Blocked by:** decision (Pat)\n**Asks again:** 2026-01-20\n")
+        log = ("ledger/TD-001.md", "gate added: decision (Pat)\n",
+               f"gate added: decision (Pat)\n- 2026-01-06: {self.KEPT}; asks again 2026-01-20\n")
+        for words, line in (("Not yet", "**Asks again:** 2026-02-05"), ("Go", None)):
+            with self.subTest(words):
+                argv = self.lay("decision_waiting_only", earlier, log, (self.ITEM, "— Not yet\n", f"— {words}\n"))
+                self.assertEqual(self.run_writer(*argv)[0], 0)
+                got = Path("ledger/TD-001.md").read_text("utf-8")
+                self.assertEqual(re.findall(r"^\*\*Asks again:\*\*.*$", got, re.M), [line] if line else [])
+                Path("user_attention/archive/2026-01/2026-01-05-00000001.md").unlink()
+
+    def test_an_id_the_ledger_holds_or_one_given_twice_is_refused(self):
+        archived = ("ledger/archive/TD-002.md", None,
+                    "## TD-002: Old\n\n**Priority:** Low\n**Added:** 2026-01-01\n**Status:** Resolved 2026-01-02\n\n"
+                    "**Why:** It was.\n")
+        for name, code, why in (("migrate_parts_two_people", 2, "--id gives an id"),
+                                ("watch_until", 1, "an id given is")):
+            argv = self.lay(name, archived)
+            argv = argv[:argv.index("--id")]
+            for ids in (["TD-1"], ["TD-2"], ["TD-11", "TD-11"]):
+                with self.subTest(name, ids=ids):
+                    self.refused(why, code, *argv, *(x for i in ids for x in ("--id", i)))
+
+    def test_an_id_of_three_words_is_refused(self):
+        for name in ("migrate_parts_two_people", "watch_until"):
+            with self.subTest(name):
+                argv = self.lay(name)
+                argv = argv[:argv.index("--id")]
+                self.refused("--id takes TD-n [NONCE], not 'TD-11 0123abcd TD-12'", 2,
+                             *argv, "--id", "TD-11", "0123abcd", "TD-12")
+
+    def test_a_v1_ledger_is_not_moved(self):
+        Path("technical_debt.md").write_text("# Technical debt\n", "utf-8")
+        Path("user_attention").mkdir()
+        Path("user_attention/README.md").write_text("# Board\n\nLedgerboard: 3\nPeople: Pat\n", "utf-8")
+        for argv in (["migrate-body"], ["migrate-body", "--board", "user_attention"],
+                     ["migrate-body", "--moved-from", "a" * 40], ["take-board", "--board", "user_attention"]):
+            with self.subTest(argv=argv):
+                self.refused("is a v1 ledger", 2, *argv, "--ledger", "technical_debt.md", "--json")
+
+    def test_an_item_is_not_moved_over_a_file_at_its_archive_path(self):
+        there = "user_attention/archive/2026-01/2026-01-05-00000001.md"
+        argv = self.lay("decision_waiting_only", (there, None, "something else\n"))
+        self.refused("archive/2026-01/2026-01-05-00000001.md exists", 1, *argv)
 
     def files(self):
         return {str(p): p.read_text("utf-8") for p in sorted(Path().rglob("*.md"))}
