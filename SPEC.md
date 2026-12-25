@@ -3658,11 +3658,13 @@ again* passes), *US* (*the US market*) reads as *us*, and *me/you* or *you-or-me
 actor (the bounds); a caller's `actors` bring their own (a noun *lead*
 matches *lead* in *take the lead*).
 
-**A label** (rule 3): a word matching `(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+#TD-\d+|TD-\d+` (the format's
-`<repo>#TD-n` and `TD-n`), a word matching any of `labels` (each compiled
+**A label** (rule 3): a word that is one of the format's ids, or matching any of `labels` (each compiled
 on its own by Python's `re`, case-sensitive unless the pattern says otherwise, and `fullmatch`ed against the
 stripped word, its `'s` already gone, so *TD-5's* is a label), or a word of `coined` (each entry one word,
-refused with `ValueError` if it holds whitespace), case ignored, with `s` or `es` after it or not.
+refused with `ValueError` if it holds whitespace), case ignored, with `s` or `es` after it or not. The format's
+ids are `<repo>#<id>` by shape, whatever its prefix (a word matching
+`(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+#[A-Z]{2,6}-\d+`), and a bare id with `TD` or a prefix the caller opened
+`prefixed()` with (*An entry's id*).
 
 **The lines**, one per problem, rule 1's first, then rule 2's in the answers' order with the default last, then
 rule 4's (`title_problems` gives rule 3's alone). A `<list>` names each distinct item once, up to three, in the order found: `a`,
