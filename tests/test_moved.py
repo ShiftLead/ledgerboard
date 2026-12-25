@@ -264,6 +264,91 @@ class Presses(unittest.TestCase):
             L.design_entry(part, ledger(), by="pat", pickable=True, waits=False, parent=parent, today=TODAY)
 
 
+class PersonsGateGoing(unittest.TestCase):
+    """Which heads account for a person's gate that an entry loses (SPEC *A gate that goes away*, TD-463)."""
+
+    README = "docs/ledger/README.md"
+    ONE, TWO, FIVE = (f"docs/ledger/TD-{n:03}.md" for n in (1, 2, 5))
+    OLD = "docs/ledger/archive/TD-001.md"
+    STEP = "**Blocked by:** step (pat)\n"
+    LAST = "\n**Last step:** Send it.\n"
+    ASK = "\n**Ask:** Build it?\n\n**Lifts:** Go\n\n**Answers:** Go | Not yet\n"
+
+    def tree(self, files: dict) -> dict:
+        return {self.README: ledger(people="pat, robin"), **files}
+
+    def flags(self, base: dict, head: dict) -> list:
+        return L.tripwire(self.tree(base), self.tree(head), "build: work (session s-1)", "acme/widgets")
+
+    def kinds(self, base: dict, head: dict) -> list:
+        return [kind for kind, _ in self.flags(base, head)]
+
+    def written(self, base: dict, plan) -> dict:
+        """The head a writer's plan makes of ``base``."""
+        head = {**base, **plan(W.Ledger("docs/ledger", self.tree(base), v2=True)).changes}
+        return {path: text for path, text in head.items() if text is not None and path != self.README}
+
+    def test_only_a_plain_step_is_found_done(self):
+        step = "\n**Step:** Send it.\n"
+        for name, more, want in (
+                ("a plain step", "", []),
+                ("a look", "\n**Answers:** Works | Not right: <what>\n", ["tripwire-found"]),
+                ("answers", "\n**Answers:** Sent | Held\n", ["tripwire-found"]),
+                ("lifts", "\n**Lifts:** Sent\n", ["tripwire-found"])):
+            head = entry(1, "", f"{step}{more}\n**Log:**\n- {TODAY}: gate found done: step (pat) — by s; sent\n")
+            with self.subTest(step=name):
+                self.assertEqual(self.kinds({self.ONE: entry(1, self.STEP, step + more)}, {self.ONE: head}), want)
+
+    def test_done_is_no_press_on_an_entry_with_an_open_part(self):
+        text = entry(1, "**Blocked by:** decision (pat)\n", self.ASK)
+        made, why = L.done_entry(text, ledger(), by="pat", today=TODAY)
+        gone = L.edit_entry(made, "archive", why=why, pointer=why, as_is=True, today=TODAY)
+        part = entry(2, "**Part of:** TD-001\n")
+        self.assertEqual(self.flags({self.ONE: text}, {self.OLD: gone}), [])
+        [(kind, said)] = self.flags({self.ONE: text, self.TWO: part}, {self.OLD: gone, self.TWO: part})
+        self.assertEqual(kind, "tripwire-road")
+        self.assertIn("Done… is refused on an entry with an open part", said)
+
+    def test_a_last_step_answered_leaves_an_entry_with_an_open_part_or_another_gate_open(self):
+        part = {self.TWO: entry(2, "**Part of:** TD-001\n")}
+        for name, base in (
+                ("an open part", {self.ONE: entry(1, self.STEP, self.LAST), **part}),
+                ("another gate", {self.ONE: entry(1, "**Blocked by:** decision (robin), step (pat)\n", self.LAST)})):
+            with self.subTest(name):
+                head = self.written(base, lambda led: W.plan_answer(led, "TD-001", "done", "pat",
+                                                                    gate_="step (pat)", today=TODAY))
+                self.assertIn(self.ONE, head)
+                self.assertNotIn(self.OLD, head)
+                self.assertEqual(self.flags(base, head), [])
+
+    def test_an_entry_gone_from_its_number_is_read_only_at_a_new_one_that_holds_its_gate_lines(self):
+        logged = f"\n**Step:** Send it.\n\n**Log:**\n- {TODAY}: gate added: step (pat)\n"
+        one = entry(1, self.STEP, logged)
+        same = entry(2, self.STEP, logged)  # another entry, alike in its title, its gate and its Log
+        new = entry(5, self.STEP, logged)
+        bare = entry(5, self.STEP, "\n**Step:** Send it.\n")
+        with self.subTest("given a new number"):
+            self.assertEqual(self.flags({self.ONE: one}, {self.FIVE: new}), [])
+        for name, base, head in (
+                ("an open entry the base held", {self.ONE: one, self.TWO: same}, {self.TWO: same}),
+                ("an archived entry the base held",
+                 {self.ONE: one, "docs/ledger/archive/TD-002.md": same}, {"docs/ledger/archive/TD-002.md": same}),
+                ("a new one without its gate lines", {self.ONE: one}, {self.FIVE: bare})):
+            with self.subTest(name):
+                [(kind, said)] = self.flags(base, head)
+                self.assertEqual(kind, "tripwire-unanswered")
+                self.assertIn("TD-001 drops step (pat)", said)
+
+    def test_a_lift_whose_covered_part_is_gone_is_no_write_of_the_persons(self):
+        base = {self.ONE: entry(1, "**Blocked by:** decision (pat)\n", f"{self.ASK}\n**Covers:** TD-002\n"),
+                self.TWO: entry(2, "**Part of:** TD-001\n**Blocked by:** decision (pat)\n")}
+        head = self.written(base, lambda led: W.plan_answer(led, "TD-001", "Go", "pat", today=TODAY))
+        self.assertEqual(self.flags(base, head), [])
+        del head[self.TWO]
+        self.assertIn(("tripwire-road", "TD-001 lifts decision (pat), and not by the person's own write: covered "
+                       "part TD-002 lacks its file"), self.flags(base, head))
+
+
 class Sweep(unittest.TestCase):
     """Which gates a moved ledger's sweep files a build entry for, and lifts (TD-431)."""
 
