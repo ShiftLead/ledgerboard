@@ -2,22 +2,29 @@
  "id": "TD-430",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-430",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-430",
  "pr": 808,
- "entered_at": "2026-12-25T02:40:22Z",
+ "entered_at": "2026-12-25T02:49:15Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "17b35c58f4832fd5df6cb239adb82242538cd3ed",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-25T02:40:22Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 17b35c58. All five findings of TD-430 are held: in a clone I broke each guard (the version-4 check in _held_by_person, Answers alone, Lifts alone, the session-name check, each of Due/Asks again/Doer/Scope in _taken_off, _gate_left in plan_found) and tests/test_moved.py failed each time. Full suite 732 OK, fixtures 631 passed, ruff clean. No code or format change; the archive edit is accurate. One minor finding, not blocking: test_below_4_an_entry_with_a_decision_is_archived_as_before tries major 2 alone, so narrowing the guard in _held_by_person from < MOVED_MAJOR to < 3 still passes tests/test_moved.py (the full suite was not run on that change); trying major 3 too would hold the boundary.",
+   "by": "ao-ledgerboard-review-td-430",
+   "to": "protected-read",
+   "head": "17b35c58f4832fd5df6cb239adb82242538cd3ed",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-430",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-25T02:42:33Z",
+    "ended": "2026-12-25T02:49:15Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 263314,
+      "cache_write": 63698,
+      "input": 10,
+      "output": 3290,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6281
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-25T02:49:15Z"
   }
  ],
  "intent": null,
