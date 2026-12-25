@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-469",
+ "holder": null,
  "branch": "build-td-469",
  "pr": 853,
  "entered_at": "2026-12-25T15:18:00Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "3211d2f96ef345166899c45c83de09e154b83bc8",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "3211d2f96ef345166899c45c83de09e154b83bc8",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "07357354479158005ade05f857e6908e072f1ee258c9e40aef009e3a8b978edd"
    },
    "at": "2026-12-25T15:18:00Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 3211d2f9. With the ID_ITEM_RE guard in _rename_covers removed, the new RenumberCovered layout fails with IndexError in both fixtures; with that layout removed too, the class passes, so this line alone holds the guard. Suite (896 tests) and fixtures (631) pass at the head; merges cleanly with main; the archived entry is accurate.",
+   "by": "ao-ledgerboard-protected-read-td-469",
+   "to": "merge",
+   "head": "3211d2f96ef345166899c45c83de09e154b83bc8",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-469",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-25T15:18:51Z",
+    "ended": "2026-12-25T15:22:56Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 169429,
+      "cache_write": 42716,
+      "input": 8,
+      "output": 2195,
+      "turns": 4,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.4195
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "07357354479158005ade05f857e6908e072f1ee258c9e40aef009e3a8b978edd"
+   },
+   "at": "2026-12-25T15:22:56Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-469": {}
  },
  "flow_hash": "07357354479158005ade05f857e6908e072f1ee258c9e40aef009e3a8b978edd",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "3211d2f96ef345166899c45c83de09e154b83bc8",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
