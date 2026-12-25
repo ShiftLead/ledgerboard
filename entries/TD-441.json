@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-441",
+ "holder": null,
  "branch": "build-td-441",
  "pr": 828,
  "entered_at": "2026-12-25T07:50:00Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "331a928687755fbff44fa0eabd7b9aef34881f3a",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "331a928687755fbff44fa0eabd7b9aef34881f3a",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-25T07:50:00Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 331a9286. SPEC.md's pickable rule and pickable()'s docstring both say a step gate holds an entry in a ledger at 4, as Done when asks, and _pickable() does so: run at no version, 3 and 4; below 4 the item is unreadable and keeps the block, as SPEC says. The wording test fails on the old text; the behaviour test passes on it, as it should, since no behaviour changed. 797 tests pass, and the branch merges cleanly with main. One finding, not blocking, the same one the earlier review raised: docs/ledger/archive/TD-441.md's Resolved line has no '(PR #828)' and no pointer to SPEC.md (cadence \u00a72.8).",
+   "by": "ao-ledgerboard-protected-read-td-441",
+   "to": "merge",
+   "head": "331a928687755fbff44fa0eabd7b9aef34881f3a",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-441",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-25T07:51:02Z",
+    "ended": "2026-12-25T07:55:13Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 262751,
+      "cache_write": 57435,
+      "input": 10,
+      "output": 2459,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.5613
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-25T07:55:13Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-441": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "331a928687755fbff44fa0eabd7b9aef34881f3a",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
