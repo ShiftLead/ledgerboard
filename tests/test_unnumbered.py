@@ -1,5 +1,5 @@
-"""Which files of ``unnumbered/`` are read, and what is wrong with a faulty one (TD-421; SPEC *An entry with no
-number yet*)."""
+"""Which files of ``unnumbered/`` are read, what is wrong with a faulty one (TD-421) and how its entry is shown
+(TD-423; SPEC *An entry with no number yet*)."""
 import sys
 import unittest
 from pathlib import Path
@@ -87,6 +87,60 @@ class NoPreamble(unittest.TestCase):
         self.assertEqual(L.declared(text), ({"owner": ("grinder",)}, []))
         self.assertEqual(L.declarations(text), L.declarations(files["README.md"]))
         self.assertEqual(len(L.declarations(text)), 1)
+
+
+class Flagged(unittest.TestCase):
+    TODAY = "2026-01-03"
+
+    def test_pickables_flags_give_the_file(self):
+        files = {"README.md": readme(), NAME: GOOD + "**Blocked by:** TD-99\n"}
+        got = L.pickable(L.load("", *tree(files))[0], "", today=self.TODAY)
+        rec, = [r for r in got["flag_recs"] if r["field"] == "blocked by"]
+        self.assertEqual(rec["id"], NAME)
+        self.assertTrue(rec["text"].startswith(f"⚠ {NAME}: "), rec["text"])
+        self.assertIn(rec["text"], got["flags"])
+        self.assertEqual(got["flags"], [r["text"] for r in got["flag_recs"]])
+
+
+class NamesUnnumbered(unittest.TestCase):
+    NAMES = "## TD-1: Sort the orders\n\nSee 2026-01-02-0a0a0a0a for the export.\n"
+    OTHER = "## TD-2: Count the orders\n\nBy day.\n"
+
+    def ledger(self, *entries: str) -> str:
+        files = {"README.md": readme(), NAME: GOOD}
+        return L.load("", *tree(files))[0].replace(readme(), readme() + "\n" + "\n".join(entries))
+
+    def flag(self, new: str, old: str | None) -> tuple[str, str, bool]:
+        rec, = [r for r in L.check(new, "", old, today="2026-01-03") if r["kind"] == "names-unnumbered"]
+        self.assertEqual(rec["id"].replace("TD-001", "TD-1"), "TD-1")
+        self.assertIn(f"names {NAME}, which has no number yet", rec["text"])
+        self.assertTrue(rec["text"].startswith({"error": "⚠ ", "info": "ℹ "}[rec["level"]]), rec["text"])
+        return rec["level"], rec["field"], rec["standing"]
+
+    def test_an_error_where_there_is_no_edit_to_judge(self):
+        self.assertEqual(self.flag(self.ledger(self.NAMES), None), ("error", "blocked by", False))
+
+    def test_information_on_an_entry_the_edit_left_alone(self):
+        old = self.ledger(self.NAMES, self.OTHER)
+        for what, new in (
+                ("nothing edited", old),
+                ("another entry edited", old.replace("By day.", "By week.")),
+                ("the id re-padded", old.replace("TD-1:", "TD-001:")),
+                ("blank lines after it", self.ledger(self.NAMES + "\n\n", self.OTHER))):
+            with self.subTest(what):
+                self.assertEqual(self.flag(new, old), ("info", "blocked by", True))
+
+    def test_an_error_on_an_entry_the_edit_changed_or_added(self):
+        for what, old in (
+                ("changed", self.ledger(self.NAMES.replace("for the export", "about it"))),
+                ("added", self.ledger(self.OTHER))):
+            with self.subTest(what):
+                self.assertEqual(self.flag(self.ledger(self.NAMES), old), ("error", "blocked by", False))
+
+    def test_the_file_may_write_its_own_name(self):
+        files = {"README.md": readme(), NAME: GOOD + "\nThis is 2026-01-02-0a0a0a0a.\n"}
+        got = L.check(L.load("", *tree(files))[0], "", today="2026-01-03")
+        self.assertEqual([r for r in got if r["kind"] == "names-unnumbered"], [])
 
 
 if __name__ == "__main__":
