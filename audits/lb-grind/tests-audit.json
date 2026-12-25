@@ -7,10 +7,12 @@
   "reason": "Tests audit of the pull requests after dbfb3f7 up to 5b0564c: TD-484, TD-485, TD-486, TD-487, TD-488, TD-489, TD-490"
  },
  "filing": 871,
- "filing_head": "7f564a1b7f553228fa66c2a6b0b1317d6da52fe7",
- "filing_merge": {
-  "since": "2026-12-25T21:34:15Z"
+ "filing_gate": {
+  "at": "2026-12-25T22:34:19Z",
+  "outcome": "unread",
+  "reason": "no reading for an hour: the merge gate gave no reading"
  },
+ "filing_head": "7f564a1b7f553228fa66c2a6b0b1317d6da52fe7",
  "handed": [
   {
    "pr": 844,
