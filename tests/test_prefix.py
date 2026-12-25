@@ -89,6 +89,12 @@ class Line(unittest.TestCase):
                 d = ledger(tmp, {}, f"# Ledger\n\nLedgerboard: 4\n{line}\n")
                 self.assertIn(said, errors(d)["prefix-line"])
 
+    def test_names_come_from_the_first_line_alone(self):
+        self.assertEqual(L.prefixes("# L\n\nLedgerboard: 4\nPrefix: SL\nPrefix: LB\n"), ("SL", "TD"))
+        with tempfile.TemporaryDirectory() as tmp:
+            d = ledger(tmp, {}, "# Ledger\n\nLedgerboard: 4\nPrefix: SL\nPrefix: SL\n")
+            self.assertNotIn("twice", errors(d)["prefix-line"])
+
     def test_the_refused_words(self):
         self.assertEqual(" ".join(sorted(L.REFUSED_PREFIXES)),
                          "AES BASE CP CVE CWE EC GMT GPT HTTP IEEE IPV ISO MD PEP PR RFC RSA SHA SSL TLS USB UTC UTF")
@@ -204,6 +210,27 @@ class Ids(unittest.TestCase):
         got = L.pickable(text, "", lambda item: {"state": "open", "prefixes": ("LB",)}, today=TODAY)
         self.assertIn("SL is no prefix of that repo, which has LB, TD", " ".join(got["flags"]))
         self.assertEqual(got["blocked"][0]["cross_repo"][0]["state"], "unresolved")
+
+    def test_another_repos_prefix_it_has_keeps_the_resolvers_answer(self):
+        text = entry("TD-001", "**Blocked by:** acme/tools#SL-12\n")
+        got = L.pickable(text, "", lambda item: {"state": "open", "prefixes": ("SL",)}, today=TODAY)
+        self.assertEqual(got["blocked"][0]["cross_repo"][0]["state"], "open")
+
+    def test_only_another_repos_id_is_compared_without_the_repos_case(self):
+        self.assertEqual(L.ref_key("Acme/Tools#SL-12"), "acme/tools#SL-12")
+        for ref in ("PR#12", "Not A Repo#TD-1", "TD-1"):
+            with self.subTest(ref=ref):
+                self.assertEqual(L.ref_key(ref), ref)
+
+    def test_a_blocker_with_an_unlisted_prefix_makes_no_dependent(self):
+        text = README + entry("SL-001") + entry("SL-002", "**Blocked by:** XY-1\n") + entry("SL-003", "**Blocked by:** SL-1\n")
+        self.assertEqual(L.dependents(text, "SL-001"), ["SL-003"])
+
+    def test_an_archives_successor_with_an_unlisted_prefix_is_not_followed(self):
+        archive = entry("SL-002", status="Superseded 2026-01-04 by XY-3")
+        text = README + entry("SL-001") + entry("SL-003")
+        with self.assertRaisesRegex(Refused, "cannot be resolved"):
+            L.archive_plan(text, archive, "SL-001", superseded_by="SL-002")
 
     def test_prose_reads_td_and_the_ledgers_own_prefixes_alone(self):
         ctx = "UTF-8 and SHA-256 say LB-4 of XSL-9, TD-2 and SL-3"
