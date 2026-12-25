@@ -1,8 +1,24 @@
 {
  "base": "9858effb6c2dea4815b119bd2ecb319412e025eb",
- "ended": null,
- "holder": "ao-ledgerboard-audit-lb-grind-code-audit",
+ "ended": {
+  "at": "2026-12-25T18:05:19Z",
+  "by": "ao-ledgerboard-audit-lb-grind-code-audit",
+  "outcome": "findings-filed",
+  "reason": "Filed TD-475, TD-476, TD-477, TD-478, TD-479, TD-480 from the pull requests merged after 9e5f2745 up to 9858effb; fact-checked, open as #863."
+ },
+ "filing": 863,
+ "filing_head": "34c031d875b12d030e1b74d508cea1c23e6183cd",
+ "filing_merge": {
+  "since": "2026-12-25T18:05:19Z"
+ },
+ "handed": [
+  {
+   "pr": 863,
+   "read_from": "9e5f274558a5215cf2c7451322d4a0d75ea4a3e0"
+  }
+ ],
+ "holder": null,
  "offers": 1,
- "read_from": "9e5f274558a5215cf2c7451322d4a0d75ea4a3e0",
+ "read_from": "9858effb6c2dea4815b119bd2ecb319412e025eb",
  "started_at": "2026-12-25T17:52:18Z"
 }
