@@ -1,20 +1,8 @@
 {
- "base": "75524693b6cc65076c3af605201b0867d9ffd0c3",
- "ended": {
-  "at": "2026-12-24T17:02:02Z",
-  "by": "ao-ledgerboard-audit-lb-grind-docs-audit",
-  "outcome": "findings-filed",
-  "reason": "Filed TD-439, TD-440, TD-441, TD-442, TD-443"
- },
- "filing": 790,
- "filing_gate": {
-  "at": "2026-12-24T18:02:17Z",
-  "outcome": "unread",
-  "reason": "no reading for an hour: the merge gate gave no reading"
- },
- "filing_head": "88d3ac96f82d2d8a12051d63bac275621d299bc6",
- "holder": null,
+ "base": "d72129e8ae0f447351e4ff40b3677a5a44b46761",
+ "ended": null,
+ "holder": "ao-ledgerboard-audit-lb-grind-docs-audit",
  "offers": 1,
  "read_from": "75524693b6cc65076c3af605201b0867d9ffd0c3",
- "started_at": "2026-12-24T16:55:46Z"
+ "started_at": "2026-12-25T05:22:36Z"
 }
