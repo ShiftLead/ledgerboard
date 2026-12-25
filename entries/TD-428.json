@@ -2,22 +2,29 @@
  "id": "TD-428",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-428",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-428",
  "pr": 819,
- "entered_at": "2026-12-25T04:51:43Z",
+ "entered_at": "2026-12-25T05:04:13Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:changes-wanted": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "8245715b5b4009b7099e7d2572251ca30086e29d",
+   "stage": "review",
+   "outcome": "changes-wanted"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-25T04:51:43Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Read at 8245715b. Tests only. The nine new tests pass, as do the rest of the suite and the fixtures. I broke the code 38 ways in a copy; four of the five findings of TD-428 are held for the cases the entry lists. One is held only in part. 1. BLOCKING, tests/test_left_answer.py, test_answers_that_cannot_be_offered_never_refuse_the_words. The entry's first finding is still open for answers of which none can lift. In `_offerable()` (ledgerboard/ledger.py) change `if \"answers\" in out or \"lifts\" in out:` to `if \"lifts\" in out:`. The new test, the suite modules I ran on it (asking, move, entry_answers, moved, not_answers, review_records, person_text, ledger_writer) and all 631 fixtures pass, yet left-answer then refuses the person's words, exit 1 and nothing written, for `**Answers:** Not yet`, `Other: <which>`, `Other: <which> | Not yet` and `Not yet (default) | Not yet (default)`. The code at the head writes each of them with `Go | Not yet`. Every answers row in the test has a label that lifts, or gives its own Lifts, so the derived Lifts hides the condition. Fix: add rows such as (\"only a waiting one\", \"**Answers:** Not yet\\n\") and (\"a form and a waiting one\", \"**Answers:** Other: <which> | Not yet\\n\"). The pull request's text says the only break not caught changes nothing; this one does change something, so correct that too. 2. Minor: the Owner taken from the ledger. SPEC says it is the one most of the ledger's `build` entries have. Counting entries of every Kind, or taking the least common Owner, passes the new test and all fixtures, because no case has two different Owners. A case with two grinder builds, one person build and several person live-checks would hold both. 3. Minor: the Ask is compared with case, spacing and a final full stop ignored (`_fold_words`). Comparing it exactly passes the new test and all fixtures; one case with a differently spelled Ask would hold it.",
+   "by": "ao-ledgerboard-review-td-428",
+   "to": "build",
+   "head": "8245715b5b4009b7099e7d2572251ca30086e29d",
+   "findings": {
+    "all": 3,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-428",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-25T04:52:25Z",
+    "ended": "2026-12-25T05:04:13Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 911539,
+      "cache_write": 89946,
+      "input": 24,
+      "output": 11746,
+      "turns": 12,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.1369
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-25T05:04:13Z"
   }
  ],
  "intent": null,
