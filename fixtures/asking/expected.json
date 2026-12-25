@@ -2921,7 +2921,7 @@
   "exit": 1,
   "out": {
    "action": "set",
-   "refused": "set does not drop step (Pat): it comes off by answer, or by applied once its answer was acted on"
+   "refused": "set does not drop step (Pat): it comes off by answer, with the person's words; by applied, once their answer was acted on; or, a plain step, by found, once a session has verified it done"
   }
  },
  "set_moved_due": {
