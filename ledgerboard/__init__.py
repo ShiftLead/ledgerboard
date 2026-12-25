@@ -12863,6 +12863,24 @@ def _unread_header(item: BoardItem) -> list[str]:
     return out
 
 
+def _uncarried(item: BoardItem, *, look: bool = False, doer: bool = False) -> list[str]:
+    """The header values of an item that a step, a look or a check has no place for, each as the line of a Context
+    that keeps it (SPEC *Moving a repo*). A ``look`` carries the fixed answers, ``Works`` the one that lifts.
+    ``doer`` where the road has no place for a ``Doer``, as a step's and a look's have."""
+    out = []
+    if item.answers and not (look and tuple(item.answers) == LIVE_LOOK_ANSWERS and not any(item.consequences)):
+        out.append(f"The board offered: {' | '.join(_item_answers(item))}")
+    if item.parts:
+        out.append(f"The board item's Parts: {', '.join(item.parts)}")
+    if doer and item.doer:
+        out.append(f"The board item's Doer: {item.doer[2]}")
+    if item.scope:
+        out.append(f"The board item's Scope: {item.scope}")
+    if item.lifts and not (look and item.lifts == ["Works"]):
+        out.append(f"The board item's Lifts: {' | '.join(item.lifts)}")
+    return out
+
+
 def _said_lines(item: BoardItem, gate: str, person: str, ledger: str, text: str, day: str
                 ) -> tuple[list[tuple[str, str]], dict[str, str | None]]:
     """The Log lines, each with its date, that put what was said on an item onto ``gate``, and the ``Asks again``
@@ -13008,6 +13026,8 @@ def _own_entry(move: _Move, item: BoardItem, question: bool, look: bool, person:
         offered = _answers_line(item, tid, alone=True) if item.answers else None
         if item.answers and offered is None:
             more.append(f"The board offered: {' | '.join(_item_answers(item))}")
+        if item.lifts and offered is None:
+            more.append(f"The board item's Lifts: {' | '.join(item.lifts)}")
         written = {"ask": ask, **(offered or _plain_answers())}
         if item.parts:
             more.append(f"The board item's Parts: {', '.join(item.parts)}")
@@ -13020,8 +13040,7 @@ def _own_entry(move: _Move, item: BoardItem, question: bool, look: bool, person:
                           [("Why", MOVED_WHY), ("Fix", QUESTION_FIX), ("Done when", QUESTION_DONE)])
         return ask_entry(text, move.ledger, person, written, today=move.asked(item), scope=item.scope,
                          due=item.due.isoformat() if item.due else None)
-    if not look and item.answers:
-        more.append(f"The board offered: {' | '.join(_item_answers(item))}")
+    more += _uncarried(item, look=look)
     if parts.get("question"):
         more.append(f"The board item asked: {parts['question']}")
     text = move.entry(tid, nonce, title, [], [("Why", MOVED_WHY)])
@@ -13041,7 +13060,8 @@ def _check_entry(move: _Move, item: BoardItem, tid: str, nonce: str | None) -> s
     text = move.entry(tid, nonce, _item_title(words),
                       [*move.build_fields(), *([("Blocked by", f"until {until}")] if until else [])],
                       [("Why", MOVED_WHY),
-                       ("Context", _context_of(item, {"context": _paragraph(item.detail)}, _unread_header(item))),
+                       ("Context", _context_of(item, {"context": _paragraph(item.detail)},
+                                              [*_unread_header(item), *_uncarried(item, doer=True)])),
                        ("Fix", f"Make this check: {words}"), ("Done when", CHECK_A_DAY_DONE)])
     lines = [(move.day, f"gate added: until {until}")] if until else []
     for when, who, said, _ in _item_said(item):
@@ -13168,6 +13188,10 @@ def _onto_question(move: _Move, item: BoardItem, num: int, gate: str, person: st
     if item.lifts is not None and "lifts" in have and "lifts" not in new \
             and sorted(item.lifts) != sorted(entry_answers(text)["lifts"] or []):
         other.append(f"The board item's Lifts: {' | '.join(item.lifts)}")
+    elif item.lifts and "lifts" not in have and "lifts" not in new:  # no answers to write them with
+        other.append(f"The board item's Lifts: {' | '.join(item.lifts)}")
+    if item.doer:
+        other.append(f"The board item's Doer: {item.doer[2]}")
     if item.due and "due" not in record["fields"]:
         fields["Due"] = item.due.isoformat()
     if item.scope and "scope" not in record["fields"]:
@@ -13203,9 +13227,7 @@ def _onto_step(move: _Move, item: BoardItem, num: int, look: bool, person: str) 
     text = move.live[num]
     parts = _item_parts(item)
     words = " ".join(item.words.split())
-    more = _unread_header(item)
-    if not look and item.answers:
-        more.append(f"The board offered: {' | '.join(_item_answers(item))}")
+    more = [*_unread_header(item), *_uncarried(item, look=look)]
     if parts.get("question"):
         more.append(f"The board item asked: {parts['question']}")
     context = _paragraph([*_sections_of(text).get("context", []), parts.get("context", ""), *more])

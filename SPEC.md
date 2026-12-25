@@ -3327,6 +3327,12 @@ each `Kind`, `Added`, `Parts`, `Doer`, `Scope`, `Due` or `Hide until` whose valu
 is no such line. An item closed as answered or as a home's own line goes onto no entry: its archived file alone holds
 them.
 
+**A header value that reads and has no place on the entry is kept the same way** (v4.2), for an item whose kind carries
+a field the board's check says it should not. In the entry's Context: *The board offered:* and its `Answers`, with their
+consequences and `(default)`; *The board item's Parts:*, *Doer:*, *Scope:* and *Lifts:*, each where the entry does not
+get it as a field or a section. A step and a look carry `Doer`; a look carries the fixed answers, so only other answers,
+or a consequence, are written for one, and only a `Lifts` other than `Works`.
+
 **What was said** goes where the question or step goes, in the order given, each dated the day it was given. A reply or
 a decision by one who may answer the gate it goes to (the gate's person, or any name of `People:` where the ledger's
 `Answered by:` is `any`) is an `answered` line; a delegated decision keeps the delegated form. The **person has said**
@@ -4647,6 +4653,10 @@ the Log line's `, lift closed`, built for TD-417 and in no release, are gone.
 item's header block that the reader takes nothing from into the Context of the entry the item goes to, where only the
 archived item file held it, and lists an open item whose `Closed` does not read, where it wrote over the line. No
 reading changes. An item already moved is not changed.
+
+**v4.2 keeps a moved item's header values** (TD-481; *Moving a repo*): `take-board` writes in the entry's Context each
+`Answers`, `Parts`, `Doer`, `Scope` and `Lifts` that reads and that the entry the item goes to has no place for, where
+only the archived item file held it. No reading changes. An item already moved is not changed.
 
 **v4.2 checks no value of a declared `Ask`** (TD-448; *The ledger*, `Fields:`): a ledger that declares `Ask` can
 hold any question in the header field, so `set`, `new`, `ask` and `ask_entry()` write one that `check()` passes,
