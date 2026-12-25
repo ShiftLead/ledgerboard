@@ -2,22 +2,29 @@
  "id": "TD-421",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-421",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-421",
  "pr": 810,
- "entered_at": "2026-12-25T03:22:47Z",
+ "entered_at": "2026-12-25T03:24:17Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "cd88fdf096ffccf17dee9a24de2db9ae347a53c1",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-25T03:22:47Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at cd88fdf0. Tests only. Each of the entry's five findings has a test that fails on the break: 23 single-line breaks of unnumbered_problem(), load(), v2_problems(), declared() and declarations() applied to a copy all failed tests/test_unnumbered.py, which passes unchanged. Expectations agree with SPEC 'An entry with no number yet'. Precheck is green on this head.",
+   "by": "ao-ledgerboard-review-td-421",
+   "to": "protected-read",
+   "head": "cd88fdf096ffccf17dee9a24de2db9ae347a53c1",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-421",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-25T03:23:01Z",
+    "ended": "2026-12-25T03:24:17Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 175494,
+      "cache_write": 46679,
+      "input": 8,
+      "output": 3142,
+      "turns": 4,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.4714
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-25T03:24:17Z"
   }
  ],
  "intent": null,
