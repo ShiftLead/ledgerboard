@@ -249,12 +249,20 @@ Fixtures, each an invented input and its expected JSON:
   none): an empty board is ``tests/``'.
 - ``asking/cases.json`` → ``asking/expected.json`` (v4.0, TD-408), *Asking, stepping and answering*: ``answer_*``
   (each row of the answer table, who may answer, a delegate's answer and its refusals, a last step's answer
-  archiving the entry), ``ask_moved_*``, ``step_*``, ``applied_*``, ``new_last_step*``, ``new_step*``,
+  archiving the entry), ``ask_moved*``, ``step_*``, ``applied_*``, ``new_last_step*``, ``new_step*``,
   ``new_question*``, ``left_answer_*``, ``set_moved_drop_step_refused``, ``lift_moved_board_flag_refused`` and the
   board's ``add_moved_*``. ``delegates/``'s ``delegate_problem`` cases over a ledger and an entry go with it.
   ``done_*`` and ``design_*`` (TD-410), *Closing by hand and sending back to design*: each press, who may make it
-  and what it is refused on. ``set_moved_lift_*`` and ``lift_moved_*_gate_fields`` (TD-419): the gate's header
-  fields, off once no person's gate is left.
+  and what it is refused on. ``set_moved_lift_*`` and ``lift_moved_*gate_fields`` (TD-419): the gate's header
+  fields, off once no person's gate is left. ``found_*``, a step found done: each state of the gate it takes off,
+  a last step's archiving the entry and its refusals. ``cover_*``, a covered part's gate going with the question:
+  ``**Covers:**`` asked, asked again and released, each write on the covering entry carried to its parts, and the
+  writes refused on a covered part, the ones that would leave a part behind and the ones that would cover one
+  without ``ask``. ``archive_moved_*``: ``archive`` of an entry under a person's gate, refused with no answer
+  standing. ``check_moved_*``: ``--check`` passes an earlier override's and reassignment's Log lines.
+  ``set_moved_due`` and ``set_moved_due_refused``, ``set --due`` on a gated entry and a value that is no date;
+  ``set_moved_override_refused`` and ``set_moved_reassign_refused``, the override and the reassignment of a
+  decision that ``set`` no longer makes.
 - ``move/cases.json`` → ``move/expected.json`` (v4.0, TD-416), *Moving a repo*: ``take-board``'s table row by row and
   by each of the board's kinds, and what ``migrate-body`` does in a ledger at 4; (TD-445) the preamble's lines, the
   ``Moved from:`` line and ``take-board --put-back``, a case's ``then/`` and ``now/`` its two other trees; two
