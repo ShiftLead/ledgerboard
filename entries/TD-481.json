@@ -2,22 +2,29 @@
  "id": "TD-481",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-481",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-481",
  "pr": 870,
- "entered_at": "2026-12-25T20:25:22Z",
+ "entered_at": "2026-12-25T20:34:23Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "e43c08fc1d3a717fa2adf1cfc87e02386457d92a",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "04f3e321f3851539e81477033c9b5670faff1f75917340508f7cebaa0ec8aed1"
    },
    "at": "2026-12-25T20:25:22Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at e43c08fc. Suite (921) and fixtures (633) pass there; all seven uncarried_* cases differ without the change, and extra probes (a look of its own, a look with a consequence, unofferable answers, a watch past its day) keep every value. One finding, not blocking: in _own_entry() a question with Lifts: Go and no answers gets the plain answers, whose Lifts is already Go, and the Context still says 'The board item's Lifts: Go'. SPEC says a value is written only where the entry does not get it; the fixture uncarried_own_question_lifts holds the repeat. Nothing is lost. Compare item.lifts with the plain Lifts to drop it. For the merge: SPEC.md conflicts with main since #867 (TD-450); both sides add a v4.2 note at the same place, so keep both.",
+   "by": "ao-ledgerboard-review-td-481",
+   "to": "protected-read",
+   "head": "e43c08fc1d3a717fa2adf1cfc87e02386457d92a",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-481",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-25T20:25:40Z",
+    "ended": "2026-12-25T20:34:23Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 362255,
+      "cache_write": 80350,
+      "input": 12,
+      "output": 4311,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.8015
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "04f3e321f3851539e81477033c9b5670faff1f75917340508f7cebaa0ec8aed1"
+   },
+   "at": "2026-12-25T20:34:23Z"
   }
  ],
  "intent": null,
