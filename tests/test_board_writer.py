@@ -933,6 +933,15 @@ class AddParts(unittest.TestCase):  # v2.6: add --parts, a decide's Parts: snaps
             self.assertIn(want, err)
             self.assertEqual(snapshot(self.board), before)
 
+    def test_the_parts_are_spelled_from_the_ledger_given(self):
+        Path(self.led, "TD-010.md").write_text(self.PART.format("TD-010", "TD-004"), encoding="utf-8")
+        away = os.path.join(self.tmp.name, "elsewhere")  # none beside the board
+        os.rename(self.led, away)
+        code, _, err = self.add("--parts", "td-9,td-10", "--ledger", away)
+        self.assertEqual(code, 0, err)
+        self.assertIn("**Parts:** TD-009, TD-010\n",  # as the entry files are named
+                      Path(self.board, f"{self.NEW}.md").read_text(encoding="utf-8"))
+
     def test_a_matching_snapshot_is_written(self):
         Path(self.led, "TD-010.md").write_text(self.PART.format("TD-010", "TD-004"), encoding="utf-8")
         code, _, err = self.add("--parts", "TD-10", "--parts", "TD-9")

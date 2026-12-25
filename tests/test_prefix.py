@@ -355,6 +355,27 @@ class Writers(unittest.TestCase):
             self.assertEqual(L.subject_kind(said), "queue")
             self.assertEqual(L.rank(read(rank))[0], {"SL-002": "1", "TD-001": "2"})
 
+    def test_a_rank_file_named_from_inside_the_ledger_takes_the_entrys_spelling(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = mixed(tmp)
+            here = os.getcwd()
+            os.chdir(d)
+            try:
+                code, _, err = run(B.main, "rank", "--rank", "rank.yml", "--action", "rank", "--set", "td-2=1",
+                                   "--tool", "t")
+            finally:
+                os.chdir(here)
+            self.assertEqual(code, 0, err)
+            self.assertEqual(L.rank(read(d, "rank.yml"))[0], {"SL-002": "1"})
+
+    def test_a_one_file_ledgers_rank_file_reads_that_ledgers_prefixes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, "technical_debt.md").write_text(README + "\n" + entry("SL-001"), encoding="utf-8")
+            rank = os.path.join(tmp, "technical_debt_rank.yml")
+            code, _, err = run(B.main, "rank", "--rank", rank, "--action", "rank", "--set", "sl-1=2", "--tool", "t")
+            self.assertEqual(code, 0, err)
+            self.assertEqual(L.rank(read(rank))[0], {"SL-1": "2"})
+
     def test_the_lift_subject(self):
         said = L.lift_subject("SL-002", "decision (pat)", "t")
         self.assertEqual(said, "t: lift decision (pat) on SL-002 (session n/a)")
@@ -433,6 +454,21 @@ class NoEdge(unittest.TestCase):
             wrong = [r for r in flags(d, old) if r["kind"] == "wrong-prefix"]
             self.assertEqual([(r["id"], r["level"], r["standing"]) for r in wrong], [("SL-004", "info", True)])
 
+    def test_new_filed_while_on_nothing_another_repos_entry_or_a_typed_id(self):
+        base = ["--title", "The sum is wrong", "--priority", "Low", "--take", NONCE, "--by", "t", "--session", "s",
+                "--words", "w"]
+        for extra, line in (([], 'filed by t, session s: "w"'),
+                            (["--while", "acme/t#TD-1"], 'filed by t, session s, while acme/t#TD-1: "w"'),
+                            (["--while", "sl-1"], 'filed by t, session s, while TD-001: "w"')):
+            with self.subTest(extra=extra), tempfile.TemporaryDirectory() as tmp:
+                d = mixed(tmp)
+                why = os.path.join(tmp, "why.md")
+                Path(why).write_text("because.\n", encoding="utf-8")
+                code, _, err = run(W.main, "new", "--id", "SL-009", "--why", why, *base, *extra,
+                                   "--ledger", d, "--today", TODAY)
+                self.assertEqual(code, 0, err)
+                self.assertIn(f"- {TODAY}: {line}\n", read(d, "SL-009.md"))
+
     def test_new_refuses_an_unlisted_while(self):
         with tempfile.TemporaryDirectory() as tmp:
             d = mixed(tmp)
@@ -473,6 +509,12 @@ class Takes(unittest.TestCase):
             fails = L.judge_takes([new], [self.take("SL-7 [skip ci]")], texts, None, "main")[0]
             self.assertTrue(any(said in why for _, why in fails), fails)
 
+    def test_the_first_take_is_named_with_its_own_prefix(self):
+        takes = [self.take("TD-7 [skip ci]")]
+        warns = L.judge_takes([3], takes, [README + "\n" + entry("SL-003")], None, "main")[1]
+        self.assertEqual(warns, [("id-before-counter", "SL-003 below the counter's first take (TD-007): older than "
+                                  "the counter, not judged against it")])
+
     def test_with_no_take_the_current_prefix(self):
         later = [self.take("SL-9 [skip ci]")]
         self.assertEqual(self.judge(later, "SL-007"), [])
@@ -511,8 +553,21 @@ class Command(unittest.TestCase):
         for name in ("TD", "UTF", "sl", "S", "ABCDEFG"):
             with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:
                 d = ledger(tmp, {}, "# Ledger\n\nLedgerboard: 4\n")
-                self.assertEqual(run(W.main, "prefix", name, "--ledger", d)[0], 1)
+                code, _, err = run(W.main, "prefix", name, "--ledger", d)
+                self.assertEqual(code, 1)
+                self.assertIn("a prefix is two to six capital letters, not `TD`", err)
+                self.assertIn(f"not {name!r}", err)
                 self.assertEqual(read(d, "README.md"), "# Ledger\n\nLedgerboard: 4\n")
+
+    def test_refuses_a_line_it_cannot_read_and_leaves_it(self):
+        for line in ("Prefix: sl", "Prefix: SL, TD", "Prefix: SL\nPrefix: LB"):
+            with self.subTest(line=line), tempfile.TemporaryDirectory() as tmp:
+                d = ledger(tmp, {}, f"# Ledger\n\nLedgerboard: 4\n\n{line}\n")
+                before = files(d)
+                code, _, err = run(W.main, "prefix", "SL", "--ledger", d)
+                self.assertEqual(code, 1)
+                self.assertIn("its `Prefix:` line cannot be read", err)
+                self.assertEqual(files(d), before)
 
 
 @contextlib.contextmanager
