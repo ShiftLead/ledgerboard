@@ -4661,6 +4661,14 @@ def load_board(path: str, ls: Ls, read: Read, *, since: date | None = None) -> B
     return _load_board(path, ls, read, since, False)[0]
 
 
+def unread_board_files(path: str, ls: Ls, read: Read) -> list[tuple[str, str]]:
+    """``(file, why)`` for each ``.md`` file of the board directory at ``path`` that the read skipped: it may be an
+    item still asking (SPEC *Moving a repo*)."""
+    return [(p, why) for p, why in board_dir_problems(path, ls, read)
+            if "/" not in p and p.endswith(".md") and p != BOARD_README
+            and why.startswith(("no item:", "unreadable:", "name:"))]
+
+
 def board_dir_problems(path: str, ls: Ls, read: Read) -> list[tuple[str, str]]:
     """Damage a hand edit or a merge can do to the board at ``path`` (v3.0), ``(path, problem)``, sorted by path,
     then rule, then line; never raises. On a board read from a directory every rule of *Reading a board*'s
@@ -10123,11 +10131,12 @@ def _person_road(base: _Tree, head: _Tree, num: int, gate: str, rec: Mapping,
 
 
 def _replaced_unlisted(base: _Tree, head: _Tree, num: int, person: str) -> bool:
-    """Whether ``person``, whom the base's ``People:`` does not list, gave way on entry ``num`` to one the head's
-    lists."""
+    """Whether ``person``, whom the base's ``People:`` does not list, gave way on entry ``num`` to a gate the base's
+    entry did not hold, of one the head's lists."""
     was = {p.lower() for p in ledger_people(base.readme) or []}
     now = {p.lower() for p in ledger_people(head.readme) or []}
-    return person.lower() not in was and any(who.lower() in now for _, who, _ in _gates_of(head.live.get(num)))
+    return person.lower() not in was and any(
+        who.lower() in now and not _holds(base.live[num], gate) for _, who, gate in _gates_of(head.live.get(num)))
 
 
 def _account(base: _Tree, head: _Tree, num: int, kind: str, person: str, gate: str) -> tuple[str, str] | None:
@@ -10224,16 +10233,77 @@ def _moved_tripwire(base: _Tree, head: _Tree) -> list[tuple[str, str]]:
     return _by_file(flags, base, head)
 
 
-def _parted(head: _Tree, base: _Tree, num: int, tid: str, gate: str) -> bool:
-    """Whether the head holds ``gate`` on an entry ``migrate-body`` parted from entry ``num``."""
-    note = PARTED_NOTE.format(tid=tid)
-    for n, text in head.live.items():
-        parent, _ = parse_part_of(_record(text)["part_of_raw"])
-        why = next(iter(_sections_of(text).get("why", [])), "")
-        if n not in base.live and parent and "#" not in parent and _num(parent) == num \
-                and why.lower().startswith(note.lower()) and _holds(text, gate):
-            return True
-    return False
+def _parted_from(head: _Tree, base: _Tree, num: int) -> int | None:
+    """The number of the entry that ``migrate-body`` parted the head's entry ``num`` from, or None: an entry new at the
+    head, ``Part of`` it, its Why opening with the parted note."""
+    if num in base.live or num not in head.live:
+        return None
+    parent, _ = parse_part_of(_record(head.live[num])["part_of_raw"])
+    if not parent or "#" in parent:
+        return None
+    why = next(iter(_sections_of(head.live[num]).get("why", [])), "")
+    return _num(parent) if why.lower().startswith(PARTED_NOTE.format(tid=parent).lower()) else None
+
+
+def _move_tripwire(base: _Tree, head: _Tree) -> list[tuple[str, str]]:
+    """``tripwire()`` on the pull request that moves a repo: a move takes no person's gate off."""
+    listed = {p.lower() for p in ledger_people(head.readme) or []}
+    flags = []
+    for num in sorted(base.live):
+        text = base.live[num]
+        tid = _record(text)["id"]
+        holders = [head.live.get(num)]
+        if holders[0] is None and num not in head.closed:
+            holders = [_twin(num, text, head.live, base)]
+        holders += [head.live[n] for n in sorted(head.live) if _parted_from(head, base, n) == num]
+        holders = [t for t in holders if t is not None]
+        for gate in _decisions(text):
+            if any(_holds(t, gate) for t in holders):
+                continue
+            key = _gate_key(gate)
+            unlisted = GATE_DECISION_RE.match(gate).group("who").strip().lower() not in listed
+            logged = any(r["kind"] == "gate-applied" and _gate_key(r["gate"]) == key
+                         for t in holders for r in _new_log(text, t))
+            stands = any(who.lower() in listed and not _holds(text, g) for t in holders for _, who, g in _gates_of(t))
+            if unlisted and logged and stands:
+                continue
+            flags.append(("tripwire-move", f"{tid} held {gate} at the base and holds it no longer — a move takes no "
+                          "gate off and archives no entry that has one: keep it, and lift it before the move or "
+                          "after it"))
+    return _by_file(flags, base, head)
+
+
+def _move_left(base_tree: Mapping[str, str], head_tree: Mapping[str, str], base: _Tree,
+               head: _Tree) -> list[tuple[str, str]]:
+    """``uncovered_decisions()``'s refusals on what the pull request that moves a repo leaves behind (SPEC *The pull
+    request that moves a repo*)."""
+    out = []
+    if moved_from(head.readme) is None:
+        out.append(("move-from", "the pull request moves the repo and the ledger's README.md has no `Moved from:` "
+                    "line — nothing says what the move was made from: run migrate-body --moved-from <commit>"))
+    board = _tree_load(head_tree)
+    out += [("move-board", f"the pull request moves the repo and the board still holds {it.id or 'an item'} (Kind: "
+             f"{it.kind or 'none'}) — a moved repo's board holds notes alone: move it with take-board")
+            for it in board.items if it.kind != "fyi"]
+    out += [("move-board", f"the pull request moves the repo and the board holds {file}, which does not read as an "
+             f"item ({why}) — it may still ask: mend it, then take-board")
+            for file, why in unread_board_files(_tree_board_path(head_tree), _tree_ls(head_tree), head_tree.get)]
+    out += [("move-board-line", f"the pull request moves the repo and the board still has its `{name}:` line — "
+             "take-board moves it to the ledger's README.md")
+            for name in (*ASKING_LINES, *STAMP_LINES) if _line_places(board.preamble, name)]
+    before = {it.id for it in _tree_load(base_tree).closed}
+    for it in board.closed:
+        m = MOVED_TO_RE.match((it.closed and it.closed[1]) or "")
+        if it.id is None or it.id in before or not m:
+            continue
+        num, tid = _num(m["tid"]), m["tid"]
+        here, was = head.live.get(num, head.closed.get(num)), base.live.get(num, base.closed.get(num))
+        wrote = (_log_texts(here) if here else set()) - (_log_texts(was) if was else set())
+        if not any(_names_word(it.id, words) for _, words in wrote):
+            out.append(("move-log", f"{it.id} is closed as moved to {tid}, and {tid}'s Log has no line of this move's "
+                        "that names it — run take-board --put-back, or, where a session closed the item by hand and "
+                        "the entry has what it had, write the line"))
+    return out
 
 
 def _moved_additions(base: _Tree, head: _Tree) -> list[tuple[str, str]]:
@@ -10247,6 +10317,8 @@ def _moved_additions(base: _Tree, head: _Tree) -> list[tuple[str, str]]:
         was = base.live.get(num)
         if was is None:
             was = _twin(num, text, base.live, head)
+        if was is None and base.major < MOVED_MAJOR:  # a parted gate is one that was there
+            was = base.live.get(_parted_from(head, base, num))
         gates = _gates_of(text)
         gained = [x for x in gates if not _holds(was, x[2])]
         if not gained:
@@ -10278,8 +10350,10 @@ def tripwire(base_tree: Mapping[str, str], head_tree: Mapping[str, str], subject
     """The tripwire on a `decision (<p>)` removed (v2.4, SPEC *The merge gate's verdicts*): ``[(kind, text)]``,
     each a removal the diff does not account for. Where the base declares ``MOVED_MAJOR`` (v4.0, SPEC *The merge
     check of a moved ledger*) it judges each person's gate, a step too, from the ledger alone, and ``subject`` and
-    the board are read by nothing; a pull request that moves a repo is judged as below, but for a gate
-    ``migrate-body`` parted onto a new entry, and no subject exempts it. What follows is a repo that has not moved. It runs on every PR, the ``set by=`` route included. Trees map
+    the board are read by nothing. On the pull request that moves a repo (the head alone declares it) each gate of
+    the base must still be held, on its entry or on the one ``migrate-body`` parted it onto, but one of a person
+    ``People:`` does not list, which a listed person's may replace; no subject exempts it, and no road of the old rules
+    takes a gate off. What follows is a repo that has not moved. It runs on every PR, the ``set by=`` route included. Trees map
     each path to its text, the ledger and this repo's board at SPEC's paths, the board read through
     ``load_board()`` (v3.0); only this repo's own board is read, at the base and at the head, never another
     repo's, so the verdict is the same on every machine. A base item is matched to its head counterpart by id
@@ -10312,8 +10386,9 @@ def tripwire(base_tree: Mapping[str, str], head_tree: Mapping[str, str], subject
     base, head = _moved_tree(base_tree), _moved_tree(head_tree)
     if base.major >= MOVED_MAJOR:
         return _moved_tripwire(base, head)
-    moving = head.major >= MOVED_MAJOR  # the pull request that moves a repo: no subject exempts it
-    if not moving and MIGRATE_SUBJECT_RE.match(subject or ""):
+    if head.major >= MOVED_MAJOR:
+        return _move_tripwire(base, head)
+    if MIGRATE_SUBJECT_RE.match(subject or ""):
         return []
     b_open, _, _ = _tree_ledger(base_tree)
     h_open, _, _ = _tree_ledger(head_tree)
@@ -10335,7 +10410,7 @@ def tripwire(base_tree: Mapping[str, str], head_tree: Mapping[str, str], subject
         new = _new_log(btext, htext)
         for gate in _decisions(btext):
             key = _gate_key(gate)
-            if _carried(htext, gate) is not None or (moving and _parted(head, base, num, tid, gate)):
+            if _carried(htext, gate) is not None:
                 continue
             person = GATE_DECISION_RE.match(gate).group("who").strip()
             if any((r["kind"] == "gate-reassigned" and _gate_key(r["gate"]) == key)
@@ -10416,8 +10491,12 @@ def uncovered_decisions(base_tree: Mapping[str, str], head_tree: Mapping[str, st
     """The merge gate's coverage check (v2.4, SPEC *The merge gate's verdicts*): ``(refusals, flags)``, each
     ``[(kind, text)]``. Where the base or the head declares ``MOVED_MAJOR`` (v4.0, SPEC *The merge check of a moved
     ledger*) it asks for no board item and ``boards`` is read by nothing: it refuses a person's gate the diff adds
-    that lacks what such a gate needs, or that is an entry's second, and, on the pull request that moves a repo, a
-    board that still holds more than notes. ``flags`` is then empty. What follows is a repo that has not moved. ``boards`` are the other repos' boards read (the sweep's triples); this repo's own board is
+    that lacks what such a gate needs, or that is an entry's second; on the pull request that moves a repo, a
+    missing ``Moved from:`` line, a board that still holds more than notes or one of the lines a move takes to the
+    ledger, and an item closed as moved that its entry's Log does not name; and a ledger that declares less than
+    ``MOVED_MAJOR`` at the head where the base declares it. A ledger new at the head (the base holds none) moves
+    nothing: only what it adds is judged. ``moved_behind()`` says what a move has fallen behind.
+    ``flags`` is then empty. What follows is a repo that has not moved. ``boards`` are the other repos' boards read (the sweep's triples); this repo's own board is
     read from ``head_tree`` in place of any that names it. A `decision (<p>)` an open entry gains in the diff
     (v3.0: one a base entry held in the old form, ``decision (<p>) <text>``, is gained) is refused when this
     repo's board lists ``<p>`` on `People:` and no item on it covers the gate (covers(),
@@ -10433,12 +10512,14 @@ def uncovered_decisions(base_tree: Mapping[str, str], head_tree: Mapping[str, st
     _check_repo(repo)
     base, head = _moved_tree(base_tree), _moved_tree(head_tree)
     if base.major >= MOVED_MAJOR or head.major >= MOVED_MAJOR:
+        if head.major < MOVED_MAJOR:
+            return [("move-back", f"the ledger declares `Ledgerboard: {MOVED_MAJOR}` at the base and less at the head "
+                     "— the old rules would find no board item behind any question: going back is the person's to "
+                     "merge")], []
         refused = _moved_additions(base, head)
-        if base.major < MOVED_MAJOR:
-            refused += [("move-board", f"the pull request moves the repo and the board still holds "
-                         f"{it.id or 'an item'} (Kind: {it.kind or 'none'}) — a moved repo's board holds notes alone: "
-                         "move it with take-board") for it in _tree_board(head_tree, repo)[2].items
-                        if it.kind != "fyi"]
+        held = _tree_ls(base_tree)(LEDGER_DIR) is not None or LEDGER_V1_PATH in base_tree
+        if base.major < MOVED_MAJOR and held:  # a ledger new at the head was moved from nothing
+            refused += _move_left(base_tree, head_tree, base, head)
         return refused, []
     own = _tree_board(head_tree, repo)
     mine = _own_board(boards, repo)
@@ -13598,6 +13679,17 @@ def moved_since(then_tree: Mapping[str, str], now_tree: Mapping[str, str], repo:
         if _line_means(name, _line_value(then_readme, name)) != _line_means(name, _line_value(now_readme, name)):
             out.append({"what": "line", "id": name, "change": "changed"})
     return out
+
+
+def moved_behind(then_tree: Mapping[str, str], now_tree: Mapping[str, str],
+                 repo: str | None = None) -> list[tuple[str, str]]:
+    """The merge check's refusals on a move that has fallen behind (v4.0, SPEC *The pull request that moves a repo*):
+    one ``("move-behind", text)`` for each thing ``moved_since()`` names between ``then_tree``, the commit ``Moved
+    from:`` names, and ``now_tree``, the default branch as it stands. ``[]`` where nothing has come since."""
+    what = {"item": "board item {}", "gate": "{}'s gate", "entry": "entry {}", "line": "the board's `{}:` line"}
+    return [("move-behind", f"the default branch has changed since this move was made: {what[d['what']].format(d['id'])}"
+             f" {d['change']} — rebase, and put back what changed (take-board --put-back)")
+            for d in moved_since(then_tree, now_tree, repo=repo)]
 
 
 def _tree_entry_files(tree: Mapping[str, str]) -> dict[int, tuple[str, str]]:

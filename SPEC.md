@@ -3468,15 +3468,15 @@ writer refuses it) or `person-bytes`, which names the files that differ; `person
 Where the **base** declares 4, `tripwire()` and `uncovered_decisions()` read the ledger alone: no board item is
 asked for, and nothing says the sweep files one. `tripwire()` returns a flag for each person's gate, a `decision`
 or a `step`, that an entry open at the base no longer holds at the head; an entry archived, or gone, holds none,
-whatever its `Blocked by` says. `uncovered_decisions()` returns the refusals on what the diff adds, its `flags`
-empty. Both are called as before, and `subject` and `boards` are read by nothing.
+whatever its `Blocked by` says. `uncovered_decisions()` returns the refusals on what the diff adds, and `move-back`
+below, its `flags` empty. Both are called as before, and `subject` and `boards` are read by nothing.
 
 **A gate that goes away** is accounted for by one of these, read from the entry's new Log lines, the last one for
 the gate among `gate applied`, `gate found done` and `gate lifted`:
 
 | What accounts for it | It passes where | Flagged otherwise |
 |---|---|---|
-| `gate applied` | an answer of the person's stood on the gate at the base, and not **Not clear** or a `Not answers:` text; or the base's `People:` did not list the gate's person and the head's entry carries a gate of one its `People:` lists | `tripwire-applied` |
+| `gate applied` | an answer of the person's stood on the gate at the base, and not **Not clear** or a `Not answers:` text; or the base's `People:` did not list the gate's person and the head's entry carries a gate, one the base's did not hold, of a person its `People:` lists | `tripwire-applied` |
 | `gate found done`, with its why | the base's gate is a `step`, and no look | `tripwire-found` |
 | `gate lifted … answer` | it is the person's own write (below) | `tripwire-road` |
 | the entry archived | an answer of the person's stood on the gate at the base, not **Not clear**: the archive ends it | — |
@@ -3503,7 +3503,7 @@ Log line or a section may be written as an archive's move rewrites it.
   and at the head that gate is gone, or the covering entry logs it `asked again` or `gate applied` (another question
   asked after it) and names the part no longer;
 - `gate applied` also passes where the base's `People:` did not list the gate's person and the part, at the head,
-  carries a gate of one its `People:` lists, as in the table above;
+  carries a gate, one it did not hold at the base, of a person the head's `People:` lists, as in the table above;
 - `gate lifted` passes where the covering entry, at the head, takes an answer that lifts, and that answer, written
   again from the covering entry at the base, takes the part's gate off, whether or not the head then asks a new
   question on the covering entry;
@@ -3523,12 +3523,43 @@ answers and the person then being the parent's), it is refused:
 and `gate-second` refuses an entry that gains a gate and would hold two, of one person or of two. Two that stood at
 the base are `check()`'s to flag.
 
-**The pull request that moves a repo** has a base below 4 and a head at 4. A gate it adds is judged as above, and
-`uncovered_decisions()` also refuses each open item of the head's board that is no `fyi` (`move-board`). Each
-`decision` the base had is still on its entry, or on an entry `migrate-body` parted from it (new at the head,
-`Part of` it, its Why opening *parted from TD-n, which carried two people's gates*), or goes by the rules for a
-repo that has not moved. No commit subject exempts a move, the migrate commit's included. Whether each board item
-was carried over rightly is the review's to compare.
+**A moved ledger stays moved.** Where the base declares 4 and the head less, `uncovered_decisions()` refuses the pull
+request (`move-back`) and judges nothing else: the old rules would find no board item behind any question, so going
+back is a person's to merge.
+
+**The pull request that moves a repo** has a base ledger below 4 and a head at 4. A ledger new at the head (the base
+holds neither `docs/ledger/` nor `docs/technical_debt.md`) is no move: it has no gate to keep, none of the refusals of
+a move applies, and what it adds is judged as above. No commit subject exempts it, the migrate
+commit's included. Whether each board item was carried over rightly is the review's to compare.
+
+**A move takes no gate off.** Each `decision` an open entry had at the base is still on that entry, under its number or
+the one it was given, or on an entry `migrate-body` parted from it: new at the head, `Part of` it, its Why opening
+*parted from TD-n, which carried two people's gates*. The one exception is a gate of a person the head's `People:` does
+not list: it passes where the new Log lines of that entry, or of one parted from it, have its `gate applied` line and
+that entry, or one parted from it, carries a gate of a listed person that the base's entry did not hold. A gate that
+already stood beside it takes no question's place. Anything else is flagged by `tripwire()` (`tripwire-move`), an archive
+of an entry that had a gate among it; no lift of the old rules passes, so an answered gate is lifted before the move or
+after it. A gate the pull request adds is judged as above; one an entry parted from another takes with it was there
+and is not.
+
+**What it may not leave** is refused by `uncovered_decisions()`, its subject and `boards` read by nothing:
+
+| Kind | Where |
+|---|---|
+| `move-from` | the head's ledger has no `Moved from:` line, or an empty one |
+| `move-board` | the head's board holds an open item that is no `fyi`, or a `.md` file that does not read as an item |
+| `move-board-line` | the head's board `README.md` has `People:`, `Answered by:`, `Delegates:`, `Not answers:`, `Swept:` or `Swept-deep:`, one refusal each |
+| `move-log` | an item closed at the head and not at the base, its `Closed:` why opening `moved to TD-n` or `moved onto TD-n`, and `TD-n`'s Log at the head has no line, among those the base's copy of the entry lacks, that names the item (every line counts where the base has no such entry) |
+
+A line the base already had may name the item, and would hide a write that a resolved conflict dropped. The cure of
+`move-log` is `take-board --put-back`, or, where a session closed the item by hand and the entry has what it had,
+writing the line.
+
+**What has come since** is `moved_behind(then_tree, now_tree, repo=None)`, `[("move-behind", text)]`, one for each thing
+`moved_since()` names (*Moving a repo*): `then_tree` the commit `Moved from:` names (`moved_from()` of the head's
+ledger), `now_tree` the default branch as it stands. Reading those trees, and saying where the named commit stands, is
+the caller's. It is that commit and not the base: after a rebase the base is the default branch, whether or not
+anything was carried over again.
 
 ## Text a person reads (v3.2)
 
