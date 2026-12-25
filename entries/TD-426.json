@@ -2,22 +2,29 @@
  "id": "TD-426",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-426",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-426",
  "pr": 814,
- "entered_at": "2026-12-25T03:50:21Z",
+ "entered_at": "2026-12-25T04:09:25Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "45c411660205e8d54a0575f5a458a8c56216ea71",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-25T03:50:21Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 45c41166. Each line TD-426 names was changed in turn and a HeaderFields test failed each time; the suite (750), the fixtures (631) and ruff pass on the head.",
+   "by": "ao-ledgerboard-review-td-426",
+   "to": "protected-read",
+   "head": "45c411660205e8d54a0575f5a458a8c56216ea71",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-426",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-25T03:53:23Z",
+    "ended": "2026-12-25T04:09:25Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 620035,
+      "cache_write": 81943,
+      "input": 20,
+      "output": 5368,
+      "turns": 9,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.887
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-25T04:09:25Z"
   }
  ],
  "intent": null,
