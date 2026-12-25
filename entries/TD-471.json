@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-471",
+ "holder": null,
  "branch": "build-td-471",
  "pr": 855,
  "entered_at": "2026-12-25T16:34:57Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "6132253fbe62b684391b3b1706e3b4dfbf3b7d07",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "6132253fbe62b684391b3b1706e3b4dfbf3b7d07",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "07357354479158005ade05f857e6908e072f1ee258c9e40aef009e3a8b978edd"
    },
    "at": "2026-12-25T16:34:57Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 6132253f. All three findings of TD-471 are held: in a copy I changed the lines that weigh the answers, the default label and its lead, and each Asks again guard (field, standing answer, Not answers) one at a time, running tests/test_move.py and the fixtures. Every change that alters behaviour fails, but one. Two others pass because they change nothing. cadence/precheck (ruff, suite, fixtures, Python 3.10) is green on this head; I did not rerun the full suite. It merges cleanly onto main. One minor finding, not blocking, the same as the earlier review: at ledgerboard/__init__.py:13116, reading the new text only where answers are written still passes tests/test_move.py and the fixtures. I reproduced the difference: an item with the same answers as the entry and Lifts: Maybe, onto an entry with no Lifts, is left listed today, and with that change take-board refuses the whole run. The pull request text names this change and says a Lifts the entry cannot offer would differ, but not that the whole run is refused; a case with such a Lifts would hold it.",
+   "by": "ao-ledgerboard-protected-read-td-471",
+   "to": "merge",
+   "head": "6132253fbe62b684391b3b1706e3b4dfbf3b7d07",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-471",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-25T16:35:24Z",
+    "ended": "2026-12-25T16:48:08Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 256516,
+      "cache_write": 56476,
+      "input": 10,
+      "output": 4858,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6003
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "07357354479158005ade05f857e6908e072f1ee258c9e40aef009e3a8b978edd"
+   },
+   "at": "2026-12-25T16:48:08Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-471": {}
  },
  "flow_hash": "07357354479158005ade05f857e6908e072f1ee258c9e40aef009e3a8b978edd",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "6132253fbe62b684391b3b1706e3b4dfbf3b7d07",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
