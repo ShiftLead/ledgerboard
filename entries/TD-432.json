@@ -2,22 +2,29 @@
  "id": "TD-432",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-432",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-432",
  "pr": 859,
- "entered_at": "2026-12-25T17:21:34Z",
+ "entered_at": "2026-12-25T17:26:41Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "2813afa25aa750e9d986cdc611289eb1a1b02633",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "07357354479158005ade05f857e6908e072f1ee258c9e40aef009e3a8b978edd"
    },
    "at": "2026-12-25T17:21:34Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 2813afa2. The three new tests hold what TD-432 lists: ignoring --owner, ignoring the common Owner, writing none, counting blank Owners, reading open entries only, reading any Kind and taking the least common each fail one. Full suite (912) and fixtures (631) pass. Two minor findings, neither blocking: (1) tests/test_ledger_writer.py, owned(): the *builds values are never used, only how many there are, so a caller passing an owner's name would silently get a blank one; a count would be plainer. (2) The pull request's text credits the SPEC with 'blank ones not counted', 'open and archived' and 'else has none'; SPEC's check-build paragraph says only '--owner or the Owner most build entries have'. The rest is the code's behaviour (_build_owner).",
+   "by": "ao-ledgerboard-review-td-432",
+   "to": "protected-read",
+   "head": "2813afa25aa750e9d986cdc611289eb1a1b02633",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-432",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-25T17:22:29Z",
+    "ended": "2026-12-25T17:26:41Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 235211,
+      "cache_write": 46994,
+      "input": 10,
+      "output": 3707,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.4972
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "07357354479158005ade05f857e6908e072f1ee258c9e40aef009e3a8b978edd"
+   },
+   "at": "2026-12-25T17:26:41Z"
   }
  ],
  "intent": null,
