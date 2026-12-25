@@ -165,6 +165,32 @@
    "review": []
   }
  },
+ "a closing of a note closed already": {
+  "verdict": {
+   "carve_out": false,
+   "events": [],
+   "flags": [],
+   "review": [
+    [
+     "person-note",
+     "docs/user_attention/2025-12-01-0123abcd.md is no open note (Kind: fyi) at the base"
+    ]
+   ]
+  }
+ },
+ "a closing of an item that is no note": {
+  "verdict": {
+   "carve_out": false,
+   "events": [],
+   "flags": [],
+   "review": [
+    [
+     "person-note",
+     "docs/user_attention/2025-12-01-0123abcd.md is no open note (Kind: fyi) at the base"
+    ]
+   ]
+  }
+ },
  "a delegate's answer under the base ledger's grant": {
   "a byte changed": {
    "docs/ledger/TD-001.md": "person-bytes"
@@ -306,6 +332,19 @@
    ]
   }
  },
+ "a note closed that the base does not hold": {
+  "verdict": {
+   "carve_out": false,
+   "events": [],
+   "flags": [],
+   "review": [
+    [
+     "person-note",
+     "docs/user_attention/2025-12-01-0123abcd.md is no open note (Kind: fyi) at the base"
+    ]
+   ]
+  }
+ },
  "a note closed the day after the merge": {
   "verdict": {
    "carve_out": false,
@@ -315,6 +354,45 @@
     [
      "person-date",
      "the Closed: date 2026-01-16 is outside 2026-01-14 .. 2026-01-15"
+    ]
+   ]
+  }
+ },
+ "a note held closed twice": {
+  "verdict": {
+   "carve_out": false,
+   "events": [],
+   "flags": [],
+   "review": [
+    [
+     "person-note",
+     "the head does not hold the note 2025-12-01-0123abcd closed, once"
+    ]
+   ]
+  }
+ },
+ "a note moved to the archive and not closed": {
+  "verdict": {
+   "carve_out": false,
+   "events": [],
+   "flags": [],
+   "review": [
+    [
+     "person-note",
+     "the head does not hold the note 2025-12-01-0123abcd closed, once"
+    ]
+   ]
+  }
+ },
+ "a note removed and held closed nowhere": {
+  "verdict": {
+   "carve_out": false,
+   "events": [],
+   "flags": [],
+   "review": [
+    [
+     "person-note",
+     "the head does not hold the note 2025-12-01-0123abcd closed, once"
     ]
    ]
   }
@@ -701,7 +779,137 @@
    "review": []
   }
  },
+ "an archive for a Not clear": {
+  "verdict": {
+   "carve_out": false,
+   "events": [],
+   "flags": [],
+   "review": [
+    [
+     "person-archive",
+     "TD-001 holds no answer of the person's and is no design whose last part is done — the home archives no other entry"
+    ]
+   ]
+  }
+ },
+ "an archive for a decision answered beside a step that is answered too": {
+  "verdict": {
+   "carve_out": false,
+   "events": [],
+   "flags": [],
+   "review": [
+    [
+     "person-archive",
+     "TD-001 holds no answer of the person's and is no design whose last part is done — the home archives no other entry"
+    ]
+   ]
+  }
+ },
+ "an archive for a decision lifted by an override": {
+  "verdict": {
+   "carve_out": false,
+   "events": [],
+   "flags": [],
+   "review": [
+    [
+     "person-archive",
+     "TD-001 holds no answer of the person's and is no design whose last part is done — the home archives no other entry"
+    ]
+   ]
+  }
+ },
+ "an archive for a lifted step": {
+  "verdict": {
+   "carve_out": false,
+   "events": [],
+   "flags": [],
+   "review": [
+    [
+     "person-archive",
+     "TD-001 holds no answer of the person's and is no design whose last part is done — the home archives no other entry"
+    ]
+   ]
+  }
+ },
+ "an archive for a step lifted after an answered decision": {
+  "verdict": {
+   "carve_out": false,
+   "events": [],
+   "flags": [],
+   "review": [
+    [
+     "person-archive",
+     "TD-001 holds no answer of the person's and is no design whose last part is done — the home archives no other entry"
+    ]
+   ]
+  }
+ },
  "an archive for a step's words, which are no question's answer": {
+  "verdict": {
+   "carve_out": false,
+   "events": [],
+   "flags": [],
+   "review": [
+    [
+     "person-archive",
+     "TD-001 holds no answer of the person's and is no design whose last part is done — the home archives no other entry"
+    ]
+   ]
+  }
+ },
+ "an archive for one answered decision of two": {
+  "verdict": {
+   "carve_out": false,
+   "events": [],
+   "flags": [],
+   "review": [
+    [
+     "person-archive",
+     "TD-001 holds no answer of the person's and is no design whose last part is done — the home archives no other entry"
+    ]
+   ]
+  }
+ },
+ "an archive of a design with a part still open": {
+  "verdict": {
+   "carve_out": false,
+   "events": [],
+   "flags": [],
+   "review": [
+    [
+     "person-archive",
+     "TD-001 holds no answer of the person's and is no design whose last part is done — the home archives no other entry"
+    ]
+   ]
+  }
+ },
+ "an archive of a design with no parts": {
+  "verdict": {
+   "carve_out": false,
+   "events": [],
+   "flags": [],
+   "review": [
+    [
+     "person-archive",
+     "TD-001 holds no answer of the person's and is no design whose last part is done — the home archives no other entry"
+    ]
+   ]
+  }
+ },
+ "an archive of a design with no parts, another design's part being done": {
+  "verdict": {
+   "carve_out": false,
+   "events": [],
+   "flags": [],
+   "review": [
+    [
+     "person-archive",
+     "TD-001 holds no answer of the person's and is no design whose last part is done — the home archives no other entry"
+    ]
+   ]
+  }
+ },
+ "an archive of an entry that is no design, its parts all done": {
   "verdict": {
    "carve_out": false,
    "events": [],
