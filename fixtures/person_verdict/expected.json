@@ -831,6 +831,19 @@
    ]
   }
  },
+ "an archive for a step lifted after an answered decision": {
+  "verdict": {
+   "carve_out": false,
+   "events": [],
+   "flags": [],
+   "review": [
+    [
+     "person-archive",
+     "TD-001 holds no answer of the person's and is no design whose last part is done — the home archives no other entry"
+    ]
+   ]
+  }
+ },
  "an archive for a step's words, which are no question's answer": {
   "verdict": {
    "carve_out": false,
@@ -871,6 +884,19 @@
   }
  },
  "an archive of a design with no parts": {
+  "verdict": {
+   "carve_out": false,
+   "events": [],
+   "flags": [],
+   "review": [
+    [
+     "person-archive",
+     "TD-001 holds no answer of the person's and is no design whose last part is done — the home archives no other entry"
+    ]
+   ]
+  }
+ },
+ "an archive of a design with no parts, another design's part being done": {
   "verdict": {
    "carve_out": false,
    "events": [],
