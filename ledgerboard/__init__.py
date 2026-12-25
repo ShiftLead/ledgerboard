@@ -12840,6 +12840,28 @@ def _unread_log(item: BoardItem) -> list[str]:
     return [f"on the board's Log: {_log_words('words', ln)}" for ln in got if ln]
 
 
+def _unread_header(item: BoardItem) -> list[str]:
+    """The lines of an item's header block that the reader takes nothing from, comments dropped, each as the line of
+    a Context that keeps it (SPEC *Moving a repo*)."""
+    lay = _item_layout(item.raw)
+    if lay is None:
+        return []
+    _, bare, _, a, b, _ = lay
+    unread = {"Kind": item.kind is None, "Added": item.added is None, "Parts": not item.parts,
+              "Doer": item.doer is None, "Scope": item.scope is None, "Due": item.bad_due is not None,
+              "Hide until": item.hide_until is None}
+    out, seen = [], set()
+    for line in COMMENT_RE.sub("", "\n".join(bare[a:b])).split("\n"):
+        if not line.strip():
+            continue
+        m = FIELD_RE.match(line)
+        name = ITEM_FIELD_KEYS.get(field_key(m.group(1))) if m else None
+        if name is None or name in seen or unread.get(name, False):
+            out.append(f"The board item's header line, not read: {line.strip()}")
+        seen.add(name)
+    return out
+
+
 def _said_lines(item: BoardItem, gate: str, person: str, ledger: str, text: str, day: str
                 ) -> tuple[list[tuple[str, str]], dict[str, str | None]]:
     """The Log lines, each with its date, that put what was said on an item onto ``gate``, and the ``Asks again``
@@ -12977,7 +12999,7 @@ def _own_entry(move: _Move, item: BoardItem, question: bool, look: bool, person:
     parts = _item_parts(item)
     title = _item_title(item.words)
     words = " ".join(item.words.split())
-    more: list[str] = []
+    more: list[str] = _unread_header(item)
     if question:
         ask = " ".join(parts.get("question", "").split()) or words
         if _said(ask) != _said(words):
@@ -13018,7 +13040,7 @@ def _check_entry(move: _Move, item: BoardItem, tid: str, nonce: str | None) -> s
     text = move.entry(tid, nonce, _item_title(words),
                       [*move.build_fields(), *([("Blocked by", f"until {until}")] if until else [])],
                       [("Why", MOVED_WHY),
-                       ("Context", _context_of(item, {"context": _paragraph(item.detail)})),
+                       ("Context", _context_of(item, {"context": _paragraph(item.detail)}, _unread_header(item))),
                        ("Fix", f"Make this check: {words}"), ("Done when", CHECK_A_DAY_DONE)])
     lines = [(move.day, f"gate added: until {until}")] if until else []
     for when, who, said, _ in _item_said(item):
@@ -13089,7 +13111,7 @@ def _onto_question(move: _Move, item: BoardItem, num: int, gate: str, person: st
     have = _sections_of(text)
     new: dict[str, str] = {}
     fields: dict[str, str | None] = {}
-    other: list[str] = []  # what the entry has its own of, where the item's differs: for its Context
+    other = _unread_header(item)  # and, below, what the entry has its own of, where the item's differs: for its Context
     stand_in = _stands_in(text)
     if stand_in:  # the item's answers take the plain ones' place, where one of them lifts
         theirs = _answers_line(item, record["id"], alone=True) if item.answers else None
@@ -13180,7 +13202,7 @@ def _onto_step(move: _Move, item: BoardItem, num: int, look: bool, person: str) 
     text = move.live[num]
     parts = _item_parts(item)
     words = " ".join(item.words.split())
-    more = []
+    more = _unread_header(item)
     if not look and item.answers:
         more.append(f"The board offered: {' | '.join(_item_answers(item))}")
     if parts.get("question"):
@@ -13288,6 +13310,10 @@ def take_board(items: Sequence[BoardItem], closed: Sequence[BoardItem], entry_te
         if item.decided is None and any(field_key(n) == "decided" for n, _ in item.fields):
             left(item, "its Decided does not read as an answer: write it as `<date>[ by <person>] — <label>`, or take "
                        "the line off")
+            continue
+        if any(field_key(n) == "closed" for n, _ in item.fields):  # open, so its Closed did not read
+            left(item, "its Closed does not read as a close, which closing it would write over: write it as "
+                       "`<date>[ — <why>]`, or take the line off")
             continue
         try:
             if kind == "watch" and not look:
