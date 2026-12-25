@@ -2,22 +2,29 @@
  "id": "TD-402",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-402",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-402",
  "pr": 856,
- "entered_at": "2026-12-25T16:42:49Z",
+ "entered_at": "2026-12-25T16:44:25Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "1490b7e9552532199bf1333ca4b240077771bf6f",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,35 @@
     "flow_hash": "07357354479158005ade05f857e6908e072f1ee258c9e40aef009e3a8b978edd"
    },
    "at": "2026-12-25T16:42:49Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 1490b7e9. All five sentences TD-402 lists now agree with HEADING_RE, ENTRY_FILE_RE, PART_ID_RE and the prefix-version check; the label pattern is rightly left to TD-403; wording only, so no test is owed; precheck passed on this head. One minor finding, not blocking: the archived entry's Resolved line points to 'An entry's id', which this change did not edit, and leaves out the places it did: the Entries paragraph and the two parts sentences (A new item, and A snapshot against the ledger).",
+   "by": "ao-ledgerboard-review-td-402",
+   "to": "protected-read",
+   "head": "1490b7e9552532199bf1333ca4b240077771bf6f",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-402",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-25T16:43:33Z",
+    "ended": "2026-12-25T16:44:25Z",
+    "models": {},
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "07357354479158005ade05f857e6908e072f1ee258c9e40aef009e3a8b978edd"
+   },
+   "at": "2026-12-25T16:44:25Z"
   }
  ],
  "intent": null,
