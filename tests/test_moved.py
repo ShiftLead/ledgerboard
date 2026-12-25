@@ -328,5 +328,94 @@ class Writers(unittest.TestCase):
                 L.edit_entry(entry(1), "note", words=words, today=TODAY)
 
 
+class GoneGates(unittest.TestCase):
+    """When a covered part may drop its gate, and what of a write the head must hold (TD-464)."""
+
+    README = "# Ledger\n\nLedgerboard: 4\n\nPeople: pat, robin\n"
+    GATE = "**Blocked by:** decision (pat)\n"
+    QUESTION = "\n**Ask:** Build it?\n\n**Lifts:** Go\n\n**Answers:** Go | Stop\n"
+    COVERS = QUESTION + "\n**Covers:** TD-002\n"
+    STOOD = '- 2026-01-03: answered: decision (pat) — by pat; answer "Stop"\n'
+    UNANSWERED = "which TD-001's question covers, and TD-001 takes no answer that lifts it"
+    STILL_ASKED = "while TD-001's question still stands and was not asked again without it"
+
+    def tree(self, top: str, part: str) -> dict[str, str]:
+        return {"docs/ledger/README.md": self.README, "docs/ledger/TD-001.md": top, "docs/ledger/TD-002.md": part}
+
+    def part(self, *lines: str, gate: str = "") -> str:
+        return entry(2, f"**Part of:** TD-001\n{gate}", "\n**Log:**\n" + "".join(f"- {x}\n" for x in lines))
+
+    def flags(self, part_lines: tuple[str, ...], top_lines: str = "", body: str = COVERS, stood: str = STOOD):
+        """The flags of a head whose part has lost its gate, over a base where ``stood`` is on the covering entry."""
+        added = "2026-01-02: gate added: decision (pat)"
+        base = self.tree(entry(1, self.GATE, self.COVERS + "\n**Log:**\n" + stood), self.part(added, gate=self.GATE))
+        head = self.tree(entry(1, self.GATE, body + "\n**Log:**\n" + stood + top_lines), self.part(added, *part_lines))
+        return L.tripwire(base, head, "build: work (session s-1)", "acme/widgets")
+
+    def refused(self, why: str, got) -> None:
+        self.assertEqual([k for k, _ in got], ["tripwire-covered"], got)
+        self.assertIn(why, got[0][1])
+
+    def test_a_part_drops_its_gate_only_with_a_line_that_says_how(self):
+        self.refused("with no gate applied or gate lifted line", self.flags(()))
+        self.refused("with no gate applied or gate lifted line",
+                     self.flags(("2026-01-15: gate applied: step (pat) — by s-1; did it",)))
+
+    def test_a_parts_lift_needs_an_answer_that_lifts_that_gate_on_the_covering_entry(self):
+        lifted = ('2026-01-15: gate lifted: decision (pat) — by pat; answer "Go"',)
+        for name, top in (
+                ("no line", ""),
+                ("a lift that is no answer", "- 2026-01-15: gate lifted: decision (pat) — by pat; override: no time\n"),
+                ("an answer on another gate", '- 2026-01-15: gate lifted: step (pat) — by pat; answer "done"\n')):
+            with self.subTest(name):
+                self.refused(self.UNANSWERED, self.flags(lifted, top))
+
+    APPLIED = ("2026-01-15: gate applied: decision (pat) — by s-1; covered by TD-001; did it",)
+
+    def test_an_applied_part_stays_covered_until_the_same_gate_is_asked_again_without_it(self):
+        for name, top, body in (
+                ("nothing new on the covering entry", "", self.COVERS),
+                ("another line about the gate", '- 2026-01-15: answered: decision (pat) — by pat; answer "Stop"\n',
+                 self.QUESTION),
+                ("another gate asked again", "- 2026-01-15: asked again: step (pat)\n", self.QUESTION),
+                ("asked again, still naming it", "- 2026-01-15: asked again: decision (pat)\n", self.COVERS)):
+            with self.subTest(name):
+                self.refused(self.STILL_ASKED, self.flags(self.APPLIED, top, body))
+
+    def test_an_applied_part_is_released_by_the_question_asked_again_or_anew(self):
+        for name, top in (("asked again", "- 2026-01-15: asked again: decision (pat)\n"),
+                          ("applied, then another", "- 2026-01-15: gate applied: decision (pat) — by s-1; did it\n")):
+            with self.subTest(name):
+                self.assertEqual(self.flags(self.APPLIED, top, self.QUESTION), [])
+
+    def test_an_applied_part_needs_an_answer_that_stood(self):
+        self.refused("and no answer of the person's stood on TD-001's at the base",
+                     self.flags(self.APPLIED, body=self.QUESTION, stood=""))
+
+
+class ActMissing(unittest.TestCase):
+    """What a write made that the head lacks, called as it stands (TD-464): none of the person road's writers changes
+    a gate's section, or leaves a link unrewritten in one, so no tree reaches these."""
+
+    BASE = entry(1, "**Blocked by:** decision (pat)\n", "\n**Context:** Old.\n")
+    MADE = entry(1, "", "\n**Context:** See [the notes](TD-003.md).\n")
+
+    def missing(self, head: str, archived: bool = False) -> str | None:
+        return L._act_missing(self.BASE, self.MADE, head, archived)
+
+    def test_a_section_the_write_changed_is_missed_unless_the_gate_is_asked_anew(self):
+        lost = "the context section as that write leaves it"
+        self.assertEqual(self.missing(entry(1)), lost)
+        self.assertEqual(self.missing(self.BASE.replace("**Blocked by:** decision (pat)\n", "")), lost)
+        self.assertIsNone(self.missing(entry(1, "**Blocked by:** decision (pat)\n")))
+        self.assertEqual(self.missing(entry(1, "**Blocked by:** decision (pat)\n"), archived=True), lost)
+
+    def test_an_archived_entrys_section_may_have_its_links_rewritten(self):
+        moved = self.MADE.replace("(TD-003.md)", "(../TD-003.md)")
+        self.assertIsNone(self.missing(moved, archived=True))
+        self.assertIsNone(self.missing(self.MADE, archived=True))
+        self.assertEqual(self.missing(moved), "the context section as that write leaves it")
+
+
 if __name__ == "__main__":
     unittest.main()
