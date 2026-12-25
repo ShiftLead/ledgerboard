@@ -3331,7 +3331,8 @@ them.
 a field the board's check says it should not. In the entry's Context: *The board offered:* and its `Answers`, with their
 consequences and `(default)`; *The board item's Parts:*, *Doer:*, *Scope:* and *Lifts:*, each where the entry does not
 get it as a field or a section. A step and a look carry `Doer`; a look carries the fixed answers, so only other answers,
-or a consequence, are written for one, and only a `Lifts` other than `Works`.
+a consequence, or a `(default)` on `Not right: <what>` are written for one, and only a `Lifts` other than `Works`. A
+question with no `Answers` is given plain ones, so a `Lifts` equal to theirs is not written.
 
 **What was said** goes where the question or step goes, in the order given, each dated the day it was given. A reply or
 a decision by one who may answer the gate it goes to (the gate's person, or any name of `People:` where the ledger's
@@ -3561,6 +3562,8 @@ already stood beside it takes no question's place. Anything else is flagged by `
 of an entry that had a gate among it; no lift of the old rules passes, so an answered gate is lifted before the move or
 after it. A gate the pull request adds is judged as above; one an entry parted from another takes with it was there
 and is not, unless the entry it was parted from still carries it at the head: that is a copy, and is judged as added.
+A gate is taken by one part only: of the parts of one entry that hold it, the one with the lowest number. Each further
+one holds a copy, judged as added.
 
 **What it may not leave** is refused by `uncovered_decisions()`, its subject and `boards` read by nothing:
 
@@ -4657,6 +4660,10 @@ reading changes. An item already moved is not changed.
 **v4.2 keeps a moved item's header values** (TD-481; *Moving a repo*): `take-board` writes in the entry's Context each
 `Answers`, `Parts`, `Doer`, `Scope` and `Lifts` that reads and that the entry the item goes to has no place for, where
 only the archived item file held it. No reading changes. An item already moved is not changed.
+
+**v4.2 counts a parted gate once** (TD-450; *The merge check of a moved ledger*): on the pull request that moves a
+repo, a gate that two or more parts of one entry hold is taken by one of them, and each other copy is judged as a gate
+the pull request adds. It passed before, on as many parts as it was written on.
 
 **v4.2 checks no value of a declared `Ask`** (TD-448; *The ledger*, `Fields:`): a ledger that declares `Ask` can
 hold any question in the header field, so `set`, `new`, `ask` and `ask_entry()` write one that `check()` passes,

@@ -2705,6 +2705,38 @@
    ]
   }
  },
+ "uncarried_look_other_default": {
+  "changes": {
+   "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** person\n**Kind:** build\n**Status:** Open\n**Blocked by:** step (Pat)\n**Due:** 2026-01-20\n**Doer:** tools\n\n**Why:** It is wanted.\n\n**Step:** Look at the export.\n\n**Context:** The board offered: Works | Not right: <what> (default)\nThe board item's Parts: TD-2, TD-3\nThe board item's Scope: release\n\n**Lifts:** Works\n\n**Answers:** Works | Not right: <what>\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-05: gate added: step (Pat)\n- 2026-01-15: moved from board item 2026-01-05-00000001\n",
+   "user_attention/2026-01-05-00000001.md": null,
+   "user_attention/archive/2026-01/2026-01-05-00000001.md": "## Look at the export.\n\n**Kind:** look\n**Added:** 2026-01-05\n**Context:** TD-1\n**Due:** 2026-01-20\n**Parts:** TD-2, TD-3\n**Doer:** tools\n**Scope:** release\n**Answers:** Works | Not right: <what> (default)\n**Lifts:** Works\n**Closed:** 2026-01-15 — moved onto TD-001 as its step\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "take-board",
+   "listed": [],
+   "notes": [],
+   "paths": [
+    "ledger/TD-001.md",
+    "user_attention/archive/2026-01/2026-01-05-00000001.md",
+    "user_attention/2026-01-05-00000001.md"
+   ],
+   "rows": [
+    {
+     "id": "TD-001",
+     "item": "2026-01-05-00000001",
+     "row": "step"
+    }
+   ],
+   "subject": null,
+   "unused": [
+    "TD-011",
+    "TD-012",
+    "TD-013",
+    "TD-014"
+   ]
+  }
+ },
  "uncarried_look_pair_not_written": {
   "changes": {
    "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** person\n**Kind:** build\n**Status:** Open\n**Blocked by:** step (Pat)\n**Due:** 2026-01-20\n**Doer:** tools\n\n**Why:** It is wanted.\n\n**Step:** Look at the export.\n\n**Context:** The board item's Parts: TD-2, TD-3\nThe board item's Scope: release\n\n**Lifts:** Works\n\n**Answers:** Works | Not right: <what>\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-05: gate added: step (Pat)\n- 2026-01-15: moved from board item 2026-01-05-00000001\n",
@@ -2739,9 +2771,40 @@
  },
  "uncarried_own_question_lifts": {
   "changes": {
-   "ledger/TD-011.md": "## TD-011: Should the export ship now?\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-15\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n**Due:** 2026-01-20\n\n**Why:** Moved from the board when the repo moved what waits on a person onto the ledger.\n\n**Ask:** Should the export ship now?\n\n**Context:** The board item's Lifts: Go\nMoved from board item 2026-01-05-00000001, whose Context was: none\n\n**Lifts:** Go\n\n**Answers:** Go | Not yet\n\n**Fix:** Do what the person answered: the answer is in the Log, and what it means is in the Answers.\n\n**Done when:** What the answer asks for is done, or it asks for nothing.\n\n**Log:**\n- 2026-01-05: gate added: decision (Pat)\n- 2026-01-15: moved from board item 2026-01-05-00000001\n",
+   "ledger/TD-011.md": "## TD-011: Should the export ship now?\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-15\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n**Due:** 2026-01-20\n\n**Why:** Moved from the board when the repo moved what waits on a person onto the ledger.\n\n**Ask:** Should the export ship now?\n\n**Context:** Moved from board item 2026-01-05-00000001, whose Context was: none\n\n**Lifts:** Go\n\n**Answers:** Go | Not yet\n\n**Fix:** Do what the person answered: the answer is in the Log, and what it means is in the Answers.\n\n**Done when:** What the answer asks for is done, or it asks for nothing.\n\n**Log:**\n- 2026-01-05: gate added: decision (Pat)\n- 2026-01-15: moved from board item 2026-01-05-00000001\n",
    "user_attention/2026-01-05-00000001.md": null,
    "user_attention/archive/2026-01/2026-01-05-00000001.md": "## Should the export ship now?\n\n**Kind:** decide\n**Added:** 2026-01-05\n**Context:** none\n**Due:** 2026-01-20\n**Lifts:** Go\n**Closed:** 2026-01-15 — moved to TD-011\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "take-board",
+   "listed": [],
+   "notes": [],
+   "paths": [
+    "ledger/TD-011.md",
+    "user_attention/archive/2026-01/2026-01-05-00000001.md",
+    "user_attention/2026-01-05-00000001.md"
+   ],
+   "rows": [
+    {
+     "id": "TD-011",
+     "item": "2026-01-05-00000001",
+     "row": "filed"
+    }
+   ],
+   "subject": null,
+   "unused": [
+    "TD-012",
+    "TD-013",
+    "TD-014"
+   ]
+  }
+ },
+ "uncarried_own_question_other_lifts": {
+  "changes": {
+   "ledger/TD-011.md": "## TD-011: Should the export ship now?\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-15\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n**Due:** 2026-01-20\n\n**Why:** Moved from the board when the repo moved what waits on a person onto the ledger.\n\n**Ask:** Should the export ship now?\n\n**Context:** The board item's Lifts: Ship\nMoved from board item 2026-01-05-00000001, whose Context was: none\n\n**Lifts:** Go\n\n**Answers:** Go | Not yet\n\n**Fix:** Do what the person answered: the answer is in the Log, and what it means is in the Answers.\n\n**Done when:** What the answer asks for is done, or it asks for nothing.\n\n**Log:**\n- 2026-01-05: gate added: decision (Pat)\n- 2026-01-15: moved from board item 2026-01-05-00000001\n",
+   "user_attention/2026-01-05-00000001.md": null,
+   "user_attention/archive/2026-01/2026-01-05-00000001.md": "## Should the export ship now?\n\n**Kind:** decide\n**Added:** 2026-01-05\n**Context:** none\n**Due:** 2026-01-20\n**Lifts:** Ship\n**Closed:** 2026-01-15 — moved to TD-011\n"
   },
   "exit": 0,
   "out": {
