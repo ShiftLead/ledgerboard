@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-447",
+ "holder": null,
  "branch": "build-td-447",
  "pr": 806,
  "entered_at": "2026-12-25T03:18:40Z",
@@ -14,7 +14,7 @@
  },
  "moves": 4,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -23,6 +23,11 @@
   "review": {
    "head": "d6a17fcd1c8a2d9ce244bfb1637998d309c0d5a5",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "d6a17fcd1c8a2d9ce244bfb1637998d309c0d5a5",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -206,6 +211,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-25T03:18:40Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at d6a17fcd. Ready: each refusal in the entry's Fix is built, agrees with SPEC and ShiftLead \u00a74.4b, and has a refused and a passing fixture; a move whose only change to an entry is the Log line naming its item passes. Four findings, none blocking. 1. New: an entry that says it was parted may bring in a gate nobody judges. In \"a move that parts a gate that had no sentence\", leave robin's gate on TD-001 as well as on the parted TD-002: tripwire() and uncovered_decisions() both return nothing, though TD-002's gate is an added copy with no Ask and no Answers. _moved_additions() counts a parted entry's gate as held whenever the base's parent held it, without asking that the head's parent has let it go. It fails open, but no gate is lost and the review of the move would see it. 2. Confirmed from the last review: no fixture notices \"unlisted and\" taken out of _move_tripwire(). Tried by hand, the code is right: a listed person's gate replaced by a new listed one is flagged. 3. Confirmed: no fixture has a one-file base for a move; with \"or LEDGER_V1_PATH in base_tree\" taken out the gates fixtures still pass. Tried by hand, the code is right (move-from is returned). 4. Confirmed: a move that both parts an entry and gives it another number is refused wrongly (tripwire-move, gate-no-sentence, gate-no-lift) where the parted entry names the new number. It passes where it names the old one. Rare, and it refuses rather than lets go. Checked: 727 unit tests OK, 631 fixture checks pass, ruff clean, and cadence/precheck is success on this head. Merged with main at fbbc8358 it has no conflict; on that merged tree I ran the gates fixtures and test_moved, test_prefix, test_move and test_put_back, not the whole suite: all pass. moved_behind() is called by nothing here, as the pull request says: agent-cadence has to call it.",
+   "by": "ao-ledgerboard-protected-read-td-447",
+   "to": "merge",
+   "head": "d6a17fcd1c8a2d9ce244bfb1637998d309c0d5a5",
+   "findings": {
+    "all": 4,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-447",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-25T03:18:52Z",
+    "ended": "2026-12-25T03:23:35Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 584356,
+      "cache_write": 87181,
+      "input": 16,
+      "output": 8278,
+      "turns": 8,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.9799
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-25T03:23:35Z"
   }
  ],
  "intent": null,
@@ -240,5 +286,10 @@
   "ao-ledgerboard-protected-read-td-447": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "d6a17fcd1c8a2d9ce244bfb1637998d309c0d5a5",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
