@@ -10325,17 +10325,21 @@ def _moved_additions(base: _Tree, head: _Tree) -> list[tuple[str, str]]:
     adds (SPEC *A gate a pull request adds*)."""
     out = []
     listed = {p.lower() for p in ledger_people(head.readme) or []}
+    taken: set[tuple[int, str]] = set()  # (the base's entry, gate): the gates a part has taken, each by one part only
     for num in sorted(head.live):
         text = head.live[num]
         e = _record(text)
         was = base.live.get(num)
         if was is None:
             was = _twin(num, text, base.live, head)
-        kept = None  # the head's copy of the entry this one was parted from
+        kept = source = None  # of the entry this one was parted from: the head's copy, the base's number
         if was is None and base.major < MOVED_MAJOR and (parted := _parted_from(head, base, num)):
-            was, kept = base.live[parted[0]], head.live.get(parted[1])
+            source = parted[0]
+            was, kept = base.live[source], head.live.get(parted[1])
         gates = _gates_of(text)  # a parted gate is one that was there, once the entry it came from has let it go
-        gained = [x for x in gates if not _holds(was, x[2]) or _holds(kept, x[2])]
+        gained = [x for x in gates if not _holds(was, x[2]) or _holds(kept, x[2]) or (source, _gate_key(x[2])) in taken]
+        if source is not None:
+            taken.update((source, _gate_key(x[2])) for x in gates if x not in gained)
         if not gained:
             continue
         tid = e["id"]

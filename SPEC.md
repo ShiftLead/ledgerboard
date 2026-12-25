@@ -3552,6 +3552,8 @@ already stood beside it takes no question's place. Anything else is flagged by `
 of an entry that had a gate among it; no lift of the old rules passes, so an answered gate is lifted before the move or
 after it. A gate the pull request adds is judged as above; one an entry parted from another takes with it was there
 and is not, unless the entry it was parted from still carries it at the head: that is a copy, and is judged as added.
+A gate is taken by one part only: of the parts of one entry that hold it, the one with the lowest number. Each further
+one holds a copy, judged as added.
 
 **What it may not leave** is refused by `uncovered_decisions()`, its subject and `boards` read by nothing:
 
@@ -4644,6 +4646,10 @@ the Log line's `, lift closed`, built for TD-417 and in no release, are gone.
 item's header block that the reader takes nothing from into the Context of the entry the item goes to, where only the
 archived item file held it, and lists an open item whose `Closed` does not read, where it wrote over the line. No
 reading changes. An item already moved is not changed.
+
+**v4.2 counts a parted gate once** (TD-450; *The merge check of a moved ledger*): on the pull request that moves a
+repo, a gate that two or more parts of one entry hold is taken by one of them, and each other copy is judged as a gate
+the pull request adds. It passed before, on as many parts as it was written on.
 
 ## Appendix: grammar
 
