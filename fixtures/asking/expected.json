@@ -1627,7 +1627,7 @@
  },
  "cover_left_answer_gives_covers": {
   "changes": {
-   "ledger/TD-009.md": "## TD-009: The builds' format\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-15\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n\n**Why:** The person answered a question after whoever asked it had gone.\n\n**Ask:** Should the export ship now?\n\n**Fix:** Do what the person answered: the answer is in the Log, and what it means is in the Answers.\n\n**Done when:** What the answer asks for is done, or it asks for nothing.\n\n**Log:**\n- 2026-01-15: gate added: decision (Pat)\n- 2026-01-15: answered: decision (Pat) — by Pat; answer \"the short one\"\n"
+   "ledger/TD-009.md": "## TD-009: The builds' format\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-15\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n\n**Why:** The person answered a question after whoever asked it had gone.\n\n**Ask:** Should the export ship now?\n\n**Lifts:** Go\n\n**Answers:** Go | Not yet\n\n**Fix:** Do what the person answered: the answer is in the Log, and what it means is in the Answers.\n\n**Done when:** What the answer asks for is done, or it asks for nothing.\n\n**Log:**\n- 2026-01-15: gate added: decision (Pat)\n- 2026-01-15: answered: decision (Pat) — by Pat; answer \"the short one\"\n"
   },
   "exit": 0,
   "out": {
@@ -1643,7 +1643,7 @@
  },
  "cover_left_answer_part": {
   "changes": {
-   "ledger/TD-009.md": "## TD-009: The builds' format\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-15\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n\n**Why:** The person answered a question after whoever asked it had gone. It was about TD-002.\n\n**Ask:** Which format should the builds use?\n\n**Fix:** Do what the person answered: the answer is in the Log, and what it means is in the Answers.\n\n**Done when:** What the answer asks for is done, or it asks for nothing.\n\n**Log:**\n- 2026-01-15: gate added: decision (Pat)\n- 2026-01-15: answered: decision (Pat) — by Pat; answer \"the short one\"\n"
+   "ledger/TD-009.md": "## TD-009: The builds' format\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-15\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n\n**Why:** The person answered a question after whoever asked it had gone. It was about TD-002.\n\n**Ask:** Which format should the builds use?\n\n**Lifts:** Go\n\n**Answers:** Go | Not yet\n\n**Fix:** Do what the person answered: the answer is in the Log, and what it means is in the Answers.\n\n**Done when:** What the answer asks for is done, or it asks for nothing.\n\n**Log:**\n- 2026-01-15: gate added: decision (Pat)\n- 2026-01-15: answered: decision (Pat) — by Pat; answer \"the short one\"\n"
   },
   "exit": 0,
   "out": {
@@ -1659,7 +1659,7 @@
  },
  "cover_left_answer_part_same_ask": {
   "changes": {
-   "ledger/TD-009.md": "## TD-009: The builds' format\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-15\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n\n**Why:** The person answered a question after whoever asked it had gone. It was about TD-002.\n\n**Ask:** Which format should the builds use?\n\n**Fix:** Do what the person answered: the answer is in the Log, and what it means is in the Answers.\n\n**Done when:** What the answer asks for is done, or it asks for nothing.\n\n**Log:**\n- 2026-01-15: gate added: decision (Pat)\n- 2026-01-15: answered: decision (Pat) — by Pat; answer \"the short one\"\n"
+   "ledger/TD-009.md": "## TD-009: The builds' format\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-15\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n\n**Why:** The person answered a question after whoever asked it had gone. It was about TD-002.\n\n**Ask:** Which format should the builds use?\n\n**Lifts:** Go\n\n**Answers:** Go | Not yet\n\n**Fix:** Do what the person answered: the answer is in the Log, and what it means is in the Answers.\n\n**Done when:** What the answer asks for is done, or it asks for nothing.\n\n**Log:**\n- 2026-01-15: gate added: decision (Pat)\n- 2026-01-15: answered: decision (Pat) — by Pat; answer \"the short one\"\n"
   },
   "exit": 0,
   "out": {
@@ -2607,6 +2607,22 @@
  "left_answer_missing_entry": {
   "changes": {
    "ledger/TD-010.md": "## TD-010: What Pat said about the export\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-15\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n\n**Why:** The person answered a question after whoever asked it had gone. It was about TD-007.\n\n**Ask:** Should the export be a file or a link?\n\n**Context:** Both are built.\n\n**Recommended:** A file works offline.\n\n**Caveats:** A link needs the server.\n\n**Lifts:** File | Link\n\n**Answers:** File (default) — I ship the file | Link — I ship the link | Other: <which> — I build it\n\n**Fix:** Do what the person answered: the answer is in the Log, and what it means is in the Answers.\n\n**Done when:** What the answer asks for is done, or it asks for nothing.\n\n**Log:**\n- 2026-01-15: gate added: decision (Pat)\n- 2026-01-15: answered: decision (Pat) — by Pat; answer \"Link\"\n"
+  },
+  "exit": 0,
+  "out": {
+   "action": "left-answer",
+   "filed": true,
+   "id": "TD-010",
+   "notes": [],
+   "paths": [
+    "ledger/TD-010.md"
+   ],
+   "subject": null
+  }
+ },
+ "left_answer_no_answers": {
+  "changes": {
+   "ledger/TD-010.md": "## TD-010: What Pat said about the export\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-15\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n\n**Why:** The person answered a question after whoever asked it had gone.\n\n**Ask:** Should the export be a file or a link?\n\n**Context:** Both are built.\n\n**Lifts:** Go\n\n**Answers:** Go | Not yet\n\n**Fix:** Do what the person answered: the answer is in the Log, and what it means is in the Answers.\n\n**Done when:** What the answer asks for is done, or it asks for nothing.\n\n**Log:**\n- 2026-01-15: gate added: decision (Pat)\n- 2026-01-15: answered: decision (Pat) — by Pat; answer \"Link\"\n"
   },
   "exit": 0,
   "out": {

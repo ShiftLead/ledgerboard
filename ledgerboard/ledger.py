@@ -114,6 +114,7 @@ from . import (
     NOTE_DAYS,
     PREFIX_SHAPE,
     REFUSED_PREFIXES,
+    SWEEP_DECISION_ANSWERS,
     TD_PREFIX,
     UNNUMBERED_DIR,
     UNNUMBERED_FILE_RE,
@@ -1292,13 +1293,17 @@ def _build_owner(led: Ledger) -> str | None:
 
 def _offerable(sections: Mapping[str, str], tid: str) -> dict[str, str]:
     """The question as it is written for an answer whose asker is gone: with no ``Lifts``, one of every answer but a
-    form and a waiting-only label; and without answers that still cannot be offered, since the person's words are
-    never refused over them."""
+    form and a waiting-only label. Answers that still cannot be offered are left out, since the person's words are
+    never refused over them, and a question left with none offers ``SWEEP_DECISION_ANSWERS``, so its ``decision``
+    has an answer that lifts it."""
     out = dict(sections)
     out["covers"] = ""  # an answered question holds no part: what it covered is the session's to read
+    def lifting(answers: str) -> str:
+        labels = [split_answer(x.strip())[0] for x in parse_answers_value(answers)]
+        return " | ".join(x for x in labels if x and not is_form(x) and not waiting_only(x))
+
     if "answers" in out and "lifts" not in out:
-        labels = [split_answer(x.strip())[0] for x in parse_answers_value(out["answers"])]
-        if lifts := " | ".join(x for x in labels if x and not is_form(x) and not waiting_only(x)):
+        if lifts := lifting(out["answers"]):
             out["lifts"] = lifts
     if "answers" in out or "lifts" in out:
         probe = f"## {tid}: x\n\n**Priority:** Low\n\n" + "\n\n".join(
@@ -1308,6 +1313,9 @@ def _offerable(sections: Mapping[str, str], tid: str) -> dict[str, str]:
         except Refused:
             out.pop("answers", None)
             out.pop("lifts", None)
+    if "answers" not in out:
+        out["answers"] = " | ".join(SWEEP_DECISION_ANSWERS)
+        out["lifts"] = lifting(out["answers"])
     return out
 
 
