@@ -4570,6 +4570,22 @@ answer whose asker is gone, each on a ledger at 4 alone; `delegate_problem()` ju
 4 the board's `add` refuses any kind but `fyi`, `lift` and `set` refuse the board flags, and `set` refuses to drop a
 `step`; `set --due` writes the `Due` header field. No reader reads anything new, and a ledger below 4 is written as before.
 
+**v4.0 writes Done… and Back to design…** (TD-410; *Closing by hand and sending back to design*): `done_entry()`,
+`design_entry()`, `ledger.py`'s `plan_done()` and `plan_design()`, and `ledger.py done` and `design` are new. Each
+writes one of the two presses with no session between: `done` closes and archives the entry, lifting a `decision` on
+it, and `design` sends it back to its design and logs that on the entry it is `Part of`. A ledger below 4 refuses
+both and is written as before.
+
+**v4.0 writes a covered part's gate with its question** (TD-412; *A covered part's gate goes with the question*): in a
+ledger at 4, `ask`, `step`, `answer` and `applied` on the covering entry write its covered parts in the same write
+(`covered_writes()`; `covered_parts()` lists them), so a caller commits every file the `Plan` changes; a question file
+takes `**Covers:**`, `ask` takes `--release`, and `released` names the parts let go. A covered part takes no write of
+its own on the gate: `answer`, `ask`, `step`, `applied`, `found`, `done`, `design`, a `lift` or `set` dropping the
+decision, every way of archiving it, and a `set` that moves it out from under the entry are refused. So is a write that
+would leave a part behind, a `lift` or `set` on the covering entry that takes off the gate its parts carry or an `edit`
+of `Covers` that drops one, and any write but `ask` on the covering entry that would cover a part anew. A ledger below 4
+is written as before.
+
 **v4.0 gives a question with no answers one that lifts** (TD-446; *Moving a repo*, *Asking, stepping and
 answering*): `take-board`'s entry of its own for a question, the part `migrate-body` parts and the writer for an
 answer whose asker is gone write `**Answers:** Go | Not yet` and `**Lifts:** Go` where the question has no answers
