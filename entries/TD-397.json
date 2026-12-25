@@ -2,22 +2,29 @@
  "id": "TD-397",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-397",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-397",
  "pr": 832,
- "entered_at": "2026-12-25T08:46:38Z",
+ "entered_at": "2026-12-25T08:48:09Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "052b8c5c41ba69bf45cc95ad0a30aa8e19af87c1",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-25T08:46:38Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 052b8c5c. Each of the five findings' lines was broken in an exported copy (the flag line both ways); tests.test_prefix failed each time, in the test written for it, with the behaviour the finding describes. Unbroken, tests.test_prefix and ruff pass. No code changed, as the entry expected; the archived entry's claims hold.",
+   "by": "ao-ledgerboard-review-td-397",
+   "to": "protected-read",
+   "head": "052b8c5c41ba69bf45cc95ad0a30aa8e19af87c1",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-397",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-25T08:47:06Z",
+    "ended": "2026-12-25T08:48:09Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 196530,
+      "cache_write": 74553,
+      "input": 8,
+      "output": 2634,
+      "turns": 4,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6884
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-25T08:48:09Z"
   }
  ],
  "intent": null,
