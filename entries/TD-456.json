@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-456",
+ "holder": null,
  "branch": "build-td-456",
  "pr": 836,
  "entered_at": "2026-12-25T11:01:01Z",
@@ -14,7 +14,7 @@
  },
  "moves": 4,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -23,6 +23,11 @@
   "review": {
    "head": "e5d939de7295e8af0aeeba462067858d31b58f90",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "e5d939de7295e8af0aeeba462067858d31b58f90",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -206,6 +211,47 @@
     "flow_hash": "07357354479158005ade05f857e6908e072f1ee258c9e40aef009e3a8b978edd"
    },
    "at": "2026-12-25T11:01:01Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at e5d939de. Tests only, no code or SPEC change; the suite (828 tests) and the fixtures (631) pass at this head, and it merges cleanly with main at 51484016 (ledger check clean there). I broke 32 checks in a copy, one at a time, over person_subject(), person_subject_parts(), the archive ground and the person-note refusals: 30 fail the new tests or fixtures, covering all five findings TD-456 lists. Of the 2 that pass, one changes nothing the code can show (dropping the gate-lifted kind test beside via: only a lift carries via). The other is the one finding, minor and not blocking, the same as the last review: ledgerboard/ledger.py:2219, _answered_for_archive(): reading only gate-lifted lines in place of _PERSON_GATE_LINES passes every person_verdict case. I ran the case that shows it: a decision lifted by \"Go\", then a step added and taken off by \"gate found done\"; the present code refuses it as person-archive, the broken one gives carve_out: true. A copy of \"an archive for a step lifted after an answered decision\" ending in a gate found done line would hold it. The present code is right.",
+   "by": "ao-ledgerboard-protected-read-td-456",
+   "to": "merge",
+   "head": "e5d939de7295e8af0aeeba462067858d31b58f90",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-456",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-25T11:01:12Z",
+    "ended": "2026-12-25T11:06:13Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 679204,
+      "cache_write": 88878,
+      "input": 18,
+      "output": 7684,
+      "turns": 9,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.0006
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "07357354479158005ade05f857e6908e072f1ee258c9e40aef009e3a8b978edd"
+   },
+   "at": "2026-12-25T11:06:13Z"
   }
  ],
  "intent": null,
@@ -240,5 +286,10 @@
   "ao-ledgerboard-protected-read-td-456": {}
  },
  "flow_hash": "07357354479158005ade05f857e6908e072f1ee258c9e40aef009e3a8b978edd",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "e5d939de7295e8af0aeeba462067858d31b58f90",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
