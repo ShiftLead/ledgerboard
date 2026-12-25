@@ -381,6 +381,35 @@ class Written(unittest.TestCase):
         self.assertIn("**Lifts:** Go | Hold: <why>\n", text)
         self.assertNotIn("The board item", text)
 
+    def stood_in(self):
+        """A part whose answers are still the plain ones it was given for none."""
+        return (open_entry("TD-001", answers="**Answers:** Go | Not yet\n\n**Lifts:** Go\n\n")
+                + f"- 2026-01-02: {L.STAND_IN_NOTE}\n")
+
+    def test_lifts_the_entry_takes_from_the_item_are_not_also_written_as_differing(self):
+        text = self.written("TD-001", self.question("**Answers:** Ship — I ship it | Hold — I wait", "**Lifts:** Ship"),
+                            self.stood_in())
+        self.assertIn("**Lifts:** Ship\n", text)
+        self.assertNotIn("The board item", text)
+
+    def test_answers_that_take_no_place_of_the_plain_ones_are_kept_once(self):
+        text = self.written("TD-001", self.question("**Answers:** Not yet — I wait"), self.stood_in())
+        self.assertEqual(text.count("The board item offered: Not yet — I wait\n"), 1, text)
+
+    def test_answers_with_no_consequences_differ_from_none(self):
+        text = self.written("TD-001", self.question("**Answers:** Go (default) | Hold: <why>"),
+                            open_entry("TD-001", answers=OFFERED))
+        self.assertNotIn("The board item offered", text)
+
+    def test_a_part_named_in_another_repo_is_not_covered(self):
+        text = self.written(
+            "TD-001", self.question("**Answers:** Go (default) — I ship it | Hold: <why> — I wait",
+                                    "**Parts:** acme/other#TD-2"),
+            open_entry("TD-001", answers=OFFERED),
+            open_entry("TD-002", part_of="TD-001"))  # the same number here, a part the item does not list
+        self.assertNotIn("**Covers:**", text)
+        self.assertIn("**Context:** The board item's Parts: acme/other#TD-2\n", text)
+
     def test_only_open_parts_of_the_entry_that_carry_the_gate_are_covered(self):
         text = self.written(
             "TD-001", self.question("**Answers:** Go (default) — I ship it | Hold: <why> — I wait",
