@@ -173,7 +173,7 @@ class Moved(unittest.TestCase):
                 base["ledger/README.md"] = base["ledger/README.md"].replace("Ledgerboard: 4\n", "")
                 self.assertEqual(self.run_case(name)[0], 0)
                 head = self.files()
-                head.setdefault("user_attention/README.md", "# Board\n\nLedgerboard: 3\nPeople: Pat\n")
+                head.setdefault("user_attention/README.md", "# Board\n\nLedgerboard: 3\n")  # its People: is moved
                 base, head = ({f"docs/{p}": t for p, t in tree.items()} for tree in (base, head))
                 self.assertEqual(L.uncovered_decisions(base, head, [], "acme/widgets"), ([], []))
                 self.assertIn("**Answers:** Go | Not yet\n", head["docs/ledger/TD-011.md"])
