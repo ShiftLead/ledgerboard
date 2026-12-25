@@ -62,6 +62,10 @@ class LeftAnswer(unittest.TestCase):
     def test_answers_that_cannot_be_offered_never_refuse_the_words(self):
         for why, sections in (("two defaults", "**Answers:** File (default) | Link (default)\n"),
                               ("one answer", "**Answers:** File\n"),
+                              ("only a waiting one", "**Answers:** Not yet\n"),
+                              ("only a form", "**Answers:** Other: <which>\n"),
+                              ("a form and a waiting one", "**Answers:** Other: <which> | Not yet\n"),
+                              ("two waiting defaults", "**Answers:** Not yet (default) | Not yet (default)\n"),
                               ("lifts alone", "**Lifts:** File\n"),
                               ("lifts no answer has", "**Answers:** File | Link\n\n**Lifts:** Post\n")):
             question = f"{QUESTION}\n{sections}"
@@ -72,6 +76,15 @@ class LeftAnswer(unittest.TestCase):
                     self.assertIn("**Lifts:** Go\n", text)
                     self.assertIn("**Answers:** Go | Not yet\n", text)
                     self.assertIn('answer "Keep both"', text)
+
+    def test_the_same_ask_spelled_another_way_is_the_same_question(self):
+        held = entry(gate="decision (Pat)", body=f"**Ask:** {ASK}\n\n")
+        spelled = "**Ask:**  should the export be a  FILE or a link?.\n"
+        for ask in (spelled, QUESTION.replace("?", "?.")):
+            with self.subTest(ask=ask):
+                after = self.answer({"TD-001.md": held}, "--about", "TD-1", question=ask)
+                self.assertEqual(sorted(after), ["README.md", "TD-001.md"])
+                self.assertIn('answer "Keep both"', after["TD-001.md"])
 
     def test_about_is_read_without_its_spaces(self):
         after = self.answer({"TD-001.md": entry()}, "--about", " TD-1 ")
@@ -102,6 +115,15 @@ class LeftAnswer(unittest.TestCase):
     def test_the_owner_given_stands(self):
         new = self.on_its_own({"TD-001.md": entry()}, "--owner", "person")
         self.assertIn("**Owner:** person\n", new)
+
+    def test_the_owner_is_the_one_most_build_entries_have(self):
+        grinder, person = "**Owner:** grinder\n**Kind:** build\n", "**Owner:** person\n**Kind:** build\n"
+        check = "**Owner:** person\n**Kind:** live-check\n"
+        for first, second in ((grinder, person), (person, grinder)):  # whichever Owner is met first
+            headers = (first, second, grinder, check, check, check)
+            entries = {f"TD-{n:03}.md": entry(n, header=h) for n, h in enumerate(headers, 1)}
+            with self.subTest(first=first):
+                self.assertIn("**Owner:** grinder\n", self.on_its_own(entries))
 
     def test_entries_with_no_owner_are_not_counted_for_it(self):
         none = "**Kind:** build\n"
