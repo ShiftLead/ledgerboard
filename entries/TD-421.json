@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-421",
+ "holder": null,
  "branch": "build-td-421",
  "pr": 810,
  "entered_at": "2026-12-25T03:24:17Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "cd88fdf096ffccf17dee9a24de2db9ae347a53c1",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "cd88fdf096ffccf17dee9a24de2db9ae347a53c1",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-25T03:24:17Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read #810 at cd88fdf0. Tests only; each of TD-421's five findings has a test that fails on its break. I applied 27 single-line breaks of my own to a copy: 25 failed tests/test_unnumbered.py. Of the two that passed, dropping .rstrip on the heading in unnumbered_problem() gave the same results on every input I tried, so it looks redundant. The other is the one finding, not blocking and outside the entry's list: _unnumbered_texts() can stop turning CRLF into LF when load() reads a file with no number, and this file, the rest of the suite and the fixtures all still pass (the CRLF case here goes to unnumbered_problem() alone). Expectations agree with SPEC 'An entry with no number yet'. The suite passes at this head, ruff is clean, it merges with main without conflict, and cadence/precheck is green. In the copy with the CRLF break, tests/test_release.py errored once under heavy load and passed when run again; I did not see the cause.",
+   "by": "ao-ledgerboard-protected-read-td-421",
+   "to": "merge",
+   "head": "cd88fdf096ffccf17dee9a24de2db9ae347a53c1",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-421",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-25T03:25:11Z",
+    "ended": "2026-12-25T03:33:51Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 330235,
+      "cache_write": 59465,
+      "input": 12,
+      "output": 4166,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6251
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-25T03:33:51Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-421": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "cd88fdf096ffccf17dee9a24de2db9ae347a53c1",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
