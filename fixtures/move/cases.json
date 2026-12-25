@@ -2576,6 +2576,140 @@
     "now/user_attention/2026-01-05-00000001.md": "## Turn the export on.\n\n**Added:** 2026-01-05\n**Context:** TD-001\n",
     "now/user_attention/2026-01-06-00000002.md": "## Check the export ran.\n\n**Added:** 2026-01-06\n**Context:** TD-001\n"
    }
+  },
+  {
+   "name": "decided_the_day_asked_again",
+   "writer": "ledger",
+   "argv": [
+    "take-board",
+    "--board",
+    "user_attention",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json",
+    "--id",
+    "TD-11",
+    "--id",
+    "TD-12",
+    "--id",
+    "TD-13",
+    "--id",
+    "TD-14"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nMoved from: 0123abc\nPeople: Pat, Robin\nFields: Owner = grinder | person; Kind = build | live-check\n",
+    "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Answers:** Go (default) — I ship it | Hold: <why> — I wait\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-02: gate added: decision (Pat)\n- 2026-01-08: asked again: decision (Pat)\n",
+    "user_attention/README.md": "# Board\n\nLedgerboard: 3\n",
+    "user_attention/2026-01-05-00000001.md": "## Should the export ship now?\n\n**Kind:** decide\n**Added:** 2026-01-05\n**Context:** TD-1\n**Due:** 2026-01-20\n**Answers:** Go — I ship it | Hold: <why> — I wait\n**Decided:** 2026-01-08 by Pat — Hold: the totals are wrong\n"
+   }
+  },
+  {
+   "name": "asked_anew_after_a_lift",
+   "writer": "ledger",
+   "argv": [
+    "take-board",
+    "--board",
+    "user_attention",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json",
+    "--id",
+    "TD-11",
+    "--id",
+    "TD-12",
+    "--id",
+    "TD-13",
+    "--id",
+    "TD-14"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nMoved from: 0123abc\nPeople: Pat, Robin\nFields: Owner = grinder | person; Kind = build | live-check\n",
+    "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Answers:** Go (default) — I ship it | Hold: <why> — I wait\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-02: gate added: decision (Pat)\n- 2026-01-08: gate lifted: decision (Pat) — by Pat; answer \"Go\"\n- 2026-01-09: gate added: decision (Pat)\n",
+    "user_attention/README.md": "# Board\n\nLedgerboard: 3\n",
+    "user_attention/2026-01-05-00000001.md": "## Should the export ship now?\n\n**Kind:** decide\n**Added:** 2026-01-05\n**Context:** TD-1 decision (Pat)\n**Due:** 2026-01-20\n**Answers:** Go — I ship it | Hold: <why> — I wait\n**Decided:** 2026-01-07 by Pat — Hold: the totals are wrong\n"
+   }
+  },
+  {
+   "name": "own_repo_named_in_another_case",
+   "writer": "ledger",
+   "argv": [
+    "take-board",
+    "--board",
+    "user_attention",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json",
+    "--repo",
+    "aPp"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nMoved from: 0123abc\nPeople: Pat, Robin\nFields: Owner = grinder | person; Kind = build | live-check\n",
+    "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (Pat)\n\n**Why:** It is wanted.\n\n**Ask:** Should the export ship now?\n\n**Answers:** Go (default) — I ship it | Hold: <why> — I wait\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n\n**Log:**\n- 2026-01-02: gate added: decision (Pat)\n",
+    "user_attention/README.md": "# Board\n\nLedgerboard: 3\n",
+    "user_attention/2026-01-05-00000001.md": "## Should the export ship now?\n\n**Kind:** decide\n**Added:** 2026-01-05\n**Context:** App#TD-1\n**Due:** 2026-01-20\n**Answers:** Go — I ship it | Hold: <why> — I wait\n**Decided:** 2026-01-06 by Pat — Hold: the totals are wrong\n"
+   }
+  },
+  {
+   "name": "no_person_listed",
+   "writer": "ledger",
+   "argv": [
+    "take-board",
+    "--board",
+    "user_attention",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json",
+    "--id",
+    "TD-11",
+    "--id",
+    "TD-12",
+    "--id",
+    "TD-13",
+    "--id",
+    "TD-14"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nMoved from: 0123abc\nPeople: Pat, Robin\nFields: Owner = grinder | person; Kind = build | live-check\n",
+    "user_attention/README.md": "# Board\n\nLedgerboard: 3\n",
+    "user_attention/2026-01-05-00000001.md": "## Deploy the worker.\n\n**Kind:** act\n**Added:** 2026-01-05\n",
+    "user_attention/2026-01-05-00000002.md": "## Restart the worker.\n\n**Kind:** act\n**Added:** 2026-01-05\n**Context:** step (Sam)\n"
+   }
+  },
+  {
+   "name": "watch_day_of_the_move",
+   "writer": "ledger",
+   "argv": [
+    "take-board",
+    "--board",
+    "user_attention",
+    "--ledger",
+    "ledger",
+    "--today",
+    "2026-01-15",
+    "--json",
+    "--id",
+    "TD-11",
+    "--id",
+    "TD-12",
+    "--id",
+    "TD-13",
+    "--id",
+    "TD-14"
+   ],
+   "files": {
+    "ledger/README.md": "# Ledger\n\nLedgerboard: 4\nMoved from: 0123abc\nPeople: Pat, Robin\nFields: Owner = grinder | person; Kind = build | live-check\n",
+    "ledger/TD-001.md": "## TD-001: Ship the export\n\n**Priority:** High\n**Type:** feature\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n\n**Why:** It is wanted.\n\n**Fix:** Write it.\n\n**Done when:** It is written.\n",
+    "user_attention/README.md": "# Board\n\nLedgerboard: 3\n",
+    "user_attention/2026-01-05-00000001.md": "## Check the job ran.\n\n**Kind:** watch\n**Added:** 2026-01-05\n**Context:** TD-1\n**Due:** 2026-01-15\n"
+   }
   }
  ]
 }
