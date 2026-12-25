@@ -479,9 +479,9 @@ class Written(unittest.TestCase):
         self.assertIn("**Lifts:** Go | Hold: <why>\n", text)
         self.assertNotIn("The board item", text)
 
-    def stood_in(self):
-        """A part whose answers are still the plain ones it was given for none."""
-        return (open_entry("TD-001", answers="**Answers:** Go | Not yet\n\n**Lifts:** Go\n\n")
+    def stood_in(self, answers="**Answers:** Go | Not yet\n\n**Lifts:** Go\n\n"):
+        """A part that was given the plain answers for none, now offering ``answers``."""
+        return (open_entry("TD-001", answers=answers)
                 + f"- 2026-01-02: {L.STAND_IN_NOTE}\n")
 
     def test_lifts_the_entry_takes_from_the_item_are_not_also_written_as_differing(self):
@@ -493,6 +493,32 @@ class Written(unittest.TestCase):
     def test_answers_that_take_no_place_of_the_plain_ones_are_kept_once(self):
         text = self.written("TD-001", self.question("**Answers:** Not yet — I wait"), self.stood_in())
         self.assertEqual(text.count("The board item offered: Not yet — I wait\n"), 1, text)
+
+    def test_a_part_whose_plain_answers_were_since_written_keeps_its_own(self):
+        item = self.question("**Answers:** Go — it ships today | Not yet — it waits", "**Lifts:** Go")
+        for name, answers in (
+                ("answers", "**Answers:** Go — I ship it | Not yet\n\n**Lifts:** Go\n\n"),
+                ("default", "**Answers:** Go (default) | Not yet\n\n**Lifts:** Go\n\n"),
+                ("lifts", "**Answers:** Go | Not yet\n\n")):  # the line was taken off
+            with self.subTest(name), tempfile.TemporaryDirectory() as d:
+                os.chdir(d)
+                text = self.written("TD-001", item, self.stood_in(answers))
+                if name != "lifts":  # the item's own Lifts is added where the entry has none
+                    self.assertIn(answers, text)
+                else:
+                    self.assertIn("**Answers:** Go | Not yet\n", text)
+                self.assertIn("The board item offered: Go — it ships today | Not yet — it waits\n", text)
+                os.chdir("/")
+
+    def test_a_part_whose_written_answers_cannot_be_offered_is_not_overwritten(self):
+        part = self.stood_in("**Answers:** Go | Go\n\n")
+        code, got = self.take(self.question("**Answers:** Go — I ship it | Not yet — I wait"), part)
+        self.assertEqual((code, [r["item"] for r in got["listed"]]), (1, ["2026-01-05-00000001"]), got)
+        self.assertEqual(Path("ledger/TD-001.md").read_text("utf-8"), part)
+
+    def test_a_part_whose_plain_answers_were_taken_off_takes_the_items(self):
+        text = self.written("TD-001", self.question("**Answers:** Ship — I ship it | Hold — I wait"), self.stood_in(""))
+        self.assertIn("**Answers:** Ship — I ship it | Hold — I wait\n", text)
 
     def test_answers_with_no_consequences_differ_from_none(self):
         text = self.written("TD-001", self.question("**Answers:** Go (default) | Hold: <why>"),
