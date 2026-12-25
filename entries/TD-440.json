@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-440",
+ "holder": null,
  "branch": "build-td-440",
  "pr": 827,
  "entered_at": "2026-12-25T07:37:17Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "3e2bef23ff9d65fe9c62f456bb549372c033fd3c",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "3e2bef23ff9d65fe9c62f456bb549372c033fd3c",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-25T07:37:17Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read #827 at 3e2bef23. SPEC.md and the set refusal both name answer, applied and found, as Done when asks. Checked against the code: answer_entry() lifts a step on the person's words, applied_gate() needs a standing answer, and found_gate() refuses a look, a question and a standing answer, so 'a plain step' and 'once a session has verified it done' hold. The set_moved_drop_step_refused fixture pins the refusal's full text, so it fails without the change. No other text in SPEC.md or ledgerboard/ still names only two ways. It merges with main without conflict. I ran no tests myself: cadence/precheck is recorded as passed on this head.",
+   "by": "ao-ledgerboard-protected-read-td-440",
+   "to": "merge",
+   "head": "3e2bef23ff9d65fe9c62f456bb549372c033fd3c",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-440",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-25T07:44:02Z",
+    "ended": "2026-12-25T07:44:49Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 19019,
+      "cache_write": 25215,
+      "input": 2,
+      "output": 414,
+      "turns": 1,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.2138
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-25T07:44:49Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-440": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "3e2bef23ff9d65fe9c62f456bb549372c033fd3c",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
