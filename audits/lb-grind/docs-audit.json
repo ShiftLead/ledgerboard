@@ -1,6 +1,16 @@
 {
  "base": "04487cfda9b3a929ac7ed148f0edb197460fffd2",
- "ended": null,
+ "ended": {
+  "at": "2026-12-25T19:34:19Z",
+  "by": "ao-ledgerboard-audit-lb-grind-docs-audit",
+  "outcome": "findings-filed",
+  "reason": "TD-483: the ledger writer's usage text omits the session flag for left-answer. The other finding was already filed by an earlier run, in the still-open #822."
+ },
+ "filing": 868,
+ "filing_head": "0afe5f9cf1e91c0f0e08d1fd115bbf45fcac0f6c",
+ "filing_merge": {
+  "since": "2026-12-25T19:34:19Z"
+ },
  "handed": [
   {
    "pr": 822,
@@ -9,10 +19,14 @@
   {
    "pr": 847,
    "read_from": "d72129e8ae0f447351e4ff40b3677a5a44b46761"
+  },
+  {
+   "pr": 868,
+   "read_from": "c88e83b6579008291e94c58b5c666e29c8567d17"
   }
  ],
- "holder": "ao-ledgerboard-audit-lb-grind-docs-audit",
+ "holder": null,
  "offers": 1,
- "read_from": "c88e83b6579008291e94c58b5c666e29c8567d17",
+ "read_from": "04487cfda9b3a929ac7ed148f0edb197460fffd2",
  "started_at": "2026-12-25T19:29:28Z"
 }
