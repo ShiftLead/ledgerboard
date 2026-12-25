@@ -2,18 +2,18 @@
  "id": "TD-450",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-450",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-450",
  "pr": 867,
- "entered_at": "2026-12-25T20:07:44Z",
+ "entered_at": "2026-12-25T20:15:12Z",
  "counts": {
   "build:work-pushed": 2,
-  "review:ship": 1,
+  "review:ship": 2,
   "protected-read:refused": 1
  },
- "moves": 4,
- "offers": 1,
+ "moves": 5,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -21,7 +21,7 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "f2474df3e9a25791d4cf249af13a7dd2bd200b59",
+   "head": "a93d28a9c03ffc96afee949fd81d36f4a7067069",
    "stage": "review",
    "outcome": "ship"
   },
@@ -208,6 +208,59 @@
     "flow_hash": "eab5022fb102189cee3e4fbf9d53864e3bed85faeeba6cdb8da42232ef42263c"
    },
    "at": "2026-12-25T20:07:44Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "",
+   "by": "ao-ledgerboard-review-td-450",
+   "to": "protected-read",
+   "head": "a93d28a9c03ffc96afee949fd81d36f4a7067069",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-450",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-25T20:08:04Z",
+    "ended": "2026-12-25T20:15:12Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 346157,
+      "cache_write": 57063,
+      "input": 12,
+      "output": 4417,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6141
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-6": {
+      "input": 14,
+      "output": 4636,
+      "cache_read": 416767,
+      "cache_write": 62592,
+      "turns": 7,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6769
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "04f3e321f3851539e81477033c9b5670faff1f75917340508f7cebaa0ec8aed1"
+   },
+   "at": "2026-12-25T20:15:12Z"
   }
  ],
  "intent": null,
