@@ -3534,13 +3534,14 @@ commit's included. Whether each board item was carried over rightly is the revie
 
 **A move takes no gate off.** Each `decision` an open entry had at the base is still on that entry, under its number or
 the one it was given, or on an entry `migrate-body` parted from it: new at the head, `Part of` it, its Why opening
-*parted from TD-n, which carried two people's gates*. The one exception is a gate of a person the head's `People:` does
+*parted from TD-n, which carried two people's gates*. Where the move also gives that entry another number, `Part of`
+and the note may each name it by either. The one exception is a gate of a person the head's `People:` does
 not list: it passes where the new Log lines of that entry, or of one parted from it, have its `gate applied` line and
 that entry, or one parted from it, carries a gate of a listed person that the base's entry did not hold. A gate that
 already stood beside it takes no question's place. Anything else is flagged by `tripwire()` (`tripwire-move`), an archive
 of an entry that had a gate among it; no lift of the old rules passes, so an answered gate is lifted before the move or
 after it. A gate the pull request adds is judged as above; one an entry parted from another takes with it was there
-and is not.
+and is not, unless the entry it was parted from still carries it at the head: that is a copy, and is judged as added.
 
 **What it may not leave** is refused by `uncovered_decisions()`, its subject and `boards` read by nothing:
 
