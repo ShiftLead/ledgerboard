@@ -54,6 +54,14 @@ class Refusals(unittest.TestCase):
         self.refused("two Ask sections", L.question_sections,
                      "**Ask:** Should it ship?\n\n**Ask:** Should it wait?\n")
 
+    def test_a_covers_line_is_a_list_of_ids(self):
+        for words in ("the export entry", "TD-002 and TD-003", "TD-002,"):
+            with self.subTest(covers=words):
+                self.refused(r"\*\*Covers:\*\* names entries by their ids", L.question_sections,
+                             f"**Ask:** Should it ship?\n\n**Covers:** {words}\n")
+        got = L.question_sections("**Ask:** Should it ship?\n\n**Covers:** TD-002, TD-003\n")
+        self.assertEqual(got["covers"], "TD-002, TD-003")
+
     def test_a_question_takes_its_own_sections_alone(self):
         why = "a question is a mapping with its ask"
         self.refused(why, ask, {**ASK, "step": "Turn it on."})

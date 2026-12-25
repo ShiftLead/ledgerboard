@@ -1,7 +1,11 @@
 """A moved ledger (SPEC *A moved ledger*) where a fixture cannot say it: what an edit makes an error, and what the
 writers log."""
 
+import contextlib
+import io
+import tempfile
 import unittest
+from pathlib import Path
 
 import ledgerboard as L
 from ledgerboard import ledger as W
@@ -476,6 +480,79 @@ class GoneGates(unittest.TestCase):
     def test_an_applied_part_needs_an_answer_that_stood(self):
         self.refused("and no answer of the person's stood on TD-001's at the base",
                      self.flags(self.APPLIED, body=self.QUESTION, stood=""))
+
+
+class CoveredAnew(unittest.TestCase):
+    """Which writes of one entry would cover a part (SPEC *A covered part's gate goes with the question*), TD-466."""
+
+    GATE = "**Blocked by:** decision (pat)\n"
+    ASK = "\n**Ask:** Build it?\n"
+
+    def led(self, part: str, covers: str = "TD-002") -> W.Ledger:
+        """TD-001 asks, its Covers listing ``covers``; TD-002 is ``part``."""
+        top = entry(1, self.GATE, f"{self.ASK}\n**Covers:** {covers}\n")
+        files = {"ledger/README.md": ledger(), "ledger/TD-001.md": top, "ledger/TD-002.md": part,
+                 "ledger/TD-003.md": entry(3)}
+        return W.Ledger("ledger", files, v2=True)
+
+    def part(self, fields: str = "**Part of:** TD-001\n", body: str = "") -> str:
+        return entry(2, fields, body)
+
+    def writes(self, led: W.Ledger) -> dict:
+        """A ``set`` and an ``edit`` of TD-002 that leave its gate and its parent as they are."""
+        return {"set": lambda: W.plan_edit(led, "set", "TD-002", fields={"Priority": "High"}, today=TODAY),
+                "edit": lambda: W.plan_edit(led, "edit", "TD-002", section="Why", words="Changed.", today=TODAY)}
+
+    def test_a_part_covered_already_takes_a_write_that_covers_nothing_new(self):
+        held = self.part(f"**Part of:** TD-001\n{self.GATE}")
+        for name, write in self.writes(self.led(held)).items():
+            with self.subTest(write=name):
+                self.assertIn("ledger/TD-002.md", write().changes)
+
+    def test_a_listed_part_without_the_gate_takes_a_write(self):
+        for name, write in self.writes(self.led(self.part())).items():
+            with self.subTest(write=name):
+                self.assertIn("ledger/TD-002.md", write().changes)
+
+    def test_a_part_its_parent_does_not_list_takes_the_parents_gate(self):
+        led = self.led(self.part(), covers="TD-003")
+        out = W.plan_edit(led, "set", "TD-002", fields={"Blocked by": "decision (pat)"}, ask="Build it?",
+                          today=TODAY).changes["ledger/TD-002.md"]
+        self.assertIn(self.GATE, out)
+
+    def test_a_listed_part_is_not_covered_by_a_set_or_an_ask_of_its_own(self):
+        led = self.led(self.part())
+        for name, write in (
+                ("set", lambda: W.plan_edit(led, "set", "TD-002", fields={"Blocked by": "decision (pat)"},
+                                            ask="Build it?", today=TODAY)),
+                ("ask", lambda: W.plan_ask(led, "TD-002", "**Ask:** Build it?\n", today=TODAY))):
+            with self.subTest(write=name), self.assertRaisesRegex(L.Refused, "TD-001's question would cover TD-002"):
+                write()
+
+    def test_an_entry_with_the_gate_is_not_moved_under_a_question_that_lists_it(self):
+        led = self.led(self.part(self.GATE, self.ASK))
+        with self.assertRaisesRegex(L.Refused, "TD-001's question would cover TD-002"):
+            W.plan_edit(led, "set", "TD-002", fields={"Part of": "TD-001"}, today=TODAY)
+
+
+class LetsGo(unittest.TestCase):
+    """What the writer's command line says of the parts a write released (TD-466)."""
+
+    def test_a_release_names_the_parts_it_lets_go(self):
+        gate = "**Blocked by:** decision (pat)\n"
+        top = entry(1, gate, "\n**Ask:** Build it?\n\n**Covers:** TD-002, TD-003\n\n**Log:**\n\n"
+                    '- 2026-01-14: answered: decision (pat) — by pat; answer "Stop"\n')
+        with tempfile.TemporaryDirectory() as d:
+            for name, text in (("README.md", ledger()), ("TD-001.md", top),
+                               *((f"TD-{n:03}.md", entry(n, f"**Part of:** TD-001\n{gate}")) for n in (2, 3))):
+                Path(d, name).write_text(text, encoding="utf-8")
+            err = io.StringIO()
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+                code = W.main(["applied", "TD-1", "--why", "done", "--session", "s-1", "--ledger", d,
+                               "--today", TODAY])
+            self.assertEqual(code, 0, err.getvalue())
+            self.assertIn("check — lets go: TD-002, TD-003 (read each: a session can take it at once)\n",
+                          err.getvalue())
 
 
 class ActMissing(unittest.TestCase):
