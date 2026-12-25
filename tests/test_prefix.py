@@ -402,6 +402,37 @@ class NoEdge(unittest.TestCase):
                              "SL-002.md": entry("SL-002", "**Part of:** SL-1\n")})
             self.assertNotIn("legacy-part", [r["kind"] for r in flags(d)])
 
+    def test_an_unlisted_part_of_holds_back_no_parent(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = ledger(tmp, {"SL-001.md": entry("SL-001"), "SL-002.md": entry("SL-002", "**Part of:** XY-1\n")})
+            text, arch = W.Ledger.open(d).texts()
+            got = L.pickable(text, arch, today=TODAY)
+            self.assertEqual([(e["id"], e["pickable"], e["parts_open"], e["part_of"]) for e in got["entries"]],
+                             [("SL-001", True, [], None), ("SL-002", True, [], None)])
+            self.assertIn("XY is no prefix of this ledger, which has SL, TD", errors(d)["part-of-item"])
+
+    def test_an_unlisted_blocker_orders_nothing_inside_a_card(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = ledger(tmp, {"SL-001.md": entry("SL-001", "**Blocked by:** SL-2\n"),
+                             "SL-002.md": entry("SL-002", "**Blocked by:** XY-1\n")})
+            text, arch = W.Ledger.open(d).texts()
+            got = L.pickable(text, arch, today=TODAY)
+            self.assertEqual([e["id"] for e in got["entries"]], ["SL-002", "SL-001"])
+
+    def test_components_keeps_another_repos_blocker(self):
+        text = entry("SL-001", "**Blocked by:** acme/tools#TD-5, XY-1\n")
+        got = L.components(L.entries(text), ("SL", "TD"))
+        self.assertEqual([(g["cross_repo"], g["others"]) for g in got], [(["acme/tools#TD-5"], [])])
+
+    def test_an_untouched_archived_successor_stays_information(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = mixed(tmp)
+            Path(d, "archive", "SL-004.md").write_text(entry("SL-004", status="Superseded 2026-01-04 by TD-2"),
+                                                       encoding="utf-8")
+            old = W.Ledger.open(d).texts()[0]
+            wrong = [r for r in flags(d, old) if r["kind"] == "wrong-prefix"]
+            self.assertEqual([(r["id"], r["level"], r["standing"]) for r in wrong], [("SL-004", "info", True)])
+
     def test_new_refuses_an_unlisted_while(self):
         with tempfile.TemporaryDirectory() as tmp:
             d = mixed(tmp)
