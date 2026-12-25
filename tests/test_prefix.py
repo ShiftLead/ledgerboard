@@ -423,6 +423,21 @@ class NoEdge(unittest.TestCase):
                              "SL-002.md": entry("SL-002", "**Part of:** SL-1\n")})
             self.assertNotIn("legacy-part", [r["kind"] for r in flags(d)])
 
+    def test_new_filed_while_on_nothing_another_repos_entry_or_a_typed_id(self):
+        base = ["--title", "The sum is wrong", "--priority", "Low", "--take", NONCE, "--by", "t", "--session", "s",
+                "--words", "w"]
+        for extra, line in (([], 'filed by t, session s: "w"'),
+                            (["--while", "acme/t#TD-1"], 'filed by t, session s, while acme/t#TD-1: "w"'),
+                            (["--while", "sl-1"], 'filed by t, session s, while TD-001: "w"')):
+            with self.subTest(extra=extra), tempfile.TemporaryDirectory() as tmp:
+                d = mixed(tmp)
+                why = os.path.join(tmp, "why.md")
+                Path(why).write_text("because.\n", encoding="utf-8")
+                code, _, err = run(W.main, "new", "--id", "SL-009", "--why", why, *base, *extra,
+                                   "--ledger", d, "--today", TODAY)
+                self.assertEqual(code, 0, err)
+                self.assertIn(f"- {TODAY}: {line}\n", read(d, "SL-009.md"))
+
     def test_new_refuses_an_unlisted_while(self):
         with tempfile.TemporaryDirectory() as tmp:
             d = mixed(tmp)
@@ -507,8 +522,21 @@ class Command(unittest.TestCase):
         for name in ("TD", "UTF", "sl", "S", "ABCDEFG"):
             with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:
                 d = ledger(tmp, {}, "# Ledger\n\nLedgerboard: 4\n")
-                self.assertEqual(run(W.main, "prefix", name, "--ledger", d)[0], 1)
+                code, _, err = run(W.main, "prefix", name, "--ledger", d)
+                self.assertEqual(code, 1)
+                self.assertIn("a prefix is two to six capital letters, not `TD`", err)
+                self.assertIn(f"not {name!r}", err)
                 self.assertEqual(read(d, "README.md"), "# Ledger\n\nLedgerboard: 4\n")
+
+    def test_refuses_a_line_it_cannot_read_and_leaves_it(self):
+        for line in ("Prefix: sl", "Prefix: SL, TD", "Prefix: SL\nPrefix: LB"):
+            with self.subTest(line=line), tempfile.TemporaryDirectory() as tmp:
+                d = ledger(tmp, {}, f"# Ledger\n\nLedgerboard: 4\n\n{line}\n")
+                before = files(d)
+                code, _, err = run(W.main, "prefix", "SL", "--ledger", d)
+                self.assertEqual(code, 1)
+                self.assertIn("its `Prefix:` line cannot be read", err)
+                self.assertEqual(files(d), before)
 
 
 @contextlib.contextmanager
