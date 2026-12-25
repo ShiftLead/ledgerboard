@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-399",
+ "holder": null,
  "branch": "build-td-399",
  "pr": 834,
  "entered_at": "2026-12-25T09:43:14Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "4a3394d3859f737fff0884131300cb0be8c6dca6",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "4a3394d3859f737fff0884131300cb0be8c6dca6",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-25T09:43:14Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read #834 at 4a3394d3. I broke the code in each of the three ways TD-399 names: each passes the old fixtures and fails one expected file with the new ones, at the head and again merged with main 0d7c22ef. The expected outputs match SPEC (Edits; Comments in the header). Unbroken, 816 tests pass at the head, and 631 fixtures pass at the head and merged with main. No code or format change; the archived entry is in the usual form.",
+   "by": "ao-ledgerboard-protected-read-td-399",
+   "to": "merge",
+   "head": "4a3394d3859f737fff0884131300cb0be8c6dca6",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-399",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-25T09:43:36Z",
+    "ended": "2026-12-25T09:59:17Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 374910,
+      "cache_write": 53190,
+      "input": 16,
+      "output": 3256,
+      "turns": 7,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.5657
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-25T09:59:17Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-399": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "4a3394d3859f737fff0884131300cb0be8c6dca6",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
