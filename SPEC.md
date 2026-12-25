@@ -63,9 +63,9 @@ its own. **Where this text writes `TD-n` or `TD-NNN`, an entry's id is meant, wh
   with its heading's prefix is written as given, its padding too.
 
 **Entries.** An entry starts at a `## TD-NNN: title` heading and runs to the next `## ` heading of
-any kind. `TD-` plus a number (zero-padded to three digits by convention), assigned in order, never
-reused. The title is the rest of the heading's own line: one that is empty, or only an HTML comment, reads as an
-empty title, and the lines below it are the entry's as under any heading (v4.0). A title written on a line below its
+any kind. Its id is `<PREFIX>-<n>` (*An entry's id*), the number zero-padded to three digits by
+convention, assigned in order, never reused. The title is the rest of the heading's own line: one that is
+empty, or only an HTML comment, reads as an empty title, and the lines below it are the entry's as under any heading (v4.0). A title written on a line below its
 heading is never read as the title, and *the header block* says what is read past it.
 
 **An entry an edit changed** is judged against its old self: `check()`, given the ledger before the edit (`old`),
@@ -723,10 +723,10 @@ docs/ledger/
 
 - **An entry file** is named `TD-NNN.md`, the id spelled as its heading spells it (`TD-24.md`); the
   title lives only in the heading, so a retitle never renames a file. (From v4.0 the name may carry another prefix,
-  `SL-161.md`: *An entry's id*.) An entry is a `TD-*.md` file
-  directly in the directory or in `archive/`; any other file there is not an entry.
+  `SL-161.md`: *An entry's id*.) An entry is a `<PREFIX>-<n>.md`
+  file directly in the directory or in `archive/`; any other file there is not an entry.
 - **`README.md`** holds what a v1 ledger holds before its first `## ` heading, and declares
-  `Ledgerboard: 2` on a preamble line.
+  `Ledgerboard: 2`, or 4, on a preamble line (a `Prefix:` line needs 4).
 - **Archiving** moves the file into `archive/` (with its Status edit). Open and archived stay two
   texts, so *every blocker is archived* is still a test of which text a heading is in.
 - **The summary table is not stored**; a consumer prints one from the entries in pick order.
@@ -2526,8 +2526,8 @@ written only when it names answers other than `Go` alone (each one of its answer
 spells it). A `doer` is refused on any kind but `act`, and outside its form. A `scope` (v3.4) is refused on any kind
 but `decide`, and when it is no name. A decide's `parts` (v2.6) are written
 ordered by number, separated by `, `, each as given, and are refused on any kind but `decide`, for an empty list,
-for an id that is not `TD-` and 1 to 18 ASCII digits, for an id that shares its number with another or with the
-Context's entry, unless the Context names exactly one entry, a bare `TD-n`, and one gate, a `decision (<person>)`,
+for an id that is not a prefix, `-` and 1 to 18 ASCII digits, for an id that shares its number with another
+or with the Context's entry, unless the Context names exactly one entry, a bare `TD-n`, and one gate, a `decision (<person>)`,
 with nothing after the gate, and unless one of its answers lifts. What a kind takes:
 - a `decide` carries two or more distinct answers, at most one marked ` (default)` and never a form (v2.8), no two
   forms with one head (v2.8), and a detail block; `decided_file()` writes no mark on a form, its `default` naming
@@ -2570,8 +2570,8 @@ fault>` before it), the fault one of `context: not one entry and one decision` (
 going on past its gate, among them), `<id>: another repo's entry`, `<id>: not an id`, `<id>: the Context's entry`
 and `<id>: twice`; the kind, an empty list and the lifting answer are `item_file()`'s alone. Otherwise it reads
 `entries` (id to text, open and archived alike, by number, the first of a number winning; a key that is not a bare
-`TD-` and 1 to 18 ASCII digits is ignored, and a value that is not a string, or holds no entry, is no entry) and
-`archived` (the ids read from the ledger's archive, by number). An entry is archived when its number is in
+prefix, `-` and 1 to 18 ASCII digits is ignored, and a value that is not a string, or holds no entry, is no
+entry) and `archived` (the ids read from the ledger's archive, by number). An entry is archived when its number is in
 `archived` (whether or not `entries` holds a text for it) or its Status is an archived one. It judges the Context
 entry first, `<ref>: missing` or `<ref>: archived`, and then each part still, in the line's order, its first fault
 of `<id>: missing`, `<id>: archived`, `<id>: not Part of <ref>`, `<id>: does not carry <gate>`. It is stricter than
