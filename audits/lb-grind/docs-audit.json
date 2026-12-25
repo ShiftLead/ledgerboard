@@ -7,10 +7,12 @@
   "reason": "Filed TD-452, TD-453, TD-454, TD-455: mismatches between SPEC.md, the writer's docstring and the code for moving a repo, the moved merge check and a person's write."
  },
  "filing": 822,
- "filing_head": "d9b35e619c102952939207e18621587b70a40617",
- "filing_merge": {
-  "since": "2026-12-25T05:31:02Z"
+ "filing_gate": {
+  "at": "2026-12-25T06:31:15Z",
+  "outcome": "unread",
+  "reason": "no reading for an hour: the merge gate gave no reading"
  },
+ "filing_head": "d9b35e619c102952939207e18621587b70a40617",
  "handed": [
   {
    "pr": 822,
