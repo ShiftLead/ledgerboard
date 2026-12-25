@@ -260,7 +260,8 @@ Fixtures, each an invented input and its expected JSON:
   ``Moved from:`` line and ``take-board --put-back``, a case's ``then/`` and ``now/`` its two other trees; two
   people's gates parted with ``People:`` on the board alone, a gate read as none in ``then/``, a put-back whose
   board is missing or not given, one over an entry whose Log named the item before the move, and one over a question
-  changed in the header; cases as ``asking/``'s.
+  changed in the header; (TD-444) each kind of header line the reader does not read, kept on the entry by each road an item
+  takes to one, and an unread ``Closed`` listed; cases as ``asking/``'s.
 - ``ledger_writer/<case>/`` (v2.4): the ledger writer, ``ledger.py`` — laid out as ``board_writer/``'s cases, each
   ``argv`` carrying ``--json`` so what it prints is one object: a report, the paths written, the plan, why it
   refused, or the ids it ``needs`` — except ``report_*_plain*``, each report's plain text in
