@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-481",
+ "holder": null,
  "branch": "build-td-481",
  "pr": 870,
  "entered_at": "2026-12-25T21:12:32Z",
@@ -14,7 +14,7 @@
  },
  "moves": 5,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -26,7 +26,7 @@
    "outcome": "ship"
   },
   "protected-read": {
-   "head": "e43c08fc1d3a717fa2adf1cfc87e02386457d92a",
+   "head": "150d9b72cf1cbedb77545f0982aabcdd3a99366b",
    "stage": "protected-read",
    "outcome": "ship"
   }
@@ -261,6 +261,59 @@
     "flow_hash": "04f3e321f3851539e81477033c9b5670faff1f75917340508f7cebaa0ec8aed1"
    },
    "at": "2026-12-25T21:12:32Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 150d9b72, whose base is main's present head. Suite (921), fixtures (633) and ruff pass there. With main's module in place of the change, eight of the nine uncarried_* cases differ; the ninth, uncarried_own_question_lifts, holds what is rightly not repeated. The step and check fixtures show each field on the entry, as Done when asks, and probes of a watch that is a look, a question with every field, an item with no Kind and a watch past its day keep each value as SPEC says. Two findings, neither blocking. (1) The last review's stands: the docstring of _uncarried() says a look carries a (default) on Works, but step_entry() writes the fixed pair with no mark, so the mark is left out; SPEC is right. (2) _uncarried() and the new Lifts lines in _own_entry() and _onto_question() join Lifts without escaping a pipe inside a label, so a watch with 'Lifts: A \\| B' gets 'The board item's Lifts: A | B' in its Context, which looks like two answers (probed). The Answers line beside it keeps the escape, the Lifts lines already on main do the same, and nothing reads the line back.",
+   "by": "ao-ledgerboard-protected-read-td-481",
+   "to": "merge",
+   "head": "150d9b72cf1cbedb77545f0982aabcdd3a99366b",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-481",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-25T21:13:23Z",
+    "ended": "2026-12-25T21:18:55Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 194105,
+      "cache_write": 77574,
+      "input": 8,
+      "output": 3822,
+      "turns": 4,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.7359
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-6": {
+      "input": 12,
+      "output": 5253,
+      "cache_read": 344331,
+      "cache_write": 66251,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.704
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "04f3e321f3851539e81477033c9b5670faff1f75917340508f7cebaa0ec8aed1"
+   },
+   "at": "2026-12-25T21:18:55Z"
   }
  ],
  "intent": null,
@@ -308,5 +361,9 @@
  },
  "flow_hash": "04f3e321f3851539e81477033c9b5670faff1f75917340508f7cebaa0ec8aed1",
  "check_waits": null,
- "merging": null
+ "merging": {
+  "head": "150d9b72cf1cbedb77545f0982aabcdd3a99366b",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
