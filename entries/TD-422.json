@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-422",
+ "holder": null,
  "branch": "build-td-422",
  "pr": 812,
  "entered_at": "2026-12-25T03:52:52Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "39469229f3d26cf4572f8992fde2910b8bc2b401",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "39469229f3d26cf4572f8992fde2910b8bc2b401",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-25T03:52:52Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 39469229. Eight breaks covering every finding TD-422 lists were made one at a time in a copy; each fails a new test in class Numbering, and the unbroken head passes. No code changed, and the PR's claims hold. Merged in a copy with today's main (v4.0), the full suite (749 tests), all 631 fixtures and ruff pass. One finding, not blocking and outside what the entry lists, the same one the first review raised: ledgerboard/ledger.py:522-523, the check that --nonce is eight lower-case hex digits, is untested. With it removed from the merged copy, the whole suite still passes (the first review ran only some test modules; the fixtures were not rerun on this break here). One more refusal case in class Numbering would hold it; no open entry on main was found that names it.",
+   "by": "ao-ledgerboard-protected-read-td-422",
+   "to": "merge",
+   "head": "39469229f3d26cf4572f8992fde2910b8bc2b401",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-422",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-25T03:53:16Z",
+    "ended": "2026-12-25T04:05:53Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 316432,
+      "cache_write": 50778,
+      "input": 12,
+      "output": 3337,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.5363
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-25T04:05:53Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-422": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "39469229f3d26cf4572f8992fde2910b8bc2b401",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
