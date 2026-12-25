@@ -1067,7 +1067,7 @@ def _pickable(ledger: str, archive: str, resolve: Resolve | None, undeclared: bo
             etype = TYPES[0]
         for key, allowed in vocab.items():
             v = first_word(e["fields"].get(key))
-            if v and v not in allowed:
+            if v and v not in allowed and key != "ask":  # a question is free words: its declaration names the place
                 flags.add(f"⚠ {e['id']}: {key} {v!r} is not in the preamble's Fields: vocabulary "
                           f"({' | '.join(allowed)})", e["id"], key, "vocabulary")
         if undeclared and vocab:
