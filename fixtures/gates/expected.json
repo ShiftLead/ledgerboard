@@ -268,6 +268,20 @@
   "refused": [],
   "tripwire": []
  },
+ "a move that copies a parted gate onto a second part": {
+  "flags": [],
+  "refused": [
+   [
+    "gate-no-sentence",
+    "TD-003 gains decision (robin) with no sentence — write its **Ask:**"
+   ],
+   [
+    "gate-no-lift",
+    "TD-003 gains decision (robin) with no answer that lifts it — give it **Answers:** of which one is in its **Lifts:**, or is Go where it has none"
+   ]
+  ],
+  "tripwire": []
+ },
  "a move that drops a person's gate": {
   "flags": [],
   "refused": [],
@@ -441,6 +455,16 @@
     "TD-001 held decision (lee) at the base and holds it no longer — a move takes no gate off and archives no entry that has one: keep it, and lift it before the move or after it"
    ]
   ]
+ },
+ "a move that parts the same person's gate from two entries": {
+  "flags": [],
+  "refused": [],
+  "tripwire": []
+ },
+ "a move that parts two people's gates of one entry, each onto a part of its own": {
+  "flags": [],
+  "refused": [],
+  "tripwire": []
  },
  "a move that puts a new listed person's gate in place of a listed one's": {
   "flags": [],
