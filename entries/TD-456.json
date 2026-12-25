@@ -2,17 +2,18 @@
  "id": "TD-456",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-456",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-456",
  "pr": 836,
- "entered_at": "2026-12-25T10:52:35Z",
+ "entered_at": "2026-12-25T11:01:01Z",
  "counts": {
   "build:work-pushed": 2,
-  "review:changes-wanted": 1
+  "review:changes-wanted": 1,
+  "review:ship": 1
  },
- "moves": 3,
- "offers": 1,
+ "moves": 4,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -20,9 +21,9 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "ec927584ea8bdb8fbaac24e54a2363c8fc2fddb9",
+   "head": "e5d939de7295e8af0aeeba462067858d31b58f90",
    "stage": "review",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -152,6 +153,59 @@
     "flow_hash": "07357354479158005ade05f857e6908e072f1ee258c9e40aef009e3a8b978edd"
    },
    "at": "2026-12-25T10:52:35Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at e5d939de. Tests only, as the pull request says; the suite (828 tests) and the fixtures pass at this head. I broke 29 checks in a copy, one at a time: 26 fail the new tests or fixtures, both gaps of the last review among them. Of the 3 that pass, 2 change nothing the code can show (only a gate-lifted line carries via; parse_part_of() never returns another repo's id). The third is the one finding, minor and not blocking. ledgerboard/ledger.py:2219, _answered_for_archive(): \"the newest of its gates' Log lines\" is tested only where the newest line is itself a lift. Reading only gate-lifted lines there, in place of _PERSON_GATE_LINES, passes every person_verdict case; then a decision lifted by \"Go\", followed by a step added and taken off by \"gate found done\", gets carve_out: true (I ran that case: the present code refuses it as person-archive). A copy of the case \"an archive for a step lifted after an answered decision\", its last Log line a gate found done, would hold it. The present code is right, and the examples TD-456 lists are all covered.",
+   "by": "ao-ledgerboard-review-td-456",
+   "to": "protected-read",
+   "head": "e5d939de7295e8af0aeeba462067858d31b58f90",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-456",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-25T10:52:59Z",
+    "ended": "2026-12-25T11:01:01Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 461929,
+      "cache_write": 75280,
+      "input": 14,
+      "output": 7055,
+      "turns": 7,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.8358
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-6": {
+      "input": 24,
+      "output": 9416,
+      "cache_read": 891144,
+      "cache_write": 76541,
+      "turns": 12,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.979
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "07357354479158005ade05f857e6908e072f1ee258c9e40aef009e3a8b978edd"
+   },
+   "at": "2026-12-25T11:01:01Z"
   }
  ],
  "intent": null,
