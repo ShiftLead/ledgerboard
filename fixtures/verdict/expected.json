@@ -1896,6 +1896,12 @@
    ]
   ],
   "no board item, on a board with no People": [],
+  "no board item, one item answered in the diff and another answered at the base": [
+   [
+    "tripwire-no-board-item",
+    "TD-150 lifts decision (pat) with no board item, but an item on this repo's board that asks it already holds an answer, and a later question on the same gate takes an item of its own — take back the lift (remove its Log line and put the gate back in Blocked by), add an item for the new question, then decide it, which logs the lift with no suffix (2026-01-06-54236abb, 2026-01-10-91aa0004)"
+   ]
+  ],
   "no board item, one item answered in the diff and another closed with no answer": [
    [
     "tripwire-no-board-item",
@@ -1906,12 +1912,6 @@
    [
     "tripwire-no-board-item",
     "TD-150 lifts decision (pat) with no board item, but an open item on this repo's board asks it, and no item the base holds unanswered still does — take back the lift (remove its Log line and put the gate back in Blocked by), and first merge what makes that item cover the gate (the item, or a change to it, to this entry or to People:): the pull request that then decides the item lifts the gate (2026-01-06-54236abb, 2026-01-10-91aa0004)"
-   ]
-  ],
-  "no board item, one item answered in the diff and another answered at the base": [
-   [
-    "tripwire-no-board-item",
-    "TD-150 lifts decision (pat) with no board item, but an item on this repo's board that asks it already holds an answer, and a later question on the same gate takes an item of its own — take back the lift (remove its Log line and put the gate back in Blocked by), add an item for the new question, then decide it, which logs the lift with no suffix (2026-01-06-54236abb, 2026-01-10-91aa0004)"
    ]
   ],
   "no board item, one item closed with no answer and another answered at the base": [
