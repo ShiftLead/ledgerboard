@@ -3495,7 +3495,8 @@ the gate among `gate applied`, `gate found done` and `gate lifted`:
 | none of them | — | `tripwire-unanswered` |
 
 An entry that left its number (a number given, a renumber) is read at the new one, with its title and every Log
-line of its gates. A flag or a refusal names an entry with no number yet by its file.
+line of its gates. A gate line it gained with its new number is no bar, to a gate that goes away or to one the pull
+request adds: a gate the entry held under its old number is not added. A flag or a refusal names an entry with no number yet by its file.
 
 **The person's own road** is a press (**Done…** among them), `ledger.py answer`, or a delegate's answer under the
 base's grant. The write is **made again from the base entry by the writer of that act** (`answer_entry()`, or
@@ -4657,6 +4658,10 @@ the pull request adds. It passed before, on as many parts as it was written on.
 hold any question in the header field, so `set`, `new`, `ask` and `ask_entry()` write one that `check()` passes,
 where it flagged, and a writer refused, a question whose first word the line did not list. The line is written and
 read as before.
+
+**v4.2 lets a renumbered entry gain a gate line** (TD-451; *The merge check of a moved ledger*):
+`uncovered_decisions()` refused, as if added, each gate of an entry given another number in a pull request that also
+logged a line of its gate. Such a gate is now one the entry held. No reading changes.
 
 ## Appendix: grammar
 
