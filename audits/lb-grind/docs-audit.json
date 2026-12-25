@@ -1,26 +1,14 @@
 {
- "base": "d72129e8ae0f447351e4ff40b3677a5a44b46761",
- "ended": {
-  "at": "2026-12-25T05:31:02Z",
-  "by": "ao-ledgerboard-audit-lb-grind-docs-audit",
-  "outcome": "findings-filed",
-  "reason": "Filed TD-452, TD-453, TD-454, TD-455: mismatches between SPEC.md, the writer's docstring and the code for moving a repo, the moved merge check and a person's write."
- },
- "filing": 822,
- "filing_gate": {
-  "at": "2026-12-25T06:31:15Z",
-  "outcome": "unread",
-  "reason": "no reading for an hour: the merge gate gave no reading"
- },
- "filing_head": "d9b35e619c102952939207e18621587b70a40617",
+ "base": "c88e83b6579008291e94c58b5c666e29c8567d17",
+ "ended": null,
  "handed": [
   {
    "pr": 822,
    "read_from": "75524693b6cc65076c3af605201b0867d9ffd0c3"
   }
  ],
- "holder": null,
+ "holder": "ao-ledgerboard-audit-lb-grind-docs-audit",
  "offers": 1,
  "read_from": "d72129e8ae0f447351e4ff40b3677a5a44b46761",
- "started_at": "2026-12-25T05:22:36Z"
+ "started_at": "2026-12-25T12:47:58Z"
 }
