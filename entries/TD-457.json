@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-457",
+ "holder": null,
  "branch": "build-td-457",
  "pr": 837,
  "entered_at": "2026-12-25T10:44:06Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "fda579c7643ae00867ef0c4ce3cda9f705d1131a",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "fda579c7643ae00867ef0c4ce3cda9f705d1131a",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "07357354479158005ade05f857e6908e072f1ee258c9e40aef009e3a8b978edd"
    },
    "at": "2026-12-25T10:44:06Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at fda579c7, no findings. The new tests cover every refusal TD-457 lists: eight mutations of those conditions, both halves of the Resolved/Dropped one included, each fail a PersonVerdict test, and the unmutated code passes. On the head the full suite (826), the fixtures (631) and ruff pass, and cadence/precheck is green.",
+   "by": "ao-ledgerboard-protected-read-td-457",
+   "to": "merge",
+   "head": "fda579c7643ae00867ef0c4ce3cda9f705d1131a",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-457",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-25T10:44:51Z",
+    "ended": "2026-12-25T10:49:43Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 378289,
+      "cache_write": 51228,
+      "input": 14,
+      "output": 3660,
+      "turns": 7,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.5587
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "07357354479158005ade05f857e6908e072f1ee258c9e40aef009e3a8b978edd"
+   },
+   "at": "2026-12-25T10:49:43Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-457": {}
  },
  "flow_hash": "07357354479158005ade05f857e6908e072f1ee258c9e40aef009e3a8b978edd",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "fda579c7643ae00867ef0c4ce3cda9f705d1131a",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
