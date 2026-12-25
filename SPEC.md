@@ -3318,6 +3318,13 @@ Recommended with the label it backs, its Caveats, `Lifts`, `Due` and `Scope`, an
 Recommended differs where the words do, the label of the entry's default aside. **An entry's step** takes all
 the item has.
 
+**A header line that is not read is kept on the entry** (v4.2). Whichever entry an item goes to, its own or one it
+goes onto, takes in its Context, a line each that opens *The board item's header line, not read:*, every line of the
+item's header block that is no field, names a field the board does not know or gives one of a name a second time, and
+each `Kind`, `Added`, `Parts`, `Doer`, `Scope`, `Due` or `Hide until` whose value is outside its form. An HTML comment
+is no such line. An item closed as answered or as a home's own line goes onto no entry: its archived file alone holds
+them.
+
 **What was said** goes where the question or step goes, in the order given, each dated the day it was given. A reply or
 a decision by one who may answer the gate it goes to (the gate's person, or any name of `People:` where the ledger's
 `Answered by:` is `any`) is an `answered` line; a delegated decision keeps the delegated form. The **person has said**
@@ -3349,7 +3356,9 @@ holds the item's context, anything of the item that has no other place, and the 
 
 `take-board` can be run again, each run taking what is left. It exits 1 while an item is **listed** (printed with why):
 another repo's, to hand there with `ao td add --repo`; an item whose `Decided` does not read as an answer, for the session
-to write it in its form or take it off (nothing else of the item is moved before that); a question whose Context names no gate, on which someone else who
+to write it in its form or take it off (nothing else of the item is moved before that); from v4.2 an item whose
+`Closed` does not read as a close, which closing it would write over, for the session in the same way (an `fyi` or a
+home's line is not: an `fyi` stays and the home's record holds the line); a question whose Context names no gate, on which someone else who
 wrote is asked the same on its entry or on a part parted from it, for the session to name the gate; a question in other words, which the session either writes once
 with `ledger.py ask` and closes with `board.py done`, or files with `--own`; one it cannot write, for the session to
 mend; or a `.md` file in the board's directory that the read skipped (no header fields, no `## ` line, unreadable, or
@@ -4630,6 +4639,11 @@ the Log line's `, lift closed`, built for TD-417 and in no release, are gone.
 **v4.0 judges a person's write** (TD-415; *A person's write, judged*): `person_pr_verdict()` in `ledger.py`,
 `person_subject()` and `person_subject_parts()`. The other verdicts are unchanged. Its actions `new` and
 `left-answer` (TD-438) pass an entry filed with a step or a question, and the answer whose asker is gone.
+
+**v4.2 keeps a moved item's unread header lines** (TD-444; *Moving a repo*): `take-board` writes each line of an
+item's header block that the reader takes nothing from into the Context of the entry the item goes to, where only the
+archived item file held it, and lists an open item whose `Closed` does not read, where it wrote over the line. No
+reading changes. An item already moved is not changed.
 
 ## Appendix: grammar
 
