@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-430",
+ "holder": null,
  "branch": "build-td-430",
  "pr": 808,
  "entered_at": "2026-12-25T02:49:15Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "17b35c58f4832fd5df6cb239adb82242538cd3ed",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "17b35c58f4832fd5df6cb239adb82242538cd3ed",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
    },
    "at": "2026-12-25T02:49:15Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 17b35c58. All five findings of TD-430 are held: in copies I broke each guard on its own (the version check in _held_by_person removed; Answers alone; Lifts alone; the session-name check; _taken_off's other-gate condition, and each of Due, Asks again, Doer, Scope dropped; _gate_left in plan_found) and the matching PersonsOwn test failed each time. At the head: suite 732 OK, fixtures 631 passed, ruff clean. ledgerboard/ and SPEC.md are unchanged, and the archive edit is accurate. One minor finding, not blocking, the one the earlier review gave, now run wider: with the guard in _held_by_person narrowed from < MOVED_MAJOR to < 3, tests/test_moved.py, the fixtures and every other test module still pass (test_release and test_oldest_python not run on that change). The below-4 test tries major 2 alone; trying major 3 too would hold the boundary.",
+   "by": "ao-ledgerboard-protected-read-td-430",
+   "to": "merge",
+   "head": "17b35c58f4832fd5df6cb239adb82242538cd3ed",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-430",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-25T02:49:42Z",
+    "ended": "2026-12-25T02:56:41Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 304110,
+      "cache_write": 51812,
+      "input": 12,
+      "output": 3643,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.5482
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da"
+   },
+   "at": "2026-12-25T02:56:41Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-430": {}
  },
  "flow_hash": "4ce770b7da094b1ae7b8b9052448e7495e2ace070255241916abcc3edc6254da",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "17b35c58f4832fd5df6cb239adb82242538cd3ed",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
