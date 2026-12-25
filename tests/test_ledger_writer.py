@@ -690,6 +690,7 @@ class RenumberCovered(unittest.TestCase):  # TD-437: a covered part stays covere
         ("**Covers:**\nTD-003, TD-002", "**Covers:**\nTD-003, TD-012"),
         ("**Covers:**\n\nTD-003, TD-002", "**Covers:**\n\nTD-003, TD-012"),
         ("**Covers:** TD-003, XX-002", "**Covers:** TD-003, TD-012"),
+        ("**Covers:** TD-003, the rest, TD-002", "**Covers:** TD-003, the rest, TD-012"),  # TD-469: no id
     )
 
     def renumbered(self, case, written):
