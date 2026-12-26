@@ -6,6 +6,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -510,6 +511,12 @@ class PlanAndBase(unittest.TestCase):  # v3.6 (TD-192): every write takes --plan
         lines = [ln.split() for ln in W.__doc__.splitlines() if ln.startswith("    python3 -m ledgerboard.ledger ")]
         self.assertEqual(set(W.WRITES) - {words[3] for words in lines}, set())
         self.assertIn(["new", "--unnumbered"], [words[3:5] for words in lines])
+
+    def test_the_usage_text_names_every_option_of_left_answer(self):  # TD-483
+        form = re.search(r"^    python3 -m ledgerboard\.ledger left-answer .*\n(?:        .*\n)*", W.__doc__, re.M)[0]
+        flags = {f for act in W._write_parser("left-answer")._actions for f in act.option_strings}
+        common = {"-h", "--help", "--ledger", "--resolved", "--today", "--json", "--plan", "--base"}  # named once, below
+        self.assertEqual(flags - common - set(re.findall(r"--[a-z][a-z-]*", form)), set())
 
     def test_the_usage_text_names_the_ungated_writes(self):
         self.assertIn("every write: [--plan]", W.__doc__)
