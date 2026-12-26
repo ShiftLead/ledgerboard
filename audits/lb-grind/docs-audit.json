@@ -1,14 +1,28 @@
 {
  "base": "4e39c53c4391934bd3daf2099282b1f767bec52d",
- "ended": null,
+ "ended": {
+  "at": "2026-12-26T19:24:00Z",
+  "by": "ao-ledgerboard-audit-lb-grind-docs-audit",
+  "outcome": "findings-filed",
+  "reason": "Filed TD-508 and TD-509 from the docs audit of the merges up to 4e39c53c."
+ },
+ "filing": 896,
+ "filing_head": "94b83a9eeade84c42b2fa12ddd2b90e35447b48e",
+ "filing_merge": {
+  "since": "2026-12-26T19:24:00Z"
+ },
  "handed": [
   {
    "pr": 868,
    "read_from": "c88e83b6579008291e94c58b5c666e29c8567d17"
+  },
+  {
+   "pr": 896,
+   "read_from": "04487cfda9b3a929ac7ed148f0edb197460fffd2"
   }
  ],
- "holder": "ao-ledgerboard-audit-lb-grind-docs-audit",
+ "holder": null,
  "offers": 1,
- "read_from": "04487cfda9b3a929ac7ed148f0edb197460fffd2",
+ "read_from": "4e39c53c4391934bd3daf2099282b1f767bec52d",
  "started_at": "2026-12-26T19:15:15Z"
 }
