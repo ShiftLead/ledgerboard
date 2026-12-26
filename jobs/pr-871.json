@@ -5,18 +5,25 @@
  "object": "871",
  "team": "lb-grind",
  "flow": null,
- "stage": "review",
- "holder": "ao-ledgerboard-review-job-pr-871",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "audit-tests-2026-12-25b",
  "pr": 871,
- "entered_at": "2026-12-26T22:07:14Z",
+ "entered_at": "2026-12-26T22:25:16Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "4fe975e33b9400345ffdb5d71e91803ad3520dad",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -26,6 +33,15 @@
    "to": "review",
    "head": "4fe975e33b9400345ffdb5d71e91803ad3520dad",
    "at": "2026-12-26T22:07:14Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 4fe975e3. All 16 listed breaks re-applied one at a time at this head: the suite (without tests/test_release.py) and the fixtures still pass with each, and a probe of each showed the behaviour its entry describes. The finding dropped from TD-487 is indeed caught now by the gates fixtures. ledger.py --check: 0 errors. One minor finding, not blocking: the pull request's description still says 17 findings, and there are 16 since TD-487 lost one.",
+   "by": "ao-ledgerboard-review-job-pr-871",
+   "to": "protected-read",
+   "head": "4fe975e33b9400345ffdb5d71e91803ad3520dad",
+   "at": "2026-12-26T22:25:16Z"
   }
  ],
  "closed_at": null
