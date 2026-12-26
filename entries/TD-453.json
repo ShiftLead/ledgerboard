@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-453",
+ "holder": null,
  "branch": "build-td-453",
  "pr": 880,
  "entered_at": "2026-12-26T06:30:27Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "d2d6eaf9ce0f31b23a3ac945971aaecbb791d31c",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "d2d6eaf9ce0f31b23a3ac945971aaecbb791d31c",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
    },
    "at": "2026-12-26T06:30:27Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at d2d6eaf9. Done when met: the exit table covers take-board, and both entry descriptions name the Owner. Ran take-board with an item listed: exit 1 with paths after writing, exit 0 under --plan. Suite 925, fixtures 633 and ruff pass; test_the_spec_says_so fails on main's SPEC.md; merges cleanly with main. Two notes, neither blocking, both raised by the earlier review too: (1) SPEC.md, the ledger writer's exit paragraph: migrate-body and fmt also exit 1 under --plan on a refused entry, writing nothing, and --plan and --check --json print refused and changes but no paths, so 'one that ran prints paths' holds for a writing run only. A wrapper still concludes rightly that nothing was written. (2) ledgerboard/ledger.py's module docstring repeats the exit table and still omits take-board's 1 after writing.",
+   "by": "ao-ledgerboard-protected-read-td-453",
+   "to": "merge",
+   "head": "d2d6eaf9ce0f31b23a3ac945971aaecbb791d31c",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-453",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-26T06:31:07Z",
+    "ended": "2026-12-26T06:36:51Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 451850,
+      "cache_write": 72746,
+      "input": 14,
+      "output": 4580,
+      "turns": 7,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.764
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
+   },
+   "at": "2026-12-26T06:36:51Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-453": {}
  },
  "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "d2d6eaf9ce0f31b23a3ac945971aaecbb791d31c",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
