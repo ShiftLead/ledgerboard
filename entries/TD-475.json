@@ -2,17 +2,18 @@
  "id": "TD-475",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-475",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-475",
  "pr": 894,
- "entered_at": "2026-12-26T19:48:15Z",
+ "entered_at": "2026-12-26T19:54:04Z",
  "counts": {
   "build:work-pushed": 2,
-  "review:changes-wanted": 1
+  "review:changes-wanted": 1,
+  "review:ship": 1
  },
- "moves": 3,
- "offers": 1,
+ "moves": 4,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -20,9 +21,9 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "1bf4893886c15e75cea617e5a0b92c5aaaff006e",
+   "head": "51f2e03d03671ca25f345f8615f626dc047032a8",
    "stage": "review",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -152,6 +153,59 @@
     "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
    },
    "at": "2026-12-26T19:48:15Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 51f2e03d03671ca25f345f8615f626dc047032a8. Ready: the Done when is met, and both faults of the earlier BLOCK are cured. A renumbered entry goes back under its old number with its part, for a changed People: line and for a changed gate alone. The suite (950), the fixtures (633) and ruff pass here; I did not run Python 3.10, which the head's cadence/precheck status covers. Putting the old lookups back in take_board() and _also_asked(), dropping the refusal, or dropping the rewrite of references each fails a new test. Four findings, all minor. 1. minor: _renumbered_since() can tie a renumbered entry to the wrong one. Where TD-001 (two gates) and TD-003 have the same title and the same Why, only TD-003 is renumbered (to TD-020), and TD-001's gate changed on the default branch, --put-back ties TD-020 to TD-001: it removes TD-020, writes back no TD-003, and turns another entry's `Blocked by: TD-020` into TD-001, with exit 0. main keeps TD-020 there. It needs two entries alike in both title and Why, so I would not hold the merge for it. Fix: prefer an entry of `then` whose number the head no longer holds, or refuse where two match. 2. minor: two of put_back()'s new steps have no test. With `here = num if num in head else at.get(num)` cut to the head's number alone, or `was = renumbered.get(num, num)` cut to `num`, test_put_back and test_move still pass. The first matters: without it, a board item closed onto a renumbered entry is reopened when only an unrelated entry's gate changed. 3. minor: SPEC, What goes back: the new sentences stand between \"Every item and entry of a group is written as --now has it ...\" and \"So are the group of an entry that has lost ...\", so \"So are\" now follows \"refuses the whole put-back\" and reads as if those groups are refused. Move the new sentences below that one, or reword its opening. 4. minor: the archived entry's Log says take-board's three rules are each written once, but _parted_from() still matches the parted note by its own test (the Why alone, by ids it knows). The PR text says so and gives the reason; the entry and the code do not.",
+   "by": "ao-ledgerboard-review-td-475",
+   "to": "protected-read",
+   "head": "51f2e03d03671ca25f345f8615f626dc047032a8",
+   "findings": {
+    "all": 4,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-475",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-26T19:48:44Z",
+    "ended": "2026-12-26T19:54:04Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 562203,
+      "cache_write": 82385,
+      "input": 16,
+      "output": 12855,
+      "turns": 8,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.0286
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-6": {
+      "input": 14,
+      "output": 6318,
+      "cache_read": 472015,
+      "cache_write": 74729,
+      "turns": 7,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.8187
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
+   },
+   "at": "2026-12-26T19:54:04Z"
   }
  ],
  "intent": null,
