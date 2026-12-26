@@ -15,10 +15,12 @@
   }
  ],
  "filing": 878,
- "filing_head": "2dd695123999f4dddacb1188e93c6955f865e4ae",
- "filing_merge": {
-  "since": "2026-12-26T06:00:45Z"
+ "filing_gate": {
+  "at": "2026-12-26T06:00:42Z",
+  "outcome": "refused",
+  "reason": "the merge gate failed on gates"
  },
+ "filing_head": "2dd695123999f4dddacb1188e93c6955f865e4ae",
  "holder": null,
  "offers": 1,
  "read_from": "2f57e12183fad1473c19b9620febcc41f302184b",
