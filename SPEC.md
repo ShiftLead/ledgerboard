@@ -3005,10 +3005,13 @@ command line `--resolved <file>`, a JSON object from `<repo>#TD-n` to `{"state":
 "unresolved", "status", "successor", "why"}`. An id the run needs that the file does not hold stops it, whatever
 else it would say: exit 3 with `needs: <ids>` (`--json`: `needs`), nothing written; the caller resolves them and
 runs it again. A file that declares a newer major is refused unread. Exit: 0 written (or nothing to change;
-`--check`: no error stands), 1 refused (`--check`: an error stands; `fmt`: an entry refused, or under `--check`
-one would change), 2 usage, or the ledger or an id cannot be used as asked, 3 `needs`, 4 a write failed (every
-file restored). The board writer exits by the same table (*The board writer*), so a code means one thing whichever
-writer ran.
+`--check`: no error stands), 1 refused, nothing written (`--check`: an error stands), 2 usage, or the ledger or an id
+cannot be used as asked, 3 `needs`, 4 a write failed (every file restored). The board writer exits by the same table
+(*The board writer*), so a code means one thing whichever writer ran, but for the 1 of three writes, **which may have
+written**: `take-board` exits 1 while an item is listed, having moved the others (*Moving a repo*), and `fmt` and
+`migrate-body` while they refuse an entry, having written the others (under `--check`, which writes nothing, where one
+is refused or would change). A wrapper tells them apart by `--json`: a run refused whole prints `refused` and no
+`paths`, one that ran prints `paths`. Under `--plan` `take-board` exits 0, its `listed` items in the plan.
 
 ### Asking, stepping and answering (v4.0)
 
@@ -3257,8 +3260,8 @@ or whose ledger has the lines, needs no `--board`.
 - **Two people's gates** are parted (`part_gates()`): the first stays, and each other person's becomes an entry `Part
   of` it, `<title> (asked of <person>)`, with the entry's Ask, Context, Recommended, Caveats, Lifts and Answers (its
   title where it has no Ask; with no Lifts, those of a question's own entry, below; with no Answers, the plain
-  answers below), `Kind: build`, the question's Fix
-  and Done when (below), and the Log note `parted from TD-n, which carried two people's gates`, with a second, `offers
+  answers below), `Kind: build` with the `Owner` most
+  build entries have, the question's Fix and Done when (below), and the Log note `parted from TD-n, which carried two people's gates`, with a second, `offers
   the plain answers, none being written on the entry it was parted from`, where it was given them. The part's `gate added`
   is dated as the gate was last added or asked again (else the entry's `Added`), so what was said on it since is not
   older than it. A *Not yet* that stands on the gate goes with its `kept waiting` line, under the date it has, so a reply
@@ -3370,7 +3373,7 @@ holds the item's context, anything of the item that has no other place, and the 
   having had none or none an entry can offer, offers the **plain answers**: the gate sweep's `Go | Not yet`, with
   `Lifts: Go`, since a `decision` a pull request adds needs an answer that lifts it (*A gate a pull request adds*).
   The person may still answer it in their own words.
-- A **check on a day** is `Kind: build`, its Fix *Make this check: <the item's words>*, its Done when *The check is
+- A **check on a day** is `Kind: build`, with the `Owner` most build entries have, its Fix *Make this check: <the item's words>*, its Done when *The check is
   made, and what it found is in the Log or in an entry of its own*; a reply on it is a note.
 
 `take-board` can be run again, each run taking what is left. It exits 1 while an item is **listed** (printed with why):
