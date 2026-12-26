@@ -5,6 +5,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -36,6 +37,103 @@ class Moved(unittest.TestCase):
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
             code = ledger.main(list(argv))
         return code, json.loads(out.getvalue() or "null")
+
+    def lay(self, name, *edits, today=None):
+        """A case's files with each ``(path, old, new)`` of ``edits`` made (``old`` None: ``new`` is a whole file
+        added), and its command line, not yet run."""
+        case = CASES[name]
+        files = dict(case["files"])
+        for path, old, new in edits:
+            if old is not None:
+                self.assertIn(old, files[path])
+            files[path] = new if old is None else files[path].replace(old, new)
+        for rel, text in files.items():
+            Path(rel).parent.mkdir(parents=True, exist_ok=True)
+            Path(rel).write_text(text, "utf-8")
+        argv = list(case["argv"])
+        if today:
+            argv[argv.index("--today") + 1] = today
+        return argv
+
+    def refused(self, why, code, *argv):
+        before = self.files()
+        got, out = self.run_writer(*argv)
+        self.assertEqual(got, code, out)
+        self.assertIn(why, out["refused" if code == 1 else "unusable"])
+        self.assertEqual(self.files(), before)
+
+    ITEM = "user_attention/2026-01-05-00000001.md"
+    DECIDED = "**Decided:** 2026-01-06 by Pat — Not yet\n"
+    KEPT = 'kept waiting: decision (Pat) — by Pat; answer "Not yet"'
+
+    def test_a_reply_in_waiting_only_words_is_a_reply(self):
+        for words in ("Not yet", "Keep waiting"):
+            with self.subTest(words):
+                argv = self.lay("decision_waiting_only",
+                                (self.ITEM, self.DECIDED, f"\n**Log:**\n- 2026-01-06: Pat: {words}\n"))
+                self.assertEqual(self.run_writer(*argv)[0], 0)
+                got = Path("ledger/TD-001.md").read_text("utf-8")
+                self.assertIn(f'answered: decision (Pat) — by Pat; answer "{words}"', got)
+                self.assertNotIn("kept waiting", got)
+                self.assertNotIn("Asks again", got)
+                Path("user_attention/archive/2026-01/2026-01-05-00000001.md").unlink()
+
+    def test_a_not_yet_thirty_days_old_asks_again_no_longer(self):
+        for today, again in (("2026-02-04", True), ("2026-02-05", False)):
+            with self.subTest(today):
+                self.assertEqual(self.run_writer(*self.lay("decision_waiting_only", today=today))[0], 0)
+                got = Path("ledger/TD-001.md").read_text("utf-8")
+                self.assertIn("2026-01-06: " + self.KEPT, got)
+                self.assertEqual("**Asks again:** 2026-02-05" in got, again)
+                self.assertEqual("asks again 2026-02-05" in got, again)
+                Path(f"user_attention/archive/{today[:7]}/2026-01-05-00000001.md").unlink()
+
+    def test_what_was_said_the_day_of_the_entrys_not_yet_is_not_older_than_it(self):
+        earlier = ("ledger/TD-001.md", "**Blocked by:** decision (Pat)\n",
+                   "**Blocked by:** decision (Pat)\n**Asks again:** 2026-01-20\n")
+        log = ("ledger/TD-001.md", "gate added: decision (Pat)\n",
+               f"gate added: decision (Pat)\n- 2026-01-06: {self.KEPT}; asks again 2026-01-20\n")
+        for words, line in (("Not yet", "**Asks again:** 2026-02-05"), ("Go", None)):
+            with self.subTest(words):
+                argv = self.lay("decision_waiting_only", earlier, log, (self.ITEM, "— Not yet\n", f"— {words}\n"))
+                self.assertEqual(self.run_writer(*argv)[0], 0)
+                got = Path("ledger/TD-001.md").read_text("utf-8")
+                self.assertEqual(re.findall(r"^\*\*Asks again:\*\*.*$", got, re.M), [line] if line else [])
+                Path("user_attention/archive/2026-01/2026-01-05-00000001.md").unlink()
+
+    def test_an_id_the_ledger_holds_or_one_given_twice_is_refused(self):
+        archived = ("ledger/archive/TD-002.md", None,
+                    "## TD-002: Old\n\n**Priority:** Low\n**Added:** 2026-01-01\n**Status:** Resolved 2026-01-02\n\n"
+                    "**Why:** It was.\n")
+        for name, code, why in (("migrate_parts_two_people", 2, "--id gives an id"),
+                                ("watch_until", 1, "an id given is")):
+            argv = self.lay(name, archived)
+            argv = argv[:argv.index("--id")]
+            for ids in (["TD-1"], ["TD-2"], ["TD-11", "TD-11"]):
+                with self.subTest(name, ids=ids):
+                    self.refused(why, code, *argv, *(x for i in ids for x in ("--id", i)))
+
+    def test_an_id_of_three_words_is_refused(self):
+        for name in ("migrate_parts_two_people", "watch_until"):
+            with self.subTest(name):
+                argv = self.lay(name)
+                argv = argv[:argv.index("--id")]
+                self.refused("--id takes TD-n [NONCE], not 'TD-11 0123abcd TD-12'", 2,
+                             *argv, "--id", "TD-11", "0123abcd", "TD-12")
+
+    def test_a_v1_ledger_is_not_moved(self):
+        Path("technical_debt.md").write_text("# Technical debt\n", "utf-8")
+        Path("user_attention").mkdir()
+        Path("user_attention/README.md").write_text("# Board\n\nLedgerboard: 3\nPeople: Pat\n", "utf-8")
+        for argv in (["migrate-body"], ["migrate-body", "--board", "user_attention"],
+                     ["migrate-body", "--moved-from", "a" * 40], ["take-board", "--board", "user_attention"]):
+            with self.subTest(argv=argv):
+                self.refused("is a v1 ledger", 2, *argv, "--ledger", "technical_debt.md", "--json")
+
+    def test_an_item_is_not_moved_over_a_file_at_its_archive_path(self):
+        there = "user_attention/archive/2026-01/2026-01-05-00000001.md"
+        argv = self.lay("decision_waiting_only", (there, None, "something else\n"))
+        self.refused("archive/2026-01/2026-01-05-00000001.md exists", 1, *argv)
 
     def files(self):
         return {str(p): p.read_text("utf-8") for p in sorted(Path().rglob("*.md"))}
@@ -112,6 +210,25 @@ class Moved(unittest.TestCase):
                 else:
                     self.assertNotIn("Asks again", text)
                 os.chdir("/")
+
+    def test_asks_again_is_not_written_over_the_field_or_where_an_answer_stands(self):
+        field = ("ledger/TD-001.md", "**Blocked by:** decision (Pat)\n",
+                 "**Blocked by:** decision (Pat)\n**Asks again:** 2026-01-20\n")
+        nothing = ("ledger/README.md", "People: Pat, Robin\n", "People: Pat, Robin\nNot answers: Say again\n")
+
+        def answered(words):
+            line = "- 2026-01-05: kept waiting:"
+            return ("ledger/TD-001.md", line,
+                    f'- 2026-01-04: answered: decision (Pat) — by Pat; answer "{words}"\n{line}')
+
+        for name, edits, days in (("the field", (field,), ["2026-01-20"]),
+                                  ("an answer", (answered("Go"),), []),
+                                  ("an answer that answers nothing", (nothing, answered("Say again")),
+                                   ["2026-02-04"])):
+            with self.subTest(name):
+                self.assertEqual(self.run_writer(*self.lay("migrate_not_yet", *edits))[0], 0)
+                got = Path("ledger/TD-001.md").read_text("utf-8")
+                self.assertEqual(re.findall(r"^\*\*Asks again:\*\* (.*)$", got, re.M), days)
 
     def test_a_not_yet_on_a_parted_gate_outlasts_an_earlier_reply(self):
         self.assertEqual(self.run_case("migrate_parts_not_yet")[0], 0)
@@ -275,6 +392,209 @@ class Moved(unittest.TestCase):
                 if self.run_case(name)[0] == 0 and case["argv"][0] == "take-board":
                     self.assertEqual(self.run_writer("--check", "--ledger", "ledger", "--json")[0], 0)
                 os.chdir("/")
+
+def open_entry(tid, more="", *, answers=None, owner="grinder", gate="decision (Pat)", part_of=None):
+    """An open entry of a moved ledger; with ``answers`` (their lines, "" for none) it asks the export's question."""
+    head = [f"## {tid}: Ship the export", "", "**Priority:** High", "**Type:** feature", "**Added:** 2026-01-02",
+            f"**Owner:** {owner}", "**Kind:** build", "**Status:** Open",
+            *([f"**Blocked by:** {gate}"] if gate else []), *([f"**Part of:** {part_of}"] if part_of else [])]
+    asks = "" if answers is None else f"**Ask:** Should the export ship now?\n\n{answers}"
+    log = f"\n**Log:**\n- 2026-01-02: gate added: {gate}\n" if gate else ""
+    return "\n".join(head) + f"\n\n**Why:** It is wanted.\n\n{asks}{more}**Fix:** Write it.\n{log}"
+
+
+def board_item(words, *fields, detail=""):
+    return (f"## {words}\n\n**Added:** 2026-01-05\n" + "".join(f"{f}\n" for f in fields)
+            + (f"\n{detail}" if detail else ""))
+
+
+OFFERED = "**Answers:** Go (default) — I ship it | Hold: <why> — I wait\n\n"
+
+
+class Written(unittest.TestCase):
+    """What a moved item writes onto an entry: what only the item has, and what differs (SPEC *Moving a repo*)."""
+
+    setUp, run_writer = Moved.setUp, Moved.run_writer
+
+    def take(self, item, *entries, ids=()):
+        files = {"ledger/README.md": "# Ledger\n\nLedgerboard: 4\nMoved from: 0123abc\nPeople: Pat\n"
+                                     "Fields: Owner = grinder | person; Kind = build | live-check\n",
+                 "user_attention/README.md": "# Board\n\nLedgerboard: 3\n",
+                 "user_attention/2026-01-05-00000001.md": item}
+        files.update({f"ledger/TD-{n:03}.md": t for n, t in enumerate(entries, 1)})
+        for rel, text in files.items():
+            Path(rel).parent.mkdir(parents=True, exist_ok=True)
+            Path(rel).write_text(text, "utf-8")
+        return self.run_writer("take-board", "--board", "user_attention", "--ledger", "ledger", "--today", "2026-01-15",
+                               "--json", *(a for i in ids for a in ("--id", i)))
+
+    def written(self, tid, item, *entries, ids=()):
+        code, got = self.take(item, *entries, ids=ids)
+        self.assertEqual((code, got["listed"]), (0, []), got)
+        return Path(f"ledger/{tid}.md").read_text("utf-8")
+
+    def test_a_question_of_its_own_keeps_what_has_no_other_place(self):
+        text = self.written("TD-011", board_item(
+            "Decide the export colour.", "**Kind:** decide", "**Answers:** Blue — it is painted blue",
+            "**Parts:** TD-9, TD-10", "**Doer:** team core",
+            detail="- **Question:** Which colour should the export be?\n"), ids=["TD-11"])
+        self.assertIn("**Ask:** Which colour should the export be?\n", text)
+        self.assertIn("**Context:** The board item's words: Decide the export colour.\n"
+                      "The board offered: Blue — it is painted blue\n"
+                      "The board item's Parts: TD-9, TD-10\n"
+                      "The board item's Doer: team core\n"
+                      "Moved from board item 2026-01-05-00000001\n", text)
+        self.assertIn("**Answers:** Go | Not yet\n", text)
+
+    def test_a_step_of_its_own_keeps_the_answers_and_question(self):
+        text = self.written("TD-011", board_item(
+            "Deploy the worker.", "**Kind:** act", "**Answers:** Done — it is up | Failed — it is not",
+            detail="- **Question:** Did it come up?\n"), ids=["TD-11"])
+        self.assertIn("**Last step:** Deploy the worker.\n", text)
+        self.assertIn("**Context:** The board offered: Done — it is up | Failed — it is not\n"
+                      "The board item asked: Did it come up?\n"
+                      "Moved from board item 2026-01-05-00000001\n", text)
+
+    def test_a_step_on_an_entry_keeps_the_answers_and_question(self):
+        text = self.written("TD-001", board_item(
+            "Deploy the worker.", "**Kind:** act", "**Context:** TD-1",
+            "**Answers:** Done — it is up | Failed — it is not", detail="- **Question:** Did it come up?\n"),
+            open_entry("TD-001", "**Context:** The worker is built.\n\n", owner="person", gate=None))
+        self.assertIn("**Step:** Deploy the worker.\n", text)
+        self.assertIn("**Context:** The worker is built.\n"
+                      "The board offered: Done — it is up | Failed — it is not\n"
+                      "The board item asked: Did it come up?\n", text)
+
+    def question(self, *fields, detail=""):
+        return board_item("Should the export ship now?", "**Kind:** decide", "**Context:** TD-1", *fields,
+                          detail=detail)
+
+    def test_the_items_default_mark_is_written_on_unmarked_answers(self):
+        text = self.written("TD-001", self.question("**Answers:** Go (default) — I ship it | Hold: <why> — I wait"),
+                            open_entry("TD-001", answers="**Answers:** Go — I ship it | Hold: <why> — I wait\n\n"))
+        self.assertIn("**Answers:** Go (default) — I ship it | Hold: <why> — I wait\n", text)
+        self.assertNotIn("The board item offered", text)
+
+    def test_the_items_recommended_keeps_one_label_where_the_entry_marks_another_answer(self):
+        item = self.question("**Answers:** Go (default) — I ship it | Hold — I wait",
+                             detail="- **Recommended:** Go — it is tested\n")
+        marks_hold = "**Answers:** Go — I ship it | Hold (default) — I wait\n\n"
+        for name, own, line in (
+                ("none of its own", "", "**Recommended:** Go — it is tested\n"),
+                ("its own", "**Recommended:** wait for the audit\n\n",
+                 "The board item recommended: Go — it is tested\n")):
+            with self.subTest(name), tempfile.TemporaryDirectory() as d:
+                os.chdir(d)
+                text = self.written("TD-001", item, open_entry("TD-001", own, answers=marks_hold))
+                self.assertIn(line, text)
+                self.assertNotIn("Go — Go", text)
+                os.chdir("/")
+
+    def test_a_recommended_written_without_its_label_is_kept_with_it(self):
+        item = self.question("**Answers:** Go (default) — I ship it | Hold — I wait",
+                             detail="- **Recommended:** Good coverage — it is tested\n")
+        text = self.written("TD-001", item, open_entry(
+            "TD-001", "**Recommended:** wait for the audit\n\n",
+            answers="**Answers:** Go — I ship it | Hold (default) — I wait\n\n"))
+        self.assertIn("The board item recommended: Go — Good coverage — it is tested\n", text)
+
+    def test_the_default_the_item_brings_to_an_entry_leads_its_recommended_too(self):
+        text = self.written(
+            "TD-001", self.question("**Answers:** Go (default) — I ship it | Hold — I wait",
+                                    detail="- **Recommended:** Go — it is tested\n"),
+            open_entry("TD-001", "**Recommended:** it is tested\n\n", answers=""))
+        self.assertIn("**Answers:** Go (default) — I ship it | Hold — I wait\n", text)
+        self.assertNotIn("The board item", text)
+
+    def test_answers_an_entry_cannot_offer_leave_the_item_listed(self):
+        entry = open_entry("TD-001", answers="")
+        code, got = self.take(self.question("**Answers:** Go — I ship it"), entry)
+        self.assertEqual((code, got["listed"]), (1, [{"item": "2026-01-05-00000001",
+                                                      "why": "its answers cannot be offered on an entry"}]), got)
+        self.assertEqual(Path("ledger/TD-001.md").read_text("utf-8"), entry)
+
+    def test_a_consequence_that_differs_is_kept_in_the_context(self):
+        text = self.written(
+            "TD-001", self.question("**Answers:** Go (default) — it ships on Monday | Hold: <why> — I wait"),
+            open_entry("TD-001", answers=OFFERED))
+        self.assertIn(OFFERED, text)
+        self.assertIn("**Context:** The board item offered: Go (default) — it ships on Monday | Hold: <why> — I wait\n",
+                      text)
+
+    def test_the_same_lifts_in_another_order_are_not_written(self):
+        text = self.written(
+            "TD-001", self.question("**Answers:** Go (default) — I ship it | Hold: <why> — I wait",
+                                    "**Lifts:** Hold: <why> | Go"),
+            open_entry("TD-001", answers=OFFERED + "**Lifts:** Go | Hold: <why>\n\n"))
+        self.assertIn("**Lifts:** Go | Hold: <why>\n", text)
+        self.assertNotIn("The board item", text)
+
+    def stood_in(self, answers="**Answers:** Go | Not yet\n\n**Lifts:** Go\n\n"):
+        """A part that was given the plain answers for none, now offering ``answers``."""
+        return (open_entry("TD-001", answers=answers)
+                + f"- 2026-01-02: {L.STAND_IN_NOTE}\n")
+
+    def test_lifts_the_entry_takes_from_the_item_are_not_also_written_as_differing(self):
+        text = self.written("TD-001", self.question("**Answers:** Ship — I ship it | Hold — I wait", "**Lifts:** Ship"),
+                            self.stood_in())
+        self.assertIn("**Lifts:** Ship\n", text)
+        self.assertNotIn("The board item", text)
+
+    def test_answers_that_take_no_place_of_the_plain_ones_are_kept_once(self):
+        text = self.written("TD-001", self.question("**Answers:** Not yet — I wait"), self.stood_in())
+        self.assertEqual(text.count("The board item offered: Not yet — I wait\n"), 1, text)
+
+    def test_a_part_whose_plain_answers_were_since_written_keeps_its_own(self):
+        item = self.question("**Answers:** Go — it ships today | Not yet — it waits", "**Lifts:** Go")
+        for name, answers in (
+                ("answers", "**Answers:** Go — I ship it | Not yet\n\n**Lifts:** Go\n\n"),
+                ("default", "**Answers:** Go (default) | Not yet\n\n**Lifts:** Go\n\n"),
+                ("lifts", "**Answers:** Go | Not yet\n\n")):  # the line was taken off
+            with self.subTest(name), tempfile.TemporaryDirectory() as d:
+                os.chdir(d)
+                text = self.written("TD-001", item, self.stood_in(answers))
+                if name != "lifts":  # the item's own Lifts is added where the entry has none
+                    self.assertIn(answers, text)
+                else:
+                    self.assertIn("**Answers:** Go | Not yet\n", text)
+                self.assertIn("The board item offered: Go — it ships today | Not yet — it waits\n", text)
+                os.chdir("/")
+
+    def test_a_part_whose_written_answers_cannot_be_offered_is_not_overwritten(self):
+        part = self.stood_in("**Answers:** Go | Go\n\n")
+        code, got = self.take(self.question("**Answers:** Go — I ship it | Not yet — I wait"), part)
+        self.assertEqual((code, [r["item"] for r in got["listed"]]), (1, ["2026-01-05-00000001"]), got)
+        self.assertEqual(Path("ledger/TD-001.md").read_text("utf-8"), part)
+
+    def test_a_part_whose_plain_answers_were_taken_off_takes_the_items(self):
+        text = self.written("TD-001", self.question("**Answers:** Ship — I ship it | Hold — I wait"), self.stood_in(""))
+        self.assertIn("**Answers:** Ship — I ship it | Hold — I wait\n", text)
+
+    def test_answers_with_no_consequences_differ_from_none(self):
+        text = self.written("TD-001", self.question("**Answers:** Go (default) | Hold: <why>"),
+                            open_entry("TD-001", answers=OFFERED))
+        self.assertNotIn("The board item offered", text)
+
+    def test_a_part_named_in_another_repo_is_not_covered(self):
+        text = self.written(
+            "TD-001", self.question("**Answers:** Go (default) — I ship it | Hold: <why> — I wait",
+                                    "**Parts:** acme/other#TD-2"),
+            open_entry("TD-001", answers=OFFERED),
+            open_entry("TD-002", part_of="TD-001"))  # the same number here, a part the item does not list
+        self.assertNotIn("**Covers:**", text)
+        self.assertIn("**Context:** The board item's Parts: acme/other#TD-2\n", text)
+
+    def test_only_open_parts_of_the_entry_that_carry_the_gate_are_covered(self):
+        text = self.written(
+            "TD-001", self.question("**Answers:** Go (default) — I ship it | Hold: <why> — I wait",
+                                    "**Parts:** TD-2, TD-3, TD-4, TD-5, TD-9, acme/other#TD-2"),
+            open_entry("TD-001", answers=OFFERED),
+            open_entry("TD-002", part_of="TD-001"),
+            open_entry("TD-003", part_of="TD-002"),  # a part of another entry
+            open_entry("TD-004", part_of="TD-001", gate=None),  # carries no such gate
+            open_entry("TD-005"))  # part of nothing; TD-9 is not open
+        self.assertIn("**Covers:** TD-002\n", text)
+        self.assertIn("**Context:** The board item's Parts: TD-3, TD-4, TD-5, TD-9, acme/other#TD-2\n", text)
 
 
 if __name__ == "__main__":

@@ -1,7 +1,6 @@
 # The rank: one `TD-NNN: <key>` line per entry, sorted by key (ledgerboard SPEC, The rank).
 # Written by a tool; read only through ledgerboard's rank().
 TD-373: 0li
-TD-401: 0li
 TD-406: 0li
 TD-407: 0li
 TD-408: 0li
@@ -15,7 +14,5 @@ TD-415: 0li
 TD-416: 0li
 TD-417: 0li
 TD-418: 0li
-TD-419: 0li
-TD-420: 0li
-TD-438: 0li
-TD-447: 0li
+TD-472: 0li
+TD-491: 0li

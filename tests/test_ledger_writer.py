@@ -76,6 +76,49 @@ class CheckBuild(unittest.TestCase):
             self.assertIn("- 2026-02-01: check filed: event (feed) — by host; TD-003",
                           Path(d, "TD-002.md").read_text(encoding="utf-8"))
 
+    def owned(self, tmp: str, *builds: str) -> str:
+        """A ledger of the waiting entry, two archived ``build`` entries of ``grinder``'s, an open one of
+        ``designer``'s, more entries of ``writer``'s that are not ``build``, and ``builds`` open with no Owner."""
+        def entry(n: int, kind: str, owner: str) -> str:
+            fields = (f"**Owner:** {owner}\n" if owner else "") + f"**Kind:** {kind}\n"
+            return E1.replace("TD-001", f"TD-{n:03}").replace("**Status:**", fields + "**Status:**")
+
+        others = {f"TD-{n:03}.md": entry(n, "evaluation", "writer") for n in (13, 14, 15)}
+        others |= {f"TD-{n:03}.md": entry(n, "build", "") for n, _ in enumerate(builds, 16)}
+        d = ledger(tmp, **{"README.md": self.MOVED, "TD-002.md": self.WAITS,
+                           "TD-012.md": entry(12, "build", "designer"), **others})
+        os.makedirs(os.path.join(d, "archive"))
+        for n in (10, 11):
+            Path(d, "archive", f"TD-{n:03}.md").write_text(
+                entry(n, "build", "grinder").replace("Open", "Resolved 2026-01-05"), encoding="utf-8")
+        return d
+
+    def owners(self, d: str, tid: str) -> list[str]:
+        filed = Path(d, f"{tid}.md").read_text(encoding="utf-8")
+        return [line for line in filed.splitlines() if line.startswith("**Owner:**")]
+
+    def test_its_owner_is_the_one_most_build_entries_have(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            # three build entries with no Owner outnumber grinder's two: no Owner is not one to take
+            d = self.owned(tmp, "", "", "")
+            code, _, err = self.file(d, "TD-3")
+            self.assertEqual((code, err), (0, ""))
+            self.assertEqual(self.owners(d, "TD-003"), ["**Owner:** grinder"])
+
+    def test_an_owner_given_is_the_one_written(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = self.owned(tmp)
+            code, _, err = self.file(d, "TD-3", "--owner", "designer")
+            self.assertEqual((code, err), (0, ""))
+            self.assertEqual(self.owners(d, "TD-003"), ["**Owner:** designer"])
+
+    def test_no_owner_where_none_is_given_and_no_build_entry_has_one(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = ledger(tmp, **{"README.md": self.MOVED, "TD-002.md": self.WAITS})
+            code, _, err = self.file(d, "TD-3")
+            self.assertEqual((code, err), (0, ""))
+            self.assertEqual(self.owners(d, "TD-003"), [])
+
     def test_no_second_while_the_first_is_open_and_one_after_it(self):
         with tempfile.TemporaryDirectory() as tmp:
             d = ledger(tmp, **{"README.md": self.MOVED, "TD-002.md": self.WAITS})
@@ -463,6 +506,11 @@ class PlanAndBase(unittest.TestCase):  # v3.6 (TD-192): every write takes --plan
                 self.assertIn("--plan", flags)
                 self.assertEqual("--base" in flags, cmd not in self.UNGATED)
 
+    def test_the_usage_text_lists_every_write_and_new_unnumbered(self):  # TD-439
+        lines = [ln.split() for ln in W.__doc__.splitlines() if ln.startswith("    python3 -m ledgerboard.ledger ")]
+        self.assertEqual(set(W.WRITES) - {words[3] for words in lines}, set())
+        self.assertIn(["new", "--unnumbered"], [words[3:5] for words in lines])
+
     def test_the_usage_text_names_the_ungated_writes(self):
         self.assertIn("every write: [--plan]", W.__doc__)
         self.assertIn("a gated write (every write but fmt, migrate-body, split and relink): [--base PATH]", W.__doc__)
@@ -690,6 +738,7 @@ class RenumberCovered(unittest.TestCase):  # TD-437: a covered part stays covere
         ("**Covers:**\nTD-003, TD-002", "**Covers:**\nTD-003, TD-012"),
         ("**Covers:**\n\nTD-003, TD-002", "**Covers:**\n\nTD-003, TD-012"),
         ("**Covers:** TD-003, XX-002", "**Covers:** TD-003, TD-012"),
+        ("**Covers:** TD-003, the rest, TD-002", "**Covers:** TD-003, the rest, TD-012"),  # TD-469: no id
     )
 
     def renumbered(self, case, written):

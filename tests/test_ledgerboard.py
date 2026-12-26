@@ -85,6 +85,18 @@ class PickableDocNamesEveryHold(unittest.TestCase):  # TD-290: the docstring nam
                       "in neither the ledger nor the archive, or another repo's entry the reader cannot resolve keeps "
                       "the block.", doc)
 
+    def test_a_step_gate_holds_in_a_ledger_at_4(self):
+        ledger = ("# Ledger\n\nLedgerboard: 4\n\nPeople: pat\n\n"
+                  "## TD-001: One\n\n**Priority:** High\n**Blocked by:** step (pat)\n")
+        r = L.pickable(ledger, "", today=TODAY)
+        self.assertEqual([(e["id"], e["blocked_by"]) for e in r["blocked"]], [("TD-001", ["step (pat)"])])
+
+    def test_the_spec_and_the_docstring_name_the_step_gate(self):
+        rule = "no ``until`` after ``today`` (v2.4) and, in a ledger at 4, no ``step`` (v4.0)"
+        self.assertIn(rule, " ".join(L.pickable.__doc__.split()))
+        spec = " ".join((ROOT / "SPEC.md").read_text(encoding="utf-8").split())
+        self.assertIn("no `until` after today and, in a ledger at 4, no `step` (*A moved ledger*)", spec)
+
 
 class QueueSubjectDocNamesEveryAction(unittest.TestCase):  # TD-296: the docstring names each queue action
     def test_each_action_is_named(self):
@@ -960,6 +972,13 @@ class LedgerDirectory(unittest.TestCase):
     def test_split_takes_entries_in_any_order(self):
         files = L.split("# L\n\n## TD-002: Two\n\n## TD-001: One\n", "")
         self.assertEqual(sorted(files), ["README.md", "TD-001.md", "TD-002.md"])
+
+    def test_v2_problems_names_a_file_that_does_not_open_with_its_one_heading(self):
+        for why, text, found in (("a second heading", "## TD-001: One\n\n## TD-002: Two\n", "TD-001, TD-002"),
+                                 ("text above the heading", "Above.\n\n## TD-001: One\n", "TD-001")):
+            with self.subTest(why):
+                got = L.v2_problems("", *self.io({"README.md": "# L\n\nLedgerboard: 2\n", "TD-001.md": text}))
+                self.assertEqual(got, [f"TD-001.md: must open with its one `## TD-1:` heading (found {found})"])
 
     def test_v2_problems_names_a_file_that_would_not_read_as_itself(self):
         bad = {"README.md": "# L\n\nLedgerboard: 2\n",
