@@ -1,26 +1,14 @@
 {
- "base": "5b0564c14123523b139fabcd8b6f59ae5b18caeb",
- "ended": {
-  "at": "2026-12-25T21:34:15Z",
-  "by": "ao-ledgerboard-audit-lb-grind-tests-audit",
-  "outcome": "findings-filed",
-  "reason": "Tests audit of the pull requests after dbfb3f7 up to 5b0564c: TD-484, TD-485, TD-486, TD-487, TD-488, TD-489, TD-490"
- },
- "filing": 871,
- "filing_gate": {
-  "at": "2026-12-25T22:34:19Z",
-  "outcome": "unread",
-  "reason": "no reading for an hour: the merge gate gave no reading"
- },
- "filing_head": "7f564a1b7f553228fa66c2a6b0b1317d6da52fe7",
+ "base": "66046c34c142a67b433328f6449c2592653fc307",
+ "ended": null,
  "handed": [
   {
    "pr": 871,
    "read_from": "dbfb3f75ad8c890e126844671eb01d82e042d4db"
   }
  ],
- "holder": null,
+ "holder": "ao-ledgerboard-audit-lb-grind-tests-audit",
  "offers": 1,
  "read_from": "5b0564c14123523b139fabcd8b6f59ae5b18caeb",
- "started_at": "2026-12-25T18:05:56Z"
+ "started_at": "2026-12-26T14:55:21Z"
 }
