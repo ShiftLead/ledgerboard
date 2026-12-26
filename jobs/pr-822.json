@@ -5,18 +5,18 @@
  "object": "822",
  "team": "lb-grind",
  "flow": null,
- "stage": "review",
- "holder": "ao-ledgerboard-review-job-pr-822",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "audit-lb-grind-docs-audit",
  "pr": 822,
- "entered_at": "2026-12-26T05:44:31Z",
+ "entered_at": "2026-12-26T05:46:20Z",
  "counts": {
   "build:work-pushed": 2,
-  "review:ship": 1,
+  "review:ship": 2,
   "protected-read:refused": 1
  },
- "moves": 4,
- "offers": 1,
+ "moves": 5,
+ "offers": 0,
  "waits": null,
  "verdicts": {
   "review": {
@@ -74,6 +74,15 @@
    "to": "review",
    "head": "51da07b27126b7c8edd5734b9bacd51c70b4dc8a",
    "at": "2026-12-26T05:44:31Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 51da07b2. The diff is four new entry files and nothing else. Every claim in TD-452 to TD-455 was checked against SPEC.md, ledger.py and __init__.py at that commit, and the causes against the history: all hold, the line references are right, and 'ledger.py --check' gives 0 errors. Running take-board --put-back --base /nonexistent confirms TD-452's account (exit 2, no such ledger). One finding, not blocking, already raised by the earlier review of this head: TD-453 cites only the SPEC.md exit table, but the exit list in the docstring of ledgerboard/ledger.py (lines 85-87) also leaves out take-board's 1 after writing, and the SPEC.md table also leaves out migrate-body's 1 for a refused entry. TD-453's Done when would pass with both gaps left, so its builder should mend both lists together.",
+   "by": "ao-ledgerboard-review-job-pr-822",
+   "to": "protected-read",
+   "head": "51da07b27126b7c8edd5734b9bacd51c70b4dc8a",
+   "at": "2026-12-26T05:46:20Z"
   }
  ],
  "closed_at": null,
