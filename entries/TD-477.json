@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-477",
+ "holder": null,
  "branch": "build-td-477",
  "pr": 898,
  "entered_at": "2026-12-26T20:25:16Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "d9fbab6a75ae785b97f8da832d89d0190fb5137a",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "d9fbab6a75ae785b97f8da832d89d0190fb5137a",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
    },
    "at": "2026-12-26T20:25:16Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at d9fbab6a. The fix does what Done when asks: left_answer_bar_label fails with the old package (632 passed, 1 failed) and passes here, and the entry keeps A \\| B and Stop in both Answers and Lifts. All 633 fixtures, 946 tests and ruff pass. _offerable() also gave the expected result by hand for a bar beside a default mark, a form and a waiting-only label, and for questions with no answer that can be offered. Minor (1): the pull request text and commit message say _written_labels() writes every Lifts value, but ask_gate() (ledgerboard/__init__.py:8094) still joins its lifts itself. Its docstring specifies that plain join, so only the message overstates; no code change is needed.",
+   "by": "ao-ledgerboard-protected-read-td-477",
+   "to": "merge",
+   "head": "d9fbab6a75ae785b97f8da832d89d0190fb5137a",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-477",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-26T20:25:50Z",
+    "ended": "2026-12-26T20:31:49Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 340175,
+      "cache_write": 60291,
+      "input": 12,
+      "output": 3958,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6296
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
+   },
+   "at": "2026-12-26T20:31:49Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-477": {}
  },
  "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "d9fbab6a75ae785b97f8da832d89d0190fb5137a",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
