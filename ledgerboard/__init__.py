@@ -247,7 +247,7 @@ def _given_names(entries_by_id: object) -> set[str]:
                 out.add(_prefix_of(k))
             if isinstance(v, str):
                 out |= _spelled_names([v])
-    except Exception:  # noqa: BLE001, S110 — the function's own reading says what is wrong with the mapping [cadence-baseline: S110]
+    except Exception:  # noqa: BLE001, S110 — the function's own reading says what is wrong with the mapping
         pass
     return out
 
@@ -1849,8 +1849,8 @@ def respace(text: str, ledger: str, *, fixed: Iterable[str] = (), repo: str = ""
         gaps.setdefault((lo, hi), []).append(k)
     new_key: dict[str, str] = {}
     for (lo, hi), ks in gaps.items():
-        # a gap is rewritten only where that shortens its longest key
-        new_key.update(zip(ks, _spread(lo, hi, len(ks), max(map(len, ks)))))  # noqa: B905  [cadence-baseline: B905]
+        # a gap is rewritten only where that shortens its longest key: _spread() gives [] where it cannot
+        new_key.update(zip(ks, _spread(lo, hi, len(ks), max(map(len, ks))), strict=False))
     changed = {t: new_key[k] for t, k in lines.items() if k in new_key and new_key[k] != k}
     if not changed:
         return text, []
@@ -1910,7 +1910,7 @@ def components(ents: list[dict], names: Sequence[str] | None = None) -> list[dic
         if t in g["ids"]:
             continue  # a repeated heading: one member
         g["ids"].append(t)
-        for key, vals in zip(("others", "cross_repo"), named[t]):  # noqa: B905  [cadence-baseline: B905]
+        for key, vals in zip(("others", "cross_repo"), named[t], strict=True):
             g[key].extend(v for v in vals if v not in g[key])
     return list(groups.values())
 
@@ -2301,7 +2301,7 @@ def parse_replies(text: str) -> list[tuple[str, str, str]]:
     tails = text[span[0]:span[1]]
     marks = list(REPLY_TAIL_RE.finditer(tails))
     return [(m.group("by"), m.group("date"), tails[m.end():(nxt.start() if nxt else len(tails))].strip())
-            for m, nxt in zip(marks, [*marks[1:], None])]  # noqa: B905  [cadence-baseline: B905]
+            for m, nxt in zip(marks, [*marks[1:], None], strict=False)]
 
 
 @dataclass
@@ -2875,7 +2875,7 @@ def item_record(item: BoardItem, today: date) -> dict:
         "notes": item_notes(item, today),  # v2.4
         "lifts": item.lifts,  # v2.3
         "parts": item.parts,  # v2.3
-        "doer": dict(zip(("kind", "name", "text"), item.doer)) if item.doer else None,  # v2.8  # noqa: B905  [cadence-baseline: B905]
+        "doer": dict(zip(("kind", "name", "text"), item.doer, strict=True)) if item.doer else None,  # v2.8
         "scope": item.scope,  # v3.4
         "decided_delegate": item.decided_delegate,  # v3.4
         "decided_scope": item.decided_scope,  # v3.4
@@ -5270,7 +5270,7 @@ def split_board_notes(files: Mapping[str, str], board: str, archive: str = "") -
                 or (twin.hide_until is not None and twin.hide_until != it.hide_until) \
                 or set(_line_decided(twin.raw)) - {None, _line_decided(it.raw)[0]}:
             out.append((path, 1, head, "open twin's line not carried"))
-    for it, path, _, p in parsed:  # noqa: B007  [cadence-baseline: B007]
+    for _it, path, _, p in parsed:
         if p is None:
             continue
         lines = files[path].splitlines()
@@ -5407,7 +5407,7 @@ def _code_spans(text: str) -> list[tuple[int, int]]:
     backticks; one with no partner is a plain character. An indented code block is prose."""
     blocks = _fenced_blocks(text)
     spans = list(blocks)
-    for a, b in zip([0, *(e for _, e in blocks)], [*(s for s, _ in blocks), len(text)]):  # noqa: B905  [cadence-baseline: B905]
+    for a, b in zip([0, *(e for _, e in blocks)], [*(s for s, _ in blocks), len(text)], strict=True):
         runs = [m.span() for m in BACKTICKS_RE.finditer(text, a, b)]
         k = 0
         while k < len(runs):
@@ -5624,7 +5624,7 @@ def _sections(text: str) -> list[tuple[str | None, str]]:
     cuts = [m.start() for m in SECTION_RE.finditer(text)
             if not any(a <= m.start() < b for a, b in hidden)]
     out = []
-    for a, b in zip([0, *cuts], [*cuts, len(text)]):  # noqa: B905  [cadence-baseline: B905]
+    for a, b in zip([0, *cuts], [*cuts, len(text)], strict=True):
         part = text[a:b]
         m = HEADING_RE.match(part) if a in cuts else None
         if part:
@@ -6198,7 +6198,7 @@ def _closer_opens(bold: str, after: str, rest: str) -> bool:
     return last.isspace() or last in "([{" or (not last.isalnum() and after[0].isalnum())
 
 
-def migrate_body(text: str, declared_fields=()) -> str:  # noqa: ANN001, C901  [cadence-baseline: ANN001, C901]
+def migrate_body(text: str, declared_fields: Iterable[object] = ()) -> str:  # noqa: C901  [cadence-baseline: C901]
     """One entry rewritten so ``check()`` flags none of the body's four kinds (v3.3, SPEC *The ledger writer*,
     ``migrate-body``), in ``canonical()`` form; ``text`` itself when it needs no declared rewrite (already
     migrated). The rewrites, in order on the raw body: each non-strict lead respelled ``**Name:**``, a blank line
@@ -6235,7 +6235,7 @@ def migrate_body(text: str, declared_fields=()) -> str:  # noqa: ANN001, C901  [
     glued = {i: k for kind, k, how, i in faults if kind == "glued-lead"}
     for lead, a, b in spans:
         cuts = [a, *sorted(i for i in glued if a < i < b), b]
-        for x, y in zip(cuts, cuts[1:]):  # noqa: B905  [cadence-baseline: B905]
+        for x, y in zip(cuts, cuts[1:], strict=False):
             first = LEAD_RE.match(lines[x]) if (x == a and lead is not None) or x in glued else None
             key = keys[a] if x == a else glued[x]
             after = "\n".join([lines[x][first.end():] if first else lines[x], *lines[x + 1:y]])
@@ -8320,13 +8320,13 @@ def parts_problems(item: BoardItem | str, entries: Mapping[str, str], archived: 
         for k, v in (entries.items() if isinstance(entries, Mapping) else ()):
             if _part_id(k):
                 by_num.setdefault(_num(k), v)
-    except Exception:  # noqa: BLE001, S110 # never raises, on any argument (SPEC *Edits*) [cadence-baseline: S110]
+    except Exception:  # noqa: BLE001, S110 # never raises, on any argument (SPEC *Edits*)
         pass
     try:
         for x in archived:
             if _part_id(x):
                 gone.add(_num(x))
-    except Exception:  # noqa: BLE001, S110 # not an iterable, or one that raises: what was read before it stands [cadence-baseline: S110]
+    except Exception:  # noqa: BLE001, S110 # not an iterable, or one that raises: what was read before it stands
         pass
 
     def where(tid: str) -> tuple[str | None, dict | None]:
@@ -9415,11 +9415,11 @@ def sweep(entries: Iterable[str], boards: Sequence[Sequence], results: Mapping, 
         return tid if on_own else f"{repo.lower()}#{tid}"
 
     for (cnum, key), answers in sorted(owing.items()):  # the answers owing a lift, before the entries (v2.7)
-        def covered(n: int) -> bool:
+        def covered(n: int, key: str = key) -> bool:
             t = texts.get(n, "")
             par, _ = parse_part_of(_entries(t)[0]["part_of_raw"]) if t else (None, None)
             return any(x["state"] in ("open", "decided") for x in _covers(
-                reads, n, key, _num(par) if par else None, repo))  # noqa: B023  [cadence-baseline: B023]
+                reads, n, key, _num(par) if par else None, repo))
         within = [a for a in answers if (today_l - a["date"]).days < reask_days]
         newest = max(a["date"] for a in answers)
         acts = [r for r in reads if _unlifted_act(r, cnum, key)]
@@ -10458,7 +10458,7 @@ def tripwire(base_tree: Mapping[str, str], head_tree: Mapping[str, str], subject
             cov_h = [(it, s) for _, it, s in covers(htext, gate, [h_board], repo) if s in COVERING]
             answered_here = []  # the covering items the head answers: (base item, head item)
             gained_any = False  # one of them gained its answer in this diff (v4.0, TD-391)
-            for it, s in cov_b:  # noqa: B007  [cadence-baseline: B007]
+            for it, _ in cov_b:
                 for hit in h_by.get(_ident(it), []):
                     gained = (_answer_of(hit, nots) is not None
                               and not _answer_unchanged(it, hit, base_tree, head_tree, moved, nots))
@@ -13229,7 +13229,7 @@ def _onto_question(move: _Move, item: BoardItem, num: int, gate: str, person: st
         rec = _recommended(item, rec)
     if offered and not (stand_in and other) and ((item.default and item.default != marked) or any(
             cons and _said(cons) != _said(offered.get(label, ""))
-            for label, cons in zip(item.answers, item.consequences))):  # noqa: B905  [cadence-baseline: B905]
+            for label, cons in zip(item.answers, item.consequences, strict=False))):
         other.append(f"The board item offered: {' | '.join(_item_answers(item))}")
     for key, words in (("recommended", rec), ("caveats", parts.get("caveats"))):
         if not words:
@@ -13499,7 +13499,7 @@ def part_gates(text: str, ledger: str, ids: Sequence[tuple[str, str | None]], *,
     new: dict[str, str] = {}
     said: list[dict] = []
     lines = []
-    for (who, gate), (tid, nonce) in zip(others, ids):  # noqa: B905  [cadence-baseline: B905]
+    for (who, gate), (tid, nonce) in zip(others, ids, strict=False):
         written = {k: (_line_of(v[0]) if k in ONE_LINE_SECTIONS else _paragraph(v))
                    for k, v in have.items() if k in QUESTION_SECTIONS and k != "covers" and v and v[0]}
         written.setdefault("ask", e["fields"].get("ask") or e["title"])

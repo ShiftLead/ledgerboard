@@ -1823,7 +1823,7 @@ def plan_take_board(led: Ledger, board: str, *, takes: Sequence[tuple[str, str |
     preamble: dict[str, str | None] = {}
     if format_major(text) >= MOVED_MAJOR:  # the lines first: every gate written names a person People: lists
         was = _read_raw(board_readme), led.files[readme]
-        for path, before, after in zip((board_readme, readme), was, move_preamble(*was)):  # noqa: B905  [cadence-baseline: B905]
+        for path, before, after in zip((board_readme, readme), was, move_preamble(*was), strict=True):
             if after != before:
                 preamble[path] = after
         if readme in preamble:
@@ -2481,7 +2481,7 @@ def select(recs: list[dict], where: Sequence[tuple[str, str]], want_pickable: bo
 def counts(recs: list[dict], by: Sequence[str]) -> list[dict]:
     """One row per combination of values of the ``by`` fields, most entries first; an absent field is ``(none)``."""
     c = Counter(tuple(value_of(r, k) or "(none)" for k in by) for r in recs)
-    return [dict(zip(by, vals), count=n)  # noqa: B905  [cadence-baseline: B905]
+    return [dict(zip(by, vals, strict=True), count=n)
             for vals, n in sorted(c.items(), key=lambda kv: (-kv[1], [(v == "(none)", v) for v in kv[0]]))]
 
 
