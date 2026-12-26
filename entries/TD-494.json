@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "build",
- "holder": null,
+ "holder": "ao-ledgerboard-build-td-494",
  "branch": "build-td-494",
  "pr": 884,
  "entered_at": "2026-12-26T11:06:07Z",
@@ -12,7 +12,7 @@
   "review:changes-wanted": 1
  },
  "moves": 2,
- "offers": 0,
+ "offers": 1,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -108,7 +108,19 @@
  "intent": null,
  "closed_at": null,
  "spent_before": {
-  "ao-ledgerboard-build-td-494": {},
+  "ao-ledgerboard-build-td-494": {
+   "claude-sonnet-5-6": {
+    "input": 44,
+    "output": 15752,
+    "cache_read": 2184115,
+    "cache_write": 111406,
+    "turns": 21,
+    "unweighed": 0,
+    "figure": {
+     "\u2248$": 0.8216
+    }
+   }
+  },
   "ao-ledgerboard-review-td-494": {}
  },
  "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5",
