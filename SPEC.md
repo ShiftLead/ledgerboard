@@ -3382,7 +3382,7 @@ holds the item's context, anything of the item that has no other place, and the 
   on it is a note.
 
 `take-board` can be run again, each run taking what is left. It exits 1 while an item is **listed** (printed with why):
-another repo's, to hand there with `ao td add --repo`; an item whose `Decided` does not read as an answer, for the session
+another repo's, for the session to file in that repo's ledger, or ask that repo to, and then close naming the entry or the ask; an item whose `Decided` does not read as an answer, for the session
 to write it in its form or take it off (nothing else of the item is moved before that); from v4.2 an item whose
 `Closed` does not read as a close, which closing it would write over, for the session in the same way (an `fyi` or a
 home's line is not: an `fyi` stays and the home's record holds the line); a question whose Context names no gate, on which someone else who
@@ -4739,6 +4739,9 @@ record: <nonce>`, and `person_pr_verdict()` passes such a question, which took r
 **v4.3 takes an item edit's date from its caller** (TD-498; *Edits*): `edit_item()` refuses a `done`, `decide` or
 `reply` with no `today`, where v4.2 wrote the local clock's date. `snooze` and `due` still need none, `board.py`
 passes its own date as before, and nothing that is read changes.
+**v4.3 names no consumer's command in a move's listing** (TD-502; *Moving a repo*): the why `take-board` lists an item
+of another repo's entry with said to hand it there with `ao td add --repo`, a command only ShiftLead has. It now says
+to file it in that repo's ledger, or ask that repo to. Which items are listed is unchanged, and no reading changes.
 
 ## Appendix: grammar
 

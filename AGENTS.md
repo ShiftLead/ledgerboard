@@ -90,8 +90,7 @@ fields so (`CADENCE_FIELDS`, `defined_by: cadence`, "the cadence's own field"), 
 `cadence/ledger-ids` and cites `cadence.md` rules by number; the subject parser still reads the three `shiftlead: …` insert subjects written before ledgerboard
 existed; and `take-board` (v4.0, *Moving a repo*) knows by their words the two lines a home wrote on a board about a
 stopped seat or audit. It also moves the two sweep stamps (`Swept:`, `Swept-deep:`) by name.
-The test holds the uses of a consumer's name and lists each; a break it lists carries its entry (TD-502: an `ao`
-command in a `take-board` message). It cannot see a consumer's words that hold no name.
+The test holds the uses of a consumer's name and lists each; a break it lists carries its entry. It cannot see a consumer's words that hold no name.
 
 ## Commands
 

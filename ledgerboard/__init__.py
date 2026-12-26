@@ -13373,8 +13373,8 @@ def take_board(items: Sequence[BoardItem], closed: Sequence[BoardItem], entry_te
             if ref and "#" in ref:
                 there, tid = ref.split("#", 1)
                 if repo is None or there.lower() != repo.lower():
-                    left(item, f"its entry is {ref}, another repo's: hand it there with `ao td add --repo` and close "
-                               "it naming the ask")
+                    left(item, f"its entry is {ref}, another repo's: file it in that repo's ledger, or ask that repo "
+                               "to, then close it naming the entry or the ask")
                     continue
                 ref = tid
             num = _num(ref) if ref else None
