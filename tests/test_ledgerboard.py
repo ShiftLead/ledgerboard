@@ -1765,6 +1765,18 @@ class CoversClosedOnADirBoard(unittest.TestCase):  # TD-281: SPEC *Reading a boa
         self.assertIn("`archive/` or carrying a ``Closed:`` outside it", L.covers.__doc__)
 
 
+class VersionsNameTheMove(unittest.TestCase):  # TD-455: what a consumer acts on when a repo moves
+    def test_versions_names_the_move_putting_it_back_and_its_merge_check(self):
+        spec = (ROOT / "SPEC.md").read_text(encoding="utf-8")
+        versions = spec[spec.index("\n## Versions\n"):spec.index("\n## Appendix: grammar\n")]
+        kinds = ["tripwire-applied", "tripwire-found", "tripwire-road", "tripwire-covered", "tripwire-move",
+                 "tripwire-unanswered", "gate-no-sentence", "gate-no-lift", "gate-person-unknown", "gate-second",
+                 "move-back", "move-from", "move-board", "move-board-line", "move-log", "move-behind"]
+        names = ["take-board", "move_preamble()", "Moved from:", "Asks again:", "--put-back", "moved_since()",
+                 "moved_behind()", "tripwire()", "uncovered_decisions()", *kinds]
+        self.assertEqual([n for n in names if f"`{n}" not in versions and f" {n}`" not in versions], [])
+
+
 class VersionsNameOnlyTakeableReleases(unittest.TestCase):  # TD-285: v3.1 was never tagged; v3.2 carries it
     NEVER_TAGGED = {"3.1"}
 

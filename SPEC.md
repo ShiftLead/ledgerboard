@@ -4676,6 +4676,31 @@ the Log line's `, lift closed`, built for TD-417 and in no release, are gone.
 `person_subject()` and `person_subject_parts()`. The other verdicts are unchanged. Its actions `new` and
 `left-answer` (TD-438) pass an entry filed with a step or a question, and the answer whose asker is gone.
 
+**v4.0 moves a repo** (TD-416, TD-445; *Moving a repo*): `ledger.py take-board` and `take_board()` are new, and carry
+a board's open items onto the ledger's entries, leaving its notes; it exits 1 while an item is listed for the session.
+In a ledger that declares 4, `migrate-body` now parts two people's gates on one entry (`part_gates()`) and writes a
+*Not yet* already given as `Asks again:`, reading the board's `People:` through its new `--board`. `migrate-body
+--moved-from <commit>` writes the ledger's new `Moved from:` line, which `moved_from()` reads and without which
+`take-board` refuses. `take-board` takes `People:`, `Answered by:`, `Delegates:`, `Not answers:` and the two sweep
+stamps from the board's `README.md` to the ledger's (`move_preamble()`), so a consumer reads them there once the repo
+has moved. Every entry an item is closed onto logs `moved from board item <id>`. A repo that has not moved is read and
+written as before.
+
+**v4.0 puts a move back** (TD-445; *Moving a repo*): `ledger.py take-board --put-back` and `put_back()` are new, and
+write back, as the default branch now has it, each part of a move that the default branch has changed since it was
+made, for `migrate-body` and `take-board` to carry over again; `moved_since()` names those changes. None of them reads
+git: the caller hands in the files of the two commits. A repo that has not moved has no move to put back.
+
+**v4.0 judges a moved ledger, and the move, by other rules** (TD-418, TD-447; *The merge check of a moved ledger*):
+where the base declares 4, `tripwire()` and `uncovered_decisions()` read the ledger alone and ask for no board item,
+and on the pull request that moves a repo (the head alone declares 4) a move takes no gate off and the migrate subject
+exempts nothing. Their calls are unchanged; their kinds are not. `tripwire()` flags `tripwire-applied`,
+`tripwire-found`, `tripwire-road`, `tripwire-covered` and, on a move, `tripwire-move`, beside `tripwire-unanswered`.
+`uncovered_decisions()` returns refusals and no flags: `gate-no-sentence`, `gate-no-lift`, `gate-person-unknown`,
+`gate-second`, `move-back` and, on a move, `move-from`, `move-board`, `move-board-line` and `move-log`. `moved_behind()`
+is new and refuses `move-behind`; `uncovered_decisions()` does not call it, so a consumer's merge check reads the two
+trees and calls it itself. A repo that has not moved, its head below 4 too, is judged as before.
+
 **v4.2 keeps a moved item's unread header lines** (TD-444; *Moving a repo*): `take-board` writes each line of an
 item's header block that the reader takes nothing from into the Context of the entry the item goes to, where only the
 archived item file held it, and lists an open item whose `Closed` does not read, where it wrote over the line. No
