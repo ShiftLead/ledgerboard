@@ -5,18 +5,18 @@
  "object": "822",
  "team": "lb-grind",
  "flow": null,
- "stage": "build",
- "holder": "ao-ledgerboard-job-pr-822",
+ "stage": "review",
+ "holder": null,
  "branch": "audit-lb-grind-docs-audit",
  "pr": 822,
- "entered_at": "2026-12-26T05:41:04Z",
+ "entered_at": "2026-12-26T05:44:31Z",
  "counts": {
-  "build:work-pushed": 1,
+  "build:work-pushed": 2,
   "review:ship": 1,
   "protected-read:refused": 1
  },
- "moves": 3,
- "offers": 1,
+ "moves": 4,
+ "offers": 0,
  "waits": null,
  "verdicts": {
   "review": {
@@ -65,6 +65,15 @@
    "to": "build",
    "head": "51da07b27126b7c8edd5734b9bacd51c70b4dc8a",
    "at": "2026-12-26T05:41:04Z"
+  },
+  {
+   "from": "build",
+   "outcome": "work-pushed",
+   "reason": "No change to #822 needed: the refusal came from an unpushed commit on a leftover local branch of the same name, already filed elsewhere; renamed to leftover/docs-audit-2a7a7451. Gate passes at 51da07b2, precheck green.",
+   "by": "ao-ledgerboard-job-pr-822",
+   "to": "review",
+   "head": "51da07b27126b7c8edd5734b9bacd51c70b4dc8a",
+   "at": "2026-12-26T05:44:31Z"
   }
  ],
  "closed_at": null,
