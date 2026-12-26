@@ -11,8 +11,8 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-import ledgerboard  # noqa: E402
-from ledgerboard import ledger, move_preamble, moved_since  # noqa: E402
+import ledgerboard
+from ledgerboard import ledger, move_preamble, moved_since
 
 OLD, NEW = "a" * 40, "b" * 40
 README = "# Ledger\n\nFields: Owner = grinder | person; Kind = build | live-check\n"

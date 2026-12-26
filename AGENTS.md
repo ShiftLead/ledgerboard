@@ -95,6 +95,7 @@ The test holds the uses of a consumer's name and lists each; a break it lists ca
 ## Commands
 
 ```bash
+agent-cadence run lint.py               # the recommended lint set ([lint] in docs/cadence.toml; --help)
 python3 -m unittest discover -s tests   # the suite (stdlib only)
 python3 fixtures/run.py                 # every fixture against ledgerboard/ (--check-header: each file's release header)
 tests/oldest_python.sh                  # both on Python 3.10, the oldest supported (fetched once into ~/.cache)
@@ -103,7 +104,7 @@ git checkout --detach origin/main && ./release.sh --tag <x.y>   # once it merges
 ```
 
 **The merge gate is the local precheck, not GitHub Actions (TD-003):** `docs/cadence.toml`'s `precheck`
-(`ruff check .`, the suite and the fixtures, then those two again on Python 3.10) runs on a PR's head through
+(`agent-cadence run lint.py`, `ruff check .`, the suite and the fixtures, then those last two again on Python 3.10) runs on a PR's head through
 `agent-cadence run precheck.py --pr <n>`, recorded as its `cadence/precheck` status. The account's
 repos share one pool of Actions minutes, so `.github/workflows/ci.yml` runs only on a fork's PR (its
 code then runs in GitHub's sandbox, not on a machine), on a release tag and by hand.

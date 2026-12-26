@@ -200,7 +200,7 @@ _NAMES: ContextVar[frozenset[str]] = ContextVar("ledgerboard_prefixes", default=
 
 
 @contextmanager
-def prefixed(names: Iterable[str]):
+def prefixed(names: Iterable[str]):  # noqa: ANN201  [cadence-baseline: ANN201]
     """Inside it, prose reads a bare id with any of ``names`` as well as ``TD`` (v4.0, SPEC *An entry's id*): a
     board's ``Context``, a title's labels. A caller that holds the ledger passes ``prefixes(ledger)``; one that reads
     a board or an archive alone passes what it read from the ledger. Scopes add up."""
@@ -225,10 +225,10 @@ def _spelled_names(texts: Iterable[str]) -> set[str]:
     return {_prefix_of(e["id"]) for text in texts for e in entries(str(text or ""))}
 
 
-def _tree_scoped(fn):
+def _tree_scoped(fn):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
     """``fn`` run with the prefixes of every ledger among its tree arguments (each a path to text mapping)."""
     @functools.wraps(fn)
-    def run(*args, **kwargs):
+    def run(*args, **kwargs):  # noqa: ANN002, ANN003, ANN202  [cadence-baseline: ANN002, ANN003, ANN202]
         names: set[str] = set()
         for a in (*args[:2], *kwargs.values()):
             if isinstance(a, Mapping):
@@ -247,15 +247,15 @@ def _given_names(entries_by_id: object) -> set[str]:
                 out.add(_prefix_of(k))
             if isinstance(v, str):
                 out |= _spelled_names([v])
-    except Exception:  # noqa: BLE001 — the function's own reading says what is wrong with the mapping
+    except Exception:  # noqa: BLE001, S110 — the function's own reading says what is wrong with the mapping [cadence-baseline: S110]
         pass
     return out
 
 
-def _entries_scoped(fn):
+def _entries_scoped(fn):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
     """``fn(item, entries, …)`` run with the prefixes its ``{id: text}`` mapping is spelled with."""
     @functools.wraps(fn)
-    def run(item, entries, *args, **kwargs):
+    def run(item, entries, *args, **kwargs):  # noqa: ANN001, ANN002, ANN003, ANN202  [cadence-baseline: ANN001, ANN002, ANN003, ANN202]
         with prefixed(_given_names(entries)):
             return fn(item, entries, *args, **kwargs)
     return run
@@ -459,7 +459,7 @@ _RUN: ContextVar[_Run | None] = ContextVar("ledgerboard_run", default=None)
 
 
 @contextmanager
-def one_run():
+def one_run():  # noqa: ANN201  [cadence-baseline: ANN201]
     """One run (SPEC *A run*): one command, or in a long-running process one write. Inside it ``entries()`` parses
     each different text once, and ``check()`` judges once each state it is given: the same ``ledger``, ``archive``,
     ``old``, ``rank_text``, ``today`` and ``resolve`` (the same object, which must answer one item the same way
@@ -581,7 +581,7 @@ RETIRED_CURES = {"waits": "remove it with set (an empty value)", "taken by": "re
 RETIRED_GATES = {"hold": "decision (<person>), with an **Ask:**"}
 
 
-def parse_gates(raw: str | None, moved: bool = False) -> dict:
+def parse_gates(raw: str | None, moved: bool = False) -> dict:  # noqa: C901  [cadence-baseline: C901]
     """One Blocked by value read (v2.4, SPEC *The ledger*): ``{ids, decisions, until, events, retired,
     bad}``, each in the order written.
 
@@ -813,7 +813,7 @@ def _waits_on(live: list[dict], parent_of: dict[str, str], names: Sequence[str])
     return out
 
 
-def _on_cycles(edges: dict[str, set[str]]) -> list[list[str]]:
+def _on_cycles(edges: dict[str, set[str]]) -> list[list[str]]:  # noqa: C901  [cadence-baseline: C901]
     """The strongly connected groups of ``edges`` that hold a cycle (two or more members, or one
     that waits on itself), each in its members' order of ``edges``; Tarjan's, iterative."""
     index: dict[str, int] = {}
@@ -895,7 +895,7 @@ def _archived_status(archive: str) -> dict[int, dict]:
     return out
 
 
-def _chain(start: str, live_nums: set[int], gone: Mapping[int, dict],
+def _chain(start: str, live_nums: set[int], gone: Mapping[int, dict],  # noqa: C901  [cadence-baseline: C901]
            resolve: Resolve | None) -> tuple[list[str], str, str]:
     """Where a blocker's requirement lives now (v2.4): ``start`` followed through each Superseded entry to its
     successor. ``(path, state, word)``: ``path`` the ids walked, ``start`` first and the end last; ``state``
@@ -994,7 +994,7 @@ def pickable(ledger: str, archive: str, resolve: Resolve | None = None, undeclar
     return got
 
 
-def _pickable(ledger: str, archive: str, resolve: Resolve | None, undeclared: bool, rank_text: str | None,
+def _pickable(ledger: str, archive: str, resolve: Resolve | None, undeclared: bool, rank_text: str | None,  # noqa: C901  [cadence-baseline: C901]
               repo: str, today: date | str, hidden: Mapping[str, str]) -> dict:
     """``pickable()``, worked out, of a ledger text with no unmarked entry left. An entry of ``hidden`` (one with no
     number yet) is judged and holds its parent, and has no record and no place in a card."""
@@ -1359,7 +1359,7 @@ def _naming_records(ledger: str, files: Mapping[str, str], old: str | None) -> l
     return out
 
 
-def _judge(ledger: str, archive: str, old: str | None, resolve: Resolve | None, rank_text: str | None,
+def _judge(ledger: str, archive: str, old: str | None, resolve: Resolve | None, rank_text: str | None,  # noqa: C901  [cadence-baseline: C901]
            today: date | str) -> list[dict]:
     """``check()``, worked out."""
     recs = [dict(r, standing=False)
@@ -1613,7 +1613,7 @@ def implicit_key(priority: str | None, etype: str | None, tid: str, repo: str = 
     return f"{k}{KEY_SEP}{repo}" if repo else k
 
 
-def midpoint(a: str | None, b: str | None) -> str:
+def midpoint(a: str | None, b: str | None) -> str:  # noqa: C901  [cadence-baseline: C901]
     """A key strictly between ``a`` and ``b`` (None: that end is open), written from KEY_DIGITS after
     a shared prefix (a ``|`` only where nothing else fits). A key it writes past the prefix never ends
     in ``0``, so there is room again; one that only follows ``b``'s own characters may (``10``, between
@@ -1696,7 +1696,7 @@ def rank(text: str, names: Sequence[str] | None = None) -> tuple[dict[str, str],
     return keys, flags
 
 
-def set_rank(text: str, lines: Mapping[str, str | None]) -> str:
+def set_rank(text: str, lines: Mapping[str, str | None]) -> str:  # noqa: C901  [cadence-baseline: C901]
     """The rank file with the given ids' lines set (a key) or removed (None); every other line
     byte for byte. An id's lines are those of its number, however padded (v4.0: TD-7 is TD-007), and a line set
     is written with the id as given. A new line goes before the first entry line whose key sorts above it."""
@@ -1735,7 +1735,7 @@ def set_rank(text: str, lines: Mapping[str, str | None]) -> str:
     return out
 
 
-def _spread(lo: str | None, hi: str | None, n: int, longest: int) -> list[str]:
+def _spread(lo: str | None, hi: str | None, n: int, longest: int) -> list[str]:  # noqa: C901  [cadence-baseline: C901]
     """`n` keys strictly between `lo` and `hi` (None: open), in order, each shorter than `longest`, or [] when no
     `n` such keys fit (v4.0). A key it writes is a prefix of `lo` or `hi` (perhaps empty) and then characters from
     SPREAD_DIGITS; it never ends in `|`, nor in `0` past that prefix, and is never `0` itself, so there is room below
@@ -1790,7 +1790,7 @@ def _spread(lo: str | None, hi: str | None, n: int, longest: int) -> list[str]:
     return []
 
 
-def respace(text: str, ledger: str, *, fixed: Iterable[str] = (), repo: str = "") -> tuple[str, list[str]]:
+def respace(text: str, ledger: str, *, fixed: Iterable[str] = (), repo: str = "") -> tuple[str, list[str]]:  # noqa: C901  [cadence-baseline: C901]
     """The rank file with its keys shortened, and the ids whose keys changed (v2.3, SPEC *The rank*), moving
     nothing relative to a key it does not own. The fixed points are the keys of the ledger's open entries
     that have no line (their implicit keys, ``repo`` their last component), every key in ``fixed`` (another
@@ -1850,7 +1850,7 @@ def respace(text: str, ledger: str, *, fixed: Iterable[str] = (), repo: str = ""
     new_key: dict[str, str] = {}
     for (lo, hi), ks in gaps.items():
         # a gap is rewritten only where that shortens its longest key
-        new_key.update(zip(ks, _spread(lo, hi, len(ks), max(map(len, ks)))))
+        new_key.update(zip(ks, _spread(lo, hi, len(ks), max(map(len, ks)))))  # noqa: B905  [cadence-baseline: B905]
     changed = {t: new_key[k] for t, k in lines.items() if k in new_key and new_key[k] != k}
     if not changed:
         return text, []
@@ -1868,7 +1868,7 @@ def respace(text: str, ledger: str, *, fixed: Iterable[str] = (), repo: str = ""
     return out, sorted(changed, key=_num)
 
 
-def components(ents: list[dict], names: Sequence[str] | None = None) -> list[dict]:
+def components(ents: list[dict], names: Sequence[str] | None = None) -> list[dict]:  # noqa: C901  [cadence-baseline: C901]
     """The connected components of ``ents`` (``entries()`` of a ledger or an archive) over their
     Blocked by ids and their Part of parent (v2.1), both directions: ``{ids, others, cross_repo}`` — the members in file order, the
     local ids they name that are not among ``ents`` (an archived or unknown entry: not a member,
@@ -1910,7 +1910,7 @@ def components(ents: list[dict], names: Sequence[str] | None = None) -> list[dic
         if t in g["ids"]:
             continue  # a repeated heading: one member
         g["ids"].append(t)
-        for key, vals in zip(("others", "cross_repo"), named[t]):
+        for key, vals in zip(("others", "cross_repo"), named[t]):  # noqa: B905  [cadence-baseline: B905]
             g[key].extend(v for v in vals if v not in g[key])
     return list(groups.values())
 
@@ -2301,7 +2301,7 @@ def parse_replies(text: str) -> list[tuple[str, str, str]]:
     tails = text[span[0]:span[1]]
     marks = list(REPLY_TAIL_RE.finditer(tails))
     return [(m.group("by"), m.group("date"), tails[m.end():(nxt.start() if nxt else len(tails))].strip())
-            for m, nxt in zip(marks, [*marks[1:], None])]
+            for m, nxt in zip(marks, [*marks[1:], None])]  # noqa: B905  [cadence-baseline: B905]
 
 
 @dataclass
@@ -2423,7 +2423,7 @@ def _no_period(value: str) -> str:
     return value[:-1].rstrip() if value.endswith(".") else value
 
 
-def _v2_read(line: str) -> dict:
+def _v2_read(line: str) -> dict:  # noqa: C901  [cadence-baseline: C901]
     """What v3.0 reads of a v2 item line (open or closed) beyond today's fields, read from the line as written:
     its ``words`` (``item_words()``), ``fields`` (the header fields its split file carries, in order), ``added``,
     ``id``, ``session``, ``host``, ``context`` (read with its replies cut), ``replies``, ``closed`` (a closed
@@ -2875,7 +2875,7 @@ def item_record(item: BoardItem, today: date) -> dict:
         "notes": item_notes(item, today),  # v2.4
         "lifts": item.lifts,  # v2.3
         "parts": item.parts,  # v2.3
-        "doer": dict(zip(("kind", "name", "text"), item.doer)) if item.doer else None,  # v2.8
+        "doer": dict(zip(("kind", "name", "text"), item.doer)) if item.doer else None,  # v2.8  # noqa: B905  [cadence-baseline: B905]
         "scope": item.scope,  # v3.4
         "decided_delegate": item.decided_delegate,  # v3.4
         "decided_scope": item.decided_scope,  # v3.4
@@ -3087,7 +3087,7 @@ def _civil_date(value: object, what: str) -> str:
     raise Refused(f"{what} as YYYY-MM-DD, not {value!r}")
 
 
-def _detail_lines(detail: Mapping, label: str | None) -> list[str]:
+def _detail_lines(detail: Mapping, label: str | None) -> list[str]:  # noqa: C901  [cadence-baseline: C901]
     """The detail block's lines from `detail`'s parts, an item file's body (v3.0): each part a bullet at column 0,
     its further strings nested bullets two in. `label` opens Recommended (a decide's default). A field's name is
     words."""
@@ -3421,7 +3421,7 @@ def delegates_problems(board: Board, old: Board | None = None) -> list[tuple[str
     return [(_preamble_path(board), p) for _, p in found]
 
 
-def _delegates_problems(board: str, every: bool, people: list[str] | None) -> list[tuple[int, str]]:
+def _delegates_problems(board: str, every: bool, people: list[str] | None) -> list[tuple[int, str]]:  # noqa: C901  [cadence-baseline: C901]
     got = _delegates_line(board, every)
     if got is None:
         return []
@@ -3933,7 +3933,7 @@ def _item_reply(line: str) -> tuple[str, str, str] | None:
     return (m.group("by"), m.group("date"), words) if words else None
 
 
-def parse_item(text: str, path: str = "") -> BoardItem | None:
+def parse_item(text: str, path: str = "") -> BoardItem | None:  # noqa: C901  [cadence-baseline: C901]
     """One item file (v3.0, SPEC *The board as a directory*) as a BoardItem, or None when the text is no item
     file. ``path`` is the file's path relative to the board's directory: its name gives the ``id`` (None when its
     stem is no id) and its place the ``closed``: under `archive/` the `Closed:` value, or (None, None) with none
@@ -4039,7 +4039,7 @@ def _written_labels(labels: Sequence[str]) -> str:
     return " | ".join(x.replace("|", "\\|") for x in labels)
 
 
-def item_file(text: str, due: str | None, today: str, session: str | None, host: str | None,
+def item_file(text: str, due: str | None, today: str, session: str | None, host: str | None,  # noqa: C901  [cadence-baseline: C901]
               context: str | None, *, kind: str | None = None, answers: list[str] | None = None,
               default: int | None = None, detail: Mapping | None = None, hide_until: str | None = None,
               lifts: list[str] | None = None, parts: list[str] | None = None, doer: str | None = None,
@@ -4216,7 +4216,7 @@ def decided_file(title: str, ref: str, answers: list[str], default: int | None, 
     return new
 
 
-def edit_item(text: str, action: str, *, to: date | None = None, answer: str | None = None,
+def edit_item(text: str, action: str, *, to: date | None = None, answer: str | None = None,  # noqa: C901  [cadence-baseline: C901]
               why: str | None = None, reply: str | None = None, by: str | None = None,
               today: date | None = None, close: bool = False, delegate: str | None = None) -> str:
     """The open item file ``text`` after ``action`` (v3.0, SPEC *Edits*): snooze (`Hide until` set to
@@ -4347,7 +4347,7 @@ def edit_item(text: str, action: str, *, to: date | None = None, answer: str | N
     return new
 
 
-def item_file_problem(text: str) -> str | None:
+def item_file_problem(text: str) -> str | None:  # noqa: C901  [cadence-baseline: C901]
     """Why ``text`` is not an item file in the form the writers write (v3.0, SPEC *The form the writers write*),
     or None: a `## ` heading and one blank line; a header block of known fields, each once, in their order,
     spelled `**Name:** value` with one space; each value in its form; a kind's rules (a decided file may carry
@@ -4426,7 +4426,7 @@ def _item_text_ok(s: str) -> bool:
     return bool(s) and s[0] not in ITEM_SPACE and s[-1] not in ITEM_SPACE
 
 
-def _item_values_problems(seen: Mapping[str, str]) -> list[str]:
+def _item_values_problems(seen: Mapping[str, str]) -> list[str]:  # noqa: C901  [cadence-baseline: C901]
     """The faults of an item file's header values (v3.0), ``seen`` each known field's first value: each value in
     its form, and a kind's rules as v2's ``item_problem()`` judged a line's."""
     out: list[str] = []
@@ -4751,7 +4751,7 @@ def _field_line(it: BoardItem, name: str) -> int:
     return 0
 
 
-def _item_dir_problems(it: BoardItem) -> list[tuple[int, int, str]]:
+def _item_dir_problems(it: BoardItem) -> list[tuple[int, int, str]]:  # noqa: C901  [cadence-baseline: C901]
     """``(rule, line, problem)`` of rules 12-16 for one item file read from a directory (v3.0)."""
     out: list[tuple[int, int, str]] = []
     lay = _item_layout(it.raw)
@@ -4810,7 +4810,7 @@ def _item_dir_problems(it: BoardItem) -> list[tuple[int, int, str]]:
     return out
 
 
-def _read_board_dir(d: str, names: list[str], ls: Ls, read: Read, since: date | None, full: bool,
+def _read_board_dir(d: str, names: list[str], ls: Ls, read: Read, since: date | None, full: bool,  # noqa: C901  [cadence-baseline: C901]
                     stub_major: int | None, given: str) -> tuple[Board, list[tuple[str, str]]]:
     """A v3 board's directory read (v3.0): `README.md`, its item files and its archive's months."""
     found: list[tuple[str, int, int, str]] = []
@@ -5075,7 +5075,7 @@ def _split_due(where: str, it: BoardItem) -> None:
                           "would not read it: fix it first")
 
 
-def _split_items(board: str, archive: str) -> dict:
+def _split_items(board: str, archive: str) -> dict:  # noqa: C901  [cadence-baseline: C901]
     """What a split of a v2 board and its archive writes (v3.0), shared by split_board() and split_board_notes():
     ``items`` each ``(item, path, open twin or None)``, the item the v2 line that supplies its file; ``readme``;
     ``archive_pre`` the archive's own lines before its first item, ``(line number, line)``, its `# ` title left
@@ -5148,7 +5148,7 @@ def split_board(board: str, archive: str = "") -> dict[str, str]:
     return files
 
 
-def _split_check(board: str, archive: str, files: dict[str, str]) -> None:
+def _split_check(board: str, archive: str, files: dict[str, str]) -> None:  # noqa: C901  [cadence-baseline: C901]
     """Refused unless ``files`` read back as the v2 board reads (*Two reads of one board compared*, at the latest day
     any item names), and ``board_dir_problems()`` names nothing in them but rule 14's carried shapes."""
     old = _read_board_file("board.md", board, archive, 2)
@@ -5233,7 +5233,7 @@ def _line_decided(line: str) -> list[tuple[str, str] | None]:
     return [(_collapsed(m.group("text")), m.group("date")) if m else None for m in found]
 
 
-def split_board_notes(files: Mapping[str, str], board: str, archive: str = "") -> list[tuple[str, int, str, str]]:
+def split_board_notes(files: Mapping[str, str], board: str, archive: str = "") -> list[tuple[str, int, str, str]]:  # noqa: C901  [cadence-baseline: C901]
     """What a caller warns about after a split (v3.0, SPEC *Migration*), ``(path, line number, line, why)``, nothing
     rewritten: ``files`` is ``split_board(board, archive)``. `README.md`'s lines that may still describe the v2
     board; each line carried to `README.md` from below the first item, which no item holds; the archive's own lines
@@ -5270,7 +5270,7 @@ def split_board_notes(files: Mapping[str, str], board: str, archive: str = "") -
                 or (twin.hide_until is not None and twin.hide_until != it.hide_until) \
                 or set(_line_decided(twin.raw)) - {None, _line_decided(it.raw)[0]}:
             out.append((path, 1, head, "open twin's line not carried"))
-    for it, path, _, p in parsed:
+    for it, path, _, p in parsed:  # noqa: B007  [cadence-baseline: B007]
         if p is None:
             continue
         lines = files[path].splitlines()
@@ -5407,7 +5407,7 @@ def _code_spans(text: str) -> list[tuple[int, int]]:
     backticks; one with no partner is a plain character. An indented code block is prose."""
     blocks = _fenced_blocks(text)
     spans = list(blocks)
-    for a, b in zip([0, *(e for _, e in blocks)], [*(s for s, _ in blocks), len(text)]):
+    for a, b in zip([0, *(e for _, e in blocks)], [*(s for s, _ in blocks), len(text)]):  # noqa: B905  [cadence-baseline: B905]
         runs = [m.span() for m in BACKTICKS_RE.finditer(text, a, b)]
         k = 0
         while k < len(runs):
@@ -5455,7 +5455,7 @@ def _rel_path(to: str, frm: str) -> str | None:
 ANCHOR_RE = re.compile(r"td-0*(\d+)(?:-|$)", re.IGNORECASE)  # an entry heading's slug: `## TD-21: x` is #td-21-x
 
 
-def relink(text: str, src: str, dst: str, moved: Mapping[str, str] | None = None, *,
+def relink(text: str, src: str, dst: str, moved: Mapping[str, str] | None = None, *,  # noqa: C901  [cadence-baseline: C901]
            gone: Mapping[str, str] | None = None, targets: Mapping[int, str] | None = None,
            here: str | None = None, warns: list[str] | None = None) -> str:
     """``text``'s relative links (inline, ``](path)`` or ``](<path>)`` with any title, and reference
@@ -5624,7 +5624,7 @@ def _sections(text: str) -> list[tuple[str | None, str]]:
     cuts = [m.start() for m in SECTION_RE.finditer(text)
             if not any(a <= m.start() < b for a, b in hidden)]
     out = []
-    for a, b in zip([0, *cuts], [*cuts, len(text)]):
+    for a, b in zip([0, *cuts], [*cuts, len(text)]):  # noqa: B905  [cadence-baseline: B905]
         part = text[a:b]
         m = HEADING_RE.match(part) if a in cuts else None
         if part:
@@ -5632,7 +5632,7 @@ def _sections(text: str) -> list[tuple[str | None, str]]:
     return out
 
 
-def split(ledger: str, archive: str) -> dict[str, str]:
+def split(ledger: str, archive: str) -> dict[str, str]:  # noqa: C901  [cadence-baseline: C901]
     """The v2 directory of a v1 ledger and its archive: {relative path: text}. Each entry's text,
     from its heading to the next `## ` heading, is its file (trailing blank lines trimmed to one
     newline); the ledger's text before its first `## ` heading is ``README.md``, with
@@ -6198,7 +6198,7 @@ def _closer_opens(bold: str, after: str, rest: str) -> bool:
     return last.isspace() or last in "([{" or (not last.isalnum() and after[0].isalnum())
 
 
-def migrate_body(text: str, declared_fields=()) -> str:
+def migrate_body(text: str, declared_fields=()) -> str:  # noqa: ANN001, C901  [cadence-baseline: ANN001, C901]
     """One entry rewritten so ``check()`` flags none of the body's four kinds (v3.3, SPEC *The ledger writer*,
     ``migrate-body``), in ``canonical()`` form; ``text`` itself when it needs no declared rewrite (already
     migrated). The rewrites, in order on the raw body: each non-strict lead respelled ``**Name:**``, a blank line
@@ -6235,7 +6235,7 @@ def migrate_body(text: str, declared_fields=()) -> str:
     glued = {i: k for kind, k, how, i in faults if kind == "glued-lead"}
     for lead, a, b in spans:
         cuts = [a, *sorted(i for i in glued if a < i < b), b]
-        for x, y in zip(cuts, cuts[1:]):
+        for x, y in zip(cuts, cuts[1:]):  # noqa: B905  [cadence-baseline: B905]
             first = LEAD_RE.match(lines[x]) if (x == a and lead is not None) or x in glued else None
             key = keys[a] if x == a else glued[x]
             after = "\n".join([lines[x][first.end():] if first else lines[x], *lines[x + 1:y]])
@@ -6340,7 +6340,7 @@ def _section_key(lead: str) -> str:
     return field_key(lead.strip().rstrip(":"))
 
 
-def _declared_keys(declared_fields) -> set[str]:
+def _declared_keys(declared_fields) -> set[str]:  # noqa: ANN001  [cadence-baseline: ANN001]
     """The ledger's ``Fields:`` names (``declared()``'s keys, or names as written) as section keys."""
     return {_section_key(str(x)) for x in (declared_fields or ()) if str(x).strip()}
 
@@ -6365,7 +6365,7 @@ def _misplaced_refusal(name: str, key: str) -> str:
     return f"{name} is a header field: use set"
 
 
-def misplaced_names(text: str, declared_fields=()) -> list[tuple[str, str]]:
+def misplaced_names(text: str, declared_fields=()) -> list[tuple[str, str]]:  # noqa: ANN001  [cadence-baseline: ANN001]
     """``check()``'s ``misplaced-name`` (ℹ, v2.8) for one entry: [(field_key, sentence)], once for each
     misplaced section — a body section named ``Title`` or a header name — and each misplaced field, a header
     field named ``Title`` or ``Log``. An entry ``_entry_parts()`` refuses is not read (its own flag says why)."""
@@ -6409,8 +6409,8 @@ def misplaced_names(text: str, declared_fields=()) -> list[tuple[str, str]]:
     return out
 
 
-def entry_text(tid: str, title: str, fields, sections, *, filed: Mapping | None = None,
-               declared_fields=()) -> str:
+def entry_text(tid: str, title: str, fields, sections, *, filed: Mapping | None = None,  # noqa: ANN001, C901  [cadence-baseline: ANN001, C901]
+               declared_fields=()) -> str:  # noqa: ANN001  [cadence-baseline: ANN001]
     """A new entry in canonical form: ``## <tid>: <title>``, its ``fields`` ({name: value} or (name,
     value) pairs, one line each; an empty value is left out), then ``sections`` — (name, text) pairs or a {name: text}
     mapping, each written ``**<name>:** <text>``, a whitespace-only line emptied (in a code block
@@ -6642,7 +6642,7 @@ def dependents(ledger: str, tid: str) -> list[str]:
                     for x in parse_gates(e["blocked_raw"])["ids"])]
 
 
-def archive_plan(ledger: str, archive: str, tid: str, *, superseded_by: str | None = None, dropped: bool = False,
+def archive_plan(ledger: str, archive: str, tid: str, *, superseded_by: str | None = None, dropped: bool = False,  # noqa: C901  [cadence-baseline: C901]
                  resolve: Resolve | None = None) -> dict:
     """What archiving open entry ``tid`` leaves its dependents (v2.4, SPEC *Superseded and dropped*):
     ``{successor, rewire}``. Raises Refused when the archive may not go ahead.
@@ -7271,12 +7271,12 @@ def _ask_ungated_refusal(tid: str, field: bool) -> str:
             "remove the Ask with edit --section Ask --remove")
 
 
-def edit_entry(text: str, action: str, *, today: date | str | None = None, fields: Mapping[str, str] | None = None,
+def edit_entry(text: str, action: str, *, today: date | str | None = None, fields: Mapping[str, str] | None = None,  # noqa: C901  [cadence-baseline: C901]
                words: str | None = None, section: str | None = None, why: str | None = None,
                pr: int | None = None, pointer: str | None = None, as_is: bool = False,
                superseded_by: str | None = None, new: str | None = None, old: str | None = None,
                dropped: bool = False, title: str | None = None, remove: bool = False,
-               same_entry: bool = False, declared_fields=None) -> str:
+               same_entry: bool = False, declared_fields=None) -> str:  # noqa: ANN001  [cadence-baseline: ANN001]
     """One entry's text after ``action`` (``ENTRY_ACTIONS``), in canonical form; raises Refused. The
     edits (SPEC *Ledger entries and their edits*; from v2.4 note, archive and reopen write the Log):
 
@@ -7663,7 +7663,7 @@ def _take_named(t: Mapping) -> str:
     return f"{t.get('by') or 'unknown'} on {str(t.get('date') or '?')[:10]} ({str(t.get('sha') or '?')[:7]})"
 
 
-def judge_takes(new_ids: Iterable[int], takes: Iterable[Mapping], entries: Iterable[str], branch: str | None,
+def judge_takes(new_ids: Iterable[int], takes: Iterable[Mapping], entries: Iterable[str], branch: str | None,  # noqa: C901  [cadence-baseline: C901]
                 default: str) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
     """The merge gate's judgement of each new id against the counter's takes (v2.4, SPEC *The next id*):
     (fails, warns), each a list of (kind, text). ``takes`` are every take the counter holds, each a record
@@ -7912,7 +7912,7 @@ def _without(text: str, gate: str) -> tuple[str, str | None]:
     return written, (", ".join(g["ids"] + gate_items(g)) if not (g["bad"] or g["retired"]) else value)
 
 
-def lift_gate(text: str, gate: str, by: str, *, answer: str | None = None, evidence: str | None = None,
+def lift_gate(text: str, gate: str, by: str, *, answer: str | None = None, evidence: str | None = None,  # noqa: C901  [cadence-baseline: C901]
               suffix: str | None = None, override: str | None = None, today: date | str,
               people: list[str] | None = None, answered_by: str | None = None, delegate: str | None = None,
               scope: str | None = None) -> str:
@@ -8046,8 +8046,8 @@ def _ask_note(nonce: str) -> str:
     return ASK_NOTE + nonce
 
 
-def ask_gate(text: str, person: str, ask: str, context: str, answers: list[str], lifts: list[str], nonce: str,
-             today: date | str, declared_fields=()) -> str:
+def ask_gate(text: str, person: str, ask: str, context: str, answers: list[str], lifts: list[str], nonce: str,  # noqa: C901  [cadence-baseline: C901]
+             today: date | str, declared_fields=()) -> str:  # noqa: ANN001  [cadence-baseline: ANN001]
     """One open entry's text after a tool asks ``person`` about it (v3.6, SPEC *Ledger entries and their edits*):
     ``decision (<person>)`` added to its Blocked by with every earlier item kept, its Ask, Context, Lifts and Answers
     written in that order (replacing earlier ones, ``answers`` and ``lifts`` joined with `` | ``), and the Log note
@@ -8157,7 +8157,7 @@ def _unlisted(tid: str) -> str | None:
 
 
 @_entries_scoped
-def decide_lift(item: BoardItem | str, entries: Mapping[str, str], label: str, by: str, today: date | str,
+def decide_lift(item: BoardItem | str, entries: Mapping[str, str], label: str, by: str, today: date | str,  # noqa: C901  [cadence-baseline: C901]
                 board_people: list[str] | None, answered_by: str | None,
                 archived: Iterable[str] = (), delegate: str | None = None, scope: str | None = None
                 ) -> dict[str, str]:
@@ -8290,7 +8290,7 @@ def decide_lift(item: BoardItem | str, entries: Mapping[str, str], label: str, b
 
 
 @_entries_scoped
-def parts_problems(item: BoardItem | str, entries: Mapping[str, str], archived: Iterable[str] = ()) -> list[str]:
+def parts_problems(item: BoardItem | str, entries: Mapping[str, str], archived: Iterable[str] = ()) -> list[str]:  # noqa: C901  [cadence-baseline: C901]
     """Why a ``decide`` item's `Parts:` snapshot does not match the ledger (v2.6, SPEC *Edits*), each a fixed
     string, or ``[]``; it never raises. ``item`` is an item file's text or a ``BoardItem`` (v3.0, its form left to
     ``item_file_problem()``): anything else, and anything but one open, undecided ``decide`` whose `Parts:` holds
@@ -8320,13 +8320,13 @@ def parts_problems(item: BoardItem | str, entries: Mapping[str, str], archived: 
         for k, v in (entries.items() if isinstance(entries, Mapping) else ()):
             if _part_id(k):
                 by_num.setdefault(_num(k), v)
-    except Exception:  # noqa: BLE001  # never raises, on any argument (SPEC *Edits*)
+    except Exception:  # noqa: BLE001, S110 # never raises, on any argument (SPEC *Edits*) [cadence-baseline: S110]
         pass
     try:
         for x in archived:
             if _part_id(x):
                 gone.add(_num(x))
-    except Exception:  # noqa: BLE001  # not an iterable, or one that raises: what was read before it stands
+    except Exception:  # noqa: BLE001, S110 # not an iterable, or one that raises: what was read before it stands [cadence-baseline: S110]
         pass
 
     def where(tid: str) -> tuple[str | None, dict | None]:
@@ -8427,7 +8427,7 @@ def _repo_problem(repo: str) -> str | None:
         f"the repo {repo!r} is not a name or /-separated components of ASCII [A-Za-z0-9_.-] (none . or .., none starting with -)"
 
 
-def parse_check(value: str) -> dict:
+def parse_check(value: str) -> dict:  # noqa: C901  [cadence-baseline: C901]
     """One ``check:`` line's value read (v2.4, SPEC *Events*): ``{type, repo, …, problem}``. By type:
     ``pr-merged`` gives ``n`` (an int); ``file-contains`` ``ref`` (None: the default branch), ``path`` and
     ``text``; ``ref-includes`` ``ref`` and ``commit``; ``host-log`` (v2.5, no ``repo``) ``source``, ``kind`` (None
@@ -8517,7 +8517,7 @@ def _host_log_args(out: dict, args: list[str], text: str) -> dict:
     return out
 
 
-def parse_event_section(text: str) -> dict:
+def parse_event_section(text: str) -> dict:  # noqa: C901  [cadence-baseline: C901]
     """One ``**Event (<name>):**`` section read (v2.4, SPEC *Events*): ``{name, words, check, problem,
     first}`` (``first``: its first line as written; ``name`` None when its lead is not an Event's).
     It is two lines: the lead and the event in plain words, then exactly one ``check: <type> <args>``
@@ -8568,7 +8568,7 @@ def event_sections(text: str) -> list[dict]:
             if lead is not None and EVENT_NEAR_RE.match(lead)]
 
 
-def event_problems(text: str, old_text: str | None = None, today: date | str | None = None
+def event_problems(text: str, old_text: str | None = None, today: date | str | None = None  # noqa: C901  [cadence-baseline: C901]
                    ) -> list[tuple[str, str, str]]:
     """What ``check()`` says of one open entry's events (v2.4, SPEC *Events*): [(level, kind, sentence)].
     ``event-section`` (error): an ``event (<name>)`` gate with no section, or two sections of one name;
@@ -8910,7 +8910,7 @@ def _log_dates(text: str, kind: str, gate_key: str) -> list[date]:
     return out
 
 
-def _answers_owing(reads: list[dict], open_texts: Mapping[int, str], known: set[int], today: date,
+def _answers_owing(reads: list[dict], open_texts: Mapping[int, str], known: set[int], today: date,  # noqa: C901  [cadence-baseline: C901]
                    repo: str) -> dict[tuple[int, str], list[dict]]:
     """Each answer owing a lift (v2.7, SPEC *The gate sweep*), grouped by its Context entry and gate key:
     ``{(num, gate key): [{read, date, gate, owed}]}``. An answer is a closed ``decide`` whose Context names this
@@ -9082,7 +9082,7 @@ def _answer_value(line: str) -> str:
     return line[_lead(line).end():].strip()
 
 
-def entry_answers(entry_text: str) -> dict | None:
+def entry_answers(entry_text: str) -> dict | None:  # noqa: C901  [cadence-baseline: C901]
     """One entry's own answers (v3.3, SPEC *An entry's own answers*): None when its body holds neither an
     ``**Answers:**`` nor a ``**Lifts:**`` field; ``{"answers", "default", "lifts"}`` when they can be offered as a
     board ``decide``'s (each answer with its ``(default)`` mark removed and a literal ``|``; the marked one's index or
@@ -9299,10 +9299,10 @@ def _near_clause(near: Sequence[dict], board: str, ref: str, gate: str) -> tuple
             [[b, i] for i, b in named])
 
 
-def _texts_scoped(fn):
+def _texts_scoped(fn):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
     """``sweep()`` run with the prefixes its entry texts are spelled with."""
     @functools.wraps(fn)
-    def run(entries, *args, **kwargs):
+    def run(entries, *args, **kwargs):  # noqa: ANN001, ANN002, ANN003, ANN202  [cadence-baseline: ANN001, ANN002, ANN003, ANN202]
         texts = [str(t or "") for t in entries]
         with prefixed(_spelled_names(texts)):
             return fn(texts, *args, **kwargs)
@@ -9331,7 +9331,7 @@ def _read_entry_texts(entries: Sequence[str]) -> tuple[dict[int, str], dict[int,
 
 
 @_texts_scoped
-def sweep(entries: Iterable[str], boards: Sequence[Sequence], results: Mapping, today_utc: date | str,
+def sweep(entries: Iterable[str], boards: Sequence[Sequence], results: Mapping, today_utc: date | str,  # noqa: C901  [cadence-baseline: C901]
           today_local: date | str, reask_days: int = SWEEP_REASK_DAYS, event_age_days: int = SWEEP_EVENT_AGE_DAYS,
           repo: str = "", *, resolve: Resolve | None = None) -> dict:
     """What one sweep of this repo's ledger does (v2.4, SPEC *The gate sweep*): ``{to_file: {board: [item]},
@@ -9419,7 +9419,7 @@ def sweep(entries: Iterable[str], boards: Sequence[Sequence], results: Mapping, 
             t = texts.get(n, "")
             par, _ = parse_part_of(_entries(t)[0]["part_of_raw"]) if t else (None, None)
             return any(x["state"] in ("open", "decided") for x in _covers(
-                reads, n, key, _num(par) if par else None, repo))
+                reads, n, key, _num(par) if par else None, repo))  # noqa: B023  [cadence-baseline: B023]
         within = [a for a in answers if (today_l - a["date"]).days < reask_days]
         newest = max(a["date"] for a in answers)
         acts = [r for r in reads if _unlifted_act(r, cnum, key)]
@@ -9613,7 +9613,7 @@ def open_check_entry(entries: Iterable[str], entry_text: str, gate: str) -> str 
     return None
 
 
-def _moved_sweep(entries: Sequence[str], own: Sequence | None, results: Mapping, today_u: date, today_l: date,
+def _moved_sweep(entries: Sequence[str], own: Sequence | None, results: Mapping, today_u: date, today_l: date,  # noqa: C901  [cadence-baseline: C901]
                  event_age_days: int, resolve: Resolve | None) -> dict:
     """``sweep()`` of a ledger that declares ``MOVED_MAJOR`` (v4.0, SPEC *A moved ledger's sweep*): ``{to_file,
     to_close, lifts, near, builds, unnumbered}``. No item is filed and no decision is looked at: ``to_close`` holds
@@ -9694,7 +9694,7 @@ def _audit_satisfied(reads: list[dict], boards: Sequence[Sequence], there: str, 
     return False
 
 
-def _sweep_closes(r: dict, reads: list[dict], boards: Sequence[Sequence], results: Mapping,
+def _sweep_closes(r: dict, reads: list[dict], boards: Sequence[Sequence], results: Mapping,  # noqa: C901  [cadence-baseline: C901]
                   open_texts: Mapping[int, str], texts: Mapping[int, str], known: set[int], repo: str,
                   owing: set[tuple[int, str]] = frozenset()) -> bool:
     """The close rule (SPEC *The gate sweep*): whether the sweep closes one open item about this repo's entry.
@@ -10042,7 +10042,7 @@ def _move_lines(lines: Sequence[dict], tid_path: str, archived: str) -> set[tupl
     return out
 
 
-def _act_missing(base_text: str, made: str, head_text: str, archived: bool) -> str | None:
+def _act_missing(base_text: str, made: str, head_text: str, archived: bool) -> str | None:  # noqa: C901  [cadence-baseline: C901]
     """What of the write that made ``made`` of ``base_text`` the head's entry ``head_text`` lacks, or None
     (SPEC *The person's own road*): each Log line it added, and each header field and section it wrote or took off,
     but its ``Blocked by``, which the gate's removal is judged by. What else the head changes is the review's."""
@@ -10088,7 +10088,7 @@ def _parts_texts(tree: _Tree, num: int) -> list[str]:
     return out
 
 
-def _person_road(base: _Tree, head: _Tree, num: int, gate: str, rec: Mapping,
+def _person_road(base: _Tree, head: _Tree, num: int, gate: str, rec: Mapping,  # noqa: C901  [cadence-baseline: C901]
                  only: int | None = None) -> str | None:
     """Why the lift the head logs as ``rec`` on entry ``num`` is not the person's own write made again from the
     base, or None: a press, **Done…**, ``ledger.py answer`` or a delegate's answer under the base's grant, by the
@@ -10329,7 +10329,7 @@ def _move_left(base_tree: Mapping[str, str], head_tree: Mapping[str, str], base:
     return out
 
 
-def _moved_additions(base: _Tree, head: _Tree) -> list[tuple[str, str]]:
+def _moved_additions(base: _Tree, head: _Tree) -> list[tuple[str, str]]:  # noqa: C901  [cadence-baseline: C901]
     """``uncovered_decisions()``'s refusals where the head declares ``MOVED_MAJOR``: each person's gate the diff
     adds (SPEC *A gate a pull request adds*)."""
     out = []
@@ -10375,7 +10375,7 @@ def _moved_additions(base: _Tree, head: _Tree) -> list[tuple[str, str]]:
 
 
 @_tree_scoped
-def tripwire(base_tree: Mapping[str, str], head_tree: Mapping[str, str], subject: str, repo: str) -> list[tuple[str, str]]:
+def tripwire(base_tree: Mapping[str, str], head_tree: Mapping[str, str], subject: str, repo: str) -> list[tuple[str, str]]:  # noqa: C901  [cadence-baseline: C901]
     """The tripwire on a `decision (<p>)` removed (v2.4, SPEC *The merge gate's verdicts*): ``[(kind, text)]``,
     each a removal the diff does not account for. Where the base declares ``MOVED_MAJOR`` (v4.0, SPEC *The merge
     check of a moved ledger*) it judges each person's gate, a step too, from the ledger alone, and ``subject`` and
@@ -10458,7 +10458,7 @@ def tripwire(base_tree: Mapping[str, str], head_tree: Mapping[str, str], subject
             cov_h = [(it, s) for _, it, s in covers(htext, gate, [h_board], repo) if s in COVERING]
             answered_here = []  # the covering items the head answers: (base item, head item)
             gained_any = False  # one of them gained its answer in this diff (v4.0, TD-391)
-            for it, s in cov_b:
+            for it, s in cov_b:  # noqa: B007  [cadence-baseline: B007]
                 for hit in h_by.get(_ident(it), []):
                     gained = (_answer_of(hit, nots) is not None
                               and not _answer_unchanged(it, hit, base_tree, head_tree, moved, nots))
@@ -10515,7 +10515,7 @@ def tripwire(base_tree: Mapping[str, str], head_tree: Mapping[str, str], subject
 
 
 @_tree_scoped
-def uncovered_decisions(base_tree: Mapping[str, str], head_tree: Mapping[str, str], boards: Sequence[Sequence],
+def uncovered_decisions(base_tree: Mapping[str, str], head_tree: Mapping[str, str], boards: Sequence[Sequence],  # noqa: C901  [cadence-baseline: C901]
                         repo: str) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
     """The merge gate's coverage check (v2.4, SPEC *The merge gate's verdicts*): ``(refusals, flags)``, each
     ``[(kind, text)]``. Where the base or the head declares ``MOVED_MAJOR`` (v4.0, SPEC *The merge check of a moved
@@ -10666,7 +10666,7 @@ def _lift_log(base: str | None, head: str, path: str, moves: Mapping[str, str]) 
 
 
 @_tree_scoped
-def lift_pr_verdict(base_tree: Mapping[str, str], head_tree: Mapping[str, str], files: Sequence[str], subject: str,
+def lift_pr_verdict(base_tree: Mapping[str, str], head_tree: Mapping[str, str], files: Sequence[str], subject: str,  # noqa: C901  [cadence-baseline: C901]
                     commits: int, created_at: date | datetime | str, merged_at: date | datetime | str | None,
                     repo: str) -> dict:
     """The lift-PR verdict (v2.4, SPEC *The merge gate's verdicts*): ``{carve_out, flags, review}`` for a PR whose
@@ -10896,7 +10896,7 @@ def lift_form(tree: Mapping[str, str], tid: str, gate: str, repo: str) -> tuple[
 
 
 @_tree_scoped
-def ledger_lift_verdict(base_tree: Mapping[str, str], head_tree: Mapping[str, str], files: Sequence[str],
+def ledger_lift_verdict(base_tree: Mapping[str, str], head_tree: Mapping[str, str], files: Sequence[str],  # noqa: C901  [cadence-baseline: C901]
                         subject: str, commits: int, created_at: date | datetime | str,
                         merged_at: date | datetime | str | None, repo: str) -> dict:
     """The ledger lift's verdict (v3.3, SPEC *The merge gate's verdicts*): ``{carve_out, flags, review}`` for a PR
@@ -11066,7 +11066,7 @@ def sweep_lifts_verdict(base_tree: Mapping[str, str], head_tree: Mapping[str, st
     return _sweep_lifts(base_tree, head_tree, files, subject, commits, created, merged, flags)
 
 
-def _sweep_lifts(base_tree: Mapping[str, str], head_tree: Mapping[str, str], files: Sequence[str], subject: str,
+def _sweep_lifts(base_tree: Mapping[str, str], head_tree: Mapping[str, str], files: Sequence[str], subject: str,  # noqa: C901  [cadence-baseline: C901]
                  commits: int, created: date, merged: date | None, flags: list) -> dict:
     """sweep_lifts_verdict()'s judgement, its dates read and ``flags`` in hand: person_pr_verdict() makes it too."""
     one = timedelta(days=1)
@@ -11147,7 +11147,7 @@ def _sweep_lifts(base_tree: Mapping[str, str], head_tree: Mapping[str, str], fil
 
 
 @_tree_scoped
-def ask_pr_verdict(base_tree: Mapping[str, str], head_tree: Mapping[str, str], files: Sequence[str], subject: str,
+def ask_pr_verdict(base_tree: Mapping[str, str], head_tree: Mapping[str, str], files: Sequence[str], subject: str,  # noqa: C901  [cadence-baseline: C901]
                    commits: int, created_at: date | datetime | str, merged_at: date | datetime | str | None,
                    repo: str) -> dict:
     """A tool's question's verdict (v3.6, SPEC *The merge gate's verdicts*): ``{carve_out, flags, review}`` for a PR
@@ -11502,7 +11502,7 @@ def _pt_list(items: Sequence[str]) -> str:
     return items[0] if len(items) == 1 else f"{', '.join(items[:-1])} and {items[-1]}"
 
 
-def _pt_sentence_parts(r: _pt_Read, question: bool, max_words: int) -> list[str]:
+def _pt_sentence_parts(r: _pt_Read, question: bool, max_words: int) -> list[str]:  # noqa: C901  [cadence-baseline: C901]
     if not r.words:
         return ["it is empty"]
     parts = []
@@ -11584,7 +11584,7 @@ def _pt_unmarked(answer: str) -> str:
     return label
 
 
-def person_text_problems(sentence: str | None, answers: Sequence[str] = (), context: str | None = None, *,
+def person_text_problems(sentence: str | None, answers: Sequence[str] = (), context: str | None = None, *,  # noqa: C901  [cadence-baseline: C901]
                          question: bool, people: Sequence[str] | None = (), actors: Sequence[str] = (),
                          default: str | None = None) -> list[PersonTextProblem]:
     """Rules 1, 2 and 4 of text a person reads (SPEC *Text a person reads*): ``sentence`` one plain sentence
@@ -11915,7 +11915,7 @@ def version_problem(text: Board | str) -> str | None:
 
 
 @_texts_scoped
-def person_needs(entries: Iterable[str], today: date | str, resolve: Resolve | None = None) -> list[dict]:
+def person_needs(entries: Iterable[str], today: date | str, resolve: Resolve | None = None) -> list[dict]:  # noqa: C901  [cadence-baseline: C901]
     """What waits on a person, read from the ledger's entries alone (v4.0, SPEC *What waits on a person*): one
     record for each gate of an open entry that names a person, in entry-number order, then the gate order. The gates
     are ``decision (<person>)`` and, in a ledger that declares ``MOVED_MAJOR``, ``step (<person>)``; there a covered
@@ -12031,10 +12031,10 @@ LIFT_THE_HOLD = "lift the hold"  # the press that lifts any decision
 STEP_DONE, LOOK_DONE = "done", "works"  # the answer that lifts a step with no answers, and a look
 
 
-def _moved_scoped(fn):
+def _moved_scoped(fn):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
     """``fn(text, ledger, …)`` run with the prefixes the entry and the ledger are spelled with."""
     @functools.wraps(fn)
-    def run(text, ledger, *args, **kwargs):
+    def run(text, ledger, *args, **kwargs):  # noqa: ANN001, ANN002, ANN003, ANN202  [cadence-baseline: ANN001, ANN002, ANN003, ANN202]
         names = _spelled_names([t for t in (text,) if isinstance(t, str)])
         if isinstance(ledger, str):
             names |= set(prefixes(ledger))
@@ -12162,7 +12162,7 @@ def covered_parts(text: str, ledger: str, parts: Sequence[str]) -> list[str]:
 
 
 @_moved_scoped
-def covered_writes(before: str, ledger: str, after: str, parts: Sequence[str], *, today: date | str,
+def covered_writes(before: str, ledger: str, after: str, parts: Sequence[str], *, today: date | str,  # noqa: C901  [cadence-baseline: C901]
                    by: str | None = None, why: str | None = None, release: Sequence[str] = ()
                    ) -> tuple[dict[str, str], list[str]]:
     """What one write on a covering entry does to its covered parts (v4.0, SPEC *A covered part's gate goes with the
@@ -12281,7 +12281,7 @@ def covered_writes(before: str, ledger: str, after: str, parts: Sequence[str], *
     return changed, released
 
 
-def _rewritten(text: str, what: str, fields: Mapping[str, str | None], change,
+def _rewritten(text: str, what: str, fields: Mapping[str, str | None], change,  # noqa: ANN001  [cadence-baseline: ANN001]
                lines: list[str | tuple[str, str]], day: str) -> str:
     """The entry with ``fields`` set (None removes one; a ``Blocked by`` keeps its comments, after its items),
     its sections ``change()``d and ``lines`` appended to its Log in their order, each dated ``day``, or with its own
@@ -12406,7 +12406,7 @@ def _write_gate(text: str, ledger: str, kind: str, person: str, written: Mapping
     names = dict(GATE_SECTIONS)
     new = [(f"{names[k]}:", f"**{names[k]}:** {written[k]}") for k, _ in GATE_SECTIONS if written.get(k)]
 
-    def change(sections):
+    def change(sections):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
         gone = [i for i, (lead, _) in enumerate(sections) if lead is not None and _section_key(lead) in drop]
         kept = [s for i, s in enumerate(sections) if i not in gone]
         at = gone[0] if gone else _section_place(kept)
@@ -12500,7 +12500,7 @@ def _chosen_gate(e: Mapping, gate: str | None) -> tuple[str, str, str]:
 
 
 @_moved_scoped
-def answer_entry(text: str, ledger: str, words: str, by: str, *, today: date | str, gate: str | None = None,
+def answer_entry(text: str, ledger: str, words: str, by: str, *, today: date | str, gate: str | None = None,  # noqa: C901  [cadence-baseline: C901]
                  until: str | None = None, delegate: str | None = None, lift: bool = True,
                  parent: str | None = None) -> tuple[str, dict]:
     """The person ``by`` answers ``words`` on one open entry (v4.0, SPEC *Asking, stepping and answering*):
@@ -12982,13 +12982,13 @@ def _hidden_note(item: BoardItem, day: str) -> list[tuple[str, str]]:
     return [(day, f"the board hid this until {item.hide_until.isoformat()}")] if item.hide_until else []
 
 
-def _with_sections(new: Mapping[str, str]):
+def _with_sections(new: Mapping[str, str]):  # noqa: ANN202  [cadence-baseline: ANN202]
     """A change of ``_rewritten()`` that writes the gate sections ``new`` ({key: words}), each in the place of the
     one the entry has, else in the gate writers' order among those it has, else where ``edit`` adds a section."""
     names = dict(GATE_SECTIONS)
     order = [k for k, _ in GATE_SECTIONS]
 
-    def change(sections):
+    def change(sections):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
         sections = list(sections)
         for key in sorted(new, key=order.index):
             made = (f"{names[key]}:", f"**{names[key]}:** {new[key]}")
@@ -13187,7 +13187,7 @@ def _asked_on(text: str, gate: str) -> str | None:
                  if r["kind"] in ("gate-added", "asked-again") and _gate_key(r["gate"]) == _gate_key(gate)), None)
 
 
-def _onto_question(move: _Move, item: BoardItem, num: int, gate: str, person: str) -> None:
+def _onto_question(move: _Move, item: BoardItem, num: int, gate: str, person: str) -> None:  # noqa: C901  [cadence-baseline: C901]
     """What only the item has, written on the entry whose question it asks."""
     text = move.live[num]
     record = move.record(num)
@@ -13229,7 +13229,7 @@ def _onto_question(move: _Move, item: BoardItem, num: int, gate: str, person: st
         rec = _recommended(item, rec)
     if offered and not (stand_in and other) and ((item.default and item.default != marked) or any(
             cons and _said(cons) != _said(offered.get(label, ""))
-            for label, cons in zip(item.answers, item.consequences))):
+            for label, cons in zip(item.answers, item.consequences))):  # noqa: B905  [cadence-baseline: B905]
         other.append(f"The board item offered: {' | '.join(_item_answers(item))}")
     for key, words in (("recommended", rec), ("caveats", parts.get("caveats"))):
         if not words:
@@ -13311,17 +13311,17 @@ def _lifted_on(text: str, gate: str, since: date | None) -> str | None:
                  and _gate_key(r["gate"]) == _gate_key(gate) and r["date"] >= since.isoformat()), None)
 
 
-def _ledger_prefixed(fn):
+def _ledger_prefixed(fn):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
     """``fn(…, ledger, …)``, the ledger's text its fifth argument, run with the ledger's prefixes."""
     @functools.wraps(fn)
-    def run(items, closed, entry_texts, archived, ledger, **kwargs):
+    def run(items, closed, entry_texts, archived, ledger, **kwargs):  # noqa: ANN001, ANN003, ANN202  [cadence-baseline: ANN001, ANN003, ANN202]
         with prefixed(prefixes(ledger)):
             return fn(items, closed, entry_texts, archived, ledger, **kwargs)
     return run
 
 
 @_ledger_prefixed
-def take_board(items: Sequence[BoardItem], closed: Sequence[BoardItem], entry_texts: Mapping[str, str],
+def take_board(items: Sequence[BoardItem], closed: Sequence[BoardItem], entry_texts: Mapping[str, str],  # noqa: C901  [cadence-baseline: C901]
                archived: Iterable[str], ledger: str, *, today: date | str,
                ids: Sequence[tuple[str, str | None]] = (), own: Iterable[str] = (), owner: str | None = None,
                person: str | None = None, repo: str | None = None, board_names: Sequence[str] = ()) -> dict:
@@ -13365,7 +13365,7 @@ def take_board(items: Sequence[BoardItem], closed: Sequence[BoardItem], entry_te
             close[item.id] = why
         rows.append({"item": item.id, "row": row, "id": tid})
 
-    def file_new(item: BoardItem, make) -> None:
+    def file_new(item: BoardItem, make) -> None:  # noqa: ANN001  [cadence-baseline: ANN001]
         got = move.new_id()
         if got is None:
             return
@@ -13466,7 +13466,7 @@ def take_board(items: Sequence[BoardItem], closed: Sequence[BoardItem], entry_te
                 done(item, "step", f"moved onto {tid} as its step", tid)
                 continue
 
-            def make(tid, nonce, item=item, whom=whom, question=question, look=look):
+            def make(tid, nonce, item=item, whom=whom, question=question, look=look):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
                 text = _own_entry(move, item, question, look, whom, tid, nonce)
                 gate = f"{'decision' if question else 'step'} ({whom})"
                 lines, fields = _said_lines(item, gate, whom, move.ledger, text, move.day)
@@ -13499,7 +13499,7 @@ def part_gates(text: str, ledger: str, ids: Sequence[tuple[str, str | None]], *,
     new: dict[str, str] = {}
     said: list[dict] = []
     lines = []
-    for (who, gate), (tid, nonce) in zip(others, ids):
+    for (who, gate), (tid, nonce) in zip(others, ids):  # noqa: B905  [cadence-baseline: B905]
         written = {k: (_line_of(v[0]) if k in ONE_LINE_SECTIONS else _paragraph(v))
                    for k, v in have.items() if k in QUESTION_SECTIONS and k != "covers" and v and v[0]}
         written.setdefault("ask", e["fields"].get("ask") or e["title"])
@@ -13737,7 +13737,7 @@ def _goes_by(item: BoardItem, repo: str | None) -> int | None:
 
 
 @_tree_scoped
-def moved_since(then_tree: Mapping[str, str], now_tree: Mapping[str, str], repo: str | None = None) -> list[dict]:
+def moved_since(then_tree: Mapping[str, str], now_tree: Mapping[str, str], repo: str | None = None) -> list[dict]:  # noqa: C901  [cadence-baseline: C901]
     """What of the things a move carries over differs between two trees (v4.0, SPEC *Moving a repo*, *What has come
     since*): ``then_tree`` the commit ``Moved from:`` names, ``now_tree`` the default branch. Each tree maps the
     paths SPEC reads a tree at to their texts. ``[{what, id, change}]``: ``what`` is ``item`` (an open board item
@@ -13849,7 +13849,7 @@ def _names_word(word: str, text: str) -> bool:
 
 
 @_tree_scoped
-def put_back(head_tree: Mapping[str, str], then_tree: Mapping[str, str], now_tree: Mapping[str, str] | None = None, *,
+def put_back(head_tree: Mapping[str, str], then_tree: Mapping[str, str], now_tree: Mapping[str, str] | None = None, *,  # noqa: C901  [cadence-baseline: C901]
              commit: str, repo: str | None = None) -> dict:
     """A move undone for what the default branch has changed since it was made (v4.0, SPEC *Moving a repo*, *A move
     that has fallen behind*): ``head_tree`` the rebased branch as it stands, ``then_tree`` the commit ``Moved from:``

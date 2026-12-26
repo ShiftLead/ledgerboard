@@ -3,3 +3,5 @@ line-length = 120
 
 [lint]
 select = ["E4", "E7", "E9", "F", "DTZ", "PLW1510", "PLW1508", "I001"]
+# What `lint.py`'s set (docs/cadence.toml's [lint]) does not hold of `select`: it keeps these running too.
+extend-select = ["E701", "E702", "E703", "E731", "E741", "I001"]
