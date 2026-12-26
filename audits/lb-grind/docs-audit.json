@@ -7,10 +7,12 @@
   "reason": "Filed TD-508 and TD-509 from the docs audit of the merges up to 4e39c53c."
  },
  "filing": 896,
- "filing_head": "94b83a9eeade84c42b2fa12ddd2b90e35447b48e",
- "filing_merge": {
-  "since": "2026-12-26T19:24:00Z"
+ "filing_gate": {
+  "at": "2026-12-26T20:24:38Z",
+  "outcome": "unread",
+  "reason": "no reading for an hour: the merge gate gave no reading"
  },
+ "filing_head": "94b83a9eeade84c42b2fa12ddd2b90e35447b48e",
  "handed": [
   {
    "pr": 896,
