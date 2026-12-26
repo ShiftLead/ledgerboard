@@ -1937,6 +1937,15 @@ def plan_put_back(led: Ledger, board: str | None, *, then: str, now: str, commit
         return os.path.join(places[top], path[len(top) + 1:])
 
     changes = {here(p): t for p, t in got["changes"].items()}
+    if got["renumbered"]:  # a rank line follows its entry back
+        rank_file = rank_path(led.path)
+        was = text = led.read(rank_file)
+        for given, old in got["renumbered"].items():
+            key = next((k for t, k in rank(text or "", _names(led))[0].items() if _num(t) == _num(given)), None)
+            if key is not None:
+                text = set_rank(text, {given: None, old: key})
+        if text != was:
+            changes[rank_file] = text
     moved = {here(a): here(b) for a, b in got["moved"].items()}
     if moved:
         others = {p: t for p, t in led.files.items() if p.endswith(".md")}
