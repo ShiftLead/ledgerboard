@@ -50,7 +50,7 @@ ledger-ids-host = "off"
 source = "https://github.com/ShiftLead/agent-cadence"
 ref = "9ca49ad4a1be1cc5244c378616df07402fc2f864"
 
-# The recommended lint rules (TD-495, cadence.md §4.12.13; Paul took them on 2026-12-26). `agent-cadence run lint.py`
+# The recommended lint rules (cadence.md §4.12.13), taken on 2026-12-26. `agent-cadence run lint.py`
 # runs them, first in `precheck`, and the faults there were are recorded on their lines, so only a new one fails.
 # The style and format tiers are later steps of the clean-up (§4.12.14). The type checker needs basedpyright, which
 # is not installed where the precheck runs. The table stays below every top-level key.
