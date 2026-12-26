@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-494",
+ "holder": null,
  "branch": "build-td-494",
  "pr": 884,
  "entered_at": "2026-12-26T11:29:33Z",
@@ -14,7 +14,7 @@
  },
  "moves": 4,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -23,6 +23,11 @@
   "review": {
    "head": "ccba11073ce4fd5397a54d7943c3672ffa321fb8",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "ccba11073ce4fd5397a54d7943c3672ffa321fb8",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -206,6 +211,47 @@
     "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
    },
    "at": "2026-12-26T11:29:33Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at ccba1107. The Done when is met: each boundary in target design \u00a71 and \u00a71.1, the README and SPEC has a line in AGENTS.md ending with a test, an entry or a reason. In a copy I made each break myself: a file in a new package folder, an absolute import in a function, a clock read, a write to a fixed path and a consumer's name all passed test_boundary and test_person_text, so TD-497 to TD-500 are real; a process call added to fixtures/run.py passed test_release and test_ledgerboard, so TD-501 is too. A person-text call in the module and a subprocess import in a writer each failed, as their lines claim. cadence/precheck is green on this head; I did not run the whole suite myself. 1. minor: the pull request text still says \"Documentation only, plus one docstring in tests/test_boundary.py\", but the change also adds five ids to OWN in tests/test_instruction_ids.py. 2. minor: fixtures/run.py's docstring (line 22) also says \"Stdlib only\", a rule of the same kind as its \"runs no git\", and the map has no line for it; the design does not state it for the runner, so it does not block. TD-501's test could hold both.",
+   "by": "ao-ledgerboard-protected-read-td-494",
+   "to": "merge",
+   "head": "ccba11073ce4fd5397a54d7943c3672ffa321fb8",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-494",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-26T11:29:47Z",
+    "ended": "2026-12-26T11:35:52Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 316326,
+      "cache_write": 88130,
+      "input": 10,
+      "output": 4397,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.8563
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
+   },
+   "at": "2026-12-26T11:35:52Z"
   }
  ],
  "intent": null,
@@ -240,5 +286,10 @@
   "ao-ledgerboard-protected-read-td-494": {}
  },
  "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "ccba11073ce4fd5397a54d7943c3672ffa321fb8",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
