@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-499",
+ "holder": null,
  "branch": "build-td-499",
  "pr": 887,
  "entered_at": "2026-12-26T13:10:36Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "20cd2f245d687b62363bcbe7e3c78290e7e822fe",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "20cd2f245d687b62363bcbe7e3c78290e7e822fe",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
    },
    "at": "2026-12-26T13:10:36Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Two minor findings, none blocking; both are the review stage's, each reproduced here. (1) minor: tests/test_writer_files.py:50 exempts Python's own .py/.pyc reads but not the directory listing an import makes. Run alone with PYTHONPATH=$TMPDIR, board_writer/add_v2_file_v3 fails on os.listdir of that directory; importing _strptime at the top of the test cured it when tried. The full suite is not affected. (2) minor: a stray read guarded by os.path.exists of a file absent on the machine, such as the roster, leaves the test green (tried), and the docstring's stat limit does not say so. Checked at 20cd2f24: a stray roster open in ledger, a stray sibling read in board, and a stray directory listing in each turn the test red; every board action and ledger write command is run; the suite (934), the fixtures (633) and ruff pass; the new test, the boundary test and the instruction-id test pass on Python 3.10; the AGENTS.md line, the archived entry and the OWN list agree.",
+   "by": "ao-ledgerboard-protected-read-td-499",
+   "to": "merge",
+   "head": "20cd2f245d687b62363bcbe7e3c78290e7e822fe",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-499",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-26T13:10:49Z",
+    "ended": "2026-12-26T13:17:32Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 717452,
+      "cache_write": 64425,
+      "input": 24,
+      "output": 5824,
+      "turns": 11,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.7755
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
+   },
+   "at": "2026-12-26T13:17:32Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-499": {}
  },
  "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "20cd2f245d687b62363bcbe7e3c78290e7e822fe",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
