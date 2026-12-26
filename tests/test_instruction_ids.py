@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 # The entries of this repo each file cites. Every repo numbers from TD-001, so an id that exists here may still be
 # another repo's: read the entry before adding its id.
-OWN = {"AGENTS.md": {"TD-003"}, "docs/cadence.toml": {"TD-003", "TD-226"}}
+OWN = {"AGENTS.md": {"TD-003", "TD-497", "TD-498", "TD-499", "TD-500"}, "docs/cadence.toml": {"TD-003", "TD-226"}}
 
 
 class BareIdsAreThisRepos(unittest.TestCase):
