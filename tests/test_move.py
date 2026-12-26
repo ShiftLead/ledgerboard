@@ -300,7 +300,7 @@ class Moved(unittest.TestCase):
                 self.assertEqual((code, got["outcome"]), (0, "lifted"), got)
                 os.chdir("/")
 
-    def part_then_take(self, more="", answers=""):
+    def part_then_take(self, more="", answers="", parent="TD-001", gate=" decision (Robin)", log=""):
         """``migrate-body`` parts Robin's gate, then ``take-board`` moves Robin's board question about the entry."""
         case = CASES["migrate_parts_no_answers"]
         for rel, text in case["files"].items():
@@ -313,18 +313,23 @@ class Moved(unittest.TestCase):
         words = next(ln.removeprefix("**Ask:** ") for ln in case["files"]["ledger/TD-001.md"].splitlines()
                      if ln.startswith("**Ask:** "))
         self.assertEqual(self.run_writer(*case["argv"])[0], 0)
+        if parent != "TD-001":
+            code, got = self.run_writer("renumber", "TD-1", "--id", parent, "--ledger", "ledger", "--json")
+            self.assertEqual(code, 0, got)
+            self.assertIn(f"**Part of:** {parent}\n", self.files()["ledger/TD-011.md"])
         Path("user_attention").mkdir(exist_ok=True)
         Path("user_attention/README.md").write_text("# Board\n\nLedgerboard: 3\nPeople: Pat, Robin\n", "utf-8")
         Path("user_attention/2026-01-05-00000001.md").write_text(
             f"## {words}\n\n**Kind:** decide\n**Added:** 2026-01-05\n**Due:** 2026-01-20\n{more}"
-            "**Context:** TD-1 decision (Robin)\n", "utf-8")
+            f"**Context:** {parent}{gate}\n{log}", "utf-8")
         code, got = self.run_writer("take-board", "--board", "user_attention", "--ledger", "ledger", "--id", "TD-012",
                                     "--today", "2026-01-15", "--json")
         head = {f"docs/{p}": t for p, t in self.files().items()}
         self.assertEqual((code, got["listed"]), (0, []), got)
         self.assertEqual([(r["row"], r["id"]) for r in got["rows"]], [("question", "TD-011")])
         self.assertNotIn("docs/ledger/TD-012.md", head)
-        self.assertEqual(L.uncovered_decisions(base, head, [], "acme/widgets"), ([], []))
+        if parent == "TD-001":  # a renumber before the move is its own pull request, not one the check reads here
+            self.assertEqual(L.uncovered_decisions(base, head, [], "acme/widgets"), ([], []))
         return head["docs/ledger/TD-011.md"]
 
     def test_a_parted_gate_takes_its_board_question_over_the_plain_answers(self):
@@ -344,6 +349,16 @@ class Moved(unittest.TestCase):
                 if name == "one answer":
                     self.assertIn("The board item offered: File", part)
                 os.chdir("/")
+
+    def test_a_part_of_a_renumbered_parent_still_takes_its_board_question(self):
+        # TD-475: the part's Why and Log keep the parent's old id, and take-board filed the question again
+        self.part_then_take("**Answers:** File | Link\n", parent="TD-020")
+
+    def test_someone_asked_on_a_renumbered_parents_part_is_named(self):
+        with self.assertRaises(AssertionError) as raised:
+            self.part_then_take("**Answers:** Go | Not yet\n", parent="TD-020", gate="",
+                                log="\n**Log:**\n- 2026-01-06: Robin: which?\n")
+        self.assertIn("Robin wrote on it", str(raised.exception))
 
     def test_a_pair_the_parted_entry_really_wrote_is_still_compared(self):
         with self.assertRaises(AssertionError) as raised:
@@ -595,6 +610,49 @@ class Written(unittest.TestCase):
             open_entry("TD-005"))  # part of nothing; TD-9 is not open
         self.assertIn("**Covers:** TD-002\n", text)
         self.assertIn("**Context:** The board item's Parts: TD-3, TD-4, TD-5, TD-9, acme/other#TD-2\n", text)
+
+
+class OwnerAndExit(unittest.TestCase):
+    """The ``Owner`` of the entries the move writes, and the exit of a run that wrote (SPEC *Moving a repo*)."""
+
+    setUp, run_writer, take = Moved.setUp, Moved.run_writer, Written.take
+
+    def test_a_check_on_a_day_takes_the_owner_most_build_entries_have(self):
+        self.assertEqual(self.take(board_item("Look at the export.", "**Kind:** watch", "**Due:** 2026-02-01"),
+                                   open_entry("TD-001", gate=None), ids=["TD-11"])[0], 0)
+        self.assertIn("**Owner:** grinder\n**Kind:** build\n", Path("ledger/TD-011.md").read_text("utf-8"))
+
+    def test_a_parted_entry_takes_the_owner_most_build_entries_have(self):
+        files = {"ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\n"
+                                     "Fields: Owner = grinder | person; Kind = build | live-check\n",
+                 "ledger/TD-001.md": open_entry("TD-001", gate="decision (Pat), decision (Robin)")}
+        for rel, text in files.items():
+            Path(rel).parent.mkdir(parents=True, exist_ok=True)
+            Path(rel).write_text(text, "utf-8")
+        code, got = self.run_writer("migrate-body", "--ledger", "ledger", "--today", "2026-01-15", "--id", "TD-11",
+                                    "--json")
+        self.assertEqual(code, 0, got)
+        self.assertIn("**Owner:** grinder\n**Kind:** build\n", Path("ledger/TD-011.md").read_text("utf-8"))
+
+    def test_take_board_exits_1_having_written_while_an_item_is_listed(self):
+        Path("user_attention").mkdir()
+        Path("user_attention/2026-01-05-00000002.md").write_text(
+            board_item("Should the export ship now?", "**Kind:** decide", "**Context:** TD-1",
+                       "**Answers:** Go — I ship it"), "utf-8")
+        code, got = self.take(board_item("Deploy the worker.", "**Kind:** act"), open_entry("TD-001", answers=""),
+                              ids=["TD-11"])
+        self.assertEqual((code, [r["item"] for r in got["listed"]]), (1, ["2026-01-05-00000002"]), got)
+        self.assertIn("ledger/TD-011.md", got["paths"])
+        self.assertNotIn("refused", got)
+        self.assertTrue(Path("ledger/TD-011.md").is_file())
+
+    def test_the_spec_says_so(self):
+        spec = " ".join((Path(__file__).resolve().parent.parent / "SPEC.md").read_text("utf-8").split())
+        for said in ("`take-board` exits 1 while an item is listed, having moved the others",
+                     "`Kind: build` with the `Owner` most build entries have, the question's Fix",
+                     "A **check on a day** is `Kind: build`, with the `Owner` most build entries have,"):
+            with self.subTest(said):
+                self.assertIn(said, spec)
 
 
 if __name__ == "__main__":

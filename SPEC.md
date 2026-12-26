@@ -582,7 +582,8 @@ or `Doer: team <team>`, beside a `step` alone, read as a board's `Doer:` is; and
 **Sections** beside the Ask, `**Answers:**`, `**Lifts:**` and `**Context:**`: `**Recommended:**`, why the answer
 marked `(default)` is the one to take; `**Caveats:**`, what each costs; and `**Covers:** TD-a, TD-b`, beside a
 `decision` alone, the open parts of this entry that carry the same `decision (<person>)` and wait on this one
-question. A **covered part** — one `Part of` the entry, carrying that gate, and listed — needs no Ask, and one it has
+question. Its ids are comma-separated on one line, and only the entry's first `**Covers:**` is read. A **covered part**
+— one `Part of` the entry, carrying that gate, and listed — needs no Ask, and one it has
 is read by nothing while it is covered. Its gate is written, kept and taken off by the writes on the entry that covers
 it (*A covered part's gate goes with the question*), and it takes no write of its own on the gate.
 `covered_parts(entry_text, ledger, parts)` gives an entry's, `parts` the texts of the open entries `Part of` it.
@@ -2489,6 +2490,8 @@ by, today, close, delegate)`, v3.0; `delegate` v3.4). A field it adds goes right
 the header order (any unknown field between them stays where it is), or first in the header block when none does; a field it
 sets that is there is rewritten in place. A line it adds or rewrites ends as the file's first line does (`\r\n` or
 `\n`); every other byte is kept. An edit of a closed item is refused.
+`today` is the date an edit writes, and the caller's, since the module reads no clock: **done**, **decide** and
+**reply** are refused without it, and **snooze** and **due** write none (v4.3).
 - **snooze** hides the item: it sets its `Hide until:` and leaves its `Due:` alone;
 - **due** sets the item's `Due:`, the real deadline;
 - **done** sets `Closed: <today>`, or `Closed: <today> — <why>`;
@@ -2993,8 +2996,10 @@ blocks an unrelated write. Every ℹ the write brings, and `cross-repo`, is a no
 it is on an entry the write changed or on another (v4.0): an `archive` that ends an entry's last blocker prints that
 entry's `blockers-archived`. A flag the ledger before the write had is not printed again.
 What the consumer judges beside it (the id against its counter, a wait written in prose, a blocker in a repo it
-read) it judges on the `--plan`. Every write but `fmt`, `migrate-body`, `split` and `relink` is gated; those four run no
-`gate()`, so they take no `--base` (a usage error, exit 2).
+read) it judges on the `--plan`. Every write but `fmt`, `migrate-body`, `split`, `relink` and `take-board --put-back`
+is gated; those five run no `gate()`. The first four take no `--base` (a usage error, exit 2). `take-board --put-back`
+takes it, since `take-board` without `--put-back` is gated: it reads the ledger given, refusing one it cannot use as any
+write does, and checks nothing against it.
 
 A ledger write prints the paths it changed, or one JSON object with `--json` (`subject` is null: a ledger edit has
 no commit subject of its own, so the caller names its commit). `--plan` prints the changes as JSON (each path and
@@ -3005,10 +3010,13 @@ command line `--resolved <file>`, a JSON object from `<repo>#TD-n` to `{"state":
 "unresolved", "status", "successor", "why"}`. An id the run needs that the file does not hold stops it, whatever
 else it would say: exit 3 with `needs: <ids>` (`--json`: `needs`), nothing written; the caller resolves them and
 runs it again. A file that declares a newer major is refused unread. Exit: 0 written (or nothing to change;
-`--check`: no error stands), 1 refused (`--check`: an error stands; `fmt`: an entry refused, or under `--check`
-one would change), 2 usage, or the ledger or an id cannot be used as asked, 3 `needs`, 4 a write failed (every
-file restored). The board writer exits by the same table (*The board writer*), so a code means one thing whichever
-writer ran.
+`--check`: no error stands), 1 refused, nothing written (`--check`: an error stands), 2 usage, or the ledger or an id
+cannot be used as asked, 3 `needs`, 4 a write failed (every file restored). The board writer exits by the same table
+(*The board writer*), so a code means one thing whichever writer ran, but for the 1 of three writes, **which may have
+written**: `take-board` exits 1 while an item is listed, having moved the others (*Moving a repo*), and `fmt` and
+`migrate-body` while they refuse an entry, having written the others (under `--check`, which writes nothing, where one
+is refused or would change). A wrapper tells them apart by `--json`: a run refused whole prints `refused` and no
+`paths`, one that ran prints `paths`. Under `--plan` `take-board` exits 0, its `listed` items in the plan.
 
 ### Asking, stepping and answering (v4.0)
 
@@ -3044,6 +3052,16 @@ it, stands through an `ask` that does not, and goes with a `step` (*A covered pa
   off, what is asked then following from the person's own words. A gate that replaces another starts without it.
 - **`step --last-step`** prints what waits on the entry: the open entries `Blocked by` it, the entry it is `Part of`,
   and the open entries `Blocked by` that one (`waiting_on`).
+
+**A stage's mark** (v4.2). `ask` takes `--mark <nonce>`, and `plan_ask()` and `ask_entry()` a `mark`: what a
+consumer asking for a stage of its own tells its question by. The nonce is held to the rules of `ask_gate()`'s
+(*Ledger entries and their edits*): one or more characters, no whitespace, encodes as UTF-8. With it the write ends
+with the Log note `asked by the stage record: <nonce>`, right after the question's own Log line (`gate added:
+<gate>`, or `asked again: <gate>` where the gate stands) and with its date; the bytes are those a `note` adds to
+the plain write, save that a note in the Status stays there. A text that already holds that note is refused.
+The covered parts' writes (*A covered part's gate goes with the question*) and `--release` are the plain
+question's: a part takes no mark.
+Without a mark the write is as above. `step`, `new` and `left-answer` take none.
 
 **The person's answer** (`plan_answer`): `answer TD-n "<words>" --by <name>` takes the entry, the gate (`--gate`,
 which may be left out where the entry carries one), the words and who gave them. `--by` defaults to the one name of
@@ -3167,9 +3185,10 @@ about (or none), the person, the question and the answer's words, and writes the
   and what it means is in the Answers*; its Done when *What the answer asks for is done, or it asks for nothing*.
 
   Either way, a question with answers and no `Lifts` is written with a `Lifts` of every answer but a form and a
-  waiting-only label, so an entry is pickable once one of those is given; and answers that still cannot be offered
-  are left out, never the person's words. A question left with none, having had none or none that can be offered,
-  is written with `Go | Not yet` and `Lifts: Go`, as a moved question is (*Moving a repo*).
+  waiting-only label, a bar in a label written `\|` as in `Answers`, so an entry is pickable once one of those is
+  given; and answers that still cannot be offered are left out, never the person's words. A question left with none,
+  having had none or none that can be offered, is written with `Go | Not yet` and `Lifts: Go`, as a moved question
+  is (*Moving a repo*).
 
 **The endings `; no board item`, `; board <repo>` and `; shared board item left open` are written no more** in a
 moved ledger: `lift` and `set` refuse `--board`, `--no-board-item` and `--shared-item` there. Old lines are still
@@ -3247,9 +3266,9 @@ or whose ledger has the lines, needs no `--board`.
 - **Two people's gates** are parted (`part_gates()`): the first stays, and each other person's becomes an entry `Part
   of` it, `<title> (asked of <person>)`, with the entry's Ask, Context, Recommended, Caveats, Lifts and Answers (its
   title where it has no Ask; with no Lifts, those of a question's own entry, below; with no Answers, the plain
-  answers below), `Kind: build`, the question's Fix
-  and Done when (below), and the Log note `parted from TD-n, which carried two people's gates`, with a second, `offers
-  the plain answers, none being written on the entry it was parted from`, where it was given them. The part's `gate added`
+  answers below), `Kind: build` with the `Owner` most build entries have, the question's Fix and Done when (below), and
+  the Log note `parted from TD-n, which carried two people's gates`, with a second, `offers the plain answers, none
+  being written on the entry it was parted from`, where it was given them. The part's `gate added`
   is dated as the gate was last added or asked again (else the entry's `Added`), so what was said on it since is not
   older than it. A *Not yet* that stands on the gate goes with its `kept waiting` line, under the date it has, so a reply
   given before it leaves the part's `Asks again:` standing. The first entry loses that gate and logs `parted: <gate> is asked on TD-m`. Each is printed for the
@@ -3276,7 +3295,9 @@ why naming where it went (*moved to TD-n*, *moved onto TD-n …*), and follows l
 the board are one write. An item's **entry** is the first its
 `Context:` names, `<repo>#TD-n` being this ledger's where `--repo` gives that name. Where `migrate-body` parted a gate
 from that entry, the entry is the part that took the gate the item names; for a question that names none, where the
-entry carries no `decision` of its person, the part that took theirs. A bare id in an item is
+entry carries no `decision` of its person, the part that took theirs. From v4.3 a **part** of an entry, here and in
+`--put-back`, is one `Part of` it whose Why or a Log line opens *parted from TD-n, which carried two people's gates*,
+whatever id those words name: a `renumber` of the entry rewrites `Part of` and leaves them. A bare id in an item is
 read with the ledger's own prefixes (*An entry's id*), and a relative link in an item's text is rewritten from the
 board's directory to the ledger's. Its **kind** is its `Kind`,
 or with none `decide` where it has answers and `act` where it has none. A **look** is a `look`, or a `decide` or
@@ -3360,11 +3381,12 @@ holds the item's context, anything of the item that has no other place, and the 
   having had none or none an entry can offer, offers the **plain answers**: the gate sweep's `Go | Not yet`, with
   `Lifts: Go`, since a `decision` a pull request adds needs an answer that lifts it (*A gate a pull request adds*).
   The person may still answer it in their own words.
-- A **check on a day** is `Kind: build`, its Fix *Make this check: <the item's words>*, its Done when *The check is
-  made, and what it found is in the Log or in an entry of its own*; a reply on it is a note.
+- A **check on a day** is `Kind: build`, with the `Owner` most build entries have, its Fix *Make this check: <the
+  item's words>*, its Done when *The check is made, and what it found is in the Log or in an entry of its own*; a reply
+  on it is a note.
 
 `take-board` can be run again, each run taking what is left. It exits 1 while an item is **listed** (printed with why):
-another repo's, to hand there with `ao td add --repo`; an item whose `Decided` does not read as an answer, for the session
+another repo's, for the session to file in that repo's ledger, or ask that repo to, and then close naming the entry or the ask; an item whose `Decided` does not read as an answer, for the session
 to write it in its form or take it off (nothing else of the item is moved before that); from v4.2 an item whose
 `Closed` does not read as a close, which closing it would write over, for the session in the same way (an `fyi` or a
 home's line is not: an `fyi` stays and the home's record holds the line); a question whose Context names no gate, on which someone else who
@@ -3400,7 +3422,12 @@ goes by it or has it in its `Parts:`; every entry the move made from any of thes
 names an item, or that was parted from an entry); and any entry on which the move wrote the name of one it made. An
 item or an entry in two groups makes them one, and an item that goes by no entry is a group with what was made from
 it. Every item and entry of a group is written as `--now` has it, an item's closed copy goes from the board's archive,
-the entries the move made go, and links to an item reopened are followed back. So are the group of an entry that has
+the entries the move made go, and links to an item reopened are followed back. From v4.3 an entry **renumbered** since
+the move goes back under its old number: it is one under a number neither `--then` nor `--now` holds, with the title,
+every gate and answer Log line, and the Why of an entry `--then` holds (the Why as `--then` or `--now` has it). It is in
+one group with that number, and what named its new id in the other entries and the rank file names the old one again.
+An entry that would go, and is neither one the move made nor one `--then` holds under that number or renumbered,
+refuses the whole put-back. So are the group of an entry that has
 lost what the move wrote for an item closed onto it, and of each the move parted that now stands as `--now` has it: a
 conflict resolved to the default branch's copy drops what the move had written. An entry has lost it where **no Log
 line that `--now`'s copy of the entry lacks** names the item (every line counts where `--now` has no such entry): an
@@ -3449,6 +3476,12 @@ subject is one write. A gate sweep's lifts keep their own subject (`sweep_subjec
 | `check-build` | the waiting entry's id, the new entry's | the sweep's `check-build` |
 | `notes` | the items' ids | each a `Kind: fyi` item added 30 days (`NOTE_DAYS`) or more before the day it is closed, closed by the board's `done` edit, its why any words, and moved under `archive/` |
 
+**An `ask` with a stage's mark** (v4.2; *Asking, stepping and answering*) is made again with its mark: the nonce is
+read from the head entry's last Log line, where that line is new, is `asked by the stage record: <nonce>`, and comes
+right after a new `gate added` or `asked again` line. A line in any other form or place is read as no mark, so the
+bytes differ and it takes review; a mark the base's entry already holds is the writer's refusal. No other write
+takes a mark.
+
 **What a `new` or a `left-answer` reads from the head** is what the writer was given. Of a `new` entry: its title; its
 `Why`, `Fix`, `Done when` and `Location`; its header fields but those the writers write; what its `Blocked by` waits on
 besides the person; its step or question and that gate's person; its `filed by` line; its number and take. Of a
@@ -3462,11 +3495,13 @@ and at an archive the live checks that waited, gated by the base's `Live ref:` l
 **What takes ordinary review**, though a writer could make it:
 - **a delegate's answer** no grant of the base ledger covers, over the base entry's `Scope:`;
 - **a question that stands under a `Scope:`** at the head, a new entry's too: only a reviewed pull request gives an
-  entry one (an answer whose asker is gone is written on an entry that has one, which keeps it);
-- **a release**: an `ask` or a `step` that lets a covered part go is a session's work;
+  entry one (`person-scope`; an answer whose asker is gone is written on an entry that has one, which keeps it);
+- **a release**: an `ask` or a `step` that lets a covered part go is a session's work
+  (`person-release`);
 - **an `archive` with no ground**: the base entry holds no answer of the person's to a question (one standing on
   each `decision` it carries, with no `step` beside; or, with no gate left, a `decision` lifted by an answer as the
-  newest of its gates' Log lines), and is no `Kind: design-first` entry whose parts, one at least, are all archived;
+  newest of its gates' Log lines), and is no `Kind: design-first` entry whose parts, one at least, are all archived
+  (`person-archive`);
 - **a `new` with no step and no question**, and `new --unnumbered`;
 - **a board note added, replied to, snoozed or closed by a press**: a moved repo's board takes only the sweep's
   closing (`notes`);
@@ -4652,6 +4687,38 @@ the Log line's `, lift closed`, built for TD-417 and in no release, are gone.
 `person_subject()` and `person_subject_parts()`. The other verdicts are unchanged. Its actions `new` and
 `left-answer` (TD-438) pass an entry filed with a step or a question, and the answer whose asker is gone.
 
+**v4.0 moves a repo** (TD-416, TD-445; *Moving a repo*): `ledger.py take-board` and `take_board()` are new, and carry
+a board's open items onto the ledger's entries, leaving its notes; it exits 1 while an item is listed for the session.
+In a ledger that declares 4, `migrate-body` now parts two people's gates on one entry (`part_gates()`) and writes a
+*Not yet* already given as `Asks again:`, reading the board's `People:` through its new `--board`. `migrate-body
+--moved-from <commit>` writes the ledger's new `Moved from:` line, which `moved_from()` reads and without which
+`take-board` refuses. `take-board` takes `People:`, `Answered by:`, `Delegates:`, `Not answers:` and the two sweep
+stamps from the board's `README.md` to the ledger's (`move_preamble()`), so a consumer reads them there once the repo
+has moved. Every entry an item is closed onto logs `moved from board item <id>`. A repo that has not moved is read and
+written as before.
+
+**v4.0 puts a move back** (TD-445; *Moving a repo*): `ledger.py take-board --put-back` and `put_back()` are new, and
+write back, as the default branch now has it, each part of a move that the default branch has changed since it was
+made, for `migrate-body` and `take-board` to carry over again; `moved_since()` names those changes. None of them reads
+git: the caller hands in the files of the two commits. A repo that has not moved has no move to put back.
+
+**v4.0 judges a moved ledger, and the move, by other rules** (TD-418, TD-447; *The merge check of a moved ledger*):
+where the base declares 4, `tripwire()` and `uncovered_decisions()` read the ledger alone and ask for no board item,
+and on the pull request that moves a repo (the head alone declares 4) a move takes no gate off and the migrate subject
+exempts nothing. Their calls are unchanged; their kinds are not. `tripwire()` flags `tripwire-applied`,
+`tripwire-found`, `tripwire-road`, `tripwire-covered` and, on a move, `tripwire-move`, beside `tripwire-unanswered`.
+`uncovered_decisions()` returns refusals and no flags: `gate-no-sentence`, `gate-no-lift`, `gate-person-unknown`,
+`gate-second`, `move-back` and, on a move, `move-from`, `move-board`, `move-board-line` and `move-log`. `moved_behind()`
+is new and refuses `move-behind`; `uncovered_decisions()` does not call it, so a consumer's merge check reads the two
+trees and calls it itself. A repo that has not moved, its head below 4 too, is judged as before.
+
+**v4.1 judges a copied gate and a renumbered parent on a move** (TD-449; *The merge check of a moved ledger*): on the
+pull request that moves a repo, a gate on a parted entry that the entry it was parted from still carries at the head is
+a copy, and `uncovered_decisions()` judges it as a gate the pull request adds, where it passed as one already held. A
+parted entry may also name a renumbered parent by its new number, in `Part of` and in its note, as well as by its old
+one: by the new number, `tripwire()` and `uncovered_decisions()` did not count it as parted from that entry. Their calls
+are unchanged, and no reading changes.
+
 **v4.2 keeps a moved item's unread header lines** (TD-444; *Moving a repo*): `take-board` writes each line of an
 item's header block that the reader takes nothing from into the Context of the entry the item goes to, where only the
 archived item file held it, and lists an open item whose `Closed` does not read, where it wrote over the line. No
@@ -4673,6 +4740,23 @@ read as before.
 **v4.2 lets a renumbered entry gain a gate line** (TD-451; *The merge check of a moved ledger*):
 `uncovered_decisions()` refused, as if added, each gate of an entry given another number in a pull request that also
 logged a line of its gate. Such a gate is now one the entry held. No reading changes.
+
+**v4.2 writes and judges a stage's mark** (TD-491; *Asking, stepping and answering*, *A person's write, judged*):
+`ask --mark`, and the `mark` of `plan_ask()` and `ask_entry()`, end a question with the Log note `asked by the stage
+record: <nonce>`, and `person_pr_verdict()` passes such a question, which took review. No reading changes.
+
+**v4.3 takes an item edit's date from its caller** (TD-498; *Edits*): `edit_item()` refuses a `done`, `decide` or
+`reply` with no `today`, where v4.2 wrote the local clock's date. `snooze` and `due` still need none, `board.py`
+passes its own date as before, and nothing that is read changes.
+**v4.3 names no consumer's command in a move's listing** (TD-502; *Moving a repo*): the why `take-board` lists an item
+of another repo's entry with said to hand it there with `ao td add --repo`, a command only ShiftLead has. It now says
+to file it in that repo's ledger, or ask that repo to. Which items are listed is unchanged, and no reading changes.
+
+**v4.3 knows a renumbered entry's part** (TD-475; *Moving a repo*): after a `renumber` of the entry a gate was parted
+from, `take-board` filed an item about that gate as a new entry, asking its person twice; `--put-back` left the part
+standing; and an item that named no gate did not count who is asked on the part. Each knows the part by its `Part of`
+now, whatever id the parted note names. `--put-back` also gives an entry renumbered since the move its old number back,
+and refuses where it would remove an entry the move did not make and no commit holds. No reading changes.
 
 ## Appendix: grammar
 

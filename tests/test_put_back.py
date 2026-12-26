@@ -30,7 +30,7 @@ def item(words, *, context="", more="", added="2026-01-05"):
 
 
 def files(root):
-    return {str(p.relative_to(root)): p.read_text() for p in sorted(root.rglob("*.md"))}
+    return {str(p.relative_to(root)): p.read_text() for p in sorted([*root.rglob("*.md"), *root.rglob("*.yml")])}
 
 
 def lay(root, held):
@@ -86,8 +86,10 @@ class Repo(unittest.TestCase):
         return files(self.work)
 
     def put_back(self, then, head, now, *, board=True, settled=()):
-        """``settled`` names the files whose conflict was settled by hand, which stay as ``head`` has them."""
-        lay(self.work, {**rebased(then, head, now), **{name: head[name] for name in settled}})
+        """``settled`` names the files whose conflict was settled by hand, which stay as ``head`` has them, one it
+        does not hold staying gone."""
+        held = {**rebased(then, head, now), **{name: head.get(name) for name in settled}}
+        lay(self.work, {name: text for name, text in held.items() if text is not None})
         lay(self.tmp / "then", then)
         lay(self.tmp / "now", now)
         argv = ["take-board", "--put-back", "--ledger", "ledger", "--then", str(self.tmp / "then"),
@@ -223,6 +225,19 @@ class PutBack(Repo):
         self.assertEqual((got["differs"], got["entries"], got["items"]), ([], [], []))
         self.assertEqual(got["paths"], ["ledger/README.md"])
         self.assertEqual(self.read("ledger/README.md"), head["ledger/README.md"].replace(OLD, NEW))
+
+    def test_base_is_read_and_nothing_is_checked_against_it(self):  # TD-452
+        head = self.move(self.THEN, "TD-011")
+        lay(self.work, head)
+        lay(self.tmp / "then", self.THEN)
+        lay(self.tmp / "now", self.THEN)
+        argv = ["take-board", "--put-back", "--ledger", "ledger", "--board", "user_attention", "--then",
+                str(self.tmp / "then"), "--now", str(self.tmp / "now"), "--moved-from", NEW, "--plan"]
+        plain = self.run_(*argv)
+        # a base holding none of the ledger's entries: a gated write would judge against it
+        lay(self.tmp / "base", {"ledger/README.md": README})
+        self.assertEqual(self.run_(*argv, "--base", str(self.tmp / "base/ledger")), plain)
+        self.assertIn("unusable", self.run_(*argv, "--base", str(self.tmp / "none"), code=2))
 
     def test_an_entry_archived_on_the_default_branch_goes_back_archived(self):
         head = self.move(self.THEN, "TD-011")
@@ -457,6 +472,71 @@ class TwoPeople(Repo):
         self.assertIn("People: Pat, Robin, Sam", self.read("ledger/README.md"))
         self.assertIn("decision (Robin)", self.read("ledger/TD-012.md"))
 
+    def renumbered_parent(self, **more):
+        """TD-001, which carries two people's gates, moved and then renumbered on the branch: (then, head)."""
+        then = {**self.THEN, "ledger/TD-001.md": entry("TD-001", gate=self.GATE, more="\n**Ask:** Which day?\n"),
+                "ledger/TD-002.md": entry("TD-002", gate="**Blocked by:** TD-001\n"), **more}
+        self.declare(then)
+        self.parted("TD-011")
+        self.run_("renumber", "TD-1", "--id", "TD-020", "--ledger", "ledger")
+        return then, files(self.work)
+
+    def assert_gone_back(self, got, now):
+        # TD-475: the part's Why names the parent's old id, and only its Part of says which entry it left
+        self.assertLessEqual({"TD-011", "TD-020"}, set(got["entries"]))
+        after = files(self.work)
+        self.assertNotIn("ledger/TD-011.md", after)
+        self.assertNotIn("ledger/TD-020.md", after)
+        self.assertEqual(after["ledger/TD-001.md"], now["ledger/TD-001.md"])
+        # outside the group, what the renumber rewrote names the old id again
+        self.assertIn("**Blocked by:** TD-001\n", after["ledger/TD-002.md"])
+
+    def test_a_renumbered_entry_and_its_part_go_back_under_its_old_number(self):
+        then, head = self.renumbered_parent()
+        self.assertIn("**Blocked by:** TD-020\n", head["ledger/TD-002.md"])
+        now = {**then, "user_attention/README.md": BOARD.replace("Pat", "Pat, Robin, Sam")}
+        self.assert_gone_back(self.put_back(then, head, now), now)
+
+    def test_a_renumbered_entry_whose_gate_changed_since_goes_back_with_its_part(self):
+        then, head = self.renumbered_parent()
+        name = "ledger/TD-001.md"
+        now = {**then, name: then[name].replace("Which day?", "Which week?")}
+        # the rebase meets the change at the old path, or follows the rename and merges it into the new one
+        renamed = {**head, "ledger/TD-020.md": head["ledger/TD-020.md"].replace("Which day?", "Which week?")}
+        for side, settled in ((head, ()), (renamed, (name,))):
+            with self.subTest(merged_into_the_new_path=side is renamed):
+                got = self.put_back(then, side, now, settled=settled)
+                self.assertEqual({(d["what"], d["id"]) for d in got["differs"]}, {("gate", "TD-001")})
+                self.assert_gone_back(got, now)
+
+    def test_a_rank_line_follows_its_renumbered_entry_back(self):
+        then, head = self.renumbered_parent(**{"ledger/rank.yml": "TD-001: 100\n"})
+        self.assertNotIn("TD-001", head["ledger/rank.yml"])
+        name = "ledger/TD-001.md"
+        self.put_back(then, head, {**then, name: then[name].replace("Which day?", "Which week?")})
+        self.assertEqual(self.read("ledger/rank.yml"), then["ledger/rank.yml"])
+
+    def test_a_renumbered_entry_the_default_branch_no_longer_has_goes_under_both_numbers(self):
+        then, head = self.renumbered_parent()
+        now = {k: v for k, v in then.items() if k != "ledger/TD-001.md"}
+        now["user_attention/README.md"] = BOARD.replace("Pat", "Pat, Robin, Sam")
+        self.put_back(then, head, now)
+        after = files(self.work)
+        for tid in ("TD-001", "TD-011", "TD-020"):
+            self.assertNotIn(f"ledger/{tid}.md", after)
+
+    def test_a_parent_that_cannot_be_told_for_a_renumbered_entry_is_never_removed(self):
+        then, head = self.renumbered_parent()
+        head["ledger/TD-020.md"] = head["ledger/TD-020.md"].replace("It is needed.", "Written again by hand.")
+        now = {**then, "user_attention/README.md": BOARD.replace("Pat", "Pat, Robin, Sam")}
+        lay(self.tmp / "then", then)
+        lay(self.tmp / "now", now)
+        lay(self.work, head)
+        got = self.run_("take-board", "--put-back", "--ledger", "ledger", "--board", "user_attention", "--then",
+                        str(self.tmp / "then"), "--now", str(self.tmp / "now"), "--moved-from", NEW, code=1)
+        self.assertIn("TD-020 is in what goes back", got["refused"])
+        self.assertEqual(files(self.work), head)
+
     def test_a_part_goes_back_where_the_entry_it_left_was_resolved_to_the_default_branchs_copy(self):
         self.declare(self.THEN)
         self.parted("TD-011")
@@ -529,6 +609,31 @@ class NoBoardThere(Repo):
                             "--now", str(self.tmp / "now"), "--moved-from", NEW, code=2)
             self.assertIn("the repo has a board", got["unusable"])
             self.assertEqual(files(self.work), head)
+
+    def test_the_log_alone_says_the_move_took_items_from_a_board(self):  # TD-476
+        head = self.move(PutBack.THEN, "TD-011")
+        bare = {k: v for k, v in PutBack.THEN.items() if k.startswith("ledger/")}
+        lay(self.tmp / "then", bare)
+        lay(self.tmp / "now", bare)
+        got = self.run_("take-board", "--put-back", "--ledger", "ledger", "--then", str(self.tmp / "then"),
+                        "--now", str(self.tmp / "now"), "--moved-from", NEW, code=2)
+        self.assertIn("the move took items from a board", got["unusable"])
+        self.assertEqual(files(self.work), head)
+
+
+class WrittenOnce(unittest.TestCase):
+    """TD-476: what the move writes and what reads it back share one copy."""
+
+    def count(self, words):
+        package = Path(ledgerboard.__file__).parent
+        return sum(p.read_text().count(words) for p in package.glob("*.py"))
+
+    def test_the_log_lines_words(self):
+        self.assertEqual(self.count("moved from board item " + '"'), 1)
+        self.assertEqual(self.count(": moved from board item "), 0)
+
+    def test_the_reading_of_the_entry_an_item_goes_by(self):
+        self.assertEqual(self.count("for r in context_refs(item.context"), 1)
 
 
 class Arguments(Repo):
