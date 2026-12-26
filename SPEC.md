@@ -4703,6 +4703,13 @@ exempts nothing. Their calls are unchanged; their kinds are not. `tripwire()` fl
 is new and refuses `move-behind`; `uncovered_decisions()` does not call it, so a consumer's merge check reads the two
 trees and calls it itself. A repo that has not moved, its head below 4 too, is judged as before.
 
+**v4.1 judges a copied gate and a renumbered parent on a move** (TD-449; *The merge check of a moved ledger*): on the
+pull request that moves a repo, a gate on a parted entry that the entry it was parted from still carries at the head is
+a copy, and `uncovered_decisions()` judges it as a gate the pull request adds, where it passed as one already held. A
+parted entry may also name a renumbered parent by its new number, in `Part of` and in its note, as well as by its old
+one: by the new number, `tripwire()` and `uncovered_decisions()` did not count it as parted from that entry. Their calls
+are unchanged, and no reading changes.
+
 **v4.2 keeps a moved item's unread header lines** (TD-444; *Moving a repo*): `take-board` writes each line of an
 item's header block that the reader takes nothing from into the Context of the entry the item goes to, where only the
 archived item file held it, and lists an open item whose `Closed` does not read, where it wrote over the line. No
