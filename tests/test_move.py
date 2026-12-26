@@ -431,7 +431,7 @@ class Written(unittest.TestCase):
 
     setUp, run_writer = Moved.setUp, Moved.run_writer
 
-    def take(self, item, *entries, ids=()):
+    def take(self, item, *entries, ids=(), flags=()):
         files = {"ledger/README.md": "# Ledger\n\nLedgerboard: 4\nMoved from: 0123abc\nPeople: Pat\n"
                                      "Fields: Owner = grinder | person; Kind = build | live-check\n",
                  "user_attention/README.md": "# Board\n\nLedgerboard: 3\n",
@@ -441,7 +441,7 @@ class Written(unittest.TestCase):
             Path(rel).parent.mkdir(parents=True, exist_ok=True)
             Path(rel).write_text(text, "utf-8")
         return self.run_writer("take-board", "--board", "user_attention", "--ledger", "ledger", "--today", "2026-01-15",
-                               "--json", *(a for i in ids for a in ("--id", i)))
+                               "--json", *(a for i in ids for a in ("--id", i)), *flags)
 
     def written(self, tid, item, *entries, ids=()):
         code, got = self.take(item, *entries, ids=ids)
@@ -653,6 +653,39 @@ class OwnerAndExit(unittest.TestCase):
                      "A **check on a day** is `Kind: build`, with the `Owner` most build entries have,"):
             with self.subTest(said):
                 self.assertIn(said, spec)
+
+
+class Refusals(unittest.TestCase):
+    """``take-board`` is gated as any other write is, and follows a moved item's links (SPEC *Moving a repo*)."""
+
+    setUp, run_writer, take, files = Moved.setUp, Moved.run_writer, Written.take, Moved.files
+
+    def test_a_written_entry_the_check_would_fail_refuses_the_whole_run(self):
+        unnumbered = Path("ledger/unnumbered/2026-01-10-deadbeef.md")
+        unnumbered.parent.mkdir(parents=True)
+        unnumbered.write_text(open_entry("TD-001", gate=None).replace("## TD-001: ", "## "), "utf-8")
+        item = board_item("Deploy the worker.", "**Kind:** act", detail="It waits on 2026-01-10-deadbeef.\n")
+        code, got = self.take(item, ids=["TD-11"])
+        self.assertEqual(code, 1, got)
+        self.assertIn("which has no number yet", got["refused"])
+        self.assertFalse(Path("ledger/TD-011.md").exists())
+        self.assertTrue(Path("user_attention/2026-01-05-00000001.md").exists())
+
+    def test_links_to_a_moved_item_follow_it_from_the_board_and_an_also_file(self):
+        moved = "2026-01-05-00000001.md"
+        note = Path("user_attention/2026-01-05-00000002.md")
+        also = Path("notes.md")
+        note.parent.mkdir()
+        note.write_text(board_item("The worker is new.", "**Kind:** fyi", detail=f"See [the deploy]({moved}).\n"),
+                        "utf-8")
+        also.write_text(f"See [the deploy](user_attention/{moved}).\n", "utf-8")
+        code, got = self.take(board_item("Deploy the worker.", "**Kind:** act"), ids=["TD-11"],
+                              flags=("--also", str(also)))
+        self.assertEqual((code, got["listed"]), (0, []), got)
+        (there,) = Path("user_attention").rglob(f"*/{moved}")
+        to = there.relative_to("user_attention").as_posix()
+        self.assertIn(f"See [the deploy]({to}).", note.read_text("utf-8"))
+        self.assertEqual(also.read_text("utf-8"), f"See [the deploy]({there.as_posix()}).\n")
 
 
 if __name__ == "__main__":
