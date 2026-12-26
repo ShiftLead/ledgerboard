@@ -1,0 +1,20 @@
+{
+ "id": "pr-847",
+ "kind": "filing",
+ "seat": "unheld-pull-requests",
+ "object": "847",
+ "team": "lb-grind",
+ "flow": null,
+ "stage": null,
+ "holder": "ao-ledgerboard-job-pr-847",
+ "branch": null,
+ "pr": null,
+ "entered_at": "2026-12-25T12:50:49Z",
+ "counts": {},
+ "moves": 0,
+ "offers": 1,
+ "waits": null,
+ "verdicts": {},
+ "history": [],
+ "closed_at": null
+}
