@@ -74,7 +74,7 @@ it (cadence.md §7.10.1).
 - The module is pure functions over text: what a caller needs from outside it, the date included, is passed in (as the cross-repo resolver of `pickable()` is) — TD-498
 - No file of the package runs a process or reaches the network, so none runs git, a sweep or a session, or calls a forge, a tracker or a delivery — `tests/test_boundary.py`
 - The package imports only what that test lists for each file, all of it the standard library or the package itself — `tests/test_boundary.py`
-- The writers read and write only the files they are given, never the machine roster on their own — TD-499
+- The writers read and write only the files they are given, never the machine roster on their own — `tests/test_writer_files.py`
 - The module's edits and the writers never run the person-text check themselves; the caller does (SPEC *Which writes a writer checks*) — `tests/test_person_text.py`
 - The package is those three files, which import each other relatively, so the same bytes load as a top-level package and as a subpackage — `tests/test_boundary.py`
 - No logic in the package knows either consumer, but for the exceptions below — TD-500
