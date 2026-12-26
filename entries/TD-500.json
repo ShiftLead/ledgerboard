@@ -2,22 +2,29 @@
  "id": "TD-500",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-500",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-500",
  "pr": 890,
- "entered_at": "2026-12-26T14:39:57Z",
+ "entered_at": "2026-12-26T14:47:43Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "89ed38ba8b2815df5854494aaea91904befb6143",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
    },
    "at": "2026-12-26T14:39:57Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 89ed38ba. The test does what Done when asks: new names, strings, imports and header lines that name a consumer were refused when I added them, repeats of a listed string were refused, and each listed use that is gone is refused. All 29 test modules and the 633 fixtures pass on this head (Python 3 of this machine; the 3.10 run is the precheck's), and it merges cleanly with main. TD-502 is a real break, correctly filed: take_board's message, SPEC.md and fixtures/move/expected.json all name the ao command. Two findings. 1. minor: tests/test_boundary.py named() counts a listed text once per string and then blanks every occurrence of it, so a second use inside the same string passes. Tried: '`ao td add --repo` or `ao td add --repo` and close' in the take_board message gives no problem. Counting rest.count(text) would close it. 2. minor: tests/test_boundary.py CONSUMER matches ao only where no letter touches it, so a camel-case name or string such as aoMsg passes (tried). ao_send and AO_HOME are caught.",
+   "by": "ao-ledgerboard-review-td-500",
+   "to": "protected-read",
+   "head": "89ed38ba8b2815df5854494aaea91904befb6143",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-500",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-26T14:40:50Z",
+    "ended": "2026-12-26T14:47:43Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 470393,
+      "cache_write": 54730,
+      "input": 16,
+      "output": 4571,
+      "turns": 8,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6234
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
+   },
+   "at": "2026-12-26T14:47:43Z"
   }
  ],
  "intent": null,
