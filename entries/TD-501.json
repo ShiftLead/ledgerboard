@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "review",
- "holder": null,
+ "holder": "ao-ledgerboard-review-td-501",
  "branch": "build-td-501",
  "pr": 891,
  "entered_at": "2026-12-26T15:37:16Z",
@@ -12,7 +12,7 @@
   "review:changes-wanted": 1
  },
  "moves": 3,
- "offers": 0,
+ "offers": 1,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -170,7 +170,19 @@
     }
    }
   },
-  "ao-ledgerboard-review-td-501": {}
+  "ao-ledgerboard-review-td-501": {
+   "claude-opus-5-6": {
+    "input": 10,
+    "output": 4988,
+    "cache_read": 277915,
+    "cache_write": 59312,
+    "turns": 5,
+    "unweighed": 0,
+    "figure": {
+     "\u2248$": 0.6299
+    }
+   }
+  }
  },
  "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5",
  "check_waits": null
