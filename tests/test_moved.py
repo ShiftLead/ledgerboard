@@ -330,6 +330,26 @@ class Presses(unittest.TestCase):
         with self.assertRaisesRegex(L.Refused, "a Status outside the closed set, so it takes no Log line"):
             W.plan_design(led, "TD-002", by="pat", today=TODAY)
 
+    def not_sent_back(self, one: str, two: str, resolve=None, old: str = ""):
+        """``design TD-002`` is refused as one that nothing lets the press take; ``old`` is TD-001 archived."""
+        files = {"ledger/README.md": ledger(), "ledger/TD-002.md": two}
+        files["ledger/archive/TD-001.md" if old else "ledger/TD-001.md"] = old or one
+        led = W.Ledger("ledger", files, v2=True)
+        with self.assertRaisesRegex(L.Refused, "nothing sends it back to design"):
+            W.plan_design(led, "TD-002", by="pat", resolve=resolve, today=TODAY)
+
+    def test_design_asks_whether_the_entry_itself_is_pickable(self):
+        self.not_sent_back(entry(1, "**Kind:** build\n"),
+                           entry(2, "**Kind:** build\n**Blocked by:** until 2099-01-01\n"))
+
+    def test_design_does_not_count_an_archived_blocker_as_one_still_open(self):
+        self.not_sent_back("", entry(2, "**Kind:** design-first\n**Blocked by:** TD-001\n"),
+                           old=entry(1).replace("Open", "Resolved"))
+
+    def test_design_does_not_read_another_repos_blocker_as_the_open_entry_of_its_number(self):
+        self.not_sent_back(entry(1), entry(2, "**Kind:** design-first\n**Blocked by:** other#TD-001\n"),
+                           resolve=lambda item: ("archived", ""))
+
     def test_a_covered_part_with_a_step_alone_is_refused_for_its_step(self):
         parent = entry(1, "**Blocked by:** decision (pat)\n", "\n**Ask:** Build it?\n\n**Covers:** TD-002\n")
         part = entry(2, "**Part of:** TD-001\n**Blocked by:** step (pat)\n", "\n**Step:** Send it.\n")
