@@ -224,6 +224,19 @@ class PutBack(Repo):
         self.assertEqual(got["paths"], ["ledger/README.md"])
         self.assertEqual(self.read("ledger/README.md"), head["ledger/README.md"].replace(OLD, NEW))
 
+    def test_base_is_read_and_nothing_is_checked_against_it(self):  # TD-452
+        head = self.move(self.THEN, "TD-011")
+        lay(self.work, head)
+        lay(self.tmp / "then", self.THEN)
+        lay(self.tmp / "now", self.THEN)
+        argv = ["take-board", "--put-back", "--ledger", "ledger", "--board", "user_attention", "--then",
+                str(self.tmp / "then"), "--now", str(self.tmp / "now"), "--moved-from", NEW, "--plan"]
+        plain = self.run_(*argv)
+        # a base holding none of the ledger's entries: a gated write would judge against it
+        lay(self.tmp / "base", {"ledger/README.md": README})
+        self.assertEqual(self.run_(*argv, "--base", str(self.tmp / "base/ledger")), plain)
+        self.assertIn("unusable", self.run_(*argv, "--base", str(self.tmp / "none"), code=2))
+
     def test_an_entry_archived_on_the_default_branch_goes_back_archived(self):
         head = self.move(self.THEN, "TD-011")
         gone = entry("TD-001", owner="person").replace("**Status:** Open", "**Status:** Resolved 2026-01-10")

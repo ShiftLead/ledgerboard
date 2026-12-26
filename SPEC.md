@@ -2993,8 +2993,10 @@ blocks an unrelated write. Every ℹ the write brings, and `cross-repo`, is a no
 it is on an entry the write changed or on another (v4.0): an `archive` that ends an entry's last blocker prints that
 entry's `blockers-archived`. A flag the ledger before the write had is not printed again.
 What the consumer judges beside it (the id against its counter, a wait written in prose, a blocker in a repo it
-read) it judges on the `--plan`. Every write but `fmt`, `migrate-body`, `split` and `relink` is gated; those four run no
-`gate()`, so they take no `--base` (a usage error, exit 2).
+read) it judges on the `--plan`. Every write but `fmt`, `migrate-body`, `split`, `relink` and `take-board --put-back`
+is gated; those five run no `gate()`. The first four take no `--base` (a usage error, exit 2). `take-board --put-back`
+takes it, since `take-board` without `--put-back` is gated: it reads the ledger given, refusing one it cannot use as any
+write does, and checks nothing against it.
 
 A ledger write prints the paths it changed, or one JSON object with `--json` (`subject` is null: a ledger edit has
 no commit subject of its own, so the caller names its commit). `--plan` prints the changes as JSON (each path and

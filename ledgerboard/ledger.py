@@ -54,7 +54,7 @@
     python3 -m ledgerboard.ledger check-build TD-n --gate "event (x)" --wrong broken|impossible|waited|unwritten
                                        --by HOST --id TD-m [--evidence E] [--take NONCE] [--owner O]
         every command: [--ledger PATH] [--resolved FILE] [--today D] [--json]; every write: [--plan];
-        a gated write (every write but fmt, migrate-body, split and relink): [--base PATH]
+        a gated write (every write but fmt, migrate-body, split, relink and take-board --put-back): [--base PATH]
 
 A report reads a v1 ledger file or a v2 directory through ``load()``; a write takes a v2 directory and
 refuses a v1 file (*split first*). Every write reads the files, applies the module's edit
@@ -69,7 +69,9 @@ checked against one base: ``--base`` (the ledger where the change started, a v1 
 as the caller reads it from its default branch), else the ledger as it stands. So a fault already there
 never blocks an unrelated write. ``cross-repo`` and every ℹ the write brings, on an entry it changed or on
 another, are notes, never refusals.
-``fmt``, ``migrate-body``, ``split`` and ``relink`` run no ``gate()``, so they take no ``--base``.
+``fmt``, ``migrate-body``, ``split``, ``relink`` and ``take-board --put-back`` run no ``gate()``. The first four
+take no ``--base``. ``take-board --put-back`` takes it, as ``take-board`` does: it reads the ledger given, refusing
+one it cannot use, and checks nothing against it.
 
 An id is ``<PREFIX>-<n>`` (v4.0, SPEC *An entry's id*), written ``TD-n`` here: typed in any case, with any prefix
 the ledger lists, and written as its entry's heading spells it.
