@@ -1,4 +1,4 @@
-"""The package's boundary (AGENTS.md *What this repo is*): the module reads no file, and none of the three files
+"""The package's boundary (AGENTS.md *Boundaries*): the module reads no file, and none of the three files
 runs a process or reaches the network. Held by reading each file's source, so a call on a path no test takes is
 still seen: its imports, what it uses of each import, the builtins that need no import, and in the module the
 methods that read through a path or an open file it is passed."""
