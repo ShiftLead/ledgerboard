@@ -132,6 +132,17 @@ class LeftAnswer(unittest.TestCase):
         self.assertIn("**Owner:** grinder\n", new)
 
 
+class LeftWhy(unittest.TestCase):
+    def test_what_is_written_is_read_back(self):
+        for about in (None, "TD-001", "gadgets#TD-7"):
+            with self.subTest(about=about):
+                self.assertEqual(W._left_about(W._left_why(about)), about)
+
+    def test_the_sentence_is_spelled_once(self):
+        source = Path(W.__file__).read_text(encoding="utf-8")
+        self.assertEqual(source.count("It was about"), 1)
+
+
 class LastStep(unittest.TestCase):
     def test_what_waits_on_the_entry_is_printed(self):
         entries = {"TD-001.md": entry(1, header="**Part of:** TD-002\n"), "TD-002.md": entry(2),

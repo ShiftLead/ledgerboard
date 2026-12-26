@@ -1291,6 +1291,17 @@ def plan_design(led: Ledger, tid: str, *, by: str | None = None, session: str | 
 LEFT_FIX = ("Do what the person answered: the answer is in the Log, and what it means is in the Answers.")
 LEFT_DONE = "What the answer asks for is done, or it asks for nothing."
 LEFT_WHY = "The person answered a question after whoever asked it had gone."
+_LEFT_ABOUT = f"{LEFT_WHY} It was about "  # then the entry's id and a period
+
+
+def _left_why(about: str | None) -> str:
+    """The ``Why`` of a left answer's own entry, about entry ``about`` or about none."""
+    return LEFT_WHY if about is None else f"{_LEFT_ABOUT}{about}."
+
+
+def _left_about(why: str) -> str | None:
+    """The entry ``_left_why()``'s sentence says the question was about, None where it names none."""
+    return why[len(_LEFT_ABOUT):-1] if why.startswith(_LEFT_ABOUT) and why.endswith(".") else None
 
 
 def _build_owner(led: Ledger) -> str | None:
@@ -1377,8 +1388,7 @@ def plan_left_answer(led: Ledger, person: str, question: str, words: str, *, abo
     fields = [("Priority", "Medium"), ("Type", "debt"), ("Kind", "build")]
     if owner or (owner := _build_owner(led)):
         fields.append(("Owner", owner))
-    why = LEFT_WHY if about is None else f"{LEFT_WHY} It was about {about}."
-    new = plan_new(led, tid, title, fields, [("Why", why), ("Fix", LEFT_FIX), ("Done when", LEFT_DONE)],
+    new = plan_new(led, tid, title, fields, [("Why", _left_why(about)), ("Fix", LEFT_FIX), ("Done when", LEFT_DONE)],
                    take=take, base=base, resolve=resolve, today=day)
     path, entry = next(iter(new.changes.items()))
     out = answered(entry, True, asked)
@@ -2196,9 +2206,7 @@ def _remake_left_answer(led: Ledger, head: Ledger, tid: str, day: str, also: dic
     about = title = None
     if old is None:
         title = entries(text)[0]["title"]
-        why = _words(sections.get("why")) or ""
-        if why.startswith(f"{LEFT_WHY} It was about ") and why.endswith("."):
-            about = why[len(f"{LEFT_WHY} It was about "):-1]
+        about = _left_about(_words(sections.get("why")) or "")
     return plan_left_answer(led, person, _question_file(fields, sections), rec["label"], about=about or
                             (None if old is None else tid), tid=tid, title=title, take=fields.get("id take"),
                             owner=fields.get("owner"), resolve=resolve, today=day)
