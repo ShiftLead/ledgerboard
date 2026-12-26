@@ -228,6 +228,23 @@ class Migrate(unittest.TestCase):
             with self.assertRaisesRegex(L.Refused, "opens another bold run", msg=para):
                 L.migrate_body(entry(f"**Why:** a.\n\n{para}"))
 
+    def test_what_stands_around_the_closer_says_whether_it_opens_bold(self):  # TD-436
+        opens = [(f"Step {last}", ".") for last in (" ", "\t", "(", "[", "{")]  # whatever follows
+        opens += [(f"Step{last}", after) for last in ",:.)]}%-\"" for after in ("a", "1")]  # before a letter or digit
+        closes = [("Step ", ""), ("Step ", " a"), ("Step(", "\ta")]  # nothing, or whitespace, follows
+        closes += [(f"Step{last}", after) for last in "s1" for after in ("a", "1", ".", "(")]
+        closes += [(f"Step{last}", after) for last in ",:.)]}>%-\"" for after in (".", "(")]
+        for want, cases in ((True, opens), (False, closes)):
+            for bold, after in cases:
+                self.assertIs(L._closer_opens(bold, after, f"{after} b**"), want, (bold, after))
+
+    def test_a_closer_with_no_later_bold_in_its_paragraph_opens_none(self):  # TD-436
+        for bold, after in (("Step ", "14"), ("Step (", "14"), ("Step:", "14")):
+            self.assertFalse(L._closer_opens(bold, after, f"{after} tests.\nMore."), bold)
+        for tail in ("", "\n\nSee **this**."):  # a later `**` in the next paragraph is not the closer's
+            self.assertEqual(L.migrate_body(entry(f"**Why:** a.\n\n**Measured: **14 tests.{tail}")),
+                             entry(f"**Why:** a.\n\n**Measured:**14 tests.{tail}"), tail)
+
     def test_a_comment_in_a_label_is_refused(self):
         with self.assertRaises(Refused):
             L.migrate_body(entry("**Why:** a.\n\n**Done <!-- c --> when** b."))

@@ -319,6 +319,124 @@
    ]
   }
  },
+ "a mark ahead of the question's line": {
+  "verdict": {
+   "carve_out": false,
+   "events": [],
+   "flags": [],
+   "review": [
+    [
+     "person-bytes",
+     "the head is not what the ask writes, byte for byte: docs/ledger/TD-001.md"
+    ]
+   ]
+  }
+ },
+ "a mark that is not the Log's last line": {
+  "verdict": {
+   "carve_out": false,
+   "events": [],
+   "flags": [],
+   "review": [
+    [
+     "person-bytes",
+     "the head is not what the ask writes, byte for byte: docs/ledger/TD-001.md"
+    ]
+   ]
+  }
+ },
+ "a mark the base's entry already holds": {
+  "verdict": {
+   "carve_out": false,
+   "events": [],
+   "flags": [],
+   "review": [
+    [
+     "person-refused",
+     "the writer refuses it: TD-001 already holds 'asked by the stage record: 11aa'"
+    ]
+   ]
+  }
+ },
+ "a mark whose nonce holds a space": {
+  "verdict": {
+   "carve_out": false,
+   "events": [],
+   "flags": [],
+   "review": [
+    [
+     "person-bytes",
+     "the head is not what the ask writes, byte for byte: docs/ledger/TD-001.md"
+    ]
+   ]
+  }
+ },
+ "a marked question": {
+  "a byte changed": {
+   "docs/ledger/TD-001.md": "person-bytes"
+  },
+  "a file beside them": "person-bytes",
+  "a file outside the ledger": "person-bytes",
+  "verdict": {
+   "carve_out": true,
+   "events": [],
+   "flags": [],
+   "review": []
+  }
+ },
+ "a marked question asked again after Not clear, the first mark held": {
+  "a byte changed": {
+   "docs/ledger/TD-001.md": "person-bytes"
+  },
+  "a file beside them": "person-bytes",
+  "a file outside the ledger": "person-bytes",
+  "verdict": {
+   "carve_out": true,
+   "events": [],
+   "flags": [],
+   "review": []
+  }
+ },
+ "a marked question that covers a part": {
+  "a byte changed": {
+   "docs/ledger/TD-001.md": "person-bytes",
+   "docs/ledger/TD-002.md": "person-bytes"
+  },
+  "a file beside them": "person-bytes",
+  "a file outside the ledger": "person-bytes",
+  "verdict": {
+   "carve_out": true,
+   "events": [],
+   "flags": [],
+   "review": []
+  }
+ },
+ "a marked question that covers a part, the part left ungated": {
+  "verdict": {
+   "carve_out": false,
+   "events": [],
+   "flags": [],
+   "review": [
+    [
+     "person-bytes",
+     "the head is not what the ask writes, byte for byte: docs/ledger/TD-002.md"
+    ]
+   ]
+  }
+ },
+ "a marked question with a list and an In full: bullet": {
+  "a byte changed": {
+   "docs/ledger/TD-001.md": "person-bytes"
+  },
+  "a file beside them": "person-bytes",
+  "a file outside the ledger": "person-bytes",
+  "verdict": {
+   "carve_out": true,
+   "events": [],
+   "flags": [],
+   "review": []
+  }
+ },
  "a note closed a day short of 30": {
   "verdict": {
    "carve_out": false,
@@ -367,6 +485,19 @@
     [
      "person-note",
      "the head does not hold the note 2025-12-01-0123abcd closed, once"
+    ]
+   ]
+  }
+ },
+ "a note in other words": {
+  "verdict": {
+   "carve_out": false,
+   "events": [],
+   "flags": [],
+   "review": [
+    [
+     "person-bytes",
+     "the head is not what the ask writes, byte for byte: docs/ledger/TD-001.md"
     ]
    ]
   }
@@ -463,6 +594,19 @@
    "review": []
   }
  },
+ "a question asked again with no mark, the first mark held": {
+  "a byte changed": {
+   "docs/ledger/TD-001.md": "person-bytes"
+  },
+  "a file beside them": "person-bytes",
+  "a file outside the ledger": "person-bytes",
+  "verdict": {
+   "carve_out": true,
+   "events": [],
+   "flags": [],
+   "review": []
+  }
+ },
  "a question in place of an answered one, of another person": {
   "a byte changed": {
    "docs/ledger/TD-001.md": "person-bytes"
@@ -512,6 +656,19 @@
     [
      "person-release",
      "the question leaves out TD-002, which TD-001's question covers: a release is a session's work, and takes ordinary review"
+    ]
+   ]
+  }
+ },
+ "a second new note ahead of the mark": {
+  "verdict": {
+   "carve_out": false,
+   "events": [],
+   "flags": [],
+   "review": [
+    [
+     "person-bytes",
+     "the head is not what the ask writes, byte for byte: docs/ledger/TD-001.md"
     ]
    ]
   }
@@ -1014,6 +1171,19 @@
    ]
   }
  },
+ "an entry filed with a step behind another gate": {
+  "a byte changed": {
+   "docs/ledger/TD-002.md": "person-bytes"
+  },
+  "a file beside them": "person-bytes",
+  "a file outside the ledger": "person-bytes",
+  "verdict": {
+   "carve_out": true,
+   "events": [],
+   "flags": [],
+   "review": []
+  }
+ },
  "an entry filed with no step and no question": {
   "verdict": {
    "carve_out": false,
@@ -1125,6 +1295,19 @@
    "events": [],
    "flags": [],
    "review": []
+  }
+ },
+ "two marks": {
+  "verdict": {
+   "carve_out": false,
+   "events": [],
+   "flags": [],
+   "review": [
+    [
+     "person-bytes",
+     "the head is not what the ask writes, byte for byte: docs/ledger/TD-001.md"
+    ]
+   ]
   }
  }
 }

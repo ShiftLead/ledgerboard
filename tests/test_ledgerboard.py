@@ -1213,6 +1213,13 @@ class EntryWriters(unittest.TestCase):  # v2.2: one entry's canonical form (ledg
         names = [p.strip() for p in sig.split(",") if p.strip() != "*"]
         self.assertEqual(names, list(inspect.signature(L.edit_item).parameters))
 
+    def test_the_spec_names_every_person_kind(self):  # TD-454
+        spec = (ROOT / "SPEC.md").read_text(encoding="utf-8")
+        source = (ROOT / "ledgerboard" / "ledger.py").read_text(encoding="utf-8")
+        returned = set(re.findall(r'"(person-[a-z-]+)"', source))
+        self.assertIn("person-scope", returned)
+        self.assertEqual(sorted(k for k in returned if f"`{k}`" not in spec), [])
+
     def test_the_spec_names_every_kind_subject_kind_returns(self):  # TD-183
         spec = (ROOT / "SPEC.md").read_text(encoding="utf-8")
         sentence = re.search(r"`subject_kind\(\)` names a subject (.*?)\.\n", spec, re.S).group(1)
@@ -1756,6 +1763,18 @@ class CoversClosedOnADirBoard(unittest.TestCase):  # TD-281: SPEC *Reading a boa
             with self.subTest(words=words):
                 self.assertIn(words, spec)
         self.assertIn("`archive/` or carrying a ``Closed:`` outside it", L.covers.__doc__)
+
+
+class VersionsNameTheMove(unittest.TestCase):  # TD-455: what a consumer acts on when a repo moves
+    def test_versions_names_the_move_putting_it_back_and_its_merge_check(self):
+        spec = (ROOT / "SPEC.md").read_text(encoding="utf-8")
+        versions = spec[spec.index("\n## Versions\n"):spec.index("\n## Appendix: grammar\n")]
+        kinds = ["tripwire-applied", "tripwire-found", "tripwire-road", "tripwire-covered", "tripwire-move",
+                 "tripwire-unanswered", "gate-no-sentence", "gate-no-lift", "gate-person-unknown", "gate-second",
+                 "move-back", "move-from", "move-board", "move-board-line", "move-log", "move-behind"]
+        names = ["take-board", "move_preamble()", "Moved from:", "Asks again:", "--put-back", "moved_since()",
+                 "moved_behind()", "tripwire()", "uncovered_decisions()", *kinds]
+        self.assertEqual([n for n in names if f"`{n}" not in versions and f" {n}`" not in versions], [])
 
 
 class VersionsNameOnlyTakeableReleases(unittest.TestCase):  # TD-285: v3.1 was never tagged; v3.2 carries it

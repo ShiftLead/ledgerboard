@@ -239,6 +239,7 @@ class Ids(unittest.TestCase):
             self.assertEqual(L.context_refs(ctx), ["TD-2", "SL-3"])
             self.assertEqual(L.context_refs("acme/tools#LB-4"), ["acme/tools#LB-4"])
         self.assertEqual(L.title_problems("Hash it with SHA-256 as LB-4 says"), [])
+        self.assertEqual(len(L.title_problems("Do what acme/tools#LB-4 says")), 1)  # by shape, no scope
         with L.prefixed(("SL",)):
             self.assertEqual(len(L.title_problems("Do what SL-3 says")), 1)
 
