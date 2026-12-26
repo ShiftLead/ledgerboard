@@ -81,7 +81,7 @@ it (cadence.md §7.10.1).
 - Public repo: fixtures are invented, never copied from a real repo's ledger or board; no person's or machine's name, and no private repo's contents or internal paths, in code, comments or fixtures — no test can judge it: whether a text is invented or private is a reader's call, and a list of names to refuse would publish them
 - A format change is a PR here (spec, code and fixtures together), then a release, then each consumer's vendor PR, agent-cadence first, then ShiftLead's sync PR — no test can judge it: whether a change is to the format is a reader's call, and the later steps happen after the merge
 - A consumer's copy is never edited in place: `fixtures/run.py --check-header`, which the consumer runs, refuses an edited one — `tests/test_ledgerboard.py`
-- `fixtures/run.py` runs no git: `release.sh` pipes it what git tracks — TD-501
+- `fixtures/run.py` runs no git: `release.sh` pipes it what git tracks — `tests/test_boundary.py`
 - No second parser: every reader and writer of a ledger or board calls the `ledgerboard` package (README) — no test here can judge it: it binds code this repo does not hold
 
 Three named exceptions to knowing no consumer: the release header's SYNCED FILE line names agent-cadence as the
