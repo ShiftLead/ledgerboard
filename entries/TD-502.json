@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-502",
+ "holder": null,
  "branch": "build-td-502",
  "pr": 892,
  "entered_at": "2026-12-26T15:32:03Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "1a273e61da975065822d515eb543746737905abb",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "1a273e61da975065822d515eb543746737905abb",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
    },
    "at": "2026-12-26T15:32:03Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 1a273e61. Done when is met: no message in the package names a consumer's command, and tests/test_boundary.py lists no ao use. On the head the suite (941 tests) and the fixtures (633) pass; with main's module put back, move/expected.json and the boundary test both fail. Two minor findings, both also raised by the earlier review. (1) minor: SPEC.md:4742, the new v4.3 note has no blank line before it, unlike the other version notes, so it renders as one paragraph with the TD-498 note. (2) minor: ledgerboard/__init__.py:13376, 'its entry is acme/app#TD-7, another repo's: file it in that repo's ledger' can read as filing the entry, which already exists there; 'file the item' would be plain. The earlier review's third finding, long unwrapped lines, is not counted: both files already hold many longer ones.",
+   "by": "ao-ledgerboard-protected-read-td-502",
+   "to": "merge",
+   "head": "1a273e61da975065822d515eb543746737905abb",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-502",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-26T15:32:30Z",
+    "ended": "2026-12-26T15:37:54Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 179135,
+      "cache_write": 53308,
+      "input": 8,
+      "output": 2181,
+      "turns": 4,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.5059
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
+   },
+   "at": "2026-12-26T15:37:54Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-502": {}
  },
  "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "1a273e61da975065822d515eb543746737905abb",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
