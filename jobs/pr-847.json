@@ -9,19 +9,23 @@
  "holder": null,
  "branch": "audit-lb-grind-docs-audit-filing",
  "pr": 847,
- "entered_at": "2026-12-26T13:18:30Z",
+ "entered_at": "2026-12-26T13:19:10Z",
  "counts": {
   "build:work-pushed": 1,
   "review:ship": 1
  },
  "moves": 2,
  "offers": 0,
- "waits": null,
+ "waits": "merging",
  "verdicts": {
   "review": {
    "head": "3710b4999cab84c379b17466a368b5fb119da86b",
    "stage": "review",
    "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "3710b4999cab84c379b17466a368b5fb119da86b",
+   "passed": true
   }
  },
  "history": [
@@ -42,7 +46,21 @@
    "to": "protected-read",
    "head": "3710b4999cab84c379b17466a368b5fb119da86b",
    "at": "2026-12-26T13:18:30Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "passed: nothing for this stage to read",
+   "by": "home",
+   "to": "merge",
+   "head": "3710b4999cab84c379b17466a368b5fb119da86b",
+   "at": "2026-12-26T13:19:10Z"
   }
  ],
- "closed_at": null
+ "closed_at": null,
+ "merging": {
+  "head": "3710b4999cab84c379b17466a368b5fb119da86b",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
