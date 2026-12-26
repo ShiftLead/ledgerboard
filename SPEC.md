@@ -3260,9 +3260,9 @@ or whose ledger has the lines, needs no `--board`.
 - **Two people's gates** are parted (`part_gates()`): the first stays, and each other person's becomes an entry `Part
   of` it, `<title> (asked of <person>)`, with the entry's Ask, Context, Recommended, Caveats, Lifts and Answers (its
   title where it has no Ask; with no Lifts, those of a question's own entry, below; with no Answers, the plain
-  answers below), `Kind: build` with the `Owner` most
-  build entries have, the question's Fix and Done when (below), and the Log note `parted from TD-n, which carried two people's gates`, with a second, `offers
-  the plain answers, none being written on the entry it was parted from`, where it was given them. The part's `gate added`
+  answers below), `Kind: build` with the `Owner` most build entries have, the question's Fix and Done when (below), and
+  the Log note `parted from TD-n, which carried two people's gates`, with a second, `offers the plain answers, none
+  being written on the entry it was parted from`, where it was given them. The part's `gate added`
   is dated as the gate was last added or asked again (else the entry's `Added`), so what was said on it since is not
   older than it. A *Not yet* that stands on the gate goes with its `kept waiting` line, under the date it has, so a reply
   given before it leaves the part's `Asks again:` standing. The first entry loses that gate and logs `parted: <gate> is asked on TD-m`. Each is printed for the
@@ -3373,8 +3373,9 @@ holds the item's context, anything of the item that has no other place, and the 
   having had none or none an entry can offer, offers the **plain answers**: the gate sweep's `Go | Not yet`, with
   `Lifts: Go`, since a `decision` a pull request adds needs an answer that lifts it (*A gate a pull request adds*).
   The person may still answer it in their own words.
-- A **check on a day** is `Kind: build`, with the `Owner` most build entries have, its Fix *Make this check: <the item's words>*, its Done when *The check is
-  made, and what it found is in the Log or in an entry of its own*; a reply on it is a note.
+- A **check on a day** is `Kind: build`, with the `Owner` most build entries have, its Fix *Make this check: <the
+  item's words>*, its Done when *The check is made, and what it found is in the Log or in an entry of its own*; a reply
+  on it is a note.
 
 `take-board` can be run again, each run taking what is left. It exits 1 while an item is **listed** (printed with why):
 another repo's, to hand there with `ao td add --repo`; an item whose `Decided` does not read as an answer, for the session
