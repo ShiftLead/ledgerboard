@@ -5,18 +5,25 @@
  "object": "863",
  "team": "lb-grind",
  "flow": null,
- "stage": "review",
- "holder": "ao-ledgerboard-review-job-pr-863",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "audit-lb-grind-code-audit",
  "pr": 863,
- "entered_at": "2026-12-26T18:15:28Z",
+ "entered_at": "2026-12-26T18:18:13Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "79fa4e2d65ea975b598169cc842008e0c0f9eff4",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -26,6 +33,15 @@
    "to": "review",
    "head": "79fa4e2d65ea975b598169cc842008e0c0f9eff4",
    "at": "2026-12-26T18:15:28Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 79fa4e2d. Both defects reproduced by running the writers: TD-475 (parts two gates, renumbers the parent, take-board files a second entry asking the same question) and TD-477 (left-answer with an answer label holding a bar writes Go | Not yet). The cited lines of TD-475 to TD-480 match the code at the head; ledger.py --check gives 0 errors; none of the ids is on main. Two minor findings. (1) minor: TD-475's third finding names moved_since() as a copy of the gate pattern, but its Location leaves that function out; and its Fix says to use LOG_PERSON_GATE, which has no group for the name that _Move.person_of() captures, so that reader needs more than the constant. (2) minor: TD-478's Fix has _rename_covers() use the shared split, but that function rewrites each id in place by its position around comments, so the shared function must give positions as well as ids; the Fix does not say so.",
+   "by": "ao-ledgerboard-review-job-pr-863",
+   "to": "protected-read",
+   "head": "79fa4e2d65ea975b598169cc842008e0c0f9eff4",
+   "at": "2026-12-26T18:18:13Z"
   }
  ],
  "closed_at": null
