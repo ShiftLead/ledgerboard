@@ -4,15 +4,21 @@ still seen: its imports, what it uses of each import, the builtins that need no 
 methods that read through a path or an open file it is passed. A file in any folder of the package is held to the
 same, and none imports the package by its name, so the same bytes load at top level and as a subpackage.
 
+And no consumer is named in the package's code but where ``NAMED`` lists it (TD-500). Its names, its strings and
+the release header's SYNCED FILE line are read; other comments, docstrings and a rule's citation are not. So a
+consumer's words that hold no name, as ``MACHINE_LINE_RES`` and ``STAMP_LINES`` do, are not seen here.
+
 ``fixtures/run.py`` is held too, to running no process, so no git (TD-501): read the same way, its imports and what
 it uses of each against a list of its own."""
 
 import ast
 import importlib
+import re
 import sys
 import tempfile
 import types
 import unittest
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -51,6 +57,74 @@ RUNNER_ALLOWED = {
     "inspect": {"signature"}, "shutil": {"copytree", "rmtree"}, "sys": {"exit", "modules", "stderr", "stdin", "stdout"},
     "os": {"chdir", "chmod", "fdopen", "fsencode", "getcwd", "lstat", "replace", "sep", "umask", "unlink", "walk"},
 }
+
+# The consumers' names: ShiftLead, its Python package and its `ao` command; agent-cadence and "the cadence".
+CONSUMER = re.compile(r"shift[-_ ]?lead|sessionorc|cadence|(?<![A-Za-z])ao(?![A-Za-z])", re.IGNORECASE)
+CITATION = re.compile(r"\bcadence\.md §\d+(?:\.\d+)*")  # a rule cited by number
+# Each use of one that is there, by file: the text that holds the name, and how many strings (or header lines) hold
+# it, or ANY for a name of the code, used as often as the code likes. A listed text that reads as a name is only the
+# whole of a name or string, never a part of one. Each is an exception AGENTS.md names, or a break with its entry.
+NAMED = {
+    "__init__.py": {
+        "canonical copy: ShiftLead/ledgerboard": 1,  # the release header: this repo, and who vendors it
+        "(vendored by agent-cadence as": 1,
+        "^shiftlead: (?:board|answer) ": 1,  # the insert subjects from before ledgerboard
+        r"^shiftlead: board decide ": 1,
+        "CADENCE_FIELDS": ANY,  # the cadence's header fields
+        "the cadence's own field": 1,
+        "cadence/ledger-ids": 1,  # the id counter's branch
+        "`ao td add --repo`": 1,  # TD-502, a break
+    },
+    "board.py": {"canonical copy: ShiftLead/ledgerboard": 1, "(vendored by agent-cadence as": 1},
+    "ledger.py": {
+        "canonical copy: ShiftLead/ledgerboard": 1,
+        "(vendored by agent-cadence as": 1,
+        "CADENCE_FIELDS": ANY,
+        "cadence": 1,  # field_summary()'s `defined_by`
+    },
+}
+
+
+def words_of(source: str) -> list[tuple[int, str, bool]]:
+    """Each name and string of ``source``'s code, and its SYNCED FILE line: its line, its text and whether it is a
+    name. Docstrings are left out."""
+    words = [(n, line, False) for n, line in enumerate(source.splitlines(), 1) if line.startswith("# SYNCED FILE")]
+    docstrings = set()
+    for node in ast.walk(ast.parse(source)):  # a parent is walked before its children
+        if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+            if ast.get_docstring(node) is not None:
+                docstrings.add(node.body[0].value)
+        if isinstance(node, ast.Constant):
+            if isinstance(node.value, (str, bytes)) and node not in docstrings:
+                words.append((node.lineno, str(node.value), False))
+            continue
+        # every other identifier a node holds: a name, an attribute, a definition, an argument, an import
+        for _, value in ast.iter_fields(node):
+            for item in value if isinstance(value, list) else [value]:
+                if isinstance(item, str):
+                    words.append((getattr(node, "lineno", 0), item, True))
+    return words
+
+
+def named(file: str, source: str, listed: dict) -> list[str]:
+    """Where ``source``, as the package's ``file``, names a consumer beyond ``listed``, and each of ``listed`` that
+    it no longer holds as often as listed."""
+    found, held = [], Counter()
+    for line, word, is_name in words_of(source):
+        rest = word if is_name else CITATION.sub("", word)
+        for text, count in listed.items():
+            if is_name and count is not ANY:
+                continue
+            if (word == text) if text.isidentifier() else (text in rest):
+                held[text] += 1
+                rest = rest.replace(text, " ")
+        if CONSUMER.search(rest):
+            found.append(f"{file}:{line}: names a consumer: {' '.join(rest.split())[:100]}")
+    for text, count in listed.items():
+        if not held[text] if count is ANY else held[text] != count:
+            found.append(f"{file}: {text!r} is listed {'' if count is ANY else f'{count} time(s) '}"
+                         f"and found {held[text]}")
+    return found
 
 
 def files_of(package: Path) -> set[str]:
@@ -128,16 +202,20 @@ def runner_outside(source: str) -> list[str]:
     tree = ast.parse(source)
     parent = {child: node for node in ast.walk(tree) for child in ast.iter_child_nodes(node)}
     for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom):  # bound bare, either would pass the checks by attribute below
+            found += [f"{RUNNER}:{node.lineno}: from {node.module} import {a.name}" for a in node.names
+                      if (node.module, a.name) in {("importlib", "import_module"), ("sys", "modules")}]
         if not isinstance(node, ast.Attribute):
             continue
         used, up = ast.unparse(node), parent[node]
-        if node.attr in {"os", "subprocess"}:  # a loaded module's own import of it
+        # These are matched by the attribute's name, so under an alias or through a loaded module too.
+        if node.attr in {"os", "_os", "subprocess"}:  # a loaded module's own import of it
             found.append(f"{RUNNER}:{node.end_lineno}: {used}")
         # sys.modules only to put the loaded package in, never to take a module out
-        if used == "sys.modules" and not (isinstance(up, ast.Subscript) and isinstance(up.ctx, ast.Store)):
+        if node.attr == "modules" and not (isinstance(up, ast.Subscript) and isinstance(up.ctx, ast.Store)):
             found.append(f"{RUNNER}:{node.end_lineno}: {used} read")
         # import_module only for a part of the package under test
-        if used == "importlib.import_module" and not (
+        if node.attr == "import_module" and not (
                 isinstance(up, ast.Call) and up.args and ast.unparse(up.args[0]).startswith("f'{L.__name__}.")):
             found.append(f"{RUNNER}:{node.end_lineno}: {used} of another module")
     return found
@@ -225,7 +303,50 @@ class Boundary(unittest.TestCase):
             "import asyncio", "import multiprocessing", "exec('import subprocess')", "__import__('subprocess')",
             "import importlib; importlib.import_module('subprocess')",
             "import importlib; load = importlib.import_module; load(path)", "import sys; sys.modules['os']",
-            "path.os.system('git ls-files')", "path.subprocess.run(['git'])"))
+            "path.os.system('git ls-files')", "path.subprocess.run(['git'])",
+            "from importlib import import_module; import_module('subprocess').run(['git'])",
+            "from importlib import import_module as load; load('subprocess').run(['git'])",
+            "from sys import modules; modules['os'].system('git ls-files')",
+            "from sys import modules as loaded; loaded['os'].system('git ls-files')",
+            "import importlib as il; il.import_module('subprocess').run(['git'])",
+            "import sys as system; system.modules['os'].system('git ls-files')",
+            "path.sys.modules['os'].system('git ls-files')", "path._os.system('git ls-files')"))
+
+    def test_the_package_names_no_consumer_but_where_listed(self):
+        self.assertLessEqual(set(NAMED), set(ALLOWED))
+        for file in ALLOWED:
+            with self.subTest(file=file):
+                self.assertEqual(named(file, self.source(file), NAMED.get(file, {})), [],
+                                 "a consumer's name in the package (AGENTS.md): take it out, or list it in NAMED "
+                                 "with the exception AGENTS.md names or the entry that files it")
+
+    def test_a_new_use_of_a_consumer_name_is_refused(self):
+        for file, listed in NAMED.items():
+            for code in ('x = "ShiftLead"', 'x = "run `ao msg`"', 'x = f"{x} agent-cadence"', 'x = b"sessionorc"',
+                         'x = "cadence.md §2.1 of the cadence"', "shiftlead_home = 1", "x.cadence_dir = 1",
+                         "def ao_send(): pass", "def f(shift_lead): pass", "f(cadence=1)", "import shiftlead",
+                         "CADENCE_FIELDS_OF_SHIFTLEAD = 1", "# SYNCED FILE: vendored by ShiftLead"):
+                with self.subTest(file=file, code=code):
+                    self.assertTrue(any("names a consumer" in p for p in named(file, code, listed)))
+
+    def test_a_second_use_of_a_listed_string_is_refused(self):
+        for file, listed in NAMED.items():
+            source = self.source(file)
+            for text, count in listed.items():
+                if count is not ANY and not text.startswith(("canonical", "(vendored", "^")):
+                    with self.subTest(file=file, text=text):
+                        self.assertTrue(any(repr(text) in p for p in named(file, f"{source}x = {text!r}\n", listed)))
+
+    def test_a_comment_a_docstring_and_a_citation_are_left_out(self):
+        source = ('# ShiftLead\n"""ShiftLead"""\ndef f():\n    """agent-cadence"""\n'
+                  'x = "see cadence.md §2.12"  # ao\n')
+        self.assertEqual(named("x.py", source, {}), [])
+
+    def test_a_listed_use_that_is_gone_is_refused(self):
+        for file, listed in NAMED.items():
+            for text in listed:
+                with self.subTest(file=file, text=text):
+                    self.assertTrue(any(repr(text) in p for p in named(file, "", listed)))
 
 
 if __name__ == "__main__":

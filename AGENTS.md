@@ -77,17 +77,21 @@ it (cadence.md §7.10.1).
 - The writers read and write only the files they are given, never the machine roster on their own — `tests/test_writer_files.py`
 - The module's edits and the writers never run the person-text check themselves; the caller does (SPEC *Which writes a writer checks*) — `tests/test_person_text.py`
 - The package is those three files, which import each other relatively, so the same bytes load as a top-level package and as a subpackage — `tests/test_boundary.py`
-- No logic in the package knows either consumer, but for the exceptions below — TD-500
+- No logic in the package knows either consumer, but for the exceptions below — `tests/test_boundary.py`
 - Public repo: fixtures are invented, never copied from a real repo's ledger or board; no person's or machine's name, and no private repo's contents or internal paths, in code, comments or fixtures — no test can judge it: whether a text is invented or private is a reader's call, and a list of names to refuse would publish them
 - A format change is a PR here (spec, code and fixtures together), then a release, then each consumer's vendor PR, agent-cadence first, then ShiftLead's sync PR — no test can judge it: whether a change is to the format is a reader's call, and the later steps happen after the merge
 - A consumer's copy is never edited in place: `fixtures/run.py --check-header`, which the consumer runs, refuses an edited one — `tests/test_ledgerboard.py`
 - `fixtures/run.py` runs no git: `release.sh` pipes it what git tracks — `tests/test_boundary.py`
 - No second parser: every reader and writer of a ledger or board calls the `ledgerboard` package (README) — no test here can judge it: it binds code this repo does not hold
 
-Three named exceptions to knowing no consumer: the release header's SYNCED FILE line names agent-cadence as the
-vendoring repo; the subject parser still reads the three `shiftlead: …` insert subjects written before ledgerboard
+Four named exceptions to knowing no consumer: the release header's SYNCED FILE line names agent-cadence as the
+vendoring repo (and ShiftLead as the org of this one); the format is the cadence's, so the package names its header
+fields so (`CADENCE_FIELDS`, `defined_by: cadence`, "the cadence's own field"), keeps its id counter on
+`cadence/ledger-ids` and cites `cadence.md` rules by number; the subject parser still reads the three `shiftlead: …` insert subjects written before ledgerboard
 existed; and `take-board` (v4.0, *Moving a repo*) knows by their words the two lines a home wrote on a board about a
 stopped seat or audit. It also moves the two sweep stamps (`Swept:`, `Swept-deep:`) by name.
+The test holds the uses of a consumer's name and lists each; a break it lists carries its entry (TD-502: an `ao`
+command in a `take-board` message). It cannot see a consumer's words that hold no name.
 
 ## Commands
 
