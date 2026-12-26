@@ -2,22 +2,29 @@
  "id": "TD-494",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-494",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-494",
  "pr": 884,
- "entered_at": "2026-12-26T11:00:56Z",
+ "entered_at": "2026-12-26T11:06:07Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:changes-wanted": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "0b5c39c02b4abaf0bfae8e554be2dbe29d1f36bc",
+   "stage": "review",
+   "outcome": "changes-wanted"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
    },
    "at": "2026-12-26T11:00:56Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Read at 0b5c39c0. One line is missing from the map; the rest holds. 1. build-changing: AGENTS.md *Boundaries* leaves out a boundary the design states and a test already holds. SPEC.md:4103 says of the person-text check that \"no writer of this package calls it\" (also SPEC *Which writes a writer checks*, and docs/plans/TD-111-person-text.md D3: `plan_add`, `plan_new`, `plan_edit`, the module's edits and the package's own command lines never call it). That is a rule about what may call what, which is what cadence.md \u00a77.10.1 calls a boundary. tests/test_person_text.py (class TheWritersDoNotCallIt) holds it by reading the three files' source. The Done when asks for a line for each boundary the design states, and the entry is archived as Resolved on that claim. Fix: add a line such as \"The module's edits and the writers never run the person-text check themselves; the caller does (SPEC *Which writes a writer checks*) \u2014 `tests/test_person_text.py`\". 2. minor: fixtures/run.py \"runs no git\" (its docstring at line 21, the comment at 421, and docs/plans/TD-040-fixture-release.md:59) is the same kind of rule and has no line either. I found no test that names it. Add a line ending with an entry's id, or leave it out on purpose and say why in the pull request. Checked and sound: the gaps TD-497 to TD-500 describe are real. I made each break in its own copy (a file in a new folder, an absolute import inside a function, a clock read, a write to a fixed path, a consumer's name), and the boundary, board writer and package-loading tests passed on all five. The one clock read TD-498 names is the only one in the module. The --check-header test refuses an edited copy, and both consumers' vendor scripts run it. The boundary, instruction-id and board writer tests and all 633 fixtures pass at this head, and cadence/precheck is green on it. I did not run the whole suite myself.",
+   "by": "ao-ledgerboard-review-td-494",
+   "to": "build",
+   "head": "0b5c39c02b4abaf0bfae8e554be2dbe29d1f36bc",
+   "findings": {
+    "all": 2,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-494",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-26T11:01:38Z",
+    "ended": "2026-12-26T11:06:07Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 401689,
+      "cache_write": 104254,
+      "input": 12,
+      "output": 5276,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.0199
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
+   },
+   "at": "2026-12-26T11:06:07Z"
   }
  ],
  "intent": null,
