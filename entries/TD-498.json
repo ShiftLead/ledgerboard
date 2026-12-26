@@ -2,22 +2,29 @@
  "id": "TD-498",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-498",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-498",
  "pr": 886,
- "entered_at": "2026-12-26T12:26:26Z",
+ "entered_at": "2026-12-26T12:31:11Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "c794897e3667b5a1cb93f0d1a68aea4f77bca55d",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
    },
    "at": "2026-12-26T12:26:26Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at c794897e. No build-changing finding. edit_item() refuses a done, decide or reply with no today; every caller in the package, in the pinned agent-cadence merge check and in the installed ShiftLead board module passes one, and none that could pass an empty date reaches it unguarded. The new tests fail against the old module and pass with the change; fixtures pass 633 of 633. minor: the pull request conflicts with main since #885 merged, in tests/test_boundary.py (keep both new tests) and tests/test_instruction_ids.py (the AGENTS.md set must lose both TD-497 and TD-498; taking either side whole is wrong). The rebase before the merge must resolve it. Resolved that way in a scratch copy, those two test files and ruff pass; the full suite was not run on the merged tree.",
+   "by": "ao-ledgerboard-review-td-498",
+   "to": "protected-read",
+   "head": "c794897e3667b5a1cb93f0d1a68aea4f77bca55d",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-498",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-26T12:27:19Z",
+    "ended": "2026-12-26T12:31:11Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 269340,
+      "cache_write": 65356,
+      "input": 10,
+      "output": 3675,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6503
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
+   },
+   "at": "2026-12-26T12:31:11Z"
   }
  ],
  "intent": null,
