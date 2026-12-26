@@ -2,17 +2,18 @@
  "id": "TD-501",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-501",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-501",
  "pr": 891,
- "entered_at": "2026-12-26T15:37:16Z",
+ "entered_at": "2026-12-26T15:43:37Z",
  "counts": {
   "build:work-pushed": 2,
-  "review:changes-wanted": 1
+  "review:changes-wanted": 1,
+  "review:ship": 1
  },
- "moves": 3,
- "offers": 1,
+ "moves": 4,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -20,9 +21,9 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "d6c4a3e4429717b09aa050c0ce39b20913014a15",
+   "head": "254ac913232bc6d7b649399819e548fd56b08d2e",
    "stage": "review",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -152,6 +153,59 @@
     "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
    },
    "at": "2026-12-26T15:37:16Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 254ac913. The three findings of the last review are fixed: the three import forms that got a process past the check, and the `.modules`/`_os` reads, are refused and tested, and the branch merges cleanly with main. The suite (943 tests), the fixtures (633) and ruff pass at this head on the default Python; I did not run them on 3.10 (the precheck is recorded green). Of 36 lines I added to the real runner source to probe the check, every direct process start was refused. 1. minor: `runner_outside()` (tests/test_boundary.py) does not look at what `spec_from_file_location` loads. A line that loads the standard library `subprocess.py` by its path, runs `exec_module` on it and calls `run([\"git\"])` gives no finding, though its docstring says it covers the ways round that the runner's own loading of the package opens. It takes contrived code, which the pull request says it is not proof against, but its only example there is `getattr`. Holding `spec_from_file_location` to the one function that loads the package, or naming this limit in the docstring, would close it.",
+   "by": "ao-ledgerboard-review-td-501",
+   "to": "protected-read",
+   "head": "254ac913232bc6d7b649399819e548fd56b08d2e",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-501",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-26T15:37:45Z",
+    "ended": "2026-12-26T15:43:37Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 265361,
+      "cache_write": 42234,
+      "input": 10,
+      "output": 3788,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.4667
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-6": {
+      "input": 10,
+      "output": 4988,
+      "cache_read": 277915,
+      "cache_write": 59312,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6299
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
+   },
+   "at": "2026-12-26T15:43:37Z"
   }
  ],
  "intent": null,
