@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-455",
+ "holder": null,
  "branch": "build-td-455",
  "pr": 882,
  "entered_at": "2026-12-26T06:58:47Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "691adf936a635ebc36503ca338ccd8046e46217d",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "691adf936a635ebc36503ca338ccd8046e46217d",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
    },
    "at": "2026-12-26T06:58:47Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 691adf936a63. The three notes meet the Done when; the functions, options, kinds and refusals they name match the code at the head, and are in the v4.0 tag. My own run: 928 tests pass, 633 fixtures pass; cadence/precheck passed on this head. Three small findings, none blocking, the same three the earlier read raised, each confirmed here. 1. tests/test_ledgerboard.py, VersionsNameTheMove: names are matched by an opening backtick only, so with `move-board` taken out of the note the check still finds it in `move-board-line` and passes. 2. SPEC.md Versions, \"v4.0 judges a moved ledger\": \"the head alone declares 4\" also describes a ledger new at the head, which uncovered_decisions() does not treat as a move; the full section says so, the note does not. 3. SPEC.md Versions, \"v4.0 moves a repo\": it does not say that migrate-body --moved-from is run before the ledger declares 4; at 4 with no line it is refused. The full section gives the order.",
+   "by": "ao-ledgerboard-protected-read-td-455",
+   "to": "merge",
+   "head": "691adf936a635ebc36503ca338ccd8046e46217d",
+   "findings": {
+    "all": 3,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-455",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-26T06:59:31Z",
+    "ended": "2026-12-26T07:06:57Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 274816,
+      "cache_write": 84314,
+      "input": 10,
+      "output": 2979,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.7891
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
+   },
+   "at": "2026-12-26T07:06:57Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-455": {}
  },
  "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "691adf936a635ebc36503ca338ccd8046e46217d",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
