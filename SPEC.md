@@ -3484,11 +3484,13 @@ and at an archive the live checks that waited, gated by the base's `Live ref:` l
 **What takes ordinary review**, though a writer could make it:
 - **a delegate's answer** no grant of the base ledger covers, over the base entry's `Scope:`;
 - **a question that stands under a `Scope:`** at the head, a new entry's too: only a reviewed pull request gives an
-  entry one (an answer whose asker is gone is written on an entry that has one, which keeps it);
-- **a release**: an `ask` or a `step` that lets a covered part go is a session's work;
+  entry one (`person-scope`; an answer whose asker is gone is written on an entry that has one, which keeps it);
+- **a release**: an `ask` or a `step` that lets a covered part go is a session's work
+  (`person-release`);
 - **an `archive` with no ground**: the base entry holds no answer of the person's to a question (one standing on
   each `decision` it carries, with no `step` beside; or, with no gate left, a `decision` lifted by an answer as the
-  newest of its gates' Log lines), and is no `Kind: design-first` entry whose parts, one at least, are all archived;
+  newest of its gates' Log lines), and is no `Kind: design-first` entry whose parts, one at least, are all archived
+  (`person-archive`);
 - **a `new` with no step and no question**, and `new --unnumbered`;
 - **a board note added, replied to, snoozed or closed by a press**: a moved repo's board takes only the sweep's
   closing (`notes`);

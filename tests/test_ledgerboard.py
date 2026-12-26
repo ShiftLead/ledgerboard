@@ -1213,6 +1213,13 @@ class EntryWriters(unittest.TestCase):  # v2.2: one entry's canonical form (ledg
         names = [p.strip() for p in sig.split(",") if p.strip() != "*"]
         self.assertEqual(names, list(inspect.signature(L.edit_item).parameters))
 
+    def test_the_spec_names_every_person_kind(self):  # TD-454
+        spec = (ROOT / "SPEC.md").read_text(encoding="utf-8")
+        source = (ROOT / "ledgerboard" / "ledger.py").read_text(encoding="utf-8")
+        returned = set(re.findall(r'"(person-[a-z-]+)"', source))
+        self.assertIn("person-scope", returned)
+        self.assertEqual(sorted(k for k in returned if f"`{k}`" not in spec), [])
+
     def test_the_spec_names_every_kind_subject_kind_returns(self):  # TD-183
         spec = (ROOT / "SPEC.md").read_text(encoding="utf-8")
         sentence = re.search(r"`subject_kind\(\)` names a subject (.*?)\.\n", spec, re.S).group(1)
