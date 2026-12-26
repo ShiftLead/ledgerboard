@@ -1,0 +1,26 @@
+{
+ "id": "TD-491",
+ "team": "lb-grind",
+ "flow": "design-wise",
+ "stage": "build",
+ "holder": "ao-ledgerboard-build-td-491",
+ "branch": null,
+ "pr": null,
+ "entered_at": "2026-12-26T00:01:41Z",
+ "counts": {},
+ "moves": 0,
+ "offers": 1,
+ "waits": null,
+ "blocked": null,
+ "answers": null,
+ "asked": null,
+ "answer": null,
+ "verdicts": {},
+ "history": [],
+ "intent": null,
+ "closed_at": null,
+ "spent_before": {
+  "ao-ledgerboard-build-td-491": {}
+ },
+ "flow_hash": "04f3e321f3851539e81477033c9b5670faff1f75917340508f7cebaa0ec8aed1"
+}
