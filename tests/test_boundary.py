@@ -59,7 +59,6 @@ NAMED = {
         "CADENCE_FIELDS": ANY,  # the cadence's header fields
         "the cadence's own field": 1,
         "cadence/ledger-ids": 1,  # the id counter's branch
-        "`ao td add --repo`": 1,  # TD-502, a break
     },
     "board.py": {"canonical copy: ShiftLead/ledgerboard": 1, "(vendored by agent-cadence as": 1},
     "ledger.py": {
