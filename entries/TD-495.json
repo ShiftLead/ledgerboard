@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-495",
+ "holder": null,
  "branch": "build-td-495",
  "pr": 903,
  "entered_at": "2026-12-26T22:05:55Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "80dbf01d5061f1cc0010367f36aeae93cd7e9c76",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "80dbf01d5061f1cc0010367f36aeae93cd7e9c76",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
    },
    "at": "2026-12-26T22:05:55Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 80dbf01d. Done when is met: [lint] is in docs/cadence.toml and precheck runs lint.py first. The Python changes are comments only (tokens compared in all 11 files); lint.py, ruff, the suite and the fixtures pass at the head and merged with main e9ce214c; the 3.10 run passed in the head's recorded precheck. The 329 recorded faults, TD-510's lines and the consumers' exclusion of the vendored package were checked and are right; the Lint-change reason is sound for a first baseline. minor: .shiftlead.yml:10-12 says what the merge gate runs beyond the quick checks and names only the Python 3.10 run; the gate now also runs lint.py, so a clean quick lint (ruff check .) can still fail the gate.",
+   "by": "ao-ledgerboard-protected-read-td-495",
+   "to": "merge",
+   "head": "80dbf01d5061f1cc0010367f36aeae93cd7e9c76",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-495",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-26T22:06:17Z",
+    "ended": "2026-12-26T22:13:44Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 115457,
+      "cache_write": 46135,
+      "input": 6,
+      "output": 2967,
+      "turns": 3,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.4515
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
+   },
+   "at": "2026-12-26T22:13:44Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-495": {}
  },
  "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "80dbf01d5061f1cc0010367f36aeae93cd7e9c76",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
