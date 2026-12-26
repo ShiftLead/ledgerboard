@@ -7,10 +7,12 @@
   "reason": "Filed TD-503, TD-504, TD-505, TD-506, TD-507: changed lines of the merged range that the tests would not notice going wrong."
  },
  "filing": 893,
- "filing_head": "32445db3480a0513e55ceec6532c3f21284b7e59",
- "filing_merge": {
-  "since": "2026-12-26T15:50:07Z"
+ "filing_gate": {
+  "at": "2026-12-26T16:50:14Z",
+  "outcome": "unread",
+  "reason": "no reading for an hour: the merge gate gave no reading"
  },
+ "filing_head": "32445db3480a0513e55ceec6532c3f21284b7e59",
  "handed": [
   {
    "pr": 871,
