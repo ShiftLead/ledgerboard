@@ -121,7 +121,6 @@ from . import (
     NOTE_DAYS,
     PREFIX_SHAPE,
     REFUSED_PREFIXES,
-    SWEEP_DECISION_ANSWERS,
     TD_PREFIX,
     UNNUMBERED_DIR,
     UNNUMBERED_FILE_RE,
@@ -133,6 +132,7 @@ from . import (
     _blocked_items,
     _entry_parts,
     _entry_sections,
+    _every_lifting,
     _fold_words,
     _keep_blocked_comments,
     _keyed,
@@ -142,6 +142,7 @@ from . import (
     _new_log,
     _num,
     _placeheld,
+    _plain_answers,
     _prefix_line,
     _real_day,
     _render,
@@ -150,6 +151,7 @@ from . import (
     _stand_in,
     _sweep_lifts,
     _verdict_day,
+    _written_labels,
     answer_entry,
     answer_standing,
     applied_gate,
@@ -178,7 +180,6 @@ from . import (
     found_gate,
     gate_items,
     heading_nums,
-    is_form,
     item_path,
     ledger_not_answers,
     ledger_people,
@@ -222,7 +223,6 @@ from . import (
     utc_day,
     v2_problems,
     version_problem,
-    waiting_only,
     write_moved_from,
 )
 from . import relink as _relink
@@ -1308,13 +1308,10 @@ def _offerable(sections: Mapping[str, str], tid: str) -> dict[str, str]:
     has an answer that lifts it."""
     out = dict(sections)
     out["covers"] = ""  # an answered question holds no part: what it covered is the session's to read
-    def lifting(answers: str) -> str:
-        labels = [split_answer(x.strip())[0] for x in parse_answers_value(answers)]
-        return " | ".join(x for x in labels if x and not is_form(x) and not waiting_only(x))
-
     if "answers" in out and "lifts" not in out:
-        if lifts := lifting(out["answers"]):
-            out["lifts"] = lifts
+        labels = [split_answer(x)[0] for x in parse_answers_value(out["answers"])]
+        if lifts := _every_lifting(labels):
+            out["lifts"] = _written_labels(lifts)
     if "answers" in out or "lifts" in out:
         probe = f"## {tid}: x\n\n**Priority:** Low\n\n" + "\n\n".join(
             f"**{k.capitalize()}:** {out[k]}" for k in ("lifts", "answers") if k in out) + "\n"
@@ -1324,8 +1321,7 @@ def _offerable(sections: Mapping[str, str], tid: str) -> dict[str, str]:
             out.pop("answers", None)
             out.pop("lifts", None)
     if "answers" not in out:
-        out["answers"] = " | ".join(SWEEP_DECISION_ANSWERS)
-        out["lifts"] = lifting(out["answers"])
+        out.update(_plain_answers())
     return out
 
 
