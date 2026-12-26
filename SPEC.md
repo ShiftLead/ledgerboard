@@ -2489,6 +2489,8 @@ by, today, close, delegate)`, v3.0; `delegate` v3.4). A field it adds goes right
 the header order (any unknown field between them stays where it is), or first in the header block when none does; a field it
 sets that is there is rewritten in place. A line it adds or rewrites ends as the file's first line does (`\r\n` or
 `\n`); every other byte is kept. An edit of a closed item is refused.
+`today` is the date an edit writes, and the caller's, since the module reads no clock: **done**, **decide** and
+**reply** are refused without it, and **snooze** and **due** write none (v4.3).
 - **snooze** hides the item: it sets its `Hide until:` and leaves its `Due:` alone;
 - **due** sets the item's `Due:`, the real deadline;
 - **done** sets `Closed: <today>`, or `Closed: <today> — <why>`;
@@ -4726,6 +4728,10 @@ logged a line of its gate. Such a gate is now one the entry held. No reading cha
 **v4.2 writes and judges a stage's mark** (TD-491; *Asking, stepping and answering*, *A person's write, judged*):
 `ask --mark`, and the `mark` of `plan_ask()` and `ask_entry()`, end a question with the Log note `asked by the stage
 record: <nonce>`, and `person_pr_verdict()` passes such a question, which took review. No reading changes.
+
+**v4.3 takes an item edit's date from its caller** (TD-498; *Edits*): `edit_item()` refuses a `done`, `decide` or
+`reply` with no `today`, where v4.2 wrote the local clock's date. `snooze` and `due` still need none, `board.py`
+passes its own date as before, and nothing that is read changes.
 
 ## Appendix: grammar
 

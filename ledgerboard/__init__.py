@@ -4224,8 +4224,10 @@ def edit_item(text: str, action: str, *, to: date | None = None, answer: str | N
     and for any result the reader would not read back as meant. With ``delegate`` (v3.4, a decide only), the answer
     is written in the delegated form, `<date> by <delegate> for <by> (<scope>) — <answer>`, the scope read from the
     item's `Scope`: refused on an item with no `Scope` or that is not a `decide`, with no ``by``, or with a delegate
-    that is no name or is ``by``. Whether a grant covers it is the caller's (delegate_problem())."""
-    today = today or date.today()  # noqa: DTZ011  # a civil date, as the readers use
+    that is no name or is ``by``. Whether a grant covers it is the caller's (delegate_problem()). ``today`` is the
+    date written, and the caller's: a done, decide or reply is refused without it (v4.3)."""
+    if today is None and action in ("done", "decide", "reply"):
+        raise Refused(f"a {action} needs today, the date it writes")
     lay = _item_layout(text)
     it = parse_item(text)
     if lay is None or it is None:

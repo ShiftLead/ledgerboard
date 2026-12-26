@@ -1,5 +1,5 @@
-"""The package's boundary (AGENTS.md *Boundaries*): the module reads no file, and none of the three files
-runs a process or reaches the network. Held by reading each file's source, so a call on a path no test takes is
+"""The package's boundary (AGENTS.md *Boundaries*): the module reads no file and no clock, and none of the three
+files runs a process or reaches the network. Held by reading each file's source, so a call on a path no test takes is
 still seen: its imports, what it uses of each import, the builtins that need no import, and in the module the
 methods that read through a path or an open file it is passed. A file in any folder of the package is held to the
 same, and none imports the package by its name, so the same bytes load at top level and as a subpackage."""
@@ -35,6 +35,8 @@ READS = {"input", "open"}
 # And the methods that read through a value passed in, a path or an open file, with no import to show it.
 READ_METHODS = {"exists", "glob", "is_dir", "is_file", "iterdir", "lstat", "open", "read", "read_bytes", "read_text",
                 "readinto", "readline", "readlines", "readlink", "rglob", "stat", "walk"}
+# The methods that read the clock (`datetime` is allowed whole): the module is passed the date (TD-498).
+CLOCK_METHODS = {"now", "today", "utcnow"}
 
 
 def files_of(package: Path) -> set[str]:
@@ -87,6 +89,8 @@ def outside(file: str, source: str) -> list[str]:
     for node in ast.walk(tree):
         if file == "__init__.py" and isinstance(node, ast.Attribute) and node.attr in READ_METHODS:
             found.append(f"{file}:{node.end_lineno}: .{node.attr}")
+        if file == "__init__.py" and isinstance(node, ast.Attribute) and node.attr in CLOCK_METHODS:
+            found.append(f"{file}:{node.end_lineno}: .{node.attr} reads the clock: the module is passed the date")
         if not isinstance(node, ast.Name):
             continue
         if node.id in refused:
@@ -143,6 +147,11 @@ class Boundary(unittest.TestCase):
             "from pathlib import Path", "from . import board", "from .board import fs_read", "import logging.config",
             "logging.FileHandler(path)", "from logging import FileHandler", "logging.os.listdir(path)",
             "eval('open')(path)", "__import__('os')", "__builtins__['open'](path)", "globals()['__builtins__']")
+
+    def test_a_clock_read_in_the_module_is_refused(self):
+        self.assert_refused(
+            "__init__.py", "date.today()", "datetime.now()", "datetime.utcnow()", "read = date.today; read()",
+            "import datetime as clock; clock.date.today()", "from datetime import datetime as at; at.today()")
 
     def test_an_import_of_the_package_by_name_is_refused(self):
         for file in ALLOWED:
