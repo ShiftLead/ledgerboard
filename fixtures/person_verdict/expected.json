@@ -397,6 +397,33 @@
    "review": []
   }
  },
+ "a marked question that covers a part": {
+  "a byte changed": {
+   "docs/ledger/TD-001.md": "person-bytes",
+   "docs/ledger/TD-002.md": "person-bytes"
+  },
+  "a file beside them": "person-bytes",
+  "a file outside the ledger": "person-bytes",
+  "verdict": {
+   "carve_out": true,
+   "events": [],
+   "flags": [],
+   "review": []
+  }
+ },
+ "a marked question that covers a part, the part left ungated": {
+  "verdict": {
+   "carve_out": false,
+   "events": [],
+   "flags": [],
+   "review": [
+    [
+     "person-bytes",
+     "the head is not what the ask writes, byte for byte: docs/ledger/TD-002.md"
+    ]
+   ]
+  }
+ },
  "a marked question with a list and an In full: bullet": {
   "a byte changed": {
    "docs/ledger/TD-001.md": "person-bytes"

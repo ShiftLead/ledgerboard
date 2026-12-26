@@ -3051,6 +3051,8 @@ consumer asking for a stage of its own tells its question by. The nonce is held 
 with the Log note `asked by the stage record: <nonce>`, right after the question's own Log line (`gate added:
 <gate>`, or `asked again: <gate>` where the gate stands) and with its date; the bytes are those a `note` adds to
 the plain write, save that a note in the Status stays there. A text that already holds that note is refused.
+The covered parts' writes (*A covered part's gate goes with the question*) and `--release` are the plain
+question's: a part takes no mark.
 Without a mark the write is as above. `step`, `new` and `left-answer` take none.
 
 **The person's answer** (`plan_answer`): `answer TD-n "<words>" --by <name>` takes the entry, the gate (`--gate`,

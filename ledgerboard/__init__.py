@@ -12164,7 +12164,8 @@ def covered_writes(before: str, ledger: str, after: str, parts: Sequence[str], *
     kept = {_gate_key(g) for kind, _, g in _person_gates(new) if kind == "decision"}
     # what the write did is read from the Log lines it added, never from which decision stands first
     added = [r["text"] for r in log_lines(after)[len(log_lines(before)):]]
-    got = re.fullmatch(r"(?:asked again|gate added): (decision \(.*\))", added[-1]) if added else None
+    said_last = added[:-1] if added and added[-1].startswith(ASK_NOTE) else added  # past a stage's mark (v4.2)
+    got = re.fullmatch(r"(?:asked again|gate added): (decision \(.*\))", said_last[-1]) if said_last else None
     asked = got[1] if got else None  # the question an ``ask`` wrote
     lifted = {_gate_key(x.split(" — ")[0][len("gate lifted: "):]): x for x in added if x.startswith("gate lifted: ")}
     texts = {}

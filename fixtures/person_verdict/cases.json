@@ -246,6 +246,31 @@
    }
   },
   {
+   "name": "a marked question that covers a part",
+   "subject": "shiftlead: person ask TD-001 (session n/a)",
+   "base": {
+    "docs/ledger/README.md": "# Ledger\n\nLedgerboard: 4\n\nPeople: pat, robin\nDelegates: lead for pat (wording)\nLive ref: acme/widgets@promote/live\n",
+    "docs/ledger/TD-001.md": "## TD-001: Design the cache\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n\n**Why:** It is wanted.\n\n**Fix:** Do the work.\n\n**Done when:** It is done.\n",
+    "docs/ledger/TD-002.md": "## TD-002: Build the reader\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Fix:** Do the work.\n\n**Done when:** It is done.\n"
+   },
+   "head": {
+    "docs/ledger/TD-001.md": "## TD-001: Design the cache\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (pat)\n\n**Why:** It is wanted.\n\n**Ask:** Should the cache warm every night?\n\n**Context:** Mornings are slow.\n\n**Covers:** TD-002\n\n**Lifts:** Go\n\n**Answers:** Go — I'll build it | Not yet — nobody does anything\n\n**Fix:** Do the work.\n\n**Done when:** It is done.\n\n**Log:**\n- 2026-01-15: gate added: decision (pat)\n- 2026-01-15: asked by the stage record: 8b2c\n",
+    "docs/ledger/TD-002.md": "## TD-002: Build the reader\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (pat)\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Fix:** Do the work.\n\n**Done when:** It is done.\n\n**Log:**\n- 2026-01-15: gate added: decision (pat)\n"
+   }
+  },
+  {
+   "name": "a marked question that covers a part, the part left ungated",
+   "subject": "shiftlead: person ask TD-001 (session n/a)",
+   "base": {
+    "docs/ledger/README.md": "# Ledger\n\nLedgerboard: 4\n\nPeople: pat, robin\nDelegates: lead for pat (wording)\nLive ref: acme/widgets@promote/live\n",
+    "docs/ledger/TD-001.md": "## TD-001: Design the cache\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n\n**Why:** It is wanted.\n\n**Fix:** Do the work.\n\n**Done when:** It is done.\n",
+    "docs/ledger/TD-002.md": "## TD-002: Build the reader\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Part of:** TD-001\n\n**Why:** It is wanted.\n\n**Fix:** Do the work.\n\n**Done when:** It is done.\n"
+   },
+   "head": {
+    "docs/ledger/TD-001.md": "## TD-001: Design the cache\n\n**Priority:** Medium\n**Type:** debt\n**Added:** 2026-01-02\n**Owner:** grinder\n**Kind:** build\n**Status:** Open\n**Blocked by:** decision (pat)\n\n**Why:** It is wanted.\n\n**Ask:** Should the cache warm every night?\n\n**Context:** Mornings are slow.\n\n**Covers:** TD-002\n\n**Lifts:** Go\n\n**Answers:** Go — I'll build it | Not yet — nobody does anything\n\n**Fix:** Do the work.\n\n**Done when:** It is done.\n\n**Log:**\n- 2026-01-15: gate added: decision (pat)\n- 2026-01-15: asked by the stage record: 8b2c\n"
+   }
+  },
+  {
    "name": "a question that brings a Scope",
    "subject": "shiftlead: person ask TD-001 (session n/a)",
    "base": {
