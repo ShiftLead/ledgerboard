@@ -274,7 +274,7 @@ class Ledger:
         self.path, self.files, self.v2, self.archive = path, dict(files), v2, archive
 
     @classmethod
-    def open(cls, path: str, archive: str | None = None) -> Ledger:
+    def open(cls, path: str, archive: str | None = None) -> Ledger:  # noqa: C901  [cadence-baseline: C901]
         """The ledger at ``path``: a v2 directory, or a v1 file with ``archive`` (default: the one beside it)."""
         if os.path.isdir(path):
             if archive is not None:
@@ -578,7 +578,7 @@ def _with_take(entry: str, take: str) -> str:
     return "\n".join([*lines[:i], f"**Id take:** {take}", *kept, *lines[j:]])
 
 
-def plan_new(led: Ledger, tid: str | None, title: str, fields: Sequence[tuple[str, str]],
+def plan_new(led: Ledger, tid: str | None, title: str, fields: Sequence[tuple[str, str]],  # noqa: C901  [cadence-baseline: C901]
              sections: Sequence[tuple[str, str]], *, take: str | None = None, filed: Mapping | None = None,
              step: Mapping | None = None, question: Mapping | None = None, person: str | None = None,
              nonce: str | None = None, base: Ledger | None = None, resolve: Resolve | None = None,
@@ -676,7 +676,7 @@ def plan_new(led: Ledger, tid: str | None, title: str, fields: Sequence[tuple[st
     return Plan("new", None, {path: entry}, {"id": file or tid, "notes": notes})
 
 
-def plan_number(led: Ledger, gives: Sequence[tuple[str, str, str | None]], *, also: Mapping[str, str] | None = None,
+def plan_number(led: Ledger, gives: Sequence[tuple[str, str, str | None]], *, also: Mapping[str, str] | None = None,  # noqa: C901  [cadence-baseline: C901]
                 base: Ledger | None = None, resolve: Resolve | None = None, today: str | None = None) -> Plan:
     """Numbers given (v4.0), one write for every file: ``gives`` is (file, id, take) each — a file of
     ``unnumbered/`` (its name, or a path ending in it), the id the caller took and that take's nonce or None. Each
@@ -770,7 +770,7 @@ def _decisions(value: str | None) -> list[str]:
     return [f"decision ({p})" for p in parse_gates(value)["decisions"]]
 
 
-def _gate_route(text: str, fields: Mapping[str, str], day: str, *, by: str | None, answer: str | None,
+def _gate_route(text: str, fields: Mapping[str, str], day: str, *, by: str | None, answer: str | None,  # noqa: C901  [cadence-baseline: C901]
                 suffix: str | None, override: str | None, why: str | None, delegate: str | None = None,
                 scope: str | None = None, moved: bool = False) -> str:
     """``text`` with the decisions ``set``'s Blocked by drops or swaps written as the module writes them, before
@@ -844,7 +844,7 @@ def _gate_fields_gone(led: Ledger, before: str, after: str) -> str:
     return edit_entry(after, "set", fields=drop) if drop else after
 
 
-def plan_edit(led: Ledger, action: str, tid: str, *, fields: Mapping[str, str] | None = None,
+def plan_edit(led: Ledger, action: str, tid: str, *, fields: Mapping[str, str] | None = None,  # noqa: C901  [cadence-baseline: C901]
               words: str | None = None, section: str | None = None, by: str | None = None,
               answer: str | None = None, suffix: str | None = None, override: str | None = None,
               why: str | None = None, base: Ledger | None = None, resolve: Resolve | None = None,
@@ -1043,7 +1043,7 @@ def _person(led: Ledger, given: str | None) -> str:
 
 
 def _one_write(led: Ledger, action: str, tid: str, path: str, text: str, out: str, *, base: Ledger | None,
-               resolve: Resolve | None, day: str, **info) -> Plan:
+               resolve: Resolve | None, day: str, **info) -> Plan:  # noqa: ANN003  [cadence-baseline: ANN003]
     notes = gate(led, {path: out}, base=base, resolve=resolve, today=day)
     return Plan(action, None, {path: out}, {"id": entries(out)[0]["id"], "notes": notes, **info})
 
@@ -1081,7 +1081,7 @@ def _open_parent(led: Ledger, text: str) -> str | None:
 
 def _covering_write(led: Ledger, action: str, path: str, text: str, out: str, parts: Mapping[str, str], *,
                     base: Ledger | None, resolve: Resolve | None, day: str, by: str | None = None,
-                    why: str | None = None, release: Sequence[str] = (), **info) -> Plan:
+                    why: str | None = None, release: Sequence[str] = (), **info) -> Plan:  # noqa: ANN003  [cadence-baseline: ANN003]
     """``_one_write()`` for a write that carries the entry's covered parts: ``Plan.info`` holds ``released``, the
     ids it lets go, where there are any."""
     ledger_text = led.texts()[0]
@@ -1159,7 +1159,7 @@ def _part_open(led: Ledger, tid: str) -> bool:
 
 def _archived_by_step(led: Ledger, action: str, tid: str, path: str, out: str, why: str, *,
                       also: Mapping[str, str] | None, base: Ledger | None, resolve: Resolve | None, day: str,
-                      **info) -> Plan:
+                      **info) -> Plan:  # noqa: ANN003  [cadence-baseline: ANN003]
     """``out``, open entry ``tid`` with its last step's gate off, archived in the same write, ``Resolved`` with its
     ``Fix`` kept."""
     also = _also(also, led)
@@ -1460,7 +1460,7 @@ def _relinked(led: Ledger, changes: dict[str, str | None], also: Mapping[str, st
     return out
 
 
-def _gated(led: Ledger, changes: Mapping[str, str | None], also: Mapping[str, str], **kw) -> list[str]:
+def _gated(led: Ledger, changes: Mapping[str, str | None], also: Mapping[str, str], **kw) -> list[str]:  # noqa: ANN003  [cadence-baseline: ANN003]
     """``gate()`` over the ledger's part of ``changes``: the caller's other files are not the ledger."""
     return gate(led, {p: t for p, t in changes.items() if p not in also}, **kw)
 
@@ -1636,7 +1636,7 @@ def plan_renumber(led: Ledger, tid: str, new: str, *, take: str | None = None, a
                                             "mentions": _mentions(old, _names(led), after), "notes": notes})
 
 
-def _split_targets(out: str, rels) -> dict[int, str]:
+def _split_targets(out: str, rels) -> dict[int, str]:  # noqa: ANN001  [cadence-baseline: ANN001]
     return {int(m.group(1)): _join(out, r) for r in rels if (m := ENTRY_FILE_RE.match(os.path.basename(r)))}
 
 
@@ -1734,7 +1734,7 @@ def plan_fmt(led: Ledger, ids: Sequence[str] = ()) -> Plan:
     return Plan("fmt", None, changes, {"entries": len(paths), "formatted": list(changes), "refused": refused})
 
 
-def plan_migrate_body(led: Ledger, ids: Sequence[str] = (), *, takes: Sequence[tuple[str, str | None]] = (),
+def plan_migrate_body(led: Ledger, ids: Sequence[str] = (), *, takes: Sequence[tuple[str, str | None]] = (),  # noqa: C901  [cadence-baseline: C901]
                       today: str | None = None, moved_from_commit: str | None = None,
                       board: str | None = None) -> Plan:
     """Each entry named (else every one, open and archived) rewritten so ``check()`` flags none of the body's four
@@ -1803,7 +1803,7 @@ def plan_migrate_body(led: Ledger, ids: Sequence[str] = (), *, takes: Sequence[t
     return Plan("migrate-body", None, changes, info)
 
 
-def plan_take_board(led: Ledger, board: str, *, takes: Sequence[tuple[str, str | None]] = (),
+def plan_take_board(led: Ledger, board: str, *, takes: Sequence[tuple[str, str | None]] = (),  # noqa: C901  [cadence-baseline: C901]
                     own: Sequence[str] = (), person: str | None = None, repo: str | None = None,
                     also: Mapping[str, str] | None = None, base: Ledger | None = None,
                     resolve: Resolve | None = None, today: str | None = None) -> Plan:
@@ -1823,7 +1823,7 @@ def plan_take_board(led: Ledger, board: str, *, takes: Sequence[tuple[str, str |
     preamble: dict[str, str | None] = {}
     if format_major(text) >= MOVED_MAJOR:  # the lines first: every gate written names a person People: lists
         was = _read_raw(board_readme), led.files[readme]
-        for path, before, after in zip((board_readme, readme), was, move_preamble(*was)):
+        for path, before, after in zip((board_readme, readme), was, move_preamble(*was)):  # noqa: B905  [cadence-baseline: B905]
             if after != before:
                 preamble[path] = after
         if readme in preamble:
@@ -1911,7 +1911,7 @@ def _tree_at(root: str, ledger: str, board: str | None) -> dict[str, str]:
     return tree
 
 
-def plan_put_back(led: Ledger, board: str | None, *, then: str, now: str, commit: str, repo: str | None = None,
+def plan_put_back(led: Ledger, board: str | None, *, then: str, now: str, commit: str, repo: str | None = None,  # noqa: C901  [cadence-baseline: C901]
                   also: Mapping[str, str] | None = None) -> Plan:
     """``take-board --put-back`` (``put_back()``, v4.0, SPEC *Moving a repo*): the move undone for what the default
     branch has changed, and ``Moved from:`` written as ``commit``, in one write. ``then`` and ``now`` are directories
@@ -2350,7 +2350,7 @@ def _closed_notes(base_tree: Mapping[str, str], head_tree: Mapping[str, str], id
     return out
 
 
-def person_pr_verdict(base_tree: Mapping[str, str], head_tree: Mapping[str, str], subject: str,
+def person_pr_verdict(base_tree: Mapping[str, str], head_tree: Mapping[str, str], subject: str,  # noqa: C901  [cadence-baseline: C901]
                       created_at: date | datetime | str | None = None,
                       merged_at: date | datetime | str | None = None, *, resolve: Resolve | None = None) -> dict:
     """The verdict of a person's write in a moved ledger (v4.0, SPEC *A person's write, judged*): ``{carve_out,
@@ -2410,7 +2410,7 @@ def _new_log_dates(old: str | None, head: str) -> set[str]:
     return {d for d in more if d}
 
 
-def _remade(base_tree: Mapping[str, str], head_tree: Mapping[str, str], action: str, args: Sequence[str],
+def _remade(base_tree: Mapping[str, str], head_tree: Mapping[str, str], action: str, args: Sequence[str],  # noqa: C901  [cadence-baseline: C901]
             changed: set[str], first: date, last: date, created: date, resolve: Resolve | None) -> dict[str, str]:
     """``base_tree`` with a ledger write made again on it: the parameters read from the head, the bytes not."""
     led, head = _tree_files(base_tree), _tree_files(head_tree)
@@ -2481,7 +2481,7 @@ def select(recs: list[dict], where: Sequence[tuple[str, str]], want_pickable: bo
 def counts(recs: list[dict], by: Sequence[str]) -> list[dict]:
     """One row per combination of values of the ``by`` fields, most entries first; an absent field is ``(none)``."""
     c = Counter(tuple(value_of(r, k) or "(none)" for k in by) for r in recs)
-    return [dict(zip(by, vals), count=n)
+    return [dict(zip(by, vals), count=n)  # noqa: B905  [cadence-baseline: B905]
             for vals, n in sorted(c.items(), key=lambda kv: (-kv[1], [(v == "(none)", v) for v in kv[0]]))]
 
 
@@ -2609,7 +2609,7 @@ def _common(ap: argparse.ArgumentParser, write_cmd: bool) -> None:
         ap.add_argument("--plan", action="store_true", help="print the changes as JSON and write nothing")
 
 
-def _write_parser(cmd: str) -> argparse.ArgumentParser:
+def _write_parser(cmd: str) -> argparse.ArgumentParser:  # noqa: C901  [cadence-baseline: C901]
     ap = argparse.ArgumentParser(prog=f"ledgerboard.ledger {cmd}", description={
         "fmt": "write each entry of a v2 ledger in canonical form",
         "migrate-body": "rewrite each entry of a v2 ledger so check() flags no lead-form, glued-lead or field-lines "
@@ -2880,7 +2880,7 @@ def _takes(a: argparse.Namespace) -> list[tuple[str, str | None]]:
     return [(g[0], g[1] if len(g) == 2 else None) for g in a.id_takes]
 
 
-def _build(cmd: str, a: argparse.Namespace, resolve: Resolved) -> Plan:
+def _build(cmd: str, a: argparse.Namespace, resolve: Resolved) -> Plan:  # noqa: C901  [cadence-baseline: C901]
     if cmd == "split":
         led = Ledger.open(a.ledger or LEDGER_FILE, a.archive)
         return plan_split(led, a.to, also={p: _read_raw(p) for p in dict.fromkeys(a.also)})
@@ -3064,7 +3064,7 @@ def _say(a: argparse.Namespace, cmd: str, obj: dict, text: str, code: int) -> in
     return code
 
 
-def run_write(cmd: str, argv: list[str]) -> int:
+def run_write(cmd: str, argv: list[str]) -> int:  # noqa: C901  [cadence-baseline: C901]
     ap = _write_parser(cmd)
     a = ap.parse_args(argv)
     try:
@@ -3154,7 +3154,7 @@ def report_parser() -> argparse.ArgumentParser:
     return ap
 
 
-def run_report(argv: list[str]) -> int:
+def run_report(argv: list[str]) -> int:  # noqa: C901  [cadence-baseline: C901]
     ap = report_parser()
     a = ap.parse_args(argv)
     modes = [m for m in ("list", "counts", "fields", "check", "summary") if getattr(a, m)]

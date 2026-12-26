@@ -116,7 +116,7 @@ class BoardProblemsDocListsEveryKind(unittest.TestCase):  # TD-294: the docstrin
                  "not_answers_problems()", "with ``old`` None alone", "delegation_covers()",
                  "item_file_problem()"]
         at = [doc.find(s) for s in steps]
-        self.assertNotIn(-1, at, dict(zip(steps, at)))
+        self.assertNotIn(-1, at, dict(zip(steps, at)))  # noqa: B905  [cadence-baseline: B905]
         self.assertEqual(at, sorted(at))
 
     def test_the_gate_calls_them_in_that_order(self):
@@ -677,7 +677,7 @@ class Lifts(unittest.TestCase):
         for label in ("Not yet", "One more round"):
             got = L.decide_lift(item, ents, label, "pat", TODAY, ["pat"], None)
             self.assertEqual(set(got), {"TD-4", "TD-9"})
-            for k, t in got.items():
+            for k, t in got.items():  # noqa: B007  [cadence-baseline: B007]
                 self.assertIn(f'kept waiting: decision (pat) — by pat; answer "{label}"', t)
                 self.assertIn("**Blocked by:** decision (pat)", t)
         with self.assertRaises(L.Refused):
@@ -1676,7 +1676,7 @@ class Retitle(unittest.TestCase):  # v2.8 (TD-068 B1): what the fixtures do not 
         order = ("Dropped 2026-01-02", "Xyzzy 2026-01-02", "Superseded 2026-01-02 by TD-2", "Resolved 2026-01-01", "")
         shapes = {"header": "**Status:** {a}\n**Status:** {b}\n\n**Why:** w\n",
                   "below": "**Priority:** Low\n\n**Why:** w\n\n**Status:** {a}\n\n**Status:** {b}\n"}
-        pairs = [*zip(order, order[1:]), (order[-2], "\u00a0")]  # TD-369: a no-break space alone says nothing either
+        pairs = [*zip(order, order[1:]), (order[-2], "\u00a0")]  # TD-369: a no-break space alone says nothing either  # noqa: B905  [cadence-baseline: B905]
         for (winner, loser), (where, shape), nl in itertools.product(pairs, shapes.items(), ("\n", "\r\n")):
             for a, b in ((winner, loser), (loser, winner)):
                 text = ("## TD-9:\n\n" + shape.format(a=a, b=b)).replace("\n", nl)
@@ -2091,7 +2091,7 @@ class MergeGateVerdicts(unittest.TestCase):  # v2.4: what the fixtures do not ca
         P = L.BOARD_V2_PATH  # noqa: N806
         for b in ("\x0c", " "):  # str.splitlines() breaks on these, as parse_board() numbers lines
             with self.subTest(brk=repr(b)):
-                odd = lambda t: t.replace("\n\n", "\n" + b + "\n", 1)  # noqa: E731
+                odd = lambda t: t.replace("\n\n", "\n" + b + "\n", 1)  # noqa: E731, B023  [cadence-baseline: B023]
                 bt, ht = {**base, P: odd(base[P])}, {**head, P: odd(head[P])}
                 self.assertEqual(L.tripwire(bt, ht, "", "acme/widgets"), [])
                 new = ht[P] + "- [ ] decide 2026-01-06 (n/a) — Which store? Context: TD-100 decision (pat). " \

@@ -6,7 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import ledgerboard as L  # noqa: E402
+import ledgerboard as L
 
 GOOD = "## Export the orders\n\n**Priority:** Medium\n**Added:** 2026-01-02\n**Status:** Open\n"
 NAME = "unnumbered/2026-01-02-0a0a0a0a.md"

@@ -9,7 +9,7 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from ledgerboard import ledger as W  # noqa: E402
+from ledgerboard import ledger as W
 
 DAY = "2026-01-02"
 README = "# Ledger\n\nLedgerboard: 4\nPeople: pat\n"
