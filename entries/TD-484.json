@@ -2,22 +2,29 @@
  "id": "TD-484",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-484",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-484",
  "pr": 906,
- "entered_at": "2026-12-26T22:56:28Z",
+ "entered_at": "2026-12-26T23:03:49Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "5b149cd76bc9bde7043b8abfc6f5a9af0e1f7a5d",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
    },
    "at": "2026-12-26T22:56:28Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 5b149cd7, and run merged with origin/main d2c2d11a: 965 tests and 633 fixtures pass. I broke each of the five listed lines in turn, as its finding describes and in other ways (16 breaks): tests.test_moved failed for 15, including every break the findings describe. minor: ledgerboard/__init__.py:12276 (the entry's :12255), 'if gates and _listed_parts(...)': dropping only 'gates and' passes every test module (all but test_release) and the fixtures, yet asking a question that covers a part with no gate and a leftover **Covers:** is then wrongly refused. The finding's own break, the reverse operand, is held. One more ask case, the part with a Covers and no gate, would hold it.",
+   "by": "ao-ledgerboard-review-td-484",
+   "to": "protected-read",
+   "head": "5b149cd76bc9bde7043b8abfc6f5a9af0e1f7a5d",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-484",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-26T22:56:43Z",
+    "ended": "2026-12-26T23:03:49Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 340946,
+      "cache_write": 68166,
+      "input": 12,
+      "output": 4581,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.7052
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
+   },
+   "at": "2026-12-26T23:03:49Z"
   }
  ],
  "intent": null,
