@@ -211,6 +211,25 @@ class Moved(unittest.TestCase):
                     self.assertNotIn("Asks again", text)
                 os.chdir("/")
 
+    def test_asks_again_is_not_written_over_the_field_or_where_an_answer_stands(self):
+        field = ("ledger/TD-001.md", "**Blocked by:** decision (Pat)\n",
+                 "**Blocked by:** decision (Pat)\n**Asks again:** 2026-01-20\n")
+        nothing = ("ledger/README.md", "People: Pat, Robin\n", "People: Pat, Robin\nNot answers: Say again\n")
+
+        def answered(words):
+            line = "- 2026-01-05: kept waiting:"
+            return ("ledger/TD-001.md", line,
+                    f'- 2026-01-04: answered: decision (Pat) — by Pat; answer "{words}"\n{line}')
+
+        for name, edits, days in (("the field", (field,), ["2026-01-20"]),
+                                  ("an answer", (answered("Go"),), []),
+                                  ("an answer that answers nothing", (nothing, answered("Say again")),
+                                   ["2026-02-04"])):
+            with self.subTest(name):
+                self.assertEqual(self.run_writer(*self.lay("migrate_not_yet", *edits))[0], 0)
+                got = Path("ledger/TD-001.md").read_text("utf-8")
+                self.assertEqual(re.findall(r"^\*\*Asks again:\*\* (.*)$", got, re.M), days)
+
     def test_a_not_yet_on_a_parted_gate_outlasts_an_earlier_reply(self):
         self.assertEqual(self.run_case("migrate_parts_not_yet")[0], 0)
         Path("user_attention").mkdir()
@@ -456,6 +475,37 @@ class Written(unittest.TestCase):
         self.assertIn("**Answers:** Go (default) — I ship it | Hold: <why> — I wait\n", text)
         self.assertNotIn("The board item offered", text)
 
+    def test_the_items_recommended_keeps_one_label_where_the_entry_marks_another_answer(self):
+        item = self.question("**Answers:** Go (default) — I ship it | Hold — I wait",
+                             detail="- **Recommended:** Go — it is tested\n")
+        marks_hold = "**Answers:** Go — I ship it | Hold (default) — I wait\n\n"
+        for name, own, line in (
+                ("none of its own", "", "**Recommended:** Go — it is tested\n"),
+                ("its own", "**Recommended:** wait for the audit\n\n",
+                 "The board item recommended: Go — it is tested\n")):
+            with self.subTest(name), tempfile.TemporaryDirectory() as d:
+                os.chdir(d)
+                text = self.written("TD-001", item, open_entry("TD-001", own, answers=marks_hold))
+                self.assertIn(line, text)
+                self.assertNotIn("Go — Go", text)
+                os.chdir("/")
+
+    def test_a_recommended_written_without_its_label_is_kept_with_it(self):
+        item = self.question("**Answers:** Go (default) — I ship it | Hold — I wait",
+                             detail="- **Recommended:** Good coverage — it is tested\n")
+        text = self.written("TD-001", item, open_entry(
+            "TD-001", "**Recommended:** wait for the audit\n\n",
+            answers="**Answers:** Go — I ship it | Hold (default) — I wait\n\n"))
+        self.assertIn("The board item recommended: Go — Good coverage — it is tested\n", text)
+
+    def test_the_default_the_item_brings_to_an_entry_leads_its_recommended_too(self):
+        text = self.written(
+            "TD-001", self.question("**Answers:** Go (default) — I ship it | Hold — I wait",
+                                    detail="- **Recommended:** Go — it is tested\n"),
+            open_entry("TD-001", "**Recommended:** it is tested\n\n", answers=""))
+        self.assertIn("**Answers:** Go (default) — I ship it | Hold — I wait\n", text)
+        self.assertNotIn("The board item", text)
+
     def test_answers_an_entry_cannot_offer_leave_the_item_listed(self):
         entry = open_entry("TD-001", answers="")
         code, got = self.take(self.question("**Answers:** Go — I ship it"), entry)
@@ -479,9 +529,9 @@ class Written(unittest.TestCase):
         self.assertIn("**Lifts:** Go | Hold: <why>\n", text)
         self.assertNotIn("The board item", text)
 
-    def stood_in(self):
-        """A part whose answers are still the plain ones it was given for none."""
-        return (open_entry("TD-001", answers="**Answers:** Go | Not yet\n\n**Lifts:** Go\n\n")
+    def stood_in(self, answers="**Answers:** Go | Not yet\n\n**Lifts:** Go\n\n"):
+        """A part that was given the plain answers for none, now offering ``answers``."""
+        return (open_entry("TD-001", answers=answers)
                 + f"- 2026-01-02: {L.STAND_IN_NOTE}\n")
 
     def test_lifts_the_entry_takes_from_the_item_are_not_also_written_as_differing(self):
@@ -493,6 +543,32 @@ class Written(unittest.TestCase):
     def test_answers_that_take_no_place_of_the_plain_ones_are_kept_once(self):
         text = self.written("TD-001", self.question("**Answers:** Not yet — I wait"), self.stood_in())
         self.assertEqual(text.count("The board item offered: Not yet — I wait\n"), 1, text)
+
+    def test_a_part_whose_plain_answers_were_since_written_keeps_its_own(self):
+        item = self.question("**Answers:** Go — it ships today | Not yet — it waits", "**Lifts:** Go")
+        for name, answers in (
+                ("answers", "**Answers:** Go — I ship it | Not yet\n\n**Lifts:** Go\n\n"),
+                ("default", "**Answers:** Go (default) | Not yet\n\n**Lifts:** Go\n\n"),
+                ("lifts", "**Answers:** Go | Not yet\n\n")):  # the line was taken off
+            with self.subTest(name), tempfile.TemporaryDirectory() as d:
+                os.chdir(d)
+                text = self.written("TD-001", item, self.stood_in(answers))
+                if name != "lifts":  # the item's own Lifts is added where the entry has none
+                    self.assertIn(answers, text)
+                else:
+                    self.assertIn("**Answers:** Go | Not yet\n", text)
+                self.assertIn("The board item offered: Go — it ships today | Not yet — it waits\n", text)
+                os.chdir("/")
+
+    def test_a_part_whose_written_answers_cannot_be_offered_is_not_overwritten(self):
+        part = self.stood_in("**Answers:** Go | Go\n\n")
+        code, got = self.take(self.question("**Answers:** Go — I ship it | Not yet — I wait"), part)
+        self.assertEqual((code, [r["item"] for r in got["listed"]]), (1, ["2026-01-05-00000001"]), got)
+        self.assertEqual(Path("ledger/TD-001.md").read_text("utf-8"), part)
+
+    def test_a_part_whose_plain_answers_were_taken_off_takes_the_items(self):
+        text = self.written("TD-001", self.question("**Answers:** Ship — I ship it | Hold — I wait"), self.stood_in(""))
+        self.assertIn("**Answers:** Ship — I ship it | Hold — I wait\n", text)
 
     def test_answers_with_no_consequences_differ_from_none(self):
         text = self.written("TD-001", self.question("**Answers:** Go (default) | Hold: <why>"),
@@ -519,6 +595,49 @@ class Written(unittest.TestCase):
             open_entry("TD-005"))  # part of nothing; TD-9 is not open
         self.assertIn("**Covers:** TD-002\n", text)
         self.assertIn("**Context:** The board item's Parts: TD-3, TD-4, TD-5, TD-9, acme/other#TD-2\n", text)
+
+
+class OwnerAndExit(unittest.TestCase):
+    """The ``Owner`` of the entries the move writes, and the exit of a run that wrote (SPEC *Moving a repo*)."""
+
+    setUp, run_writer, take = Moved.setUp, Moved.run_writer, Written.take
+
+    def test_a_check_on_a_day_takes_the_owner_most_build_entries_have(self):
+        self.assertEqual(self.take(board_item("Look at the export.", "**Kind:** watch", "**Due:** 2026-02-01"),
+                                   open_entry("TD-001", gate=None), ids=["TD-11"])[0], 0)
+        self.assertIn("**Owner:** grinder\n**Kind:** build\n", Path("ledger/TD-011.md").read_text("utf-8"))
+
+    def test_a_parted_entry_takes_the_owner_most_build_entries_have(self):
+        files = {"ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\n"
+                                     "Fields: Owner = grinder | person; Kind = build | live-check\n",
+                 "ledger/TD-001.md": open_entry("TD-001", gate="decision (Pat), decision (Robin)")}
+        for rel, text in files.items():
+            Path(rel).parent.mkdir(parents=True, exist_ok=True)
+            Path(rel).write_text(text, "utf-8")
+        code, got = self.run_writer("migrate-body", "--ledger", "ledger", "--today", "2026-01-15", "--id", "TD-11",
+                                    "--json")
+        self.assertEqual(code, 0, got)
+        self.assertIn("**Owner:** grinder\n**Kind:** build\n", Path("ledger/TD-011.md").read_text("utf-8"))
+
+    def test_take_board_exits_1_having_written_while_an_item_is_listed(self):
+        Path("user_attention").mkdir()
+        Path("user_attention/2026-01-05-00000002.md").write_text(
+            board_item("Should the export ship now?", "**Kind:** decide", "**Context:** TD-1",
+                       "**Answers:** Go — I ship it"), "utf-8")
+        code, got = self.take(board_item("Deploy the worker.", "**Kind:** act"), open_entry("TD-001", answers=""),
+                              ids=["TD-11"])
+        self.assertEqual((code, [r["item"] for r in got["listed"]]), (1, ["2026-01-05-00000002"]), got)
+        self.assertIn("ledger/TD-011.md", got["paths"])
+        self.assertNotIn("refused", got)
+        self.assertTrue(Path("ledger/TD-011.md").is_file())
+
+    def test_the_spec_says_so(self):
+        spec = " ".join((Path(__file__).resolve().parent.parent / "SPEC.md").read_text("utf-8").split())
+        for said in ("`take-board` exits 1 while an item is listed, having moved the others",
+                     "`Kind: build` with the `Owner` most build entries have, the question's Fix",
+                     "A **check on a day** is `Kind: build`, with the `Owner` most build entries have,"):
+            with self.subTest(said):
+                self.assertIn(said, spec)
 
 
 if __name__ == "__main__":

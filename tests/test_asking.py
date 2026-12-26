@@ -1,9 +1,15 @@
 """*Asking, stepping and answering* (SPEC): what the gate writers refuse, where the ``asking/`` fixtures do not
-reach."""
+reach. And the list at the top of ``fixtures/run.py`` names every one of those fixtures' cases."""
 
+import json
+import re
 import unittest
+from fnmatch import fnmatchcase
+from pathlib import Path
 
 import ledgerboard as L
+
+FIXTURES = Path(__file__).resolve().parent.parent / "fixtures"
 
 TODAY = "2026-01-15"
 LEDGER = "# Ledger\n\nLedgerboard: 4\n\nPeople: Pat\n"
@@ -53,6 +59,14 @@ class Refusals(unittest.TestCase):
     def test_a_question_file_takes_one_of_each_section(self):
         self.refused("two Ask sections", L.question_sections,
                      "**Ask:** Should it ship?\n\n**Ask:** Should it wait?\n")
+
+    def test_a_covers_line_is_a_list_of_ids(self):
+        for words in ("the export entry", "TD-002 and TD-003", "TD-002,"):
+            with self.subTest(covers=words):
+                self.refused(r"\*\*Covers:\*\* names entries by their ids", L.question_sections,
+                             f"**Ask:** Should it ship?\n\n**Covers:** {words}\n")
+        got = L.question_sections("**Ask:** Should it ship?\n\n**Covers:** TD-002, TD-003\n")
+        self.assertEqual(got["covers"], "TD-002, TD-003")
 
     def test_a_question_takes_its_own_sections_alone(self):
         why = "a question is a mapping with its ask"
@@ -131,6 +145,16 @@ class HeaderFields(unittest.TestCase):
             delegated("2026-01-19")
         self.assertEqual(delegated("2026-01-20"), "lifted")
         self.assertEqual(delegated("2026-01-21"), "lifted")
+
+
+class FixtureList(unittest.TestCase):
+    def test_the_asking_paragraph_names_every_case(self):
+        text = (FIXTURES / "run.py").read_text(encoding="utf-8")
+        paragraph = text.split("\n- ``asking/cases.json``", 1)[1].split("\n- ``", 1)[0]
+        patterns = re.findall(r"``([^`]+)``", paragraph)
+        cases = json.loads((FIXTURES / "asking" / "cases.json").read_text(encoding="utf-8"))["cases"]
+        unnamed = [c["name"] for c in cases if not any(fnmatchcase(c["name"], p) for p in patterns)]
+        self.assertEqual(unnamed, [])
 
 
 if __name__ == "__main__":

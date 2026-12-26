@@ -1,11 +1,13 @@
-"""The package's boundary (AGENTS.md *What this repo is*): the module reads no file, and none of the three files
+"""The package's boundary (AGENTS.md *Boundaries*): the module reads no file, and none of the three files
 runs a process or reaches the network. Held by reading each file's source, so a call on a path no test takes is
 still seen: its imports, what it uses of each import, the builtins that need no import, and in the module the
-methods that read through a path or an open file it is passed."""
+methods that read through a path or an open file it is passed. A file in any folder of the package is held to the
+same, and none imports the package by its name, so the same bytes load at top level and as a subpackage."""
 
 import ast
 import importlib
 import sys
+import tempfile
 import types
 import unittest
 from pathlib import Path
@@ -35,6 +37,16 @@ READ_METHODS = {"exists", "glob", "is_dir", "is_file", "iterdir", "lstat", "open
                 "readinto", "readline", "readlines", "readlink", "rglob", "stat", "walk"}
 
 
+def files_of(package: Path) -> set[str]:
+    """Every ``.py`` file of ``package``, in any folder of it, by its path within."""
+    return {p.relative_to(package).as_posix() for p in package.rglob("*.py")}
+
+
+def by_name(module: str) -> bool:
+    """Whether ``module``, imported with no leading dot, is the package or a part of it."""
+    return module.split(".")[0] == "ledgerboard"
+
+
 def outside(file: str, source: str) -> list[str]:
     """What ``source``, as the package's ``file``, uses beyond ``ALLOWED`` and the builtins and methods it may call."""
     tree, allowed, found = ast.parse(source), ALLOWED[file], []
@@ -60,13 +72,13 @@ def outside(file: str, source: str) -> list[str]:
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             for a in node.names:
-                if a.name not in allowed:
+                if a.name not in allowed or by_name(a.name):
                     found.append(f"{file}:{node.lineno}: import {a.name}")
                 else:
                     bound[a.asname or a.name.split(".")[0]] = a.name if a.asname else a.name.split(".")[0]
         elif isinstance(node, ast.ImportFrom):
             module = ".".join(filter(None, ("ledgerboard" if node.level else "", node.module)))
-            if module not in allowed or node.level > 1:
+            if module not in allowed or node.level > 1 or (not node.level and by_name(module)):
                 found.append(f"{file}:{node.lineno}: from {'.' * node.level}{node.module or ''} import")
                 continue
             for a in node.names:
@@ -94,7 +106,14 @@ class Boundary(unittest.TestCase):
         return (ROOT / "ledgerboard" / file).read_text(encoding="utf-8")
 
     def test_every_file_of_the_package_is_held(self):
-        self.assertEqual({p.name for p in (ROOT / "ledgerboard").glob("*.py")}, set(ALLOWED))
+        self.assertEqual(files_of(ROOT / "ledgerboard"), set(ALLOWED))
+
+    def test_a_file_in_a_folder_of_the_package_is_seen(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            package = Path(tmp)
+            (package / "a" / "b").mkdir(parents=True)
+            (package / "a" / "b" / "extra.py").touch()
+            self.assertEqual(files_of(package), {"a/b/extra.py"})
 
     def test_the_package_stays_inside(self):
         for file in ALLOWED:
@@ -124,6 +143,13 @@ class Boundary(unittest.TestCase):
             "from pathlib import Path", "from . import board", "from .board import fs_read", "import logging.config",
             "logging.FileHandler(path)", "from logging import FileHandler", "logging.os.listdir(path)",
             "eval('open')(path)", "__import__('os')", "__builtins__['open'](path)", "globals()['__builtins__']")
+
+    def test_an_import_of_the_package_by_name_is_refused(self):
+        for file in ALLOWED:
+            self.assert_refused(
+                file, "import ledgerboard", "import ledgerboard.ledger", "import ledgerboard.board as B",
+                "from ledgerboard import ledger", "from ledgerboard import board", "from ledgerboard import parse",
+                "from ledgerboard.ledger import main", "from ledgerboard.board import main")
 
     def test_a_process_call_in_any_file_is_refused(self):
         for file in ALLOWED:
