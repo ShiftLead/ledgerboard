@@ -76,7 +76,7 @@ it (cadence.md §7.10.1).
 - The package imports only what that test lists for each file, all of it the standard library or the package itself — `tests/test_boundary.py`
 - The writers read and write only the files they are given, never the machine roster on their own — TD-499
 - The module's edits and the writers never run the person-text check themselves; the caller does (SPEC *Which writes a writer checks*) — `tests/test_person_text.py`
-- The package is those three files, which import each other relatively, so the same bytes load as a top-level package and as a subpackage — TD-497
+- The package is those three files, which import each other relatively, so the same bytes load as a top-level package and as a subpackage — `tests/test_boundary.py`
 - No logic in the package knows either consumer, but for the exceptions below — TD-500
 - Public repo: fixtures are invented, never copied from a real repo's ledger or board; no person's or machine's name, and no private repo's contents or internal paths, in code, comments or fixtures — no test can judge it: whether a text is invented or private is a reader's call, and a list of names to refuse would publish them
 - A format change is a PR here (spec, code and fixtures together), then a release, then each consumer's vendor PR, agent-cadence first, then ShiftLead's sync PR — no test can judge it: whether a change is to the format is a reader's call, and the later steps happen after the merge
