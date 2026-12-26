@@ -151,6 +151,33 @@ class CoveredWrites(unittest.TestCase):
             L.covered_writes(top, ledger, top, [part], today=TODAY, release=["TD-2"])
 
 
+class CoveredArchived(unittest.TestCase):
+    """Which parts of an entry are refused an archive as covered (SPEC *A covered part's gate goes with the
+    question*), TD-484."""
+
+    GATE = "**Blocked by:** decision (pat)\n"
+    ASK = "\n**Ask:** Build it?\n"
+    ANSWERED = '\n**Log:**\n- 2026-01-03: answered: decision (pat) — by pat; answer "Stop"\n'
+
+    def plan(self, covers: str, major: int = 4) -> dict:
+        """The plan to archive TD-003: an answered part of TD-002, which is not the ledger's first entry and whose
+        question covers ``covers``."""
+        first = entry(1)
+        top = entry(2, self.GATE, f"{self.ASK}\n**Covers:** {covers}\n")
+        part = entry(3, f"**Part of:** TD-002\n{self.GATE}", self.ASK + self.ANSWERED)
+        return L.archive_plan(ledger(first, top, part, entry(4, "**Part of:** TD-002\n"), major=major), "", "TD-003")
+
+    def test_a_covered_part_is_refused_where_its_parent_is_not_the_first_entry(self):
+        with self.assertRaisesRegex(L.Refused, "TD-003 is a covered part of TD-002"):
+            self.plan("TD-003")
+
+    def test_a_part_its_parents_question_does_not_cover_is_archived(self):
+        self.assertEqual(self.plan("TD-004"), {"successor": None, "rewire": []})
+
+    def test_below_4_no_part_is_covered(self):
+        self.assertEqual(self.plan("TD-003", major=2), {"successor": None, "rewire": []})
+
+
 class WriterRefusals(unittest.TestCase):
     """What the writers of a question, a step and an answer must not write (TD-424)."""
 
@@ -478,11 +505,13 @@ class GoneGates(unittest.TestCase):
     def part(self, *lines: str, gate: str = "") -> str:
         return entry(2, f"**Part of:** TD-001\n{gate}", "\n**Log:**\n" + "".join(f"- {x}\n" for x in lines))
 
-    def flags(self, part_lines: tuple[str, ...], top_lines: str = "", body: str = COVERS, stood: str = STOOD):
-        """The flags of a head whose part has lost its gate, over a base where ``stood`` is on the covering entry."""
+    def flags(self, part_lines: tuple[str, ...], top_lines: str = "", body: str = COVERS, stood: str = STOOD,
+              gate: str = GATE):
+        """The flags of a head whose part has lost its gate, over a base where ``stood`` is on the covering entry;
+        ``gate`` is what the head's covering entry still waits on."""
         added = "2026-01-02: gate added: decision (pat)"
         base = self.tree(entry(1, self.GATE, self.COVERS + "\n**Log:**\n" + stood), self.part(added, gate=self.GATE))
-        head = self.tree(entry(1, self.GATE, body + "\n**Log:**\n" + stood + top_lines), self.part(added, *part_lines))
+        head = self.tree(entry(1, gate, body + "\n**Log:**\n" + stood + top_lines), self.part(added, *part_lines))
         return L.tripwire(base, head, "build: work (session s-1)", "acme/widgets")
 
     def refused(self, why: str, got) -> None:
@@ -520,6 +549,15 @@ class GoneGates(unittest.TestCase):
                           ("applied, then another", "- 2026-01-15: gate applied: decision (pat) — by s-1; did it\n")):
             with self.subTest(name):
                 self.assertEqual(self.flags(self.APPLIED, top, self.QUESTION), [])
+
+    def test_another_line_about_the_gate_drops_it_from_no_part(self):
+        asked = "- 2026-01-15: asked again: decision (pat)\n"
+        applied = "- 2026-01-15: gate applied: decision (pat) — by s-1; did it\n"
+        for line in ('answered: decision (pat) — by pat; answer "Stop"', "gate found done: decision (pat) — by s-1; did"):
+            for name, kw in (("asked again without it", {"top_lines": asked, "body": self.QUESTION}),
+                             ("the covering gate gone too", {"top_lines": applied, "gate": ""})):
+                with self.subTest(line=line, top=name):
+                    self.refused("with no gate applied or gate lifted line", self.flags((f"2026-01-15: {line}",), **kw))
 
     def test_an_applied_part_needs_an_answer_that_stood(self):
         self.refused("and no answer of the person's stood on TD-001's at the base",
@@ -572,6 +610,23 @@ class CoveredAnew(unittest.TestCase):
                 ("ask", lambda: W.plan_ask(led, "TD-002", "**Ask:** Build it?\n", today=TODAY))):
             with self.subTest(write=name), self.assertRaisesRegex(L.Refused, "TD-001's question would cover TD-002"):
                 write()
+
+    def test_a_question_covers_a_part_that_already_carries_its_gate(self):
+        files = {"ledger/README.md": ledger(), "ledger/TD-001.md": entry(1),
+                 "ledger/TD-002.md": self.part(f"**Part of:** TD-001\n{self.GATE}", self.ASK)}
+        question = "**Ask:** Build it?\n\n**Covers:** TD-002\n"
+        out = W.plan_ask(W.Ledger("ledger", files, v2=True), "TD-001", question, person="pat", today=TODAY).changes
+        self.assertEqual(list(out), ["ledger/TD-001.md"])  # the part has the gate: nothing to write on it
+        self.assertIn("**Covers:** TD-002", out["ledger/TD-001.md"])
+
+    def test_a_part_whose_own_question_covers_parts_is_not_covered(self):
+        files = {"ledger/README.md": ledger(), "ledger/TD-001.md": entry(1),
+                 "ledger/TD-002.md": self.part(f"**Part of:** TD-001\n{self.GATE}",
+                                               f"{self.ASK}\n**Covers:** TD-003\n"),
+                 "ledger/TD-003.md": entry(3, f"**Part of:** TD-002\n{self.GATE}")}
+        with self.assertRaisesRegex(L.Refused, "TD-002, whose own question covers parts"):
+            W.plan_ask(W.Ledger("ledger", files, v2=True), "TD-001", "**Ask:** Build it?\n\n**Covers:** TD-002\n",
+                       person="pat", today=TODAY)
 
     def test_an_entry_with_the_gate_is_not_moved_under_a_question_that_lists_it(self):
         led = self.led(self.part(self.GATE, self.ASK))
