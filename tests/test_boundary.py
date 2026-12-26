@@ -6,7 +6,10 @@ same, and none imports the package by its name, so the same bytes load at top le
 
 And no consumer is named in the package's code but where ``NAMED`` lists it (TD-500). Its names, its strings and
 the release header's SYNCED FILE line are read; other comments, docstrings and a rule's citation are not. So a
-consumer's words that hold no name, as ``MACHINE_LINE_RES`` and ``STAMP_LINES`` do, are not seen here."""
+consumer's words that hold no name, as ``MACHINE_LINE_RES`` and ``STAMP_LINES`` do, are not seen here.
+
+``fixtures/run.py`` is held too, to running no process, so no git (TD-501): read the same way, its imports and what
+it uses of each against a list of its own."""
 
 import ast
 import importlib
@@ -43,6 +46,17 @@ READ_METHODS = {"exists", "glob", "is_dir", "is_file", "iterdir", "lstat", "open
                 "readinto", "readline", "readlines", "readlink", "rglob", "stat", "walk"}
 # The methods that read the clock (`datetime` is allowed whole): the module is passed the date (TD-498).
 CLOCK_METHODS = {"now", "today", "utcnow"}
+
+# What the fixture runner may use (TD-501): it reads and writes files and loads the package under test, and runs no
+# process, so the names of `os` and of each other module that can reach one are listed.
+RUNNER = "fixtures/run.py"
+RUNNER_ALLOWED = {
+    "__future__": ANY, "argparse": ANY, "contextlib": ANY, "datetime": ANY, "hashlib": ANY, "io": ANY, "json": ANY,
+    "pathlib": ANY, "re": ANY, "stat": ANY, "tempfile": ANY, "os.path": ANY,
+    "importlib": {"import_module"}, "importlib.util": {"module_from_spec", "spec_from_file_location"},
+    "inspect": {"signature"}, "shutil": {"copytree", "rmtree"}, "sys": {"exit", "modules", "stderr", "stdin", "stdout"},
+    "os": {"chdir", "chmod", "fdopen", "fsencode", "getcwd", "lstat", "replace", "sep", "umask", "unlink", "walk"},
+}
 
 # The consumers' names: ShiftLead, its Python package and its `ao` command; agent-cadence and "the cadence".
 CONSUMER = re.compile(r"shift[-_ ]?lead|sessionorc|cadence|(?<![A-Za-z])ao(?![A-Za-z])", re.IGNORECASE)
@@ -122,9 +136,11 @@ def by_name(module: str) -> bool:
     return module.split(".")[0] == "ledgerboard"
 
 
-def outside(file: str, source: str) -> list[str]:
-    """What ``source``, as the package's ``file``, uses beyond ``ALLOWED`` and the builtins and methods it may call."""
-    tree, allowed, found = ast.parse(source), ALLOWED[file], []
+def outside(file: str, source: str, allowed: dict | None = None) -> list[str]:
+    """What ``source``, as ``file``, uses beyond ``allowed`` (``ALLOWED``'s for that file of the package, when none is
+    given) and the builtins and methods it may call."""
+    tree, found = ast.parse(source), []
+    allowed = ALLOWED[file] if allowed is None else allowed
     refused = HIDDEN | READS if file == "__init__.py" else HIDDEN
     parent = {child: node for node in ast.walk(tree) for child in ast.iter_child_nodes(node)}
     bound: dict[str, str] = {}  # each name an import gives a module anywhere in the file, to that module
@@ -178,6 +194,32 @@ def outside(file: str, source: str) -> list[str]:
     return found
 
 
+def runner_outside(source: str) -> list[str]:
+    """What ``source``, as the fixture runner, uses that could start a process: all ``outside()`` finds by
+    ``RUNNER_ALLOWED``, and the ways round it that the runner's own loading of the package opens."""
+    found = outside(RUNNER, source, RUNNER_ALLOWED)
+    tree = ast.parse(source)
+    parent = {child: node for node in ast.walk(tree) for child in ast.iter_child_nodes(node)}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom):  # bound bare, either would pass the checks by attribute below
+            found += [f"{RUNNER}:{node.lineno}: from {node.module} import {a.name}" for a in node.names
+                      if (node.module, a.name) in {("importlib", "import_module"), ("sys", "modules")}]
+        if not isinstance(node, ast.Attribute):
+            continue
+        used, up = ast.unparse(node), parent[node]
+        # These are matched by the attribute's name, so under an alias or through a loaded module too.
+        if node.attr in {"os", "_os", "subprocess"}:  # a loaded module's own import of it
+            found.append(f"{RUNNER}:{node.end_lineno}: {used}")
+        # sys.modules only to put the loaded package in, never to take a module out
+        if node.attr == "modules" and not (isinstance(up, ast.Subscript) and isinstance(up.ctx, ast.Store)):
+            found.append(f"{RUNNER}:{node.end_lineno}: {used} read")
+        # import_module only for a part of the package under test
+        if node.attr == "import_module" and not (
+                isinstance(up, ast.Call) and up.args and ast.unparse(up.args[0]).startswith("f'{L.__name__}.")):
+            found.append(f"{RUNNER}:{node.end_lineno}: {used} of another module")
+    return found
+
+
 class Boundary(unittest.TestCase):
     def source(self, file: str) -> str:
         return (ROOT / "ledgerboard" / file).read_text(encoding="utf-8")
@@ -201,12 +243,15 @@ class Boundary(unittest.TestCase):
     def assert_refused(self, file: str, *added: str) -> None:
         """Each of ``added``, as a function of its own at the end of ``file``, is refused at its own lines, and
         nothing else is. One parse reads them all."""
-        source, spans = self.source(file), {}
+        self.assert_lines_refused(self.source(file), lambda source: outside(file, source), file, added)
+
+    def assert_lines_refused(self, source: str, check, file: str, added: tuple[str, ...]) -> None:
+        spans = {}
         for n, code in enumerate(added):
             first = source.count("\n") + 1
             source += f"def added_{n}(path):\n" + "".join(f"    {line}\n" for line in code.split("; "))
             spans[code] = range(first, source.count("\n") + 1)
-        at = {int(problem.split(":")[1]) for problem in outside(file, source)}
+        at = {int(problem.split(":")[1]) for problem in check(source)}
         for code, span in spans.items():
             with self.subTest(file=file, code=code):
                 self.assertTrue(at & set(span))
@@ -243,6 +288,28 @@ class Boundary(unittest.TestCase):
                 "from re import functools", "exec('import os')")
         self.assert_refused("board.py", "tempfile._os.system('true')", "from . import ledger as L; L.os.system('true')")
         self.assert_refused("ledger.py", "from .board import os", "from . import board as B; B.os.system('true')")
+
+    def test_the_fixture_runner_starts_no_process(self):
+        self.assertEqual(runner_outside((ROOT / RUNNER).read_text(encoding="utf-8")), [],
+                         "fixtures/run.py runs no process, so no git (AGENTS.md), or a harmless name to add to "
+                         "RUNNER_ALLOWED")
+
+    def test_a_process_call_in_the_fixture_runner_is_refused(self):
+        self.assert_lines_refused((ROOT / RUNNER).read_text(encoding="utf-8"), runner_outside, RUNNER, (
+            "import subprocess", "from subprocess import run", "import os; os.system('git ls-files')",
+            "import os; os.popen('git ls-files')", "from os import posix_spawn", "import os; run = os; run.fork()",
+            "import os; os.execvp('git', ['git'])", "import os; os.spawnlp(0, 'git', 'git')", "import pty",
+            "import asyncio", "import multiprocessing", "exec('import subprocess')", "__import__('subprocess')",
+            "import importlib; importlib.import_module('subprocess')",
+            "import importlib; load = importlib.import_module; load(path)", "import sys; sys.modules['os']",
+            "path.os.system('git ls-files')", "path.subprocess.run(['git'])",
+            "from importlib import import_module; import_module('subprocess').run(['git'])",
+            "from importlib import import_module as load; load('subprocess').run(['git'])",
+            "from sys import modules; modules['os'].system('git ls-files')",
+            "from sys import modules as loaded; loaded['os'].system('git ls-files')",
+            "import importlib as il; il.import_module('subprocess').run(['git'])",
+            "import sys as system; system.modules['os'].system('git ls-files')",
+            "path.sys.modules['os'].system('git ls-files')", "path._os.system('git ls-files')"))
 
     def test_the_package_names_no_consumer_but_where_listed(self):
         self.assertLessEqual(set(NAMED), set(ALLOWED))
