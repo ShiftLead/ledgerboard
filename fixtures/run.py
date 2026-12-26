@@ -120,7 +120,8 @@ Fixtures, each an invented input and its expected JSON:
   ``moved_behind()`` over a case's ``behind`` trees.
 - ``person_verdict/cases.json`` → ``person_verdict/expected.json`` (v4.0, TD-415): ``person_pr_verdict()`` of each
   case's base tree and head (the base with the case's ``head`` files written, a null one removed): each press and
-  sweep write as the writers make it, and the heads that take review. For each case that passes, the head is judged
+  sweep write as the writers make it, and the heads that take review, a question with a stage's mark (v4.2, TD-491)
+  among both. For each case that passes, the head is judged
   again with a byte of each file changed (of an entry newly filed, a byte its writer writes), a file beside them, each live check it gates left out or gated on another
   ref, and a ``Live ref:`` line only the head has; each must give a review's kind.
 - ``moved/cases.json`` → ``moved/expected.json`` (v4.0, TD-407): ``person_gate()`` and ``answer_standing()`` of
@@ -269,7 +270,8 @@ Fixtures, each an invented input and its expected JSON:
   people's gates parted with ``People:`` on the board alone, a gate read as none in ``then/``, a put-back whose
   board is missing or not given, one over an entry whose Log named the item before the move, and one over a question
   changed in the header; (TD-444) each kind of header line the reader does not read, kept on the entry by each road an item
-  takes to one, and an unread ``Closed`` listed; cases as ``asking/``'s.
+  takes to one, and an unread ``Closed`` listed; (TD-481) each header value a road has no place for, kept on the entry;
+  cases as ``asking/``'s.
 - ``ledger_writer/<case>/`` (v2.4): the ledger writer, ``ledger.py`` — laid out as ``board_writer/``'s cases, each
   ``argv`` carrying ``--json`` so what it prints is one object: a report, the paths written, the plan, why it
   refused, or the ids it ``needs`` — except ``report_*_plain*``, each report's plain text in

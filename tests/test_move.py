@@ -597,5 +597,48 @@ class Written(unittest.TestCase):
         self.assertIn("**Context:** The board item's Parts: TD-3, TD-4, TD-5, TD-9, acme/other#TD-2\n", text)
 
 
+class OwnerAndExit(unittest.TestCase):
+    """The ``Owner`` of the entries the move writes, and the exit of a run that wrote (SPEC *Moving a repo*)."""
+
+    setUp, run_writer, take = Moved.setUp, Moved.run_writer, Written.take
+
+    def test_a_check_on_a_day_takes_the_owner_most_build_entries_have(self):
+        self.assertEqual(self.take(board_item("Look at the export.", "**Kind:** watch", "**Due:** 2026-02-01"),
+                                   open_entry("TD-001", gate=None), ids=["TD-11"])[0], 0)
+        self.assertIn("**Owner:** grinder\n**Kind:** build\n", Path("ledger/TD-011.md").read_text("utf-8"))
+
+    def test_a_parted_entry_takes_the_owner_most_build_entries_have(self):
+        files = {"ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\n"
+                                     "Fields: Owner = grinder | person; Kind = build | live-check\n",
+                 "ledger/TD-001.md": open_entry("TD-001", gate="decision (Pat), decision (Robin)")}
+        for rel, text in files.items():
+            Path(rel).parent.mkdir(parents=True, exist_ok=True)
+            Path(rel).write_text(text, "utf-8")
+        code, got = self.run_writer("migrate-body", "--ledger", "ledger", "--today", "2026-01-15", "--id", "TD-11",
+                                    "--json")
+        self.assertEqual(code, 0, got)
+        self.assertIn("**Owner:** grinder\n**Kind:** build\n", Path("ledger/TD-011.md").read_text("utf-8"))
+
+    def test_take_board_exits_1_having_written_while_an_item_is_listed(self):
+        Path("user_attention").mkdir()
+        Path("user_attention/2026-01-05-00000002.md").write_text(
+            board_item("Should the export ship now?", "**Kind:** decide", "**Context:** TD-1",
+                       "**Answers:** Go — I ship it"), "utf-8")
+        code, got = self.take(board_item("Deploy the worker.", "**Kind:** act"), open_entry("TD-001", answers=""),
+                              ids=["TD-11"])
+        self.assertEqual((code, [r["item"] for r in got["listed"]]), (1, ["2026-01-05-00000002"]), got)
+        self.assertIn("ledger/TD-011.md", got["paths"])
+        self.assertNotIn("refused", got)
+        self.assertTrue(Path("ledger/TD-011.md").is_file())
+
+    def test_the_spec_says_so(self):
+        spec = " ".join((Path(__file__).resolve().parent.parent / "SPEC.md").read_text("utf-8").split())
+        for said in ("`take-board` exits 1 while an item is listed, having moved the others",
+                     "`Kind: build` with the `Owner` most build entries have, the question's Fix",
+                     "A **check on a day** is `Kind: build`, with the `Owner` most build entries have,"):
+            with self.subTest(said):
+                self.assertIn(said, spec)
+
+
 if __name__ == "__main__":
     unittest.main()

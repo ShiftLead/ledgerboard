@@ -3,6 +3,7 @@
 Ledgerboard: 3
 
 People: paul
+Not answers: Not clear: rewrite this line — the person could not follow it. | Not clear: rewrite it — the person could not follow it.
 
 Items that need the user to act or decide, plus in-flight work parked by a session. Sessions add items **the
 moment they arise** and close them when handled, never delete them. Keep this board small: durable debt belongs in

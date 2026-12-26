@@ -513,7 +513,19 @@ class PlanAndBase(unittest.TestCase):  # v3.6 (TD-192): every write takes --plan
 
     def test_the_usage_text_names_the_ungated_writes(self):
         self.assertIn("every write: [--plan]", W.__doc__)
-        self.assertIn("a gated write (every write but fmt, migrate-body, split and relink): [--base PATH]", W.__doc__)
+        self.assertIn("a gated write (every write but fmt, migrate-body, split, relink and take-board --put-back): "
+                      "[--base PATH]", W.__doc__)
+
+    def test_both_texts_name_every_write_that_runs_no_gate(self):  # TD-452
+        spec = (Path(__file__).resolve().parent.parent / "SPEC.md").read_text(encoding="utf-8")
+        for name, text, said in (
+                ("SPEC.md", spec, "Every write but fmt, migrate-body, split, relink and take-board --put-back is gated"),
+                ("docstring", W.__doc__, "fmt, migrate-body, split, relink and take-board --put-back run no gate()")):
+            flat = " ".join(text.replace("`", "").split())
+            with self.subTest(name):
+                self.assertIn(said, flat)
+                self.assertIn("The first four take no --base", flat)
+                self.assertIn("checks nothing against it", flat)
 
     def test_fmt_plan_prints_the_changes_and_writes_nothing(self):
         loose = E1 + "\n\n"

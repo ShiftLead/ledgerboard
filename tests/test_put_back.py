@@ -224,6 +224,19 @@ class PutBack(Repo):
         self.assertEqual(got["paths"], ["ledger/README.md"])
         self.assertEqual(self.read("ledger/README.md"), head["ledger/README.md"].replace(OLD, NEW))
 
+    def test_base_is_read_and_nothing_is_checked_against_it(self):  # TD-452
+        head = self.move(self.THEN, "TD-011")
+        lay(self.work, head)
+        lay(self.tmp / "then", self.THEN)
+        lay(self.tmp / "now", self.THEN)
+        argv = ["take-board", "--put-back", "--ledger", "ledger", "--board", "user_attention", "--then",
+                str(self.tmp / "then"), "--now", str(self.tmp / "now"), "--moved-from", NEW, "--plan"]
+        plain = self.run_(*argv)
+        # a base holding none of the ledger's entries: a gated write would judge against it
+        lay(self.tmp / "base", {"ledger/README.md": README})
+        self.assertEqual(self.run_(*argv, "--base", str(self.tmp / "base/ledger")), plain)
+        self.assertIn("unusable", self.run_(*argv, "--base", str(self.tmp / "none"), code=2))
+
     def test_an_entry_archived_on_the_default_branch_goes_back_archived(self):
         head = self.move(self.THEN, "TD-011")
         gone = entry("TD-001", owner="person").replace("**Status:** Open", "**Status:** Resolved 2026-01-10")
@@ -529,6 +542,31 @@ class NoBoardThere(Repo):
                             "--now", str(self.tmp / "now"), "--moved-from", NEW, code=2)
             self.assertIn("the repo has a board", got["unusable"])
             self.assertEqual(files(self.work), head)
+
+    def test_the_log_alone_says_the_move_took_items_from_a_board(self):  # TD-476
+        head = self.move(PutBack.THEN, "TD-011")
+        bare = {k: v for k, v in PutBack.THEN.items() if k.startswith("ledger/")}
+        lay(self.tmp / "then", bare)
+        lay(self.tmp / "now", bare)
+        got = self.run_("take-board", "--put-back", "--ledger", "ledger", "--then", str(self.tmp / "then"),
+                        "--now", str(self.tmp / "now"), "--moved-from", NEW, code=2)
+        self.assertIn("the move took items from a board", got["unusable"])
+        self.assertEqual(files(self.work), head)
+
+
+class WrittenOnce(unittest.TestCase):
+    """TD-476: what the move writes and what reads it back share one copy."""
+
+    def count(self, words):
+        package = Path(ledgerboard.__file__).parent
+        return sum(p.read_text().count(words) for p in package.glob("*.py"))
+
+    def test_the_log_lines_words(self):
+        self.assertEqual(self.count("moved from board item " + '"'), 1)
+        self.assertEqual(self.count(": moved from board item "), 0)
+
+    def test_the_reading_of_the_entry_an_item_goes_by(self):
+        self.assertEqual(self.count("for r in context_refs(item.context"), 1)
 
 
 class Arguments(Repo):
