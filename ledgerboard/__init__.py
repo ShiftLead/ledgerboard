@@ -12761,6 +12761,8 @@ QUESTION_FIX = ("Do what the person answered: the answer is in the Log, and what
 QUESTION_DONE = "What the answer asks for is done, or it asks for nothing."
 CHECK_A_DAY_DONE = "The check is made, and what it found is in the Log or in an entry of its own."
 MOVED_WHY = "Moved from the board when the repo moved what waits on a person onto the ledger."
+# the Log line of each entry an item is moved onto begins so; the put-back guard reads it
+MOVED_FROM_ITEM = "moved from board item "
 # a closed item's `Closed:` why where it went onto an entry's question: a second run reads it
 ONTO_WHY = "moved onto {tid}'s {gate}"
 ONTO_WHY_RE = re.compile(rf"moved onto (?P<tid>{ID_SHAPE})'s (?P<gate>decision \({PERSON}\))")
@@ -13244,7 +13246,7 @@ def _onto_question(move: _Move, item: BoardItem, num: int, gate: str, person: st
         new["context"] = _paragraph([held, said or "", *other])
     lines, asks = _said_lines(item, gate, person, move.ledger, text, move.day)
     fields.update(asks)
-    lines += _hidden_note(item, move.day) + [(move.day, f"moved from board item {item.id}")]
+    lines += _hidden_note(item, move.day) + [(move.day, f"{MOVED_FROM_ITEM}{item.id}")]
     move.keep(num, _rewritten(text, "move", fields, _with_sections(new), lines, move.day))
 
 
@@ -13262,7 +13264,7 @@ def _onto_step(move: _Move, item: BoardItem, num: int, look: bool, person: str) 
     extra = {k: v for k, v in (("recommended", _recommended(item, parts.get("recommended"))),
                                ("caveats", parts.get("caveats"))) if v}
     lines, asks = _said_lines(item, f"step ({person})", person, move.ledger, out, move.day)
-    lines += _hidden_note(item, move.day) + [(move.day, f"moved from board item {item.id}")]
+    lines += _hidden_note(item, move.day) + [(move.day, f"{MOVED_FROM_ITEM}{item.id}")]
     move.keep(num, _rewritten(out, "move", asks, _with_sections(extra), lines, move.day))
 
 
@@ -13335,7 +13337,7 @@ def take_board(items: Sequence[BoardItem], closed: Sequence[BoardItem], entry_te
         tid = got[0]
         try:
             text = make(tid, got[1])
-            move.filed[tid] = _rewritten(text, "move", {}, None, [(move.day, f"moved from board item {item.id}")],
+            move.filed[tid] = _rewritten(text, "move", {}, None, [(move.day, f"{MOVED_FROM_ITEM}{item.id}")],
                                          move.day)
         except Refused:
             move.ids.insert(0, got)
@@ -13368,16 +13370,11 @@ def take_board(items: Sequence[BoardItem], closed: Sequence[BoardItem], entry_te
             if kind == "watch" and not look:
                 file_new(item, lambda tid, nonce, item=item: _check_entry(move, item, tid, nonce))
                 continue
-            ref = next((r for r in context_refs(item.context or "") if XREPO_ITEM_RE.match(r) or ID_ITEM_RE.match(r)),
-                       None)
-            if ref and "#" in ref:
-                there, tid = ref.split("#", 1)
-                if repo is None or there.lower() != repo.lower():
-                    left(item, f"its entry is {ref}, another repo's: file it in that repo's ledger, or ask that repo "
-                               "to, then close it naming the entry or the ask")
-                    continue
-                ref = tid
-            num = _num(ref) if ref else None
+            ref, num = _named_entry(item), _goes_by(item, repo)
+            if ref and num is None:
+                left(item, f"its entry is {ref}, another repo's: file it in that repo's ledger, or ask that repo "
+                           "to, then close it naming the entry or the ask")
+                continue
             text = move.live.get(num)
             whom = move.person_of(item, text)
             if whom is None:
@@ -13694,9 +13691,15 @@ def _local_entry(ref: str, repo: str | None) -> int | None:
     return _num(ref) if ID_ITEM_RE.match(ref) else None
 
 
+def _named_entry(item: BoardItem) -> str | None:
+    """The first entry ``item``'s ``Context`` names, as written there, another repo's too."""
+    return next((r for r in context_refs(item.context or "") if XREPO_ITEM_RE.match(r) or ID_ITEM_RE.match(r)), None)
+
+
 def _goes_by(item: BoardItem, repo: str | None) -> int | None:
-    """The entry an item goes by: the first its ``Context`` names."""
-    ref = next((r for r in context_refs(item.context or "") if XREPO_ITEM_RE.match(r) or ID_ITEM_RE.match(r)), None)
+    """The number of the entry an item goes by, the first its ``Context`` names; None where it names none or that is
+    another repo's."""
+    ref = _named_entry(item)
     return _local_entry(ref, repo) if ref else None
 
 

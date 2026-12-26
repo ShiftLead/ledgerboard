@@ -116,6 +116,7 @@ from . import (
     ID_ITEM_RE,
     LEDGER_ARCHIVE,
     LEDGER_README,
+    MOVED_FROM_ITEM,
     MOVED_MAJOR,
     NOTE_DAYS,
     PREFIX_SHAPE,
@@ -1920,7 +1921,7 @@ def plan_put_back(led: Ledger, board: str | None, *, then: str, now: str, commit
     # a board read as empty where it is only missing would take back everything the move made of it
     if board is not None and not os.path.isdir(there := os.path.join(now, board)):
         raise Unusable(f"{there}: no board directory: --now holds the board as --board gives it")
-    logged = re.compile(r"^- \d{4}-\d{2}-\d{2}: moved from board item ", re.MULTILINE)
+    logged = re.compile(rf"^- \d{{4}}-\d{{2}}-\d{{2}}: {re.escape(MOVED_FROM_ITEM)}", re.MULTILINE)
     if board is None and any(logged.search(led.files[p]) for p, _ in _entry_paths(led)):
         raise Unusable("the move took items from a board: give --board DIR")
     # a board that held no open item left no such line, and its README's lines are still compared
