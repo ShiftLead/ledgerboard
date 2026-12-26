@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-474",
+ "holder": null,
  "branch": "build-td-474",
  "pr": 889,
  "entered_at": "2026-12-26T14:15:42Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "e4cc18e489cef6a76a9911fe5da6b69290086daa",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "e4cc18e489cef6a76a9911fe5da6b69290086daa",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -91,6 +96,47 @@
     "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
    },
    "at": "2026-12-26T14:15:42Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "",
+   "by": "ao-ledgerboard-protected-read-td-474",
+   "to": "merge",
+   "head": "e4cc18e489cef6a76a9911fe5da6b69290086daa",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-474",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-26T14:16:02Z",
+    "ended": "2026-12-26T14:20:34Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 250742,
+      "cache_write": 52347,
+      "input": 10,
+      "output": 2516,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.5193
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
+   },
+   "at": "2026-12-26T14:20:34Z"
   }
  ],
  "intent": null,
@@ -101,5 +147,10 @@
   "ao-ledgerboard-protected-read-td-474": {}
  },
  "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "e4cc18e489cef6a76a9911fe5da6b69290086daa",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
