@@ -9,19 +9,23 @@
  "holder": null,
  "branch": "audit-tests-2026-12-25b",
  "pr": 871,
- "entered_at": "2026-12-26T22:25:16Z",
+ "entered_at": "2026-12-26T22:26:05Z",
  "counts": {
   "build:work-pushed": 1,
   "review:ship": 1
  },
  "moves": 2,
  "offers": 0,
- "waits": null,
+ "waits": "merging",
  "verdicts": {
   "review": {
    "head": "4fe975e33b9400345ffdb5d71e91803ad3520dad",
    "stage": "review",
    "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "4fe975e33b9400345ffdb5d71e91803ad3520dad",
+   "passed": true
   }
  },
  "history": [
@@ -42,7 +46,21 @@
    "to": "protected-read",
    "head": "4fe975e33b9400345ffdb5d71e91803ad3520dad",
    "at": "2026-12-26T22:25:16Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "passed: nothing for this stage to read",
+   "by": "home",
+   "to": "merge",
+   "head": "4fe975e33b9400345ffdb5d71e91803ad3520dad",
+   "at": "2026-12-26T22:26:05Z"
   }
  ],
- "closed_at": null
+ "closed_at": null,
+ "merging": {
+  "head": "4fe975e33b9400345ffdb5d71e91803ad3520dad",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
