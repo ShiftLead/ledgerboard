@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-476",
+ "holder": null,
  "branch": "build-td-476",
  "pr": 895,
  "entered_at": "2026-12-26T19:12:04Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "059ab65cc8debf5a0de0ee794c1c10f190920e0d",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "059ab65cc8debf5a0de0ee794c1c10f190920e0d",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
    },
    "at": "2026-12-26T19:12:04Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 059ab65c. Done when is met: _named_entry() is the only reader of the entry an item goes by, and MOVED_FROM_ITEM the only copy of the Log words in the package, used by the three writers and the put-back guard. The old and new readings in take_board() gave the same result on 115 combinations of Context and repo name. tests.test_put_back (52) and the fixtures (633) pass here, and cadence/precheck passes at this head. With the guard broken, the new put-back test fails. 1. minor (the one the review stage raised, still open, and reproduced here): tests/test_put_back.py:565, WrittenOnce.test_the_log_lines_words does not notice a writer spelling the words again as f\"moved from board item {item.id}\": with all three writers put back to that form, all 52 tests of the file pass. Counting \"moved from board item \" with no quote after it, expected once, closes it.",
+   "by": "ao-ledgerboard-protected-read-td-476",
+   "to": "merge",
+   "head": "059ab65cc8debf5a0de0ee794c1c10f190920e0d",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-476",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-26T19:12:31Z",
+    "ended": "2026-12-26T19:14:06Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 64801,
+      "cache_write": 35254,
+      "input": 4,
+      "output": 939,
+      "turns": 2,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.3138
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
+   },
+   "at": "2026-12-26T19:14:06Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-476": {}
  },
  "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "059ab65cc8debf5a0de0ee794c1c10f190920e0d",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
