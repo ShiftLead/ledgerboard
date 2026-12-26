@@ -44,7 +44,7 @@
     python3 -m ledgerboard.ledger applied TD-n --why W --session S [--gate G]
     python3 -m ledgerboard.ledger found TD-n --why W --session S [--gate G] [--also FILE...]
     python3 -m ledgerboard.ledger left-answer --person P --file FILE|- --answer "words" [--about TD-n]
-                                       [--id TD-m --title T [--take NONCE] [--owner O]]
+                                       [--id TD-m --title T [--take NONCE] [--owner O]] [--session S]
     python3 -m ledgerboard.ledger done   TD-n (--by P | --session S) [--words W] [--also FILE...]
     python3 -m ledgerboard.ledger design TD-n (--by P | --session S) [--words W] [--pr N]
     python3 -m ledgerboard.ledger new  --id TD-n --title T --why FILE|- (--last-step S [--look] | --step S |
