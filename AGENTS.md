@@ -57,27 +57,37 @@ do is apply an answer the person has already recorded on the board, with `ledger
 
 ## What this repo is
 
-The ledger and board formats, defined once (README). These live here and nothing else: `SPEC.md`
-(the formats in prose); the `ledgerboard/` package, vendored whole — `__init__.py`, the module (one
-stdlib-only file of pure functions over text: parse, check, edit, the commit subject of an edit),
-and beside it the two file-level writers, `ledger.py` and `board.py` (target design
-§1.1), which import the module relatively so the same bytes load as a top-level package and as a
-subpackage; and `fixtures/` (per group, its input — Markdown files, a JSON
-file of cases, or both — and its expected JSON; the list at the top of `fixtures/run.py` describes each group). **Status:** released; the repo's `v<x.y>` tags are the releases (README). Its boundary is [ShiftLead's ADR 2026-10-12](https://github.com/ShiftLead/shiftlead/blob/main/docs/decisions/2026-10-12-ledgerboard-dev-cadence-shiftlead.md), as `docs/plans/target-design.md` §1.1 amends it (the ADR's own amendment is ShiftLead's PR):
+The ledger and board formats, defined once (README): `SPEC.md` (the formats in prose), the `ledgerboard/` package,
+vendored whole, and `fixtures/` (per group, its input — Markdown files, a JSON file of cases, or both — and its
+expected JSON; the list at the top of `fixtures/run.py` describes each group). The package is `__init__.py`, the
+module (one stdlib-only file of pure functions over text: parse, check, edit, the commit subject of an edit), and
+beside it the two file-level writers, `ledger.py` and `board.py` (target design §1.1). **Status:** released; the
+repo's `v<x.y>` tags are the releases (README). Its boundary is [ShiftLead's ADR 2026-10-12](https://github.com/ShiftLead/shiftlead/blob/main/docs/decisions/2026-10-12-ledgerboard-dev-cadence-shiftlead.md),
+as `docs/plans/target-design.md` §1.1 amends it (the ADR's own amendment is ShiftLead's PR).
 
-- **Never in the package:** git, the network, the machine roster, forges, trackers, delivery,
-  sweeps, sessions, or logic that knows either consumer. The module reads no file; the writers read
-  and write only the files they are given. `tests/test_boundary.py` refuses a file read in
-  the module, and a process call or a network import in any of the three files; it does not check
-  which files the writers touch. What a caller needs from outside the text is passed in (the cross-repo resolver of `pickable()`). Three named exceptions: the release header's
-  SYNCED FILE line names agent-cadence as the vendoring repo, and the subject parser still reads the
-  three `shiftlead: …` insert subjects written before ledgerboard existed; and `take-board` (v4.0, *Moving a repo*) knows by their words the two lines a home wrote on a board about a stopped seat or audit. It also moves the two sweep stamps (`Swept:`, `Swept-deep:`) by name.
-- **Public repo:** fixtures are invented, never copied from a real repo's ledger or board; no
-  person's or machine's name, and no private repo's contents or internal paths, in code, comments
-  or fixtures.
-- **A format change** is a PR here (spec, code and fixtures together), then a release, then each
-  consumer's vendor PR — agent-cadence first, then ShiftLead's sync PR. A consumer's copy is never
-  edited in place.
+### Boundaries
+
+One line each, ending with the test that holds it, the entry filed for its missing test, or why no test can judge
+it (cadence.md §7.10.1).
+
+- The module reads no file — `tests/test_boundary.py`
+- The module is pure functions over text: what a caller needs from outside it, the date included, is passed in (as the cross-repo resolver of `pickable()` is) — TD-498
+- No file of the package runs a process or reaches the network, so none runs git, a sweep or a session, or calls a forge, a tracker or a delivery — `tests/test_boundary.py`
+- The package imports only what that test lists for each file, all of it the standard library or the package itself — `tests/test_boundary.py`
+- The writers read and write only the files they are given, never the machine roster on their own — TD-499
+- The module's edits and the writers never run the person-text check themselves; the caller does (SPEC *Which writes a writer checks*) — `tests/test_person_text.py`
+- The package is those three files, which import each other relatively, so the same bytes load as a top-level package and as a subpackage — TD-497
+- No logic in the package knows either consumer, but for the exceptions below — TD-500
+- Public repo: fixtures are invented, never copied from a real repo's ledger or board; no person's or machine's name, and no private repo's contents or internal paths, in code, comments or fixtures — no test can judge it: whether a text is invented or private is a reader's call, and a list of names to refuse would publish them
+- A format change is a PR here (spec, code and fixtures together), then a release, then each consumer's vendor PR, agent-cadence first, then ShiftLead's sync PR — no test can judge it: whether a change is to the format is a reader's call, and the later steps happen after the merge
+- A consumer's copy is never edited in place: `fixtures/run.py --check-header`, which the consumer runs, refuses an edited one — `tests/test_ledgerboard.py`
+- `fixtures/run.py` runs no git: `release.sh` pipes it what git tracks — TD-501
+- No second parser: every reader and writer of a ledger or board calls the `ledgerboard` package (README) — no test here can judge it: it binds code this repo does not hold
+
+Three named exceptions to knowing no consumer: the release header's SYNCED FILE line names agent-cadence as the
+vendoring repo; the subject parser still reads the three `shiftlead: …` insert subjects written before ledgerboard
+existed; and `take-board` (v4.0, *Moving a repo*) knows by their words the two lines a home wrote on a board about a
+stopped seat or audit. It also moves the two sweep stamps (`Swept:`, `Swept-deep:`) by name.
 
 ## Commands
 
