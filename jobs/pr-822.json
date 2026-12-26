@@ -5,18 +5,25 @@
  "object": "822",
  "team": "lb-grind",
  "flow": null,
- "stage": "review",
- "holder": "ao-ledgerboard-review-job-pr-822",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "audit-lb-grind-docs-audit",
  "pr": 822,
- "entered_at": "2026-12-26T05:38:38Z",
+ "entered_at": "2026-12-26T05:40:28Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "51da07b27126b7c8edd5734b9bacd51c70b4dc8a",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -26,6 +33,15 @@
    "to": "review",
    "head": "51da07b27126b7c8edd5734b9bacd51c70b4dc8a",
    "at": "2026-12-26T05:38:38Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 51da07b2. Every claim in TD-452 to TD-455 was checked against SPEC.md, ledger.py, __init__.py and the pull requests named as causes, and holds; the diff is the four new entry files alone. One finding, not blocking: TD-453 cites only SPEC.md:3007-3010 for the exit codes, but the module docstring's exit list (ledgerboard/ledger.py:85-87) leaves out take-board's 1 after writing too, and the SPEC.md table also leaves out migrate-body's 1 for a refused entry (the docstring has it, and SPEC.md:2968 says it in the body). Its Done when passes with both gaps left, so whoever builds TD-453 should mend both lists together.",
+   "by": "ao-ledgerboard-review-job-pr-822",
+   "to": "protected-read",
+   "head": "51da07b27126b7c8edd5734b9bacd51c70b4dc8a",
+   "at": "2026-12-26T05:40:28Z"
   }
  ],
  "closed_at": null
