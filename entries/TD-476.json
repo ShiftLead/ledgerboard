@@ -2,22 +2,29 @@
  "id": "TD-476",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-476",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-476",
  "pr": 895,
- "entered_at": "2026-12-26T19:09:32Z",
+ "entered_at": "2026-12-26T19:12:04Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "059ab65cc8debf5a0de0ee794c1c10f190920e0d",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
    },
    "at": "2026-12-26T19:09:32Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 059ab65c. Done when is met: _named_entry() is the only reader of the entry an item goes by, and MOVED_FROM_ITEM the only copy in the package of the Log words, used by the three writers and the put-back guard. take_board() behaves as before: a ref to another repo is still left on the board, and a local one gives the same number. tests.test_put_back, the fixtures (633) and ruff pass; cadence/precheck passes at this head. Breaking the guard makes the new put-back test fail, as it should. 1. minor: tests/test_put_back.py:565, WrittenOnce.test_the_log_lines_words counts only the words followed directly by a closing quote, or preceded by \": \". The form the writers had before, f\"moved from board item {item.id}\", matches neither: with all three writers put back to it, all 52 tests of the file still pass. So the test would not notice a writer spelling the words again. Counting \"moved from board item \" with no quote after it, expected once, closes it (the package holds it once today).",
+   "by": "ao-ledgerboard-review-td-476",
+   "to": "protected-read",
+   "head": "059ab65cc8debf5a0de0ee794c1c10f190920e0d",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-476",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-26T19:10:26Z",
+    "ended": "2026-12-26T19:12:04Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 64419,
+      "cache_write": 34374,
+      "input": 4,
+      "output": 918,
+      "turns": 2,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.3063
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
+   },
+   "at": "2026-12-26T19:12:04Z"
   }
  ],
  "intent": null,
