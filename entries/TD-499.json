@@ -2,22 +2,29 @@
  "id": "TD-499",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-499",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-499",
  "pr": 887,
- "entered_at": "2026-12-26T13:02:05Z",
+ "entered_at": "2026-12-26T13:10:36Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "20cd2f245d687b62363bcbe7e3c78290e7e822fe",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
    },
    "at": "2026-12-26T13:02:05Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Two minor findings, none blocking. (1) tests/test_writer_files.py:50: the hook exempts Python's own .py/.pyc reads but not the directory listing an import makes, so the first _strptime import inside a watched command fails add_v2_file_v3 when a sys.path directory changed since it was last listed (reproduced running the file alone with files being created in the repo root, and with PYTHONPATH=$TMPDIR; the full suite passes). Importing _strptime at the top of the test should fix it. (2) A read guarded by os.path.exists of a file absent on the machine, such as the roster, leaves the test green (tried); the docstring's stat limit does not say so. Checked at 20cd2f24: unguarded stray reads in board and ledger each turn the test red; suite, fixtures, ruff pass, and the new test file on Python 3.10.",
+   "by": "ao-ledgerboard-review-td-499",
+   "to": "protected-read",
+   "head": "20cd2f245d687b62363bcbe7e3c78290e7e822fe",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-499",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-26T13:02:37Z",
+    "ended": "2026-12-26T13:10:36Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 454861,
+      "cache_write": 78572,
+      "input": 14,
+      "output": 9132,
+      "turns": 7,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.9022
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
+   },
+   "at": "2026-12-26T13:10:36Z"
   }
  ],
  "intent": null,
