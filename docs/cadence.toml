@@ -48,4 +48,4 @@ ledger-ids-host = "off"
 # full commit, moved by `agent-cadence bump` in a reviewed PR. Written by `sync.sh --pin`.
 [agent-cadence]
 source = "https://github.com/ShiftLead/agent-cadence"
-ref = "d2ac8bba3b784e74432847b99a1903eb2f864c2d"
+ref = "9ca49ad4a1be1cc5244c378616df07402fc2f864"
