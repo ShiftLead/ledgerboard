@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-475",
+ "holder": null,
  "branch": "build-td-475",
  "pr": 894,
  "entered_at": "2026-12-26T19:54:04Z",
@@ -14,7 +14,7 @@
  },
  "moves": 4,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -23,6 +23,11 @@
   "review": {
    "head": "51f2e03d03671ca25f345f8615f626dc047032a8",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "51f2e03d03671ca25f345f8615f626dc047032a8",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -206,6 +211,47 @@
     "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
    },
    "at": "2026-12-26T19:54:04Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 51f2e03d03671ca25f345f8615f626dc047032a8. Ready: the Done when is met, and a renumbered entry goes back under its old number with its part. The suite (950), the fixtures (633) and ruff pass at the head; merged onto today's main (9b845988, which has #895 in the same functions) it merges cleanly and the suite and fixtures pass there too. I did not run Python 3.10, which the head's cadence/precheck status covers. Five findings, all minor: one new, and the four of the earlier read, which still stand. 1. minor (new): put_back() does not rewrite an entry that has no number yet. renumber rewrites `Blocked by: TD-001` to TD-020 in ledger/unnumbered/<file>.md too, but the loop that names the old id again reads _tree_entry_files(), which holds numbered files alone. So after --put-back that file still says `Blocked by: TD-020`, an entry that is gone, with exit 0; on main TD-020 stayed and the reference was good. SPEC says what named the new id in the other entries names the old one again. `ledger.py --check` reports it as an error, and it needs an unnumbered entry on the move's own branch, so I would not hold the merge. Fix: rewrite the unnumbered files as plan_renumber() does through _referrers(). 2. minor (reproduced): _renumbered_since() can tie a renumbered entry to the wrong one. TD-001 and TD-003 with the same title and Why, TD-003 renumbered to TD-020 and TD-001's gate changed on the default branch: TD-020 is removed, TD-003 is not written back, and another entry's `Blocked by: TD-020` becomes TD-001, with exit 0. main keeps TD-020. Fix: prefer an entry of `then` whose number the head no longer holds, or refuse where two match. 3. minor (reproduced): two steps of put_back() have no test: with `at.get(num)` cut to None, or `renumbered.get(num, num)` cut to `num`, test_put_back and test_move still pass. 4. minor: SPEC, What goes back: the new sentences part \"So are the group of an entry that has lost ...\" from the sentence it follows on, so it now reads as if those groups are refused. 5. minor: the archived entry's Log says take-board's three rules are each written once, but _parted_from() still matches the parted note by its own test; only the PR text says so and why.",
+   "by": "ao-ledgerboard-protected-read-td-475",
+   "to": "merge",
+   "head": "51f2e03d03671ca25f345f8615f626dc047032a8",
+   "findings": {
+    "all": 5,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-475",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-26T19:54:58Z",
+    "ended": "2026-12-26T20:05:18Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 526884,
+      "cache_write": 84606,
+      "input": 16,
+      "output": 10881,
+      "turns": 8,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.9999
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
+   },
+   "at": "2026-12-26T20:05:18Z"
   }
  ],
  "intent": null,
@@ -240,5 +286,10 @@
   "ao-ledgerboard-protected-read-td-475": {}
  },
  "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "51f2e03d03671ca25f345f8615f626dc047032a8",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
