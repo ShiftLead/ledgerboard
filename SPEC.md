@@ -3420,7 +3420,12 @@ goes by it or has it in its `Parts:`; every entry the move made from any of thes
 names an item, or that was parted from an entry); and any entry on which the move wrote the name of one it made. An
 item or an entry in two groups makes them one, and an item that goes by no entry is a group with what was made from
 it. Every item and entry of a group is written as `--now` has it, an item's closed copy goes from the board's archive,
-the entries the move made go, and links to an item reopened are followed back. So are the group of an entry that has
+the entries the move made go, and links to an item reopened are followed back. From v4.3 an entry **renumbered** since
+the move goes back under its old number: it is one under a number neither `--then` nor `--now` holds, with the title,
+every gate and answer Log line, and the Why of an entry `--then` holds (the Why as `--then` or `--now` has it). It is in
+one group with that number, and what named its new id in the other entries and the rank file names the old one again.
+An entry that would go, and is neither one the move made nor one `--then` holds under that number or renumbered,
+refuses the whole put-back. So are the group of an entry that has
 lost what the move wrote for an item closed onto it, and of each the move parted that now stands as `--now` has it: a
 conflict resolved to the default branch's copy drops what the move had written. An entry has lost it where **no Log
 line that `--now`'s copy of the entry lacks** names the item (every line counts where `--now` has no such entry): an
@@ -4748,7 +4753,8 @@ to file it in that repo's ledger, or ask that repo to. Which items are listed is
 **v4.3 knows a renumbered entry's part** (TD-475; *Moving a repo*): after a `renumber` of the entry a gate was parted
 from, `take-board` filed an item about that gate as a new entry, asking its person twice; `--put-back` left the part
 standing; and an item that named no gate did not count who is asked on the part. Each knows the part by its `Part of`
-now, whatever id the parted note names. No reading changes.
+now, whatever id the parted note names. `--put-back` also gives an entry renumbered since the move its old number back,
+and refuses where it would remove an entry the move did not make and no commit holds. No reading changes.
 
 ## Appendix: grammar
 

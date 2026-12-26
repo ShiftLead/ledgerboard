@@ -10011,15 +10011,15 @@ def _cover_of(tree: _Tree, text: str, who: str) -> str | None:
     return above if _covered(e["id"], who, top, {top["id"]: above}) else None
 
 
-def _twin(num: int, text: str, other: Mapping[int, str], mine: _Tree) -> str | None:
+def _twin(num: int, text: str, other: Mapping[int, str], mine: _Tree | None = None) -> str | None:
     """The entry of ``other`` that is ``text`` under another number (a number given, a renumber): one ``mine`` does
-    not hold, with its title and every Log line of its gates."""
+    not hold (every one of ``other`` where no ``mine`` is given), with its title and every Log line of its gates."""
     title = _record(text)["title"]
 
     def lines(t: str) -> set[tuple]:
         return {(r["date"], r["text"]) for r in log_lines(t) if r["kind"].startswith(("gate-", "asked-", "answered"))}
     for n, t in sorted(other.items()):
-        if n != num and n not in mine.live and n not in mine.closed and _record(t)["title"] == title \
+        if n != num and (mine is None or n not in mine.live and n not in mine.closed) and _record(t)["title"] == title \
                 and lines(text) <= lines(t):
             return t
     return None
@@ -13810,6 +13810,22 @@ def _tree_entry_files(tree: Mapping[str, str]) -> dict[int, tuple[str, str]]:
     return {int(m[1]): (p, t) for p, t in sorted(tree.items()) if (m := rx.fullmatch(p))}
 
 
+def _renumbered_since(head: Mapping[int, tuple[str, str]], then: Mapping[int, tuple[str, str]],
+                      now: Mapping[int, tuple[str, str]]) -> dict[int, int]:
+    """{number at ``head``: number at ``then``} of each entry the branch renumbered: one under a number neither other
+    tree holds that is ``_twin()`` of an entry of ``then``, with its Why as ``then`` or ``now`` has it (an entry the
+    move made may share a title)."""
+    fresh = {m: head[m][1] for m in sorted(head.keys() - then.keys() - now.keys())}
+    out: dict[int, int] = {}
+    for num in sorted(then):
+        whys = [_sections_of(t[num][1]).get("why") for t in (then, now) if num in t]
+        same_why = {m: t for m, t in fresh.items() if m not in out and _sections_of(t).get("why") in whys}
+        there = _twin(num, then[num][1], same_why)
+        if there is not None:
+            out[next(m for m, t in same_why.items() if t is there)] = num
+    return out
+
+
 def _log_texts(text: str) -> set[tuple[str, str]]:
     return {(r["date"], r["text"]) for r in log_lines(text)}
 
@@ -13824,9 +13840,10 @@ def put_back(head_tree: Mapping[str, str], then_tree: Mapping[str, str], now_tre
     """A move undone for what the default branch has changed since it was made (v4.0, SPEC *Moving a repo*, *A move
     that has fallen behind*): ``head_tree`` the rebased branch as it stands, ``then_tree`` the commit ``Moved from:``
     names, ``now_tree`` the default branch where the branch left it, and ``commit`` that one's, which the line then
-    names. Returns ``{changes, differs, entries, items, moved}``: each path written with its text, or None to remove
-    it; ``moved_since()``'s answer; what went back; and ``{closed path: open path}`` of the items reopened, whose
-    links the caller follows."""
+    names. Returns ``{changes, differs, entries, items, moved, renumbered}``: each path written with its text, or None
+    to remove it; ``moved_since()``'s answer; what went back; ``{old path: new path}`` of the items reopened and the
+    entries given their old number back, whose links the caller follows; and ``{id the branch gave: id it has again}``
+    of those entries, whose rank lines the caller follows."""
     now_tree = now_tree or {}
     readme_path, board_path = f"{LEDGER_DIR}/{LEDGER_README}", f"{BOARD_DIR}/{BOARD_README}"
     readme = head_tree.get(readme_path, "")
@@ -13859,10 +13876,16 @@ def put_back(head_tree: Mapping[str, str], then_tree: Mapping[str, str], now_tre
             for num in {_goes_by(it, repo), *(_local_entry(r, repo) for r in it.parts)} - {None}:
                 link(("i", iid), ("e", num))
 
+    # an entry the branch renumbered is the one it was: it goes back with it, under its old number
+    renumbered = _renumbered_since(head, then, now)
+    at = {was: num for num, was in renumbered.items()}
+    for num, was in renumbered.items():
+        link(("e", num), ("e", was))
+
     # what the move made: an entry the branch alone has that names an item, or was parted from another
     made: dict[int, str] = {}
     parted: dict[int, int] = {}
-    for num in sorted(head.keys() - then.keys() - now.keys()):
+    for num in sorted(head.keys() - then.keys() - now.keys() - renumbered.keys()):
         text = head[num][1]
         e = entries(text)[0]
         named = [i for i in sorted(live) if any(_names_word(i, words) for _, words in _log_texts(text))]
@@ -13878,14 +13901,15 @@ def put_back(head_tree: Mapping[str, str], then_tree: Mapping[str, str], now_tre
             link(("e", num), ("e", parted[num]))
 
     for num, (_, text) in head.items():
-        if num in made or num not in now:
+        was = renumbered.get(num, num)
+        if num in made or was not in now:
             continue
-        new = _log_texts(text) - _log_texts(now[num][1])
+        new = _log_texts(text) - _log_texts(now[was][1])
         for iid in sorted(live):
             if any(_names_word(iid, words) for _, words in new):
                 link(("e", num), ("i", iid))
         for other, tid in made.items():  # the move wrote the name of one it made
-            if _names_word(tid, text) and not _names_word(tid, now[num][1]):
+            if _names_word(tid, text) and not _names_word(tid, now[was][1]):
                 link(("e", num), ("e", other))
 
     seeds: set[tuple] = set()
@@ -13898,7 +13922,8 @@ def put_back(head_tree: Mapping[str, str], then_tree: Mapping[str, str], now_tre
             # a conflict resolved to the default branch's copy drops what the move wrote on the entry, and a line
             # that copy already had may name the item
             theirs = _log_texts(now[num][1]) if num in now else set()
-            wrote = _log_texts(head[num][1]) - theirs if num in head else set()
+            here = num if num in head else at.get(num)
+            wrote = _log_texts(head[here][1]) - theirs if here is not None else set()
             if not any(_names_word(iid, words) for _, words in wrote):
                 seeds.add(("i", iid))
     seeds |= {("e", num) for num, src in parted.items()
@@ -13929,6 +13954,10 @@ def put_back(head_tree: Mapping[str, str], then_tree: Mapping[str, str], now_tre
         if kind == "e":
             was, want = head.get(key), now.get(key)
             did = write(want[0], want[1]) if want else False
+            if was and want is None and not (key in then or key in made or key in renumbered):
+                tid = entries(was[1])[0]["id"]
+                raise Refused(f"{tid} is in what goes back, and it is neither an entry the move made nor one the "
+                              "commits hold, under this number or renumbered: nothing is written")
             if was and (want is None or want[0] != was[0]):
                 did = write(was[0], None) or did
             if did:
@@ -13950,6 +13979,26 @@ def put_back(head_tree: Mapping[str, str], then_tree: Mapping[str, str], now_tre
         if did:
             put_items.append(key)
 
+    # what the renumber rewrote in the entries that stay is rewritten back
+    back = {num: was for num, was in renumbered.items() if ("e", num) in group}
+    ids, paths = {}, {}
+    for num, was in back.items():
+        old, new = entries(head[num][1])[0]["id"], entries((now if was in now else then)[was][1])[0]["id"]
+        ids[old] = new
+        if was in now:
+            paths[head[num][0]] = now[was][0]
+    for num, (path, text) in head.items():
+        if not ids or ("e", num) in group:
+            continue
+        out = text
+        for old, new in ids.items():
+            if _names_word(old, out):
+                out = edit_entry(out, "rename_ref", old=old, new=new, same_entry=True)
+        out = relink(out, _dir_of(path), _dir_of(path), paths)
+        if out != canonical(text):
+            write(path, out)
+    moved.update(paths)
+
     if every:  # who may be asked, and who may answer: both READMEs as the default branch has them
         for path in (readme_path, board_path):
             text, there = head_tree.get(path), now_tree.get(path, "")
@@ -13961,4 +14010,5 @@ def put_back(head_tree: Mapping[str, str], then_tree: Mapping[str, str], now_tre
                 write(path, _with_lines_added(_without_lines(text, ASKING_LINES), theirs))
     new = write_moved_from(changes.get(readme_path, readme), commit)
     write(readme_path, new)
-    return {"changes": changes, "differs": differs, "entries": put_entries, "items": put_items, "moved": moved}
+    return {"changes": changes, "differs": differs, "entries": put_entries, "items": put_items, "moved": moved,
+            "renumbered": ids}
