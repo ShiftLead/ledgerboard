@@ -5,18 +5,25 @@
  "object": "844",
  "team": "lb-grind",
  "flow": null,
- "stage": "review",
- "holder": "ao-ledgerboard-review-job-pr-844",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "audit/tests-2026-12-25-b",
  "pr": 844,
- "entered_at": "2026-12-26T12:54:35Z",
+ "entered_at": "2026-12-26T13:08:08Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "2e370eac0fa1eeddc9dcf2cd6bd9d60083e8cb42",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -26,6 +33,15 @@
    "to": "review",
    "head": "2e370eac0fa1eeddc9dcf2cd6bd9d60083e8cb42",
    "at": "2026-12-26T12:54:35Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "minor: TD-473 findings 1, 3 and 4 (and the Cause field) name #816 as the cause, but #806 (a43693ae) brought those guards in untested and #816 only rewrote the lines: the same three changes made to the commit before #816 pass its fixtures and suite too. Only finding 2 is #816's. Nothing in the fix or Done when depends on it. All four gaps re-derived at 2e370eac: each change passes the fixtures and the 931-test suite, and direct calls judge as the entry says.",
+   "by": "ao-ledgerboard-review-job-pr-844",
+   "to": "protected-read",
+   "head": "2e370eac0fa1eeddc9dcf2cd6bd9d60083e8cb42",
+   "at": "2026-12-26T13:08:08Z"
   }
  ],
  "closed_at": null
