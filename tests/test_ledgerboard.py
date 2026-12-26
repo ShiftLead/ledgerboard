@@ -861,6 +861,13 @@ class AnswerForms(unittest.TestCase):
         again = L.edit_item(self.FILE, "decide", answer="Hold: the vendor", by="pat", today=date(2026, 1, 15))
         self.assertEqual(new, again)
 
+    def test_an_edit_that_writes_a_date_is_refused_without_today(self):  # TD-498: the module reads no clock
+        for action, kw in (("done", {}), ("decide", {"answer": "Go"}), ("reply", {"reply": "soon", "by": "kim"})):
+            with self.subTest(action), self.assertRaisesRegex(L.Refused, "needs today"):
+                L.edit_item(self.FILE, action, **kw)
+        for action in ("snooze", "due"):
+            self.assertIn("2026-01-25", L.edit_item(self.FILE, action, to=date(2026, 1, 25)))
+
     def test_each_edit_changes_only_what_the_spec_says(self):
         # TD-184: one header line set or one Log line appended, except a closing decide (two header lines) and a
         # reply that opens the Log (a blank line and its lead before its line).

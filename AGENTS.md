@@ -71,7 +71,7 @@ One line each, ending with the test that holds it, the entry filed for its missi
 it (cadence.md §7.10.1).
 
 - The module reads no file — `tests/test_boundary.py`
-- The module is pure functions over text: what a caller needs from outside it, the date included, is passed in (as the cross-repo resolver of `pickable()` is) — TD-498
+- The module is pure functions over text: what a caller needs from outside it, the date included, is passed in (as the cross-repo resolver of `pickable()` is) — `tests/test_boundary.py`
 - No file of the package runs a process or reaches the network, so none runs git, a sweep or a session, or calls a forge, a tracker or a delivery — `tests/test_boundary.py`
 - The package imports only what that test lists for each file, all of it the standard library or the package itself — `tests/test_boundary.py`
 - The writers read and write only the files they are given, never the machine roster on their own — TD-499
