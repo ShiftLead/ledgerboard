@@ -120,7 +120,8 @@ Fixtures, each an invented input and its expected JSON:
   ``moved_behind()`` over a case's ``behind`` trees.
 - ``person_verdict/cases.json`` → ``person_verdict/expected.json`` (v4.0, TD-415): ``person_pr_verdict()`` of each
   case's base tree and head (the base with the case's ``head`` files written, a null one removed): each press and
-  sweep write as the writers make it, and the heads that take review. For each case that passes, the head is judged
+  sweep write as the writers make it, and the heads that take review, a question with a stage's mark (v4.2, TD-491)
+  among both. For each case that passes, the head is judged
   again with a byte of each file changed (of an entry newly filed, a byte its writer writes), a file beside them, each live check it gates left out or gated on another
   ref, and a ``Live ref:`` line only the head has; each must give a review's kind.
 - ``moved/cases.json`` → ``moved/expected.json`` (v4.0, TD-407): ``person_gate()`` and ``answer_standing()`` of
