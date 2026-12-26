@@ -3045,6 +3045,14 @@ it, stands through an `ask` that does not, and goes with a `step` (*A covered pa
 - **`step --last-step`** prints what waits on the entry: the open entries `Blocked by` it, the entry it is `Part of`,
   and the open entries `Blocked by` that one (`waiting_on`).
 
+**A stage's mark** (v4.2). `ask` takes `--mark <nonce>`, and `plan_ask()` and `ask_entry()` a `mark`: what a
+consumer asking for a stage of its own tells its question by. The nonce is held to the rules of `ask_gate()`'s
+(*Ledger entries and their edits*): one or more characters, no whitespace, encodes as UTF-8. With it the write ends
+with the Log note `asked by the stage record: <nonce>`, right after the question's own Log line (`gate added:
+<gate>`, or `asked again: <gate>` where the gate stands) and with its date; the bytes are those a `note` adds to
+the plain write, save that a note in the Status stays there. A text that already holds that note is refused.
+Without a mark the write is as above. `step`, `new` and `left-answer` take none.
+
 **The person's answer** (`plan_answer`): `answer TD-n "<words>" --by <name>` takes the entry, the gate (`--gate`,
 which may be left out where the entry carries one), the words and who gave them. `--by` defaults to the one name of
 a `People:` that lists one; it is the gate's person, or under the ledger's `Answered by: any` anyone on `People:`,
@@ -3448,6 +3456,12 @@ subject is one write. A gate sweep's lifts keep their own subject (`sweep_subjec
 | `number` | `TD-n=<file name without .md>`, one each | `number` |
 | `check-build` | the waiting entry's id, the new entry's | the sweep's `check-build` |
 | `notes` | the items' ids | each a `Kind: fyi` item added 30 days (`NOTE_DAYS`) or more before the day it is closed, closed by the board's `done` edit, its why any words, and moved under `archive/` |
+
+**An `ask` with a stage's mark** (v4.2; *Asking, stepping and answering*) is made again with its mark: the nonce is
+read from the head entry's last Log line, where that line is new, is `asked by the stage record: <nonce>`, and comes
+right after a new `gate added` or `asked again` line. A line in any other form or place is read as no mark, so the
+bytes differ and it takes review; a mark the base's entry already holds is the writer's refusal. No other write
+takes a mark.
 
 **What a `new` or a `left-answer` reads from the head** is what the writer was given. Of a `new` entry: its title; its
 `Why`, `Fix`, `Done when` and `Location`; its header fields but those the writers write; what its `Blocked by` waits on
@@ -4673,6 +4687,10 @@ read as before.
 **v4.2 lets a renumbered entry gain a gate line** (TD-451; *The merge check of a moved ledger*):
 `uncovered_decisions()` refused, as if added, each gate of an entry given another number in a pull request that also
 logged a line of its gate. Such a gate is now one the entry held. No reading changes.
+
+**v4.2 writes and judges a stage's mark** (TD-491; *Asking, stepping and answering*, *A person's write, judged*):
+`ask --mark`, and the `mark` of `plan_ask()` and `ask_entry()`, end a question with the Log note `asked by the stage
+record: <nonce>`, and `person_pr_verdict()` passes such a question, which took review. No reading changes.
 
 ## Appendix: grammar
 

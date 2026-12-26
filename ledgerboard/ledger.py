@@ -101,6 +101,7 @@ from datetime import date, datetime, timedelta, timezone
 
 from . import (
     ARCHIVED_WORDS,
+    ASK_NOTE,
     BOARD_ARCHIVE,
     BOARD_DIR,
     BOARD_README,
@@ -1112,9 +1113,11 @@ def waiting_on(led: Ledger, tid: str) -> dict:
 
 def plan_ask(led: Ledger, tid: str, question: str, *, person: str | None = None, scope: str | None = None,
              due: str | None = None, session: str | None = None, release: Sequence[str] = (),
-             base: Ledger | None = None, resolve: Resolve | None = None, today: str | None = None) -> Plan:
+             base: Ledger | None = None, resolve: Resolve | None = None, today: str | None = None,
+             mark: str | None = None) -> Plan:
     """A question written on open entry ``tid`` (``ask_entry()``), ``question`` the question file's text, its covered
-    parts' gates with it (``covered_writes()``). ``release`` names the covered parts it lets go."""
+    parts' gates with it (``covered_writes()``). ``release`` names the covered parts it lets go, and ``mark`` is the
+    nonce of the Log note that ends the write (v4.2)."""
     path, text = _open_entry(led, tid)
     day = _today(today)
     ledger_text = led.texts()[0]
@@ -1126,7 +1129,7 @@ def plan_ask(led: Ledger, tid: str, question: str, *, person: str | None = None,
         gone = {_num(x) for x in release}
         sections["covers"] = ", ".join(x for x in covered if _num(x) not in gone)
     out = ask_entry(text, ledger_text, _person(led, person), sections, today=day, scope=scope, due=due, by=session,
-                    parent=_open_parent(led, text))
+                    parent=_open_parent(led, text), mark=mark)
     _none_covered_anew(led, text, out, asked=True)
     return _covering_write(led, "ask", path, text, out, parts, by=session, release=release, base=base,
                            resolve=resolve, day=day)
@@ -2085,6 +2088,16 @@ def _asked(led: Ledger, head: Ledger, tid: str, kind: str) -> tuple[str, str, st
     return text, got["who"], next((r["by"] for r in new if r["kind"] == "gate-applied"), None)
 
 
+def _stage_mark(old: str, text: str) -> str | None:
+    """The nonce of the head entry's last Log line, where that line is new, is ``asked by the stage record:
+    <nonce>``, and comes right after a new ``gate added`` or ``asked again`` line; None otherwise."""
+    lines, new = log_lines(text), _new_log(old, text)
+    if len(lines) < 2 or any(r not in new for r in lines[-2:]) or lines[-2]["kind"] not in ("gate-added", "asked-again"):
+        return None
+    got = re.fullmatch(rf"{re.escape(ASK_NOTE)}(\S+)", lines[-1]["text"])
+    return got[1] if got else None
+
+
 def _unscoped(tid: str, fields: Mapping[str, str]) -> None:
     if "scope" in fields:
         raise _Review("person-scope", f"{tid}'s question stands under a Scope:, which a delegate may answer — only a "
@@ -2112,7 +2125,7 @@ def _remake_ask(led: Ledger, head: Ledger, tid: str, day: str, also: dict, resol
         raise _Review("person-release", f"the question leaves out {', '.join(left)}, which {tid}'s question covers: "
                       "a release is a session's work, and takes ordinary review")
     return plan_ask(led, tid, question, person=person, due=fields.get("due"), session=session,
-                    resolve=resolve, today=day)
+                    resolve=resolve, today=day, mark=_stage_mark(before, text))
 
 
 def _remake_step(led: Ledger, head: Ledger, tid: str, day: str, also: dict, resolve: Resolve | None) -> Plan:
@@ -2748,6 +2761,8 @@ def _write_parser(cmd: str) -> argparse.ArgumentParser:
             ap.add_argument("--scope", help="the scope a delegate may answer it under")
             ap.add_argument("--due", help="the day the answer is wanted by")
             ap.add_argument("--session", help="the session asking, needed to take another gate's place")
+            ap.add_argument("--mark", metavar="NONCE", help="end the write with the Log note `asked by the stage "
+                            "record: <nonce>` (v4.2)")
         elif cmd == "step":
             what = ap.add_mutually_exclusive_group(required=True)
             what.add_argument("--step", help="the step, one sentence; work is left after it")
@@ -2885,7 +2900,7 @@ def _build(cmd: str, a: argparse.Namespace, resolve: Resolved) -> Plan:
     if cmd == "ask":
         return plan_ask(led, a.id, _read_src("--file", a.file), person=a.person, scope=a.scope, due=a.due,
                         release=a.release,
-                        session=a.session, base=base, resolve=resolve, today=a.today)
+                        session=a.session, base=base, resolve=resolve, today=a.today, mark=a.mark)
     if cmd == "step":
         context = _read_src("--context", a.context) if a.context is not None else None
         return plan_step(led, a.id, a.step or a.last_step, person=a.person, last=a.last_step is not None, look=a.look,

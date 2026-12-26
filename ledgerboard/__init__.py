@@ -7862,9 +7862,10 @@ def _logged(text: str, what: str, value: str | None, lines: list[str], day: str)
     got = (e["id"], e["title"], e["fields"],
            [(_section_key(lead) if lead is not None else None, t) for lead, t in _entry_sections(_entry_parts(out)[2])])
     tail = log_lines(out)[-len(lines):] if lines else []
+    odd = ("malformed",) if what == "mark" else ("note", "malformed")  # a stage's mark is a note (v4.2)
     # words holding a whole comment are refused above (_log_words()); no other input is known to reach the Log's two
     # tests, which `got`'s own Log section covers
-    if got != want or [r["text"] for r in tail] != lines or any(r["kind"] in ("note", "malformed") for r in tail):
+    if got != want or [r["text"] for r in tail] != lines or any(r["kind"] in odd for r in tail):
         raise Refused(f"after the {what} the entry would not read back as meant — edit by hand")
     return out
 
@@ -8027,6 +8028,18 @@ def lift_gate(text: str, gate: str, by: str, *, answer: str | None = None, evide
     return _logged(text, "lift", value, [f"gate lifted: {written} — by {who}; answer \"{said}\""], day)
 
 
+def _ask_note(nonce: str) -> str:
+    """The Log note ``asked by the stage record: <nonce>``; refused for a nonce that is empty, holds Unicode
+    whitespace or does not encode as UTF-8."""
+    if not isinstance(nonce, str) or not re.fullmatch(r"\S+", nonce):
+        raise Refused(f"a question's nonce is one or more characters with no whitespace, not {nonce!r}")
+    try:
+        nonce.encode("utf-8")
+    except UnicodeEncodeError:
+        raise Refused(f"a question's nonce encodes as UTF-8, and {nonce!r} does not") from None
+    return ASK_NOTE + nonce
+
+
 def ask_gate(text: str, person: str, ask: str, context: str, answers: list[str], lifts: list[str], nonce: str,
              today: date | str, declared_fields=()) -> str:
     """One open entry's text after a tool asks ``person`` about it (v3.6, SPEC *Ledger entries and their edits*):
@@ -8051,12 +8064,7 @@ def ask_gate(text: str, person: str, ask: str, context: str, answers: list[str],
         raise Refused("declared_fields is a tuple, list, set or dict of strings")
     if not is_person(person) or person.lower() in RETIRED_ROLES:
         raise Refused(f"who is asked is a person's name and no retired role, not {person!r}")
-    if not isinstance(nonce, str) or not re.fullmatch(r"\S+", nonce):
-        raise Refused(f"a question's nonce is one or more characters with no whitespace, not {nonce!r}")
-    try:
-        nonce.encode("utf-8")
-    except UnicodeEncodeError:
-        raise Refused(f"a question's nonce encodes as UTF-8, and {nonce!r} does not") from None
+    note = _ask_note(nonce)
     day = utc_day(today, "ask_gate()'s today")
     found = entries(text)
     if len(found) != 1:
@@ -8067,7 +8075,6 @@ def ask_gate(text: str, person: str, ask: str, context: str, answers: list[str],
     g = parse_gates(e["blocked_raw"])
     if g["decisions"] or g["retired"] or any(re.match(r"decision\b", x, re.IGNORECASE) for x in g["bad"]):
         raise Refused(f"{e['id']}'s Blocked by already holds a decision: {e['blocked_raw']}")
-    note = ASK_NOTE + nonce
     if note in text:
         raise Refused(f"{e['id']} already holds {note!r}")
     if "ask" in e["fields"] or "ask" in _declared_keys(declared_fields):
@@ -12404,14 +12411,19 @@ def _day_value(name: str, value: str | None) -> str | None:
 @_moved_scoped
 def ask_entry(text: str, ledger: str, person: str, question: Mapping[str, str], *, today: date | str,
               scope: str | None = None, due: str | None = None, by: str | None = None,
-              parent: str | None = None) -> str:
+              parent: str | None = None, mark: str | None = None) -> str:
     """One open entry's text after ``person`` is asked ``question`` (``question_sections()``'s result or a mapping of
     its keys), written whole in one write (v4.0, SPEC *Asking, stepping and answering*). ``by`` is the session, needed
     where the question takes another gate's place. ``covers``, its ids comma-separated, replaces the entry's
     ``**Covers:**`` (``""`` takes it off); left out, it stands. ``parent`` is the text of the open entry this one is
-    ``Part of``: refused for a covered part. The parts' own writes are ``covered_writes()``'s."""
+    ``Part of``: refused for a covered part. The parts' own writes are ``covered_writes()``'s. ``mark`` is a nonce
+    held to ``ask_gate()``'s rules (v4.2): the write then ends with the Log note ``asked by the stage record:
+    <mark>``, right after the question's own Log line and with its date; refused for a text that holds that note."""
+    note = None if mark is None else _ask_note(mark)
     e = _moved_entry(text, ledger)
     _not_covered(e, parent)
+    if note is not None and note in text:
+        raise Refused(f"{e['id']} already holds {note!r}")
     names = dict(GATE_SECTIONS)
     if not isinstance(question, Mapping) or set(question) - set(QUESTION_SECTIONS) or "ask" not in question:
         raise Refused("a question is a mapping with its ask, and context, recommended, caveats, lifts, answers")
@@ -12427,6 +12439,9 @@ def ask_entry(text: str, ledger: str, person: str, question: Mapping[str, str], 
     out = _write_gate(text, ledger, "decision", person, written, header, today, by)
     if "answers" in written or "lifts" in written:
         entry_answers(out)  # refused when they cannot be offered
+    if note is not None:
+        day = utc_day(today, "a gate writer's today")
+        out = _logged(out, "mark", entries(out)[0]["blocked_raw"], [note], day)
     return out
 
 
