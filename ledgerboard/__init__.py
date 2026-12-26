@@ -10077,11 +10077,7 @@ def _act_missing(base_text: str, made: str, head_text: str, archived: bool) -> s
 
 
 def _open_part_of(tree: _Tree, num: int) -> bool:
-    for text in tree.live.values():
-        parent, _ = parse_part_of(_record(text)["part_of_raw"])
-        if parent and "#" not in parent and _num(parent) == num:
-            return True
-    return False
+    return bool(_parts_texts(tree, num))
 
 
 def _parts_texts(tree: _Tree, num: int) -> list[str]:
