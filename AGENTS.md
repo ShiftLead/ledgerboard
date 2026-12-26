@@ -25,7 +25,17 @@ This repo pins agent-cadence (`docs/cadence.toml`'s `[agent-cadence]`, agent-cad
 `docs/procedures/*.md` below are the pinned tree's files, which `agent-cadence path cadence.md` (or
 `procedures/<name>.md`) prints; its scripts run as `agent-cadence run <script>`.
 
-The working rules are `docs/cadence.md` — worktrees (§1), the ledger `docs/ledger/`
+Read the one-page guide for your role before you work, and a rule's page when the guide says to.
+`agent-cadence path guides/builder.md` prints a guide's path and `agent-cadence rule 4.8` prints a
+rule. The guides:
+
+- `builder.md`: writes the code, tests or documents of an entry
+- `reviewer.md`: reads a pull request or a design and gives a verdict
+- `designer.md`: writes a design and takes it through its rounds
+- `auditor.md`: looks for problems and files them
+- `session.md`: a person's own session, and any role with no guide of its own
+
+The rules themselves are `docs/cadence.md` — worktrees (§1), the ledger `docs/ledger/`
 (§2), the attention board `docs/user_attention/` (§3), and the review and merge loop (§4).
 Four procedures run on top of them, each a doc any agent follows (Claude Code also has each
 as a skill of the same name): `docs/procedures/stranded-work.md` (the periodic sweep, §3.11),
@@ -37,6 +47,13 @@ layer, §7.13; only the person starts it).
 <!-- The repo's map goes below: quick-reference commands, a documentation table, and the few
      sections used constantly; everything else links out (cadence.md §7.6). A repo whose map is
      still CLAUDE.md can say so here in one line until it moves. -->
+
+**Lifting a person's gate is the person's act** (§2.4). A ledger entry whose `**Blocked by:**` holds
+`decision (<person>)` waits on that person's answer. Only the person's own session, one they started
+and drive, runs `agent-cadence lift TD-n --answer <label>`, when they have given that answer. The
+helper decides, and its refusal is never worked around; but it can refuse only a session ShiftLead
+started, so in any other the rule is yours to keep. An unattended session never runs it: all it may
+do is apply an answer the person has already recorded on the board, with `ledger.py set` (§2.4).
 
 ## What this repo is
 
