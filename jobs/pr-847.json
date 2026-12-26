@@ -5,18 +5,25 @@
  "object": "847",
  "team": "lb-grind",
  "flow": null,
- "stage": "review",
- "holder": "ao-ledgerboard-review-job-pr-847",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "audit-lb-grind-docs-audit-filing",
  "pr": 847,
- "entered_at": "2026-12-26T13:15:59Z",
+ "entered_at": "2026-12-26T13:18:30Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "3710b4999cab84c379b17466a368b5fb119da86b",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -26,6 +33,15 @@
    "to": "review",
    "head": "3710b4999cab84c379b17466a368b5fb119da86b",
    "at": "2026-12-26T13:15:59Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 3710b499. One minor finding: the Findings line range SPEC.md:3744-4615 is right at the audited commit c88e83b6, but Versions is at 3791-4729 at this head; Location names the section, so a builder is not misled. Verified: SPEC.md on main names no 4.1; the package diff v4.0..v4.1 holds one change of behaviour, #816, which judges a copied parted gate as added and accepts a renumbered parent's new number beside the old one; #826 is the release; TD-474 is unused on main; the ledger check gives 0 errors.",
+   "by": "ao-ledgerboard-review-job-pr-847",
+   "to": "protected-read",
+   "head": "3710b4999cab84c379b17466a368b5fb119da86b",
+   "at": "2026-12-26T13:18:30Z"
   }
  ],
  "closed_at": null
