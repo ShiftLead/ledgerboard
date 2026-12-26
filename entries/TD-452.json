@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-452",
+ "holder": null,
  "branch": "build-td-452",
  "pr": 879,
  "entered_at": "2026-12-26T06:11:15Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "e666d3ee63528659d81726f58a0f662636ba04d2",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "e666d3ee63528659d81726f58a0f662636ba04d2",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
    },
    "at": "2026-12-26T06:11:15Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read #879 at e666d3ee. Done when is met: SPEC.md and the ledger.py docstring name all five writes that run no gate() and say what --base does on each. Checked in the code and by running it: fmt, migrate-body, split and relink refuse --base with exit 2; take-board --put-back opens the base, refuses an unusable one, and never passes it on. Every other plan function that changes the ledger reaches gate(). The whole suite, the 633 fixtures and ruff pass in a clone at the head (Python 3.10 not run by me; the recorded precheck is green). One minor finding, not blocking, the same as the last review's: in tests/test_put_back.py, test_base_is_read_and_nothing_is_checked_against_it still passes when I add a gate() call with the given base to the put-back route, so it does not hold the 'nothing is checked' half of its name. Its write changes only README.md and brings no fault; a --now copy that brings a check() error would make it discriminate.",
+   "by": "ao-ledgerboard-protected-read-td-452",
+   "to": "merge",
+   "head": "e666d3ee63528659d81726f58a0f662636ba04d2",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-452",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-26T06:12:24Z",
+    "ended": "2026-12-26T06:16:51Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 117311,
+      "cache_write": 49188,
+      "input": 6,
+      "output": 1855,
+      "turns": 3,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.4541
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
+   },
+   "at": "2026-12-26T06:16:51Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-452": {}
  },
  "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "e666d3ee63528659d81726f58a0f662636ba04d2",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
