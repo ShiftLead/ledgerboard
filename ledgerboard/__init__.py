@@ -4034,6 +4034,11 @@ def _written_answer(lbl: str, cons: str, marked: bool) -> str:
             + (CONSEQUENCE_SEP + cons.replace("|", "\\|") if cons else ""))
 
 
+def _written_labels(labels: Sequence[str]) -> str:
+    """Labels as a ``Lifts`` value writes them: joined by bars, a bar in one as `\\|`."""
+    return " | ".join(x.replace("|", "\\|") for x in labels)
+
+
 def item_file(text: str, due: str | None, today: str, session: str | None, host: str | None,
               context: str | None, *, kind: str | None = None, answers: list[str] | None = None,
               default: int | None = None, detail: Mapping | None = None, hide_until: str | None = None,
@@ -4158,7 +4163,7 @@ def item_file(text: str, due: str | None, today: str, session: str | None, host:
     if offered:
         header.append(("Answers", " | ".join(_written_answer(lbl, c, i == default) for i, (lbl, c) in enumerate(offered))))
     if lifted:
-        header.append(("Lifts", " | ".join(x.replace("|", "\\|") for x in lifted)))
+        header.append(("Lifts", _written_labels(lifted)))
     new = _item_render(words, header, body)
 
     got = parse_item(new)
@@ -12823,7 +12828,7 @@ def _answers_line(item: BoardItem, tid: str, *, alone: bool) -> dict[str, str] |
     if lifts is None and (alone or not any(x.lower() == "go" for x in item.answers)):
         lifts = _every_lifting(item.answers)
     if lifts:
-        out["lifts"] = " | ".join(x.replace("|", "\\|") for x in lifts)
+        out["lifts"] = _written_labels(lifts)
     probe = f"## {tid}: x\n\n**Priority:** Low\n\n" + "\n\n".join(
         f"**{k.capitalize()}:** {out[k]}" for k in ("lifts", "answers") if k in out) + "\n"
     try:
@@ -13175,7 +13180,7 @@ def _onto_question(move: _Move, item: BoardItem, num: int, gate: str, person: st
         new.update(offered)
     elif "answers" in have:
         if item.lifts and "lifts" not in have:
-            new["lifts"] = " | ".join(x.replace("|", "\\|") for x in item.lifts)
+            new["lifts"] = _written_labels(item.lifts)
         got = entry_answers(text)
         if item.default and got and got["default"] is None:
             new["answers"] = " | ".join(
@@ -13476,7 +13481,7 @@ def part_gates(text: str, ledger: str, ids: Sequence[tuple[str, str | None]], *,
         elif "lifts" not in written:
             labels = [split_answer(x)[0] for x in parse_answers_value(written["answers"])]
             if lifts := _every_lifting(labels):
-                written["lifts"] = " | ".join(x.replace("|", "\\|") for x in lifts)
+                written["lifts"] = _written_labels(lifts)
         header = [("Priority", e["fields"].get("priority") or "Medium"), ("Type", e["fields"].get("type") or "debt"),
                   ("Added", day), *([("Owner", owner)] if owner else []), ("Kind", "build"), ("Status", "Open"),
                   ("Part of", e["id"]), *([("Id take", nonce)] if nonce else [])]

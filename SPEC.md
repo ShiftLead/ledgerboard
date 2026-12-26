@@ -3184,9 +3184,10 @@ about (or none), the person, the question and the answer's words, and writes the
   and what it means is in the Answers*; its Done when *What the answer asks for is done, or it asks for nothing*.
 
   Either way, a question with answers and no `Lifts` is written with a `Lifts` of every answer but a form and a
-  waiting-only label, so an entry is pickable once one of those is given; and answers that still cannot be offered
-  are left out, never the person's words. A question left with none, having had none or none that can be offered,
-  is written with `Go | Not yet` and `Lifts: Go`, as a moved question is (*Moving a repo*).
+  waiting-only label, a bar in a label written `\|` as in `Answers`, so an entry is pickable once one of those is
+  given; and answers that still cannot be offered are left out, never the person's words. A question left with none,
+  having had none or none that can be offered, is written with `Go | Not yet` and `Lifts: Go`, as a moved question
+  is (*Moving a repo*).
 
 **The endings `; no board item`, `; board <repo>` and `; shared board item left open` are written no more** in a
 moved ledger: `lift` and `set` refuse `--board`, `--no-board-item` and `--shared-item` there. Old lines are still
