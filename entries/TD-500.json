@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-500",
+ "holder": null,
  "branch": "build-td-500",
  "pr": 890,
  "entered_at": "2026-12-26T14:47:43Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "89ed38ba8b2815df5854494aaea91904befb6143",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "89ed38ba8b2815df5854494aaea91904befb6143",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
    },
    "at": "2026-12-26T14:47:43Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 89ed38ba. The new test does what Done when asks: new names, strings, imports and header lines naming a consumer are refused, and so is a listed use that is gone. 941 tests and 633 fixtures pass on this head; it merges cleanly with main, which has since changed only SPEC.md and a ledger entry. TD-502 is a real break, correctly described. Two findings, both already raised at the review stage and both reproduced here. 1. minor: tests/test_boundary.py named() counts a listed text once per string and then blanks every occurrence, so a second use inside the same string passes (tried with two `ao td add --repo` in the take_board message). Counting rest.count(text) would close it. 2. minor: CONSUMER matches ao only where no letter touches it, so aoMsg passes as a name or a string (tried); ao_send and AO_HOME are caught.",
+   "by": "ao-ledgerboard-protected-read-td-500",
+   "to": "merge",
+   "head": "89ed38ba8b2815df5854494aaea91904befb6143",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-500",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-26T14:48:15Z",
+    "ended": "2026-12-26T14:54:22Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 435471,
+      "cache_write": 48054,
+      "input": 18,
+      "output": 3792,
+      "turns": 8,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.5474
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
+   },
+   "at": "2026-12-26T14:54:22Z"
   }
  ],
  "intent": null,
@@ -113,5 +159,10 @@
   "ao-ledgerboard-protected-read-td-500": {}
  },
  "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5",
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "89ed38ba8b2815df5854494aaea91904befb6143",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
