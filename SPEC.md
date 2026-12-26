@@ -582,7 +582,8 @@ or `Doer: team <team>`, beside a `step` alone, read as a board's `Doer:` is; and
 **Sections** beside the Ask, `**Answers:**`, `**Lifts:**` and `**Context:**`: `**Recommended:**`, why the answer
 marked `(default)` is the one to take; `**Caveats:**`, what each costs; and `**Covers:** TD-a, TD-b`, beside a
 `decision` alone, the open parts of this entry that carry the same `decision (<person>)` and wait on this one
-question. A **covered part** — one `Part of` the entry, carrying that gate, and listed — needs no Ask, and one it has
+question. Its ids are comma-separated on one line, and only the entry's first `**Covers:**` is read. A **covered part**
+— one `Part of` the entry, carrying that gate, and listed — needs no Ask, and one it has
 is read by nothing while it is covered. Its gate is written, kept and taken off by the writes on the entry that covers
 it (*A covered part's gate goes with the question*), and it takes no write of its own on the gate.
 `covered_parts(entry_text, ledger, parts)` gives an entry's, `parts` the texts of the open entries `Part of` it.

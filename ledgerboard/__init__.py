@@ -6610,19 +6610,18 @@ def _rename_outside_comments(value: str, old: str, new: str) -> str:
 
 def _rename_covers(section: str, lead: str, old: str, new: str) -> str:
     """A ``**Covers:**`` section (``lead`` its lead) with each listed item numbered as ``old`` written ``new``, the
-    list read as ``_listed_parts()`` reads it: comments dropped, then the first line with words after the lead,
-    split at its commas, an id matched by number whatever its prefix. All else stays as written, and so does an item
-    a comment splits, which ``edit_entry()`` then refuses."""
+    list read as ``_listed_parts()`` reads it: comments dropped, then split by ``_covers_items()``, an id matched by
+    number whatever its prefix. All else stays as written, and so does an item a comment splits, which
+    ``edit_entry()`` then refuses."""
     hidden = {i for c in COMMENT_RE.finditer(section) for i in range(*c.span())}
     at = [i for i in range(len(section)) if i not in hidden]  # where each character the reader sees stands
     seen = "".join(section[i] for i in at)
     start = len(seen) - len(seen[len(lead) + 4:].lstrip())
     out = section
-    for m in reversed(list(re.finditer(r"[^,]+", seen[start:].split("\n", 1)[0]))):
-        item = m.group().strip()
+    for offset, item in reversed(_covers_items(seen[start:])):  # from the end, so earlier places stay true
         if not ID_ITEM_RE.match(item) or _num(item) != _num(old):
             continue
-        a = start + m.start() + m.group().index(item)
+        a = start + offset
         first, last = at[a], at[a + len(item) - 1]
         if last - first == len(item) - 1:
             out = out[:first] + new + out[last + 1:]
@@ -11794,10 +11793,7 @@ def _gate_written(text: str, e: Mapping, kind: str) -> dict:
         steps = [(k == "last step", _line_of(w)) for k in ("step", "last step") for w in sections.get(k, [])]
         if len(steps) == 1:
             last, sentence = steps[0][0], steps[0][1] or None
-    covers = []
-    if kind == "decision":
-        named = _line_of(section("covers") or "")
-        covers = [x.strip() for x in named.split(",") if ID_ITEM_RE.match(x.strip())]
+    covers = _listed_ids(sections) if kind == "decision" else []
     scope = (fields.get("scope") or "").split()
     return {"sentence": sentence, "last": last,
             "look": kind == "step" and answers is not None and _is_look(answers), "answers": answers,
@@ -11878,8 +11874,7 @@ def _covered(tid: str, who: str, parent: Mapping, texts: Mapping[str, str]) -> b
     ``**Covers:**`` lists the part."""
     if who.lower() not in {w.lower() for w in parse_gates(parent["blocked_raw"], moved=True)["decisions"]}:
         return False
-    named = next(iter(_sections_of(texts.get(parent["id"], "")).get("covers", [])), "")
-    return any(ID_ITEM_RE.match(x.strip()) and _num(x.strip()) == _num(tid) for x in _line_of(named).split(","))
+    return _num(tid) in _listed_parts(texts.get(parent["id"], ""))
 
 
 # ---------------------------------------------------------------------------------------------
@@ -12118,17 +12113,32 @@ def _taken_off(e: Mapping, gates: Sequence[str]) -> dict[str, str | None]:
 def _covers_ids(words: str) -> list[str]:
     """The ids of one ``**Covers:**`` line, each once; Refused for anything that is no id."""
     out: dict[int, str] = {}
-    for x in (w.strip() for w in _line_of(words).split(",")):
+    for _, x in _covers_items(words):
         if not ID_ITEM_RE.match(x):
             raise Refused(f"**Covers:** names entries by their ids, comma-separated, not {x!r}")
         out.setdefault(_num(x), x)
     return list(out.values())
 
 
+def _covers_items(words: str) -> list[tuple[int, str]]:
+    """The one split of a ``**Covers:**`` list: ``(offset, item)`` of each comma-separated item of the first line of
+    ``words``, what follows the lead, ``offset`` where the stripped item starts in ``words``."""
+    out, at = [], 0
+    for x in words.split("\n", 1)[0].split(","):
+        out.append((at + len(x) - len(x.lstrip()), x.strip()))
+        at += len(x) + 1
+    return out
+
+
+def _listed_ids(sections: Mapping[str, list[str]]) -> list[str]:
+    """The ids the first ``**Covers:**`` of ``_sections_of()``'s result lists, as written and in its order, an item
+    that is no id passed over."""
+    return [x for _, x in _covers_items(next(iter(sections.get("covers", [])), "")) if ID_ITEM_RE.match(x)]
+
+
 def _listed_parts(text: str) -> dict[int, str]:
-    """{number: id} of what an entry's ``**Covers:**`` lists, an item that is no id passed over."""
-    named = _line_of(next(iter(_sections_of(text).get("covers", [])), ""))
-    return {_num(x.strip()): x.strip() for x in named.split(",") if ID_ITEM_RE.match(x.strip())}
+    """{number: id} of what an entry's ``**Covers:**`` lists (``_listed_ids()``)."""
+    return {_num(x): x for x in _listed_ids(_sections_of(text))}
 
 
 @_moved_scoped

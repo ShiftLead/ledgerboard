@@ -6,6 +6,7 @@ import io
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import ledgerboard as L
 from ledgerboard import ledger as W
@@ -99,6 +100,33 @@ class GateReading(unittest.TestCase):
         body = self.STEP + "\n**Ask:** Build it?\n\n**Covers:** TD-002\n"
         self.assertEqual(L.person_gate(self.held(body))["covers"], [])
         self.assertEqual(L.person_gate(self.held(body, gate="decision (pat)"))["covers"], ["TD-002"])
+
+    def test_the_first_covers_is_the_one_read(self):  # TD-478: an empty one before it listed nothing to some
+        body = "\n**Ask:** Build it?\n\n**Covers:**\n\n**Covers:** TD-002\n"
+        top = self.held(body, gate="decision (pat)")
+        part = entry(2, "**Part of:** TD-001\n**Blocked by:** decision (pat)\n")
+        self.assertEqual(L.person_gate(top)["covers"], [])
+        self.assertEqual(L.covered_parts(top, ledger(), [part]), [])
+
+    def test_every_reader_of_a_covers_list_takes_the_one_split(self):  # TD-478
+        def semicolons(words):
+            out, at = [], 0
+            for x in words.split("\n", 1)[0].split(";"):
+                out.append((at + len(x) - len(x.lstrip()), x.strip()))
+                at += len(x) + 1
+            return out
+
+        body = "\n**Ask:** Build it?\n\n**Covers:** TD-002; TD-003\n"
+        top = self.held(body, gate="decision (pat)")
+        parts = [entry(n, "**Part of:** TD-001\n**Blocked by:** decision (pat)\n") for n in (2, 3)]
+        with mock.patch.object(L, "_covers_items", semicolons):
+            self.assertEqual(L.person_gate(top)["covers"], ["TD-002", "TD-003"])
+            self.assertEqual(L.covered_parts(top, ledger(), parts), ["TD-002", "TD-003"])
+            self.assertEqual(L.question_sections(body)["covers"], "TD-002; TD-003")
+            self.assertIn("**Covers:** TD-002; TD-13\n",
+                          L.edit_entry(top, "rename_ref", old="TD-3", new="TD-13", same_entry=True))
+            records = L.person_needs([ledger(top, *parts)], TODAY)
+            self.assertEqual([(r["id"], r["covers"]) for r in records], [("TD-001", ["TD-002", "TD-003"])])
 
     def test_an_unknown_person_is_blamed_on_the_people_line_only_where_there_is_one(self):
         one = self.held(self.STEP)
