@@ -3293,7 +3293,9 @@ why naming where it went (*moved to TD-n*, *moved onto TD-n …*), and follows l
 the board are one write. An item's **entry** is the first its
 `Context:` names, `<repo>#TD-n` being this ledger's where `--repo` gives that name. Where `migrate-body` parted a gate
 from that entry, the entry is the part that took the gate the item names; for a question that names none, where the
-entry carries no `decision` of its person, the part that took theirs. A bare id in an item is
+entry carries no `decision` of its person, the part that took theirs. From v4.3 a **part** of an entry, here and in
+`--put-back`, is one `Part of` it whose Why or a Log line opens *parted from TD-n, which carried two people's gates*,
+whatever id those words name: a `renumber` of the entry rewrites `Part of` and leaves them. A bare id in an item is
 read with the ledger's own prefixes (*An entry's id*), and a relative link in an item's text is rewritten from the
 board's directory to the ledger's. Its **kind** is its `Kind`,
 or with none `decide` where it has answers and `act` where it has none. A **look** is a `look`, or a `decide` or
@@ -4742,6 +4744,11 @@ passes its own date as before, and nothing that is read changes.
 **v4.3 names no consumer's command in a move's listing** (TD-502; *Moving a repo*): the why `take-board` lists an item
 of another repo's entry with said to hand it there with `ao td add --repo`, a command only ShiftLead has. It now says
 to file it in that repo's ledger, or ask that repo to. Which items are listed is unchanged, and no reading changes.
+
+**v4.3 knows a renumbered entry's part** (TD-475; *Moving a repo*): after a `renumber` of the entry a gate was parted
+from, `take-board` filed an item about that gate as a new entry, asking its person twice; `--put-back` left the part
+standing; and an item that named no gate did not count who is asked on the part. Each knows the part by its `Part of`
+now, whatever id the parted note names. No reading changes.
 
 ## Appendix: grammar
 

@@ -470,6 +470,18 @@ class TwoPeople(Repo):
         self.assertIn("People: Pat, Robin, Sam", self.read("ledger/README.md"))
         self.assertIn("decision (Robin)", self.read("ledger/TD-012.md"))
 
+    def test_a_part_of_a_renumbered_entry_is_still_one_the_move_made(self):
+        # TD-475: its Why names the parent's old id, so only its Part of says which entry it was parted from
+        then = {**self.THEN, "ledger/TD-001.md": entry("TD-001", gate=self.GATE, more="\n**Ask:** Which day?\n")}
+        self.declare(then)
+        self.parted("TD-011")
+        self.run_("renumber", "TD-1", "--id", "TD-020", "--ledger", "ledger")
+        head = files(self.work)
+        now = {**then, "user_attention/README.md": BOARD.replace("Pat", "Pat, Robin, Sam")}
+        got = self.put_back(then, head, now)
+        self.assertIn("TD-011", got["entries"])
+        self.assertNotIn("ledger/TD-011.md", files(self.work))
+
     def test_a_part_goes_back_where_the_entry_it_left_was_resolved_to_the_default_branchs_copy(self):
         self.declare(self.THEN)
         self.parted("TD-011")

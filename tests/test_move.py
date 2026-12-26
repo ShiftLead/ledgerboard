@@ -300,7 +300,7 @@ class Moved(unittest.TestCase):
                 self.assertEqual((code, got["outcome"]), (0, "lifted"), got)
                 os.chdir("/")
 
-    def part_then_take(self, more="", answers=""):
+    def part_then_take(self, more="", answers="", parent="TD-001", gate=" decision (Robin)", log=""):
         """``migrate-body`` parts Robin's gate, then ``take-board`` moves Robin's board question about the entry."""
         case = CASES["migrate_parts_no_answers"]
         for rel, text in case["files"].items():
@@ -313,18 +313,23 @@ class Moved(unittest.TestCase):
         words = next(ln.removeprefix("**Ask:** ") for ln in case["files"]["ledger/TD-001.md"].splitlines()
                      if ln.startswith("**Ask:** "))
         self.assertEqual(self.run_writer(*case["argv"])[0], 0)
+        if parent != "TD-001":
+            code, got = self.run_writer("renumber", "TD-1", "--id", parent, "--ledger", "ledger", "--json")
+            self.assertEqual(code, 0, got)
+            self.assertIn(f"**Part of:** {parent}\n", self.files()["ledger/TD-011.md"])
         Path("user_attention").mkdir(exist_ok=True)
         Path("user_attention/README.md").write_text("# Board\n\nLedgerboard: 3\nPeople: Pat, Robin\n", "utf-8")
         Path("user_attention/2026-01-05-00000001.md").write_text(
             f"## {words}\n\n**Kind:** decide\n**Added:** 2026-01-05\n**Due:** 2026-01-20\n{more}"
-            "**Context:** TD-1 decision (Robin)\n", "utf-8")
+            f"**Context:** {parent}{gate}\n{log}", "utf-8")
         code, got = self.run_writer("take-board", "--board", "user_attention", "--ledger", "ledger", "--id", "TD-012",
                                     "--today", "2026-01-15", "--json")
         head = {f"docs/{p}": t for p, t in self.files().items()}
         self.assertEqual((code, got["listed"]), (0, []), got)
         self.assertEqual([(r["row"], r["id"]) for r in got["rows"]], [("question", "TD-011")])
         self.assertNotIn("docs/ledger/TD-012.md", head)
-        self.assertEqual(L.uncovered_decisions(base, head, [], "acme/widgets"), ([], []))
+        if parent == "TD-001":  # a renumber before the move is its own pull request, not one the check reads here
+            self.assertEqual(L.uncovered_decisions(base, head, [], "acme/widgets"), ([], []))
         return head["docs/ledger/TD-011.md"]
 
     def test_a_parted_gate_takes_its_board_question_over_the_plain_answers(self):
@@ -344,6 +349,16 @@ class Moved(unittest.TestCase):
                 if name == "one answer":
                     self.assertIn("The board item offered: File", part)
                 os.chdir("/")
+
+    def test_a_part_of_a_renumbered_parent_still_takes_its_board_question(self):
+        # TD-475: the part's Why and Log keep the parent's old id, and take-board filed the question again
+        self.part_then_take("**Answers:** File | Link\n", parent="TD-020")
+
+    def test_someone_asked_on_a_renumbered_parents_part_is_named(self):
+        with self.assertRaises(AssertionError) as raised:
+            self.part_then_take("**Answers:** Go | Not yet\n", parent="TD-020", gate="",
+                                log="\n**Log:**\n- 2026-01-06: Robin: which?\n")
+        self.assertIn("Robin wrote on it", str(raised.exception))
 
     def test_a_pair_the_parted_entry_really_wrote_is_still_compared(self):
         with self.assertRaises(AssertionError) as raised:
