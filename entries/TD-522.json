@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-522",
+ "holder": null,
  "branch": "build-td-522",
  "pr": 924,
  "entered_at": "2026-12-27T03:42:00Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "bc8c4510bbdd64fcb0cb75908d4e8a3df01c8a76",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "bc8c4510bbdd64fcb0cb75908d4e8a3df01c8a76",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
    },
    "at": "2026-12-27T03:42:00Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "minor: tests/test_move.py:673 has one blank line, not two, before class OwnerAndExit (new in this change; lint and ruff pass). Read at bc8c4510: dropping the parent condition, accepting any parted entry, or dropping the gate condition in take_board's part lookup each fails one of the two new tests, so the Done when holds.",
+   "by": "ao-ledgerboard-protected-read-td-522",
+   "to": "merge",
+   "head": "bc8c4510bbdd64fcb0cb75908d4e8a3df01c8a76",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-522",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-27T03:43:05Z",
+    "ended": "2026-12-27T03:45:13Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 64714,
+      "cache_write": 36765,
+      "input": 4,
+      "output": 1114,
+      "turns": 2,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.3294
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
+   },
+   "at": "2026-12-27T03:45:13Z"
   }
  ],
  "intent": null,
@@ -115,5 +161,10 @@
  },
  "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5",
  "last_step": null,
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "bc8c4510bbdd64fcb0cb75908d4e8a3df01c8a76",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
