@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-523",
+ "holder": null,
  "branch": "build-td-523",
  "pr": 925,
  "entered_at": "2026-12-27T04:00:14Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "5e6b5a6e684e96cbad1169b50048001ddf209fe0",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "5e6b5a6e684e96cbad1169b50048001ddf209fe0",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
    },
    "at": "2026-12-27T04:00:14Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 5e6b5a6e, each figure worked out again in a clone. Done when is met: dropping '- now.keys()' at ledgerboard/__init__.py:13832 fails only test_a_copy_the_default_branch_added_is_not_read_as_that_entry_renumbered, and dropping 'now' from the Why's sources at :13835 fails only test_a_renumbered_entry_whose_why_changed_since_goes_back_with_its_part. Unbroken, the 59 tests of tests/test_put_back.py, the 633 fixtures and lint pass; the full suite I left to the recorded cadence/precheck, green on this head. Both findings are the earlier review's, still standing. 1. minor: '- then.keys()' on the same line 13832 is unheld: with it dropped, all 59 tests of tests/test_put_back.py pass. The entry does not list it, so it suits a later entry. 2. minor: docs/ledger/archive/TD-523.md's Resolved line names no pull request, where TD-520's and TD-522's do.",
+   "by": "ao-ledgerboard-protected-read-td-523",
+   "to": "merge",
+   "head": "5e6b5a6e684e96cbad1169b50048001ddf209fe0",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-523",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-27T04:00:45Z",
+    "ended": "2026-12-27T04:05:54Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 121112,
+      "cache_write": 40974,
+      "input": 6,
+      "output": 1343,
+      "turns": 3,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.3789
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
+   },
+   "at": "2026-12-27T04:05:54Z"
   }
  ],
  "intent": null,
@@ -115,5 +161,10 @@
  },
  "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5",
  "last_step": null,
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "5e6b5a6e684e96cbad1169b50048001ddf209fe0",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
