@@ -376,14 +376,14 @@ from collections.abc import Callable
 from datetime import date, datetime, timezone
 from pathlib import Path
 from types import ModuleType
-from typing import TYPE_CHECKING, TypeVar
-
-if TYPE_CHECKING:  # annotations only: at run time the package is the one --module names (load())
-    from ledgerboard import Board, BoardItem
+from typing import Any, TypeVar
 
 HERE = Path(__file__).resolve().parent
 TODAY = date(2026, 1, 15)  # fixed: the fixtures' dates are inputs, not the run's clock
 T = TypeVar("T")
+# A Board and a BoardItem of the copy --module names (load()): no import here can name them, so they are not checked.
+Board = Any
+BoardItem = Any
 
 
 HEADER_RE = re.compile(rb"^# ledgerboard v(\d+)\.(\d+) sha256:([0-9a-f]{64})\n")
