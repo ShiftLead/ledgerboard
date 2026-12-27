@@ -52,6 +52,14 @@ _B = TypeVar("_B")
 _C = TypeVar("_C")
 _D = TypeVar("_D")
 
+
+def _present(value: _A | None) -> _A:
+    """``value``, which the code before the call has made sure is there; AssertionError when it is not, so a broken
+    assumption fails loudly and never reads as empty."""
+    if value is None:
+        raise AssertionError("a value this code had made sure of is None")
+    return value
+
 # ---------------------------------------------------------------------------------------------
 # The ledger
 # ---------------------------------------------------------------------------------------------
@@ -4331,7 +4339,7 @@ def edit_item(text: str, action: str, *, to: date | None = None, answer: str | N
                 raise Refused(DELEGATE_RULES[1])
             if it.kind != "decide":  # v4.0, TD-279: a grant covers questions only
                 raise Refused(DELEGATE_RULES[6])
-        put("Decided", _decided_render(today, by, delegate, scope, answer))
+        put("Decided", _decided_render(_present(today), by, delegate, scope, answer))
         reason = None
         if close:  # v2.4: the answer closes the item in the same write
             if _context_gate(it.context or "")[1] is None:
@@ -4340,7 +4348,7 @@ def edit_item(text: str, action: str, *, to: date | None = None, answer: str | N
                 else None
             if reason is None:
                 raise Refused(f"{answer!r} neither lifts nor only keeps waiting — a work order stays open")
-            put("Closed", f"{today.isoformat()} — {reason}")
+            put("Closed", f"{day_written} — {reason}")
     elif action == "reply":
         words = _item_value(reply, "the reply", empty=True)
         who = " ".join((by or "").split())
@@ -4350,7 +4358,7 @@ def edit_item(text: str, action: str, *, to: date | None = None, answer: str | N
             raise Refused(f"who replied is a name of at most 40 characters holding no `:`, not {who!r}")
         last = max(i for i in range(len(bare)) if bare[i].strip(" \t"))
         ended(last)
-        add = [f"- {today.isoformat()}: {who}: {words}{eol}"]
+        add = [f"- {day_written}: {who}: {words}{eol}"]
         if lay[5] is None:
             add = [eol, f"{ITEM_LOG_LEAD}{eol}", *add]
         lines[last + 1:last + 1] = add
@@ -4364,7 +4372,7 @@ def edit_item(text: str, action: str, *, to: date | None = None, answer: str | N
     if action == "decide":
         want = {"decided": (answer, today), "decided_by": by, "decided_delegate": delegate, "decided_scope": scope}
     if action == "reply":
-        want = {"replies": [*it.replies, (who, today.isoformat(), words)]}
+        want = {"replies": [*it.replies, (who, day_written, words)]}
     meant = _item_read(_dc_replace(it, **want))
     closed = {"done": (today, why or None), "decide": (today, reason) if close else None}.get(action)
     if got is None or _item_read(got) != meant or got.closed != closed:
@@ -4558,7 +4566,7 @@ def _item_values_problems(seen: Mapping[str, str]) -> list[str]:  # noqa: C901  
         if d is None or seen["Decided"] != _decided_render(d[1], d[2], d[3], d[4], d[0]) or not _item_text_ok(d[0]):
             out.append("decided: `Decided` is `<date>[ by <person>[ for <person> (<scope>)]] — <label>`")
         elif d[3] is not None:  # v3.4: a delegated answer, judged on the item's text alone
-            fault = _delegated_item_fault(d[3], d[2], d[4], seen.get("Scope"), ctx)
+            fault = _delegated_item_fault(d[3], _present(d[2]), _present(d[4]), seen.get("Scope"), ctx)
             if fault is not None:
                 out.append(f"decided: {fault}")
     if "Closed" in seen:
@@ -4722,7 +4730,7 @@ def _load_board(path: str, ls: Ls, read: Read, since: date | None, full: bool
     if major >= BOARD_MAJOR and not any(ANY_ITEM_RE.match(ln) for ln in text.splitlines()):
         d = str(path)[:-3] if str(path).endswith(".md") else None
         dn = ls(d) if d is not None else None
-        if dn is None:
+        if d is None or dn is None:
             got = [(_basename(path), f"stub: declares Ledgerboard: {major} and holds no item, but its directory, "
                                      f"{_basename(d or path)}/, is missing; nothing was read")]
             return Board(None, path, major, problems=got), got
@@ -4906,7 +4914,7 @@ def _read_board_dir(d: str, names: list[str], ls: Ls, read: Read, since: date | 
             found.append((rel, 9, 0, "closed: an archived file with no `Closed` in its form; read as closed, with no "
                                      "date"))
         found += [(rel, rule, line, msg) for rule, line, msg in _item_dir_problems(it)]
-    by_id: dict[str, list[BoardItem]] = {}
+    by_id: dict[str | None, list[BoardItem]] = {}
     for it in read_items:
         by_id.setdefault(it.id, []).append(it)
     kept: list[BoardItem] = []
@@ -5013,7 +5021,7 @@ def _split_text(text: str, where: str) -> tuple[list[str], list[list[tuple[int, 
         if ITEM_RE.match(lines[i]) or CLOSED_ITEM_RE.match(lines[i]):
             taken.add(i)
             taken.update(range(i + 1, i + 1 + len(_detail_source(lines, i + 1))))
-    groups: list[list[str]] = []
+    groups: list[list[tuple[int, str]]] = []
     head, open_group = None, False
     fenced = _fenced(lines)
     for i in range(first, len(lines)):
@@ -5121,7 +5129,7 @@ def _split_items(board: str, archive: str) -> dict:  # noqa: C901  [cadence-base
             raise Refused(f"{where}'s line {it.line} is closed with no readable `Closed:` date: no month to file it "
                           "under; date it first")
     for what, group in (("open", opens), ("closed", shut)):
-        by: dict[str, list[tuple[str, BoardItem]]] = {}
+        by: dict[str | None, list[tuple[str, BoardItem]]] = {}
         for where, it in group:
             by.setdefault(it.id, []).append((where, it))
         for iid, held in by.items():
@@ -5131,8 +5139,9 @@ def _split_items(board: str, archive: str) -> dict:  # noqa: C901  [cadence-base
                               "written; keep one first")
     closed_ids = {it.id for _, it in shut}
     twins = {it.id: it for _, it in opens if it.id in closed_ids}
-    items = [(it, item_path(it.id), None) for _, it in opens if it.id not in closed_ids]
-    items += [(it, item_path(it.id, it.closed[0].isoformat()), twins.get(it.id)) for _, it in shut]
+    items = [(it, item_path(_present(it.id)), None) for _, it in opens if it.id not in closed_ids]
+    items += [(it, item_path(_present(it.id), _present(_present(it.closed)[0]).isoformat()), twins.get(it.id))
+              for _, it in shut]
     for where, it in [*((w, it) for w, it in opens if it.id not in closed_ids), *shut]:
         _split_due(where, it)
     pre, carried = _split_text(board, "the board")
@@ -5192,8 +5201,8 @@ def _split_check(board: str, archive: str, files: dict[str, str]) -> None:  # no
             out[it.id] = r
         return out
 
-    def ties(b: Board) -> list[set[str]]:
-        out: list[tuple[tuple, set[str]]] = []
+    def ties(b: Board) -> list[set[str | None]]:
+        out: list[tuple[tuple, set[str | None]]] = []
         for it, cls, d in needs_you(b, day):
             if out and out[-1][0] == (cls, d):
                 out[-1][1].add(it.id)
@@ -5638,7 +5647,7 @@ def entry_path(path: str, tid: str, ls: Ls) -> str | None:
     want = _num(tid)
     for d, ns in ((path, names), (_sub(path, LEDGER_ARCHIVE), ls(_sub(path, LEDGER_ARCHIVE)) or [])):
         for n in _entry_names(ns):
-            if int(ENTRY_FILE_RE.match(n).group(1)) == want:
+            if _num(n.removesuffix(".md")) == want:
                 return _sub(d, n)
     return None
 
@@ -5808,7 +5817,7 @@ def v2_problems(path: str, ls: Ls, read: Read) -> list[str]:
     arch = _sub(path, LEDGER_ARCHIVE)
     for d, ns in ((path, names), (arch, ls(arch) or [])):
         for n in _entry_names(ns):
-            rel, want = _sub(d, n), int(ENTRY_FILE_RE.match(n).group(1))
+            rel, want = _sub(d, n), _num(n.removesuffix(".md"))
             if want in seen:
                 out.append(f"{rel}: {_prefix_of(n)}-{want} has a file already ({seen[want]}) — one file per entry")
             seen.setdefault(want, rel)
@@ -5908,7 +5917,7 @@ def _entry_parts(text: str) -> tuple[re.Match, list[tuple[str, str]], str]:
         j -= 1
     while i < j and not lines[i].strip():
         i += 1
-    return HEADING_RE.match(text), header, "\n".join(lines[i:j])
+    return _present(HEADING_RE.match(text)), header, "\n".join(lines[i:j])
 
 
 def _render(tid: str, title: str, header: list[tuple[str, str]], body: str) -> str:
@@ -6270,6 +6279,7 @@ def migrate_body(text: str, declared_fields: Iterable[object] = ()) -> str:  # n
             key = keys[a] if x == a else glued[x]
             after = "\n".join([lines[x][first.end():] if first else lines[x], *lines[x + 1:y]])
             if x in formed:
+                first = _present(first)
                 bold = first.group("lead")
                 if any(s < rows[x]["at"] + first.end() and e > rows[x]["at"]
                        for s, e in (c.span() for c in COMMENT_RE.finditer(body))):
@@ -6408,8 +6418,7 @@ def misplaced_names(text: str, declared_fields: Iterable[object] = ()) -> list[t
     out, seen = [], set()
     sections = _entry_sections(body)
     for lead, _ in sections:
-        key = _section_key(lead) if lead is not None else None
-        if key is None or key in seen or not _misplaced_section(key, declared):
+        if lead is None or (key := _section_key(lead)) in seen or not _misplaced_section(key, declared):
             continue
         seen.add(key)
         name = lead.strip().rstrip(":").strip()
@@ -6481,7 +6490,7 @@ def entry_text(tid: str, title: str, fields: Mapping[str, object] | Iterable[tup
             raise Refused(f"the field {name!r} is named twice")
         seen.add(field_key(name))
         header.append((name, _written_blocked(value) if field_key(name) == "blocked by" else value))
-    pairs = list(sections.items()) if isinstance(sections, Mapping) else list(sections or ())
+    pairs: list[tuple[object, object]] = list(sections.items()) if isinstance(sections, Mapping) else list(sections or ())
     declared = _declared_keys(declared_fields)
     for name, _ in pairs:  # v2.8: a section that belongs in the header, or the heading
         if name and _misplaced_section(_section_key(f"{str(name).strip()}:"), declared):
@@ -6633,7 +6642,7 @@ def _rename(value: str, old: str, new: str) -> str:
         names = {TD_PREFIX, _prefix_of(old), _prefix_of(new.rpartition("#")[2]), *_NAMES.get()}
         rx = re.compile(rf"(?<![\w#/.-])(?:{'|'.join(sorted(names))})-0*{int(m.group(1))}(?!\d)")
     else:
-        repo, tid = XREPO_ITEM_RE.match(old).groups()
+        repo, tid = _present(XREPO_ITEM_RE.match(old)).groups()
         rx = re.compile(rf"(?<![\w/.-])(?i:{re.escape(repo)})#{PREFIX_SHAPE}-0*{_num(tid)}(?!\d)")
     return rx.sub(new, value)
 
@@ -7046,8 +7055,8 @@ def gate_age(text: str, gate: str) -> date | None:
         first = first or rec["date"]
         if rec["kind"] in LOG_AGE_KINDS and _gate_key(rec.get("to") or rec["gate"]) == key:
             latest = rec["date"] if latest is None or rec["date"] >= latest else latest
-    if latest or first:
-        return date.fromisoformat(latest or first)
+    if when := latest or first:
+        return date.fromisoformat(when)
     added = ISO_DAY_RE.search(_value(_entry_parts(text)[1], "added") or "")
     return date.fromisoformat(added.group(0)) if added and _real_day(added.group(0)) else None
 
@@ -7552,6 +7561,7 @@ def edit_entry(text: str, action: str, *, today: date | str | None = None, field
     elif action == "renumber":
         if not _is_id(new):
             raise Refused(f"renumber needs the new TD-n, not {new!r}")
+        new = _present(new)
         if _num(new) == _num(tid):
             raise Refused(f"{tid} is numbered {_num(tid)} already — a renumber gives it another number")
         tid = new
@@ -7559,6 +7569,7 @@ def edit_entry(text: str, action: str, *, today: date | str | None = None, field
         for x in (old, new):
             if not _is_id(x, other_repo=True):
                 raise Refused(f"rename_ref names entry ids (TD-n or <repo>#TD-n), not {x!r}")
+        old, new = _present(old), _present(new)
         for key, name in (("blocked by", "Blocked by"), ("part of", "Part of")):
             v = _value(header, key)
             if v is None:
