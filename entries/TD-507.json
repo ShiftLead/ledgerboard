@@ -2,22 +2,29 @@
  "id": "TD-507",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-507",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-507",
  "pr": 949,
- "entered_at": "2026-12-27T23:20:10Z",
+ "entered_at": "2026-12-27T23:27:47Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:changes-wanted": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "85c765b3333630b220d4e13dc1da91058f428aa7",
+   "stage": "review",
+   "outcome": "changes-wanted"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
    },
    "at": "2026-12-27T23:20:10Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Read at 85c765b3 (precheck success). The entry's own case is right: main's code fails it, the PR's passes, and the same-titled pair fails on the bare removal, as the PR says. 1. build-changing: the new match in `_moved_additions()` (`ledgerboard/__init__.py:10384`) refuses a gate the entry held, which main does not. It takes the first base entry that left its number with the same title and no gate line the new one lacks, and an entry with no gate lines passes that test for any same-titled entry. Seen by running it: the base has TD-001 (no gate) and TD-002 (`decision (pat)`, one gate line), both of one title; the head renumbers them to TD-007 and TD-008. TD-008 is matched to TD-001, so it is refused `gate-no-sentence` and `gate-no-lift`; main returns no refusal and `tripwire()` flags nothing. The same happens where TD-001 is simply deleted. SPEC says a gate the entry held under its old number is not added. Fix: among the base entries that match, prefer one that holds the new entry's gates, and fall back to the first (tried: it passes all 125 gates cases, both new ones included, and this one). Add this pair as a gates case. 2. minor: the v4.3 version note is appended at the end of SPEC.md (line 5111), inside the grammar appendix's *The entry header and the Log*. The other v4.3 notes are in *Versions*, which ends at line 4761. Move it there. 3. minor: no gates case holds the two conditions the match now writes itself, `n not in head.live` and `n not in head.closed`. With either one taken out all 633 fixtures and every test that calls `uncovered_decisions()` still pass, yet a copy of a gated entry is then taken as holding its gate: with the first out, where the original stays open; with the second, where it is archived. Add a case for each.",
+   "by": "ao-ledgerboard-review-td-507",
+   "to": "build",
+   "head": "85c765b3333630b220d4e13dc1da91058f428aa7",
+   "findings": {
+    "all": 3,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-507",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-27T23:21:04Z",
+    "ended": "2026-12-27T23:27:47Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 543477,
+      "cache_write": 77751,
+      "input": 16,
+      "output": 8564,
+      "turns": 8,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.902
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
+   },
+   "at": "2026-12-27T23:27:47Z"
   }
  ],
  "intent": null,
