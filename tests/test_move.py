@@ -113,6 +113,17 @@ class Moved(unittest.TestCase):
                 with self.subTest(name, ids=ids):
                     self.refused(why, code, *argv, *(x for i in ids for x in ("--id", i)))
 
+    def test_an_archived_entry_with_two_peoples_decisions_is_left_alone(self):
+        case = CASES["migrate_parts_two_people"]
+        entry = case["files"]["ledger/TD-001.md"].replace("**Status:** Open", "**Status:** Resolved 2026-01-04")
+        Path("ledger/archive").mkdir(parents=True)
+        Path("ledger/README.md").write_text(case["files"]["ledger/README.md"], "utf-8")
+        Path("ledger/archive/TD-001.md").write_text(entry, "utf-8")
+        before = self.files()
+        code, got = self.run_writer("migrate-body", "--ledger", "ledger", "--today", "2026-01-15", "--json")
+        self.assertEqual((code, got.get("entries"), got.get("migrated"), got.get("parted")), (0, 1, [], None), got)
+        self.assertEqual(self.files(), before)
+
     def test_an_id_of_three_words_is_refused(self):
         for name in ("migrate_parts_two_people", "watch_until"):
             with self.subTest(name):
