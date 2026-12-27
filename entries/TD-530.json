@@ -2,22 +2,29 @@
  "id": "TD-530",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-530",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-530",
  "pr": 933,
- "entered_at": "2026-12-27T06:40:12Z",
+ "entered_at": "2026-12-27T06:46:33Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:changes-wanted": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "8a1fc11f95071380510a21d929c9a69109bed1fe",
+   "stage": "review",
+   "outcome": "changes-wanted"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
    },
    "at": "2026-12-27T06:40:12Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Read #933 at 8a1fc11f. The code is ready: all 40 listed faults are cured, the types match how the functions are used, and I found no behaviour change. In a clone of that commit, lint passes (626 recorded, 55 fewer than main), all 992 tests pass and all 633 fixtures pass. `lint.py --next` prints the same piece TD-531 files. One false sentence in the record must change. 1. build-changing: docs/ledger/archive/TD-530.md, the Log line says \"the 55 recorded faults in ledgerboard/__init__.py are cured; lint holds them\". That is false. 42 of the 55 were in `__init__.py` (the 40 listed, plus ANN003 and ANN202 on `_ledger_prefixed()`'s runner). The other 13 were type-checker errors in `ledgerboard/ledger.py` (docs/lint-types.json: ledger.py 53 -> 40, `__init__.py` 175 -> 175). `__init__.py` also still holds recorded faults, missing hints among them (lines 13384 and 13485). Fix: say, for example, \"42 recorded type-hint faults in ledgerboard/__init__.py are cured, and 13 type-checker errors in ledgerboard/ledger.py with them\". No code need change. 2. minor: the pull request's description opens \"Cures the recorded ANN001, ANN002, ANN003, ANN201 and ANN202 faults in `ledgerboard/__init__.py`\", which reads as all of them. `file_new()` (13384) and `make()` (13485) keep their ANN001 and ANN202 markers. Say which are left. 3. minor: the archived entry's Resolved line names no pull request; most recent ones read \"(PR #n)\". Add \"(PR #933)\" while editing the file.",
+   "by": "ao-ledgerboard-review-td-530",
+   "to": "build",
+   "head": "8a1fc11f95071380510a21d929c9a69109bed1fe",
+   "findings": {
+    "all": 3,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-530",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-27T06:40:21Z",
+    "ended": "2026-12-27T06:46:33Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 364897,
+      "cache_write": 69246,
+      "input": 12,
+      "output": 5170,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.7304
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
+   },
+   "at": "2026-12-27T06:46:33Z"
   }
  ],
  "intent": null,
