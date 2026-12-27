@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-530",
+ "holder": null,
  "branch": "build-td-530",
  "pr": 933,
  "entered_at": "2026-12-27T07:05:40Z",
@@ -14,7 +14,7 @@
  },
  "moves": 4,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -23,6 +23,11 @@
   "review": {
    "head": "9456509a0baa4d451acfb5350efae54b642b0428",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "9456509a0baa4d451acfb5350efae54b642b0428",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -206,6 +211,47 @@
     "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
    },
    "at": "2026-12-27T07:05:40Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read #933 at 9456509a. All 40 faults TD-530 lists are cured, plus 2 more in the same file; the markers left on file_new() and its nested make() were not on the list. Beyond type hints only two pieces of code change, and neither changes behaviour: plan_archive() passes edit_entry() the same given arguments as before (defaults read as not given), and _ledger_prefixed()'s runner passes on *args, which take_board() still refuses as its other parameters are keyword-only. In a clone of that commit lint passes (626 recorded, 55 fewer), 992 tests and 633 fixtures pass; on Python 3.10 I saw the 633 fixtures pass and rely on the green cadence/precheck for the suite. TD-531 matches lint.py --next, and the archived entry's record is now true. minor (already raised at review, still there): ask_gate()'s declared_fields is typed Collection[str], but its own check refuses anything but a tuple, list, set or dict, so a frozenset passes the type checker and is Refused at run time.",
+   "by": "ao-ledgerboard-protected-read-td-530",
+   "to": "merge",
+   "head": "9456509a0baa4d451acfb5350efae54b642b0428",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-530",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-27T07:06:19Z",
+    "ended": "2026-12-27T07:16:53Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 64811,
+      "cache_write": 45001,
+      "input": 4,
+      "output": 1296,
+      "turns": 2,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.3989
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
+   },
+   "at": "2026-12-27T07:16:53Z"
   }
  ],
  "intent": null,
@@ -242,5 +288,10 @@
  },
  "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5",
  "last_step": null,
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "9456509a0baa4d451acfb5350efae54b642b0428",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
