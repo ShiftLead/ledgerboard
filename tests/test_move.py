@@ -2,6 +2,7 @@
 what ``person_needs()`` reads of the moved entries, and that what was filed is finished by the person's answer."""
 
 import contextlib
+import dataclasses
 import io
 import json
 import os
@@ -494,6 +495,27 @@ class Written(unittest.TestCase):
     def question(self, *fields, detail=""):
         return board_item("Should the export ship now?", "**Kind:** decide", "**Context:** TD-1", *fields,
                           detail=detail)
+
+    ASKED = "**Answers:** Go — I ship it | Hold: <why> — I wait\n\n"
+
+    def test_a_decision_with_no_name_is_the_gate_persons(self):
+        text = self.written("TD-001", self.question("**Answers:** Go — I ship it | Hold: <why> — I wait",
+                                                    "**Decided:** 2026-01-06 — Go"),
+                            open_entry("TD-001", answers=self.ASKED))
+        self.assertIn('- 2026-01-06: answered: decision (Pat) — by Pat; answer "Go"\n', text)
+
+    def test_a_reply_with_no_name_is_nobodys(self):
+        # no reader gives a reply an empty name: this one is built by hand, as a caller of take_board() could
+        read = L.parse_item(self.question("**Answers:** Go — I ship it | Hold: <why> — I wait"),
+                            "2026-01-05-00000001.md")
+        item = dataclasses.replace(read, replies=[("", "2026-01-06", "Go")])
+        ledger_text = ("# Ledger\n\nLedgerboard: 4\nMoved from: 0123abc\nPeople: Pat\n"
+                       "Fields: Owner = grinder | person; Kind = build | live-check\n")
+        got = L.take_board([item], [], {"TD-001": open_entry("TD-001", answers=self.ASKED)}, [], ledger_text,
+                           today="2026-01-15")
+        text = got["entries"]["TD-001"]
+        self.assertIn("- 2026-01-15: reply on the board by no name, 2026-01-06: Go\n", text)
+        self.assertNotIn("answered:", text)
 
     def test_the_items_default_mark_is_written_on_unmarked_answers(self):
         text = self.written("TD-001", self.question("**Answers:** Go (default) — I ship it | Hold: <why> — I wait"),
