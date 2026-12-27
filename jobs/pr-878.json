@@ -5,23 +5,24 @@
  "object": "878",
  "team": "lb-grind",
  "flow": null,
- "stage": "review",
- "holder": "ao-ledgerboard-review-job-pr-878",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "audit-lb-grind-waste-audit",
  "pr": 878,
- "entered_at": "2026-12-27T06:35:50Z",
+ "entered_at": "2026-12-27T06:40:04Z",
  "counts": {
   "build:work-pushed": 2,
-  "review:changes-wanted": 1
+  "review:changes-wanted": 1,
+  "review:ship": 1
  },
- "moves": 3,
- "offers": 1,
+ "moves": 4,
+ "offers": 0,
  "waits": null,
  "verdicts": {
   "review": {
-   "head": "4d7a2db0d0027fa53dcd8f60d27add6dc1d80a8d",
+   "head": "788f4289c324a8b38e2fa41c27b95fbd8432b8b3",
    "stage": "review",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -51,6 +52,15 @@
    "to": "review",
    "head": "788f4289c324a8b38e2fa41c27b95fbd8432b8b3",
    "at": "2026-12-27T06:35:50Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read #878 at 788f4289. The earlier blocking finding is fixed: TD-493's finding 1 now keeps all four tests that AGENTS.md Boundaries names under Protected read, the script's KEEP matches, and the entry says which file TD-309 and TD-203 were in and which would stop being held. 1 (minor) docs/user_attention/2026-12-26-61c8949e.md, saving 1: it says changes to tests or example cases alone get a second review, without the exception the entry now makes, that the tests holding a boundary keep theirs. Someone answering from the board alone would think the cut is wider than it is. Checked: the script, run at its stated end and state commit, prints the entry's figures (57 ship, 1 refused, 8.5%; 309/260/257; 65 prechecks, none failed, as the entry explains; 243/87). Counted separately from the same records: 6.3 hours, one send-back of 75 since 2026-11-29 (TD-203), Review's 5 send-backs, and the Protected read send-backs on TD-412, TD-416, TD-445 (twice) and TD-446. ledger.py --check and tests.test_docs pass at the head, it merges with main without conflict, and its precheck is green; I did not run the whole suite. Not checked: the 1,576-minute total, the 190 s suite run, the audits' 5.1% share, the 54 of 257, the 268 causes.",
+   "by": "ao-ledgerboard-review-job-pr-878",
+   "to": "protected-read",
+   "head": "788f4289c324a8b38e2fa41c27b95fbd8432b8b3",
+   "at": "2026-12-27T06:40:04Z"
   }
  ],
  "closed_at": null
