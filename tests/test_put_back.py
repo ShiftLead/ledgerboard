@@ -253,9 +253,11 @@ class PutBack(Repo):
 
     def test_a_changed_people_line_puts_everything_back(self):
         head = self.move(self.THEN, "TD-011")
+        head["ledger/TD-002.md"] += "\n**Context:** Written by the move.\n"  # an entry no item names
         now = {**self.THEN, "user_attention/README.md": BOARD.replace("Pat", "Pat, Sam")}
         got = self.put_back(self.THEN, head, now)
         self.assertEqual([(d["what"], d["id"]) for d in got["differs"]], [("line", "People")])
+        self.assertIn("TD-002", got["entries"])
         after = files(self.work)
         self.assertNotIn("People", after["ledger/README.md"])
         self.assertIn("People: Pat, Sam", after["user_attention/README.md"])
