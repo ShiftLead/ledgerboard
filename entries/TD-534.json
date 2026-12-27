@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-534",
+ "holder": null,
  "branch": "build-td-534",
  "pr": 937,
  "entered_at": "2026-12-27T19:28:02Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "1f82f944fa80f186feda5e5502b8e3217a14dfac",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "1f82f944fa80f186feda5e5502b8e3217a14dfac",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
    },
    "at": "2026-12-27T19:28:02Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 1f82f944. Each cure keeps its behaviour: 67,722 generated inputs to fill_form, _two_forms_one_head, midpoint, _doer_span and _hide_match gave the same result before and after; the rest was read against its callers. In a clean clone the suite (992), the fixtures (633), lint and ruff pass. The record loses exactly 40 faults and gains none (585 to 545), and TD-535 carries the piece lint.py --next prints. minor: edit_item() (ledgerboard/__init__.py:4261) sets day_written to an empty string where today is None. The guard two lines above makes that unreachable for a done, but if the guard changed it would compose a Closed: with no date rather than raise there, and decide and reply in the same function still write today.isoformat(); TD-535 reaches those lines.",
+   "by": "ao-ledgerboard-protected-read-td-534",
+   "to": "merge",
+   "head": "1f82f944fa80f186feda5e5502b8e3217a14dfac",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-534",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-27T19:28:56Z",
+    "ended": "2026-12-27T19:37:13Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 331962,
+      "cache_write": 66877,
+      "input": 12,
+      "output": 4474,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6909
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
+   },
+   "at": "2026-12-27T19:37:13Z"
   }
  ],
  "intent": null,
@@ -117,5 +163,10 @@
  },
  "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5",
  "last_step": null,
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "1f82f944fa80f186feda5e5502b8e3217a14dfac",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
