@@ -2,22 +2,29 @@
  "id": "TD-523",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-523",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-523",
  "pr": 925,
- "entered_at": "2026-12-27T03:56:55Z",
+ "entered_at": "2026-12-27T04:00:14Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "5e6b5a6e684e96cbad1169b50048001ddf209fe0",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
    },
    "at": "2026-12-27T03:56:55Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 5e6b5a6e. Done when is met: dropping '- now.keys()' in _renumbered_since fails test_a_copy_the_default_branch_added_is_not_read_as_that_entry_renumbered alone, and dropping 'now' from the Why's sources fails test_a_renumbered_entry_whose_why_changed_since_goes_back_with_its_part alone. tests/test_put_back.py, the fixtures and lint pass at the head; the full suite I left to the recorded cadence/precheck. 1. minor: the other half of the same condition is still unheld, though the entry does not list it. With '- then.keys()' dropped at ledgerboard/__init__.py:13832, all 59 tests of tests/test_put_back.py pass. A scenario shows it matters: --then holds TD-001 and TD-030 with one title and Why, --now no longer has TD-030, and the branch keeps it. The code as it is leaves TD-030 and its references; the broken code removes TD-030 and rewrites 'Blocked by: TD-030' in another entry to TD-001. Worth a third test, here or in a later entry. 2. minor: docs/ledger/archive/TD-523.md's Resolved line names no pull request, where the entries before it do (TD-522: 'PR #924').",
+   "by": "ao-ledgerboard-review-td-523",
+   "to": "protected-read",
+   "head": "5e6b5a6e684e96cbad1169b50048001ddf209fe0",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-523",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-27T03:57:39Z",
+    "ended": "2026-12-27T04:00:14Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 180658,
+      "cache_write": 50718,
+      "input": 8,
+      "output": 2906,
+      "turns": 4,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.5
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
+   },
+   "at": "2026-12-27T04:00:14Z"
   }
  ],
  "intent": null,
