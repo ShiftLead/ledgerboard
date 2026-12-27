@@ -611,6 +611,14 @@ class CoveredAnew(unittest.TestCase):
             with self.subTest(write=name):
                 self.assertIn("ledger/TD-002.md", write().changes)
 
+    def test_the_covering_entry_takes_a_write_that_covers_nothing_new(self):  # TD-488
+        led = self.led(self.part(f"**Part of:** TD-001\n{self.GATE}"))
+        for name, write in (
+                ("set", lambda: W.plan_edit(led, "set", "TD-001", fields={"Priority": "High"}, today=TODAY)),
+                ("edit", lambda: W.plan_edit(led, "edit", "TD-001", section="Why", words="Changed.", today=TODAY))):
+            with self.subTest(write=name):
+                self.assertIn("ledger/TD-001.md", write().changes)
+
     def test_a_listed_part_without_the_gate_takes_a_write(self):
         for name, write in self.writes(self.led(self.part())).items():
             with self.subTest(write=name):
