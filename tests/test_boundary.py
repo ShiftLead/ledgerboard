@@ -34,7 +34,7 @@ ALLOWED = {
     "__init__.py": {**TEXT, "hashlib": {"sha256"}, "logging": {"getLogger"}, "typing": ANY,
                     "contextlib": {"contextmanager"}, "contextvars": {"ContextVar"},  # TD-388: one_run()
                     "functools": {"lru_cache", "wraps"}},  # TD-389: the prefix scope's decorators
-    "board.py": {**TEXT, **CLI, "secrets": ANY, "functools": {"wraps"}, "tempfile": {"mkstemp"}, "ledgerboard": ANY, "ledgerboard.ledger": ANY,
+    "board.py": {**TEXT, **CLI, "secrets": ANY, "functools": {"wraps"}, "tempfile": {"mkstemp"}, "typing": {"Concatenate", "ParamSpec", "TypeVar"}, "ledgerboard": ANY, "ledgerboard.ledger": ANY,
                  "os": {"chmod", "fdopen", "listdir", "mkdir", "replace", "rmdir", "sep", "stat", "umask", "unlink"}},
     "ledger.py": {**TEXT, **CLI, "secrets": {"token_hex"}, "ledgerboard": ANY, "ledgerboard.board": ANY, "os": {"listdir", "sep"}},
 }
@@ -54,6 +54,8 @@ RUNNER_ALLOWED = {
     "__future__": ANY, "argparse": ANY, "contextlib": ANY, "datetime": ANY, "hashlib": ANY, "io": ANY, "json": ANY,
     "pathlib": ANY, "re": ANY, "stat": ANY, "tempfile": ANY, "os.path": ANY,
     "importlib": {"import_module"}, "importlib.util": {"module_from_spec", "spec_from_file_location"},
+    "collections.abc": {"Callable", "Iterator"}, "types": {"ModuleType"},  # names for type hints
+    "typing": {"Any", "TypeVar"},  # type hints too
     "inspect": {"signature"}, "shutil": {"copytree", "rmtree"}, "sys": {"exit", "modules", "stderr", "stdin", "stdout"},
     "os": {"chdir", "chmod", "fdopen", "fsencode", "getcwd", "lstat", "replace", "sep", "umask", "unlink", "walk"},
 }
