@@ -54,6 +54,7 @@ RUNNER_ALLOWED = {
     "__future__": ANY, "argparse": ANY, "contextlib": ANY, "datetime": ANY, "hashlib": ANY, "io": ANY, "json": ANY,
     "pathlib": ANY, "re": ANY, "stat": ANY, "tempfile": ANY, "os.path": ANY,
     "importlib": {"import_module"}, "importlib.util": {"module_from_spec", "spec_from_file_location"},
+    "collections.abc": {"Callable"}, "types": {"ModuleType"},  # names for type hints
     "inspect": {"signature"}, "shutil": {"copytree", "rmtree"}, "sys": {"exit", "modules", "stderr", "stdin", "stdout"},
     "os": {"chdir", "chmod", "fdopen", "fsencode", "getcwd", "lstat", "replace", "sep", "umask", "unlink", "walk"},
 }

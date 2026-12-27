@@ -372,8 +372,10 @@ import shutil
 import stat
 import sys
 import tempfile
+from collections.abc import Callable
 from datetime import date, datetime, timezone
 from pathlib import Path
+from types import ModuleType
 
 HERE = Path(__file__).resolve().parent
 TODAY = date(2026, 1, 15)  # fixed: the fixtures' dates are inputs, not the run's clock
@@ -738,13 +740,13 @@ def ledger_case(L, md: Path, texts: tuple[str, str, str | None] | None = None) -
             "check_since_empty": L.check(text, archive, old="", resolve=resolve, today=TODAY)}
 
 
-def board_case(L, md: Path) -> dict:  # noqa: ANN001  [cadence-baseline: ANN001]
+def board_case(L: ModuleType, md: Path) -> dict:
     """A v2 board, ``<case>.md`` (or a case directory's ``board.md`` with ``board_archive.md`` beside it), read
     through ``load_board()`` (v3.0)."""
     path = md / "board.md" if md.is_dir() else md
     board = L.load_board(str(path), fs_ls, fs_read)
     got = board_read(L, board)
-    for rec, it in zip(got["closed"], board.closed):  # noqa: B905  [cadence-baseline: B905]
+    for rec, it in zip(got["closed"], board.closed, strict=True):
         rec["raw"] = it.raw  # a closed line as written (v3.0)
     return got
 
@@ -1332,7 +1334,7 @@ def answers_case(L, c: dict, files: dict[str, str]) -> dict:  # noqa: ANN001  [c
     return {"to_file": got["to_file"], "to_close": got["to_close"], "lifts": got["lifts"]}
 
 
-def in_flight_cases(L, spec: dict, files: dict[str, str]) -> dict:  # noqa: ANN001, C901  [cadence-baseline: ANN001, C901]
+def in_flight_cases(L: ModuleType, spec: dict, files: dict[str, str]) -> dict:  # noqa: C901  [cadence-baseline: C901]
     """A decision deferred behind its work (v3.5, TD-150): ``sweep()`` over each ``in_flight`` case's own
     ``ledger.md``, optional ``archive.md`` and one v3 board directory ``board/``, given under the first top-level
     board's ``url`` and ``basename``, on its one date, with the case's ``resolve`` (a map from a ``<repo>#TD-n``
@@ -1358,8 +1360,9 @@ def in_flight_cases(L, spec: dict, files: dict[str, str]) -> dict:  # noqa: ANN0
         else:
             resolve = None
 
-        def run(fs, c=c, ents=ents, resolve=resolve):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
-            board = L.load_board(f"{d}/board", dict_ls(fs), fs.get)  # noqa: B023  [cadence-baseline: B023]
+        def run(fs: dict[str, str], c: dict = c, d: str = d, ents: list[str] = ents,
+                resolve: Callable[[str], object] | None = resolve) -> dict:
+            board = L.load_board(f"{d}/board", dict_ls(fs), fs.get)
             return L.sweep(ents, [(top["url"], top["basename"], board)], {}, c["today_utc"], c["today_local"],
                            repo=spec["repo"], resolve=resolve)
         try:
@@ -1545,7 +1548,7 @@ def _one_item_file(L, line: object) -> object:  # noqa: ANN001  [cadence-baselin
     return files[0] if len(files) == 1 else line
 
 
-def _parts_cases(L, spec: dict, own) -> dict:  # noqa: ANN001  [cadence-baseline: ANN001]
+def _parts_cases(L: ModuleType, spec: dict, own: tuple) -> dict:
     """``parts_problems()`` (v2.6) of each case; a case's line is its ``line``, else a decide built from its
     ``context`` and ``parts``. The readers are given an item file (v3.0): the decide built as one, or a case's line as
     its split's (``_one_item_file()``). ``covers``: each listed part's ``covers()`` on a one-item board holding the line,
@@ -1574,8 +1577,8 @@ def _parts_cases(L, spec: dict, own) -> dict:  # noqa: ANN001  [cadence-baseline
                 by_num[L._num(p)], L._carried(by_num[L._num(p)], gate) or gate, boards, spec["repo"])]
                 for p in L.parse_parts(line)}
         if c.get("lift"):
-            def lift(c=c, line=line, ents=ents):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
-                new = L.decide_lift(item, ents, "Go", "pat", "2026-11-06", ["pat"], None,  # noqa: B023  [cadence-baseline: B023]
+            def lift(c: dict = c, item: object = item, ents: dict = ents) -> dict[str, list[str]]:
+                new = L.decide_lift(item, ents, "Go", "pat", "2026-11-06", ["pat"], None,
                                     archived=c.get("lift_archived", c.get("archived", [])))
                 return {k: [ln["text"] for ln in L.log_lines(t)] for k, t in sorted(new.items())}  # no case's entry has a Log
             got["lift"] = _refused(lift)
@@ -1702,7 +1705,7 @@ def verdict_cases(L, spec: dict, root: Path = HERE) -> dict:  # noqa: ANN001, C9
     }
 
 
-def grammar_cases(L, spec: dict) -> dict:  # noqa: ANN001  [cadence-baseline: ANN001]
+def grammar_cases(L: ModuleType, spec: dict) -> dict:
     """The grammar appendix's fixtures (v2.3): each string's verdict, from the module — an item file's ``item_file_problem()`` (v3.0), a rank file's ``rank()`` flags, a ``Blocked by``'s ``parse_gates()``, an Event section's ``parse_event_section()`` (v2.4),
     and (v2.7) a Status value's ``status_problem()``, a Log line's ``log_line()``, a header block's ``canonical()``
     and (v3.0) an ``Added`` value's ``_real_day()``, whole."""
@@ -1730,7 +1733,7 @@ def grammar_cases(L, spec: dict) -> dict:  # noqa: ANN001  [cadence-baseline: AN
         "ask-subject": lambda s: (L.ask_subject_parts(s) is not None, None),  # v3.6: a tool's question's subject
         "delegates-line": lambda s: (_delegates_canonical(L, s), None),  # v3.4
     }
-    return {start: ({prod: [dict(zip(("accepted", "why"), judge[start](s))) for s in g["accept"] + g["refuse"] + g.get("differ", [])]  # noqa: B905  [cadence-baseline: B905]
+    return {start: ({prod: [dict(zip(("accepted", "why"), judge[start](s), strict=True)) for s in g["accept"] + g["refuse"] + g.get("differ", [])]
                      for prod, g in groups.items()}
                     if (start != "lift-subject" or hasattr(L, "lift_subject_parts"))
                     and (start != "ask-subject" or hasattr(L, "ask_subject_parts"))
