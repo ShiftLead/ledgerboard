@@ -117,6 +117,19 @@ basedpyright (1.40.2 or later, on PATH: `pip install 'basedpyright>=1.40.2'`). T
 repos share one pool of Actions minutes, so `.github/workflows/ci.yml` runs only on a fork's PR (its
 code then runs in GitHub's sandbox, not on a machine), on a release tag and by hand.
 
+## Reviewing a change: what to run
+
+`cadence/precheck` is the status the precheck records on a commit (above). Read it on the commit you review:
+`gh api "repos/{owner}/{repo}/commits/<sha>/status" --jq '.statuses[] | select(.context=="cadence/precheck") | .state'`.
+
+- **Where it says `success`, do not run the whole suite or all the fixtures on that commit again**, on either Python.
+  Run the tests and fixtures the change concerns.
+- **Run the whole only on a tree the precheck did not see**, such as the change merged with a newer main.
+- **Where it says anything else, or nothing**, the precheck has not passed that commit, so this rule saves you no run.
+
+Two checks stay whatever the status says: running the tests concerned under another locale, and breaking the code on
+purpose to see one of those tests fail.
+
 ## Documentation map
 
 | Need | Where |
