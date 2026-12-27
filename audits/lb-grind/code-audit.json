@@ -1,20 +1,110 @@
 {
- "base": "9858effb6c2dea4815b119bd2ecb319412e025eb",
- "ended": {
-  "at": "2026-12-25T18:05:19Z",
-  "by": "ao-ledgerboard-audit-lb-grind-code-audit",
-  "outcome": "findings-filed",
-  "reason": "Filed TD-475, TD-476, TD-477, TD-478, TD-479, TD-480 from the pull requests merged after 9e5f2745 up to 9858effb; fact-checked, open as #863."
- },
- "filing": 863,
- "filing_gate": {
-  "at": "2026-12-25T19:05:53Z",
-  "outcome": "unread",
-  "reason": "no reading for an hour: the merge gate gave no reading"
- },
- "filing_head": "34c031d875b12d030e1b74d508cea1c23e6183cd",
- "holder": null,
+ "base": "fa176130d918c8ec6bf66cb5fb18c71cb4d7f259",
+ "ended": null,
+ "holder": "ao-ledgerboard-audit-lb-grind-code-audit",
  "offers": 1,
  "read_from": "9858effb6c2dea4815b119bd2ecb319412e025eb",
- "started_at": "2026-12-25T17:52:18Z"
+ "size": {
+  "base": "fa176130d918c8ec6bf66cb5fb18c71cb4d7f259",
+  "day": "2026-12-27",
+  "grew": [
+   {
+    "by": 4710,
+    "lines": 14028,
+    "new": false,
+    "path": "ledgerboard/__init__.py"
+   },
+   {
+    "by": 1818,
+    "lines": 3280,
+    "new": false,
+    "path": "ledgerboard/ledger.py"
+   },
+   {
+    "by": 477,
+    "lines": 2146,
+    "new": false,
+    "path": "fixtures/run.py"
+   },
+   {
+    "by": 221,
+    "lines": 1285,
+    "new": false,
+    "path": "ledgerboard/board.py"
+   }
+  ],
+  "largest": [
+   {
+    "lines": 14028,
+    "path": "ledgerboard/__init__.py"
+   },
+   {
+    "lines": 3280,
+    "path": "ledgerboard/ledger.py"
+   },
+   {
+    "lines": 2146,
+    "path": "fixtures/run.py"
+   },
+   {
+    "lines": 1285,
+    "path": "ledgerboard/board.py"
+   },
+   {
+    "lines": 62,
+    "path": "release.sh"
+   },
+   {
+    "lines": 1,
+    "path": "fixtures/verdict/cases/lift-a path outside the board and the ledger/head/src/app.py"
+   }
+  ],
+  "read_from": "9858effb6c2dea4815b119bd2ecb319412e025eb",
+  "run": {
+   "source": {
+    "added": 579,
+    "removed": 372
+   },
+   "tests": {
+    "added": 895,
+    "removed": 35
+   }
+  },
+  "since": "f030a500fd9018d1b685071a63d427678d385f4a",
+  "source": {
+   "added": 8210,
+   "now": 20802,
+   "removed": 984,
+   "then": 13576
+  },
+  "tests": {
+   "added": 8589,
+   "now": 12206,
+   "removed": 165,
+   "then": 3782
+  },
+  "touched": [
+   {
+    "lines": 14028,
+    "merges": 121,
+    "path": "ledgerboard/__init__.py"
+   },
+   {
+    "lines": 2146,
+    "merges": 68,
+    "path": "fixtures/run.py"
+   },
+   {
+    "lines": 3280,
+    "merges": 46,
+    "path": "ledgerboard/ledger.py"
+   },
+   {
+    "lines": 1285,
+    "merges": 22,
+    "path": "ledgerboard/board.py"
+   }
+  ]
+ },
+ "started_at": "2026-12-27T00:35:50Z"
 }
