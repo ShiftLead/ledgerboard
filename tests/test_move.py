@@ -443,8 +443,8 @@ class Written(unittest.TestCase):
 
     setUp, run_writer = Moved.setUp, Moved.run_writer
 
-    def take(self, item, *entries, ids=(), flags=()):
-        files = {"ledger/README.md": "# Ledger\n\nLedgerboard: 4\nMoved from: 0123abc\nPeople: Pat\n"
+    def take(self, item, *entries, ids=(), flags=(), people="Pat"):
+        files = {"ledger/README.md": f"# Ledger\n\nLedgerboard: 4\nMoved from: 0123abc\nPeople: {people}\n"
                                      "Fields: Owner = grinder | person; Kind = build | live-check\n",
                  "user_attention/README.md": "# Board\n\nLedgerboard: 3\n",
                  "user_attention/2026-01-05-00000001.md": item}
@@ -673,6 +673,30 @@ class Written(unittest.TestCase):
         self.assertIn("**Covers:** TD-002\n", text)
         self.assertIn("**Context:** The board item's Parts: TD-3, TD-4, TD-5, TD-9, acme/other#TD-2\n", text)
 
+    def parted(self, tid, parent, person):
+        """An open entry ``migrate-body`` parted from ``parent``, asking ``person`` the export's question."""
+        return (open_entry(tid, answers=OFFERED, gate=f"decision ({person})", part_of=parent)
+                + f"- 2026-01-02: {L.PARTED_NOTE.format(tid=parent)}\n")
+
+    def take_robins(self, *entries):
+        item = board_item("Should the export ship now?", "**Kind:** decide", "**Context:** TD-1 decision (Robin)",
+                          "**Answers:** Go (default) — I ship it | Hold: <why> — I wait")
+        code, got = self.take(item, *entries, ids=["TD-11"], people="Pat, Robin")
+        self.assertEqual((code, got["listed"]), (0, []), got)
+        return [(r["row"], r["id"]) for r in got["rows"]]
+
+    def test_another_entrys_part_does_not_take_the_item(self):
+        other = self.parted("TD-003", "TD-002", "Robin")
+        rows = self.take_robins(open_entry("TD-001", answers=OFFERED), open_entry("TD-002", answers=OFFERED), other)
+        self.assertEqual(rows, [("filed", "TD-011")])
+        self.assertEqual(Path("ledger/TD-003.md").read_text("utf-8"), other)
+
+    def test_the_part_that_carries_the_named_gate_takes_the_item(self):
+        first = self.parted("TD-002", "TD-001", "Sam")
+        rows = self.take_robins(open_entry("TD-001", answers=OFFERED), first,
+                                self.parted("TD-003", "TD-001", "Robin"))
+        self.assertEqual(rows, [("question", "TD-003")])
+        self.assertEqual(Path("ledger/TD-002.md").read_text("utf-8"), first)
 
 class OwnerAndExit(unittest.TestCase):
     """The ``Owner`` of the entries the move writes, and the exit of a run that wrote (SPEC *Moving a repo*)."""
