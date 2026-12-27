@@ -5,18 +5,25 @@
  "object": "893",
  "team": "lb-grind",
  "flow": null,
- "stage": "review",
- "holder": "ao-ledgerboard-review-job-pr-893",
+ "stage": "build",
+ "holder": null,
  "branch": "audit-tests-2026-12-26",
  "pr": 893,
- "entered_at": "2026-12-27T20:33:14Z",
+ "entered_at": "2026-12-27T20:45:04Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:changes-wanted": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "a3d71f5d5639ae0bdf81f7a30c9c3f763b850723",
+   "stage": "review",
+   "outcome": "changes-wanted"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -26,6 +33,15 @@
    "to": "review",
    "head": "a3d71f5d5639ae0bdf81f7a30c9c3f763b850723",
    "at": "2026-12-27T20:33:14Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Read at a3d71f5d. One title is false; the rest of the filing holds. 1. build-changing: TD-505's title says a move \"leaves a note or a stopped-seat line alone when its closing date cannot be read\". The code closes the stopped-seat line: take_board() (ledgerboard/__init__.py:13409-13411) marks it `machine` and closes it. I ran take-board on a board with a note and a stopped-seat line, each with an unread Closed: the note stayed, and the line was archived with its Closed written over. SPEC (Moving a repo) and the entry's own second finding, Fix and Done when also say it is closed. The 2026-12-26 retitle fixed the note half and broke this half. What is true of both is that neither is listed for the session, e.g. \"No test holds that a move does not hand the session a note or a stopped-seat line whose closing date cannot be read\". 2. minor: the line numbers in all five entries' Findings are those of 66046c34, and no entry says so. At this head they are: 12894 -> 12921, 12904 -> 12931, 13054 -> 13106, 13055 -> 13107, 13363 -> 13416, 10343 -> 10357, and ledger.py:3081 -> 3096. The functions named are right, so a builder still finds the place. Checked: all ten changes the findings name, applied across three scratch copies, each pass the full suite (992 tests) and the fixtures (633), so none is held by a test. For TD-507, a renumbered entry lacking one of two gate Log lines is accepted by uncovered_decisions() as it is, is refused with gate-no-sentence and gate-no-lift once the match is removed, and is flagged tripwire-move on the move either way, as the entry says.",
+   "by": "ao-ledgerboard-review-job-pr-893",
+   "to": "build",
+   "head": "a3d71f5d5639ae0bdf81f7a30c9c3f763b850723",
+   "at": "2026-12-27T20:45:04Z"
   }
  ],
  "closed_at": null
