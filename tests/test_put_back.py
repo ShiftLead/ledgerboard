@@ -370,6 +370,14 @@ class PutBack(Repo):
         self.assertEqual([(d["what"], d["id"], d["change"]) for d in got["differs"]], [("gate", "TD-002", "added")])
         self.assertIn(f"Moved from: {NEW}", self.read("ledger/README.md"))
 
+    def test_prose_that_holds_the_log_lines_words_does_not_ask_for_a_board(self):  # TD-525
+        moved = README.replace("# Ledger\n", f"# Ledger\n\nLedgerboard: 4\nMoved from: {OLD}\nPeople: Pat\n")
+        line = "moved from board item 2026-01-05-00000001"
+        then = {"ledger/README.md": README, "ledger/TD-002.md": entry(
+            "TD-002", more=f"\n**Context:** A Log line reads `- 2026-01-05: {line}`, so {line} is one.\n")}
+        self.put_back(then, {**then, "ledger/README.md": moved}, then, board=False)
+        self.assertIn(f"Moved from: {NEW}", self.read("ledger/README.md"))
+
     def test_a_link_to_a_reopened_item_is_followed_back(self):
         then = {**self.THEN, "ledger/TD-002.md": entry(
             "TD-002", more="\n**Context:** See [it](../user_attention/2026-01-05-00000001.md).\n")}
