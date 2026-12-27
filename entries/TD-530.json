@@ -2,17 +2,18 @@
  "id": "TD-530",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-530",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-530",
  "pr": 933,
- "entered_at": "2026-12-27T06:59:25Z",
+ "entered_at": "2026-12-27T07:05:40Z",
  "counts": {
   "build:work-pushed": 2,
-  "review:changes-wanted": 1
+  "review:changes-wanted": 1,
+  "review:ship": 1
  },
- "moves": 3,
- "offers": 1,
+ "moves": 4,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -20,9 +21,9 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "8a1fc11f95071380510a21d929c9a69109bed1fe",
+   "head": "9456509a0baa4d451acfb5350efae54b642b0428",
    "stage": "review",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -152,6 +153,59 @@
     "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
    },
    "at": "2026-12-27T06:59:25Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read #933 at 9456509a. The 40 faults TD-530 lists and 2 more in the same file are cured; the 3 markers left were not on its list. The suite (992), the fixtures (633) and lint pass, and recorded faults are 626 as stated. TD-531 matches what lint.py --next prints. plan_archive()'s named arguments give edit_entry() the same given set as before. minor: ask_gate()'s declared_fields is typed Collection[str], but its own check refuses any collection other than a tuple, list, set or dict, so a frozenset passes the type checker and is Refused at run time; tuple[str, ...] | list[str] | set[str] | dict[str, Any] would say what it takes.",
+   "by": "ao-ledgerboard-review-td-530",
+   "to": "protected-read",
+   "head": "9456509a0baa4d451acfb5350efae54b642b0428",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-530",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-27T07:00:03Z",
+    "ended": "2026-12-27T07:05:40Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 133499,
+      "cache_write": 48856,
+      "input": 6,
+      "output": 2483,
+      "turns": 3,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.4672
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-6": {
+      "input": 16,
+      "output": 6378,
+      "cache_read": 543211,
+      "cache_write": 71890,
+      "turns": 8,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.8114
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
+   },
+   "at": "2026-12-27T07:05:40Z"
   }
  ],
  "intent": null,
