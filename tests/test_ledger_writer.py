@@ -6,6 +6,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -511,9 +512,27 @@ class PlanAndBase(unittest.TestCase):  # v3.6 (TD-192): every write takes --plan
         self.assertEqual(set(W.WRITES) - {words[3] for words in lines}, set())
         self.assertIn(["new", "--unnumbered"], [words[3:5] for words in lines])
 
+    def test_the_usage_text_names_every_option_of_left_answer(self):  # TD-483
+        form = re.search(r"^    python3 -m ledgerboard\.ledger left-answer .*\n(?:        .*\n)*", W.__doc__, re.M)[0]
+        flags = {f for act in W._write_parser("left-answer")._actions for f in act.option_strings}
+        common = {"-h", "--help", "--ledger", "--resolved", "--today", "--json", "--plan", "--base"}  # named once, below
+        self.assertEqual(flags - common - set(re.findall(r"--[a-z][a-z-]*", form)), set())
+
     def test_the_usage_text_names_the_ungated_writes(self):
         self.assertIn("every write: [--plan]", W.__doc__)
-        self.assertIn("a gated write (every write but fmt, migrate-body, split and relink): [--base PATH]", W.__doc__)
+        self.assertIn("a gated write (every write but fmt, migrate-body, split, relink and take-board --put-back): "
+                      "[--base PATH]", W.__doc__)
+
+    def test_both_texts_name_every_write_that_runs_no_gate(self):  # TD-452
+        spec = (Path(__file__).resolve().parent.parent / "SPEC.md").read_text(encoding="utf-8")
+        for name, text, said in (
+                ("SPEC.md", spec, "Every write but fmt, migrate-body, split, relink and take-board --put-back is gated"),
+                ("docstring", W.__doc__, "fmt, migrate-body, split, relink and take-board --put-back run no gate()")):
+            flat = " ".join(text.replace("`", "").split())
+            with self.subTest(name):
+                self.assertIn(said, flat)
+                self.assertIn("The first four take no --base", flat)
+                self.assertIn("checks nothing against it", flat)
 
     def test_fmt_plan_prints_the_changes_and_writes_nothing(self):
         loose = E1 + "\n\n"

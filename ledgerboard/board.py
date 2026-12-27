@@ -173,7 +173,7 @@ def read(path: str, missing_ok: bool = False) -> str:
     return text
 
 
-def write(changes: Mapping[str, str | None]) -> list[str]:
+def write(changes: Mapping[str, str | None]) -> list[str]:  # noqa: C901  [cadence-baseline: C901]
     """Write every path's new text, or remove it (None), both or neither: each text to a temporary file beside
     it (its directory made when missing), then each renamed into place, then each removal; when a step
     fails, the files already replaced or removed are put back, the directories made are removed, and
@@ -274,11 +274,11 @@ def board_dir(board: str) -> str:
     return path if os.path.isdir(path) or not path.endswith(".md") else path[:-3]
 
 
-def _prefixed(fn):
+def _prefixed(fn):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
     """``fn(board, …)`` run with the prefixes of the ledger it is given (``ledger=``), else of ``ledger/`` beside the
     board, so its items' ``Context`` reads the repo's own ids (v4.0, SPEC *An entry's id*)."""
     @functools.wraps(fn)
-    def run(board, *args, **kwargs):
+    def run(board, *args, **kwargs):  # noqa: ANN001, ANN002, ANN003, ANN202  [cadence-baseline: ANN001, ANN002, ANN003, ANN202]
         path = kwargs.get("ledger") or _ledger_beside(board)
         if path and os.path.isdir(path):
             path = os.path.join(path, LEDGER_README)
@@ -327,7 +327,7 @@ def _as_spelled(tid: str, spelled: Mapping[int, str], names: Sequence[str]) -> s
     return f"{name.upper()}-{num}"
 
 
-def _load(board: str, ls=fs_ls, rd=fs_read) -> Board:
+def _load(board: str, ls=fs_ls, rd=fs_read) -> Board:  # noqa: ANN001  [cadence-baseline: ANN001]
     """The board at ``board`` read whole (``load_board()``), Refused when it declares a newer major."""
     path = _norm(board)
     got = load_board(path, ls, rd)
@@ -346,7 +346,7 @@ def read_board(board: str) -> Board:
     return got
 
 
-def v3_problem(board: Board, ls=fs_ls) -> str | None:
+def v3_problem(board: Board, ls=fs_ls) -> str | None:  # noqa: ANN001  [cadence-baseline: ANN001]
     """Why a write may not go to ``board`` (v3.0, SPEC *The board writer*), or None: a write needs a v3 board, a
     directory whose `README.md` exists and itself declares `Ledgerboard: 3`."""
     if board.form is None:
@@ -365,7 +365,7 @@ def v3_problem(board: Board, ls=fs_ls) -> str | None:
     return None
 
 
-def load_v3(board: str, ls=fs_ls, rd=fs_read) -> Board:
+def load_v3(board: str, ls=fs_ls, rd=fs_read) -> Board:  # noqa: ANN001  [cadence-baseline: ANN001]
     """The board for a write: read (``_load()``), then Refused unless it is a v3 board (``v3_problem()``)."""
     got = _load(board, ls, rd)
     why = v3_problem(got, ls)
@@ -374,7 +374,7 @@ def load_v3(board: str, ls=fs_ls, rd=fs_read) -> Board:
     return got
 
 
-def held(board: Board, ls=fs_ls) -> set[str]:
+def held(board: Board, ls=fs_ls) -> set[str]:  # noqa: ANN001  [cadence-baseline: ANN001]
     """Every id whose name is taken on ``board`` (v3.0, D3): an open or closed item's id, and the stem of every
     `<id>.md` in the directory or under any `archive/<YYYY-MM>/`, read or not."""
     out = {it.id for it in [*board.items, *board.closed] if it.id is not None}
@@ -386,7 +386,7 @@ def held(board: Board, ls=fs_ls) -> set[str]:
     return out | {n[:-3] for n in names if n.endswith(".md") and is_item_id(n[:-3])}
 
 
-def _overlay(changes: Mapping[str, str | None], ls=fs_ls, rd=fs_read):
+def _overlay(changes: Mapping[str, str | None], ls=fs_ls, rd=fs_read):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
     """An ``ls`` and a ``read`` of the disk with ``changes`` (path to text, None removed) put in, nothing written."""
     want = {os.path.abspath(p): t for p, t in changes.items()}
 
@@ -529,7 +529,7 @@ def _one_line(value: str) -> bool:
 
 
 @_prefixed
-def plan_add(board: str, text: str, *, due: str | None = None, context: str | None = None,
+def plan_add(board: str, text: str, *, due: str | None = None, context: str | None = None,  # noqa: C901  [cadence-baseline: C901]
              kind: str | None = None, answers: Sequence[str] | None = None, default: int | None = None,
              detail: Mapping | None = None, session: str | None = None, host: str | None = None,
              decided: str | None = None, said: str | None = None, by: str | None = None,
@@ -672,7 +672,7 @@ def _offered(board: Board, item: BoardItem, answer: str) -> None:
 
 
 @_prefixed
-def plan_edit(board: str, action: str, id: str, *, to: str | None = None,
+def plan_edit(board: str, action: str, id: str, *, to: str | None = None,  # noqa: C901  [cadence-baseline: C901]
               why: str | None = None, answer: str | None = None, text: str | None = None,
               by: str | None = None, today: str | date | None = None, tool: str = TOOL,
               session: str | None = None, ledger: str | None = None, board_only: bool = False,
@@ -834,7 +834,7 @@ def _may_answer(board: Board, gate_: str, by: str) -> None:
         raise Refused(f"only {person} answers for {gate_} on a board whose Answered by is owner, not {by}")
 
 
-def _decide_ledger(board_path: str, board: Board, item: BoardItem, label: str | None, by: str, day: date,
+def _decide_ledger(board_path: str, board: Board, item: BoardItem, label: str | None, by: str, day: date,  # noqa: C901  [cadence-baseline: C901]
                    ledger: str | None, board_only: bool, today: str | date | None, *, delegate: str | None = None,
                    scope: str | None = None) -> tuple[bool, dict[str, str | None], dict]:
     """A decide's ledger half (v2.4, SPEC *The board writer*): (whether the answer closes the item, the ledger
@@ -950,7 +950,7 @@ def _title(text: str, path: str) -> str:
 
 
 @_prefixed
-def plan_split(board_path: str, archive_path_: str | None = None, read=fs_read, exists=os.path.exists) -> Plan:
+def plan_split(board_path: str, archive_path_: str | None = None, read=fs_read, exists=os.path.exists) -> Plan:  # noqa: ANN001  [cadence-baseline: ANN001]
     """A v2 board split into its directory (v3.0, SPEC *The board writer*, ``split``): every file
     ``split_board()`` gives written into the directory beside the board, named the board's name less `.md`, the
     v2 file replaced by ``board_stub()`` and the archive (``archive_path_``, default ``<stem>_archive.md`` beside
@@ -1087,7 +1087,7 @@ def _parts_given(values: Sequence[str]) -> list[str] | None:
     return out
 
 
-def build(a: argparse.Namespace) -> Plan:
+def build(a: argparse.Namespace) -> Plan:  # noqa: C901  [cadence-baseline: C901]
     if a.action == "add":
         if a.parts and a.decided is not None:  # step 1's order (SPEC *The board writer*): ahead of the pieces
             raise Refused("--parts is a decide's snapshot, asked as a question: a decided item takes none")
@@ -1217,7 +1217,7 @@ def parser() -> argparse.ArgumentParser:
     return ap
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(argv: list[str] | None = None) -> int:  # noqa: C901  [cadence-baseline: C901]
     ap = parser()
     a = ap.parse_args(argv)
     if a.action == "show" and (a.json or a.plan):

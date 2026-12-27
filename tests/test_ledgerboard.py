@@ -116,7 +116,7 @@ class BoardProblemsDocListsEveryKind(unittest.TestCase):  # TD-294: the docstrin
                  "not_answers_problems()", "with ``old`` None alone", "delegation_covers()",
                  "item_file_problem()"]
         at = [doc.find(s) for s in steps]
-        self.assertNotIn(-1, at, dict(zip(steps, at)))
+        self.assertNotIn(-1, at, dict(zip(steps, at, strict=True)))
         self.assertEqual(at, sorted(at))
 
     def test_the_gate_calls_them_in_that_order(self):
@@ -677,7 +677,7 @@ class Lifts(unittest.TestCase):
         for label in ("Not yet", "One more round"):
             got = L.decide_lift(item, ents, label, "pat", TODAY, ["pat"], None)
             self.assertEqual(set(got), {"TD-4", "TD-9"})
-            for k, t in got.items():
+            for t in got.values():
                 self.assertIn(f'kept waiting: decision (pat) — by pat; answer "{label}"', t)
                 self.assertIn("**Blocked by:** decision (pat)", t)
         with self.assertRaises(L.Refused):
@@ -860,6 +860,13 @@ class AnswerForms(unittest.TestCase):
         self.assertEqual(L.parse_item(new).decided[0], "Hold: the vendor")
         again = L.edit_item(self.FILE, "decide", answer="Hold: the vendor", by="pat", today=date(2026, 1, 15))
         self.assertEqual(new, again)
+
+    def test_an_edit_that_writes_a_date_is_refused_without_today(self):  # TD-498: the module reads no clock
+        for action, kw in (("done", {}), ("decide", {"answer": "Go"}), ("reply", {"reply": "soon", "by": "kim"})):
+            with self.subTest(action), self.assertRaisesRegex(L.Refused, "needs today"):
+                L.edit_item(self.FILE, action, **kw)
+        for action in ("snooze", "due"):
+            self.assertIn("2026-01-25", L.edit_item(self.FILE, action, to=date(2026, 1, 25)))
 
     def test_each_edit_changes_only_what_the_spec_says(self):
         # TD-184: one header line set or one Log line appended, except a closing decide (two header lines) and a
@@ -1212,6 +1219,13 @@ class EntryWriters(unittest.TestCase):  # v2.2: one entry's canonical form (ledg
         sig = re.search(r"\(`edit_item\(([^`]*)\)`, v3\.0", spec).group(1)
         names = [p.strip() for p in sig.split(",") if p.strip() != "*"]
         self.assertEqual(names, list(inspect.signature(L.edit_item).parameters))
+
+    def test_the_spec_names_every_person_kind(self):  # TD-454
+        spec = (ROOT / "SPEC.md").read_text(encoding="utf-8")
+        source = (ROOT / "ledgerboard" / "ledger.py").read_text(encoding="utf-8")
+        returned = set(re.findall(r'"(person-[a-z-]+)"', source))
+        self.assertIn("person-scope", returned)
+        self.assertEqual(sorted(k for k in returned if f"`{k}`" not in spec), [])
 
     def test_the_spec_names_every_kind_subject_kind_returns(self):  # TD-183
         spec = (ROOT / "SPEC.md").read_text(encoding="utf-8")
@@ -1662,7 +1676,7 @@ class Retitle(unittest.TestCase):  # v2.8 (TD-068 B1): what the fixtures do not 
         order = ("Dropped 2026-01-02", "Xyzzy 2026-01-02", "Superseded 2026-01-02 by TD-2", "Resolved 2026-01-01", "")
         shapes = {"header": "**Status:** {a}\n**Status:** {b}\n\n**Why:** w\n",
                   "below": "**Priority:** Low\n\n**Why:** w\n\n**Status:** {a}\n\n**Status:** {b}\n"}
-        pairs = [*zip(order, order[1:]), (order[-2], "\u00a0")]  # TD-369: a no-break space alone says nothing either
+        pairs = [*zip(order, order[1:], strict=False), (order[-2], "\u00a0")]  # TD-369: a no-break space alone says nothing either
         for (winner, loser), (where, shape), nl in itertools.product(pairs, shapes.items(), ("\n", "\r\n")):
             for a, b in ((winner, loser), (loser, winner)):
                 text = ("## TD-9:\n\n" + shape.format(a=a, b=b)).replace("\n", nl)
@@ -1756,6 +1770,18 @@ class CoversClosedOnADirBoard(unittest.TestCase):  # TD-281: SPEC *Reading a boa
             with self.subTest(words=words):
                 self.assertIn(words, spec)
         self.assertIn("`archive/` or carrying a ``Closed:`` outside it", L.covers.__doc__)
+
+
+class VersionsNameTheMove(unittest.TestCase):  # TD-455: what a consumer acts on when a repo moves
+    def test_versions_names_the_move_putting_it_back_and_its_merge_check(self):
+        spec = (ROOT / "SPEC.md").read_text(encoding="utf-8")
+        versions = spec[spec.index("\n## Versions\n"):spec.index("\n## Appendix: grammar\n")]
+        kinds = ["tripwire-applied", "tripwire-found", "tripwire-road", "tripwire-covered", "tripwire-move",
+                 "tripwire-unanswered", "gate-no-sentence", "gate-no-lift", "gate-person-unknown", "gate-second",
+                 "move-back", "move-from", "move-board", "move-board-line", "move-log", "move-behind"]
+        names = ["take-board", "move_preamble()", "Moved from:", "Asks again:", "--put-back", "moved_since()",
+                 "moved_behind()", "tripwire()", "uncovered_decisions()", *kinds]
+        self.assertEqual([n for n in names if f"`{n}" not in versions and f" {n}`" not in versions], [])
 
 
 class VersionsNameOnlyTakeableReleases(unittest.TestCase):  # TD-285: v3.1 was never tagged; v3.2 carries it
@@ -2065,7 +2091,10 @@ class MergeGateVerdicts(unittest.TestCase):  # v2.4: what the fixtures do not ca
         P = L.BOARD_V2_PATH  # noqa: N806
         for b in ("\x0c", " "):  # str.splitlines() breaks on these, as parse_board() numbers lines
             with self.subTest(brk=repr(b)):
-                odd = lambda t: t.replace("\n\n", "\n" + b + "\n", 1)  # noqa: E731
+
+                def odd(t, b=b):
+                    return t.replace("\n\n", "\n" + b + "\n", 1)
+
                 bt, ht = {**base, P: odd(base[P])}, {**head, P: odd(head[P])}
                 self.assertEqual(L.tripwire(bt, ht, "", "acme/widgets"), [])
                 new = ht[P] + "- [ ] decide 2026-01-06 (n/a) — Which store? Context: TD-100 decision (pat). " \

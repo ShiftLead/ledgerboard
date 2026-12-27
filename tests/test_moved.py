@@ -6,6 +6,7 @@ import io
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import ledgerboard as L
 from ledgerboard import ledger as W
@@ -100,6 +101,45 @@ class GateReading(unittest.TestCase):
         self.assertEqual(L.person_gate(self.held(body))["covers"], [])
         self.assertEqual(L.person_gate(self.held(body, gate="decision (pat)"))["covers"], ["TD-002"])
 
+    def test_the_first_covers_is_the_one_read(self):  # TD-478: an empty one before it listed nothing to some
+        body = "\n**Ask:** Build it?\n\n**Covers:**\n\n**Covers:** TD-002\n"
+        top = self.held(body, gate="decision (pat)")
+        part = entry(2, "**Part of:** TD-001\n**Blocked by:** decision (pat)\n")
+        self.assertEqual(L.person_gate(top)["covers"], [])
+        self.assertEqual(L.covered_parts(top, ledger(), [part]), [])
+
+    def test_a_covers_list_ends_with_its_line(self):
+        body = "\n**Ask:** Build it?\n\n**Covers:** TD-002, TD-003\nTD-004\n"
+        top = self.held(body, gate="decision (pat)")
+        parts = [entry(n, "**Part of:** TD-001\n**Blocked by:** decision (pat)\n") for n in (2, 3, 4)]
+        self.assertEqual((L.person_gate(top) or {}).get("covers"), ["TD-002", "TD-003"])
+        self.assertEqual(L.covered_parts(top, ledger(), parts), ["TD-002", "TD-003"])
+
+    def test_a_renumber_rewrites_a_covers_list_that_names_the_entry_twice(self):
+        top = self.held("\n**Ask:** Build it?\n\n**Covers:** TD-3, TD-003\n", gate="decision (pat)")
+        self.assertIn("**Covers:** TD-130, TD-130\n",
+                      L.edit_entry(top, "rename_ref", old="TD-3", new="TD-130", same_entry=True))
+
+    def test_every_reader_of_a_covers_list_takes_the_one_split(self):  # TD-478
+        def semicolons(words):
+            out, at = [], 0
+            for x in words.split("\n", 1)[0].split(";"):
+                out.append((at + len(x) - len(x.lstrip()), x.strip()))
+                at += len(x) + 1
+            return out
+
+        body = "\n**Ask:** Build it?\n\n**Covers:** TD-002; TD-003\n"
+        top = self.held(body, gate="decision (pat)")
+        parts = [entry(n, "**Part of:** TD-001\n**Blocked by:** decision (pat)\n") for n in (2, 3)]
+        with mock.patch.object(L, "_covers_items", semicolons):
+            self.assertEqual(L.person_gate(top)["covers"], ["TD-002", "TD-003"])
+            self.assertEqual(L.covered_parts(top, ledger(), parts), ["TD-002", "TD-003"])
+            self.assertEqual(L.question_sections(body)["covers"], "TD-002; TD-003")
+            self.assertIn("**Covers:** TD-002; TD-13\n",
+                          L.edit_entry(top, "rename_ref", old="TD-3", new="TD-13", same_entry=True))
+            records = L.person_needs([ledger(top, *parts)], TODAY)
+            self.assertEqual([(r["id"], r["covers"]) for r in records], [("TD-001", ["TD-002", "TD-003"])])
+
     def test_an_unknown_person_is_blamed_on_the_people_line_only_where_there_is_one(self):
         one = self.held(self.STEP)
         for text, why in (("# Ledger\n\nLedgerboard: 4\n\n" + one, "the ledger's README has no `People:` line"),
@@ -121,6 +161,33 @@ class CoveredWrites(unittest.TestCase):
         part = f"## TD-2: y\n\n{head}{gate}**Part of:** TD-1\n\n**Why:** Invented.\n"
         with self.assertRaisesRegex(L.Refused, "--release goes with a question asked again"):
             L.covered_writes(top, ledger, top, [part], today=TODAY, release=["TD-2"])
+
+
+class CoveredArchived(unittest.TestCase):
+    """Which parts of an entry are refused an archive as covered (SPEC *A covered part's gate goes with the
+    question*), TD-484."""
+
+    GATE = "**Blocked by:** decision (pat)\n"
+    ASK = "\n**Ask:** Build it?\n"
+    ANSWERED = '\n**Log:**\n- 2026-01-03: answered: decision (pat) — by pat; answer "Stop"\n'
+
+    def plan(self, covers: str, major: int = 4) -> dict:
+        """The plan to archive TD-003: an answered part of TD-002, which is not the ledger's first entry and whose
+        question covers ``covers``."""
+        first = entry(1)
+        top = entry(2, self.GATE, f"{self.ASK}\n**Covers:** {covers}\n")
+        part = entry(3, f"**Part of:** TD-002\n{self.GATE}", self.ASK + self.ANSWERED)
+        return L.archive_plan(ledger(first, top, part, entry(4, "**Part of:** TD-002\n"), major=major), "", "TD-003")
+
+    def test_a_covered_part_is_refused_where_its_parent_is_not_the_first_entry(self):
+        with self.assertRaisesRegex(L.Refused, "TD-003 is a covered part of TD-002"):
+            self.plan("TD-003")
+
+    def test_a_part_its_parents_question_does_not_cover_is_archived(self):
+        self.assertEqual(self.plan("TD-004"), {"successor": None, "rewire": []})
+
+    def test_below_4_no_part_is_covered(self):
+        self.assertEqual(self.plan("TD-003", major=2), {"successor": None, "rewire": []})
 
 
 class WriterRefusals(unittest.TestCase):
@@ -274,6 +341,26 @@ class Presses(unittest.TestCase):
         led = W.Ledger("ledger", files, v2=True)
         with self.assertRaisesRegex(L.Refused, "a Status outside the closed set, so it takes no Log line"):
             W.plan_design(led, "TD-002", by="pat", today=TODAY)
+
+    def not_sent_back(self, one: str, two: str, resolve=None, old: str = ""):
+        """``design TD-002`` is refused as one that nothing lets the press take; ``old`` is TD-001 archived."""
+        files = {"ledger/README.md": ledger(), "ledger/TD-002.md": two}
+        files["ledger/archive/TD-001.md" if old else "ledger/TD-001.md"] = old or one
+        led = W.Ledger("ledger", files, v2=True)
+        with self.assertRaisesRegex(L.Refused, "nothing sends it back to design"):
+            W.plan_design(led, "TD-002", by="pat", resolve=resolve, today=TODAY)
+
+    def test_design_asks_whether_the_entry_itself_is_pickable(self):
+        self.not_sent_back(entry(1, "**Kind:** build\n"),
+                           entry(2, "**Kind:** build\n**Blocked by:** until 2099-01-01\n"))
+
+    def test_design_does_not_count_an_archived_blocker_as_one_still_open(self):
+        self.not_sent_back("", entry(2, "**Kind:** design-first\n**Blocked by:** TD-001\n"),
+                           old=entry(1).replace("Open", "Resolved"))
+
+    def test_design_does_not_read_another_repos_blocker_as_the_open_entry_of_its_number(self):
+        self.not_sent_back(entry(1), entry(2, "**Kind:** design-first\n**Blocked by:** other#TD-001\n"),
+                           resolve=lambda item: ("archived", ""))
 
     def test_a_covered_part_with_a_step_alone_is_refused_for_its_step(self):
         parent = entry(1, "**Blocked by:** decision (pat)\n", "\n**Ask:** Build it?\n\n**Covers:** TD-002\n")
@@ -450,11 +537,13 @@ class GoneGates(unittest.TestCase):
     def part(self, *lines: str, gate: str = "") -> str:
         return entry(2, f"**Part of:** TD-001\n{gate}", "\n**Log:**\n" + "".join(f"- {x}\n" for x in lines))
 
-    def flags(self, part_lines: tuple[str, ...], top_lines: str = "", body: str = COVERS, stood: str = STOOD):
-        """The flags of a head whose part has lost its gate, over a base where ``stood`` is on the covering entry."""
+    def flags(self, part_lines: tuple[str, ...], top_lines: str = "", body: str = COVERS, stood: str = STOOD,
+              gate: str = GATE):
+        """The flags of a head whose part has lost its gate, over a base where ``stood`` is on the covering entry;
+        ``gate`` is what the head's covering entry still waits on."""
         added = "2026-01-02: gate added: decision (pat)"
         base = self.tree(entry(1, self.GATE, self.COVERS + "\n**Log:**\n" + stood), self.part(added, gate=self.GATE))
-        head = self.tree(entry(1, self.GATE, body + "\n**Log:**\n" + stood + top_lines), self.part(added, *part_lines))
+        head = self.tree(entry(1, gate, body + "\n**Log:**\n" + stood + top_lines), self.part(added, *part_lines))
         return L.tripwire(base, head, "build: work (session s-1)", "acme/widgets")
 
     def refused(self, why: str, got) -> None:
@@ -493,6 +582,15 @@ class GoneGates(unittest.TestCase):
             with self.subTest(name):
                 self.assertEqual(self.flags(self.APPLIED, top, self.QUESTION), [])
 
+    def test_another_line_about_the_gate_drops_it_from_no_part(self):
+        asked = "- 2026-01-15: asked again: decision (pat)\n"
+        applied = "- 2026-01-15: gate applied: decision (pat) — by s-1; did it\n"
+        for line in ('answered: decision (pat) — by pat; answer "Stop"', "gate found done: decision (pat) — by s-1; did"):
+            for name, kw in (("asked again without it", {"top_lines": asked, "body": self.QUESTION}),
+                             ("the covering gate gone too", {"top_lines": applied, "gate": ""})):
+                with self.subTest(line=line, top=name):
+                    self.refused("with no gate applied or gate lifted line", self.flags((f"2026-01-15: {line}",), **kw))
+
     def test_an_applied_part_needs_an_answer_that_stood(self):
         self.refused("and no answer of the person's stood on TD-001's at the base",
                      self.flags(self.APPLIED, body=self.QUESTION, stood=""))
@@ -525,6 +623,14 @@ class CoveredAnew(unittest.TestCase):
             with self.subTest(write=name):
                 self.assertIn("ledger/TD-002.md", write().changes)
 
+    def test_the_covering_entry_takes_a_write_that_covers_nothing_new(self):  # TD-488
+        led = self.led(self.part(f"**Part of:** TD-001\n{self.GATE}"))
+        for name, write in (
+                ("set", lambda: W.plan_edit(led, "set", "TD-001", fields={"Priority": "High"}, today=TODAY)),
+                ("edit", lambda: W.plan_edit(led, "edit", "TD-001", section="Why", words="Changed.", today=TODAY))):
+            with self.subTest(write=name):
+                self.assertIn("ledger/TD-001.md", write().changes)
+
     def test_a_listed_part_without_the_gate_takes_a_write(self):
         for name, write in self.writes(self.led(self.part())).items():
             with self.subTest(write=name):
@@ -544,6 +650,23 @@ class CoveredAnew(unittest.TestCase):
                 ("ask", lambda: W.plan_ask(led, "TD-002", "**Ask:** Build it?\n", today=TODAY))):
             with self.subTest(write=name), self.assertRaisesRegex(L.Refused, "TD-001's question would cover TD-002"):
                 write()
+
+    def test_a_question_covers_a_part_that_already_carries_its_gate(self):
+        files = {"ledger/README.md": ledger(), "ledger/TD-001.md": entry(1),
+                 "ledger/TD-002.md": self.part(f"**Part of:** TD-001\n{self.GATE}", self.ASK)}
+        question = "**Ask:** Build it?\n\n**Covers:** TD-002\n"
+        out = W.plan_ask(W.Ledger("ledger", files, v2=True), "TD-001", question, person="pat", today=TODAY).changes
+        self.assertEqual(list(out), ["ledger/TD-001.md"])  # the part has the gate: nothing to write on it
+        self.assertIn("**Covers:** TD-002", out["ledger/TD-001.md"])
+
+    def test_a_part_whose_own_question_covers_parts_is_not_covered(self):
+        files = {"ledger/README.md": ledger(), "ledger/TD-001.md": entry(1),
+                 "ledger/TD-002.md": self.part(f"**Part of:** TD-001\n{self.GATE}",
+                                               f"{self.ASK}\n**Covers:** TD-003\n"),
+                 "ledger/TD-003.md": entry(3, f"**Part of:** TD-002\n{self.GATE}")}
+        with self.assertRaisesRegex(L.Refused, "TD-002, whose own question covers parts"):
+            W.plan_ask(W.Ledger("ledger", files, v2=True), "TD-001", "**Ask:** Build it?\n\n**Covers:** TD-002\n",
+                       person="pat", today=TODAY)
 
     def test_an_entry_with_the_gate_is_not_moved_under_a_question_that_lists_it(self):
         led = self.led(self.part(self.GATE, self.ASK))
@@ -664,6 +787,26 @@ class MoveTakesNoGateOff(unittest.TestCase):
         base = (self.held(1, "decision (pat)"),)
         self.assertEqual(self.flagged(base, (self.held(1), self.parted("gadgets#TD-001"))),
                          ["TD-001 held decision (pat)"])
+
+
+class PartedPart(unittest.TestCase):
+    """What makes an entry ``Part of`` another a part parted from it: the note opening its Why or a Log line."""
+
+    NOTE = "parted from TD-001, which carried two people's gates"
+    WHY = "P" + NOTE[1:] + ": one entry takes one person's."
+
+    def part_of(self, why: str = "Invented.", log: tuple[str, ...] = ()) -> int | None:
+        held = MoveTakesNoGateOff().held(2, fields="**Part of:** TD-001\n", why=why, log=log)
+        return L._parted_part_of(held)
+
+    def test_the_why_alone_or_a_log_line_alone_says_so(self):
+        self.assertEqual(self.part_of(why=self.WHY), 1)
+        self.assertEqual(self.part_of(log=("2026-01-15: " + self.NOTE,)), 1)
+
+    def test_a_note_that_opens_no_line_makes_no_part(self):
+        self.assertIsNone(self.part_of())
+        self.assertIsNone(self.part_of(why=f"It was {self.NOTE}."))
+        self.assertIsNone(self.part_of(log=(f"2026-01-15: asked whether it was {self.NOTE}",)))
 
 
 class UnreadBoardFiles(unittest.TestCase):

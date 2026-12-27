@@ -26,7 +26,7 @@
 # the account's repos share (TD-003); ci.yml still runs on a fork's PR and on a release tag.
 # The last step repeats the suite and the fixtures on Python 3.10, the oldest supported, through an
 # interpreter it fetches once into ~/.cache/ledgerboard-precheck (TD-226).
-precheck = "ruff check . && python3 -m unittest discover -s tests && python3 fixtures/run.py && tests/oldest_python.sh"
+precheck = "agent-cadence run lint.py && ruff check . && python3 -m unittest discover -s tests && python3 fixtures/run.py && tests/oldest_python.sh"
 
 # A public repo's ledger-id takes never name the machine (agent-cadence#TD-124, cadence.md §2.10).
 ledger-ids-host = "off"
@@ -44,8 +44,24 @@ ledger-ids-host = "off"
 # "docs/claude-memory/MEMORY.md" = "docs/decisions/0001-….md"
 #     that SEED file is never created (one that exists is left alone — it is yours).
 
+# A design whose builds change a file named here is far-reaching and waits for the person's Go
+# (cadence.md §4.8.7, §9.18.5). These are the published format, which other repos vendor. Globs are
+# fnmatch on the repo-relative path (`*` crosses `/`).
+[far-reaching]
+paths = ["SPEC.md", "ledgerboard/**", "fixtures/**"]
+
 # The agent-cadence this repo runs (agent-cadence#TD-129): `source` is never moved by a bump, and `ref` is a
 # full commit, moved by `agent-cadence bump` in a reviewed PR. Written by `sync.sh --pin`.
 [agent-cadence]
 source = "https://github.com/ShiftLead/agent-cadence"
-ref = "d2ac8bba3b784e74432847b99a1903eb2f864c2d"
+ref = "9ca49ad4a1be1cc5244c378616df07402fc2f864"
+
+# The recommended lint rules (cadence.md §4.12.13), taken on 2026-12-26. `agent-cadence run lint.py`
+# runs them, first in `precheck`, and the faults there were are recorded on their lines, so only a new one fails.
+# The style and format tiers are later steps of the clean-up (§4.12.14). The type checker is basedpyright, 1.40.2 or
+# later on PATH where the precheck runs; pyrightconfig.json is its config, and the errors there were are in
+# docs/lint-types.json. The table stays below every top-level key.
+[lint]
+set = "2027-02"
+tiers = "bug, dead, types, complexity"
+type-checker = "on"
