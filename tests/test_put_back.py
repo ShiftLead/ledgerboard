@@ -511,6 +511,31 @@ class TwoPeople(Repo):
                 self.assertEqual({(d["what"], d["id"]) for d in got["differs"]}, {("gate", "TD-001")})
                 self.assert_gone_back(got, now)
 
+    def test_a_renumbered_entry_whose_why_changed_since_goes_back_with_its_part(self):  # TD-523
+        then, head = self.renumbered_parent()
+        name = "ledger/TD-001.md"
+
+        def changed(text):
+            return text.replace("Which day?", "Which week?").replace("It is needed.", "It is still needed.")
+
+        now = {**then, name: changed(then[name])}
+        # the rebase follows the rename, so the branch's renumbered copy carries the new Why too
+        got = self.put_back(then, {**head, "ledger/TD-020.md": changed(head["ledger/TD-020.md"])}, now, settled=[name])
+        self.assert_gone_back(got, now)
+
+    def test_a_copy_the_default_branch_added_is_not_read_as_that_entry_renumbered(self):  # TD-523
+        then = {**self.THEN, "ledger/TD-001.md": entry("TD-001", gate=self.GATE)}
+        self.declare(then)
+        self.parted("TD-011")
+        head = files(self.work)
+        copy = then["ledger/TD-001.md"].replace("## TD-001:", "## TD-030:")
+        added = {"ledger/TD-030.md": copy, "ledger/TD-031.md": entry("TD-031", gate="**Blocked by:** TD-030\n")}
+        # a changed People line puts every group back, so a copy taken for TD-001 would have its name rewritten
+        now = {**then, **added, "user_attention/README.md": BOARD.replace("Pat", "Pat, Robin, Sam")}
+        self.put_back(then, head, now)
+        for name, text in added.items():
+            self.assertEqual(self.read(name), text)
+
     def test_a_rank_line_follows_its_renumbered_entry_back(self):
         then, head = self.renumbered_parent(**{"ledger/rank.yml": "TD-001: 100\n"})
         self.assertNotIn("TD-001", head["ledger/rank.yml"])
