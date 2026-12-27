@@ -2,22 +2,29 @@
  "id": "TD-493",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-493",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-493",
  "pr": 940,
- "entered_at": "2026-12-27T19:41:03Z",
+ "entered_at": "2026-12-27T19:44:58Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:changes-wanted": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "93718f5966e42165b3f797e482886b0d1b56a2f3",
+   "stage": "review",
+   "outcome": "changes-wanted"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
    },
    "at": "2026-12-27T19:41:03Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Read at 93718f59. All four findings are filed, the Log accounts for every number, the entry is archived in the same pull request, and the answer's note on fixtures is followed. The entry check reports 0 errors. One statement is false and needs a small rewrite. 1. build-changing (a false statement): docs/ledger/TD-536.md, Why. It says of \"changes to tests alone\" that TD-493 \"counted 58 such reads\" at \"about 8.5%\" of the spend. Those figures are for changes to tests OR fixtures alone. TD-536 keeps fixtures/** held, so the reads of changes that touch fixtures stay and are not saved. I ran TD-493's script at its stated end time and state commit and split its line 1 by path: 58 reads and 8.5% in all, of which 14 touch fixtures/ and 44 touch tests alone, the 44 costing about 6.4% ($23.65 of $367.34). Fix: give 44 reads and about 6.4%, or say that 58 and 8.5% cover fixtures too and that the saving is smaller with fixtures left held. 2. minor: docs/ledger/archive/TD-493.md. The archive dropped the Fix, but the Why still points to \"the script at the end of the Fix\", and the four new entries cite TD-493 for their counts. The evidence and the script are now only in git history. cadence.md 2.8 has --as-is, which keeps the Fix, for this case; or have the Resolved line name the commit that holds it (0a9873bd). 3. minor: docs/ledger/TD-538.md, Fix. The narrow command runs a test module, and cadence.md 9.18.4 says to set the top-level key precheck-paths-suite to \"on\" where that command runs tests. The entry does not mention the key; it should say to set it, or why three quick tests need no suite slot. Checked and correct: the held paths against .shiftlead.yml and AGENTS.md Boundaries; the two tests that read docs/ledger/README.md; the id list in tests/test_instruction_ids.py; the per-repo touching: setting and the built-in list in ShiftLead's design and flow; TD-539's 87 of 243, from the same script run.",
+   "by": "ao-ledgerboard-review-td-493",
+   "to": "build",
+   "head": "93718f5966e42165b3f797e482886b0d1b56a2f3",
+   "findings": {
+    "all": 3,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-493",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-27T19:41:55Z",
+    "ended": "2026-12-27T19:44:58Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 531048,
+      "cache_write": 78222,
+      "input": 16,
+      "output": 6071,
+      "turns": 8,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.8535
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
+   },
+   "at": "2026-12-27T19:44:58Z"
   }
  ],
  "intent": null,
