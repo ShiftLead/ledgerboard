@@ -9,5 +9,5 @@ What a person has to do or decide is on a ledger entry, [the ledger](../ledger/)
 This directory is the board (ledgerboard v3, split in TD-120): one file per item, `<id>.md`, and closed items under
 `archive/<YYYY-MM>/`. The item file's form is `SPEC.md`'s *The item file*. Write and edit a note only through
 `agent-cadence run board_edit.py` (`add --kind fyi`, then `done` by `--id`), never by hand. The conventions are
-cadence.md §3, the pinned agent-cadence's (`agent-cadence path cadence.md`). The `People:` and `Not answers:` lines and
-the sweep stamps are in [the ledger's `README.md`](../ledger/README.md).
+cadence.md §3, the pinned agent-cadence's (`agent-cadence path cadence.md`). The `People:` and `Not answers:` lines are in
+[the ledger's `README.md`](../ledger/README.md), and the sweep stamps go there too.
