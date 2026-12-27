@@ -2,26 +2,68 @@
  "id": "TD-521",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "build",
- "holder": "ao-ledgerboard-build-td-521",
+ "stage": "review",
+ "holder": null,
  "branch": "build-td-521",
  "pr": 930,
- "entered_at": "2026-12-27T04:40:21Z",
- "counts": {},
- "moves": 0,
- "offers": 1,
+ "entered_at": "2026-12-27T05:08:01Z",
+ "counts": {
+  "build:work-pushed": 1
+ },
+ "moves": 1,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
  "verdicts": {},
- "history": [],
+ "history": [
+  {
+   "from": "build",
+   "outcome": "work-pushed",
+   "reason": "",
+   "by": "ao-ledgerboard-build-td-521",
+   "to": "review",
+   "head": "615b7b4a3a629e01434579642e00144d60851adc",
+   "run": {
+    "session": "ao-ledgerboard-build-td-521",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-27T04:40:20Z",
+    "ended": "2026-12-27T05:08:01Z",
+    "models": {
+     "claude-sonnet-5-6": {
+      "cache_read": 671580,
+      "cache_write": 55713,
+      "input": 22,
+      "output": 4905,
+      "turns": 11,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.3391
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
+   },
+   "at": "2026-12-27T05:08:01Z"
+  }
+ ],
  "intent": null,
  "closed_at": null,
  "sent_back": 0,
  "spent_before": {
   "ao-ledgerboard-build-td-521": {}
  },
- "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
+ "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5",
+ "last_step": null,
+ "check_waits": null
 }
