@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-536",
+ "holder": null,
  "branch": "build-td-536",
  "pr": 944,
  "entered_at": "2026-12-27T21:36:50Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "2dd21a2b68c40894d423c6f004bb2f62dc4f8cba",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "2dd21a2b68c40894d423c6f004bb2f62dc4f8cba",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
    },
    "at": "2026-12-27T21:36:50Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 2dd21a2b. held: names the five test paths and no tests/**, keeps fixtures/**, and the comment says what the entry asks. Suite (994), fixtures (633) and ruff pass at the head; both new tests fail with the old held: put back; it merges cleanly onto main at a8b747f7. 1 finding, minor: .shiftlead.yml:4 still says held: names 'the paths a PR is reviewed on before it merges', which reads as if a change to the other tests were not reviewed at all; the flow's Review stage reads every build PR, and held: only adds the second, Protected read. 'read a second time' would be exact. The wording was there before this change.",
+   "by": "ao-ledgerboard-protected-read-td-536",
+   "to": "merge",
+   "head": "2dd21a2b68c40894d423c6f004bb2f62dc4f8cba",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-536",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-27T21:37:17Z",
+    "ended": "2026-12-27T21:43:29Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 184688,
+      "cache_write": 56865,
+      "input": 8,
+      "output": 2519,
+      "turns": 4,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.5423
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
+   },
+   "at": "2026-12-27T21:43:29Z"
   }
  ],
  "intent": null,
@@ -117,5 +163,10 @@
  },
  "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5",
  "last_step": null,
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "2dd21a2b68c40894d423c6f004bb2f62dc4f8cba",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
