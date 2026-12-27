@@ -38,16 +38,12 @@ and no session, a watch session among them, cuts one on a standing go.
 6. **Tell the consumers.** Mail both techleads that v<x.y> is tagged: agent-cadence's, whose vendor PR goes
    first, and ShiftLead's, whose sync PR follows it. Each mail names the tag and that order, so neither
    learns of the release only from the other.
-7. **Close the board item** that asked for the release, if there is one. `board_edit.py` commits on the
-   current HEAD and never pushes, and after step 5 the HEAD is detached at `origin/main`, so the close is
-   landed by a PR of its own (`cadence.md` §4.5):
+7. **Close the step** that asked for the release, if an entry holds one (`**Step:**` or `**Last step:**`). After
+   step 5 the HEAD is detached at `origin/main`, so the close is landed by a PR of its own:
    `git fetch origin && git checkout -b close-v<x.y> origin/main`, then
-   `agent-cadence run board_edit.py done --board docs/user_attention --id <id> --why "v<x.y> tagged"`,
-   then push the branch and open its PR (`gh pr create --base main`) titled with the commit's fixed subject.
-   Its review row passes with no comment because the title is `board_edit.py`'s fixed message (§4.6), but
-   its ci row still needs the precheck: run `agent-cadence run precheck.py --pr <n>` for its
-   `cadence/precheck` status, then merge it through the same step 5 line as step 4. The item is closed only
-   once that PR has merged.
+   `agent-cadence run ledger.py found TD-n --why "v<x.y> tagged"`, which takes the step off and archives the entry
+   after a last step. Commit, push, open the PR, and have it reviewed, prechecked and merged as in step 4. A
+   question that asked for the release is the person's to answer; once they have, end it with `ledger.py applied`.
 
 Past releases' PRs show the shape: v3.3 (#414), v3.4 (#438), v3.5 (#449).
 
@@ -66,7 +62,7 @@ repo*). In it:
 4. `agent-cadence run ledger.py migrate-body --board docs/user_attention`, which reads the board's `People:` and
    other lines without moving them (a repo with no board gives no `--board`). Where it says ids are wanting, take them and give each as
    `--id TD-n NONCE`. Read each entry it parted.
-5. `agent-cadence run ledger.py take-board --board docs/user_attention`, with `--id` the same way and `--repo <name>`.
+5. `agent-cadence run ledger.py take-board --board docs/user_attention`, with `--id` the same way.
    Settle each item it lists (`SPEC.md` says how), closing one by hand with `--why "moved to TD-n"`, and run it again
    until it exits 0.
 6. Read the diff: every item closed is on the entry its `Closed:` names, with nothing the person said lost.
