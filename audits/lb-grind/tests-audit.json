@@ -7,10 +7,12 @@
   "reason": "TD-518, TD-519, TD-520, TD-521, TD-522, TD-523, TD-524, TD-525"
  },
  "filing": 919,
- "filing_head": "b4568c527f55ec5155b519f6b76dd52aec6ad943",
- "filing_merge": {
-  "since": "2026-12-27T02:23:33Z"
+ "filing_gate": {
+  "at": "2026-12-27T02:23:54Z",
+  "outcome": "merged",
+  "reason": "merged at b4568c527f55"
  },
+ "filing_head": "b4568c527f55ec5155b519f6b76dd52aec6ad943",
  "handed": [
   {
    "pr": 893,
