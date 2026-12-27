@@ -6,7 +6,7 @@
  "team": "lb-grind",
  "flow": null,
  "stage": null,
- "holder": "ao-ledgerboard-job-pr-893",
+ "holder": null,
  "branch": null,
  "pr": null,
  "entered_at": "2026-12-26T15:31:14Z",
@@ -16,5 +16,6 @@
  "waits": null,
  "verdicts": {},
  "history": [],
- "closed_at": null
+ "closed_at": "2026-12-27T22:19:28Z",
+ "closed_holder": "ao-ledgerboard-job-pr-893"
 }
