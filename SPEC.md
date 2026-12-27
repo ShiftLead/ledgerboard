@@ -3357,7 +3357,8 @@ question with no `Answers` is given plain ones, so a `Lifts` equal to theirs is 
 
 **What was said** goes where the question or step goes, in the order given, each dated the day it was given. A reply or
 a decision by one who may answer the gate it goes to (the gate's person, or any name of `People:` where the ledger's
-`Answered by:` is `any`) is an `answered` line; a delegated decision keeps the delegated form. The **person has said**
+`Answered by:` is `any`) is an `answered` line; a delegated decision keeps the delegated form. A decision with no `by`
+is the gate's person's; a reply with no name is nobody's, and a note. The **person has said**
 something on an item, in the rows above, where one of these has. A
 waiting-only decision is never `answered`: it logs `kept waiting` and writes `Asks again:` 30 days after it was given,
 or nothing where that day has come. An answer given on or after the entry's *Not yet* takes its `Asks again:` off, and
