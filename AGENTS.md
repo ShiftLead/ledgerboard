@@ -121,6 +121,19 @@ A PR that changes only ledger entries, the rank and the board's item files is ch
 `[precheck-paths]` in the same file: the plans' link test and `ledger.py --check`. A test added outside
 `tests/test_docs.py` that reads one of those files takes it out of the globs, or joins that command.
 
+## Reviewing a change: what to run
+
+`cadence/precheck` is the status the precheck records on a commit (above). Read it on the commit you review:
+`gh api "repos/{owner}/{repo}/commits/<sha>/status" --jq '.statuses[] | select(.context=="cadence/precheck") | .state'`.
+
+- **Where it says `success`, do not run the whole suite or all the fixtures on that commit again**, on either Python.
+  Run the tests and fixtures the change concerns.
+- **Run the whole only on a tree the precheck did not see**, such as the change merged with a newer main.
+- **Where it says anything else, or nothing**, the precheck has not passed that commit, so this rule saves you no run.
+
+Two checks stay whatever the status says: running the tests concerned under another locale, and breaking the code on
+purpose to see one of those tests fail.
+
 ## Documentation map
 
 | Need | Where |
