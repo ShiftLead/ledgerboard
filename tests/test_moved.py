@@ -112,7 +112,7 @@ class GateReading(unittest.TestCase):
         body = "\n**Ask:** Build it?\n\n**Covers:** TD-002, TD-003\nTD-004\n"
         top = self.held(body, gate="decision (pat)")
         parts = [entry(n, "**Part of:** TD-001\n**Blocked by:** decision (pat)\n") for n in (2, 3, 4)]
-        self.assertEqual(L.person_gate(top)["covers"], ["TD-002", "TD-003"])
+        self.assertEqual((L.person_gate(top) or {}).get("covers"), ["TD-002", "TD-003"])
         self.assertEqual(L.covered_parts(top, ledger(), parts), ["TD-002", "TD-003"])
 
     def test_a_renumber_rewrites_a_covers_list_that_names_the_entry_twice(self):
