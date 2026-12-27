@@ -1,26 +1,14 @@
 {
- "base": "e8158d03182a5be4abd234d819c1c0fd4a10bd6c",
- "ended": {
-  "at": "2026-12-27T02:56:26Z",
-  "by": "ao-ledgerboard-audit-lb-grind-docs-audit",
-  "outcome": "findings-filed",
-  "reason": "Filed TD-526, TD-527: two documentation gaps over the range up to e8158d03; fact-check posted on #921."
- },
- "filing": 921,
- "filing_gate": {
-  "at": "2026-12-27T03:56:27Z",
-  "outcome": "unread",
-  "reason": "no reading for an hour: the merge gate gave no reading"
- },
- "filing_head": "46593d2cc8e73c495ffa14400eff9078b9b27f8a",
+ "base": "79d13d25dfc3739aad130325097573182bd56b52",
+ "ended": null,
  "handed": [
   {
    "pr": 921,
    "read_from": "4e39c53c4391934bd3daf2099282b1f767bec52d"
   }
  ],
- "holder": null,
+ "holder": "ao-ledgerboard-audit-lb-grind-docs-audit",
  "offers": 1,
  "read_from": "e8158d03182a5be4abd234d819c1c0fd4a10bd6c",
- "started_at": "2026-12-27T02:51:19Z"
+ "started_at": "2026-12-27T22:49:32Z"
 }
