@@ -5,18 +5,25 @@
  "object": "878",
  "team": "lb-grind",
  "flow": null,
- "stage": "review",
- "holder": "ao-ledgerboard-review-job-pr-878",
+ "stage": "build",
+ "holder": null,
  "branch": "audit-lb-grind-waste-audit",
  "pr": 878,
- "entered_at": "2026-12-27T06:12:31Z",
+ "entered_at": "2026-12-27T06:17:47Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:changes-wanted": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "4d7a2db0d0027fa53dcd8f60d27add6dc1d80a8d",
+   "stage": "review",
+   "outcome": "changes-wanted"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -26,6 +33,15 @@
    "to": "review",
    "head": "4d7a2db0d0027fa53dcd8f60d27add6dc1d80a8d",
    "at": "2026-12-27T06:12:31Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Read #878 at 4d7a2db0. One finding, blocking. 1 (build-changing) TD-493, finding 1, Becomes: it keeps only tests/test_boundary.py, tests/oldest_python.sh and fixtures/run.py in `held:`, as \"the files that hold the boundary and run the checks\". That is false. AGENTS.md *Boundaries* also names tests/test_writer_files.py, tests/test_person_text.py and tests/test_ledgerboard.py (the --check-header rule) as tests that hold a boundary. TD-309, the one real test gap the entry credits to Protected read, was in tests/test_person_text.py (#671), which this change would stop holding; the entry does not say so, so the person would choose without knowing it. Fix: add tests/test_writer_files.py and tests/test_person_text.py to the kept list; add tests/test_ledgerboard.py or say why it is left out; name TD-309's file under What would be lost; make the script's KEEP match and correct finding 1's figures. None of the 63 runs touched the first two files; five touched test_ledgerboard.py. Held up: the script's output matches the entry (finding 3 prints 65 and none failed, as it says); the send-backs of finding 1; the median prechecks of finding 2; the tests that read the ledger, and the narrow command (about 3 s); no Cause: names a tests-only change; the touching: setting is as described. Not checked: the 1,576-minute total, the 190 s suite run, the audits' 5.1% share, the 54 of 257.",
+   "by": "ao-ledgerboard-review-job-pr-878",
+   "to": "build",
+   "head": "4d7a2db0d0027fa53dcd8f60d27add6dc1d80a8d",
+   "at": "2026-12-27T06:17:47Z"
   }
  ],
  "closed_at": null
