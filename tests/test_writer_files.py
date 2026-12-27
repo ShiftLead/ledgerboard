@@ -168,7 +168,7 @@ class WriterFiles(unittest.TestCase):
         ran = set()
         for name, writer, case, argv in writer_cases():
             with self.subTest(case=name):
-                self.assertEqual(self.run_case(writer, argv, lambda: RUN.writer_case(ledgerboard, case, writer)), [])
+                self.assertEqual(self.run_case(writer, argv, partial(RUN.writer_case, ledgerboard, case, writer)), [])
             ran.add((writer, argv[0]))
         for name, case in inline_cases():
             writer, argv = case["writer"], case["argv"]

@@ -582,7 +582,8 @@ or `Doer: team <team>`, beside a `step` alone, read as a board's `Doer:` is; and
 **Sections** beside the Ask, `**Answers:**`, `**Lifts:**` and `**Context:**`: `**Recommended:**`, why the answer
 marked `(default)` is the one to take; `**Caveats:**`, what each costs; and `**Covers:** TD-a, TD-b`, beside a
 `decision` alone, the open parts of this entry that carry the same `decision (<person>)` and wait on this one
-question. A **covered part** — one `Part of` the entry, carrying that gate, and listed — needs no Ask, and one it has
+question. Its ids are comma-separated on one line, and only the entry's first `**Covers:**` is read. A **covered part**
+— one `Part of` the entry, carrying that gate, and listed — needs no Ask, and one it has
 is read by nothing while it is covered. Its gate is written, kept and taken off by the writes on the entry that covers
 it (*A covered part's gate goes with the question*), and it takes no write of its own on the gate.
 `covered_parts(entry_text, ledger, parts)` gives an entry's, `parts` the texts of the open entries `Part of` it.
@@ -3184,9 +3185,10 @@ about (or none), the person, the question and the answer's words, and writes the
   and what it means is in the Answers*; its Done when *What the answer asks for is done, or it asks for nothing*.
 
   Either way, a question with answers and no `Lifts` is written with a `Lifts` of every answer but a form and a
-  waiting-only label, so an entry is pickable once one of those is given; and answers that still cannot be offered
-  are left out, never the person's words. A question left with none, having had none or none that can be offered,
-  is written with `Go | Not yet` and `Lifts: Go`, as a moved question is (*Moving a repo*).
+  waiting-only label, a bar in a label written `\|` as in `Answers`, so an entry is pickable once one of those is
+  given; and answers that still cannot be offered are left out, never the person's words. A question left with none,
+  having had none or none that can be offered, is written with `Go | Not yet` and `Lifts: Go`, as a moved question
+  is (*Moving a repo*).
 
 **The endings `; no board item`, `; board <repo>` and `; shared board item left open` are written no more** in a
 moved ledger: `lift` and `set` refuse `--board`, `--no-board-item` and `--shared-item` there. Old lines are still
@@ -3293,7 +3295,9 @@ why naming where it went (*moved to TD-n*, *moved onto TD-n …*), and follows l
 the board are one write. An item's **entry** is the first its
 `Context:` names, `<repo>#TD-n` being this ledger's where `--repo` gives that name. Where `migrate-body` parted a gate
 from that entry, the entry is the part that took the gate the item names; for a question that names none, where the
-entry carries no `decision` of its person, the part that took theirs. A bare id in an item is
+entry carries no `decision` of its person, the part that took theirs. From v4.3 a **part** of an entry, here and in
+`--put-back`, is one `Part of` it whose Why or a Log line opens *parted from TD-n, which carried two people's gates*,
+whatever id those words name: a `renumber` of the entry rewrites `Part of` and leaves them. A bare id in an item is
 read with the ledger's own prefixes (*An entry's id*), and a relative link in an item's text is rewritten from the
 board's directory to the ledger's. Its **kind** is its `Kind`,
 or with none `decide` where it has answers and `act` where it has none. A **look** is a `look`, or a `decide` or
@@ -3353,7 +3357,8 @@ question with no `Answers` is given plain ones, so a `Lifts` equal to theirs is 
 
 **What was said** goes where the question or step goes, in the order given, each dated the day it was given. A reply or
 a decision by one who may answer the gate it goes to (the gate's person, or any name of `People:` where the ledger's
-`Answered by:` is `any`) is an `answered` line; a delegated decision keeps the delegated form. The **person has said**
+`Answered by:` is `any`) is an `answered` line; a delegated decision keeps the delegated form. A decision with no `by`
+is the gate's person's; a reply with no name is nobody's, and a note. The **person has said**
 something on an item, in the rows above, where one of these has. A
 waiting-only decision is never `answered`: it logs `kept waiting` and writes `Asks again:` 30 days after it was given,
 or nothing where that day has come. An answer given on or after the entry's *Not yet* takes its `Asks again:` off, and
@@ -3418,7 +3423,12 @@ goes by it or has it in its `Parts:`; every entry the move made from any of thes
 names an item, or that was parted from an entry); and any entry on which the move wrote the name of one it made. An
 item or an entry in two groups makes them one, and an item that goes by no entry is a group with what was made from
 it. Every item and entry of a group is written as `--now` has it, an item's closed copy goes from the board's archive,
-the entries the move made go, and links to an item reopened are followed back. So are the group of an entry that has
+the entries the move made go, and links to an item reopened are followed back. From v4.3 an entry **renumbered** since
+the move goes back under its old number: it is one under a number neither `--then` nor `--now` holds, with the title,
+every gate and answer Log line, and the Why of an entry `--then` holds (the Why as `--then` or `--now` has it). It is in
+one group with that number, and what named its new id in the other entries and the rank file names the old one again.
+An entry that would go, and is neither one the move made nor one `--then` holds under that number or renumbered,
+refuses the whole put-back. So are the group of an entry that has
 lost what the move wrote for an item closed onto it, and of each the move parted that now stands as `--now` has it: a
 conflict resolved to the default branch's copy drops what the move had written. An entry has lost it where **no Log
 line that `--now`'s copy of the entry lacks** names the item (every line counts where `--now` has no such entry): an
@@ -4742,6 +4752,12 @@ passes its own date as before, and nothing that is read changes.
 **v4.3 names no consumer's command in a move's listing** (TD-502; *Moving a repo*): the why `take-board` lists an item
 of another repo's entry with said to hand it there with `ao td add --repo`, a command only ShiftLead has. It now says
 to file it in that repo's ledger, or ask that repo to. Which items are listed is unchanged, and no reading changes.
+
+**v4.3 knows a renumbered entry's part** (TD-475; *Moving a repo*): after a `renumber` of the entry a gate was parted
+from, `take-board` filed an item about that gate as a new entry, asking its person twice; `--put-back` left the part
+standing; and an item that named no gate did not count who is asked on the part. Each knows the part by its `Part of`
+now, whatever id the parted note names. `--put-back` also gives an entry renumbered since the move its old number back,
+and refuses where it would remove an entry the move did not make and no commit holds. No reading changes.
 
 ## Appendix: grammar
 

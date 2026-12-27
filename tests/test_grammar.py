@@ -123,7 +123,7 @@ class Grammar(unittest.TestCase):
                 agree = g["accept"] + g["refuse"]
                 strings = agree + g.get("differ", [])
                 self.assertEqual(len(strings), len(self.expected[start][prod]), f"{start} / {prod}: run fixtures/run.py")
-                for i, (s, got) in enumerate(zip(strings, self.expected[start][prod])):
+                for i, (s, got) in enumerate(zip(strings, self.expected[start][prod], strict=True)):
                     with self.subTest(start=start, production=prod, fixture=s, differ=i >= len(agree)):
                         self.assertEqual(bool(r.fullmatch(s)) == got["accepted"], i < len(agree), got)
 
