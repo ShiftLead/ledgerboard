@@ -13381,7 +13381,7 @@ def take_board(items: Sequence[BoardItem], closed: Sequence[BoardItem], entry_te
             close[item.id] = why
         rows.append({"item": item.id, "row": row, "id": tid})
 
-    def file_new(item: BoardItem, make) -> None:  # noqa: ANN001  [cadence-baseline: ANN001]
+    def file_new(item: BoardItem, make: Callable[[str, str | None], str]) -> None:
         got = move.new_id()
         if got is None:
             return
@@ -13482,7 +13482,8 @@ def take_board(items: Sequence[BoardItem], closed: Sequence[BoardItem], entry_te
                 done(item, "step", f"moved onto {tid} as its step", tid)
                 continue
 
-            def make(tid, nonce, item=item, whom=whom, question=question, look=look):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
+            def make(tid: str, nonce: str | None, item: BoardItem = item, whom: str = whom,
+                     question: bool = question, look: bool = look) -> str:
                 text = _own_entry(move, item, question, look, whom, tid, nonce)
                 gate = f"{'decision' if question else 'step'} ({whom})"
                 lines, fields = _said_lines(item, gate, whom, move.ledger, text, move.day)
