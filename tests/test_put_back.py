@@ -85,7 +85,7 @@ class Repo(unittest.TestCase):
         self.take(*ids)
         return files(self.work)
 
-    def put_back(self, then, head, now, *, board=True, settled=()):
+    def put_back(self, then, head, now, *, board=True, settled=(), also=()):
         """``settled`` names the files whose conflict was settled by hand, which stay as ``head`` has them, one it
         does not hold staying gone."""
         held = {**rebased(then, head, now), **{name: head.get(name) for name in settled}}
@@ -94,6 +94,7 @@ class Repo(unittest.TestCase):
         lay(self.tmp / "now", now)
         argv = ["take-board", "--put-back", "--ledger", "ledger", "--then", str(self.tmp / "then"),
                 "--now", str(self.tmp / "now"), "--moved-from", NEW]
+        argv += [x for name in also for x in ("--also", name)]
         return self.run_(*argv, *(["--board", "user_attention"] if board else []))
 
     def read(self, name):
@@ -160,6 +161,36 @@ class PutBack(Repo):
                 got = moved_since(*({f"docs/{k}": v for k, v in t.items()} for t in (then, now)))
                 self.assertEqual(got, [{"what": "item", "id": iid, "change": change},
                                        {"what": "entry", "id": "TD-002", "change": "changed"}])
+
+    def test_a_renumbered_entry_nothing_puts_back_keeps_its_new_number_where_it_is_named(self):
+        then = {**self.THEN, "ledger/TD-003.md": entry("TD-003", gate="**Blocked by:** TD-002\n")}
+        self.move(then, "TD-011")
+        self.run_("renumber", "TD-2", "--id", "TD-020", "--ledger", "ledger")
+        head = files(self.work)
+        name = "user_attention/2026-01-06-00000002.md"
+        got = self.put_back(then, head, {**then, name: then[name].replace("ran", "has run")})
+        self.assertIn("TD-001", got["entries"])
+        self.assertNotIn("TD-020", got["entries"])
+        self.assertEqual(self.read("ledger/TD-020.md"), head["ledger/TD-020.md"])
+        self.assertEqual(self.read("ledger/TD-003.md"), head["ledger/TD-003.md"])
+
+    def test_items_closed_onto_a_renumbered_entry_are_not_taken_as_lost(self):
+        self.move(self.THEN, "TD-011")
+        self.run_("renumber", "TD-1", "--id", "TD-020", "--ledger", "ledger")
+        head = files(self.work)
+        got = self.put_back(self.THEN, head, self.THEN)
+        self.assertEqual((got["differs"], got["entries"], got["items"]), ([], [], []))
+        self.assertEqual(self.read("ledger/TD-020.md"), head["ledger/TD-020.md"])
+
+    def test_a_link_from_another_file_to_a_renumbered_entry_is_followed_back(self):
+        then = {**self.THEN, "notes.md": "See [the export](ledger/TD-001.md).\n"}
+        self.move(then, "TD-011")
+        self.run_("renumber", "TD-1", "--id", "TD-020", "--ledger", "ledger", "--also", "notes.md")
+        head = files(self.work)
+        self.assertEqual(head["notes.md"], "See [the export](ledger/TD-020.md).\n")
+        name = "user_attention/2026-01-06-00000002.md"
+        self.put_back(then, head, {**then, name: then[name].replace("ran", "has run")}, also=["notes.md"])
+        self.assertEqual(self.read("notes.md"), then["notes.md"])
 
     def test_an_owner_that_changed_since_takes_the_group_back(self):
         head = self.move(self.THEN, "TD-011")
