@@ -605,7 +605,7 @@ class Written(unittest.TestCase):
     BARRED = "**Answers:** Red \\| blue — I paint it | Hold — I wait"
 
     def assert_the_bar_is_read_back(self, text, labels, lifts):
-        got = L.entry_answers(text)
+        got = L.entry_answers(text) or {"answers": [], "lifts": None}
         self.assertEqual(([L.split_answer(a)[0] for a in got["answers"]], got["lifts"]), (labels, lifts), text)
 
     def test_a_bar_in_a_label_stays_in_it_on_the_answers_an_entry_takes_from_an_item(self):
