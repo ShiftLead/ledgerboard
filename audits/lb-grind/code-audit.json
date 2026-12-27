@@ -7,10 +7,12 @@
   "reason": "TD-514, TD-515"
  },
  "filing": 913,
- "filing_head": "c4294ef643063b99e069cc46ab52cf7414b94922",
- "filing_merge": {
-  "since": "2026-12-27T00:46:24Z"
+ "filing_gate": {
+  "at": "2026-12-27T01:47:16Z",
+  "outcome": "unread",
+  "reason": "no reading for an hour: the merge gate gave no reading"
  },
+ "filing_head": "c4294ef643063b99e069cc46ab52cf7414b94922",
  "handed": [
   {
    "pr": 913,
