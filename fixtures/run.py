@@ -1024,7 +1024,7 @@ def delegates_cases(L: ModuleType, spec: dict) -> dict:  # noqa: C901  [cadence-
         files = {"b/README.md": b["readme"], **{f"b/{n}": t for n, t in b.get("items", {}).items()}}
         return L.load_board("b", dict_ls(files), files.get)
 
-    def call(c):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
+    def call(c: dict) -> object:
         fn = c["fn"]
         if fn == "parse_decided_delegation":
             got = L.parse_decided_delegation(c["value"])
@@ -1049,7 +1049,7 @@ def delegates_cases(L: ModuleType, spec: dict) -> dict:  # noqa: C901  [cadence-
     return {c["name"]: _refused(lambda c=c: call(c)) for c in spec["cases"]}
 
 
-def ledger_edit_cases(L, spec: dict, root: Path = HERE) -> dict:  # noqa: ANN001, C901  [cadence-baseline: ANN001, C901]
+def ledger_edit_cases(L: ModuleType, spec: dict, root: Path = HERE) -> dict:  # noqa: C901  [cadence-baseline: C901]
     """The entry writers' cases (v2.2): an input is an entry file beside ``cases.json`` or inline
     ``text`` (a CRLF case must be inline: a text read here has its line endings translated)."""
     d = root / "ledger_edit"
@@ -1057,15 +1057,15 @@ def ledger_edit_cases(L, spec: dict, root: Path = HERE) -> dict:  # noqa: ANN001
     if missing:  # a module older than v2.2: this case fails, the others still run
         return {"missing": f"the module has no {', '.join(missing)} — older than v2.2"}
 
-    def text(c):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
+    def text(c: dict) -> str:
         return c["text"] if "text" in c else (d / c["file"]).read_text(encoding="utf-8")
 
-    def canon(c):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
+    def canon(c: dict) -> dict:
         got = _refused(lambda: L.canonical(text(c)))
         if "ok" in got:
             got["idempotent"] = L.canonical(got["ok"]) == got["ok"]
         return got
-    def log(c):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
+    def log(c: dict) -> dict:
         if not hasattr(L, "log_lines"):  # a module older than v2.4
             return {"missing": "the module has no log_lines — older than v2.4"}
         t = text(c)
@@ -1074,7 +1074,7 @@ def ledger_edit_cases(L, spec: dict, root: Path = HERE) -> dict:  # noqa: ANN001
                 "gate_age": {g: L.gate_age(t, g) for g in c["gates"]},
                 **({"gate_added": {g: L.gate_added(t, g) for g in c["gates"]}} if hasattr(L, "gate_added") else {})}
 
-    def plan(c):  # v2.4: what an archive leaves its dependents  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
+    def plan(c: dict) -> dict:  # v2.4: what an archive leaves its dependents
         if not hasattr(L, "archive_plan"):
             return {"missing": "the module has no archive_plan — older than v2.4"}
         table = c.get("resolve", {})
@@ -1083,8 +1083,8 @@ def ledger_edit_cases(L, spec: dict, root: Path = HERE) -> dict:  # noqa: ANN001
             dropped=c.get("dropped", False),
             resolve=lambda x: tuple(table[x]) if x in table else ("unresolved", f"{x} is not in the case's resolver")))
 
-    def edits(c):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
-        def run():  # noqa: ANN202  [cadence-baseline: ANN202]
+    def edits(c: dict) -> dict:
+        def run() -> str:
             out = text(c)
             for st in c["steps"]:
                 dated = st["action"] in ("note", "archive", "reopen")  # these require a date
@@ -1118,7 +1118,7 @@ def ledger_edit_cases(L, spec: dict, root: Path = HERE) -> dict:  # noqa: ANN001
             "archive_plan": {c["name"]: plan(c) for c in spec.get("archive_plan", [])}}
 
 
-def lift_cases(L, spec: dict, root: Path = HERE) -> dict:  # noqa: ANN001  [cadence-baseline: ANN001]
+def lift_cases(L: ModuleType, spec: dict, root: Path = HERE) -> dict:
     """Lifting a gate (v2.4): ``lift_gate()``, ``decide_lift()`` and their outputs compared, ``reassign_gate()`` and
     ``reassigns()``, ``check()``'s reassign note, ``closes()``, ``edit_item(close=)``, ``waiting_only()``,
     ``parse_closed_items()``, ``answered_by()`` and its problems over a v2 board read as a ``Board``, and the
@@ -1129,12 +1129,12 @@ def lift_cases(L, spec: dict, root: Path = HERE) -> dict:  # noqa: ANN001  [cade
     d = root / "lift" / "entries"
     today = date.fromisoformat(spec["today"])
 
-    def entry(tid):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
+    def entry(tid: str) -> str:
         return (d / f"{tid}.md").read_text(encoding="utf-8")
     items = spec["items"]  # v3.0: item files, by name
     takes_archived = "archived" in inspect.signature(L.decide_lift).parameters  # v2.6
 
-    def decide(c):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
+    def decide(c: dict) -> dict:
         if "archived" in c and not takes_archived:  # a v2.4 module is never handed the keyword
             return {"missing": "the module's decide_lift takes no archived — older than v2.6"}
         return _refused(lambda: L.decide_lift(
@@ -1149,15 +1149,15 @@ def lift_cases(L, spec: dict, root: Path = HERE) -> dict:  # noqa: ANN001  [cade
            if k in c}))
         for c in spec["lift_gate"]}
 
-    def after(c):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
+    def after(c: dict) -> dict[str, str]:
         base = {t: entry(t) for t in ("TD-500", "TD-501", "TD-502", "TD-521", "TD-530")}
         return {**base, **decided[c["after"]]["ok"]} if "after" in c else base
 
-    def close(c):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
+    def close(c: dict) -> dict:
         return _refused(lambda: L.edit_item(items[c["line"]], c.get("action", "decide"), answer=c.get("answer"),
                                             reply=c.get("reply"), by=c["by"], today=today, close=True))
 
-    def board(text):  # v3.0: a v2 board's text read as the Board the readers take, through a one-file map  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
+    def board(text: str) -> Board:  # v3.0: a v2 board's text read as the Board the readers take, through a one-file map
         return L.load_board("board.md", lambda p: None, {"board.md": text}.get)
     ledger = "# Ledger\n\nLedgerboard: 2\n\n" + "\n".join(entry(t) for t in spec["check"])
     return {
@@ -1186,7 +1186,7 @@ def lift_cases(L, spec: dict, root: Path = HERE) -> dict:  # noqa: ANN001  [cade
     }
 
 
-def ids_cases(L, spec: dict) -> dict:  # noqa: ANN001  [cadence-baseline: ANN001]
+def ids_cases(L: ModuleType, spec: dict) -> dict:
     """The next id (v2.4): ``parse_take()`` of counter commits, ``next_id()``, ``ids_held()`` of a v1 pair and a
     v2 directory (a newer major refused), and ``judge_takes()`` of new ids against a fixture counter's takes."""
     if not hasattr(L, "judge_takes"):  # a module older than v2.4
@@ -1201,7 +1201,7 @@ def ids_cases(L, spec: dict) -> dict:  # noqa: ANN001  [cadence-baseline: ANN001
     }
 
 
-def sweep_cases(L, spec: dict, root: Path = HERE) -> dict:  # noqa: ANN001, C901  [cadence-baseline: ANN001, C901]
+def sweep_cases(L: ModuleType, spec: dict, root: Path = HERE) -> dict:  # noqa: C901  [cadence-baseline: C901]
     """The gate sweep (v2.4): ``sweep()`` over ``sweep/``'s ledger, archive and boards on each run's dates, the same
     sweep again once the first run's items are filed and its closes made (it writes nothing new), ``covers()``
     of entries and gates, and the refusals. Each board is read whole through ``load_board()`` (v3.0), from a map of
@@ -1219,13 +1219,13 @@ def sweep_cases(L, spec: dict, root: Path = HERE) -> dict:  # noqa: ANN001, C901
     ents = [files["ledger.md"], files["archive.md"]]
     results = {(r[0], r[1]): (r[2], r[3]) if len(r) > 3 else r[2] for r in spec["results"]}
 
-    def boards_of(bs, fs=files):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
+    def boards_of(bs: list[dict], fs: dict[str, str] = files) -> list[tuple[str, str, Board]]:
         return [(b["url"], b["basename"], L.load_board(b.get("dir") or b["board"], dict_ls(fs), fs.get)) for b in bs]
     boards = boards_of(spec["boards"])
 
-    def run(c, bs=boards, **kw):  # noqa: ANN001, ANN003, ANN202  [cadence-baseline: ANN001, ANN003, ANN202]
-        kw.update({"reask_days": c["reask_days"]} if "reask_days" in c else {})  # v2.7: a run's own window
-        return L.sweep(ents, bs, results, c["today_utc"], c["today_local"], repo=spec["repo"], **kw)
+    def run(c: dict, bs: list[tuple[str, str, Board]] = boards) -> dict:
+        window = {"reask_days": c["reask_days"]} if "reask_days" in c else {}  # v2.7: a run's own window
+        return L.sweep(ents, bs, results, c["today_utc"], c["today_local"], repo=spec["repo"], **window)
     runs = {c["name"]: run(c) for c in spec["runs"]}
     first = next(c for c in spec["runs"] if c["name"] == spec["rerun"])
     day = first["today_local"]
@@ -1256,16 +1256,16 @@ def sweep_cases(L, spec: dict, root: Path = HERE) -> dict:  # noqa: ANN001, C901
     entry = L._entry_texts("\n".join(ents))
     out = {"parts_problems": _parts_cases(L, spec, boards[0])} if spec.get("parts_problems") else {}
 
-    def sets(c):  # v3.0 (B2): a run over a set of boards of its own  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
+    def sets(c: dict) -> dict:  # v3.0 (B2): a run over a set of boards of its own
         got = run(c, boards_of(c["boards"]))
         return {"to_file": {b: [it["text"] for it in x if c["about"] in it["text"]] for b, x in got["to_file"].items()},
                 "to_close": got["to_close"]}
 
-    def compared(got):  # two reads of one board compared (SPEC *Reading a board*): lists sorted by id  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
+    def compared(got: dict) -> dict:  # two reads of one board compared (SPEC *Reading a board*): lists sorted by id
         return {"to_file": got["to_file"], "to_close": {b: sorted(x) for b, x in got["to_close"].items()},
                 "lifts": sorted(got["lifts"], key=lambda x: (x["id"], x["gate"]))}
 
-    def split(c):  # v3.0 (B2): a v2 board beside its split directory gives the same sweep  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
+    def split(c: dict) -> dict:  # v3.0 (B2): a v2 board beside its split directory gives the same sweep
         bs = [dict(b, dir=c["dir"]) if b["basename"] == c["basename"] else b for b in spec["boards"]]
         r = next(x for x in spec["runs"] if x["name"] == c["run"])
         return {"same": compared(run(r, boards_of(bs))) == compared(runs[r["name"]]),
@@ -1292,7 +1292,7 @@ def sweep_cases(L, spec: dict, root: Path = HERE) -> dict:  # noqa: ANN001, C901
     }
 
 
-def moved_sweep_case(L, c: dict, files: dict[str, str]) -> dict:  # noqa: ANN001  [cadence-baseline: ANN001]
+def moved_sweep_case(L: ModuleType, c: dict, files: dict[str, str]) -> dict:
     """A moved ledger's sweep (v4.0): ``sweep()`` over ``c``'s ledger at 4, archive and board.
     ``filed`` is each ``builds`` record filed as the writer does, ``check_build()``'s words and the waiting entry's
     ``check filed`` line, under ids from ``first_id``, and after them one for each lift of ``c``'s ``unwritten``, as
@@ -1303,7 +1303,7 @@ def moved_sweep_case(L, c: dict, files: dict[str, str]) -> dict:  # noqa: ANN001
     ledger, archive = files[c["ledger"]], files[c["archive"]]
     results = {(r[0], r[1]): (r[2], r[3]) if len(r) > 3 else r[2] for r in c["results"]}
 
-    def run(text, fs, boards=True):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
+    def run(text: str, fs: dict[str, str], boards: bool = True) -> dict:
         bs = [(c["url"], c["basename"], L.load_board(c["board"], dict_ls(fs), fs.get))] if boards else []
         return L.sweep([text, archive], bs, results, c["today_utc"], c["today_local"], repo=c["repo"])
     got = run(ledger, files)
