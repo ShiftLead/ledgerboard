@@ -54,7 +54,7 @@ paths = ["SPEC.md", "ledgerboard/**", "fixtures/**"]
 # full commit, moved by `agent-cadence bump` in a reviewed PR. Written by `sync.sh --pin`.
 [agent-cadence]
 source = "https://github.com/ShiftLead/agent-cadence"
-ref = "9ca49ad4a1be1cc5244c378616df07402fc2f864"
+ref = "0e619ff09c7242457f274166e56c15c12c32ad1b"
 
 # The recommended lint rules (cadence.md §4.12.13), taken on 2026-12-26. `agent-cadence run lint.py`
 # runs them, first in `precheck`, and the faults there were are recorded on their lines, so only a new one fails.
