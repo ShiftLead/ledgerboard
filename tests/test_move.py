@@ -508,6 +508,7 @@ class Written(unittest.TestCase):
         # no reader gives a reply an empty name: this one is built by hand, as a caller of take_board() could
         read = L.parse_item(self.question("**Answers:** Go — I ship it | Hold: <why> — I wait"),
                             "2026-01-05-00000001.md")
+        assert read is not None
         item = dataclasses.replace(read, replies=[("", "2026-01-06", "Go")])
         ledger_text = ("# Ledger\n\nLedgerboard: 4\nMoved from: 0123abc\nPeople: Pat\n"
                        "Fields: Owner = grinder | person; Kind = build | live-check\n")
