@@ -13,6 +13,7 @@ it uses of each against a list of its own."""
 
 import ast
 import importlib
+import json
 import re
 import sys
 import tempfile
@@ -348,6 +349,36 @@ class Boundary(unittest.TestCase):
             for text in listed:
                 with self.subTest(file=file, text=text):
                     self.assertTrue(any(repr(text) in p for p in named(file, "", listed)))
+
+
+class Held(unittest.TestCase):
+    """.shiftlead.yml's `held:` keeps the second reading on what holds a boundary (TD-536)."""
+
+    def setUp(self):
+        text = (ROOT / ".shiftlead.yml").read_text(encoding="utf-8")
+        line = re.search(r"^held: (\[.*\])$", text, re.MULTILINE)
+        assert line is not None, "held: is not one inline list in .shiftlead.yml"
+        self.held = json.loads(line.group(1))
+
+    def test_every_test_a_boundary_names_is_held(self):
+        agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        section = agents.split("\n### Boundaries\n", 1)[1].split("\n## ", 1)[0]
+        named_tests = set(re.findall(r"tests/\w+\.(?:py|sh)", section))
+        self.assertIn("tests/test_boundary.py", named_tests)
+        self.assertEqual(named_tests - set(self.held), set())
+
+    def test_the_held_test_paths_are_these_and_the_fixtures(self):
+        self.assertEqual(
+            sorted(path for path in self.held if path.startswith(("tests/", "fixtures/"))),
+            [
+                "fixtures/**",
+                "tests/oldest_python.sh",
+                "tests/test_boundary.py",
+                "tests/test_ledgerboard.py",
+                "tests/test_person_text.py",
+                "tests/test_writer_files.py",
+            ],
+        )
 
 
 if __name__ == "__main__":
