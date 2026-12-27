@@ -1494,13 +1494,12 @@ def plan_archive(led: Ledger, tid: str, why: str, *, pr: int | None = None, poin
         superseded_by = tid_of(superseded_by, _names(led))  # a local successor at the ledger's width
     ledger_text, arch = led.texts()
     plan = archive_plan(ledger_text, arch, tid, superseded_by=superseded_by, dropped=dropped, resolve=resolve)
-    kw = {k: v for k, v in (("pr", pr), ("pointer", pointer), ("as_is", as_is or None),
-                            ("superseded_by", plan["successor"]), ("dropped", dropped or None)) if v is not None}
     dst = _join(_join(led.path, LEDGER_ARCHIVE), os.path.basename(path))
     if dst in led.files:  # Ledger.open() refuses two files for one id, so only an overlay() reaches this
         raise Unusable(f"{dst} exists already")
-    out = relink(edit_entry(text, "archive", today=day, why=_why(why), **kw), os.path.dirname(path),
-                 os.path.dirname(dst), {path: dst})
+    archived = edit_entry(text, "archive", today=day, why=_why(why), pr=pr, pointer=pointer, as_is=as_is,
+                          superseded_by=plan["successor"], dropped=dropped)
+    out = relink(archived, os.path.dirname(path), os.path.dirname(dst), {path: dst})
     changes: dict[str, str | None] = {path: None, dst: out}
     for dep in plan["rewire"]:
         p = _join(led.path, dep) if dep.startswith(f"{UNNUMBERED_DIR}/") else led.entry_file(dep)[0]

@@ -33,15 +33,24 @@ import hashlib
 import logging
 import re
 from collections import Counter
-from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
 from dataclasses import replace as _dc_replace
 from datetime import date, datetime, timedelta, timezone
-from typing import Any, NamedTuple
+from typing import Any, Concatenate, NamedTuple, ParamSpec, TypeVar
 
 logger = logging.getLogger("ledgerboard")
+
+# What a decorator of this module passes through: the wrapped function's other parameters, its result and the types of
+# the arguments it reads on the way.
+_P = ParamSpec("_P")
+_R = TypeVar("_R")
+_A = TypeVar("_A")
+_B = TypeVar("_B")
+_C = TypeVar("_C")
+_D = TypeVar("_D")
 
 # ---------------------------------------------------------------------------------------------
 # The ledger
@@ -200,7 +209,7 @@ _NAMES: ContextVar[frozenset[str]] = ContextVar("ledgerboard_prefixes", default=
 
 
 @contextmanager
-def prefixed(names: Iterable[str]):  # noqa: ANN201  [cadence-baseline: ANN201]
+def prefixed(names: Iterable[str]) -> Iterator[None]:
     """Inside it, prose reads a bare id with any of ``names`` as well as ``TD`` (v4.0, SPEC *An entry's id*): a
     board's ``Context``, a title's labels. A caller that holds the ledger passes ``prefixes(ledger)``; one that reads
     a board or an archive alone passes what it read from the ledger. Scopes add up."""
@@ -225,10 +234,10 @@ def _spelled_names(texts: Iterable[str]) -> set[str]:
     return {_prefix_of(e["id"]) for text in texts for e in entries(str(text or ""))}
 
 
-def _tree_scoped(fn):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
+def _tree_scoped(fn: Callable[_P, _R]) -> Callable[_P, _R]:
     """``fn`` run with the prefixes of every ledger among its tree arguments (each a path to text mapping)."""
     @functools.wraps(fn)
-    def run(*args, **kwargs):  # noqa: ANN002, ANN003, ANN202  [cadence-baseline: ANN002, ANN003, ANN202]
+    def run(*args: _P.args, **kwargs: _P.kwargs) -> _R:
         names: set[str] = set()
         for a in (*args[:2], *kwargs.values()):
             if isinstance(a, Mapping):
@@ -252,10 +261,10 @@ def _given_names(entries_by_id: object) -> set[str]:
     return out
 
 
-def _entries_scoped(fn):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
+def _entries_scoped(fn: Callable[Concatenate[_A, _B, _P], _R]) -> Callable[Concatenate[_A, _B, _P], _R]:
     """``fn(item, entries, …)`` run with the prefixes its ``{id: text}`` mapping is spelled with."""
     @functools.wraps(fn)
-    def run(item, entries, *args, **kwargs):  # noqa: ANN001, ANN002, ANN003, ANN202  [cadence-baseline: ANN001, ANN002, ANN003, ANN202]
+    def run(item: _A, entries: _B, *args: _P.args, **kwargs: _P.kwargs) -> _R:
         with prefixed(_given_names(entries)):
             return fn(item, entries, *args, **kwargs)
     return run
@@ -459,7 +468,7 @@ _RUN: ContextVar[_Run | None] = ContextVar("ledgerboard_run", default=None)
 
 
 @contextmanager
-def one_run():  # noqa: ANN201  [cadence-baseline: ANN201]
+def one_run() -> Iterator[None]:
     """One run (SPEC *A run*): one command, or in a long-running process one write. Inside it ``entries()`` parses
     each different text once, and ``check()`` judges once each state it is given: the same ``ledger``, ``archive``,
     ``old``, ``rank_text``, ``today`` and ``resolve`` (the same object, which must answer one item the same way
@@ -5928,7 +5937,11 @@ def _lead(line: str) -> re.Match | None:
     return LEAD_RE.match(line) if STRICT_LEAD_RE.match(line) else None
 
 
-def _entry_sections(body: str) -> list[tuple[str | None, str]]:
+# An entry body's sections, in order: each its lead as written (None for the text before the first) and its text.
+_Sections = list[tuple[str | None, str]]
+
+
+def _entry_sections(body: str) -> _Sections:
     """The body's sections, in order: (the lead as written — the bold run's text, ``Why:`` — or None for
     the text before the first lead; the section's text). A section is a paragraph opening with a lead,
     ``**Name:**`` (``_lead()``; from v4.0 a bold run with no colon inside it opens none), and every paragraph
@@ -6340,7 +6353,7 @@ def _section_key(lead: str) -> str:
     return field_key(lead.strip().rstrip(":"))
 
 
-def _declared_keys(declared_fields) -> set[str]:  # noqa: ANN001  [cadence-baseline: ANN001]
+def _declared_keys(declared_fields: Iterable[object] | None) -> set[str]:
     """The ledger's ``Fields:`` names (``declared()``'s keys, or names as written) as section keys."""
     return {_section_key(str(x)) for x in (declared_fields or ()) if str(x).strip()}
 
@@ -6365,7 +6378,7 @@ def _misplaced_refusal(name: str, key: str) -> str:
     return f"{name} is a header field: use set"
 
 
-def misplaced_names(text: str, declared_fields=()) -> list[tuple[str, str]]:  # noqa: ANN001  [cadence-baseline: ANN001]
+def misplaced_names(text: str, declared_fields: Iterable[object] = ()) -> list[tuple[str, str]]:
     """``check()``'s ``misplaced-name`` (ℹ, v2.8) for one entry: [(field_key, sentence)], once for each
     misplaced section — a body section named ``Title`` or a header name — and each misplaced field, a header
     field named ``Title`` or ``Log``. An entry ``_entry_parts()`` refuses is not read (its own flag says why)."""
@@ -6409,8 +6422,9 @@ def misplaced_names(text: str, declared_fields=()) -> list[tuple[str, str]]:  # 
     return out
 
 
-def entry_text(tid: str, title: str, fields, sections, *, filed: Mapping | None = None,  # noqa: ANN001, C901  [cadence-baseline: ANN001, C901]
-               declared_fields=()) -> str:  # noqa: ANN001  [cadence-baseline: ANN001]
+def entry_text(tid: str, title: str, fields: Mapping[str, object] | Iterable[tuple[str, object]] | None,  # noqa: C901  [cadence-baseline: C901]
+               sections: Mapping[str, str] | Iterable[tuple[str | None, str]] | None, *, filed: Mapping | None = None,
+               declared_fields: Iterable[object] = ()) -> str:
     """A new entry in canonical form: ``## <tid>: <title>``, its ``fields`` ({name: value} or (name,
     value) pairs, one line each; an empty value is left out), then ``sections`` — (name, text) pairs or a {name: text}
     mapping, each written ``**<name>:** <text>``, a whitespace-only line emptied (in a code block
@@ -7276,7 +7290,7 @@ def edit_entry(text: str, action: str, *, today: date | str | None = None, field
                pr: int | None = None, pointer: str | None = None, as_is: bool = False,
                superseded_by: str | None = None, new: str | None = None, old: str | None = None,
                dropped: bool = False, title: str | None = None, remove: bool = False,
-               same_entry: bool = False, declared_fields=None) -> str:  # noqa: ANN001  [cadence-baseline: ANN001]
+               same_entry: bool = False, declared_fields: Iterable[object] | None = None) -> str:
     """One entry's text after ``action`` (``ENTRY_ACTIONS``), in canonical form; raises Refused. The
     edits (SPEC *Ledger entries and their edits*; from v2.4 note, archive and reopen write the Log):
 
@@ -8047,7 +8061,7 @@ def _ask_note(nonce: str) -> str:
 
 
 def ask_gate(text: str, person: str, ask: str, context: str, answers: list[str], lifts: list[str], nonce: str,  # noqa: C901  [cadence-baseline: C901]
-             today: date | str, declared_fields=()) -> str:  # noqa: ANN001  [cadence-baseline: ANN001]
+             today: date | str, declared_fields: Collection[str] = ()) -> str:
     """One open entry's text after a tool asks ``person`` about it (v3.6, SPEC *Ledger entries and their edits*):
     ``decision (<person>)`` added to its Blocked by with every earlier item kept, its Ask, Context, Lifts and Answers
     written in that order (replacing earlier ones, ``answers`` and ``lifts`` joined with `` | ``), and the Log note
@@ -9299,10 +9313,10 @@ def _near_clause(near: Sequence[dict], board: str, ref: str, gate: str) -> tuple
             [[b, i] for i, b in named])
 
 
-def _texts_scoped(fn):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
+def _texts_scoped(fn: Callable[Concatenate[list[str], _P], _R]) -> Callable[Concatenate[Iterable[str], _P], _R]:
     """``sweep()`` run with the prefixes its entry texts are spelled with."""
     @functools.wraps(fn)
-    def run(entries, *args, **kwargs):  # noqa: ANN001, ANN002, ANN003, ANN202  [cadence-baseline: ANN001, ANN002, ANN003, ANN202]
+    def run(entries: Iterable[str], *args: _P.args, **kwargs: _P.kwargs) -> _R:
         texts = [str(t or "") for t in entries]
         with prefixed(_spelled_names(texts)):
             return fn(texts, *args, **kwargs)
@@ -12031,10 +12045,10 @@ LIFT_THE_HOLD = "lift the hold"  # the press that lifts any decision
 STEP_DONE, LOOK_DONE = "done", "works"  # the answer that lifts a step with no answers, and a look
 
 
-def _moved_scoped(fn):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
+def _moved_scoped(fn: Callable[Concatenate[_A, _B, _P], _R]) -> Callable[Concatenate[_A, _B, _P], _R]:
     """``fn(text, ledger, …)`` run with the prefixes the entry and the ledger are spelled with."""
     @functools.wraps(fn)
-    def run(text, ledger, *args, **kwargs):  # noqa: ANN001, ANN002, ANN003, ANN202  [cadence-baseline: ANN001, ANN002, ANN003, ANN202]
+    def run(text: _A, ledger: _B, *args: _P.args, **kwargs: _P.kwargs) -> _R:
         names = _spelled_names([t for t in (text,) if isinstance(t, str)])
         if isinstance(ledger, str):
             names |= set(prefixes(ledger))
@@ -12281,7 +12295,7 @@ def covered_writes(before: str, ledger: str, after: str, parts: Sequence[str], *
     return changed, released
 
 
-def _rewritten(text: str, what: str, fields: Mapping[str, str | None], change,  # noqa: ANN001  [cadence-baseline: ANN001]
+def _rewritten(text: str, what: str, fields: Mapping[str, str | None], change: Callable[[_Sections], _Sections] | None,
                lines: list[str | tuple[str, str]], day: str) -> str:
     """The entry with ``fields`` set (None removes one; a ``Blocked by`` keeps its comments, after its items),
     its sections ``change()``d and ``lines`` appended to its Log in their order, each dated ``day``, or with its own
@@ -12406,7 +12420,7 @@ def _write_gate(text: str, ledger: str, kind: str, person: str, written: Mapping
     names = dict(GATE_SECTIONS)
     new = [(f"{names[k]}:", f"**{names[k]}:** {written[k]}") for k, _ in GATE_SECTIONS if written.get(k)]
 
-    def change(sections):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
+    def change(sections: _Sections) -> _Sections:
         gone = [i for i, (lead, _) in enumerate(sections) if lead is not None and _section_key(lead) in drop]
         kept = [s for i, s in enumerate(sections) if i not in gone]
         at = gone[0] if gone else _section_place(kept)
@@ -12982,13 +12996,13 @@ def _hidden_note(item: BoardItem, day: str) -> list[tuple[str, str]]:
     return [(day, f"the board hid this until {item.hide_until.isoformat()}")] if item.hide_until else []
 
 
-def _with_sections(new: Mapping[str, str]):  # noqa: ANN202  [cadence-baseline: ANN202]
+def _with_sections(new: Mapping[str, str]) -> Callable[[_Sections], _Sections]:
     """A change of ``_rewritten()`` that writes the gate sections ``new`` ({key: words}), each in the place of the
     one the entry has, else in the gate writers' order among those it has, else where ``edit`` adds a section."""
     names = dict(GATE_SECTIONS)
     order = [k for k, _ in GATE_SECTIONS]
 
-    def change(sections):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
+    def change(sections: _Sections) -> _Sections:
         sections = list(sections)
         for key in sorted(new, key=order.index):
             made = (f"{names[key]}:", f"**{names[key]}:** {new[key]}")
@@ -13311,12 +13325,14 @@ def _lifted_on(text: str, gate: str, since: date | None) -> str | None:
                  and _gate_key(r["gate"]) == _gate_key(gate) and r["date"] >= since.isoformat()), None)
 
 
-def _ledger_prefixed(fn):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
+def _ledger_prefixed(
+        fn: Callable[Concatenate[_A, _B, _C, _D, str, _P], _R]) -> Callable[Concatenate[_A, _B, _C, _D, str, _P], _R]:
     """``fn(…, ledger, …)``, the ledger's text its fifth argument, run with the ledger's prefixes."""
     @functools.wraps(fn)
-    def run(items, closed, entry_texts, archived, ledger, **kwargs):  # noqa: ANN001, ANN003, ANN202  [cadence-baseline: ANN001, ANN003, ANN202]
+    def run(items: _A, closed: _B, entry_texts: _C, archived: _D, ledger: str, *args: _P.args,
+            **kwargs: _P.kwargs) -> _R:
         with prefixed(prefixes(ledger)):
-            return fn(items, closed, entry_texts, archived, ledger, **kwargs)
+            return fn(items, closed, entry_texts, archived, ledger, *args, **kwargs)
     return run
 
 
