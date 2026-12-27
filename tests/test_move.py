@@ -482,6 +482,23 @@ class Written(unittest.TestCase):
                       "The board item asked: Did it come up?\n"
                       "Moved from board item 2026-01-05-00000001\n", text)
 
+    def test_only_a_looks_plain_fixed_answers_go_unwritten(self):
+        for name, kind, answers in (
+                ("a step with the look's labels", "act", "Works | Not right: <what>"),
+                ("a look with other answers", "look", "Fine | Broken"),
+                ("a look with a consequence", "look", "Works — I close it | Not right: <what>")):
+            with self.subTest(name), tempfile.TemporaryDirectory() as d:
+                os.chdir(d)
+                text = self.written("TD-011", board_item("Deploy the worker.", f"**Kind:** {kind}",
+                                                         f"**Answers:** {answers}"), ids=["TD-11"])
+                self.assertIn(f"**Context:** The board offered: {answers}\n", text)
+                os.chdir("/")
+
+    def test_a_step_keeps_a_lifts_of_works(self):
+        text = self.written("TD-011", board_item("Deploy the worker.", "**Kind:** act", "**Lifts:** Works"),
+                            ids=["TD-11"])
+        self.assertIn("**Context:** The board item's Lifts: Works\n", text)
+
     def test_a_step_on_an_entry_keeps_the_answers_and_question(self):
         text = self.written("TD-001", board_item(
             "Deploy the worker.", "**Kind:** act", "**Context:** TD-1",
