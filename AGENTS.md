@@ -117,6 +117,10 @@ basedpyright (1.40.2 or later, on PATH: `pip install 'basedpyright>=1.40.2'`). T
 repos share one pool of Actions minutes, so `.github/workflows/ci.yml` runs only on a fork's PR (its
 code then runs in GitHub's sandbox, not on a machine), on a release tag and by hand.
 
+A PR that changes only ledger entries, the rank and the board's item files is checked by a narrower command instead,
+`[precheck-paths]` in the same file: the plans' link test and `ledger.py --check`. A test added outside
+`tests/test_docs.py` that reads one of those files takes it out of the globs, or joins that command.
+
 ## Documentation map
 
 | Need | Where |
