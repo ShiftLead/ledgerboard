@@ -777,6 +777,26 @@ class MoveTakesNoGateOff(unittest.TestCase):
                          ["TD-001 held decision (pat)"])
 
 
+class PartedPart(unittest.TestCase):
+    """What makes an entry ``Part of`` another a part parted from it: the note opening its Why or a Log line."""
+
+    NOTE = "parted from TD-001, which carried two people's gates"
+    WHY = "P" + NOTE[1:] + ": one entry takes one person's."
+
+    def part_of(self, why: str = "Invented.", log: tuple[str, ...] = ()) -> int | None:
+        held = MoveTakesNoGateOff().held(2, fields="**Part of:** TD-001\n", why=why, log=log)
+        return L._parted_part_of(held)
+
+    def test_the_why_alone_or_a_log_line_alone_says_so(self):
+        self.assertEqual(self.part_of(why=self.WHY), 1)
+        self.assertEqual(self.part_of(log=("2026-01-15: " + self.NOTE,)), 1)
+
+    def test_a_note_that_opens_no_line_makes_no_part(self):
+        self.assertIsNone(self.part_of())
+        self.assertIsNone(self.part_of(why=f"It was {self.NOTE}."))
+        self.assertIsNone(self.part_of(log=(f"2026-01-15: asked whether it was {self.NOTE}",)))
+
+
 class UnreadBoardFiles(unittest.TestCase):
     """Which files of a board directory count as unread items (TD-467)."""
 
