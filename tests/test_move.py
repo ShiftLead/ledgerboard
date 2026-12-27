@@ -624,6 +624,34 @@ class Written(unittest.TestCase):
                             open_entry("TD-001", answers=OFFERED))
         self.assertNotIn("The board item offered", text)
 
+    # a label holding a bar, as `Answers` and `Lifts` write it, through each writer of a `Lifts` value a move uses
+    BARRED = "**Answers:** Red \\| blue — I paint it | Hold — I wait"
+
+    def assert_the_bar_is_read_back(self, text, labels, lifts):
+        got = L.entry_answers(text) or {"answers": [], "lifts": None}
+        self.assertEqual(([L.split_answer(a)[0] for a in got["answers"]], got["lifts"]), (labels, lifts), text)
+
+    def test_a_bar_in_a_label_stays_in_it_on_the_answers_an_entry_takes_from_an_item(self):
+        text = self.written("TD-001", self.question(self.BARRED), open_entry("TD-001", answers=""))
+        self.assert_the_bar_is_read_back(text, ["Red | blue", "Hold"], ["Red | blue", "Hold"])
+
+    def test_a_bar_in_a_label_stays_in_it_on_the_lifts_added_to_an_entrys_answers(self):
+        answers = "**Answers:** Go — I ship it | Red \\| blue — I paint it"
+        text = self.written("TD-001", self.question(answers, "**Lifts:** Red \\| blue"),
+                            open_entry("TD-001", answers=answers + "\n\n"))
+        self.assert_the_bar_is_read_back(text, ["Go", "Red | blue"], ["Red | blue"])
+
+    def test_a_bar_in_a_label_stays_in_it_on_the_lifts_of_a_parted_entry(self):
+        Path("ledger").mkdir()
+        Path("ledger/README.md").write_text("# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\n", "utf-8")
+        Path("ledger/TD-001.md").write_text(
+            open_entry("TD-001", answers=self.BARRED + "\n\n", gate="decision (Pat), decision (Robin)"), "utf-8")
+        code, got = self.run_writer("migrate-body", "--ledger", "ledger", "--today", "2026-01-15", "--id", "TD-11",
+                                    "--json")
+        self.assertEqual(code, 0, got)
+        self.assert_the_bar_is_read_back(Path("ledger/TD-011.md").read_text("utf-8"), ["Red | blue", "Hold"],
+                                         ["Red | blue", "Hold"])
+
     def test_a_part_named_in_another_repo_is_not_covered(self):
         text = self.written(
             "TD-001", self.question("**Answers:** Go (default) — I ship it | Hold: <why> — I wait",
