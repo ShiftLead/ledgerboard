@@ -731,12 +731,15 @@ def v2_files(d: Path) -> dict[str, str]:
 def ledger_case(L: ModuleType, md: Path, texts: tuple[str, str, str | None] | None = None) -> dict:
     text, archive, rank_text = texts or v1_texts(md)
     res = md.with_name(md.stem + ".resolve.json")
-    table = json.loads(res.read_text(encoding="utf-8")) if res.exists() else {}
+    # typed, so the checker holds resolve()'s hint to what a case's file may say: a list, or a mapping
+    table: dict[str, list[str] | dict[str, str | list[str]]] = (
+        json.loads(res.read_text(encoding="utf-8")) if res.exists() else {})
 
-    def resolve(item: str) -> tuple[str, ...] | dict[str, str | None]:
+    def resolve(item: str) -> tuple[str, ...] | dict[str, str | list[str]]:
         if item not in table:
             return ("unresolved", f"{item} is not in the fixture's resolver")
-        return table[item] if isinstance(table[item], dict) else tuple(table[item])  # v2.4: a mapping carries the Status
+        got = table[item]
+        return got if isinstance(got, dict) else tuple(got)  # v2.4: a mapping carries the Status
     p = L.pickable(text, archive, resolve, rank_text=rank_text, today=TODAY)
     return {"entries": p["entries"], "pickable": [e["id"] for e in p["pickable"]],
             "blocked": [e["id"] for e in p["blocked"]], "flags": p["flag_recs"],
