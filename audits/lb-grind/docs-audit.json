@@ -7,10 +7,12 @@
   "reason": "Filed TD-526, TD-527: two documentation gaps over the range up to e8158d03; fact-check posted on #921."
  },
  "filing": 921,
- "filing_head": "46593d2cc8e73c495ffa14400eff9078b9b27f8a",
- "filing_merge": {
-  "since": "2026-12-27T02:56:26Z"
+ "filing_gate": {
+  "at": "2026-12-27T03:56:27Z",
+  "outcome": "unread",
+  "reason": "no reading for an hour: the merge gate gave no reading"
  },
+ "filing_head": "46593d2cc8e73c495ffa14400eff9078b9b27f8a",
  "handed": [
   {
    "pr": 896,
