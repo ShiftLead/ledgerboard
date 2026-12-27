@@ -108,6 +108,18 @@ class GateReading(unittest.TestCase):
         self.assertEqual(L.person_gate(top)["covers"], [])
         self.assertEqual(L.covered_parts(top, ledger(), [part]), [])
 
+    def test_a_covers_list_ends_with_its_line(self):
+        body = "\n**Ask:** Build it?\n\n**Covers:** TD-002, TD-003\nTD-004\n"
+        top = self.held(body, gate="decision (pat)")
+        parts = [entry(n, "**Part of:** TD-001\n**Blocked by:** decision (pat)\n") for n in (2, 3, 4)]
+        self.assertEqual(L.person_gate(top)["covers"], ["TD-002", "TD-003"])
+        self.assertEqual(L.covered_parts(top, ledger(), parts), ["TD-002", "TD-003"])
+
+    def test_a_renumber_rewrites_a_covers_list_that_names_the_entry_twice(self):
+        top = self.held("\n**Ask:** Build it?\n\n**Covers:** TD-3, TD-003\n", gate="decision (pat)")
+        self.assertIn("**Covers:** TD-130, TD-130\n",
+                      L.edit_entry(top, "rename_ref", old="TD-3", new="TD-130", same_entry=True))
+
     def test_every_reader_of_a_covers_list_takes_the_one_split(self):  # TD-478
         def semicolons(words):
             out, at = [], 0
