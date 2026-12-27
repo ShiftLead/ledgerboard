@@ -5,82 +5,16 @@
  "object": "893",
  "team": "lb-grind",
  "flow": null,
- "stage": "protected-read",
- "holder": null,
- "branch": "audit-tests-2026-12-26",
- "pr": 893,
- "entered_at": "2026-12-27T22:13:19Z",
- "counts": {
-  "build:work-pushed": 2,
-  "review:changes-wanted": 1,
-  "review:ship": 1
- },
- "moves": 4,
- "offers": 0,
+ "stage": null,
+ "holder": "ao-ledgerboard-job-pr-893",
+ "branch": null,
+ "pr": null,
+ "entered_at": "2026-12-26T15:31:14Z",
+ "counts": {},
+ "moves": 0,
+ "offers": 1,
  "waits": null,
- "verdicts": {
-  "review": {
-   "head": "5fa43d030c8202ef224852ebc48523a10558530e",
-   "stage": "review",
-   "outcome": "ship"
-  },
-  "protected-read": {
-   "head": "5fa43d030c8202ef224852ebc48523a10558530e",
-   "passed": true
-  }
- },
- "history": [
-  {
-   "from": "build",
-   "outcome": "work-pushed",
-   "reason": "",
-   "by": "ao-ledgerboard-job-pr-893",
-   "to": "review",
-   "head": "a3d71f5d5639ae0bdf81f7a30c9c3f763b850723",
-   "at": "2026-12-27T20:33:14Z"
-  },
-  {
-   "from": "review",
-   "outcome": "changes-wanted",
-   "reason": "Read at a3d71f5d. One title is false; the rest of the filing holds. 1. build-changing: TD-505's title says a move \"leaves a note or a stopped-seat line alone when its closing date cannot be read\". The code closes the stopped-seat line: take_board() (ledgerboard/__init__.py:13409-13411) marks it `machine` and closes it. I ran take-board on a board with a note and a stopped-seat line, each with an unread Closed: the note stayed, and the line was archived with its Closed written over. SPEC (Moving a repo) and the entry's own second finding, Fix and Done when also say it is closed. The 2026-12-26 retitle fixed the note half and broke this half. What is true of both is that neither is listed for the session, e.g. \"No test holds that a move does not hand the session a note or a stopped-seat line whose closing date cannot be read\". 2. minor: the line numbers in all five entries' Findings are those of 66046c34, and no entry says so. At this head they are: 12894 -> 12921, 12904 -> 12931, 13054 -> 13106, 13055 -> 13107, 13363 -> 13416, 10343 -> 10357, and ledger.py:3081 -> 3096. The functions named are right, so a builder still finds the place. Checked: all ten changes the findings name, applied across three scratch copies, each pass the full suite (992 tests) and the fixtures (633), so none is held by a test. For TD-507, a renumbered entry lacking one of two gate Log lines is accepted by uncovered_decisions() as it is, is refused with gate-no-sentence and gate-no-lift once the match is removed, and is flagged tripwire-move on the move either way, as the entry says.",
-   "by": "ao-ledgerboard-review-job-pr-893",
-   "to": "build",
-   "head": "a3d71f5d5639ae0bdf81f7a30c9c3f763b850723",
-   "at": "2026-12-27T20:45:04Z"
-  },
-  {
-   "from": "build",
-   "outcome": "work-pushed",
-   "reason": "",
-   "by": "ao-ledgerboard-job-pr-893",
-   "to": "review",
-   "head": "5fa43d030c8202ef224852ebc48523a10558530e",
-   "at": "2026-12-27T21:58:04Z"
-  },
-  {
-   "from": "review",
-   "outcome": "ship",
-   "reason": "Read at 5fa43d03, against main at f5b76014. Both findings of the last review are fixed: TD-505's title is now true of both lines, and the line numbers are those of 2c9a906e, which each entry says. Each of the ten changes the findings name was applied alone to main at f5b76014 (which has #942's edits to the package); each still passes all 996 tests and the fixtures, so TD-503 to TD-507 still hold. Two control breaks in the same functions did fail. ledger.py --check on the merged tree: 0 errors.",
-   "by": "ao-ledgerboard-review-job-pr-893",
-   "to": "protected-read",
-   "head": "5fa43d030c8202ef224852ebc48523a10558530e",
-   "at": "2026-12-27T22:12:43Z"
-  },
-  {
-   "from": "protected-read",
-   "outcome": "ship",
-   "reason": "passed: nothing for this stage to read",
-   "by": "home",
-   "to": "merge",
-   "head": "5fa43d030c8202ef224852ebc48523a10558530e",
-   "at": "2026-12-27T22:13:19Z"
-  }
- ],
- "closed_at": "2026-12-27T22:14:21Z",
- "merging": {
-  "head": "5fa43d030c8202ef224852ebc48523a10558530e",
-  "stage": "protected-read",
-  "outcome": "ship"
- },
- "closed_holder": null
+ "verdicts": {},
+ "history": [],
+ "closed_at": null
 }
