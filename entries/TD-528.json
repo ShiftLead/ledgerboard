@@ -2,22 +2,29 @@
  "id": "TD-528",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-528",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-528",
  "pr": 935,
- "entered_at": "2026-12-27T08:21:28Z",
+ "entered_at": "2026-12-27T08:23:42Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:changes-wanted": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "3e9cacb9c71d3b34f2c3e0d4e2fa93c38f425e72",
+   "stage": "review",
+   "outcome": "changes-wanted"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
    },
    "at": "2026-12-27T08:21:28Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Read at 3e9cacb9. 1. build-changing: docs/ledger/TD-533.md:14 (the Fix) tells the next session to compare the trees with `ledgerboard.ledger.moved_since()`. That name does not exist: the function is `ledgerboard.moved_since()` (ledgerboard/__init__.py:13756), and `hasattr(ledgerboard.ledger, 'moved_since')` is False both here and by a search of the package at the new pin. Followed as written, the check after the merge stops on an AttributeError. Change the name to `ledgerboard.moved_since()`; nothing else in the entry need change. 2. minor: docs/user_attention/README.md, last sentence, says the sweep stamps 'are in' the ledger's README.md. Neither README holds a Swept: or Swept-deep: line, at the base or at the head. Say that they go there. Checked and right: TD-493 is the one item that was open; its question, answers, Lifts and due day are the board item's word for word, its Recommended and Otherwise are carried over, and the entry's own Context covers the item's four points. take-board run again exits 0 with 'the board holds notes alone', and changes nothing. ledger.py --check --since a48622f2 gives 0 errors. The commands and flags the edited pages name exist at the new pin. No live page still sends a question to the board. cadence/precheck is green on this head, so I did not run the suite again. In check_cadence.py --pr 935 only the review row fails, for want of this review.",
+   "by": "ao-ledgerboard-review-td-528",
+   "to": "build",
+   "head": "3e9cacb9c71d3b34f2c3e0d4e2fa93c38f425e72",
+   "findings": {
+    "all": 2,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-528",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-27T08:21:47Z",
+    "ended": "2026-12-27T08:23:42Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 260888,
+      "cache_write": 78924,
+      "input": 10,
+      "output": 4533,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.7743
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
+   },
+   "at": "2026-12-27T08:23:42Z"
   }
  ],
  "intent": null,
