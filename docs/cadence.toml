@@ -58,9 +58,10 @@ ref = "9ca49ad4a1be1cc5244c378616df07402fc2f864"
 
 # The recommended lint rules (cadence.md §4.12.13), taken on 2026-12-26. `agent-cadence run lint.py`
 # runs them, first in `precheck`, and the faults there were are recorded on their lines, so only a new one fails.
-# The style and format tiers are later steps of the clean-up (§4.12.14). The type checker needs basedpyright, which
-# is not installed where the precheck runs. The table stays below every top-level key.
+# The style and format tiers are later steps of the clean-up (§4.12.14). The type checker is basedpyright, 1.40.2 or
+# later on PATH where the precheck runs; pyrightconfig.json is its config, and the errors there were are in
+# docs/lint-types.json. The table stays below every top-level key.
 [lint]
 set = "2027-02"
 tiers = "bug, dead, types, complexity"
-type-checker = "off"
+type-checker = "on"

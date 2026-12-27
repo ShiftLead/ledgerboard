@@ -1,7 +1,9 @@
 """The precheck runs the suite and the fixtures on the oldest Python ci.yml names (TD-226): tests/oldest_python.sh
-is in it, names that version, and fails when either check fails or no interpreter is had. The script runs here in
+is in it, names that version, and fails when either check fails or no interpreter is had. The type checker's
+config names it too (pyrightconfig.json). The script runs here in
 a throwaway tree, with a stand-in for uv in its cache that gives this Python: no network, no 3.10 needed."""
 
+import json
 import os
 import re
 import shutil
@@ -31,6 +33,10 @@ class Wiring(unittest.TestCase):
         ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
         versions = re.findall(r'"(\d+\.\d+)"', re.search(r"^ *python: \[(.*)\]$", ci, re.M)[1])
         self.assertEqual(named("oldest"), min(versions, key=lambda v: tuple(map(int, v.split(".")))))
+
+    def test_the_type_checker_judges_by_it(self):
+        config = json.loads((ROOT / "pyrightconfig.json").read_text(encoding="utf-8"))
+        self.assertEqual(config["pythonVersion"], named("oldest"))
 
 
 @unittest.skipUnless(shutil.which("bash"), "needs bash")

@@ -105,7 +105,8 @@ git checkout --detach origin/main && ./release.sh --tag <x.y>   # once it merges
 
 **The merge gate is the local precheck, not GitHub Actions (TD-003):** `docs/cadence.toml`'s `precheck`
 (`agent-cadence run lint.py`, `ruff check .`, the suite and the fixtures, then those last two again on Python 3.10) runs on a PR's head through
-`agent-cadence run precheck.py --pr <n>`, recorded as its `cadence/precheck` status. The account's
+`agent-cadence run precheck.py --pr <n>`, recorded as its `cadence/precheck` status. `lint.py` runs ruff and the type checker
+basedpyright (1.40.2 or later, on PATH: `pip install 'basedpyright>=1.40.2'`). The account's
 repos share one pool of Actions minutes, so `.github/workflows/ci.yml` runs only on a fork's PR (its
 code then runs in GitHub's sandbox, not on a machine), on a release tag and by hand.
 
