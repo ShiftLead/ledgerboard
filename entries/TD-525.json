@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-525",
+ "holder": null,
  "branch": "build-td-525",
  "pr": 931,
  "entered_at": "2026-12-27T05:31:08Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "adc5b08b9c2f31bcec8cca82dd7a7a6b303333f4",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "adc5b08b9c2f31bcec8cca82dd7a7a6b303333f4",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
    },
    "at": "2026-12-27T05:31:08Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at adc5b08b. Checked in a clone: tests/test_put_back.py fails on the new test alone when plan_put_back's pattern is cut to the words alone, and when only its ^ is removed; it passes at the head (63 tests), and the 633 fixtures pass. The full suite was not rerun here: cadence/precheck is recorded as passed on the pull request. The entry's Done when is met, no behaviour changes, and the branch merges cleanly with main. minor: tests/test_put_back.py, the new test does not hold the date in the pattern: loosened to '^- .*moved from board item', all of tests/test_put_back.py still passes, so an undated prose bullet holding the words could come to be read as a Log line. An undated bullet in the test's Context would hold it.",
+   "by": "ao-ledgerboard-protected-read-td-525",
+   "to": "merge",
+   "head": "adc5b08b9c2f31bcec8cca82dd7a7a6b303333f4",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-525",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-27T05:31:27Z",
+    "ended": "2026-12-27T05:33:26Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 241079,
+      "cache_write": 42961,
+      "input": 10,
+      "output": 1755,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.427
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
+   },
+   "at": "2026-12-27T05:33:26Z"
   }
  ],
  "intent": null,
@@ -115,5 +161,10 @@
  },
  "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5",
  "last_step": null,
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "adc5b08b9c2f31bcec8cca82dd7a7a6b303333f4",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
