@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-516",
+ "holder": null,
  "branch": "build-td-516",
  "pr": 918,
  "entered_at": "2026-12-27T02:45:33Z",
@@ -14,7 +14,7 @@
  },
  "moves": 4,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -23,6 +23,11 @@
   "review": {
    "head": "22d9e79ce5f16e77505e682c13ae0a91c9ff77ac",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "22d9e79ce5f16e77505e682c13ae0a91c9ff77ac",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -206,6 +211,47 @@
     "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
    },
    "at": "2026-12-27T02:45:33Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "minor: docs/ledger/TD-517.md's Fix lists line numbers each 3 too low at this head (1024 ... 1303; lint.py --next prints 1027 ... 1306). The codes and counts are right and the markers on the lines still find each fault, so it need not hold the merge. Checked at 22d9e79c: every test module passes, fixtures 633 passed and 0 failed, lint passes with 763 recorded, 41 fewer than the base. Read against the package's signatures and the resolver fixtures, the new hints hold, the list-valued status that blocked the first read included. Only hints, their imports and aliases, and ledger_case's typed table and one local change in the runner. It merges cleanly with main at #919.",
+   "by": "ao-ledgerboard-protected-read-td-516",
+   "to": "merge",
+   "head": "22d9e79ce5f16e77505e682c13ae0a91c9ff77ac",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-516",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-27T02:46:19Z",
+    "ended": "2026-12-27T02:50:15Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 122285,
+      "cache_write": 48784,
+      "input": 6,
+      "output": 1705,
+      "turns": 3,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.4489
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
+   },
+   "at": "2026-12-27T02:50:15Z"
   }
  ],
  "intent": null,
@@ -241,5 +287,10 @@
  },
  "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5",
  "last_step": null,
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "22d9e79ce5f16e77505e682c13ae0a91c9ff77ac",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
