@@ -655,6 +655,28 @@ class OwnerAndExit(unittest.TestCase):
                 self.assertIn(said, spec)
 
 
+class MergeCheck(unittest.TestCase):
+    """What ``uncovered_decisions()`` excuses or passes over (SPEC *The merge check of a moved ledger*)."""
+
+    def test_a_covered_part_needs_a_sentence_for_a_step_that_replaces_its_decision(self):
+        readme = {"docs/ledger/README.md": "# Ledger\n\nLedgerboard: 4\nPeople: Pat\n"}
+        top = open_entry("TD-001", "**Covers:** TD-002\n\n", answers=OFFERED)
+        base = {**readme, "docs/ledger/TD-001.md": top}
+        covered = {**base, "docs/ledger/TD-002.md": open_entry("TD-002", part_of="TD-001")}
+        self.assertEqual(L.uncovered_decisions(base, covered, [], "acme/widgets"), ([], []))
+        stepped = {**base, "docs/ledger/TD-002.md": open_entry("TD-002", part_of="TD-001", gate="step (Pat)")}
+        refused, _ = L.uncovered_decisions(covered, stepped, [], "acme/widgets")
+        self.assertEqual([kind for kind, _ in refused], ["gate-no-sentence"], refused)
+
+    def test_the_pull_request_that_moves_a_repo_may_close_an_item_as_handled(self):
+        base = {"docs/ledger/README.md": "# Ledger\n\nPeople: Pat\n"}
+        head = {"docs/ledger/README.md": "# Ledger\n\nLedgerboard: 4\nMoved from: 0123abc\nPeople: Pat\n",
+                "docs/user_attention/README.md": "# Board\n\nLedgerboard: 3\n",
+                "docs/user_attention/archive/2026-01/2026-01-05-00000001.md": board_item(
+                    "Deploy the worker.", "**Kind:** act", "**Closed:** 2026-01-10 — handled")}
+        self.assertEqual(L.uncovered_decisions(base, head, [], "acme/widgets"), ([], []))
+
+
 class Refusals(unittest.TestCase):
     """``take-board`` is gated as any other write is, and follows a moved item's links (SPEC *Moving a repo*)."""
 
