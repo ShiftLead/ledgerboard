@@ -1,26 +1,14 @@
 {
- "base": "66046c34c142a67b433328f6449c2592653fc307",
- "ended": {
-  "at": "2026-12-26T15:50:07Z",
-  "by": "ao-ledgerboard-audit-lb-grind-tests-audit",
-  "outcome": "findings-filed",
-  "reason": "Filed TD-503, TD-504, TD-505, TD-506, TD-507: changed lines of the merged range that the tests would not notice going wrong."
- },
- "filing": 893,
- "filing_gate": {
-  "at": "2026-12-26T16:50:14Z",
-  "outcome": "unread",
-  "reason": "no reading for an hour: the merge gate gave no reading"
- },
- "filing_head": "32445db3480a0513e55ceec6532c3f21284b7e59",
+ "base": "5ae9c0efd0ea9984a47e9af265c3048ad4dc0a31",
+ "ended": null,
  "handed": [
   {
    "pr": 893,
    "read_from": "5b0564c14123523b139fabcd8b6f59ae5b18caeb"
   }
  ],
- "holder": null,
+ "holder": "ao-ledgerboard-audit-lb-grind-tests-audit",
  "offers": 1,
  "read_from": "66046c34c142a67b433328f6449c2592653fc307",
- "started_at": "2026-12-26T14:55:21Z"
+ "started_at": "2026-12-27T01:13:07Z"
 }
