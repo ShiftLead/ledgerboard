@@ -376,9 +376,14 @@ from collections.abc import Callable
 from datetime import date, datetime, timezone
 from pathlib import Path
 from types import ModuleType
+from typing import TYPE_CHECKING, TypeVar
+
+if TYPE_CHECKING:  # annotations only: at run time the package is the one --module names (load())
+    from ledgerboard import Board, BoardItem
 
 HERE = Path(__file__).resolve().parent
 TODAY = date(2026, 1, 15)  # fixed: the fixtures' dates are inputs, not the run's clock
+T = TypeVar("T")
 
 
 HEADER_RE = re.compile(rb"^# ledgerboard v(\d+)\.(\d+) sha256:([0-9a-f]{64})\n")
@@ -649,7 +654,7 @@ def _check_header(module: Path) -> int:
     return 1 if bad else 0
 
 
-def load(path: Path):  # noqa: ANN201  [cadence-baseline: ANN201]
+def load(path: Path) -> ModuleType:
     """The package at directory `path` (its ``__init__.py``, with relative imports resolved inside it),
     or the module file at `path`."""
     if path.is_dir():
@@ -663,7 +668,7 @@ def load(path: Path):  # noqa: ANN201  [cadence-baseline: ANN201]
     return mod
 
 
-def _refused(fn):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
+def _refused(fn: Callable[[], T]) -> dict[str, T | str]:
     try:
         return {"ok": fn()}
     except Exception as e:  # the module's Refused, by name: a consumer's copy is another class
@@ -680,7 +685,7 @@ def fs_ls(path: str) -> list[str] | None:
                   if c.is_file() or c.is_dir()) if p.is_dir() else None
 
 
-def dict_ls(files: dict[str, str]):  # noqa: ANN201  [cadence-baseline: ANN201]
+def dict_ls(files: dict[str, str]) -> Callable[[str], list[str] | None]:
     """``ls`` over a {relative path: text} mapping ("" is the root), each subdirectory once as ``<name>/``."""
     def ls(path: str) -> list[str] | None:
         pre = f"{path.rstrip('/')}/" if path else ""
@@ -689,12 +694,12 @@ def dict_ls(files: dict[str, str]):  # noqa: ANN201  [cadence-baseline: ANN201]
     return ls
 
 
-def record(L, item) -> dict:  # noqa: ANN001  [cadence-baseline: ANN001]
+def record(L: ModuleType, item: BoardItem) -> dict:
     """An item's record (``item_record()``) and beside it its header fields (``item_fields()``, v3.0)."""
     return {**L.item_record(item, TODAY), "fields": item_fields(item)}
 
 
-def board_read(L, board) -> dict:  # noqa: ANN001  [cadence-baseline: ANN001]
+def board_read(L: ModuleType, board: Board) -> dict:
     """What every reader reads of a ``Board`` (v3.0): its records, open and closed, its people, what needs the
     person (each row by id) and its items' ids (open in the board's order, then closed)."""
     return {"items": [record(L, i) for i in board.items],
@@ -723,12 +728,12 @@ def v2_files(d: Path) -> dict[str, str]:
             for c in sorted(d.rglob("*")) if c.is_file() and c.name != "rank.yml"}
 
 
-def ledger_case(L, md: Path, texts: tuple[str, str, str | None] | None = None) -> dict:  # noqa: ANN001  [cadence-baseline: ANN001]
+def ledger_case(L: ModuleType, md: Path, texts: tuple[str, str, str | None] | None = None) -> dict:
     text, archive, rank_text = texts or v1_texts(md)
     res = md.with_name(md.stem + ".resolve.json")
     table = json.loads(res.read_text(encoding="utf-8")) if res.exists() else {}
 
-    def resolve(item):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
+    def resolve(item: str) -> tuple[str, ...] | dict[str, str | None]:
         if item not in table:
             return ("unresolved", f"{item} is not in the fixture's resolver")
         return table[item] if isinstance(table[item], dict) else tuple(table[item])  # v2.4: a mapping carries the Status
@@ -779,7 +784,7 @@ def compared(got: dict) -> dict:
             "people": got["people"], "needs_you": [[c, d, sorted(ids)] for c, d, ids in groups]}
 
 
-def board_v3_case(L, md: Path) -> dict:  # noqa: ANN001  [cadence-baseline: ANN001]
+def board_v3_case(L: ModuleType, md: Path) -> dict:
     """A v2 board case's split, ``<case>.v3/`` (v3.0): ``split_board()`` of the case's texts must give it file for
     file, and ``load_board()`` of it must read as the case's expected JSON, compared as ``compared()`` says."""
     d = _v3_dir(md)
@@ -793,7 +798,7 @@ def v3_expected(want: dict | None) -> dict | None:
     return None if want is None else dict(compared(want), split_matches_dir=True)
 
 
-def board_split_notes(L, root: Path) -> dict:  # noqa: ANN001  [cadence-baseline: ANN001]
+def board_split_notes(L: ModuleType, root: Path) -> dict:
     """``split_board_notes()`` of each ``fixtures/board/`` case that splits (v3.0), by case name."""
     out = {}
     for md in sorted([*(root / "board").glob("*.md"),
@@ -805,7 +810,7 @@ def board_split_notes(L, root: Path) -> dict:  # noqa: ANN001  [cadence-baseline
     return out
 
 
-def _persisted(L, text: str) -> list[str]:  # noqa: ANN001  [cadence-baseline: ANN001]
+def _persisted(L: ModuleType, text: str) -> list[str]:
     """The hash ShiftLead's ``key()`` persisted for each item line of ``text``: the first 8 hex digits of the
     SHA-256 of ``item_key("- [ ] " + <the line's text>)``."""
     out = []
@@ -816,7 +821,7 @@ def _persisted(L, text: str) -> list[str]:  # noqa: ANN001  [cadence-baseline: A
     return out
 
 
-def board_split_case(L, case: Path) -> dict:  # noqa: ANN001  [cadence-baseline: ANN001]
+def board_split_case(L: ModuleType, case: Path) -> dict:
     """``split_board()`` of a case's ``board.md`` and its optional ``archive.md`` (v3.0): the files, or the
     refusal; ``split_board_notes()`` of them; whether every item line's persisted key is the end of an id."""
     board = fs_read(str(case / "board.md")) or ""
@@ -830,17 +835,17 @@ def board_split_case(L, case: Path) -> dict:  # noqa: ANN001  [cadence-baseline:
             "persisted_keys_found": all(h in ids for h in _persisted(L, board + "\n" + archive))}
 
 
-def board_dir_case(L, case: Path) -> dict:  # noqa: ANN001  [cadence-baseline: ANN001]
+def board_dir_case(L: ModuleType, case: Path) -> dict:
     """A board read through ``load_board()`` (v3.0): ``board/`` (or ``case.json``'s ``path``, relative to the case,
     which need not exist), its ``unreadable`` paths read as None; the Board's form, major, path and problems, its
     reads, ``board_dir_problems()`` and ``version_problem()``; with ``since``, the ids a read with it gives."""
     spec = json.loads((case / "case.json").read_text(encoding="utf-8")) if (case / "case.json").exists() else {}
     unreadable = set(spec.get("unreadable", []))
 
-    def ls(p):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
+    def ls(p: str) -> list[str] | None:
         return fs_ls(str(case / p))
 
-    def read(p):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
+    def read(p: str) -> str | None:
         return None if p in unreadable else fs_read(str(case / p))
     path = spec.get("path", "board")
     board = L.load_board(path, ls, read)
@@ -854,7 +859,7 @@ def board_dir_case(L, case: Path) -> dict:  # noqa: ANN001  [cadence-baseline: A
     return out
 
 
-def edit_cases(L, spec: dict, root: Path = HERE) -> dict:  # noqa: ANN001  [cadence-baseline: ANN001]
+def edit_cases(L: ModuleType, spec: dict, root: Path = HERE) -> dict:
     today = date.fromisoformat(spec["today"])
     out: dict = {"predicates": {}, "versions": []}  # v3.0 retired the v2 line writers' groups
     out["item_keys"] = {ln: L.item_key(ln) for ln in spec.get("item_keys", [])}  # v2.3: Hide until is stripped
@@ -899,16 +904,16 @@ def edit_cases(L, spec: dict, root: Path = HERE) -> dict:  # noqa: ANN001  [cade
     return out
 
 
-def item_fields(item) -> list[list[str]]:  # noqa: ANN001  [cadence-baseline: ANN001]
+def item_fields(item: BoardItem) -> list[list[str]]:
     """A BoardItem's header fields (v3.0), ``BoardItem.fields`` as ``[name, value]`` pairs, in order."""
     return [[n, v] for n, v in item.fields]
 
 
-def item_attrs(item) -> dict:  # noqa: ANN001  [cadence-baseline: ANN001]
+def item_attrs(item: BoardItem) -> dict:
     """The attributes of a BoardItem that ``item/``'s ``parse`` case names (v3.0): each date ``YYYY-MM-DD``, each
     tuple a list (``decided`` ``[label, date]``, ``closed`` ``[date, why]``, ``doer`` ``[kind, name, text]``, each
     reply ``[by, date, words]``), None as null."""
-    def day(d):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
+    def day(d: date | None) -> str | None:
         return d.isoformat() if d is not None else None
     return {"id": item.id, "words": item.words, "kind": item.kind, "added": day(item.added), "due": day(item.due),
             "bad_due": item.bad_due, "fyi_due": item.fyi_due, "hide_until": day(item.hide_until),
@@ -921,7 +926,7 @@ def item_attrs(item) -> dict:  # noqa: ANN001  [cadence-baseline: ANN001]
             "closed": [day(item.closed[0]), item.closed[1]] if item.closed is not None else None}
 
 
-def _raises(fn):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
+def _raises(fn: Callable[[], T]) -> dict[str, T | str]:
     """``{"ok": fn()}``, or ``{"raises": "ValueError"}`` when it raises one (v3.0: an id, a path)."""
     try:
         return {"ok": fn()}
@@ -929,7 +934,7 @@ def _raises(fn):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
         return {"raises": "ValueError"}
 
 
-def item_cases(L, spec: dict) -> dict:  # noqa: ANN001  [cadence-baseline: ANN001]
+def item_cases(L: ModuleType, spec: dict) -> dict:
     """The board's item file (v3.0): ``parse_item()`` of each file at its path, as ``item_attrs()`` and
     ``item_fields()``; ``item_file()`` and ``decided_file()`` of each compose case, and ``item_file_problem()`` of each
     file they write; ``edit_item()`` of each edit; ``item_file_problem()`` and ``canonical_item_file()`` of each file;
@@ -939,11 +944,11 @@ def item_cases(L, spec: dict) -> dict:  # noqa: ANN001  [cadence-baseline: ANN00
         return {"missing": "the module has no parse_item — older than v3.0"}
     today = date.fromisoformat(spec["today"])
 
-    def parsed(c):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
+    def parsed(c: dict) -> dict[str, object] | None:
         it = L.parse_item(c["text"], c["path"])
         return None if it is None else {"attrs": item_attrs(it), "fields": item_fields(it)}
 
-    def compose(c):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
+    def compose(c: dict) -> dict[str, str]:
         if c["fn"] == "item_file":
             kw = {k: c[k] for k in ("kind", "answers", "default", "detail", "hide_until", "lifts", "parts", "doer",
                                     "scope") if k in c}
@@ -953,19 +958,19 @@ def item_cases(L, spec: dict) -> dict:  # noqa: ANN001  [cadence-baseline: ANN00
         return _refused(lambda: L.decided_file(c["title"], c["ref"], c["answers"], c["default"], c["words"],
                                                spec["today"], **by))
 
-    def edit(c):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
+    def edit(c: dict) -> dict[str, str]:
         to = date.fromisoformat(c["to"]) if c.get("to") else None
         return _refused(lambda: L.edit_item(c["text"], c["action"], to=to, answer=c.get("answer"), why=c.get("why"),
                                             reply=c.get("reply"), by=c.get("by"), today=today,
                                             close=bool(c.get("close")),
                                             **({"delegate": c["delegate"]} if "delegate" in c else {})))
-    def board(b):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
+    def board(b: dict | None) -> Board | None:
         return None if b is None else L.load_board(b["path"], dict_ls(b["files"]), b["files"].get)
 
-    def gate(c):  # v3.0 (B2): the gate over Boards; a board read from a file is refused  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
+    def gate(c: dict) -> dict[str, list[list[str]] | str]:  # v3.0 (B2): the gate over Boards; a board read from a file is refused
         return _refused(lambda: [list(p) for p in L.board_problems(board(c["board"]), board(c.get("old")))])
 
-    def strings(c):  # v3.0 (B2): D7's one rule for a string argument; from B5 a v2 string is no item  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
+    def strings(c: dict) -> dict:  # v3.0 (B2): D7's one rule for a string argument; from B5 a v2 string is no item
         ents = c.get("entries", {})
         return {"closes": {lb: _refused(lambda lb=lb: L.closes(c["text"], lb, ents)) for lb in c["labels"]},
                 "parts_problems": L.parts_problems(c["text"], ents)}
@@ -1002,7 +1007,7 @@ def item_cases(L, spec: dict) -> dict:  # noqa: ANN001  [cadence-baseline: ANN00
     }
 
 
-def delegates_cases(L, spec: dict) -> dict:  # noqa: ANN001, C901  [cadence-baseline: ANN001, C901]
+def delegates_cases(L: ModuleType, spec: dict) -> dict:  # noqa: C901  [cadence-baseline: C901]
     """Delegated answers (v3.4): each case one call over boards built from a `README.md` text (``readme``) and item
     files (``items``, by name) — ``board_delegates()``, ``delegates_problems()`` (with an ``old`` board),
     ``delegation_covers()``, ``delegates_changed()``, ``delegate_problem()``, ``board_problems()`` — or
@@ -1010,7 +1015,7 @@ def delegates_cases(L, spec: dict) -> dict:  # noqa: ANN001, C901  [cadence-base
     if not hasattr(L, "board_delegates"):  # a module older than v3.4
         return {"missing": "the module has no board_delegates — older than v3.4"}
 
-    def board(b):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
+    def board(b: dict | None) -> Board | None:
         if b is None:
             return None
         files = {"b/README.md": b["readme"], **{f"b/{n}": t for n, t in b.get("items", {}).items()}}
