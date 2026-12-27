@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "review",
- "holder": null,
+ "holder": "ao-ledgerboard-review-td-523",
  "branch": "build-td-523",
  "pr": 925,
  "entered_at": "2026-12-27T03:56:55Z",
@@ -11,7 +11,7 @@
   "build:work-pushed": 1
  },
  "moves": 1,
- "offers": 0,
+ "offers": 1,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -61,7 +61,8 @@
  "closed_at": null,
  "sent_back": 0,
  "spent_before": {
-  "ao-ledgerboard-build-td-523": {}
+  "ao-ledgerboard-build-td-523": {},
+  "ao-ledgerboard-review-td-523": {}
  },
  "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5",
  "last_step": null,
