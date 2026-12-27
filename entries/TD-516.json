@@ -2,17 +2,18 @@
  "id": "TD-516",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-516",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-516",
  "pr": 918,
- "entered_at": "2026-12-27T02:39:51Z",
+ "entered_at": "2026-12-27T02:45:33Z",
  "counts": {
   "build:work-pushed": 2,
-  "review:changes-wanted": 1
+  "review:changes-wanted": 1,
+  "review:ship": 1
  },
- "moves": 3,
- "offers": 1,
+ "moves": 4,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -20,9 +21,9 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "1a003c92539cbb4f54ae6eb16edecf882558c39e",
+   "head": "22d9e79ce5f16e77505e682c13ae0a91c9ff77ac",
    "stage": "review",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -152,6 +153,59 @@
     "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
    },
    "at": "2026-12-27T02:39:51Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "minor: docs/ledger/TD-517.md's Fix lists line numbers that are each 3 too low at this head (it says 1024, 1049 \u2026 1303; lint.py --next prints 1027, 1052 \u2026 1306). The last commit added 3 lines to fixtures/run.py and corrected the entry's fault count but not its lines. The codes and counts are right and the cadence-baseline markers still find each fault, so it need not hold the merge. Checked at 22d9e79c: the suite passes, fixtures 633 passed and 0 failed, lint passes with 763 recorded against 804 on the base (41 fewer, as the PR says), and a traced fixtures run found no argument or return value that contradicts a hint this change adds.",
+   "by": "ao-ledgerboard-review-td-516",
+   "to": "protected-read",
+   "head": "22d9e79ce5f16e77505e682c13ae0a91c9ff77ac",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-516",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-27T02:40:06Z",
+    "ended": "2026-12-27T02:45:33Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 272412,
+      "cache_write": 55271,
+      "input": 10,
+      "output": 4530,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.5873
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-6": {
+      "input": 12,
+      "output": 5940,
+      "cache_read": 366755,
+      "cache_write": 68787,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.7425
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
+   },
+   "at": "2026-12-27T02:45:33Z"
   }
  ],
  "intent": null,
