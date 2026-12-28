@@ -40,6 +40,7 @@ class Case(unittest.TestCase):
             try:
                 code = W.main([*argv, "--ledger", str(self.dir), "--today", DAY])
             except SystemExit as e:
+                assert isinstance(e.code, int), e.code  # argparse exits with a number
                 code = e.code
         return code, err.getvalue()
 

@@ -29,6 +29,11 @@ def item(words, *, context="", more="", added="2026-01-05"):
     return f"## {words}\n\n**Added:** {added}\n{ctx}{more}"
 
 
+def under_docs(tree: dict[str, str]) -> dict[str, str]:
+    """``tree`` with each path under ``docs/``, where a repo keeps them."""
+    return {f"docs/{k}": v for k, v in tree.items()}
+
+
 def files(root):
     return {str(p.relative_to(root)): p.read_text() for p in sorted([*root.rglob("*.md"), *root.rglob("*.yml")])}
 
@@ -149,7 +154,7 @@ class PutBack(Repo):
                 ("added", without, self.THEN),
                 ("gone", self.THEN, without)):
             with self.subTest(change=change, open_=then is self.THEN):
-                got = moved_since(*({f"docs/{k}": v for k, v in t.items()} for t in (then, now)))
+                got = moved_since(under_docs(then), under_docs(now))
                 self.assertEqual(got, [{"what": "entry", "id": "TD-001", "change": change}])
 
     def test_an_item_on_one_side_alone_still_has_its_entry_compared(self):
@@ -158,7 +163,7 @@ class PutBack(Repo):
         asked = {name: item("Check the import ran.", context="TD-002")}
         for change, then, now in (("added", self.THEN, {**other, **asked}), ("gone", {**self.THEN, **asked}, other)):
             with self.subTest(item=change):
-                got = moved_since(*({f"docs/{k}": v for k, v in t.items()} for t in (then, now)))
+                got = moved_since(under_docs(then), under_docs(now))
                 self.assertEqual(got, [{"what": "item", "id": iid, "change": change},
                                        {"what": "entry", "id": "TD-002", "change": "changed"}])
 

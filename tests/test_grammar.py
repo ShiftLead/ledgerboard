@@ -56,6 +56,7 @@ def ebnf(spec: str) -> dict[str, str]:
                 assert name not in prods, f"{name} is defined twice"
                 prods[name] = m.group(2)
             elif line.strip():
+                assert name is not None, f"{line!r} stands before the first production"
                 prods[name] += " " + line.strip()
     return prods
 
@@ -82,7 +83,9 @@ def regex(prods: dict[str, str], start: str) -> str:
                 elif m.group("cls"):
                     out.append(_cls(m.group("cls")[1:-1]))
                 elif m.group("hex"):
-                    out.append(_cp(re.match(r"#x[0-9A-Fa-f]+", m.group("hex"))))
+                    point = re.match(r"#x[0-9A-Fa-f]+", m.group("hex"))
+                    assert point, f"{name}: {m.group('hex')} is no code point"
+                    out.append(_cp(point))
                 elif m.group("name"):
                     assert m.group("name") in prods, f"{name} uses {m.group('name')}, which is not defined"
                     out.append("(?:" + rhs(m.group("name"), stack + (name,)) + ")")
@@ -152,15 +155,18 @@ class Grammar(unittest.TestCase):
         def named(prose: str) -> set[str]:
             return set(re.findall(r"`([A-Za-z][\w-]*)`", prose)) & set(self.prods)
 
-        para = re.search(r"^\*\*The fixtures are the authority\*\*.*?(?=\n\n)", spec, re.M | re.S).group(0)
+        found = re.search(r"^\*\*The fixtures are the authority\*\*.*?(?=\n\n)", spec, re.M | re.S)
+        assert found, "SPEC has no paragraph on the fixtures' authority"
+        para = found.group(0)
         self.assertLessEqual(named(para) - V2_READ_ONLY, covered, "a production the appendix calls checked has fixtures")
         for start in sorted(V2_READ_ONLY):
             with self.subTest(start=start):
                 opening = " ".join(para.split())
                 self.assertRegex(opening, rf"\(`{start}`[^)]*\) has no fixtures")
                 self.assertRegex(opening, rf"productions only `{start}` uses are a description no fixture checks")
-                note, block = re.search(rf"\n### [^\n]*\n((?:(?!\n#|```).)*)```ebnf\n({start}\s+::=.*?)```",
-                                        spec, re.S).groups()
+                section = re.search(rf"\n### [^\n]*\n((?:(?!\n#|```).)*)```ebnf\n({start}\s+::=.*?)```", spec, re.S)
+                assert section, f"SPEC has no section defining {start}"
+                note, block = section.groups()
                 self.assertIn(f"No fixture checks the productions only `{start}` uses", " ".join(note.split()))
                 defined = set(ebnf(f"```ebnf\n{block}```\n"))
                 self.assertEqual(named(note) - {start}, defined & covered,

@@ -9,11 +9,11 @@ PATH = "docs/ledger/TD-001.md"
 BASE = {"docs/ledger/README.md": "# Ledger\n\nLedgerboard: 2\n", PATH: ENTRY}
 
 
-def verdict(n: int = 1, day: str = "2026-01-15", merged: str = "2026-01-15",
+def verdict(n: int = 1, day: str = "2026-01-15", merged: str | None = "2026-01-15",
             commits: object = 1) -> dict:
     head = {**BASE, PATH: L.lift_gate(ENTRY, "until 2026-01-10", "host", today=day)}
-    return L.sweep_lifts_verdict(BASE, head, [PATH], L.sweep_subject("2026-01-15", n), commits, "2026-01-15",
-                                 merged, "acme/widgets")
+    return L.sweep_lifts_verdict(BASE, head, [PATH], L.sweep_subject("2026-01-15", n), commits,  # pyright: ignore[reportArgumentType] a test passes what is no count
+                                 "2026-01-15", merged, "acme/widgets")
 
 
 class SweepLifts(unittest.TestCase):

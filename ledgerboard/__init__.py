@@ -3762,7 +3762,7 @@ def sweep_subject(day: date | datetime | str, n: int) -> str:
     return f"ledger: gate sweep {d} — {n} gate{'' if n == 1 else 's'} lifted"
 
 
-def sweep_subject_parts(line: str) -> dict | None:
+def sweep_subject_parts(line: str | None) -> dict | None:
     """A gate sweep's commit subject read back (v4.0): ``{day, n}``, the day as written and ``n`` an int, or
     None for any other line, a day that is none of the calendar included."""
     m = SWEEP_SUBJECT_RE.fullmatch(line) if isinstance(line, str) else None
@@ -3825,7 +3825,7 @@ def person_subject(tool: str, action: str, args: Sequence[str], session: str | N
     return f"{tool}: person {action} {' '.join(args)} (session {name})"
 
 
-def person_subject_parts(line: str) -> dict | None:
+def person_subject_parts(line: str | None) -> dict | None:
     """A person_subject() read back (v4.0): ``{tool, action, args, session}``, ``args`` a list, the rest as written,
     or None for any other line."""
     m = PERSON_SUBJECT_RE.fullmatch(line) if isinstance(line, str) else None
@@ -13808,7 +13808,7 @@ def moved_from(ledger: str) -> str | None:
     return _line_value(_ledger_preamble(ledger), MOVED_FROM_LINE) or None
 
 
-def write_moved_from(readme: str, commit: str) -> str:
+def write_moved_from(readme: str, commit: str | None) -> str:
     """A ledger's ``README.md`` with ``Moved from: <commit>``, in the place of the line it has."""
     if not MOVED_FROM_RE.fullmatch(commit or ""):
         raise Refused(f"a commit is 7 to 64 hex digits, lower case, not {commit!r}")
