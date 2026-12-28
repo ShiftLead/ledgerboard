@@ -1,65 +1,53 @@
 {
- "base": "fa176130d918c8ec6bf66cb5fb18c71cb4d7f259",
- "ended": {
-  "at": "2026-12-27T00:46:24Z",
-  "by": "ao-ledgerboard-audit-lb-grind-code-audit",
-  "outcome": "findings-filed",
-  "reason": "TD-514, TD-515"
- },
- "filing": 913,
- "filing_gate": {
-  "at": "2026-12-27T01:47:16Z",
-  "outcome": "unread",
-  "reason": "no reading for an hour: the merge gate gave no reading"
- },
- "filing_head": "c4294ef643063b99e069cc46ab52cf7414b94922",
- "holder": null,
+ "base": "83501b9b5b299a44e87dffea831b96875a52dabd",
+ "ended": null,
+ "holder": "ao-ledgerboard-audit-lb-grind-code-audit",
  "offers": 1,
  "read_from": "fa176130d918c8ec6bf66cb5fb18c71cb4d7f259",
  "size": {
-  "base": "fa176130d918c8ec6bf66cb5fb18c71cb4d7f259",
-  "day": "2026-12-27",
+  "base": "83501b9b5b299a44e87dffea831b96875a52dabd",
+  "day": "2026-12-28",
   "grew": [
    {
-    "by": 4710,
-    "lines": 14028,
+    "by": 4855,
+    "lines": 14173,
     "new": false,
     "path": "ledgerboard/__init__.py"
    },
    {
-    "by": 1818,
-    "lines": 3280,
+    "by": 1788,
+    "lines": 3250,
     "new": false,
     "path": "ledgerboard/ledger.py"
    },
    {
-    "by": 477,
-    "lines": 2146,
+    "by": 487,
+    "lines": 2156,
     "new": false,
     "path": "fixtures/run.py"
    },
    {
-    "by": 221,
-    "lines": 1285,
+    "by": 230,
+    "lines": 1294,
     "new": false,
     "path": "ledgerboard/board.py"
    }
   ],
   "largest": [
    {
-    "lines": 14028,
+    "lines": 14173,
     "path": "ledgerboard/__init__.py"
    },
    {
-    "lines": 3280,
+    "lines": 3250,
     "path": "ledgerboard/ledger.py"
    },
    {
-    "lines": 2146,
+    "lines": 2156,
     "path": "fixtures/run.py"
    },
    {
-    "lines": 1285,
+    "lines": 1294,
     "path": "ledgerboard/board.py"
    },
    {
@@ -71,52 +59,52 @@
     "path": "fixtures/verdict/cases/lift-a path outside the board and the ledger/head/src/app.py"
    }
   ],
-  "read_from": "9858effb6c2dea4815b119bd2ecb319412e025eb",
+  "read_from": "fa176130d918c8ec6bf66cb5fb18c71cb4d7f259",
   "run": {
    "source": {
-    "added": 579,
-    "removed": 372
+    "added": 460,
+    "removed": 326
    },
    "tests": {
-    "added": 895,
-    "removed": 35
+    "added": 558,
+    "removed": 46
    }
   },
   "since": "f030a500fd9018d1b685071a63d427678d385f4a",
   "source": {
-   "added": 8210,
-   "now": 20802,
-   "removed": 984,
+   "added": 8436,
+   "now": 20936,
+   "removed": 1076,
    "then": 13576
   },
   "tests": {
-   "added": 8589,
-   "now": 12206,
-   "removed": 165,
+   "added": 9116,
+   "now": 12718,
+   "removed": 180,
    "then": 3782
   },
   "touched": [
    {
-    "lines": 14028,
-    "merges": 121,
+    "lines": 14173,
+    "merges": 130,
     "path": "ledgerboard/__init__.py"
    },
    {
-    "lines": 2146,
-    "merges": 68,
+    "lines": 2156,
+    "merges": 73,
     "path": "fixtures/run.py"
    },
    {
-    "lines": 3280,
-    "merges": 46,
+    "lines": 3250,
+    "merges": 50,
     "path": "ledgerboard/ledger.py"
    },
    {
-    "lines": 1285,
-    "merges": 22,
+    "lines": 1294,
+    "merges": 24,
     "path": "ledgerboard/board.py"
    }
   ]
  },
- "started_at": "2026-12-27T00:35:50Z"
+ "started_at": "2026-12-28T07:46:00Z"
 }
