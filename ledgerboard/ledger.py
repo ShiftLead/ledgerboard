@@ -334,11 +334,15 @@ class Ledger:
             text = next((t for p, t in self.files.items() if os.path.normpath(p) == os.path.normpath(path)), None)
         return None if text is None else text.replace("\r\n", "\n").replace("\r", "\n")
 
+    def v1_archive(self) -> str:
+        """A v1 ledger's archive: the one given, else the one beside it."""
+        return self.archive or archive_path(self.path)
+
     def texts(self) -> tuple[str, str]:
         """(ledger text, archive text), as ``load()`` reads them."""
         if self.v2:
             return load(self.path, self.ls, self.read)
-        return self.read(self.path) or "", self.read(self.archive) or ""
+        return self.read(self.path) or "", self.read(self.v1_archive()) or ""
 
     def rank(self) -> str | None:
         return self.read(rank_path(self.path))
@@ -609,7 +613,7 @@ def plan_new(led: Ledger, tid: str | None, title: str, fields: Sequence[tuple[st
         if g["decisions"] or g["steps"]:
             raise Unusable("the step or question writes its own gate: leave it out of --blocked-by")
         named = {n for n, words in sections if str(words or "").strip()}
-        if (question is not None or not step.get("last")) and not {"Fix", "Done when"} <= named:
+        if (step is None or not step.get("last")) and not {"Fix", "Done when"} <= named:
             raise Refused("an entry with work needs its Fix and its Done when (a last step alone needs neither)")
         if step is not None and step.get("last"):
             have = {field_key(n) for n, _ in fields}
@@ -642,7 +646,7 @@ def plan_new(led: Ledger, tid: str | None, title: str, fields: Sequence[tuple[st
     entry = entry_text(tid, title, out, sections, filed=dict(filed, today=day) if filed is not None else None,
                        declared_fields=tuple(declared(text)[0]))  # v2.8: a section never named as a header field
     if step is not None:
-        entry = step_entry(entry, text, _person(led, person), step.get("sentence"), today=day,
+        entry = step_entry(entry, text, _person(led, person), step.get("sentence") or "", today=day,
                            **{k: step.get(k) for k in ("context", "due", "doer")},
                            last=bool(step.get("last")), look=bool(step.get("look")))
     if question is not None:
@@ -679,6 +683,7 @@ def plan_number(led: Ledger, gives: Sequence[tuple[str, str, str | None]], *, al
     files_seen: set[str] = set()
     changes: dict[str, str | None] = {}
     moved: dict[str, str] = {}
+    written: dict[str, str] = {}  # each moved file's new path to its text there
     numbered, gone, renamed, said = [], [], {}, []
     for given, tid, take in gives:
         name = os.path.basename(given)
@@ -715,11 +720,12 @@ def plan_number(led: Ledger, gives: Sequence[tuple[str, str, str | None]], *, al
         entry = entry.replace(f' {LEDGER_DIR}/{file} "**Event (live', f' {LEDGER_DIR}/{tid}.md "**Event (live')
         dst = _join(led.path, f"{tid}.md")
         changes[src], changes[dst] = None, entry
+        written[dst] = entry
         moved[src] = dst
         numbered.append({"file": file, "id": tid})
         renamed[file] = tid
     for src, dst in moved.items():
-        changes[dst] = relink(changes[dst], os.path.dirname(src), os.path.dirname(dst), moved)
+        changes[dst] = relink(written[dst], os.path.dirname(src), os.path.dirname(dst), moved)
     changes = _relinked(led, changes, also, moved) if moved else changes
     notes = _gated(led, changes, also, base=base, resolve=resolve, today=day, renamed=renamed) if moved else []
     return Plan("number", None, changes, {"numbered": numbered, "gone": gone, "notes": [*said, *notes]})
@@ -878,7 +884,7 @@ def plan_edit(led: Ledger, action: str, tid: str, *, fields: Mapping[str, str] |
                 raise Refused(f"{tid_} holds its Ask in the header: set it with --field Ask=… beside the gate")
         out = lifted if not fields and title is None and context is not None else edit_entry(  # v3.3: a Context alone
             lifted, "set", fields=dict(fields or {}), today=day,  # v2.5: dates a gate it adds
-            **({"title": title} if title is not None else {}))  # v2.8: and a retitle
+            title=title)  # v2.8: and a retitle
         if lifted is not text:  # v4.0 (TD-385): a lift or a reassign; set wrote the value over the comments it kept
             out = _keep_blocked_comments(out, text)
             out = _gate_fields_gone(led, text, out)
@@ -1070,7 +1076,7 @@ def _covering_write(led: Ledger, action: str, path: str, text: str, out: str, pa
     ledger_text = led.texts()[0]
     changed, released = covered_writes(text, ledger_text, out, list(parts.values()), today=day, by=by, why=why,
                                        release=release)
-    changes = {path: out}
+    changes: dict[str, str | None] = {path: out}
     for p, t in parts.items():
         tid = entries(t)[0]["id"]
         if tid in changed:
@@ -1089,7 +1095,7 @@ def waiting_on(led: Ledger, tid: str) -> dict:
     num = _num(tid)
 
     def blocked_by(n: int) -> list[str]:
-        return [files.get(e["id"], e["id"]) for e in every if _num(e["id"]) != n
+        return [files.get(e["id"]) or e["id"] for e in every if _num(e["id"]) != n
                 and any("#" not in x and _num(x) == n for x in parse_gates(e["blocked_raw"], moved=True)["ids"])]
     mine = next((e for e in every if _num(e["id"]) == num), None)
     parent = parse_part_of(mine["part_of_raw"])[0] if mine else None
@@ -1130,9 +1136,11 @@ def plan_step(led: Ledger, tid: str, sentence: str, *, person: str | None = None
     day = _today(today)
     out = step_entry(text, led.texts()[0], _person(led, person), sentence, today=day, last=last, look=look,
                      context=context, due=due, doer=doer, by=session, parent=_open_parent(led, text))
-    info = {"waiting_on": waiting_on(led, tid)} if last else {}
-    return _covering_write(led, "step", path, text, out, _open_parts(led, text), by=session, base=base,
-                           resolve=resolve, day=day, **info)
+    plan = _covering_write(led, "step", path, text, out, _open_parts(led, text), by=session, base=base,
+                           resolve=resolve, day=day)
+    if last:
+        plan.info["waiting_on"] = waiting_on(led, tid)
+    return plan
 
 
 def _part_open(led: Ledger, tid: str) -> bool:
@@ -1258,9 +1266,9 @@ def plan_design(led: Ledger, tid: str, *, by: str | None = None, session: str | 
         or any(x["state"] == "open" for x in rec["cross_repo"])
     out, sent = design_entry(text, ledger_text, today=day, pickable=rec["pickable"], waits=waits, by=by,
                              session=session, words=words, pr=pr, parent=None if archived else above)
-    changes = {path: out}
+    changes: dict[str, str | None] = {path: out}
     info = {"id": found["id"], "parent": None}
-    if ppath is not None and ppath != path:
+    if ppath is not None and above is not None and ppath != path:
         if archived and (problem := status_problem(above, archived=True)):
             raise Refused(f"the entry it is Part of is archived ({ppath}) with a Status outside the closed set, so it "
                           f"takes no Log line: {problem}")
@@ -1349,7 +1357,7 @@ def plan_left_answer(led: Ledger, person: str, question: str, words: str, *, abo
     if found is not None:
         path, archived = found
         text = led.files[path]
-        about = entries(text)[0]["id"]
+        about = str(entries(text)[0]["id"])
         g = parse_gates(entries(text)[0]["blocked_raw"], moved=True)
         holds = [("decision", p.lower()) for p in g["decisions"]] + [("step", p.lower()) for p in g["steps"]]
         asks = next((w for w in _sections_of(text).get("ask", [])), None)
@@ -1373,7 +1381,7 @@ def plan_left_answer(led: Ledger, person: str, question: str, words: str, *, abo
         fields.append(("Owner", owner))
     new = plan_new(led, tid, title, fields, [("Why", _left_why(about)), ("Fix", LEFT_FIX), ("Done when", LEFT_DONE)],
                    take=take, base=base, resolve=resolve, today=day)
-    path, entry = next(iter(new.changes.items()))
+    path, entry = next((p, t) for p, t in new.changes.items() if t is not None)
     out = answered(entry, True, asked)
     notes = gate(led, {path: out}, base=base, resolve=resolve, today=day)
     return Plan("left-answer", None, {path: out}, {"id": new.info["id"], "notes": notes, "filed": True})
@@ -1434,9 +1442,9 @@ def _relinked(led: Ledger, changes: dict[str, str | None], also: Mapping[str, st
     files (as ``changes`` leaves them) and the caller's ``also``. A file whose links do not change is left."""
     out = dict(changes)
     for p, text in [*led.files.items(), *also.items()]:
-        if p in moved or (p in out and out[p] is None):
-            continue
         cur = out.get(p, text)
+        if p in moved or cur is None:
+            continue
         new = relink(cur, os.path.dirname(p), os.path.dirname(p), moved)
         if new != cur:
             out[p] = new
@@ -1635,7 +1643,7 @@ def plan_split(led: Ledger, to: str | None = None, *, also: Mapping[str, str] | 
     warns: list[str] = []
     changes: dict[str, str | None] = {}
     for rel_path, body in files.items():
-        came = led.archive if rel_path.startswith(f"{LEDGER_ARCHIVE}/") else led.path
+        came = led.v1_archive() if rel_path.startswith(f"{LEDGER_ARCHIVE}/") else led.path
         dst = _join(out, rel_path)
         changes[dst] = relink(body, os.path.dirname(came), os.path.dirname(dst), gone=gone, targets=targets,
                               here=came, warns=warns)
@@ -1681,14 +1689,8 @@ def plan_fmt(led: Ledger, ids: Sequence[str] = ()) -> Plan:
     """Each entry named (else every one, open and archived) in canonical form (``canonical()``); an entry it
     refuses is reported with why and left alone. A format pass has no commit subject: the caller names it."""
     _writable(led)
-    if ids:
-        paths = [led.entry_file(t)[0] for t in ids]
-    else:
-        paths = [p for d in (led.path, _join(led.path, LEDGER_ARCHIVE)) for p in sorted(
-            (p for p in led.files if os.path.normpath(os.path.dirname(p)) == os.path.normpath(d)
-             and ENTRY_FILE_RE.match(os.path.basename(p))),
-            key=lambda p: int(ENTRY_FILE_RE.match(os.path.basename(p)).group(1)))]
-    changes: dict[str, str] = {}
+    paths = [led.entry_file(t)[0] for t in ids] if ids else [p for p, _ in _entry_paths(led)]
+    changes: dict[str, str | None] = {}
     refused = []
     for p in paths:
         text = led.files[p]
@@ -1732,7 +1734,7 @@ def plan_migrate_body(led: Ledger, ids: Sequence[str] = (), *, takes: Sequence[t
     if len({_num(t) for t, _ in left}) != len(left) or held & {_num(t) for t, _ in left}:
         raise Unusable("--id gives an id the ledger or its archive holds already, or one twice")
     owner = _build_owner(led)
-    changes: dict[str, str] = {}
+    changes: dict[str, str | None] = {}
     refused: list[dict] = []
     parted: list[dict] = []
     short = 0
@@ -1824,7 +1826,7 @@ def plan_take_board(led: Ledger, board: str, *, takes: Sequence[tuple[str, str |
     notes = gate(led, ledger_changes, base=base, resolve=resolve, today=day) if ledger_changes else []
     changes, moved = {**preamble, **ledger_changes}, {}
     for it in old.items:
-        if (why := got["close"].get(it.id)) is None:
+        if it.id is None or (why := got["close"].get(it.id)) is None:
             continue
         shut = edit_item(it.raw, "done", why=why, today=date.fromisoformat(day))
         there = item_path(it.id, day)
@@ -1915,13 +1917,15 @@ def plan_put_back(led: Ledger, board: str | None, *, then: str, now: str, commit
     changes = {here(p): t for p, t in got["changes"].items()}
     if got["renumbered"]:  # a rank line follows its entry back
         rank_file = rank_path(led.path)
-        was = text = led.read(rank_file)
-        for given, old in got["renumbered"].items():
-            key = _rank_key(text, given, _names(led))
-            if key is not None:
-                text = set_rank(text, {given: None, old: key})
-        if text != was:
-            changes[rank_file] = text
+        was = led.read(rank_file)
+        if was is not None:
+            text = was
+            for given, old in got["renumbered"].items():
+                key = _rank_key(text, given, _names(led))
+                if key is not None:
+                    text = set_rank(text, {given: None, old: key})
+            if text != was:
+                changes[rank_file] = text
     moved = {here(a): here(b) for a, b in got["moved"].items()}
     if moved:
         others = {p: t for p, t in led.files.items() if p.endswith(".md")}
@@ -1954,10 +1958,16 @@ def _rebased(it: BoardItem, board: str, ledger: str) -> BoardItem:
 
 def _entry_paths(led: Ledger) -> list[tuple[str, bool]]:
     """Every entry file, open then archived, each in number order: (path, archived)."""
-    return [(p, d != led.path) for d in (led.path, _join(led.path, LEDGER_ARCHIVE)) for p in sorted(
-        (p for p in led.files if os.path.normpath(os.path.dirname(p)) == os.path.normpath(d)
-         and ENTRY_FILE_RE.match(os.path.basename(p))),
-        key=lambda p: int(ENTRY_FILE_RE.match(os.path.basename(p)).group(1)))]
+    return [(p, d != led.path) for d in (led.path, _join(led.path, LEDGER_ARCHIVE)) for _, p in sorted(
+        _numbered_files(led, d), key=lambda found: found[0])]
+
+
+def _numbered_files(led: Ledger, d: str) -> Iterable[tuple[int, str]]:
+    """(number, path) of each entry file in directory ``d``."""
+    for p in led.files:
+        if os.path.normpath(os.path.dirname(p)) == os.path.normpath(d):
+            if m := ENTRY_FILE_RE.match(os.path.basename(p)):
+                yield int(m.group(1)), p
 
 
 def plan_prefix(led: Ledger, name: str, *, base: Ledger | None = None, resolve: Resolve | None = None, today: str | None = None) -> Plan:
@@ -2053,8 +2063,13 @@ def _head_parts(text: str) -> tuple[dict[str, str], dict[str, str]]:
 
 
 def _words(section: str | None) -> str | None:
-    """A section's words, its ``**Name:**`` lead off."""
-    return None if section is None else section[section.index("**", 2) + 2:].strip()
+    """A section's words, its ``**Name:**`` lead off; None for no section."""
+    return None if section is None else _said(section)
+
+
+def _said(section: str) -> str:
+    """``_words()`` of a section that is there."""
+    return section[section.index("**", 2) + 2:].strip()
 
 
 def _remake_answer(led: Ledger, head: Ledger, tid: str, day: str, also: dict, resolve: Resolve | None) -> Plan:
@@ -2120,7 +2135,7 @@ def _remake_step(led: Ledger, head: Ledger, tid: str, day: str, also: dict, reso
     text, person, session = _asked(led, head, tid, "step")
     fields, sections = _head_parts(text)
     last = "last step" in sections
-    return plan_step(led, tid, _words(sections.get("last step" if last else "step")), person=person, last=last,
+    return plan_step(led, tid, _words(sections.get("last step" if last else "step")) or "", person=person, last=last,
                      look="answers" in sections, context=_words(sections.get("context")), due=fields.get("due"),
                      doer=fields.get("doer"), session=session, resolve=resolve, today=day)
 
@@ -2153,8 +2168,8 @@ def _remake_new(led: Ledger, head: Ledger, tid: str, day: str, also: dict, resol
     if waits:
         header.append(("Blocked by", ", ".join(waits)))
     if "location" in sections:
-        header.append(("Location", _words(sections["location"])))
-    plain = [(n, _words(sections[k])) for n, k in (("Why", "why"), ("Fix", "fix"), ("Done when", "done when"))
+        header.append(("Location", _said(sections["location"])))
+    plain = [(n, _said(sections[k])) for n, k in (("Why", "why"), ("Fix", "fix"), ("Done when", "done when"))
              if k in sections]
     filed = next(({k: r.get(k) for k in ("who", "session", "words", "while")} for r in log if r["kind"] == "filed"),
                  None)
@@ -2299,9 +2314,9 @@ def _closed_notes(base_tree: Mapping[str, str], head_tree: Mapping[str, str], id
             raise _Review("person-note", f"{src} is no open note (Kind: fyi) at the base")
         heads = [p for p in head_tree if p.startswith(pre + BOARD_ARCHIVE + "/") and p.endswith(f"/{item_id_}.md")]
         got = parse_item(head_tree[heads[0]], heads[0][len(pre):]) if len(heads) == 1 else None
-        if got is None or got.closed is None or got.closed[0] is None:
+        day, why = (got.closed if got is not None else None) or (None, None)
+        if day is None:
             raise _Review("person-note", f"the head does not hold the note {item_id_} closed, once")
-        day, why = got.closed
         if not first <= day <= last:
             raise _Review("person-date", f"the Closed: date {day} is outside {first} .. {last}")
         if item.added is None or (day - item.added).days < NOTE_DAYS:
@@ -3105,7 +3120,7 @@ def run_write(cmd: str, argv: list[str]) -> int:  # noqa: C901  [cadence-baselin
 
 
 def report_parser() -> argparse.ArgumentParser:
-    ap = argparse.ArgumentParser(prog="ledgerboard.ledger", description=__doc__.split("\n", 1)[0])
+    ap = argparse.ArgumentParser(prog="ledgerboard.ledger", description=(__doc__ or "").split("\n", 1)[0])
     ap.add_argument("--pickable", nargs="?", const=True, default=None, metavar="yes|no",
                     help="alone: the pick order, the blocked entries and the flags; with --list/--counts: keep only "
                          "entries whose derived pickable is yes (or no)")
@@ -3246,5 +3261,5 @@ if __name__ == "__main__":
     # goes out on stdout as the byte it was, and on stderr as its backslash escape; a closed stream is None.
     for _stream, _errors in ((sys.stdout, "surrogateescape"), (sys.stderr, "backslashreplace")):
         if _stream is not None:
-            _stream.reconfigure(encoding="utf-8", errors=_errors)
+            _stream.reconfigure(encoding="utf-8", errors=_errors)  # pyright: ignore[reportAttributeAccessIssue] a std stream here is a TextIOWrapper, which typeshed calls TextIO
     sys.exit(main())
