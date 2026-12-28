@@ -369,11 +369,16 @@ class Held(unittest.TestCase):
         self.assertIn("tests/test_boundary.py", named_tests)
         self.assertEqual(named_tests - set(self.held), set())
 
-    def test_the_held_test_paths_are_these_and_the_fixtures(self):
+    def test_the_held_paths_are_these_and_no_others(self):
         self.assertEqual(
-            sorted(path for path in self.held if path.startswith(("tests/", "fixtures/"))),
+            sorted(self.held),
             [
+                "AGENTS.md",
+                "README.md",
+                "SPEC.md",
                 "fixtures/**",
+                "ledgerboard/**",
+                "release.sh",
                 "tests/oldest_python.sh",
                 "tests/test_boundary.py",
                 "tests/test_ledgerboard.py",
@@ -381,7 +386,6 @@ class Held(unittest.TestCase):
                 "tests/test_writer_files.py",
             ],
         )
-
 
 if __name__ == "__main__":
     unittest.main()
