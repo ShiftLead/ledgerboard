@@ -10,8 +10,9 @@
 held: ["ledgerboard/**", "SPEC.md", "fixtures/**", "release.sh", "tests/test_boundary.py", "tests/test_writer_files.py", "tests/test_person_text.py", "tests/test_ledgerboard.py", "tests/oldest_python.sh", "AGENTS.md", "README.md"]
 
 # The quick checks, on the machine's own python3; stdlib only, so a fresh worktree needs nothing. They are not
-# the whole check: the merge gate (docs/cadence.toml's `precheck`; AGENTS.md *Commands*) also runs the suite
-# and the fixtures on the oldest supported Python (tests/oldest_python.sh).
+# the whole check: the merge gate (docs/cadence.toml's `precheck`; AGENTS.md *Commands*) also runs
+# `agent-cadence run lint.py`, whose type checker needs basedpyright on PATH, and the suite and the fixtures on
+# the oldest supported Python (tests/oldest_python.sh).
 commands:
   test: python3 -m unittest discover -s tests && python3 fixtures/run.py
   lint: ruff check .
