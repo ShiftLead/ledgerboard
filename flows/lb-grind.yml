@@ -51,7 +51,7 @@ audits:
   - '!docs/reviews/**'
   - '!tests/**'
   - '!fixtures/**'
-  batch: {by: cause, max: 5}
+  batch: {findings: 15, files: 3}
   brief: docs
 - name: Tests audit
   model: sonnet
@@ -64,7 +64,7 @@ audits:
   - '!docs/reviews/**'
   - '!tests/**'
   - '!fixtures/**'
-  batch: {by: cause, max: 5}
+  batch: {findings: 15, files: 3}
   brief: tests
 - name: Code audit
   model: sonnet
@@ -75,7 +75,7 @@ audits:
   - '!docs/user_attention.md'
   - '!docs/claude-memory/**'
   - '!docs/reviews/**'
-  batch: {by: cause, max: 5}
+  batch: {findings: 15, files: 3}
   brief: code
   size: {source: ['!docs/**', '!**/vendor/**', '!**/node_modules/**'], tests: ['**/tests/**', '**/test_*', '**/*.test.*']}
 - name: Waste audit
