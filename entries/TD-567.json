@@ -2,22 +2,29 @@
  "id": "TD-567",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-567",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-567",
  "pr": 985,
- "entered_at": "2026-12-28T17:52:33Z",
+ "entered_at": "2026-12-28T18:10:38Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "c233ee73b5b7719e91f10087dc451523e03962a6",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d"
    },
    "at": "2026-12-28T17:52:33Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "minor: ledgerboard/ledger.py:3281 _no_location() returns the --field flags that DO name Location, so its name says the opposite of its result; rename it (e.g. _location_fields) at the next touch. Behaviour: read whole; old and new code gave the same result for the four merge verdicts, tripwire, coverage, sweep, take_board, put_back and the other split module functions on fixture inputs and mutated ones; every write command's parser is the same; TD-569 matches lint.py --next.",
+   "by": "ao-ledgerboard-review-td-567",
+   "to": "protected-read",
+   "head": "c233ee73b5b7719e91f10087dc451523e03962a6",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-567",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-28T17:52:43Z",
+    "ended": "2026-12-28T18:10:38Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 1846171,
+      "cache_write": 247186,
+      "input": 22,
+      "output": 19377,
+      "turns": 11,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 2.7344
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d"
+   },
+   "at": "2026-12-28T18:10:38Z"
   }
  ],
  "intent": null,
