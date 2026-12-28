@@ -7,10 +7,12 @@
   "reason": "Filed TD-548 and TD-549. No entry to divide ledgerboard/__init__.py: the package's three files are a stated boundary held by a test."
  },
  "filing": 965,
- "filing_head": "58e3ee192d95a80f1d752a0c4b97bc3710815c98",
- "filing_merge": {
-  "since": "2026-12-28T07:57:41Z"
+ "filing_gate": {
+  "at": "2026-12-28T08:58:40Z",
+  "outcome": "unread",
+  "reason": "no reading for an hour: the merge gate gave no reading"
  },
+ "filing_head": "58e3ee192d95a80f1d752a0c4b97bc3710815c98",
  "handed": [
   {
    "pr": 965,
