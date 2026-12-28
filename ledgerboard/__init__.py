@@ -10381,14 +10381,18 @@ def _moved_additions(base: _Tree, head: _Tree) -> list[tuple[str, str]]:  # noqa
         text = head.live[num]
         e = _record(text)
         was = base.live.get(num)
+        gates = _gates_of(text)
         if was is None:  # renumbered: an entry that left its number, every gate line of which this one has
-            was = next((t for n, t in sorted(base.live.items()) if n not in head.live and n not in head.closed
-                        and _twin(n, t, {num: text})), None)
+            left = [t for n, t in sorted(base.live.items()) if n not in head.live and n not in head.closed
+                    and _twin(n, t, {num: text})]
+            # of several, the one that held the most of this entry's gates, the lowest number among equals
+            was = max(left, key=lambda t: sum(_holds(t, g) for _, _, g in gates), default=None)
         kept = source = None  # of the entry this one was parted from: the head's copy, the base's number
         if was is None and base.major < MOVED_MAJOR and (parted := _parted_from(head, base, num)):
             source = parted[0]
-            was, kept = base.live[source], head.live.get(parted[1])
-        gates = _gates_of(text)  # a parted gate is one that was there, once the entry it came from has let it go
+            was, now = base.live[source], parted[1]
+            kept = None if now is None else head.live.get(now)
+        # a parted gate is one that was there, once the entry it came from has let it go
         gained = [x for x in gates if not _holds(was, x[2]) or _holds(kept, x[2]) or (source, _gate_key(x[2])) in taken]
         if source is not None:
             taken.update((source, _gate_key(x[2])) for x in gates if x not in gained)

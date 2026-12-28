@@ -3540,7 +3540,8 @@ the gate among `gate applied`, `gate found done` and `gate lifted`:
 An entry that left its number (a number given, a renumber) is read at the new one, with its title and every Log
 line of its gates. A gate line it gained with its new number is no bar, to a gate that goes away or to one the pull
 request adds: a gate the entry held under its old number is not added. One that lacks a gate line the old entry had
-is not that entry: the old one's gate is gone, and the new one's is judged as added. A flag or a refusal names an entry with no number yet by its file.
+is not that entry: the old one's gate is gone, and the new one's is judged as added. Where more than one old entry
+could be it, a pull request's added gates are read against one that held them. A flag or a refusal names an entry with no number yet by its file.
 
 **The person's own road** is a press (**Done…** among them), `ledger.py answer`, or a delegate's answer under the
 base's grant. The write is **made again from the base entry by the writer of that act** (`answer_entry()`, or
@@ -4760,6 +4761,11 @@ standing; and an item that named no gate did not count who is asked on the part.
 now, whatever id the parted note names. `--put-back` also gives an entry renumbered since the move its old number back,
 and refuses where it would remove an entry the move did not make and no commit holds. No reading changes.
 
+**v4.3 judges a renumbered entry that lost a gate line as new** (TD-507; *The merge check of a moved ledger*):
+`uncovered_decisions()` took an entry under a new number, lacking a Log line of its gate that the base's entry had,
+as holding that gate, where `tripwire()` took the gate as gone. It now judges the gate as one the pull request adds.
+No reading changes.
+
 ## Appendix: grammar
 
 The grammars below are informative (v2.3: the open item line, a person's name and the rank file; v2.4: `Blocked by` and an Event section; v2.7: the entry header and the Log; v3.0: the item file; v3.3: the ledger lift's commit subject; later releases add the rest).
@@ -5107,8 +5113,3 @@ never `\d` unless `re.ASCII`, so `TD-١٢` and a 19-digit id are refused, the ca
 
 `ask-subject` (v3.6) is a tool's question's commit subject, judged by `ask_subject_parts()` not None. The reader
 matches the whole line, with no trailing newline, and its digits are ASCII and at most 18, as `lift-subject`'s are.
-
-**v4.3 judges a renumbered entry that lost a gate line as new** (TD-507; *The merge check of a moved ledger*):
-`uncovered_decisions()` took an entry under a new number, lacking a Log line of its gate that the base's entry had,
-as holding that gate, where `tripwire()` took the gate as gone. It now judges the gate as one the pull request adds.
-No reading changes.
