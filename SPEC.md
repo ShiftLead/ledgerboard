@@ -784,7 +784,14 @@ push are the consumer's; what the text means is the module's:
   to its text): headings outside HTML comments, each entry file's name and, in a one-file ledger alone, its
   table rows. It is a directory ledger when any of the texts declares `Ledgerboard: 2` or higher (v4.3), so
   the ledger's text and the archive's are judged together, under whatever paths they are given. A directory
-  stores no summary table, so there no table row is an id, whatever its prefix and wherever it stands. It
+  stores no summary table, so there no table row is an id, whatever its prefix and wherever it stands. There
+  too (v4.3) a heading counts only under one of the ledger's own prefixes: `TD`, those the `Prefix:` line of any
+  of the texts lists, and those of a `prefixed()` scope; an archive's text carries no such line, so it is read
+  with the others'. And a heading inside a code fence counts only where the next line after it that is not blank
+  is a header line (`**Name:** value`), as an entry's is: the texts may come joined, so a fence an entry never
+  closes must not hide the entries after it. An entry file's name counts whatever its prefix, so an entry under
+  a prefix the ledger does not list (`prefix-unlisted`) is counted by its file's name alone, and a text given
+  under no such name, as to `id_flags()`, does not hold its id. It
   refuses a file that declares a newer major than the module reads, since its ids cannot be judged.
 - `next_id(last, ids, floor)` is `(n, warnings)`: one above the highest of `LAST` (absent or not a number is
   ignored, with a warning, as is one of more than 18 digits), the ids (the default branch's, and any the caller adds, such as open PRs' on a first
@@ -4780,6 +4787,10 @@ No reading changes.
 **v4.3 counts no table row in a directory ledger** (TD-541; *The next id*): `ids_held()` took the first cell of a
 table row as an id in either layout, so a table of data in an entry's body, holding a number shaped like an id,
 raised the repo's next id for good. A counter that has already jumped stays where it is.
+
+**v4.3 counts no heading of another's in a directory ledger** (TD-555; *The next id*): `ids_held()` took every
+`## ABC-n: …` line outside an HTML comment as an id, so a body naming another system's record, or quoting a
+heading in a code fence, raised the repo's next id for good. A counter that has already jumped stays where it is.
 
 **v4.3 gives a renumbered entry's old number back wherever the renumber wrote the new one** (TD-514; *Moving a
 repo*): `--put-back` rewrote back the numbered entry files alone, and only an id spelled exactly, so a file with no

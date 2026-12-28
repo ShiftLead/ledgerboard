@@ -153,6 +153,12 @@ class Ids(unittest.TestCase):
             self.assertEqual({e["id"]: e["blocked_by"] for e in got["entries"]}, {"TD-001": [], "SL-002": ["TD-001"]})
             self.assertEqual(L.ids_held(files(d)), {1, 2, 3, 4})
 
+    def test_a_directory_counts_a_heading_under_a_scope_s_name(self):
+        files = {"archive": "## SL-700: archived\n", "ledger": "Ledgerboard: 4\n"}
+        self.assertEqual(L.ids_held(files), set())
+        with L.prefixed(["SL"]):
+            self.assertEqual(L.ids_held(files), {700})
+
     def test_a_wrong_prefix_finds_the_entry_and_is_flagged(self):
         with tempfile.TemporaryDirectory() as tmp:
             d = mixed(tmp)
