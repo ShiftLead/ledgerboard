@@ -775,6 +775,28 @@ class OwnerAndExit(unittest.TestCase):
                 self.assertIn(said, spec)
 
 
+class UnreadClosed(unittest.TestCase):
+    """Items with nothing to move are not listed for a ``Closed`` that does not read (SPEC *Moving a repo*)."""
+
+    setUp, run_writer, take = Moved.setUp, Moved.run_writer, Written.take
+
+    ITEM = Path("user_attention/2026-01-05-00000001.md")
+
+    def test_a_note_stays_on_the_board_unlisted(self):
+        item = board_item("The export is on since today.", "**Kind:** fyi", "**Closed:** yesterday")
+        code, got = self.take(item)
+        self.assertEqual((code, got["listed"], [r["row"] for r in got["rows"]]), (0, [], ["note"]), got)
+        self.assertEqual(self.ITEM.read_text("utf-8"), item)
+
+    def test_a_homes_own_line_is_closed_unlisted(self):
+        code, got = self.take(board_item("The audit docs of team core stopped in its run: no model. "
+                                         "Its next run comes on its clock.", "**Closed:** yesterday"))
+        self.assertEqual((code, got["listed"], [r["row"] for r in got["rows"]]), (0, [], ["machine"]), got)
+        self.assertFalse(self.ITEM.exists())
+        (there,) = Path("user_attention/archive").rglob(self.ITEM.name)
+        self.assertIn("**Closed:** 2026-01-15 — closed: the home's own record holds it\n", there.read_text("utf-8"))
+
+
 class MergeCheck(unittest.TestCase):
     """What ``uncovered_decisions()`` excuses or passes over (SPEC *The merge check of a moved ledger*)."""
 
