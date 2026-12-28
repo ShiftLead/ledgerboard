@@ -154,6 +154,7 @@ from . import (
     _renamed_ref,
     _render,
     _repoint,
+    _Review,
     _sections_of,
     _stand_in,
     _sweep_lifts,
@@ -2194,14 +2195,6 @@ _PERSON_GATE_LINES = ("gate-added", "asked-again", "answered", "kept-waiting", "
 _SENT_PR_RE = re.compile(r"(?:^|; )open pull request #(?P<pr>[1-9][0-9]*)$")
 _RESOLVED_LINE_RE = re.compile(r"\*\*Resolved:\*\* [0-9]{4}-[0-9]{2}-[0-9]{2}(?: \(PR #(?P<pr>[0-9]+)\))?"
                                r"(?: — (?P<pointer>.*))?")
-
-
-class _Review(Exception):
-    """A condition person_pr_verdict() fails: the PR takes ordinary review."""
-
-    def __init__(self, kind: str, why: str) -> None:
-        super().__init__(why)
-        self.kind = kind
 
 
 def _tree_files(tree: Mapping[str, str]) -> Ledger:
