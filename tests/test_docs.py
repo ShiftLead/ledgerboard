@@ -1,6 +1,7 @@
 """This repo's own documents. The design plans' links to the ledger open a tracked file: archiving an entry
 moves its file, and `ledger.py archive` names each link to it from outside the ledger and leaves it to the
-author (TD-206). And `People:` is written once, in the ledger's README (TD-544)."""
+author (TD-206). And `People:` is written once, in the ledger's README (TD-544). The front page
+sends a reader to the boundary's exceptions (TD-508)."""
 
 import os.path
 import re
@@ -58,6 +59,17 @@ class PeopleLine(unittest.TestCase):
         board = (ROOT / "docs" / "user_attention" / "README.md").read_text(encoding="utf-8")
         self.assertTrue(ledgerboard.ledger_people(ledger))
         self.assertIsNone(ledgerboard.ledger_people(board))  # reads a README's preamble, the board's too
+
+
+class FrontPage(unittest.TestCase):
+    def test_the_boundary_is_stated_with_its_exceptions(self):
+        readme = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split())
+        self.assertIn("No logic in the package knows either consumer, but for the named exceptions that "
+                      "[AGENTS.md](AGENTS.md) (*Boundaries*) lists.", readme)
+        self.assertNotIn("no knowledge of any repo", readme)
+        agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        boundaries = agents.split("\n### Boundaries\n", 1)[1].split("\n## ", 1)[0]
+        self.assertIn("named exceptions to knowing no consumer", boundaries)
 
 
 if __name__ == "__main__":

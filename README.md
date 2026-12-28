@@ -9,10 +9,11 @@ This repo is their single definition:
 
 - `SPEC.md` — the formats, in prose.
 - `ledgerboard/` — one stdlib-only Python package, vendored whole. `__init__.py` is the module that parses,
-  checks and edits them: pure functions over text, no git, no network, no knowledge of any repo or machine.
+  checks and edits them: pure functions over text, no git, no network.
   Beside it, the file-level writers: `board.py` (v2.3, the board and rank writer) and `ledger.py` (v2.4, the ledger writer); they read and write the
   files they are given and nothing else — never git, the network, the roster, forges, trackers, delivery,
-  sweeps, sessions, or logic that knows either consumer.
+  sweeps or sessions. No logic in the package knows either consumer, but for the named exceptions that
+  [AGENTS.md](AGENTS.md) (*Boundaries*) lists.
 - `fixtures/` — language-neutral conformance cases, so a reader in any language can prove it reads the formats
   the same way. Each group is a directory, its input Markdown files, a JSON file of cases (`cases.json`), or
   both, beside the expected JSON; a writer's case holds a command, the files before and after it, and the
