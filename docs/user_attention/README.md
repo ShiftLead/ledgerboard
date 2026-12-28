@@ -1,7 +1,6 @@
 # User Attention Board
 
 Ledgerboard: 3
-People: paul
 
 **This board keeps notes alone** (`Kind: fyi`, no `Due:`): something a person may want to know, with nothing to do.
 What a person has to do or decide is on a ledger entry, [the ledger](../ledger/), written with `ledger.py ask` or
