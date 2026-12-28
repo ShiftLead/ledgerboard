@@ -1878,9 +1878,13 @@ def _tree_at(root: str, ledger: str, board: str | None) -> dict[str, str]:
     if not os.path.isdir(there):
         raise Unusable(f"{there}: no ledger directory")
     led = Ledger.open(there)
-    tree = {f"{LEDGER_DIR}/{os.path.relpath(p, there)}": t for p, t in led.files.items() if p.endswith(".md")}
+
+    def key(top: str, path: str, under: str) -> str:
+        return f"{top}/{os.path.relpath(path, under).replace(os.sep, '/')}"  # a tree's keys hold `/` on any system
+
+    tree = {key(LEDGER_DIR, p, there): t for p, t in led.files.items() if p.endswith(".md")}
     if board is not None and os.path.isdir(there := os.path.join(root, board)):
-        tree.update({f"{BOARD_DIR}/{os.path.relpath(p, there)}": _read_raw(p) for p in _board_files(there)})
+        tree.update({key(BOARD_DIR, p, there): _read_raw(p) for p in _board_files(there)})
     return tree
 
 
