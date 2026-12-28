@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-555",
+ "holder": null,
  "branch": "build-td-555",
  "pr": 971,
  "entered_at": "2026-12-28T10:43:35Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "79cfd1447bde4a1a6d328d7abb9d1e3e5b75c73b",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "79cfd1447bde4a1a6d328d7abb9d1e3e5b75c73b",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "6f5b358566030b0e4d9b19d346af0d567cffbfa00f7dc9f920bc83431d3464ae"
    },
    "at": "2026-12-28T10:43:35Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 79cfd144. Every Done-when case holds, and undoing the prefix rule, the scope's names, the fence rule or the header-line exception each fails a test; this repo's own ledger gives the same ids by file and as two joined texts. Two findings, both minor. (1) minor: ledgerboard/__init__.py:7689, the ids_held() docstring line is 183 characters, unwrapped, and says headings in fenced code are not counted without the header-line exception, which only the helper it names states. (2) minor: ledgerboard/__init__.py:7671, taking out the rstrip of a carriage return in _directory_heading_nums() fails neither the fixtures nor tests/test_prefix.py, the CRLF fixture included, so no test run here shows it is needed.",
+   "by": "ao-ledgerboard-protected-read-td-555",
+   "to": "merge",
+   "head": "79cfd1447bde4a1a6d328d7abb9d1e3e5b75c73b",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-555",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-28T10:43:49Z",
+    "ended": "2026-12-28T10:46:48Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 124035,
+      "cache_write": 49351,
+      "input": 6,
+      "output": 2894,
+      "turns": 3,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.4775
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "6f5b358566030b0e4d9b19d346af0d567cffbfa00f7dc9f920bc83431d3464ae"
+   },
+   "at": "2026-12-28T10:46:48Z"
   }
  ],
  "intent": null,
@@ -117,5 +163,10 @@
  },
  "flow_hash": "6f5b358566030b0e4d9b19d346af0d567cffbfa00f7dc9f920bc83431d3464ae",
  "last_step": null,
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "79cfd1447bde4a1a6d328d7abb9d1e3e5b75c73b",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
