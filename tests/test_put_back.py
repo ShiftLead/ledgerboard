@@ -3,12 +3,15 @@ commands over a repo on disk, with a three-way merge by file standing in for the
 import contextlib
 import io
 import json
+import ntpath
 import os
 import shutil
 import sys
 import tempfile
+import types
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import ledgerboard
@@ -17,6 +20,11 @@ from ledgerboard import ledger, move_preamble, moved_since
 OLD, NEW = "a" * 40, "b" * 40
 README = "# Ledger\n\nFields: Owner = grinder | person; Kind = build | live-check\n"
 BOARD = "# Board\n\nLedgerboard: 3\nPeople: Pat\n"
+
+
+# ``os`` with Windows' relpath and sep, to stand in the writer alone: the rest is this machine's
+WINDOWS = types.SimpleNamespace(**{**vars(os), "sep": "\\", "path": types.SimpleNamespace(
+    **{**vars(os.path), "relpath": ntpath.relpath})})
 
 
 def entry(tid, *, owner="grinder", more="", gate=""):
@@ -444,6 +452,24 @@ class PutBack(Repo):
         got = self.put_back(self.THEN, head, now)
         self.assertIn("TD-002", got["entries"])
         self.assertEqual(self.read("ledger/TD-002.md"), self.THEN["ledger/TD-002.md"])
+
+    def test_an_entry_archived_since_is_taken_back_where_paths_are_windows_ones(self):  # TD-561
+        head = self.move(self.THEN, "TD-011")
+        now = {**self.THEN, "ledger/archive/TD-001.md": self.THEN["ledger/TD-001.md"].replace(
+            "Status:** Open", "Status:** Resolved")}
+        del now["ledger/TD-001.md"]
+        with mock.patch.object(ledger, "os", WINDOWS):
+            got = self.put_back(self.THEN, head, now)
+        self.assertIn(("entry", "TD-001", "changed"), [(d["what"], d["id"], d["change"]) for d in got["differs"]])
+        self.assertEqual(self.read("ledger/archive/TD-001.md"), now["ledger/archive/TD-001.md"])
+        self.assertFalse((self.work / "ledger/TD-001.md").exists())
+
+    def test_an_archived_item_is_keyed_with_slashes_where_paths_are_windows_ones(self):  # TD-561
+        name = "user_attention/archive/2026-01/2026-01-04-00000003.md"
+        lay(self.work, {**self.THEN, name: item("It was done.")})
+        os.chdir(self.work)
+        with mock.patch.object(ledger, "os", WINDOWS):
+            self.assertIn(f"docs/{name}", ledger._tree_at(".", "ledger", "user_attention"))
 
     def test_a_repo_with_no_board_runs_it_for_its_entries(self):
         moved = README.replace("# Ledger\n", f"# Ledger\n\nLedgerboard: 4\nMoved from: {OLD}\nPeople: Pat\n")
