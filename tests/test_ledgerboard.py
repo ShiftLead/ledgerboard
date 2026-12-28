@@ -15,6 +15,7 @@ import tempfile
 import unittest
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -47,6 +48,19 @@ def _item(text: str, path: str = "") -> "L.BoardItem":
     item = L.parse_item(text, path)
     assert item is not None
     return item
+
+
+def _found(match: "re.Match[str] | None") -> "re.Match[str]":
+    """The match of a pattern, which must have found one."""
+    assert match is not None
+    return match
+
+
+def _log_line(line: str) -> dict:
+    """``line`` read as a Log line, which it must be."""
+    got = L.log_line(line)
+    assert got is not None
+    return got
 
 
 LEDGER = """# Ledger
@@ -840,20 +854,19 @@ class Parts(unittest.TestCase):
             ents = {rnd.choice(keys): rnd.choice(values) for _ in range(rnd.randint(0, 5))}
             archived = rnd.choice([(), ["TD-9"], "TD-9", None, 5, [None, "TD-4", 5]])
             self.assertIsInstance(L.parts_problems(line, ents, archived), list)  # pyright: ignore[reportArgumentType] wrong types on purpose: it never raises
-            self.assertIsInstance(L.parts_problems(line.replace("**Kind:** decide\n", ""), rnd.choice(
-                [ents, None, 5, "x"]), archived), list)
+            self.assertIsInstance(L.parts_problems(line.replace("**Kind:** decide\n", ""), rnd.choice(  # pyright: ignore[reportArgumentType] wrong types on purpose
+                [ents, None, 5, "x"]), archived), list)  # pyright: ignore[reportArgumentType] wrong types on purpose
 
 
 class Doer(unittest.TestCase):
     """`Doer:` (v2.8) is a field name in every set the module keeps, as `Parts:` is (TD-065's D4)."""
 
     def test_a_context_and_a_parts_end_before_it(self):
-        self.assertEqual(L.CONTEXT_RE.search("Context: TD-4. Doer: acme.").group("ctx"), "TD-4.")
-        self.assertEqual(L.PARTS_RE.match(" Parts: TD-4. Doer: acme.").group("ids"), "TD-4.")
+        self.assertEqual(_found(L.CONTEXT_RE.search("Context: TD-4. Doer: acme.")).group("ctx"), "TD-4.")
+        self.assertEqual(_found(L.PARTS_RE.match(" Parts: TD-4. Doer: acme.")).group("ids"), "TD-4.")
 
     def test_the_gates_field_name_set_finds_it(self):
-        m = L.GATE_FIELD_RE.search("x Doer: y")
-        self.assertIsNotNone(m)
+        m = _found(L.GATE_FIELD_RE.search("x Doer: y"))
         self.assertIn("Doer:", m.group(0))
 
 
@@ -880,12 +893,16 @@ class AnswerForms(unittest.TestCase):
 
     def test_decide_writes_the_fill_once(self):
         new = L.edit_item(self.FILE, "decide", answer="hold:  the vendor", by="pat", today=date(2026, 1, 15))
-        self.assertEqual(L.parse_item(new).decided[0], "Hold: the vendor")
+        decided = _item(new).decided
+        assert decided is not None
+        self.assertEqual(decided[0], "Hold: the vendor")
         again = L.edit_item(self.FILE, "decide", answer="Hold: the vendor", by="pat", today=date(2026, 1, 15))
         self.assertEqual(new, again)
 
     def test_an_edit_that_writes_a_date_is_refused_without_today(self):  # TD-498: the module reads no clock
-        for action, kw in (("done", {}), ("decide", {"answer": "Go"}), ("reply", {"reply": "soon", "by": "kim"})):
+        cases: tuple[tuple[str, dict[str, Any]], ...] = (
+            ("done", {}), ("decide", {"answer": "Go"}), ("reply", {"reply": "soon", "by": "kim"}))
+        for action, kw in cases:
             with self.subTest(action), self.assertRaisesRegex(L.Refused, "needs today"):
                 L.edit_item(self.FILE, action, **kw)
         for action in ("snooze", "due"):
@@ -1233,13 +1250,13 @@ class EntryWriters(unittest.TestCase):  # v2.2: one entry's canonical form (ledg
 
     def test_the_spec_names_the_parameters_entry_text_takes(self):
         spec = (ROOT / "SPEC.md").read_text(encoding="utf-8")
-        sig = re.search(r"`entry_text\(([^`]*)\)`\) is that form", spec).group(1)
+        sig = _found(re.search(r"`entry_text\(([^`]*)\)`\) is that form", spec)).group(1)
         names = [p.split("=")[0].strip() for p in sig.split(",") if p.strip() != "*"]
         self.assertEqual(names, list(inspect.signature(L.entry_text).parameters))
 
     def test_the_spec_names_the_parameters_edit_item_takes(self):  # TD-359
         spec = (ROOT / "SPEC.md").read_text(encoding="utf-8")
-        sig = re.search(r"\(`edit_item\(([^`]*)\)`, v3\.0", spec).group(1)
+        sig = _found(re.search(r"\(`edit_item\(([^`]*)\)`, v3\.0", spec)).group(1)
         names = [p.strip() for p in sig.split(",") if p.strip() != "*"]
         self.assertEqual(names, list(inspect.signature(L.edit_item).parameters))
 
@@ -1252,7 +1269,7 @@ class EntryWriters(unittest.TestCase):  # v2.2: one entry's canonical form (ledg
 
     def test_the_spec_names_every_kind_subject_kind_returns(self):  # TD-183
         spec = (ROOT / "SPEC.md").read_text(encoding="utf-8")
-        sentence = re.search(r"`subject_kind\(\)` names a subject (.*?)\.\n", spec, re.S).group(1)
+        sentence = _found(re.search(r"`subject_kind\(\)` names a subject (.*?)\.\n", spec, re.S)).group(1)
         named = set(re.findall(r"`(\w+)`", sentence))
         returned = set(re.findall(r'return "(\w+)"', inspect.getsource(L.subject_kind)))
         self.assertEqual(named, returned)
@@ -1313,8 +1330,10 @@ class EntryWriters(unittest.TestCase):  # v2.2: one entry's canonical form (ledg
 
     def test_an_id_argument_holds_nothing_after_its_number(self):
         text = (self.EDIT / "reordered.md").read_text(encoding="utf-8")
-        for action, args in (("renumber", {"new": "TD-10\n"}), ("rename_ref", {"old": "TD-12", "new": "TD-8\n"}),
-                             ("archive", {"why": "x", "superseded_by": "TD-9\n", "today": "2026-02-01"})):
+        cases: tuple[tuple[str, dict[str, Any]], ...] = (
+            ("renumber", {"new": "TD-10\n"}), ("rename_ref", {"old": "TD-12", "new": "TD-8\n"}),
+            ("archive", {"why": "x", "superseded_by": "TD-9\n", "today": "2026-02-01"}))
+        for action, args in cases:
             with self.subTest(action), self.assertRaises(L.Refused):
                 L.edit_entry(text, action, **args)
 
@@ -1360,7 +1379,7 @@ class TheLog(unittest.TestCase):
         }
         for line, (kind, parts) in lines.items():
             with self.subTest(line):
-                got = L.log_line(line)
+                got = _log_line(line)
                 self.assertEqual(got["kind"], kind)
                 self.assertEqual({k: got[k] for k in parts}, parts)
         self.assertIsNone(L.log_line("- 2026-1-2: x"))
@@ -1388,7 +1407,9 @@ class TheLog(unittest.TestCase):
         self.assertTrue(L.edit_entry(text, "edit", section="Done when", words="d").endswith("- 2026-01-03: one\n"))
         stray = text + "\n**After:** a section below the Log\n"
         self.assertEqual([k for k, _ in L.log_problems(stray)], ["log-not-last"])
-        for action, args in (("note", {"words": "two"}), ("reopen", {"why": "w"}), ("archive", {"why": "w"})):
+        cases: tuple[tuple[str, dict[str, Any]], ...] = (
+            ("note", {"words": "two"}), ("reopen", {"why": "w"}), ("archive", {"why": "w"}))
+        for action, args in cases:
             with self.subTest(action), self.assertRaises(L.Refused):
                 L.edit_entry(stray, action, today="2026-01-04", **args)
         with self.assertRaises(L.Refused):
@@ -1498,7 +1519,8 @@ class TheLog(unittest.TestCase):
             self.assertIn("moved --> on", L.log_lines(run("moved --> on"))[-1]["text"])  # half a comment is words
         for action, key in (("note", "words"), ("archive", "why"), ("reopen", "why")):
             with self.assertRaisesRegex(L.Refused, "hold an HTML comment"):
-                L.edit_entry(text, action, today=day, **{key: words})
+                said: dict[str, Any] = {key: words}
+                L.edit_entry(text, action, today=day, **said)
         with self.assertRaisesRegex(L.Refused, "hold an HTML comment"):
             L.entry_text("TD-087", "t", {"Status": "Open"}, [("Why", "w")],
                          filed={"today": day, "who": "ann", "session": "s", "words": words})
@@ -1551,13 +1573,13 @@ class Retitle(unittest.TestCase):  # v2.8 (TD-068 B1): what the fixtures do not 
     def test_retitled_is_not_a_line_a_gate_ages_from(self):
         self.assertNotIn("retitled", L.LOG_AGE_KINDS)
         out = L.edit_entry(self.ENTRY, "set", title="New", today="2026-01-20")
-        self.assertEqual(L.log_line(out.splitlines()[-1])["kind"], "retitled")
+        self.assertEqual(_log_line(out.splitlines()[-1])["kind"], "retitled")
         self.assertEqual(L.gate_added(out, "until 2026-03-01"), None)
 
     def test_the_docs_of_today_name_the_retitle(self):  # TD-291: a retitle needs today as a new gate does
         with self.assertRaisesRegex(L.Refused, "set retitles the entry, which the Log dates — pass today"):
             L.edit_entry(self.ENTRY, "set", title="New")
-        doc = " ".join(L.edit_entry.__doc__.split())
+        doc = " ".join(_doc(L.edit_entry).split())
         self.assertIn("which require it only to date a gate or a retitle:", doc)
         self.assertIn("set changing the title", doc)
         source = (ROOT / "ledgerboard" / "__init__.py").read_text(encoding="utf-8")
@@ -1713,7 +1735,9 @@ class Retitle(unittest.TestCase):  # v2.8 (TD-068 B1): what the fixtures do not 
         self.assertNotIn(("undeclared-field", "title"), kinds)
 
     def test_declared_fields_is_edits_alone(self):
-        for action, kw in (("set", {"fields": {"Priority": "High"}}), ("note", {"words": "w", "today": "2026-01-20"})):
+        cases: tuple[tuple[str, dict[str, Any]], ...] = (
+            ("set", {"fields": {"Priority": "High"}}), ("note", {"words": "w", "today": "2026-01-20"}))
+        for action, kw in cases:
             with self.assertRaises(L.Refused):
                 L.edit_entry(self.ENTRY, action, declared_fields=["area"], **kw)
 
