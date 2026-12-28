@@ -4766,6 +4766,11 @@ standing; and an item that named no gate did not count who is asked on the part.
 now, whatever id the parted note names. `--put-back` also gives an entry renumbered since the move its old number back,
 and refuses where it would remove an entry the move did not make and no commit holds. No reading changes.
 
+**v4.3 keeps a left answer's offered answers where a label holds a bar** (TD-477; *Asking, stepping and answering*):
+on a question with answers and no `Lifts`, `left-answer` in v4.2 wrote a bar in a lifting label bare into the `Lifts`
+it made, and so offered `Go | Not yet` in place of the answers asked. v4.3 writes it `\|`. No reading changes. An entry
+already written is not changed.
+
 **v4.3 judges a renumbered entry that lost a gate line as new** (TD-507; *The merge check of a moved ledger*):
 `uncovered_decisions()` took an entry under a new number, lacking a Log line of its gate that the base's entry had,
 as holding that gate, where `tripwire()` took the gate as gone. It now judges the gate as one the pull request adds.
