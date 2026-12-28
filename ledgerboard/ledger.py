@@ -83,9 +83,11 @@ from ``<repo>#TD-n`` to ``{"state": "open" | "archived" | "unresolved", "status"
 An id the run needs that the file does not hold stops it: exit 3, ``needs: <ids>`` (``--json``: ``needs``),
 nothing written — resolve them and run again with ``--resolved``.
 
-Exit: 0 written, or nothing to change (``--check``: no error stands); 1 refused (``--check``: an error
-stands; ``fmt`` and ``migrate-body``: an entry refused, or under ``--check`` one would change); 2 usage, or the ledger or an id
-in it cannot be used as asked; 3 ``needs``; 4 a write failed, every file restored.
+Exit: 0 written, or nothing to change (``--check``: no error stands); 1 refused, nothing written (``--check``: an
+error stands), but for three writes, which may have written: ``take-board`` exits 1 while an item is listed, having
+moved the others, and ``fmt`` and ``migrate-body`` while they refuse an entry, having written the others (under their
+``--check``, which writes nothing, where one is refused or would change); 2 usage, or the ledger or an id in it cannot
+be used as asked; 3 ``needs``; 4 a write failed, every file restored.
 """
 
 from __future__ import annotations
