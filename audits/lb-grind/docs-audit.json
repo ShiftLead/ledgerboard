@@ -6,12 +6,6 @@
   "outcome": "nothing-found",
   "reason": "Looked at what the 20 merges e8158d03..79d13d25 changed, against the code and the pinned tools: AGENTS.md, README.md, SPEC.md (changed text, named functions and paths), docs/releasing.md, the ledger and board READMEs, the attention skills, .shiftlead.yml, docs/cadence.toml, ci.yml, release.sh and fixtures/run.py's group list. No new fault confirmed; TD-508 and TD-509 already hold the two known ones. Design plans and synopses not read; SPEC.md not read whole."
  },
- "handed": [
-  {
-   "pr": 921,
-   "read_from": "4e39c53c4391934bd3daf2099282b1f767bec52d"
-  }
- ],
  "holder": null,
  "offers": 1,
  "read_from": "79d13d25dfc3739aad130325097573182bd56b52",
