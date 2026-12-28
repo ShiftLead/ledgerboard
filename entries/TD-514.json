@@ -2,17 +2,18 @@
  "id": "TD-514",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-514",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-514",
  "pr": 953,
- "entered_at": "2026-12-28T02:52:18Z",
+ "entered_at": "2026-12-28T02:56:00Z",
  "counts": {
   "build:work-pushed": 2,
-  "review:changes-wanted": 1
+  "review:changes-wanted": 1,
+  "review:ship": 1
  },
- "moves": 3,
- "offers": 1,
+ "moves": 4,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -20,9 +21,9 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "ffc3d045bbd0aed9535766ab2545efc0cd8ee6a6",
+   "head": "aa1437bc9aa83e95070b0bf3d53de4b5037a369d",
    "stage": "review",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -152,6 +153,59 @@
     "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
    },
    "at": "2026-12-28T02:52:18Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at aa1437bc. Ready: the Done when is met, and the last review's blocking finding is fixed for unnumbered and numbered files, with a test that fails without the fix. 1. minor: no test holds the link to the renumbered entry itself. ledgerboard/__init__.py, put_back(), last line of the rewrite-back loop: with `{**moved, **paths}` cut to `moved`, all 66 tests in tests/test_put_back.py still pass, yet a file under unnumbered/ with `**Blocked by:** TD-001` and a link to ../TD-001.md comes back linking to ../TD-020.md, which is gone. The code at this head is right; adding such a link to the unnumbered-file test would hold it. Checked: precheck success on this head; put-back tests also pass under LC_ALL=C; undoing the number matching, the unnumbered files or the reopened-item links each fails a test; Blocked by, Part of, Covers, an archived entry and a CRLF file all come back from renumber and put-back with the old id.",
+   "by": "ao-ledgerboard-review-td-514",
+   "to": "protected-read",
+   "head": "aa1437bc9aa83e95070b0bf3d53de4b5037a369d",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-514",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-28T02:53:04Z",
+    "ended": "2026-12-28T02:56:00Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 372155,
+      "cache_write": 68699,
+      "input": 12,
+      "output": 5793,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.74
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-6": {
+      "input": 12,
+      "output": 5159,
+      "cache_read": 364553,
+      "cache_write": 63500,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6841
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
+   },
+   "at": "2026-12-28T02:56:00Z"
   }
  ],
  "intent": null,
