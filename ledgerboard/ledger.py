@@ -1636,20 +1636,21 @@ def plan_split(led: Ledger, to: str | None = None, *, also: Mapping[str, str] | 
     if not os.path.isdir(up):
         raise Unusable(f"{out}: {os.path.relpath(up)} is a file, so the directory cannot be made")
     also = _also(also, led)
+    archive = led.v1_archive()
     text, arch = led.texts()
     files = split(text, arch)
     targets = _split_targets(out, files)
-    gone = {led.path: out, led.archive: _join(out, LEDGER_ARCHIVE)}
+    gone = {led.path: out, archive: _join(out, LEDGER_ARCHIVE)}
     warns: list[str] = []
     changes: dict[str, str | None] = {}
     for rel_path, body in files.items():
-        came = led.v1_archive() if rel_path.startswith(f"{LEDGER_ARCHIVE}/") else led.path
+        came = archive if rel_path.startswith(f"{LEDGER_ARCHIVE}/") else led.path
         dst = _join(out, rel_path)
         changes[dst] = relink(body, os.path.dirname(came), os.path.dirname(dst), gone=gone, targets=targets,
                               here=came, warns=warns)
     changes[led.path] = None
-    if led.archive in led.files:
-        changes[led.archive] = None
+    if archive in led.files:
+        changes[archive] = None
     rank_file = rank_path(led.path)
     if rank_file in led.files:
         changes[rank_path(out)] = led.files[rank_file]
