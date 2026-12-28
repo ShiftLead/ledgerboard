@@ -128,7 +128,9 @@ class EditItem(Case):
         self.refused("rule 1: the item has no Scope", self.edit, DECIDE, "decide", answer="Go", by="pat",
                      delegate="director")
         scoped_act = ACT + "**Scope:** merge-line\n"  # a hand-written Scope: the writers put none on an act
-        self.assertEqual(L.parse_item(scoped_act).scope, "merge-line")
+        item = L.parse_item(scoped_act)
+        assert item
+        self.assertEqual(item.scope, "merge-line")
         self.refused("rule 6: the item is not a decide", self.edit, scoped_act, "decide", answer="Done", by="pat",
                      delegate="director")  # TD-279: a grant covers questions only
         self.refused("unknown action close", self.edit, ACT, "close")
@@ -278,6 +280,12 @@ class Respace(Case):
 
     def test_a_fixed_key_is_a_key(self):
         self.refused("not a key: '|x'", L.respace, self.RANK, "", fixed=["|x"])
+
+    def test_fixed_keys_given_one_at_a_time_are_held(self):
+        key = "2|0|000000zzzzzzzzzz1"  # TD-001's
+        listed = L.respace(self.RANK, "", fixed=[key])
+        self.assertEqual(listed[1], ["TD-002"])  # TD-001's line is on a fixed key, so it stays
+        self.assertEqual(L.respace(self.RANK, "", fixed=(k for k in [key])), listed)
 
 
 README = "# Board\n\nLedgerboard: 3\nPeople: pat\n"

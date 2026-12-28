@@ -211,6 +211,7 @@ def _sha(b: bytes) -> str:
 
 def _load(run: Path):
     spec = importlib.util.spec_from_file_location(f"_run_{abs(hash(str(run)))}", run)
+    assert spec and spec.loader, run
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -576,6 +577,7 @@ class Manifest(unittest.TestCase):
                 got = (stamped.stdout, manifest, header.stdout)
                 self.assertEqual(got, want or got)
                 want = got
+        assert want is not None, "no locale ran"
         self.assertIn(b"fixtures: ok (v2.4, 3 files)\n", want[2])
 
     @unittest.skipUnless(os.name == "posix", "the stand-in localedef is a shell script")

@@ -67,9 +67,9 @@ class PersonSubject(unittest.TestCase):
         for bad in ("", "a b", "desk)", "a\nb", 1):
             with self.subTest(bad=bad):
                 with self.assertRaisesRegex(Refused, "the tool"):
-                    L.person_subject(bad, "answer", "TD-001")
+                    L.person_subject(bad, "answer", "TD-001")  # pyright: ignore[reportArgumentType] 1 is refused
                 with self.assertRaisesRegex(Refused, "the session"):
-                    L.person_subject("shiftlead", "answer", "TD-001", bad)
+                    L.person_subject("shiftlead", "answer", "TD-001", bad)  # pyright: ignore[reportArgumentType] 1 is refused
 
     def test_a_line_that_is_more_than_the_subject_is_not_read(self):
         line = L.person_subject("shiftlead", "answer", "TD-001")

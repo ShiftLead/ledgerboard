@@ -420,7 +420,7 @@ class Moved(unittest.TestCase):
                     self.assertEqual(self.run_writer("--check", "--ledger", "ledger", "--json")[0], 0)
                 os.chdir("/")
 
-def open_entry(tid, more="", *, answers=None, owner="grinder", gate="decision (Pat)", part_of=None):
+def open_entry(tid, more="", *, answers=None, owner="grinder", gate: str | None = "decision (Pat)", part_of=None):
     """An open entry of a moved ledger; with ``answers`` (their lines, "" for none) it asks the export's question."""
     head = [f"## {tid}: Ship the export", "", "**Priority:** High", "**Type:** feature", "**Added:** 2026-01-02",
             f"**Owner:** {owner}", "**Kind:** build", "**Status:** Open",
@@ -473,6 +473,23 @@ class Written(unittest.TestCase):
                       "Moved from board item 2026-01-05-00000001\n", text)
         self.assertIn("**Answers:** Go | Not yet\n", text)
 
+    def test_a_question_of_its_own_keeps_a_lifts_beside_answers_it_cannot_offer(self):
+        # the plain answers' Lifts, but the item has answers of its own: its Lifts is not theirs to stand for
+        text = self.written("TD-011", board_item(
+            "Which colour should the export be?", "**Kind:** decide", "**Answers:** Go — blue | Go — green",
+            "**Lifts:** Go"), ids=["TD-11"])
+        self.assertIn("**Context:** The board offered: Go — blue | Go — green\n"
+                      "The board item's Lifts: Go\n"
+                      "Moved from board item 2026-01-05-00000001\n", text)
+        self.assertIn("**Lifts:** Go\n\n**Answers:** Go | Not yet\n", text)
+
+    def test_a_question_of_its_own_writes_the_lifts_of_offered_answers_once(self):
+        text = self.written("TD-011", board_item(
+            "Which colour should the export be?", "**Kind:** decide",
+            "**Answers:** Blue — it is painted blue | Green — it is painted green", "**Lifts:** Blue"), ids=["TD-11"])
+        self.assertIn("**Lifts:** Blue\n", text)
+        self.assertIn("**Context:** Moved from board item 2026-01-05-00000001\n", text)
+
     def test_a_step_of_its_own_keeps_the_answers_and_question(self):
         text = self.written("TD-011", board_item(
             "Deploy the worker.", "**Kind:** act", "**Answers:** Done — it is up | Failed — it is not",
@@ -481,6 +498,48 @@ class Written(unittest.TestCase):
         self.assertIn("**Context:** The board offered: Done — it is up | Failed — it is not\n"
                       "The board item asked: Did it come up?\n"
                       "Moved from board item 2026-01-05-00000001\n", text)
+
+    def test_only_a_looks_plain_fixed_answers_go_unwritten(self):
+        for name, kind, answers in (
+                ("a step with the look's labels", "act", "Works | Not right: <what>"),
+                ("a look with other answers", "look", "Fine | Broken"),
+                ("a look with a consequence", "look", "Works — I close it | Not right: <what>")):
+            with self.subTest(name), tempfile.TemporaryDirectory() as d:
+                os.chdir(d)
+                text = self.written("TD-011", board_item("Deploy the worker.", f"**Kind:** {kind}",
+                                                         f"**Answers:** {answers}"), ids=["TD-11"])
+                self.assertIn(f"**Context:** The board offered: {answers}\n", text)
+                os.chdir("/")
+
+    def test_a_step_keeps_a_lifts_of_works(self):
+        text = self.written("TD-011", board_item("Deploy the worker.", "**Kind:** act", "**Lifts:** Works"),
+                            ids=["TD-11"])
+        self.assertIn("**Context:** The board item's Lifts: Works\n", text)
+
+    def test_a_kept_lifts_reads_a_label_holding_a_bar_as_one_label(self):
+        # each road that keeps a Lifts: an entry of its own, a step's or a question's, and a question it goes onto,
+        # with no answers to write it with or beside the entry's own
+        lifts = r"**Lifts:** keep \| drop"
+        kept = "The board item's Lifts: keep \\| drop\n"
+        answers = r"**Answers:** keep \| drop | Neither"
+        ours = answers + "\n\n**Lifts:** Neither\n\n"
+        for name, fields, entry, tid in (
+                ("a step", ("**Kind:** act", lifts), None, "TD-011"),
+                ("a question", ("**Kind:** decide", lifts), None, "TD-011"),
+                ("a question with no answers", ("**Kind:** decide", "**Context:** TD-1", lifts),
+                 open_entry("TD-001", "**Ask:** Should the export ship now?\n\n"), "TD-001"),
+                ("a question with its own", ("**Kind:** decide", "**Context:** TD-1", answers, lifts),
+                 open_entry("TD-001", "**Ask:** Should the export ship now?\n\n" + ours), "TD-001")):
+            with self.subTest(name), tempfile.TemporaryDirectory() as d:
+                os.chdir(d)
+                item = board_item("Should the export ship now?", *fields)
+                read = L.parse_item(item)
+                assert read is not None
+                self.assertEqual(read.lifts, ["keep | drop"])
+                entries = [entry] if entry else []
+                text = self.written(tid, item, *entries, ids=[] if entry else ["TD-11"])
+                self.assertIn(kept, text)
+                os.chdir("/")
 
     def test_a_step_on_an_entry_keeps_the_answers_and_question(self):
         text = self.written("TD-001", board_item(
@@ -720,13 +779,22 @@ class OwnerAndExit(unittest.TestCase):
         self.assertEqual(code, 0, got)
         self.assertIn("**Owner:** grinder\n**Kind:** build\n", Path("ledger/TD-011.md").read_text("utf-8"))
 
-    def test_take_board_exits_1_having_written_while_an_item_is_listed(self):
-        Path("user_attention").mkdir()
+    def one_to_move_and_one_listed(self, *flags):
+        Path("user_attention").mkdir(exist_ok=True)
         Path("user_attention/2026-01-05-00000002.md").write_text(
             board_item("Should the export ship now?", "**Kind:** decide", "**Context:** TD-1",
                        "**Answers:** Go — I ship it"), "utf-8")
-        code, got = self.take(board_item("Deploy the worker.", "**Kind:** act"), open_entry("TD-001", answers=""),
-                              ids=["TD-11"])
+        return self.take(board_item("Deploy the worker.", "**Kind:** act"), open_entry("TD-001", answers=""),
+                         ids=["TD-11"], flags=flags)
+
+    def test_take_board_plan_exits_0_with_the_listed_item_in_the_plan(self):
+        code, got = self.one_to_move_and_one_listed("--plan")
+        self.assertEqual((code, [r["item"] for r in got["listed"]]), (0, ["2026-01-05-00000002"]), got)
+        self.assertIn("ledger/TD-011.md", [c["path"] for c in got["changes"]])
+        self.assertFalse(Path("ledger/TD-011.md").exists())
+
+    def test_take_board_exits_1_having_written_while_an_item_is_listed(self):
+        code, got = self.one_to_move_and_one_listed()
         self.assertEqual((code, [r["item"] for r in got["listed"]]), (1, ["2026-01-05-00000002"]), got)
         self.assertIn("ledger/TD-011.md", got["paths"])
         self.assertNotIn("refused", got)
@@ -739,6 +807,28 @@ class OwnerAndExit(unittest.TestCase):
                      "A **check on a day** is `Kind: build`, with the `Owner` most build entries have,"):
             with self.subTest(said):
                 self.assertIn(said, spec)
+
+
+class UnreadClosed(unittest.TestCase):
+    """Items with nothing to move are not listed for a ``Closed`` that does not read (SPEC *Moving a repo*)."""
+
+    setUp, run_writer, take = Moved.setUp, Moved.run_writer, Written.take
+
+    ITEM = Path("user_attention/2026-01-05-00000001.md")
+
+    def test_a_note_stays_on_the_board_unlisted(self):
+        item = board_item("The export is on since today.", "**Kind:** fyi", "**Closed:** yesterday")
+        code, got = self.take(item)
+        self.assertEqual((code, got["listed"], [r["row"] for r in got["rows"]]), (0, [], ["note"]), got)
+        self.assertEqual(self.ITEM.read_text("utf-8"), item)
+
+    def test_a_homes_own_line_is_closed_unlisted(self):
+        code, got = self.take(board_item("The audit docs of team core stopped in its run: no model. "
+                                         "Its next run comes on its clock.", "**Closed:** yesterday"))
+        self.assertEqual((code, got["listed"], [r["row"] for r in got["rows"]]), (0, [], ["machine"]), got)
+        self.assertFalse(self.ITEM.exists())
+        (there,) = Path("user_attention/archive").rglob(self.ITEM.name)
+        self.assertIn("**Closed:** 2026-01-15 — closed: the home's own record holds it\n", there.read_text("utf-8"))
 
 
 class MergeCheck(unittest.TestCase):

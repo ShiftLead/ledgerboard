@@ -14,6 +14,7 @@ import time
 import unittest
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+from typing import Any
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -36,6 +37,7 @@ def run(*argv: str) -> tuple[int, str, str]:
         try:
             code = B.main(list(argv))
         except SystemExit as e:
+            assert isinstance(e.code, int), e.code  # argparse exits with a number
             code = e.code
     return code, out.getvalue(), err.getvalue()
 
@@ -251,8 +253,9 @@ class AlsoAndBoardFiles(unittest.TestCase):
             board = make_board(tmp)
             other = Path(tmp, "notes.md")
             other.write_text(f"[the item](board/{ID}.md)\n", encoding="utf-8")
-            for action, kw in (("snooze", {"to": "2026-01-29"}), ("due", {"to": "2026-01-29"}),
-                               ("reply", {"text": "seen", "by": "pat"})):
+            cases: tuple[tuple[str, dict[str, Any]], ...] = (
+                ("snooze", {"to": "2026-01-29"}), ("due", {"to": "2026-01-29"}), ("reply", {"text": "seen", "by": "pat"}))
+            for action, kw in cases:
                 with self.subTest(action), self.assertRaises(L.Refused) as e:
                     B.plan_edit(board, action, ID, also=[str(other)], today="2026-01-15", **kw)
                 self.assertIn("--also is a done's or a decide's", str(e.exception))
@@ -509,7 +512,7 @@ class BoardOnlyLeftOpen(unittest.TestCase):  # v2.7: a --board-only lift that do
                            ledger=self.led, board_only=True)
         archived = os.path.join(self.board, "archive", "2026-01", f"{SHARED_ID}.md")
         self.assertEqual(list(plan.changes), [archived, os.path.join(self.board, f"{SHARED_ID}.md")])
-        self.assertIn("**Closed:** 2026-01-15 — kept waiting", plan.changes[archived])
+        self.assertIn("**Closed:** 2026-01-15 — kept waiting", plan.changes[archived] or "")
         self.assertNotIn("left_open", plan.info)
 
 
@@ -593,6 +596,7 @@ class LocalClock(unittest.TestCase):
         One that crosses midnight is made again."""
         for tz, days in self.ZONES:
             with self.subTest(tz=tz):
+                utc = date.min  # the loop rebinds it; bound here so the checker sees a date after it
                 for _ in range(2):
                     utc = datetime.now(timezone.utc).date()
                     with tempfile.TemporaryDirectory() as tmp, zone(tz):
@@ -667,7 +671,7 @@ class Usage(unittest.TestCase):
             self.assertIn(f"{action} does not take --delegate", err)  # as SPEC quotes it, not plan_edit()'s words
 
     def test_the_usage_block_names_every_option(self):
-        usage = B.__doc__.split("\n\n")[1]
+        usage = (B.__doc__ or "").split("\n\n")[1]
         self.assertTrue(usage.lstrip().startswith("python3 -m ledgerboard.board list"))
         named = set(re.findall(r"--[a-z][a-z-]*", usage))
         for act in B.parser()._actions:
@@ -680,7 +684,7 @@ class Usage(unittest.TestCase):
         writes = set(B.ACTIONS) - {"list", "show"}
         shown = {action: set() for action in B.ACTIONS}
         of = []  # the actions the line's options are for; a form's continuation line keeps its form's
-        for line in B.__doc__.split("\n\n")[1].splitlines():
+        for line in (B.__doc__ or "").split("\n\n")[1].splitlines():
             form = re.match(r"    python3 -m ledgerboard\.board (\w+) ", line)
             shared = re.match(r"        (\S[^:\[]*): \[", line)
             if form:
@@ -893,7 +897,7 @@ class AddParts(unittest.TestCase):  # v2.6: add --parts, a decide's Parts: snaps
     def tearDown(self):
         self.tmp.cleanup()
 
-    def add(self, *more, kind="decide", context="TD-4 decision (pat)"):
+    def add(self, *more, kind: str | None = "decide", context="TD-4 decision (pat)"):
         return run("add", "--board", self.board, "--id", self.NEW, *(["--kind", kind] if kind else []),
                    "--text", "Go on both?", "--context", context, "--due", "2026-01-20", "--answer", "Go",
                    "--answer", "Not yet",
@@ -1052,8 +1056,9 @@ class Module(unittest.TestCase):
 class SpecNamesTheLibrary(unittest.TestCase):  # TD-289: SPEC *The board writer*'s list of the library
     def test_the_spec_names_every_plan_function(self):
         spec = (ROOT / "SPEC.md").read_text(encoding="utf-8")
-        listed = re.search(r"an\nimportable library \((.*?)\) and a command line", spec, re.S).group(1)
-        named = set(re.findall(r"`(plan_\w+)`", listed))
+        listed = re.search(r"an\nimportable library \((.*?)\) and a command line", spec, re.S)
+        assert listed is not None, "SPEC names no importable library"
+        named = set(re.findall(r"`(plan_\w+)`", listed[1]))
         defined = {n for n, f in vars(B).items()
                    if n.startswith("plan_") and callable(f) and getattr(f, "__module__", None) == B.__name__}
         self.assertEqual(named, defined)
@@ -1082,6 +1087,7 @@ class WhatEachWriteReadsAndPrints(unittest.TestCase):  # TD-295: the module docs
             self.assertTrue(all(os.path.isabs(p) and p.startswith(tmp) for p in out.splitlines()), out)
 
     def test_the_docstring_says_so(self):
+        assert B.__doc__
         doc = " ".join(B.__doc__.split())
         self.assertNotIn("Every write reads the board", doc)
         self.assertNotIn("A write prints the commit subject", doc)
@@ -1101,8 +1107,9 @@ class Delegate(unittest.TestCase):
     def test_a_delegate_on_an_edit_that_is_not_a_decide_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
             board = make_board(tmp)
-            for action, kw in (("done", {}), ("reply", {"text": "seen", "by": "pat"}),
-                               ("snooze", {"to": "2026-01-16"})):
+            edits: tuple[tuple[str, dict[str, Any]], ...] = (
+                ("done", {}), ("reply", {"text": "seen", "by": "pat"}), ("snooze", {"to": "2026-01-16"}))
+            for action, kw in edits:
                 with self.subTest(action=action), self.assertRaises(L.Refused) as e:
                     B.plan_edit(board, action, ID, delegate="director", today="2026-01-15", **kw)
                 self.assertEqual(str(e.exception), "--delegate is a decide's")

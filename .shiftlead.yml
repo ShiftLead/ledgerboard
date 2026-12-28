@@ -10,8 +10,9 @@
 held: ["ledgerboard/**", "SPEC.md", "fixtures/**", "release.sh", "tests/test_boundary.py", "tests/test_writer_files.py", "tests/test_person_text.py", "tests/test_ledgerboard.py", "tests/oldest_python.sh", "AGENTS.md", "README.md"]
 
 # The quick checks, on the machine's own python3; stdlib only, so a fresh worktree needs nothing. They are not
-# the whole check: the merge gate (docs/cadence.toml's `precheck`; AGENTS.md *Commands*) also runs the suite
-# and the fixtures on the oldest supported Python (tests/oldest_python.sh).
+# the whole check: the merge gate (docs/cadence.toml's `precheck`; AGENTS.md *Commands*) also runs
+# `agent-cadence run lint.py`, whose type checker needs basedpyright on PATH, and the suite and the fixtures on
+# the oldest supported Python (tests/oldest_python.sh).
 commands:
   test: python3 -m unittest discover -s tests && python3 fixtures/run.py
   lint: ruff check .
@@ -19,3 +20,14 @@ commands:
 # A new worktree is set up by the pinned agent-cadence's hydrate (its memory path), as
 # samscrape's is: the launcher from PATH, else where its install puts it.
 worktree_setup: 'dev=$(command -v agent-cadence || echo "$HOME/.local/bin/agent-cadence"); "$dev" run hydrate_worktree.sh "$1"'
+
+# The docs and tests audits do not count a merge that changes only tests or fixtures (TD-539): each list is the
+# built-in's with those two added, since a setting replaces the built-in's list whole. The code audit keeps the
+# built-in's, as it measures the size of the tests too.
+flows:
+  design-wise:
+    audits:
+      docs-audit:
+        touching: ["!docs/ledger/**", "!docs/user_attention/**", "!docs/user_attention.md", "!docs/claude-memory/**", "!docs/reviews/**", "!tests/**", "!fixtures/**"]
+      tests-audit:
+        touching: ["!docs/ledger/**", "!docs/user_attention/**", "!docs/user_attention.md", "!docs/claude-memory/**", "!docs/reviews/**", "!tests/**", "!fixtures/**"]

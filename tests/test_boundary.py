@@ -95,7 +95,9 @@ def words_of(source: str) -> list[tuple[int, str, bool]]:
     for node in ast.walk(ast.parse(source)):  # a parent is walked before its children
         if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
             if ast.get_docstring(node) is not None:
-                docstrings.add(node.body[0].value)
+                first = node.body[0]
+                assert isinstance(first, ast.Expr)
+                docstrings.add(first.value)
         if isinstance(node, ast.Constant):
             if isinstance(node.value, (str, bytes)) and node not in docstrings:
                 words.append((node.lineno, str(node.value), False))
@@ -148,7 +150,7 @@ def outside(file: str, source: str, allowed: dict | None = None) -> list[str]:
     parent = {child: node for node in ast.walk(tree) for child in ast.iter_child_nodes(node)}
     bound: dict[str, str] = {}  # each name an import gives a module anywhere in the file, to that module
 
-    def use(node: ast.AST, module: str, name: str) -> str | None:
+    def use(node: ast.stmt | ast.expr, module: str, name: str) -> str | None:
         """Record ``module.name`` if the file may not use it; the module it is, when it is one the file may use."""
         full = f"{module}.{name}"
         if full in allowed:

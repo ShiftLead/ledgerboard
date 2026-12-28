@@ -132,8 +132,8 @@ class Line(unittest.TestCase):
 class Version(unittest.TestCase):
     def test_the_ledger_reads_4_and_no_ledger_declares_3(self):
         self.assertIsNone(L.version_problem("Ledgerboard: 4\n"))
-        self.assertIn("a board's version", L.version_problem("Ledgerboard: 3\n"))
-        self.assertIn("newer than", L.version_problem("Ledgerboard: 5\n"))
+        self.assertIn("a board's version", L.version_problem("Ledgerboard: 3\n") or "")
+        self.assertIn("newer than", L.version_problem("Ledgerboard: 5\n") or "")
         with self.assertRaises(Refused):
             L.ids_held({"docs/ledger/README.md": "Ledgerboard: 3\n"})
 
@@ -152,6 +152,12 @@ class Ids(unittest.TestCase):
             got = L.pickable(text, arch, today=TODAY)
             self.assertEqual({e["id"]: e["blocked_by"] for e in got["entries"]}, {"TD-001": [], "SL-002": ["TD-001"]})
             self.assertEqual(L.ids_held(files(d)), {1, 2, 3, 4})
+
+    def test_a_directory_counts_a_heading_under_a_scope_s_name(self):
+        files = {"archive": "## SL-700: archived\n", "ledger": "Ledgerboard: 4\n"}
+        self.assertEqual(L.ids_held(files), set())
+        with L.prefixed(["SL"]):
+            self.assertEqual(L.ids_held(files), {700})
 
     def test_a_wrong_prefix_finds_the_entry_and_is_flagged(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -407,7 +413,9 @@ class Writers(unittest.TestCase):
     def test_the_lift_subject(self):
         said = L.lift_subject("SL-002", "decision (pat)", "t")
         self.assertEqual(said, "t: lift decision (pat) on SL-002 (session n/a)")
-        self.assertEqual(L.lift_subject_parts(said)["id"], "SL-002")
+        parts = L.lift_subject_parts(said)
+        assert parts, said
+        self.assertEqual(parts["id"], "SL-002")
         self.assertEqual(L.subject_kind(said), "lift")
 
 
@@ -418,7 +426,9 @@ class Answers(unittest.TestCase):
         for tid in ("TD-001", "SL-001"):
             with self.subTest(tid=tid), tempfile.TemporaryDirectory() as tmp:
                 d = ledger(tmp, {f"{tid}.md": entry(tid) + self.OWN}, README + "People: pat\n")
-                self.assertEqual(len(L.entry_answers(entry(tid) + self.OWN)["answers"]), 2)
+                offered = L.entry_answers(entry(tid) + self.OWN)
+                assert offered, tid
+                self.assertEqual(len(offered["answers"]), 2)
                 ask = os.path.join(tmp, "ask.md")
                 Path(ask).write_text("Build it now?\n", encoding="utf-8")
                 code, _, err = run(W.main, "set", tid, "--blocked-by", "decision (pat)", "--ask", ask, "--ledger", d,
@@ -513,7 +523,9 @@ class NoEdge(unittest.TestCase):
 
 class Takes(unittest.TestCase):
     def take(self, subject: str) -> dict:
-        return dict(L.parse_take(subject, f"take: {NONCE}\n"), sha="abc1234", date=TODAY)
+        take = L.parse_take(subject, f"take: {NONCE}\n")
+        assert take, subject
+        return dict(take, sha="abc1234", date=TODAY)
 
     def judge(self, takes: list, head: str, new: int = 7, readme: str = README) -> list:
         text = f"{readme}\n{entry(head, f'**Id take:** {NONCE}' + chr(10))}"

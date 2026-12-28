@@ -3,20 +3,41 @@ commands over a repo on disk, with a three-way merge by file standing in for the
 import contextlib
 import io
 import json
+import ntpath
 import os
 import shutil
 import sys
 import tempfile
+import types
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import ledgerboard
-from ledgerboard import ledger, move_preamble, moved_since
+from ledgerboard import board, ledger, move_preamble, moved_since
 
 OLD, NEW = "a" * 40, "b" * 40
 README = "# Ledger\n\nFields: Owner = grinder | person; Kind = build | live-check\n"
 BOARD = "# Board\n\nLedgerboard: 3\nPeople: Pat\n"
+
+
+def either(call):
+    """``call`` taking ``\\`` for a separator, as Windows' file system does."""
+    return lambda path, *a, **k: call(path.replace("\\", "/"), *a, **k)
+
+
+# ``os`` with Windows' sep and path functions, to stand in the writer: the files under them are this machine's
+WINDOWS = types.SimpleNamespace(**{**vars(os), "sep": "\\", "listdir": either(os.listdir), "path": types.SimpleNamespace(
+    **{**vars(os.path), **{n: getattr(ntpath, n) for n in ("join", "relpath", "normpath", "dirname", "basename")},
+       **{n: either(getattr(os.path, n)) for n in ("abspath", "isdir", "isfile", "exists")}})})
+
+
+@contextlib.contextmanager
+def windows_paths():
+    with mock.patch.object(ledger, "os", WINDOWS), mock.patch.object(board, "os", WINDOWS), \
+            mock.patch.object(ledger, "_read_raw", either(ledger._read_raw)):
+        yield
 
 
 def entry(tid, *, owner="grinder", more="", gate=""):
@@ -27,6 +48,11 @@ def entry(tid, *, owner="grinder", more="", gate=""):
 def item(words, *, context="", more="", added="2026-01-05"):
     ctx = f"**Context:** {context}\n" if context else ""
     return f"## {words}\n\n**Added:** {added}\n{ctx}{more}"
+
+
+def under_docs(tree: dict[str, str]) -> dict[str, str]:
+    """``tree`` with each path under ``docs/``, where a repo keeps them."""
+    return {f"docs/{k}": v for k, v in tree.items()}
 
 
 def files(root):
@@ -149,7 +175,7 @@ class PutBack(Repo):
                 ("added", without, self.THEN),
                 ("gone", self.THEN, without)):
             with self.subTest(change=change, open_=then is self.THEN):
-                got = moved_since(*({f"docs/{k}": v for k, v in t.items()} for t in (then, now)))
+                got = moved_since(under_docs(then), under_docs(now))
                 self.assertEqual(got, [{"what": "entry", "id": "TD-001", "change": change}])
 
     def test_an_item_on_one_side_alone_still_has_its_entry_compared(self):
@@ -158,7 +184,7 @@ class PutBack(Repo):
         asked = {name: item("Check the import ran.", context="TD-002")}
         for change, then, now in (("added", self.THEN, {**other, **asked}), ("gone", {**self.THEN, **asked}, other)):
             with self.subTest(item=change):
-                got = moved_since(*({f"docs/{k}": v for k, v in t.items()} for t in (then, now)))
+                got = moved_since(under_docs(then), under_docs(now))
                 self.assertEqual(got, [{"what": "item", "id": iid, "change": change},
                                        {"what": "entry", "id": "TD-002", "change": "changed"}])
 
@@ -191,6 +217,85 @@ class PutBack(Repo):
         name = "user_attention/2026-01-06-00000002.md"
         self.put_back(then, head, {**then, name: then[name].replace("ran", "has run")}, also=["notes.md"])
         self.assertEqual(self.read("notes.md"), then["notes.md"])
+
+    def test_a_repos_own_prefix_gets_the_old_number_back(self):  # TD-558
+        then = {
+            **self.THEN,
+            "ledger/README.md": README + "\nPrefix: SL\n",
+            "ledger/SL-001.md": entry("SL-001", owner="person"),
+            "ledger/SL-002.md": entry("SL-002"),
+            "user_attention/2026-01-05-00000001.md": item("Turn the export on.", context="SL-001"),
+            "user_attention/2026-01-06-00000002.md": item("Check the export ran.", context="SL-001",
+                                                          added="2026-01-06"),
+        }
+        del then["ledger/TD-001.md"], then["ledger/TD-002.md"]
+        self.move(then, "SL-011")
+        waiting = "ledger/unnumbered/2026-01-10-0000abcd.md"
+        text = entry("SL-009", gate="**Blocked by:** SL-001\n").replace("## SL-009: Entry 009", "## Waits on the export")
+        (self.work / waiting).parent.mkdir()
+        (self.work / waiting).write_text(text)
+        (self.work / "ledger/SL-002.md").write_text(entry("SL-002", gate="**Blocked by:** SL-001\n"))
+        self.run_("renumber", "SL-1", "--id", "SL-020", "--ledger", "ledger")
+        head = files(self.work)
+        name = "user_attention/2026-01-06-00000002.md"
+        self.put_back(then, head, {**then, name: then[name].replace("ran", "has run")})
+        for path in (waiting, "ledger/SL-002.md"):
+            self.assertIn("**Blocked by:** SL-020", head[path], path)
+            self.assertEqual(self.read(path), head[path].replace("SL-020", "SL-001"), path)
+
+    def test_a_file_named_as_one_with_no_number_outside_unnumbered_is_not_rewritten(self):  # TD-558
+        self.move(self.THEN, "TD-011")
+        self.run_("renumber", "TD-1", "--id", "TD-020", "--ledger", "ledger")
+        stray = "ledger/archive/2026-01-10-0000abcd.md"
+        text = "## Notes on the export\n\n**Blocked by:** TD-020\n"
+        (self.work / stray).parent.mkdir(exist_ok=True)
+        (self.work / stray).write_text(text)
+        name = "user_attention/2026-01-06-00000002.md"
+        self.put_back(self.THEN, files(self.work), {**self.THEN, name: self.THEN[name].replace("ran", "has run")})
+        self.assertEqual(self.read(stray), text)
+
+    def test_a_file_with_no_number_gets_a_renumbered_entrys_old_number_back(self):  # TD-514
+        self.move(self.THEN, "TD-011")
+        waiting = "ledger/unnumbered/2026-01-10-0000abcd.md"
+        text = entry("TD-009", gate="**Blocked by:** TD-001\n").replace("## TD-009: Entry 009", "## Waits on the export")
+        (self.work / waiting).parent.mkdir()
+        (self.work / waiting).write_text(text)
+        self.run_("renumber", "TD-1", "--id", "TD-020", "--ledger", "ledger")
+        head = files(self.work)
+        self.assertIn("**Blocked by:** TD-020", head[waiting])
+        name = "user_attention/2026-01-06-00000002.md"
+        self.put_back(self.THEN, head, {**self.THEN, name: self.THEN[name].replace("ran", "has run")})
+        self.assertEqual(self.read(waiting), head[waiting].replace("TD-020", "TD-001"))
+
+    def test_a_file_rewritten_for_a_renumbered_entry_follows_a_reopened_items_link_too(self):  # TD-514
+        self.move(self.THEN, "TD-011")
+        waiting = "ledger/unnumbered/2026-01-10-0000abcd.md"
+        name = "user_attention/2026-01-06-00000002.md"
+        closed = "user_attention/archive/2026-01/2026-01-06-00000002.md"
+        self.assertTrue((self.work / closed).is_file())
+        text = entry("TD-009", gate="**Blocked by:** TD-001\n", more=f"See [the item](../../{closed}).\n")
+        (self.work / waiting).parent.mkdir()
+        (self.work / waiting).write_text(text.replace("## TD-009: Entry 009", "## Waits on the export"))
+        numbered = self.work / "ledger/TD-002.md"
+        numbered.write_text(entry("TD-002", gate="**Blocked by:** TD-001\n", more=f"See [the item](../{closed}).\n"))
+        self.run_("renumber", "TD-1", "--id", "TD-020", "--ledger", "ledger")
+        head = files(self.work)
+        self.put_back(self.THEN, head, {**self.THEN, name: self.THEN[name].replace("ran", "has run")})
+        for path in (waiting, "ledger/TD-002.md"):
+            back = head[path].replace("TD-020", "TD-001").replace(closed, name)
+            self.assertEqual(self.read(path), back, path)
+
+    def test_an_id_spelled_by_hand_gets_the_old_number_back_as_the_renumber_matches_it(self):  # TD-514
+        then = {**self.THEN, "ledger/TD-002.md": entry("TD-002", gate="**Blocked by:** TD-001\n")}
+        self.move(then, "TD-011")
+        self.run_("renumber", "TD-1", "--id", "TD-020", "--ledger", "ledger")
+        head = files(self.work)
+        by_hand = head["ledger/TD-002.md"].replace("**Blocked by:** TD-020", "**Blocked by:** TD-20")
+        self.assertNotEqual(by_hand, head["ledger/TD-002.md"])
+        head["ledger/TD-002.md"] = by_hand
+        name = "user_attention/2026-01-06-00000002.md"
+        self.put_back(then, head, {**then, name: then[name].replace("ran", "has run")})
+        self.assertIn("**Blocked by:** TD-001", self.read("ledger/TD-002.md"))
 
     def test_an_owner_that_changed_since_takes_the_group_back(self):
         head = self.move(self.THEN, "TD-011")
@@ -360,6 +465,45 @@ class PutBack(Repo):
         got = self.put_back(self.THEN, head, now)
         self.assertIn("TD-002", got["entries"])
         self.assertEqual(self.read("ledger/TD-002.md"), self.THEN["ledger/TD-002.md"])
+
+    def test_an_entry_archived_since_is_taken_back_where_paths_are_windows_ones(self):  # TD-561
+        head = self.move(self.THEN, "TD-011")
+        now = {**self.THEN, "ledger/archive/TD-001.md": self.THEN["ledger/TD-001.md"].replace(
+            "Status:** Open", "Status:** Resolved")}
+        del now["ledger/TD-001.md"]
+        with windows_paths():
+            got = self.put_back(self.THEN, head, now)
+        self.assertIn(("entry", "TD-001", "changed"), [(d["what"], d["id"], d["change"]) for d in got["differs"]])
+        self.assertEqual(self.read("ledger/archive/TD-001.md"), now["ledger/archive/TD-001.md"])
+        self.assertFalse((self.work / "ledger/TD-001.md").exists())
+
+    def test_no_file_is_planned_twice_where_paths_are_windows_ones(self):  # TD-565
+        then = {**self.THEN, "docs/notes.md": "See [the export](../ledger/TD-001.md).\n"}
+        self.move(then, "TD-011")
+        name = "user_attention/2026-01-06-00000002.md"
+        closed = "user_attention/archive/2026-01/2026-01-06-00000002.md"
+        (self.work / "ledger/TD-002.md").write_text(
+            entry("TD-002", gate="**Blocked by:** TD-001\n", more=f"See [the item](../{closed}).\n"))
+        (self.work / "user_attention/2026-01-09-00000009.md").write_text(item("See [it](archive/2026-01/2026-01-06-00000002.md)."))
+        self.run_("renumber", "TD-1", "--id", "TD-020", "--ledger", "ledger", "--also", "docs/notes.md")
+        head = files(self.work)
+        plans = []
+        with windows_paths(), mock.patch.object(ledger, "apply", lambda plan: plans.append(plan) or []):
+            # --also as Windows' shell completes it
+            self.put_back(then, head, {**then, name: then[name].replace("ran", "has run")},
+                          also=["docs\\notes.md"])
+        planned = [path.replace("\\", "/") for path in plans[0].changes]
+        self.assertEqual(sorted(planned), sorted(set(planned)))
+        self.assertEqual(sorted(plans[0].changes), sorted(planned))
+        for path in ("ledger/TD-002.md", "docs/notes.md", "user_attention/2026-01-09-00000009.md", closed):
+            self.assertIn(path, planned)
+
+    def test_an_archived_item_is_keyed_with_slashes_where_paths_are_windows_ones(self):  # TD-561
+        name = "user_attention/archive/2026-01/2026-01-04-00000003.md"
+        lay(self.work, {**self.THEN, name: item("It was done.")})
+        os.chdir(self.work)
+        with windows_paths():
+            self.assertIn(f"docs/{name}", ledger._tree_at(".", "ledger", "user_attention"))
 
     def test_a_repo_with_no_board_runs_it_for_its_entries(self):
         moved = README.replace("# Ledger\n", f"# Ledger\n\nLedgerboard: 4\nMoved from: {OLD}\nPeople: Pat\n")

@@ -1,12 +1,18 @@
-"""The design plans' links to the ledger open a tracked file. Archiving an entry moves its file, and
-`ledger.py archive` names each link to it from outside the ledger and leaves it to the author (TD-206)."""
+"""This repo's own documents. The design plans' links to the ledger open a tracked file: archiving an entry
+moves its file, and `ledger.py archive` names each link to it from outside the ledger and leaves it to the
+author (TD-206). And `People:` is written once, in the ledger's README (TD-544). The front page
+sends a reader to the boundary's exceptions (TD-508)."""
 
 import os.path
 import re
+import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+import ledgerboard  # noqa: E402 the checkout's package, put on the path above
+
 PLANS = ROOT / "docs" / "plans"
 LEDGER = ROOT / "docs" / "ledger"
 LINK = re.compile(r"\]\(\s*<?([^)\s>#]+)|^ {0,3}\[[^\]\n]+\]:\s*<?([^\s>#]+)", re.M)  # inline, and by reference
@@ -45,6 +51,25 @@ class PlanLinks(unittest.TestCase):
                     broken.append(f"{plan.relative_to(ROOT)}: {link}")
         self.assertTrue(read)
         self.assertEqual(broken, [], "a plan's link to a ledger entry opens nothing (archived since?)")
+
+
+class PeopleLine(unittest.TestCase):
+    def test_the_ledger_names_the_people_and_the_board_does_not(self):
+        ledger = (LEDGER / "README.md").read_text(encoding="utf-8")
+        board = (ROOT / "docs" / "user_attention" / "README.md").read_text(encoding="utf-8")
+        self.assertTrue(ledgerboard.ledger_people(ledger))
+        self.assertIsNone(ledgerboard.ledger_people(board))  # reads a README's preamble, the board's too
+
+
+class FrontPage(unittest.TestCase):
+    def test_the_boundary_is_stated_with_its_exceptions(self):
+        readme = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split())
+        self.assertIn("No logic in the package knows either consumer, but for the named exceptions that "
+                      "[AGENTS.md](AGENTS.md) (*Boundaries*) lists.", readme)
+        self.assertNotIn("no knowledge of any repo", readme)
+        agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        boundaries = agents.split("\n### Boundaries\n", 1)[1].split("\n## ", 1)[0]
+        self.assertIn("named exceptions to knowing no consumer", boundaries)
 
 
 if __name__ == "__main__":

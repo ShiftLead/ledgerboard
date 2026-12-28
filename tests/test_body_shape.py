@@ -19,7 +19,9 @@ def entry(body: str) -> str:
 
 
 def kinds(text: str) -> list[tuple[str, str]]:
-    return [(k, key) for k, key, _ in L.body_problems(text)]
+    problems = L.body_problems(text)
+    assert problems is not None, f"the entry is not read: {text!r}"
+    return [(k, key) for k, key, _ in problems]
 
 
 class EntryContext(unittest.TestCase):
@@ -47,7 +49,9 @@ class Leads(unittest.TestCase):
     def test_strict_lead(self):
         for line, name in (("**Why:** x", "Why"), ("**Why :** x", "Why"), ("**Fix (to design):** x", "Fix (to design)"),
                            ("**a:b:** x", "a:b")):
-            self.assertEqual(L.STRICT_LEAD_RE.match(line).group("name"), name)
+            lead = L.STRICT_LEAD_RE.match(line)
+            assert lead, line
+            self.assertEqual(lead.group("name"), name)
         for line in ("**:** x", "** Why:** x", "**Why** x", "**Why**: x"):
             self.assertIsNone(L.STRICT_LEAD_RE.match(line), line)
 

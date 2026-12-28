@@ -512,10 +512,13 @@ maps or stops on. It also covers a Status with no word. A duplicate is `Supersed
 is no separate word.
 - **A blocker that was superseded** has moved its requirement to its successor. The reader follows the chain
   (A superseded by B, B by C) to its end. The dependent stays blocked while the end is open, or while the
-  chain ends in Dropped, in no entry, in a loop, in a `Superseded` with no successor, or in a Status word this
+  chain ends in Dropped, in no entry, in a loop, in a `Superseded` with no successor, at another repo's entry
+  the resolver cannot answer for, or in a Status word this
   reader does not know. It is released only when the end is Resolved. Either way `check()` flags it
   (`blocker-superseded`; an error on an entry the edit changed, ℹ on a standing ledger), naming the end it
-  should name instead.
+  should name instead. Where the resolver says why it cannot answer for the end, the flag gives that cause and
+  asks for the dependent to be decided only if it cannot be cured: a newer format is cured by a newer reader,
+  while a repo with no such entry needs the dependent edited, and the reader does not sort causes by their words.
 - **A blocker that was dropped** keeps the block, and `check()` flags it (`blocker-dropped`, likewise):
   someone decides the dependent, dropping the blocker or blocking it on what replaces it.
 - **A blocker whose Status word this reader does not know** keeps the block. Its first word is not one of the
@@ -781,8 +784,18 @@ are for, left out when there is none), `host` (optional), and `take`, a 32-hex n
 commit. An entry carries its take's nonce as `**Id take:**`. Probing, fetching, pushing and retrying a refused
 push are the consumer's; what the text means is the module's:
 - `ids_held(files)` is every id the files of a ledger and its archive hold, in either layout (`files` maps a path
-  to its text): headings and table rows outside HTML comments, and each entry file's name. It refuses a file
-  that declares a newer major than the module reads, since its ids cannot be judged.
+  to its text): headings outside HTML comments, each entry file's name and, in a one-file ledger alone, its
+  table rows. It is a directory ledger when any of the texts declares `Ledgerboard: 2` or higher (v4.3), so
+  the ledger's text and the archive's are judged together, under whatever paths they are given. A directory
+  stores no summary table, so there no table row is an id, whatever its prefix and wherever it stands. There
+  too (v4.3) a heading counts only under one of the ledger's own prefixes: `TD`, those the `Prefix:` line of any
+  of the texts lists, and those of a `prefixed()` scope; an archive's text carries no such line, so it is read
+  with the others'. And a heading inside a code fence counts only where the next line after it that is not blank
+  is a header line (`**Name:** value`), as an entry's is: the texts may come joined, so a fence an entry never
+  closes must not hide the entries after it. An entry file's name counts whatever its prefix, so an entry under
+  a prefix the ledger does not list (`prefix-unlisted`) is counted by its file's name alone, and a text given
+  under no such name, as to `id_flags()`, does not hold its id. It
+  refuses a file that declares a newer major than the module reads, since its ids cannot be judged.
 - `next_id(last, ids, floor)` is `(n, warnings)`: one above the highest of `LAST` (absent or not a number is
   ignored, with a warning, as is one of more than 18 digits), the ids (the default branch's, and any the caller adds, such as open PRs' on a first
   take) and the floor (a front end's own last-given id).
@@ -3351,7 +3364,8 @@ them.
 **A header value that reads and has no place on the entry is kept the same way** (v4.2), for an item whose kind carries
 a field the board's check says it should not. In the entry's Context: *The board offered:* and its `Answers`, with their
 consequences and `(default)`; *The board item's Parts:*, *Doer:*, *Scope:* and *Lifts:*, each where the entry does not
-get it as a field or a section. A step and a look carry `Doer`; a look carries the fixed answers, so only other answers,
+get it as a field or a section, a bar inside a label of *Lifts:* written `\|` (v4.3). A step and a look
+carry `Doer`; a look carries the fixed answers, so only other answers,
 a consequence, or a `(default)` on `Not right: <what>` are written for one, and only a `Lifts` other than `Works`. A
 question with no `Answers` is given plain ones, so a `Lifts` equal to theirs is not written.
 
@@ -3426,7 +3440,9 @@ it. Every item and entry of a group is written as `--now` has it, an item's clos
 the entries the move made go, and links to an item reopened are followed back. From v4.3 an entry **renumbered** since
 the move goes back under its old number: it is one under a number neither `--then` nor `--now` holds, with the title,
 every gate and answer Log line, and the Why of an entry `--then` holds (the Why as `--then` or `--now` has it). It is in
-one group with that number, and what named its new id in the other entries and the rank file names the old one again.
+one group with that number, and what named its new id in the other entries and the rank file names the old one again:
+every file `renumber` rewrites is rewritten back, a file with no number yet among them, and an id counts by its number,
+however it is spelled, as `renumber` counts it.
 An entry that would go, and is neither one the move made nor one `--then` holds under that number or renumbered,
 refuses the whole put-back. So are the group of an entry that has
 lost what the move wrote for an item closed onto it, and of each the move parted that now stands as `--now` has it: a
@@ -3539,7 +3555,10 @@ the gate among `gate applied`, `gate found done` and `gate lifted`:
 
 An entry that left its number (a number given, a renumber) is read at the new one, with its title and every Log
 line of its gates. A gate line it gained with its new number is no bar, to a gate that goes away or to one the pull
-request adds: a gate the entry held under its old number is not added. A flag or a refusal names an entry with no number yet by its file.
+request adds: a gate the entry held under its old number is not added. One that lacks a gate line the old entry had
+is not that entry: the old one's gate is gone, and the new one's is judged as added. Where more than one old entry
+could be it, a pull request's added gates are read against the one that held the most of this entry's gates, the
+lowest-numbered of equals. A flag or a refusal names an entry with no number yet by its file.
 
 **The person's own road** is a press (**Done…** among them), `ledger.py answer`, or a delegate's answer under the
 base's grant. The write is **made again from the base entry by the writer of that act** (`answer_entry()`, or
@@ -4758,6 +4777,31 @@ from, `take-board` filed an item about that gate as a new entry, asking its pers
 standing; and an item that named no gate did not count who is asked on the part. Each knows the part by its `Part of`
 now, whatever id the parted note names. `--put-back` also gives an entry renumbered since the move its old number back,
 and refuses where it would remove an entry the move did not make and no commit holds. No reading changes.
+
+**v4.3 keeps a left answer's offered answers where a label holds a bar** (TD-477; *Asking, stepping and answering*):
+on a question with answers and no `Lifts`, `left-answer` in v4.2 wrote a bar in a lifting label bare into the `Lifts`
+it made, and so offered `Go | Not yet` in place of the answers asked. v4.3 writes it `\|`. No reading changes. An entry
+already written is not changed.
+
+**v4.3 judges a renumbered entry that lost a gate line as new** (TD-507; *The merge check of a moved ledger*):
+`uncovered_decisions()` took an entry under a new number, lacking a Log line of its gate that the base's entry had,
+as holding that gate, where `tripwire()` took the gate as gone. It now judges the gate as one the pull request adds.
+No reading changes.
+
+**v4.3 counts no table row in a directory ledger** (TD-541; *The next id*): `ids_held()` took the first cell of a
+table row as an id in either layout, so a table of data in an entry's body, holding a number shaped like an id,
+raised the repo's next id for good. A counter that has already jumped stays where it is.
+
+**v4.3 counts no heading of another's in a directory ledger** (TD-555; *The next id*): `ids_held()` took every
+`## ABC-n: …` line outside an HTML comment as an id, so a body naming another system's record, or quoting a
+heading in a code fence, raised the repo's next id for good. A counter that has already jumped stays where it is.
+
+**v4.3 gives a renumbered entry's old number back wherever the renumber wrote the new one** (TD-514; *Moving a
+repo*): `--put-back` rewrote back the numbered entry files alone, and only an id spelled exactly, so a file with no
+number yet, or a hand-written `TD-20`, was left waiting on an id the put-back had removed. No reading changes.
+
+**v4.3 escapes a bar in a moved item's kept `Lifts`** (TD-515; *Moving a repo*): the labels were joined as read, so
+the one label `keep \| drop` was written in a Context as two answers. No reading changes.
 
 ## Appendix: grammar
 
