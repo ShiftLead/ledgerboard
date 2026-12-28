@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 spec = importlib.util.spec_from_file_location("_writer_files_run", ROOT / "fixtures" / "run.py")
+assert spec is not None and spec.loader is not None, "fixtures/run.py does not load"
 RUN = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(RUN)
 
@@ -79,7 +80,7 @@ def allowed(writer: str, argv: list[str]) -> set[str]:
     words = [w for a in argv for w in ([a, a.split("=", 1)[1]] if "=" in a else [a]) if w not in ("", "-")]
     out = list(words)
     given = {a: argv[n + 1] for n, a in enumerate(argv[:-1]) if a.startswith("--")}
-    given.update(a.split("=", 1) for a in argv if a.startswith("--") and "=" in a)
+    given.update((k, v) for k, _, v in (a.partition("=") for a in argv if a.startswith("--") and "=" in a))
     if "--board" in given:  # the stub beside a v3 directory, a v2 file's archive, and ledger/ beside the board
         stub = os.path.normpath(given["--board"])
         out += beside(stub, "", "_archive.md")
@@ -96,7 +97,7 @@ def allowed(writer: str, argv: list[str]) -> set[str]:
         if path and path.endswith(".md"):
             out += beside(path, "_archive.md", "_rank.yml")
     if writer == "ledger" and argv[:1] == ["split"] and "--to" not in given:  # ledger/ beside the v1 file
-        out.append(os.path.join(os.path.dirname(v1) or ".", "ledger"))
+        out.append(os.path.join(os.path.dirname(v1 or "") or ".", "ledger"))
     return {os.path.abspath(p) for p in out}
 
 

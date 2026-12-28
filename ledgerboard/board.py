@@ -88,6 +88,7 @@ from . import (
     Ls,
     Read,
     Refused,
+    _as_item,
     _carried,
     _declared_major,
     _form_filled,
@@ -121,7 +122,6 @@ from . import (
     load,
     load_board,
     not_an_answer,
-    parse_item,
     parts_problems,
     people_problems,
     prefixed,
@@ -587,7 +587,7 @@ def plan_add(board: str, text: str, *, due: str | None = None, context: str | No
             if not _one_line(said):
                 raise Refused("--said is one line: it holds a line break")
             said_words = " ".join(said.split())
-            who = " ".join(by.split())
+            who = " ".join((by or "").split())
             if not said_words or not who:
                 raise Refused("an answered item needs both --said, the answer's words, and --by, who said it")
             if ":" in who or len(who) > 40:
@@ -599,7 +599,7 @@ def plan_add(board: str, text: str, *, due: str | None = None, context: str | No
     path = os.path.join(d, item_path(new_id))
     changes: dict[str, str | None] = {path: new}
     _gate(board, old, changes)
-    got = parse_item(new, item_path(new_id))
+    got = _as_item(new)
     msg = subject(tool, "append", got.words, session=session, id=new_id)
     after = load_board(old.path, *_overlay(changes))
     return Plan("add", msg, changes, {"id": new_id, "item_notes": _id_notes(after, new_id, _today(today))})
@@ -638,7 +638,7 @@ def _check_parts(board_path: str, new: str, ledger: str | None) -> None:
                       "keep it as ledger/ beside the board")
     led = L.Ledger.open(path)
     L._writable(led)
-    it = parse_item(new)
+    it = _as_item(new)
     ref, _ = _item_gate(it)
     texts: dict[str, str] = {}
     gone: list[str] = []
@@ -727,27 +727,28 @@ def plan_edit(board: str, action: str, id: str, *, to: str | None = None,  # noq
         why = re.sub(r"[\s.?!]+\Z", "", " ".join(why.split()))  # collapsed, then stripped, as v2.x's edit_line() did (D7)
     if action == "decide" and isinstance(answer, str) and answer.strip():
         answer = fill_form(answer, it.answers) or answer  # v2.8: filled once, so board, ledger and subject agree
+    answerer = ""  # who answers a decide, the only action with a delegate or a ledger half
     if action == "decide":
-        by = who_answered(old, by)
+        by = answerer = who_answered(old, by)
     scope = None
     if delegate is not None:  # v3.4: D3's rules, before the item edit and the ledger half
         delegate = " ".join(delegate.split())
-        fault = delegate_problem(old, it, delegate, by)
+        fault = delegate_problem(old, it, delegate, answerer)
         if fault is not None:
             raise Refused(fault)
         delegate = next(d for d, p, _ in board_delegates(old) or [] if p is not None and d.lower() == delegate.lower()
-                        and p.lower() == by.lower())  # as the grant spells it
+                        and p.lower() == answerer.lower())  # as the grant spells it
         scope = it.scope
     edit_item(it.raw, action, to=when, answer=answer, why=why or None, reply=text, by=by, today=day,
               delegate=delegate)  # its refusals first
     if action == "decide" and not own_words:
-        _offered(old, it, answer)
+        _offered(old, it, answer or "")  # edit_item() above refused a decide with none
     changes: dict[str, str | None] = {}
     info: dict = {"id": id}
     flagged: list[dict] = []  # v4.0: a `Parts:` id with another of the ledger's prefixes
     close = False
     if action == "decide":
-        close, changes, extra = _decide_ledger(board, old, it, answer, by, day, ledger, board_only, today,
+        close, changes, extra = _decide_ledger(board, old, it, answer, answerer, day, ledger, board_only, today,
                                                delegate=delegate, scope=scope)
         flagged = [{"id": id, "note": n} for n in extra.pop("wrong_prefix", [])]
         info = {"id": id, **extra}
@@ -763,9 +764,9 @@ def plan_edit(board: str, action: str, id: str, *, to: str | None = None,  # noq
         return Plan(action, None, {}, info)
     d = board_dir(old.path)
     here = os.path.join(d, it.path)
-    shut = parse_item(new).closed
+    shut = _as_item(new).closed
     if shut is not None:
-        moved = item_path(id, shut[0].isoformat())
+        moved = item_path(id, (shut[0] or day).isoformat())  # the edit wrote `day`
         there = os.path.join(d, moved)
         if os.path.exists(there):
             raise Refused(f"{_norm(board)}: {moved} exists")
@@ -1170,7 +1171,7 @@ DEFAULTS = {"tool": TOOL, "hidden": False, "answer": [], "lift": [], "parts": []
 
 
 def parser() -> argparse.ArgumentParser:
-    ap = argparse.ArgumentParser(prog="ledgerboard.board", description=__doc__.split("\n", 1)[0])
+    ap = argparse.ArgumentParser(prog="ledgerboard.board", description=(__doc__ or "").split("\n", 1)[0])
     ap.add_argument("action", choices=ACTIONS)
     ap.add_argument("--board", help="the board: a v3 directory, or the stub beside it (list and show: a v2 file too)")
     ap.add_argument("--archive", help="split: the v2 board's archive (default: <board>_archive.md beside it)")
@@ -1291,5 +1292,5 @@ if __name__ == "__main__":
     # goes out on stdout as the byte it was, and on stderr as its backslash escape; a closed stream is None.
     for _stream, _errors in ((sys.stdout, "surrogateescape"), (sys.stderr, "backslashreplace")):
         if _stream is not None:
-            _stream.reconfigure(encoding="utf-8", errors=_errors)
+            _stream.reconfigure(encoding="utf-8", errors=_errors)  # pyright: ignore[reportAttributeAccessIssue] a std stream here is a TextIOWrapper, which typeshed calls TextIO
     sys.exit(main())
