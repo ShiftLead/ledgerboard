@@ -163,6 +163,29 @@ def _placeheld(text: str) -> tuple[str, dict[str, str]]:
     return UNNUMBERED_RE.sub(held, text), files
 
 
+def _file_name(path: str) -> str:
+    return path.replace("\\", "/").rsplit("/", 1)[-1]
+
+
+def _as_entry(path: str, text: str) -> str:
+    """``text`` of the file at ``path`` as one entry ``edit_entry()`` reads: a file with no number is headed by its
+    stand-in id."""
+    name = _file_name(path)
+    if not UNNUMBERED_FILE_RE.fullmatch(name):
+        return text
+    head, _, rest = text.replace("\r\n", "\n").partition("\n")
+    return f"## {_stand_in(name)}: {head[3:].strip()}\n{rest}"
+
+
+def _as_file(path: str, entry: str) -> str:
+    """``_as_entry()`` undone: a file with no number is headed by its title alone again."""
+    name = _file_name(path)
+    if not UNNUMBERED_FILE_RE.fullmatch(name):
+        return entry
+    head, _, rest = entry.partition("\n")
+    return f"## {head.removeprefix(f'## {_stand_in(name)}: ')}\n{rest}"
+
+
 def unnumbered_problem(text: str) -> str | None:
     """Why ``text`` is not one entry with no number yet, or None: it opens with its one ``## <title>`` heading, no
     id in it, the only ``## `` line outside its HTML comments, and every comment is closed."""
@@ -13872,6 +13895,40 @@ def moved_behind(then_tree: Mapping[str, str], now_tree: Mapping[str, str],
             for d in moved_since(then_tree, now_tree, repo=repo)]
 
 
+def _can_name_entry(path: str) -> bool:
+    """Whether the file at ``path`` of a ledger can name another entry, and so is rewritten when an id changes: an
+    entry file, open or archived, or one with no number yet."""
+    parts = path.replace("\\", "/").split("/")
+    return bool(ENTRY_FILE_RE.match(parts[-1])
+                or len(parts) > 1 and parts[-2] == UNNUMBERED_DIR and UNNUMBERED_FILE_RE.fullmatch(parts[-1]))
+
+
+def _renamed_ref(path: str, text: str, old: str, new: str, names: Sequence[str]) -> str:
+    """``text`` of the file at ``path`` with what names entry ``old`` naming ``new``: its ``Blocked by``, ``Part of``,
+    ``**Covers:**`` and Log ``while``, ``old`` matched by its number under any of ``names``. ``text`` as given where
+    nothing there is rewritten, prose included. Refused where it names ``old`` so and ``edit_entry()`` cannot rewrite
+    it."""
+    entry = _as_entry(path, text)
+    rx = re.compile(rf"(?:{'|'.join(names)})-0*{_num(old)}(?!\d)")
+    # a Covers item counts by its number alone (v4.0), so under a prefix ``rx`` does not know too
+    if not (rx.search(entry) or _num(old) in _listed_parts(entry)):
+        return text
+    try:
+        with prefixed(names):  # v4.0
+            got = edit_entry(entry, "rename_ref", old=old, new=new, same_entry=True)
+        return text if got == canonical(entry) else _as_file(path, got)
+    except Refused as e:
+        fields = entries(entry)[0]["fields"] if entries(entry) else {}
+        # its Log read line by line, as log_lines() refuses an entry it cannot split
+        recs = (log_line(ln) for ln in COMMENT_RE.sub("", entry).splitlines())
+        whiles = (r.get("while") or r.get("entry") or "" for r in recs
+                  if r and r["kind"] in ("filed", "check-filed"))
+        if not (any(rx.search(fields.get(k) or "") for k in ("blocked by", "part of"))
+                or any(rx.fullmatch(w) for w in whiles) or _num(old) in _listed_parts(entry)):
+            return text  # names it in prose only
+        raise Refused(f"{path} names {old}, and {e}") from None
+
+
 def _tree_entry_files(tree: Mapping[str, str]) -> dict[int, tuple[str, str]]:
     """{number: (path, text)} of each numbered entry file a tree holds, open or archived."""
     rx = re.compile(rf"{re.escape(LEDGER_DIR)}/(?:{LEDGER_ARCHIVE}/)?{PREFIX_SHAPE}-(\d+)\.md")
@@ -14055,16 +14112,18 @@ def put_back(head_tree: Mapping[str, str], then_tree: Mapping[str, str], now_tre
         ids[old] = new
         if was in now:
             paths[head[num][0]] = now[was][0]
-    for num, (path, text) in head.items():
-        if not ids or ("e", num) in group:
+    names = prefixes(readme)
+    for path, text in sorted(head_tree.items()):
+        if not (ids and path.startswith(f"{LEDGER_DIR}/") and _can_name_entry(path)):
+            continue
+        m = ENTRY_FILE_RE.match(_file_name(path))
+        if m and ("e", int(m[1])) in group:
             continue
         out = text
         for old, new in ids.items():
-            if _names_word(old, out):
-                out = edit_entry(out, "rename_ref", old=old, new=new, same_entry=True)
-        out = relink(out, _dir_of(path), _dir_of(path), paths)
-        if out != canonical(text):
-            write(path, out)
+            out = _renamed_ref(path, out, old, new, names)
+        # the items reopened too: the caller follows no link in a file written here
+        write(path, relink(out, _dir_of(path), _dir_of(path), {**moved, **paths}))
     moved.update(paths)
 
     if every:  # who may be asked, and who may answer: both READMEs as the default branch has them

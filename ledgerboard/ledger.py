@@ -129,7 +129,10 @@ from . import (
     Refused,
     Resolve,
     _answers_nothing,
+    _as_entry,
+    _as_file,
     _blocked_items,
+    _can_name_entry,
     _entry_parts,
     _entry_sections,
     _every_lifting,
@@ -145,6 +148,7 @@ from . import (
     _plain_answers,
     _prefix_line,
     _real_day,
+    _renamed_ref,
     _render,
     _repoint,
     _sections_of,
@@ -189,7 +193,6 @@ from . import (
     live_ref,
     load,
     log_check_filed,
-    log_line,
     log_lines,
     migrate_body,
     move_preamble,
@@ -538,30 +541,8 @@ def _unnumbered_name(led: Ledger, day: str, nonce: str | None) -> str:
 
 
 def _referrers(led: Ledger) -> list[str]:
-    """The files that can name another entry and are rewritten when its id changes: the entry files, open and
-    archived, and those with no number yet."""
-    d = os.path.normpath(_join(led.path, UNNUMBERED_DIR))
-    return [p for p in sorted(led.files) if ENTRY_FILE_RE.match(os.path.basename(p))
-            or os.path.normpath(os.path.dirname(p)) == d and UNNUMBERED_FILE_RE.fullmatch(os.path.basename(p))]
-
-
-def _as_entry(path: str, text: str) -> str:
-    """``text`` of the file at ``path`` as one entry ``edit_entry()`` reads: a file with no number is headed by its
-    stand-in id."""
-    name = os.path.basename(path)
-    if not UNNUMBERED_FILE_RE.fullmatch(name):
-        return text
-    head, _, rest = text.replace("\r\n", "\n").partition("\n")
-    return f"## {_stand_in(name)}: {head[3:].strip()}\n{rest}"
-
-
-def _as_file(path: str, entry: str) -> str:
-    """``_as_entry()`` undone: a file with no number is headed by its title alone again."""
-    name = os.path.basename(path)
-    if not UNNUMBERED_FILE_RE.fullmatch(name):
-        return entry
-    head, _, rest = entry.partition("\n")
-    return f"## {head.removeprefix(f'## {_stand_in(name)}: ')}\n{rest}"
+    """The ledger's files that can name another entry and are rewritten when its id changes."""
+    return [p for p in sorted(led.files) if _can_name_entry(p)]
 
 
 def _with_take(entry: str, take: str) -> str:
@@ -1580,6 +1561,11 @@ def _mentions(tid: str, names: Sequence[str], files: Mapping[str, str | None]) -
             for n, ln in enumerate(t.splitlines(), 1) if rx.search(ln)]
 
 
+def _rank_key(text: str | None, tid: str, names: Sequence[str]) -> str | None:
+    """The key of the rank line for ``tid``'s number in the rank file's ``text``, or None."""
+    return next((k for t, k in rank(text or "", names)[0].items() if _num(t) == _num(tid)), None)
+
+
 def plan_renumber(led: Ledger, tid: str, new: str, *, take: str | None = None, also: Mapping[str, str] | None = None,
                   base: Ledger | None = None, resolve: Resolve | None = None, today: str | None = None) -> Plan:
     """Open entry ``tid`` given the id ``new`` (the caller's, from its counter; ``take`` its nonce, written as
@@ -1602,33 +1588,14 @@ def plan_renumber(led: Ledger, tid: str, new: str, *, take: str | None = None, a
     dst = _join(os.path.dirname(path), f"{new}.md")
     out = relink(out, os.path.dirname(path), os.path.dirname(dst), {path: dst})
     changes: dict[str, str | None] = {path: None, dst: out}
-    rx = re.compile(rf"(?:{'|'.join(_names(led))})-0*{_num(old)}(?!\d)")
     for p in _referrers(led):
-        t = _as_entry(p, led.files[p])
-        # a Covers item counts by its number alone (v4.0), so under a prefix ``rx`` does not know too
-        if p == path or not (rx.search(t) or _num(old) in _listed_parts(t)):
-            continue
-        try:
-            with prefixed(_names(led)):  # v4.0
-                got = edit_entry(t, "rename_ref", old=old, new=new, same_entry=True)
-            same = got == canonical(t)
-        except Refused as e:
-            fields = entries(t)[0]["fields"] if entries(t) else {}
-            # its Log read line by line, as log_lines() refuses an entry it cannot split
-            recs = (log_line(ln) for ln in COMMENT_RE.sub("", t).splitlines())
-            whiles = (r.get("while") or r.get("entry") or "" for r in recs
-                      if r and r["kind"] in ("filed", "check-filed"))
-            if not (any(rx.search(fields.get(k) or "") for k in ("blocked by", "part of"))
-                    or any(rx.fullmatch(w) for w in whiles) or _num(old) in _listed_parts(t)):
-                continue  # names it in prose only, which is listed below
-            raise Refused(f"{p} names {old}, and {e}") from None
-        if not same:
-            changes[p] = _as_file(p, got)
+        if p != path and (got := _renamed_ref(p, led.files[p], old, new, _names(led))) != led.files[p]:
+            changes[p] = got
     rank_file = rank_path(led.path)
     rank_text = led.read(rank_file)
-    key = next((k for t, k in rank(rank_text or "", _names(led))[0].items() if _num(t) == _num(old)), None)
+    key = _rank_key(rank_text, old, _names(led))
     if key is not None:
-        changes[rank_file] = set_rank(led.files.get(rank_file, rank_text), {old: None, new: key})
+        changes[rank_file] = set_rank(led.files.get(rank_file, rank_text or ""), {old: None, new: key})
     changes = _relinked(led, changes, also, {path: dst})
     _parts_left(led, changes)
     notes = _gated(led, changes, also, base=base, resolve=resolve, today=day)
@@ -1948,7 +1915,7 @@ def plan_put_back(led: Ledger, board: str | None, *, then: str, now: str, commit
         rank_file = rank_path(led.path)
         was = text = led.read(rank_file)
         for given, old in got["renumbered"].items():
-            key = next((k for t, k in rank(text or "", _names(led))[0].items() if _num(t) == _num(given)), None)
+            key = _rank_key(text, given, _names(led))
             if key is not None:
                 text = set_rank(text, {given: None, old: key})
         if text != was:
