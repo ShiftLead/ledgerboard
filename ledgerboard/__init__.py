@@ -12888,6 +12888,19 @@ def _item_answers(item: BoardItem) -> list[str]:
     return [_written_answer(lbl, cons[n], lbl == item.default) for n, lbl in enumerate(item.answers)]
 
 
+def _offered_line(item: BoardItem, *, own_entry: bool) -> str:
+    """The line of a Context that keeps an item's answers (SPEC *Moving a repo*), led by whether the entry is the
+    item's ``own_entry`` or one it goes onto."""
+    return f"The board {'' if own_entry else 'item '}offered: {' | '.join(_item_answers(item))}"
+
+
+def _kept_line(name: str, value: str | Sequence[str]) -> str:
+    """The line of a Context that keeps the value an item holds under ``name`` (SPEC *Moving a repo*)."""
+    if not isinstance(value, str):
+        value = _written_labels(value) if name == "Lifts" else ", ".join(value)
+    return f"The board item's {name}: {value}"
+
+
 def _every_lifting(labels: Sequence[str]) -> list[str]:
     """Every answer but a form and a waiting-only label: the ``Lifts`` of an entry that is only a question."""
     return [x for x in labels if not is_form(x) and not waiting_only(x)]
@@ -12981,15 +12994,15 @@ def _uncarried(item: BoardItem, *, look: bool = False, doer: bool = False) -> li
     fixed = (look and tuple(item.answers) == LIVE_LOOK_ANSWERS and not any(item.consequences)
              and item.default in (None, LIVE_LOOK_ANSWERS[0]))
     if item.answers and not fixed:
-        out.append(f"The board offered: {' | '.join(_item_answers(item))}")
+        out.append(_offered_line(item, own_entry=True))
     if item.parts:
-        out.append(f"The board item's Parts: {', '.join(item.parts)}")
+        out.append(_kept_line("Parts", item.parts))
     if doer and item.doer:
-        out.append(f"The board item's Doer: {item.doer[2]}")
+        out.append(_kept_line("Doer", item.doer[2]))
     if item.scope:
-        out.append(f"The board item's Scope: {item.scope}")
+        out.append(_kept_line("Scope", item.scope))
     if item.lifts and not (look and item.lifts == ["Works"]):
-        out.append(f"The board item's Lifts: {' | '.join(item.lifts)}")
+        out.append(_kept_line("Lifts", item.lifts))
     return out
 
 
@@ -13162,15 +13175,15 @@ def _own_entry(move: _Move, item: BoardItem, question: bool, look: bool, person:
             more.append(f"The board item's words: {words}")
         offered = _answers_line(item, tid, alone=True) if item.answers else None
         if item.answers and offered is None:
-            more.append(f"The board offered: {' | '.join(_item_answers(item))}")
+            more.append(_offered_line(item, own_entry=True))
         plain = not item.answers and " | ".join(item.lifts or []) == _plain_answers()["lifts"]
         if item.lifts and offered is None and not plain:
-            more.append(f"The board item's Lifts: {' | '.join(item.lifts)}")
+            more.append(_kept_line("Lifts", item.lifts))
         written = {"ask": ask, **(offered or _plain_answers())}
         if item.parts:
-            more.append(f"The board item's Parts: {', '.join(item.parts)}")
+            more.append(_kept_line("Parts", item.parts))
         if item.doer:
-            more.append(f"The board item's Doer: {item.doer[2]}")
+            more.append(_kept_line("Doer", item.doer[2]))
         written["context"] = _context_of(item, parts, more)
         rec = _recommended(item, parts.get("recommended"))
         written.update({k: v for k, v in (("recommended", rec), ("caveats", parts.get("caveats"))) if v})
@@ -13276,7 +13289,7 @@ def _onto_question(move: _Move, item: BoardItem, num: int, gate: str, person: st
         if theirs and "lifts" in theirs:
             new.update(theirs)
         elif item.answers:
-            other.append(f"The board item offered: {' | '.join(_item_answers(item))}")
+            other.append(_offered_line(item, own_entry=False))
     elif item.answers and "answers" not in have:
         offered = _answers_line(item, record["id"], alone=False)
         if offered is None:
@@ -13304,7 +13317,7 @@ def _onto_question(move: _Move, item: BoardItem, num: int, gate: str, person: st
     if offered and not (stand_in and other) and ((item.default and item.default != marked) or any(
             cons and _said(cons) != _said(offered.get(label, ""))
             for label, cons in zip(item.answers, item.consequences, strict=False))):
-        other.append(f"The board item offered: {' | '.join(_item_answers(item))}")
+        other.append(_offered_line(item, own_entry=False))
     for key, words in (("recommended", rec), ("caveats", parts.get("caveats"))):
         if not words:
             continue
@@ -13322,13 +13335,12 @@ def _onto_question(move: _Move, item: BoardItem, num: int, gate: str, person: st
         lead = f"{marked}{CONSEQUENCE_SEP}" if marked else ""  # the entry's default may go unwritten on either side
         if _said(theirs.removeprefix(lead)) != _said(full.removeprefix(lead)):
             other.append(f"The board item recommended: {full}")
-    if item.lifts is not None and "lifts" in have and "lifts" not in new \
-            and sorted(item.lifts) != sorted(entry_answers(text)["lifts"] or []):
-        other.append(f"The board item's Lifts: {' | '.join(item.lifts)}")
-    elif item.lifts and "lifts" not in have and "lifts" not in new:  # no answers to write them with
-        other.append(f"The board item's Lifts: {' | '.join(item.lifts)}")
+    if item.lifts is not None and "lifts" not in new and (
+            sorted(item.lifts) != sorted(entry_answers(text)["lifts"] or []) if "lifts" in have
+            else item.lifts):  # no answers to write them with
+        other.append(_kept_line("Lifts", item.lifts))
     if item.doer:
-        other.append(f"The board item's Doer: {item.doer[2]}")
+        other.append(_kept_line("Doer", item.doer[2]))
     if item.due and "due" not in record["fields"]:
         fields["Due"] = item.due.isoformat()
     if item.scope and "scope" not in record["fields"]:
@@ -13344,9 +13356,9 @@ def _onto_question(move: _Move, item: BoardItem, num: int, gate: str, person: st
         new["covers"] = ", ".join(covers[n] for n in sorted(covers))
     for name, key, value in (("Due", "due", item.due.isoformat() if item.due else None), ("Scope", "scope", item.scope)):
         if value and key in record["fields"] and record["fields"][key].strip() != value:
-            other.append(f"The board item's {name}: {value}")
+            other.append(_kept_line(name, value))
     if uncovered := [r for r in item.parts if "#" in r or _num(r) not in covers]:
-        other.append(f"The board item's Parts: {', '.join(uncovered)}")
+        other.append(_kept_line("Parts", uncovered))
     held = _paragraph(have.get("context", []))
     said = parts.get("context")
     if said and _said(said) in _said(held):
