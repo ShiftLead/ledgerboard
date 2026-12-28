@@ -2,22 +2,29 @@
  "id": "TD-557",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-557",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-557",
  "pr": 975,
- "entered_at": "2026-12-28T12:51:00Z",
+ "entered_at": "2026-12-28T12:56:27Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "b1212bbc5a54df969ca1facd2d41fdf198b13376",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "6f5b358566030b0e4d9b19d346af0d567cffbfa00f7dc9f920bc83431d3464ae"
    },
    "at": "2026-12-28T12:51:00Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "minor: the pull request's description says two places in board.py now read the new item file through _as_item(); at b1212bbc there are three (ledgerboard/board.py:602 plan_add, :641 _check_parts, :767 plan_edit). The code is right in all three; only the description undercounts.",
+   "by": "ao-ledgerboard-review-td-557",
+   "to": "protected-read",
+   "head": "b1212bbc5a54df969ca1facd2d41fdf198b13376",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-557",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-28T12:51:53Z",
+    "ended": "2026-12-28T12:56:27Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 313792,
+      "cache_write": 61471,
+      "input": 12,
+      "output": 4654,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6477
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "6f5b358566030b0e4d9b19d346af0d567cffbfa00f7dc9f920bc83431d3464ae"
+   },
+   "at": "2026-12-28T12:56:27Z"
   }
  ],
  "intent": null,
