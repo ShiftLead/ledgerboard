@@ -1087,6 +1087,7 @@ class WhatEachWriteReadsAndPrints(unittest.TestCase):  # TD-295: the module docs
             self.assertTrue(all(os.path.isabs(p) and p.startswith(tmp) for p in out.splitlines()), out)
 
     def test_the_docstring_says_so(self):
+        assert B.__doc__
         doc = " ".join(B.__doc__.split())
         self.assertNotIn("Every write reads the board", doc)
         self.assertNotIn("A write prints the commit subject", doc)
@@ -1106,8 +1107,9 @@ class Delegate(unittest.TestCase):
     def test_a_delegate_on_an_edit_that_is_not_a_decide_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
             board = make_board(tmp)
-            for action, kw in (("done", {}), ("reply", {"text": "seen", "by": "pat"}),
-                               ("snooze", {"to": "2026-01-16"})):
+            edits: tuple[tuple[str, dict[str, Any]], ...] = (
+                ("done", {}), ("reply", {"text": "seen", "by": "pat"}), ("snooze", {"to": "2026-01-16"}))
+            for action, kw in edits:
                 with self.subTest(action=action), self.assertRaises(L.Refused) as e:
                     B.plan_edit(board, action, ID, delegate="director", today="2026-01-15", **kw)
                 self.assertEqual(str(e.exception), "--delegate is a decide's")
