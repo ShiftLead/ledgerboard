@@ -13787,7 +13787,7 @@ def move_preamble(board: str, ledger: str) -> tuple[str, str]:
             if _line_means(name, said) != _line_means(name, held):
                 raise Refused(f"the board's `{name}: {said}` and the ledger's `{name}: {held}` say different things: "
                               "a move keeps what the board says, so take the ledger's line off, or make them one")
-        elif _stamp_day(said) >= _stamp_day(held):
+        elif _stamp_day(said or "") >= _stamp_day(held):
             n = _line_places(ledger, name)[0]
             lines[n] = line.rstrip("\r") + ("\r" if lines[n].endswith("\r") else "")
     if _line_value(board, "People") is None and _line_value(ledger, "People") is None:
@@ -13890,7 +13890,7 @@ def moved_since(then_tree: Mapping[str, str], now_tree: Mapping[str, str], repo:
         if not (_asking(a) or _asking(b)):
             continue
         differ("item", iid, a and a.raw, b and b.raw)
-        went_by |= {_goes_by(it, repo) for it in (a, b) if it is not None} - {None}
+        went_by |= {num for it in (a, b) if it is not None and (num := _goes_by(it, repo)) is not None}
 
     then_open, now_open = _tree_open_entries(then_tree), _tree_open_entries(now_tree)
 
@@ -13927,8 +13927,8 @@ def moved_since(then_tree: Mapping[str, str], now_tree: Mapping[str, str], repo:
 
     for num in sorted(went_by):
         a, b = state(then_tree, then_open, num), state(now_tree, now_open, num)
-        if (a and a[:2]) != (b and b[:2]):
-            out.append({"what": "entry", "id": (a or b)[2],
+        if (either := a or b) and (a and a[:2]) != (b and b[:2]):
+            out.append({"what": "entry", "id": either[2],
                         "change": "added" if a is None else "gone" if b is None else "changed"})
 
     then_readme = then_tree.get(f"{BOARD_DIR}/{BOARD_README}", "")
@@ -14140,8 +14140,8 @@ def put_back(head_tree: Mapping[str, str], then_tree: Mapping[str, str], now_tre
                               "commits hold, under this number or renumbered: nothing is written")
             if was and (want is None or want[0] != was[0]):
                 did = write(was[0], None) or did
-            if did:
-                put_entries.append(entries((want or was)[1])[0]["id"])
+            if did and (kept := want or was):
+                put_entries.append(entries(kept[1])[0]["id"])
             continue
         had = [f"{BOARD_DIR}/{it.path}" for it in [*head_closed.get(key, []),
                                                    *([head_open[key]] if key in head_open else [])]]
@@ -14190,7 +14190,8 @@ def put_back(head_tree: Mapping[str, str], then_tree: Mapping[str, str], now_tre
             mine = [text.split("\n")[n] for name in ASKING_LINES for n in _line_places(text, name)]
             if theirs != mine:
                 write(path, _with_lines_added(_without_lines(text, ASKING_LINES), theirs))
-    new = write_moved_from(changes.get(readme_path, readme), commit)
+    written = changes.get(readme_path)
+    new = write_moved_from(readme if written is None else written, commit)
     write(readme_path, new)
     return {"changes": changes, "differs": differs, "entries": put_entries, "items": put_items, "moved": moved,
             "renumbered": ids}

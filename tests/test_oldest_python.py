@@ -12,26 +12,35 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "tests" / "oldest_python.sh"
 PROBE = "import unittest\n\n\nclass Probe(unittest.TestCase):\n    def test_probe(self):\n        self.assertTrue({ok})\n"
 
 
+def found(pattern: str, path: Path) -> str:
+    """The first group of `pattern`'s first match in `path`, a failure where it has none."""
+    match = re.search(pattern, path.read_text(encoding="utf-8"), re.M)
+    if match is None:
+        raise AssertionError(f"{path.name}: nothing matches {pattern!r}")
+    return match[1]
+
+
 def named(name: str) -> str:
     """The value the script gives `name`."""
-    return re.search(rf"^{name}=(\S+)", SCRIPT.read_text(encoding="utf-8"), re.M)[1]
+    return found(rf"^{name}=(\S+)", SCRIPT)
 
 
 class Wiring(unittest.TestCase):
     def test_the_precheck_runs_it(self):
-        line = re.search(r'^precheck = "(.*)"$', (ROOT / "docs" / "cadence.toml").read_text(encoding="utf-8"), re.M)[1]
+        line = found(r'^precheck = "(.*)"$', ROOT / "docs" / "cadence.toml")
         self.assertIn("tests/oldest_python.sh", line.split(" && "))
         self.assertTrue(os.access(SCRIPT, os.X_OK))
 
     def test_it_names_the_oldest_python_ci_runs(self):
-        ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
-        versions = re.findall(r'"(\d+\.\d+)"', re.search(r"^ *python: \[(.*)\]$", ci, re.M)[1])
+        listed = found(r"^ *python: \[(.*)\]$", ROOT / ".github" / "workflows" / "ci.yml")
+        versions = re.findall(r'"(\d+\.\d+)"', listed)
         self.assertEqual(named("oldest"), min(versions, key=lambda v: tuple(map(int, v.split(".")))))
 
     def test_the_type_checker_judges_by_it(self):
@@ -69,12 +78,14 @@ class Script(unittest.TestCase):
     def test_either_check_failing_fails(self):
         for failing in ("suite", "fixtures"):
             with self.subTest(failing):
-                r = self.run_it(**{failing: False})
+                r = self.run_it(suite=failing != "suite", fixtures=failing != "fixtures")
                 self.assertEqual(r.returncode, 1, r.stderr)
                 self.assertIn("fixtures ran", r.stdout)
 
     def test_no_interpreter_fails_and_runs_nothing(self):
-        for why, given in (("no download", {"uv": "exit 3"}), ("another version", {"version": "3.1"})):
+        cases: tuple[tuple[str, dict[str, Any]], ...] = (("no download", {"uv": "exit 3"}),
+                                                        ("another version", {"version": "3.1"}))
+        for why, given in cases:
             with self.subTest(why):
                 r = self.run_it(**given)
                 self.assertNotEqual(r.returncode, 0)

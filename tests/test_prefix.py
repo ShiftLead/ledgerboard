@@ -132,8 +132,8 @@ class Line(unittest.TestCase):
 class Version(unittest.TestCase):
     def test_the_ledger_reads_4_and_no_ledger_declares_3(self):
         self.assertIsNone(L.version_problem("Ledgerboard: 4\n"))
-        self.assertIn("a board's version", L.version_problem("Ledgerboard: 3\n"))
-        self.assertIn("newer than", L.version_problem("Ledgerboard: 5\n"))
+        self.assertIn("a board's version", L.version_problem("Ledgerboard: 3\n") or "")
+        self.assertIn("newer than", L.version_problem("Ledgerboard: 5\n") or "")
         with self.assertRaises(Refused):
             L.ids_held({"docs/ledger/README.md": "Ledgerboard: 3\n"})
 
