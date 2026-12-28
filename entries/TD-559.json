@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": null,
+ "holder": "ao-ledgerboard-protected-read-td-559",
  "branch": "build-td-559",
  "pr": 979,
  "entered_at": "2026-12-28T14:17:05Z",
@@ -12,7 +12,7 @@
   "review:ship": 1
  },
  "moves": 2,
- "offers": 0,
+ "offers": 1,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -112,7 +112,8 @@
  "design_first": false,
  "spent_before": {
   "ao-ledgerboard-build-td-559": {},
-  "ao-ledgerboard-review-td-559": {}
+  "ao-ledgerboard-review-td-559": {},
+  "ao-ledgerboard-protected-read-td-559": {}
  },
  "flow_hash": "6f5b358566030b0e4d9b19d346af0d567cffbfa00f7dc9f920bc83431d3464ae",
  "last_step": null,
