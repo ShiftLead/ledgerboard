@@ -533,7 +533,9 @@ class Written(unittest.TestCase):
             with self.subTest(name), tempfile.TemporaryDirectory() as d:
                 os.chdir(d)
                 item = board_item("Should the export ship now?", *fields)
-                self.assertEqual(L.parse_item(item).lifts, ["keep | drop"])
+                read = L.parse_item(item)
+                assert read is not None
+                self.assertEqual(read.lifts, ["keep | drop"])
                 entries = [entry] if entry else []
                 text = self.written(tid, item, *entries, ids=[] if entry else ["TD-11"])
                 self.assertIn(kept, text)

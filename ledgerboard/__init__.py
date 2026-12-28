@@ -13336,7 +13336,7 @@ def _onto_question(move: _Move, item: BoardItem, num: int, gate: str, person: st
         if _said(theirs.removeprefix(lead)) != _said(full.removeprefix(lead)):
             other.append(f"The board item recommended: {full}")
     if item.lifts is not None and "lifts" not in new and (
-            sorted(item.lifts) != sorted(entry_answers(text)["lifts"] or []) if "lifts" in have
+            sorted(item.lifts) != sorted((entry_answers(text) or {}).get("lifts") or []) if "lifts" in have
             else item.lifts):  # no answers to write them with
         other.append(_kept_line("Lifts", item.lifts))
     if item.doer:
