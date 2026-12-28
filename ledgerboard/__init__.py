@@ -7630,7 +7630,7 @@ def edit_entry(text: str, action: str, *, today: date | str | None = None, field
                       "it — edit by hand")
     new_body = "\n\n".join(t for _, t in sections) if body_changed else body
     out = canonical(_render(tid, heading, header, new_body))
-    if same_entry and ID_ITEM_RE.match(old) and _num(old) in _listed_parts(out):
+    if same_entry and old is not None and ID_ITEM_RE.match(old) and _num(old) in _listed_parts(out):
         raise Refused(f"its **Covers:** would still list {old} — edit by hand")
     renamed = ("blocked by", "part of") if action == "rename_ref" else ()  # v4.0 (TD-377): their comments are kept
     want = (tid, title_read, _fields_as_read(header, was_written, renamed),
@@ -8383,7 +8383,7 @@ def parts_problems(item: BoardItem | str, entries: Mapping[str, str], archived: 
     if fault is not None:
         return [f"item: {fault}"]
     ref = next(x.group(0) for x in _ref_re().finditer(ctx))
-    gate = " ".join(CONTEXT_ANY_GATE_RE.search(ctx).group(0).split())
+    gate = " ".join(next(x.group(0) for x in CONTEXT_ANY_GATE_RE.finditer(ctx)).split())
     by_num: dict[int, object] = {}
     gone: set[int] = set()
     try:  # a caller's mapping or iterable may raise while read: what was read before it stands
@@ -8417,13 +8417,13 @@ def parts_problems(item: BoardItem | str, entries: Mapping[str, str], archived: 
             out.append(f"{p}: {why}")
             continue
         state, e = where(p)
-        if state:
+        if state or e is None:  # no entry is read only with a state
             out.append(f"{p}: {state}")
             continue
         par = parse_part_of(e["part_of_raw"])[0]
-        if not _part_id(par) or _num(par) != _num(ref):
+        if par is None or not _part_id(par) or _num(par) != _num(ref):
             out.append(f"{p}: not Part of {ref}")
-        elif _carried(by_num[_num(p)], gate) is None:
+        elif _carried(str(by_num[_num(p)]), gate) is None:
             out.append(f"{p}: does not carry {gate}")
     return out
 
@@ -8514,7 +8514,7 @@ def parse_check(value: str) -> dict:  # noqa: C901  [cadence-baseline: C901]
         return out
     if kind not in CHECK_TYPES:
         return bad(f"unknown check type {kind!r} — one of {', '.join(CHECK_TYPES)}")
-    text = None
+    text = ""
     if kind in ("file-contains", "host-log"):  # the two types whose last argument is quoted text
         q = rest.find('"')
         if q < 0 or rest.rfind('"') == q:
@@ -8542,18 +8542,22 @@ def parse_check(value: str) -> dict:  # noqa: C901  [cadence-baseline: C901]
         if not CHECK_N_RE.fullmatch(n):
             return bad(f"the PR number {n!r} is not 1 to 18 of [0-9]")
         out["n"] = int(n)
-        return bad(_repo_problem(repo)) if _repo_problem(repo) else out
+        problem = _repo_problem(repo)
+        return bad(problem) if problem else out
     repo, at, ref = args[0].partition("@")
     out.update(repo=repo, ref=ref if at else None)
-    if _repo_problem(repo):
-        return bad(_repo_problem(repo))
+    problem = _repo_problem(repo)
+    if problem:
+        return bad(problem)
     if kind == "ref-includes" and not at:
         return bad(f"ref-includes takes {CHECK_TYPES[kind]}: the ref is required")
-    if at and _ref_problem(ref):
-        return bad(_ref_problem(ref))
+    problem = _ref_problem(ref) if at else None
+    if problem:
+        return bad(problem)
     if kind == "file-contains":
         out.update(path=args[1], text=text)
-        return bad(_path_problem(args[1])) if _path_problem(args[1]) else out
+        problem = _path_problem(args[1])
+        return bad(problem) if problem else out
     out["commit"] = args[1]
     if not CHECK_COMMIT_RE.fullmatch(args[1]):
         return bad(f"the commit {args[1]!r} is not 7 to 40 of [0-9a-f]")
@@ -9023,7 +9027,7 @@ def _answers_owing(reads: list[dict], open_texts: Mapping[int, str], known: set[
         owed = []
         for n in covered:
             text = open_texts.get(n)
-            if not _carried(text, key):
+            if text is None or not _carried(text, key):
                 continue
             if any(x >= day - timedelta(days=1) for x in _log_dates(text, "gate-lifted", key)):
                 continue
@@ -9149,7 +9153,8 @@ def _stray_answer_lead(lines: Sequence[str], starts: set[int]) -> int | None:
 
 def _answer_value(line: str) -> str:
     """A one-line field's value: the line after its lead's bold run, trimmed."""
-    return line[_lead(line).end():].strip()
+    lead = _lead(line)
+    return line[lead.end():].strip() if lead else ""
 
 
 def entry_answers(entry_text: str) -> dict | None:  # noqa: C901  [cadence-baseline: C901]
@@ -9189,7 +9194,8 @@ def entry_answers(entry_text: str) -> dict | None:  # noqa: C901  [cadence-basel
     if not found["answers"]:
         raise Refused("a **Lifts:** with no **Answers:**")
     values = {k: _answer_value(lines[found[k][0][0]]) if found[k] else None for k in ANSWER_FIELDS}
-    if not parse_answers_value(values["answers"]):
+    offered = parse_answers_value(values["answers"] or "")
+    if not offered:
         raise Refused("no answers")
     if values["lifts"] is not None and not parse_answers_value(values["lifts"]):
         raise Refused("no lifts")
@@ -9198,7 +9204,7 @@ def entry_answers(entry_text: str) -> dict | None:  # noqa: C901  [cadence-basel
             if _section_key(r.group("lead")) in ANSWER_FIELDS:
                 raise Refused(f"a field inside the line: **{r.group('lead')}** in the **{k.capitalize()}:** line")
     answers, default, labels = [], None, []
-    for k, raw in enumerate(parse_answers_value(values["answers"])):
+    for k, raw in enumerate(offered):
         label, cons, marked = split_answer(raw)
         if marked and default is not None:
             raise Refused("two answers marked (default)")
@@ -9247,7 +9253,7 @@ def _sweep_item(cond: str, tid: str, ref: str, gate: str, *, ask: str = "", titl
                  "kind": kind, "answers": None, "default": None, "detail": None, "lifts": None}
     if cond == "uncovered":
         name = gate[gate.index("(") + 1: -1]
-        got = own or {"answers": list(SWEEP_DECISION_ANSWERS), "default": None, "lifts": None}
+        got: dict[str, Any] = dict(own or {"answers": list(SWEEP_DECISION_ANSWERS), "default": None, "lifts": None})
         labels = [split_answer(a)[0] for a in got["answers"]]
         up = _lifting_labels(got)
         said = f"Only {name} can say: {', '.join(up)} {'lifts' if len(up) == 1 else 'lift'} the gate"
@@ -9401,7 +9407,7 @@ def _read_entry_texts(entries: Sequence[str]) -> tuple[dict[int, str], dict[int,
 
 
 @_texts_scoped
-def sweep(entries: Iterable[str], boards: Sequence[Sequence], results: Mapping, today_utc: date | str,  # noqa: C901  [cadence-baseline: C901]
+def sweep(entries: list[str], boards: Sequence[Sequence], results: Mapping, today_utc: date | str,  # noqa: C901  [cadence-baseline: C901]
           today_local: date | str, reask_days: int = SWEEP_REASK_DAYS, event_age_days: int = SWEEP_EVENT_AGE_DAYS,
           repo: str = "", *, resolve: Resolve | None = None) -> dict:
     """What one sweep of this repo's ledger does (v2.4, SPEC *The gate sweep*): ``{to_file: {board: [item]},
@@ -9742,8 +9748,9 @@ def _moved_sweep(entries: Sequence[str], own: Sequence | None, results: Mapping,
             day = _item_date(it)
             if it.kind == "fyi" and it.id is not None and day is not None and (today_l - day).days >= NOTE_DAYS:
                 notes.append(it.id)
-    return {"to_file": {}, "to_close": {_board_name(own): notes} if notes else {}, "lifts": lifts, "near": [],
-            "builds": builds, "unnumbered": sorted(files.values())}
+    closing = {_board_name(own): notes} if own is not None and notes else {}
+    return {"to_file": {}, "to_close": closing, "lifts": lifts, "near": [], "builds": builds,
+            "unnumbered": sorted(files.values())}
 
 
 def _audit_satisfied(reads: list[dict], boards: Sequence[Sequence], there: str, repo: str, tid: str) -> bool:
@@ -9766,13 +9773,15 @@ def _audit_satisfied(reads: list[dict], boards: Sequence[Sequence], there: str, 
 
 def _sweep_closes(r: dict, reads: list[dict], boards: Sequence[Sequence], results: Mapping,  # noqa: C901  [cadence-baseline: C901]
                   open_texts: Mapping[int, str], texts: Mapping[int, str], known: set[int], repo: str,
-                  owing: set[tuple[int, str]] = frozenset()) -> bool:
+                  owing: Collection[tuple[int, str]] = frozenset()) -> bool:
     """The close rule (SPEC *The gate sweep*): whether the sweep closes one open item about this repo's entry.
     ``owing`` holds each (entry, gate key) an answer still owes a lift (v2.7).
 
     A sweep fixture holds each condition but the ones marked *implied*, which something else here always backs."""
     it, (num, gate_key, qual) = r["item"], r["ctx"]
     _, gate = _item_gate(it)
+    if gate is None:
+        return False  # implied: an item is read as about an entry only with the one gate its Context names
     if r["state"] == "decided" and not waiting_only(it.decided[0]) and not _lifting(it.decided[0], it.lifts, it.answers):
         return False  # a work order waits for whoever acts on it
     if qual.startswith("board "):
@@ -9895,6 +9904,14 @@ def _ident(it: BoardItem) -> tuple[str, str]:
 def _check_repo(repo: object) -> None:
     if not isinstance(repo, str) or not REPO_RE.fullmatch(repo):
         raise Refused(f"repo is this repo's origin path (owner/name) or its basename, not {repo!r}")
+
+
+def _gate_person(gate: str) -> str:
+    """The person a ``decision (<p>)`` gate names, as written; ValueError for any other gate."""
+    d = GATE_DECISION_RE.match(gate)
+    if d is None:
+        raise ValueError(f"{gate!r} is no decision gate")
+    return d.group("who").strip()
 
 
 def _decisions(text: str | None) -> list[str]:
@@ -10165,8 +10182,8 @@ def _person_road(base: _Tree, head: _Tree, num: int, gate: str, rec: Mapping,  #
     writer of that act (``answer_entry()``, ``done_entry()``, with ``covered_writes()``). Of the covered parts'
     writes each is looked for, or with ``only`` that part's alone."""
     text = base.live[num]
-    head_text = head.live.get(num, head.closed.get(num))
     archived = num not in head.live
+    head_text = head.closed[num] if archived else head.live[num]
     above = parse_part_of(_record(text)["part_of_raw"])[0]
     parent = base.live.get(_num(above)) if above and "#" not in above else None
     day, label, by = rec["date"], rec.get("label", ""), rec["by"]
@@ -10251,7 +10268,7 @@ def _account(base: _Tree, head: _Tree, num: int, kind: str, person: str, gate: s
             return None
         return ("tripwire-found", f"{tid} takes {gate} off as found done: only a plain step is found done, and "
                 f"this is a {'question' if kind == 'decision' else 'look'}")
-    if took_kind == "gate-lifted" and took.get("via") == "answer":
+    if took is not None and took_kind == "gate-lifted" and took.get("via") == "answer":
         why = _person_road(base, head, num, gate, took)
         return None if why is None else ("tripwire-road", f"{tid} lifts {gate}, and not by the person's own write: "
                                          f"{why}")
@@ -10266,7 +10283,7 @@ def _covered_account(base: _Tree, head: _Tree, num: int, person: str, gate: str,
     tid = _record(text)["id"]
     top = _record(above)["id"]
     n = _num(top)
-    head_text = head.live.get(num, head.closed.get(num))
+    head_text = head.live[num] if num in head.live else head.closed[num]  # ``_account()`` found it in one
     new = _new_log(text, head_text)
     key = _gate_key(gate)
     took = next((r for r in reversed(new) if _gate_key(r.get("gate", "")) == key
@@ -10347,14 +10364,14 @@ def _move_tripwire(base: _Tree, head: _Tree) -> list[tuple[str, str]]:
     for num in sorted(base.live):
         text = base.live[num]
         tid = _record(text)["id"]
-        holders = [head.live.get(_number_at_head(base, head, num))]
+        now = _number_at_head(base, head, num)
+        holders = [] if now is None else [head.live[now]]
         holders += [head.live[n] for n in sorted(head.live) if (_parted_from(head, base, n) or (None,))[0] == num]
-        holders = [t for t in holders if t is not None]
         for gate in _decisions(text):
             if any(_holds(t, gate) for t in holders):
                 continue
             key = _gate_key(gate)
-            unlisted = GATE_DECISION_RE.match(gate).group("who").strip().lower() not in listed
+            unlisted = _gate_person(gate).lower() not in listed
             logged = any(r["kind"] == "gate-applied" and _gate_key(r["gate"]) == key
                          for t in holders for r in _new_log(text, t))
             stands = any(who.lower() in listed and not _holds(text, g) for t in holders for _, who, g in _gates_of(t))
@@ -10515,7 +10532,7 @@ def tripwire(base_tree: Mapping[str, str], head_tree: Mapping[str, str], subject
             key = _gate_key(gate)
             if _carried(htext, gate) is not None:
                 continue
-            person = GATE_DECISION_RE.match(gate).group("who").strip()
+            person = _gate_person(gate)
             if any((r["kind"] == "gate-reassigned" and _gate_key(r["gate"]) == key)
                    or (r["kind"] == "gate-lifted" and r.get("via") == "override" and _gate_key(r["gate"]) == key)
                    for r in new):
@@ -10639,7 +10656,7 @@ def uncovered_decisions(base_tree: Mapping[str, str], head_tree: Mapping[str, st
         for gate in _decisions(htext):
             if _carried(b_open.get(num), gate) is not None:
                 continue
-            person = GATE_DECISION_RE.match(gate).group("who").strip()
+            person = _gate_person(gate)
             cov = [(b, s) for b, _, s in covers(htext, gate, reads, repo) if s in COVERING]
             if any(b == _board_name(own) for b, _ in cov):
                 continue
@@ -10693,9 +10710,12 @@ def _answer_as_given(said: str, base: str, item: BoardItem, head: BoardItem, frm
     runs across header lines and can keep a link in the answer as written; else ``said`` with its links written
     back for ``frm``. Whichever it is, the verdict still recomputes the closed file and the Log from it, byte for
     byte."""
+    given = head.decided
+    if given is None:
+        return said  # implied: the caller read ``said`` off it
     for c in [*logged, *_labels(item.answers), *(item.lifts or [])]:
         try:
-            text = relink_item(edit_item(base, "decide", answer=c, by=head.decided_by, today=head.decided[1],
+            text = relink_item(edit_item(base, "decide", answer=c, by=head.decided_by, today=given[1],
                                          close=True, delegate=head.decided_delegate), frm, to)
         except (Refused, ValueError):
             continue
@@ -10851,7 +10871,7 @@ def lift_pr_verdict(base_tree: Mapping[str, str], head_tree: Mapping[str, str], 
         if changed != item_files:
             return review("lift-files", f"another repo's entry is answered on the board alone: {sorted(changed)}")
         on = {p.lower() for p in people}
-        person = GATE_DECISION_RE.match(gate).group("who").strip() if GATE_DECISION_RE.match(gate) else None
+        person = _gate_person(gate) if GATE_DECISION_RE.match(gate) else None
         if person is not None and person.lower() not in on:
             return review("lift-people", f"the gate's person {person} is not on the board's People:")
         if by.lower() not in on:
@@ -10907,7 +10927,7 @@ def lift_pr_verdict(base_tree: Mapping[str, str], head_tree: Mapping[str, str], 
             return review("lift-files", f"the PR changes {sorted(changed)}, and a lift changes {sorted(want)}")
     try:
         close = closes(b_item, label, {**entries_given, **result})
-        want_path = item_path(b_item.id, d.isoformat() if close else None)
+        want_path = item_path(b_item.id or "", d.isoformat() if close else None)
         text = relink_item(edit_item(base_tree[pre + b_rel], "decide", answer=label, by=by, today=d, close=close,
                                      delegate=delegate), b_rel, want_path)
     except (Refused, ValueError) as e:
@@ -11056,7 +11076,7 @@ def ledger_lift_verdict(base_tree: Mapping[str, str], head_tree: Mapping[str, st
     except ValueError:
         return review("ledger-lift-log", f"the lift's Log date {rec['date']} is no day")
     # 6. Who.
-    person = GATE_DECISION_RE.match(gate).group("who").strip()
+    person = _gate_person(gate)
     if by.lower() != person.lower() or by.lower() not in {p.lower() for p in people}:
         return review("ledger-lift-by", f"{by} lifts {gate}: only the gate's person, listed on the base board's "
                       "People:, lifts it on the press")
@@ -11090,7 +11110,7 @@ def ledger_lift_verdict(base_tree: Mapping[str, str], head_tree: Mapping[str, st
         if c is None:
             return review("ledger-lift-board", f"{heads[0]} has no readable Closed:")
         try:
-            want_path = pre + item_path(it.id, c.isoformat())
+            want_path = pre + item_path(it.id or "", c.isoformat())
             text = relink_item(edit_item(base_tree[pre + it.path], "done", why="lifted", today=c), it.path,
                                want_path[len(pre):])
             # each close repoints the items closed before it
