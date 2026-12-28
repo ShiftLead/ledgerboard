@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-557",
+ "holder": null,
  "branch": "build-td-557",
  "pr": 975,
  "entered_at": "2026-12-28T12:56:27Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "b1212bbc5a54df969ca1facd2d41fdf198b13376",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "b1212bbc5a54df969ca1facd2d41fdf198b13376",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "6f5b358566030b0e4d9b19d346af0d567cffbfa00f7dc9f920bc83431d3464ae"
    },
    "at": "2026-12-28T12:56:27Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at b1212bbc5a54df969ca1facd2d41fdf198b13376. minor (there before this change, no edit wanted here): tests/test_put_back.py fails under an ASCII locale (LC_ALL=C with UTF-8 mode off): 35 errors, the same 35 on the merge base, from reads and writes with no encoding, such as `p.read_text()` at line 738. This pull request does not touch the file; TD-560 names it, so its builder could cure both. On the earlier review's finding about the description: three places now call _as_item() (board.py:602, :641, :767), but the description's \"two\" is right for where the error changes. At :641 the old code already raised Refused, through _item_gate(). No edit needed. Checked: each changed line keeps what a caller can reach; lint.py passes with 123 faults recorded, 40 fewer than the base; TD-560 matches what lint.py --next prints; the four changed test files pass, under the C locale too; three deliberate breaks of the changed package code each made tests fail.",
+   "by": "ao-ledgerboard-protected-read-td-557",
+   "to": "merge",
+   "head": "b1212bbc5a54df969ca1facd2d41fdf198b13376",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-557",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-28T12:57:01Z",
+    "ended": "2026-12-28T13:00:57Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 444597,
+      "cache_write": 80658,
+      "input": 14,
+      "output": 4708,
+      "turns": 7,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.8284
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "6f5b358566030b0e4d9b19d346af0d567cffbfa00f7dc9f920bc83431d3464ae"
+   },
+   "at": "2026-12-28T13:00:57Z"
   }
  ],
  "intent": null,
@@ -117,5 +163,10 @@
  },
  "flow_hash": "6f5b358566030b0e4d9b19d346af0d567cffbfa00f7dc9f920bc83431d3464ae",
  "last_step": null,
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "b1212bbc5a54df969ca1facd2d41fdf198b13376",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
