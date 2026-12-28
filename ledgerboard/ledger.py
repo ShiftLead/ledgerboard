@@ -1913,15 +1913,19 @@ def plan_put_back(led: Ledger, board: str | None, *, then: str, now: str, commit
         raise Unusable(f"{beside}: the repo has a board: give --board DIR")
     got = put_back(head, _tree_at(then, led.path, board), _tree_at(now, led.path, board), commit=commit, repo=repo)
 
+    # one file, one key: else on Windows `os.path.join`'s `\\` and `Ledger.open()`'s `/` plan two writes of it
+    def keyed(path: str) -> str:
+        return os.path.normpath(path).replace(os.sep, "/")
+
     def here(path: str) -> str:
         top = next(t for t in places if path.startswith(f"{t}/"))
         if places[top] is None:
             raise Unusable(f"{path} goes back: give --board")
-        return os.path.join(places[top], path[len(top) + 1:])
+        return keyed(os.path.join(places[top], path[len(top) + 1:]))
 
     changes = {here(p): t for p, t in got["changes"].items()}
     if got["renumbered"]:  # a rank line follows its entry back
-        rank_file = rank_path(led.path)
+        rank_file = keyed(rank_path(led.path))
         was = led.read(rank_file)
         if was is not None:
             text = was
@@ -1933,10 +1937,10 @@ def plan_put_back(led: Ledger, board: str | None, *, then: str, now: str, commit
                 changes[rank_file] = text
     moved = {here(a): here(b) for a, b in got["moved"].items()}
     if moved:
-        others = {p: t for p, t in led.files.items() if p.endswith(".md")}
+        others = {keyed(p): t for p, t in led.files.items() if p.endswith(".md")}
         if board is not None:
-            others.update({p: _read_raw(p) for p in _board_files(board)})
-        others.update(also)
+            others.update({keyed(p): _read_raw(p) for p in _board_files(board)})
+        others.update({keyed(p): t for p, t in also.items()})
         restored = {here(p) for p in got["changes"] if os.path.basename(p) not in (LEDGER_README, BOARD_README)}
         for p, t in {**others, **changes}.items():
             cur = changes.get(p, t)
