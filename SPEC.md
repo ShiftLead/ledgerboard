@@ -3354,7 +3354,8 @@ them.
 **A header value that reads and has no place on the entry is kept the same way** (v4.2), for an item whose kind carries
 a field the board's check says it should not. In the entry's Context: *The board offered:* and its `Answers`, with their
 consequences and `(default)`; *The board item's Parts:*, *Doer:*, *Scope:* and *Lifts:*, each where the entry does not
-get it as a field or a section. A step and a look carry `Doer`; a look carries the fixed answers, so only other answers,
+get it as a field or a section, a bar inside a label of *Lifts:* written `\|` (v4.3). A step and a look
+carry `Doer`; a look carries the fixed answers, so only other answers,
 a consequence, or a `(default)` on `Not right: <what>` are written for one, and only a `Lifts` other than `Works`. A
 question with no `Answers` is given plain ones, so a `Lifts` equal to theirs is not written.
 
@@ -4778,6 +4779,9 @@ raised the repo's next id for good. A counter that has already jumped stays wher
 **v4.3 gives a renumbered entry's old number back wherever the renumber wrote the new one** (TD-514; *Moving a
 repo*): `--put-back` rewrote back the numbered entry files alone, and only an id spelled exactly, so a file with no
 number yet, or a hand-written `TD-20`, was left waiting on an id the put-back had removed. No reading changes.
+
+**v4.3 escapes a bar in a moved item's kept `Lifts`** (TD-515; *Moving a repo*): the labels were joined as read, so
+the one label `keep \| drop` was written in a Context as two answers. No reading changes.
 
 ## Appendix: grammar
 

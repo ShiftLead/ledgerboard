@@ -516,6 +516,31 @@ class Written(unittest.TestCase):
                             ids=["TD-11"])
         self.assertIn("**Context:** The board item's Lifts: Works\n", text)
 
+    def test_a_kept_lifts_reads_a_label_holding_a_bar_as_one_label(self):
+        # each road that keeps a Lifts: an entry of its own, a step's or a question's, and a question it goes onto,
+        # with no answers to write it with or beside the entry's own
+        lifts = r"**Lifts:** keep \| drop"
+        kept = "The board item's Lifts: keep \\| drop\n"
+        answers = r"**Answers:** keep \| drop | Neither"
+        ours = answers + "\n\n**Lifts:** Neither\n\n"
+        for name, fields, entry, tid in (
+                ("a step", ("**Kind:** act", lifts), None, "TD-011"),
+                ("a question", ("**Kind:** decide", lifts), None, "TD-011"),
+                ("a question with no answers", ("**Kind:** decide", "**Context:** TD-1", lifts),
+                 open_entry("TD-001", "**Ask:** Should the export ship now?\n\n"), "TD-001"),
+                ("a question with its own", ("**Kind:** decide", "**Context:** TD-1", answers, lifts),
+                 open_entry("TD-001", "**Ask:** Should the export ship now?\n\n" + ours), "TD-001")):
+            with self.subTest(name), tempfile.TemporaryDirectory() as d:
+                os.chdir(d)
+                item = board_item("Should the export ship now?", *fields)
+                read = L.parse_item(item)
+                assert read is not None
+                self.assertEqual(read.lifts, ["keep | drop"])
+                entries = [entry] if entry else []
+                text = self.written(tid, item, *entries, ids=[] if entry else ["TD-11"])
+                self.assertIn(kept, text)
+                os.chdir("/")
+
     def test_a_step_on_an_entry_keeps_the_answers_and_question(self):
         text = self.written("TD-001", board_item(
             "Deploy the worker.", "**Kind:** act", "**Context:** TD-1",
