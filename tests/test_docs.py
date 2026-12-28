@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-import ledgerboard  # noqa: E402
+import ledgerboard  # noqa: E402 the checkout's package, put on the path above
 
 PLANS = ROOT / "docs" / "plans"
 LEDGER = ROOT / "docs" / "ledger"
