@@ -2,17 +2,18 @@
  "id": "TD-507",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-507",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-507",
  "pr": 949,
- "entered_at": "2026-12-28T00:48:58Z",
+ "entered_at": "2026-12-28T00:51:50Z",
  "counts": {
   "build:work-pushed": 2,
-  "review:changes-wanted": 1
+  "review:changes-wanted": 1,
+  "review:ship": 1
  },
- "moves": 3,
- "offers": 1,
+ "moves": 4,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -20,9 +21,9 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "85c765b3333630b220d4e13dc1da91058f428aa7",
+   "head": "083018743853ec1802dca234a16a5422963cb1ab",
    "stage": "review",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -152,6 +153,59 @@
     "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
    },
    "at": "2026-12-28T00:48:58Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 083018743853ec1802dca234a16a5422963cb1ab (precheck success). The three findings of the last round are fixed: the match prefers the old entry that held the gates, the version note is in Versions, and a gates case holds each of the two conditions. Checked by running: all 633 fixtures pass under LC_ALL=C; main's code fails the lost-line case; taking out either head condition, the preference or the gate-line match each fails its own case; nine further renumber pairs give the verdict SPEC states. 1. minor: the PR body says 'Two gates cases' and the entry's archive line 'two gates cases hold it'; the change now adds five, and the body does not say how one of several matching old entries is chosen. Refresh the body before the squash.",
+   "by": "ao-ledgerboard-review-td-507",
+   "to": "protected-read",
+   "head": "083018743853ec1802dca234a16a5422963cb1ab",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-507",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-28T00:49:34Z",
+    "ended": "2026-12-28T00:51:50Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 126843,
+      "cache_write": 53333,
+      "input": 6,
+      "output": 2764,
+      "turns": 3,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.5073
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-6": {
+      "input": 24,
+      "output": 9941,
+      "cache_read": 939580,
+      "cache_write": 81944,
+      "turns": 12,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.0424
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
+   },
+   "at": "2026-12-28T00:51:50Z"
   }
  ],
  "intent": null,
