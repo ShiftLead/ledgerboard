@@ -1,7 +1,7 @@
 {
  "archive_plan": {
   "another_repo_unresolved_refused": {
-   "refused": "the successor acme/tools#TD-4 cannot be resolved — a successor exists, open or Resolved"
+   "refused": "the successor acme/tools#TD-4 cannot be resolved: acme/tools#TD-4 is not in the case's resolver — a successor exists, open or Resolved"
   },
   "chain_ending_in_dropped_refused": {
    "refused": "the successor's chain (TD-423 → TD-422) ends in an entry archived Dropped — a successor is open or Resolved"

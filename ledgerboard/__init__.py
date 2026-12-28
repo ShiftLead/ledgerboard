@@ -946,11 +946,11 @@ def _archived_status(archive: str) -> dict[int, dict]:
 
 
 def _far_link(cur: str, resolve: Resolve | None) -> tuple[str | None, str, str]:
-    """One ``<repo>#TD-n`` step of ``_chain()``: ``(state, word, next)``, ``state`` None where the chain goes on
+    """One ``<repo>#TD-n`` step of ``_chain()``: ``(state, detail, next)``, ``state`` None where the chain goes on
     to ``next``."""
     x = _resolved(cur, resolve)
     if x["state"] != "archived":
-        return x["state"], "", ""
+        return x["state"], str(x["why"]) if x["state"] == "unresolved" else "", ""
     if x.get("status") is not None and not isinstance(x["status"], str):
         return "unresolved", "", ""  # a Status the resolver cannot have read: hold
     status, nxt = x.get("status") or "", x.get("successor")
@@ -986,11 +986,12 @@ def _near_link(cur: str, live_nums: set[int], gone: Mapping[int, dict]) -> tuple
 def _chain(start: str, live_nums: set[int], gone: Mapping[int, dict],
            resolve: Resolve | None) -> tuple[list[str], str, str]:
     """Where a blocker's requirement lives now (v2.4): ``start`` followed through each Superseded entry to its
-    successor. ``(path, state, word)``: ``path`` the ids walked, ``start`` first and the end last; ``state``
+    successor. ``(path, state, detail)``: ``path`` the ids walked, ``start`` first and the end last; ``state``
     the end's — ``open``, ``resolved``, ``dropped``, ``unknown-status`` (archived with a Status word outside
     ``STATUS_WORDS``, locally or through the resolver: TD-039), ``unknown`` (no such entry), ``unresolved``
-    (another repo's the resolver cannot answer, or a Superseded with no successor) or ``cycle``; ``word`` the
-    end's Status word as written (``_status_word()``) when it is ``unknown-status``, else ``""``. A successor
+    (another repo's the resolver cannot answer, or a Superseded with no successor) or ``cycle``; ``detail`` the
+    end's Status word as written (``_status_word()``) when it is ``unknown-status``, the resolver's ``why`` where
+    it could not answer for the end, else ``""``. A successor
     written bare in another repo's entry is that repo's."""
     path, seen = [], set()
     cur = start
@@ -1000,9 +1001,9 @@ def _chain(start: str, live_nums: set[int], gone: Mapping[int, dict],
             return path + [cur], "cycle", ""
         seen.add(key)
         path.append(cur)
-        state, word, nxt = _far_link(cur, resolve) if "#" in cur else _near_link(cur, live_nums, gone)
+        state, detail, nxt = _far_link(cur, resolve) if "#" in cur else _near_link(cur, live_nums, gone)
         if state is not None:
-            return path, state, word
+            return path, state, detail
         cur = nxt
 
 
@@ -1388,14 +1389,15 @@ def _ended(tid: str, b: str, live_nums: set[int], gone: Mapping[int, dict], reso
     blocker that was superseded, dropped or archived with a Status word this reader does not know. A
     Superseded one releases only when the end of its chain is Resolved; a Dropped one, one whose Status word
     is unknown (TD-039), or a chain that ends in Dropped, in an unknown word, in no entry or in a loop, keeps
-    the block."""
-    path, state, word = _chain(b, live_nums, gone, resolve)
+    the block. Where the resolver said why it could not answer for a chain's end, the flag says it, and asks for
+    a decision only if that cannot be cured."""
+    path, state, detail = _chain(b, live_nums, gone, resolve)
     if len(path) == 1 and state == "resolved":
         return True
     where = "another repo's " if cross else ""
     if len(path) == 1 and state == "unknown-status":
         flags.add(f"ℹ {tid}: Blocked by {b}, {where}entry archived with a Status word this reader does not know "
-                  f"({word}) — decide this entry: drop the blocker if its work is done, or block on what replaces "
+                  f"({detail}) — decide this entry: drop the blocker if its work is done, or block on what replaces "
                   "it; the block stays", tid, "blocked by", "cross-unknown-status" if cross else "blocker-unknown-status")
         return False
     if len(path) == 1 and state == "dropped":
@@ -1413,7 +1415,8 @@ def _ended(tid: str, b: str, live_nums: set[int], gone: Mapping[int, dict], reso
     why = {"dropped": "ends in an entry archived Dropped", "unknown": "ends in no entry", "cycle": "loops",
            "unresolved": "cannot be followed to its end",
            "unknown-status": "ends in an entry whose Status word this reader does not know"}[state]
-    flags.add(f"ℹ {tid}: Blocked by {b}, superseded ({chain}), whose chain {why} — decide this entry; the block "
+    cause = f" only if this cannot be cured: cannot resolve {path[-1]} ({detail})" if state == "unresolved" and detail else ""
+    flags.add(f"ℹ {tid}: Blocked by {b}, superseded ({chain}), whose chain {why} — decide this entry{cause}; the block "
               "stays", tid, "blocked by", "cross-superseded" if cross else "blocker-superseded")
     return False
 
@@ -7330,18 +7333,19 @@ def dependents(ledger: str, tid: str) -> list[str]:
                     for x in parse_gates(e["blocked_raw"])["ids"])]
 
 
-def _check_successor_end(path: Sequence[str], state: str, word: str) -> None:
+def _check_successor_end(path: Sequence[str], state: str, detail: str) -> None:
     """Raises Refused unless the successor's chain ends in an entry that is open or Resolved."""
     if state == "dropped":
         raise Refused(f"the successor's chain ({' → '.join(path)}) ends in an entry archived Dropped — a successor is "
                       "open or Resolved")
     if state == "unknown-status":
         raise Refused(f"the successor's chain ({' → '.join(path)}) ends in an entry archived with a Status word this "
-                      f"reader does not know ({word}) — a successor is open or Resolved")
+                      f"reader does not know ({detail}) — a successor is open or Resolved")
     if state in ("unknown", "unresolved"):
         what = "names no entry in the ledger or the archive" if state == "unknown" else "cannot be resolved"
         via = "" if len(path) == 1 else f" (its chain: {' → '.join(path)})"
-        raise Refused(f"the successor {path[-1]} {what}{via} — a successor exists, open or Resolved")
+        cause = f": {detail}" if detail else ""
+        raise Refused(f"the successor {path[-1]} {what}{via}{cause} — a successor exists, open or Resolved")
 
 
 def _check_no_loop(ledger: str, tid: str, end: str, deps: Sequence[str], files: Mapping[str, str]) -> None:
@@ -7370,11 +7374,11 @@ def _successor(ledger: str, archive: str, tid: str, superseded_by: str, deps: Se
     _forget_unlisted(gone, prefixes(ledger))
     gone[_num(tid)] = {"id": tid, "word": "superseded", "successor": superseded_by,
                        "status_word": ""}  # as the archive will read it
-    path, state, word = _chain(superseded_by, live_nums, gone, resolve)
+    path, state, detail = _chain(superseded_by, live_nums, gone, resolve)
     end = path[-1]
     if "#" not in end and _num(end) == _num(tid) or state == "cycle":
         raise Refused(f"superseding {tid} by {superseded_by} loops back ({' → '.join(path)}) — name another successor")
-    _check_successor_end(path, state, word)
+    _check_successor_end(path, state, detail)
     if "#" in end:
         return end
     own = [d for d in deps if _num(d) == _num(end)]
