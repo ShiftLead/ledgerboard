@@ -227,12 +227,13 @@ def write(changes: Mapping[str, str | None]) -> list[str]:  # noqa: C901  [caden
                     done.append(path)
         except OSError:
             for path in done:
-                if olds[path] is None:
+                old = olds[path]
+                if old is None:
                     os.unlink(path)
                 else:
                     with open(path, "wb") as f:
-                        f.write(olds[path][0])
-                    os.chmod(path, olds[path][1])
+                        f.write(old[0])
+                    os.chmod(path, old[1])
             raise
     except OSError:
         for _, tmp in temps:

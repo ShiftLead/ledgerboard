@@ -997,6 +997,23 @@ class Split(unittest.TestCase):
             self.assertEqual([(r["id"], r["pickable"]) for r in got[0]], [(r["id"], r["pickable"]) for r in got[1]])
 
 
+class NoArchiveGiven(unittest.TestCase):  # TD-552: a v1 Ledger built with no archive has the one beside it
+    def test_its_texts_and_its_split_read_the_archive_beside_it(self) -> None:
+        files = {"technical_debt.md": "# Ledger\n\n" + E1,
+                 "technical_debt_archive.md": "# Archive\n\n" + E1.replace("TD-001", "TD-002")}
+        led = W.Ledger("technical_debt.md", files, False)
+        self.assertIn("TD-002", led.texts()[1])
+        changes = W.plan_split(led).changes
+        self.assertIn("ledger/archive/TD-002.md", changes)
+        self.assertIsNone(changes["technical_debt_archive.md"])
+
+
+class NoDocstrings(unittest.TestCase):  # TD-552: python -OO strips the docstring the description is read from
+    def test_the_report_parser_is_built(self) -> None:
+        with mock.patch.object(W, "__doc__", None):
+            self.assertEqual(W.report_parser().description, "")
+
+
 class ReportUsage(unittest.TestCase):  # TD-199: a fixture holds the exit 2 alone, its words are on stderr
     def test_each_usage_error_exits_2_and_says_why(self):
         with tempfile.TemporaryDirectory() as tmp:
