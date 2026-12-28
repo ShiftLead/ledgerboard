@@ -92,7 +92,7 @@ class TheWritersDoNotCallIt(unittest.TestCase):
                             for name in ("__init__.py", "board.py", "ledger.py"))
         check = names_of_the_check(module)
         self.assertEqual(uses_of_the_check(module, check, defines_it=True), [])
-        for name, source in zip(("board.py", "ledger.py"), writers):  # noqa: B905  [cadence-baseline: B905]
+        for name, source in zip(("board.py", "ledger.py"), writers, strict=True):
             with self.subTest(name):
                 self.assertEqual(uses_of_the_check(source, check), [])
 

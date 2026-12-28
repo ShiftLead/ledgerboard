@@ -97,7 +97,7 @@ import re
 import secrets
 import sys
 from collections import Counter
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import replace
 from datetime import date, datetime, timedelta, timezone
 
@@ -1043,7 +1043,7 @@ def _person(led: Ledger, given: str | None) -> str:
 
 
 def _one_write(led: Ledger, action: str, tid: str, path: str, text: str, out: str, *, base: Ledger | None,
-               resolve: Resolve | None, day: str, **info) -> Plan:  # noqa: ANN003  [cadence-baseline: ANN003]
+               resolve: Resolve | None, day: str, **info: object) -> Plan:
     notes = gate(led, {path: out}, base=base, resolve=resolve, today=day)
     return Plan(action, None, {path: out}, {"id": entries(out)[0]["id"], "notes": notes, **info})
 
@@ -1081,7 +1081,7 @@ def _open_parent(led: Ledger, text: str) -> str | None:
 
 def _covering_write(led: Ledger, action: str, path: str, text: str, out: str, parts: Mapping[str, str], *,
                     base: Ledger | None, resolve: Resolve | None, day: str, by: str | None = None,
-                    why: str | None = None, release: Sequence[str] = (), **info) -> Plan:  # noqa: ANN003  [cadence-baseline: ANN003]
+                    why: str | None = None, release: Sequence[str] = (), **info: object) -> Plan:
     """``_one_write()`` for a write that carries the entry's covered parts: ``Plan.info`` holds ``released``, the
     ids it lets go, where there are any."""
     ledger_text = led.texts()[0]
@@ -1159,7 +1159,7 @@ def _part_open(led: Ledger, tid: str) -> bool:
 
 def _archived_by_step(led: Ledger, action: str, tid: str, path: str, out: str, why: str, *,
                       also: Mapping[str, str] | None, base: Ledger | None, resolve: Resolve | None, day: str,
-                      **info) -> Plan:  # noqa: ANN003  [cadence-baseline: ANN003]
+                      **info: object) -> Plan:
     """``out``, open entry ``tid`` with its last step's gate off, archived in the same write, ``Resolved`` with its
     ``Fix`` kept."""
     also = _also(also, led)
@@ -1460,9 +1460,11 @@ def _relinked(led: Ledger, changes: dict[str, str | None], also: Mapping[str, st
     return out
 
 
-def _gated(led: Ledger, changes: Mapping[str, str | None], also: Mapping[str, str], **kw) -> list[str]:  # noqa: ANN003  [cadence-baseline: ANN003]
+def _gated(led: Ledger, changes: Mapping[str, str | None], also: Mapping[str, str], *, base: Ledger | None,
+           resolve: Resolve | None, today: str | None, renamed: Mapping[str, str] | None = None) -> list[str]:
     """``gate()`` over the ledger's part of ``changes``: the caller's other files are not the ledger."""
-    return gate(led, {p: t for p, t in changes.items() if p not in also}, **kw)
+    return gate(led, {p: t for p, t in changes.items() if p not in also}, base=base, resolve=resolve, today=today,
+                renamed=renamed)
 
 
 def _parts_left(led: Ledger, changes: Mapping[str, str | None]) -> None:
@@ -1494,13 +1496,12 @@ def plan_archive(led: Ledger, tid: str, why: str, *, pr: int | None = None, poin
         superseded_by = tid_of(superseded_by, _names(led))  # a local successor at the ledger's width
     ledger_text, arch = led.texts()
     plan = archive_plan(ledger_text, arch, tid, superseded_by=superseded_by, dropped=dropped, resolve=resolve)
-    kw = {k: v for k, v in (("pr", pr), ("pointer", pointer), ("as_is", as_is or None),
-                            ("superseded_by", plan["successor"]), ("dropped", dropped or None)) if v is not None}
     dst = _join(_join(led.path, LEDGER_ARCHIVE), os.path.basename(path))
     if dst in led.files:  # Ledger.open() refuses two files for one id, so only an overlay() reaches this
         raise Unusable(f"{dst} exists already")
-    out = relink(edit_entry(text, "archive", today=day, why=_why(why), **kw), os.path.dirname(path),
-                 os.path.dirname(dst), {path: dst})
+    archived = edit_entry(text, "archive", today=day, why=_why(why), pr=pr, pointer=pointer, as_is=as_is,
+                          superseded_by=plan["successor"], dropped=dropped)
+    out = relink(archived, os.path.dirname(path), os.path.dirname(dst), {path: dst})
     changes: dict[str, str | None] = {path: None, dst: out}
     for dep in plan["rewire"]:
         p = _join(led.path, dep) if dep.startswith(f"{UNNUMBERED_DIR}/") else led.entry_file(dep)[0]
@@ -1636,7 +1637,7 @@ def plan_renumber(led: Ledger, tid: str, new: str, *, take: str | None = None, a
                                             "mentions": _mentions(old, _names(led), after), "notes": notes})
 
 
-def _split_targets(out: str, rels) -> dict[int, str]:  # noqa: ANN001  [cadence-baseline: ANN001]
+def _split_targets(out: str, rels: Iterable[str]) -> dict[int, str]:
     return {int(m.group(1)): _join(out, r) for r in rels if (m := ENTRY_FILE_RE.match(os.path.basename(r)))}
 
 

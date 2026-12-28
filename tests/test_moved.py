@@ -108,6 +108,18 @@ class GateReading(unittest.TestCase):
         self.assertEqual(L.person_gate(top)["covers"], [])
         self.assertEqual(L.covered_parts(top, ledger(), [part]), [])
 
+    def test_a_covers_list_ends_with_its_line(self):
+        body = "\n**Ask:** Build it?\n\n**Covers:** TD-002, TD-003\nTD-004\n"
+        top = self.held(body, gate="decision (pat)")
+        parts = [entry(n, "**Part of:** TD-001\n**Blocked by:** decision (pat)\n") for n in (2, 3, 4)]
+        self.assertEqual((L.person_gate(top) or {}).get("covers"), ["TD-002", "TD-003"])
+        self.assertEqual(L.covered_parts(top, ledger(), parts), ["TD-002", "TD-003"])
+
+    def test_a_renumber_rewrites_a_covers_list_that_names_the_entry_twice(self):
+        top = self.held("\n**Ask:** Build it?\n\n**Covers:** TD-3, TD-003\n", gate="decision (pat)")
+        self.assertIn("**Covers:** TD-130, TD-130\n",
+                      L.edit_entry(top, "rename_ref", old="TD-3", new="TD-130", same_entry=True))
+
     def test_every_reader_of_a_covers_list_takes_the_one_split(self):  # TD-478
         def semicolons(words):
             out, at = [], 0
@@ -775,6 +787,26 @@ class MoveTakesNoGateOff(unittest.TestCase):
         base = (self.held(1, "decision (pat)"),)
         self.assertEqual(self.flagged(base, (self.held(1), self.parted("gadgets#TD-001"))),
                          ["TD-001 held decision (pat)"])
+
+
+class PartedPart(unittest.TestCase):
+    """What makes an entry ``Part of`` another a part parted from it: the note opening its Why or a Log line."""
+
+    NOTE = "parted from TD-001, which carried two people's gates"
+    WHY = "P" + NOTE[1:] + ": one entry takes one person's."
+
+    def part_of(self, why: str = "Invented.", log: tuple[str, ...] = ()) -> int | None:
+        held = MoveTakesNoGateOff().held(2, fields="**Part of:** TD-001\n", why=why, log=log)
+        return L._parted_part_of(held)
+
+    def test_the_why_alone_or_a_log_line_alone_says_so(self):
+        self.assertEqual(self.part_of(why=self.WHY), 1)
+        self.assertEqual(self.part_of(log=("2026-01-15: " + self.NOTE,)), 1)
+
+    def test_a_note_that_opens_no_line_makes_no_part(self):
+        self.assertIsNone(self.part_of())
+        self.assertIsNone(self.part_of(why=f"It was {self.NOTE}."))
+        self.assertIsNone(self.part_of(log=(f"2026-01-15: asked whether it was {self.NOTE}",)))
 
 
 class UnreadBoardFiles(unittest.TestCase):

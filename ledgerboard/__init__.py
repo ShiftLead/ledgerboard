@@ -33,15 +33,32 @@ import hashlib
 import logging
 import re
 from collections import Counter
-from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
 from dataclasses import replace as _dc_replace
 from datetime import date, datetime, timedelta, timezone
-from typing import Any, NamedTuple
+from typing import Any, Concatenate, NamedTuple, ParamSpec, TypeVar
 
 logger = logging.getLogger("ledgerboard")
+
+# What a decorator of this module passes through: the wrapped function's other parameters, its result and the types of
+# the arguments it reads on the way.
+_P = ParamSpec("_P")
+_R = TypeVar("_R")
+_A = TypeVar("_A")
+_B = TypeVar("_B")
+_C = TypeVar("_C")
+_D = TypeVar("_D")
+
+
+def _present(value: _A | None) -> _A:
+    """``value``, which the code before the call has made sure is there; AssertionError when it is not, so a broken
+    assumption fails loudly and never reads as empty."""
+    if value is None:
+        raise AssertionError("a value this code had made sure of is None")
+    return value
 
 # ---------------------------------------------------------------------------------------------
 # The ledger
@@ -128,6 +145,8 @@ def _numbered_part(text: str) -> str:
 def _stand_in(name: str) -> str:
     """The stand-in id of the file ``name``, ``<YYYY-MM-DD>-<8 hex>.md``."""
     m = UNNUMBERED_FILE_RE.fullmatch(name)
+    if m is None:
+        raise Refused(f"not the file of an entry with no number yet: {name!r}")
     return f"{TD_PREFIX}-{m['day'].replace('-', '')}{int(m['nonce'], 16):010d}"
 
 
@@ -200,7 +219,7 @@ _NAMES: ContextVar[frozenset[str]] = ContextVar("ledgerboard_prefixes", default=
 
 
 @contextmanager
-def prefixed(names: Iterable[str]):  # noqa: ANN201  [cadence-baseline: ANN201]
+def prefixed(names: Iterable[str]) -> Iterator[None]:
     """Inside it, prose reads a bare id with any of ``names`` as well as ``TD`` (v4.0, SPEC *An entry's id*): a
     board's ``Context``, a title's labels. A caller that holds the ledger passes ``prefixes(ledger)``; one that reads
     a board or an archive alone passes what it read from the ledger. Scopes add up."""
@@ -225,10 +244,10 @@ def _spelled_names(texts: Iterable[str]) -> set[str]:
     return {_prefix_of(e["id"]) for text in texts for e in entries(str(text or ""))}
 
 
-def _tree_scoped(fn):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
+def _tree_scoped(fn: Callable[_P, _R]) -> Callable[_P, _R]:
     """``fn`` run with the prefixes of every ledger among its tree arguments (each a path to text mapping)."""
     @functools.wraps(fn)
-    def run(*args, **kwargs):  # noqa: ANN002, ANN003, ANN202  [cadence-baseline: ANN002, ANN003, ANN202]
+    def run(*args: _P.args, **kwargs: _P.kwargs) -> _R:
         names: set[str] = set()
         for a in (*args[:2], *kwargs.values()):
             if isinstance(a, Mapping):
@@ -242,7 +261,7 @@ def _given_names(entries_by_id: object) -> set[str]:
     """The prefixes of a caller's ``{id: text}``: its keys' and its texts'; what was read before a mapping raises."""
     out: set[str] = set()
     try:
-        for k, v in entries_by_id.items():
+        for k, v in entries_by_id.items():  # pyright: ignore[reportAttributeAccessIssue] any value may come; a non-mapping is caught below
             if isinstance(k, str) and ID_ITEM_RE.match(k):
                 out.add(_prefix_of(k))
             if isinstance(v, str):
@@ -252,10 +271,10 @@ def _given_names(entries_by_id: object) -> set[str]:
     return out
 
 
-def _entries_scoped(fn):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
+def _entries_scoped(fn: Callable[Concatenate[_A, _B, _P], _R]) -> Callable[Concatenate[_A, _B, _P], _R]:
     """``fn(item, entries, …)`` run with the prefixes its ``{id: text}`` mapping is spelled with."""
     @functools.wraps(fn)
-    def run(item, entries, *args, **kwargs):  # noqa: ANN001, ANN002, ANN003, ANN202  [cadence-baseline: ANN001, ANN002, ANN003, ANN202]
+    def run(item: _A, entries: _B, *args: _P.args, **kwargs: _P.kwargs) -> _R:
         with prefixed(_given_names(entries)):
             return fn(item, entries, *args, **kwargs)
     return run
@@ -459,7 +478,7 @@ _RUN: ContextVar[_Run | None] = ContextVar("ledgerboard_run", default=None)
 
 
 @contextmanager
-def one_run():  # noqa: ANN201  [cadence-baseline: ANN201]
+def one_run() -> Iterator[None]:
     """One run (SPEC *A run*): one command, or in a long-running process one write. Inside it ``entries()`` parses
     each different text once, and ``check()`` judges once each state it is given: the same ``ledger``, ``archive``,
     ``old``, ``rank_text``, ``today`` and ``resolve`` (the same object, which must answer one item the same way
@@ -989,7 +1008,7 @@ def pickable(ledger: str, archive: str, resolve: Resolve | None = None, undeclar
     for r in got["entries"]:
         r["parts_open"] = [files.get(t, t) for t in r["parts_open"]]
         r["parts_gates"] = {g: [files.get(t, t) for t in kids] for g, kids in r["parts_gates"].items()}
-    got["flag_recs"] = [_named(r, files) for r in got["flag_recs"]]
+    got["flag_recs"] = [_unplaced(r, files) for r in got["flag_recs"]]
     got["flags"] = [r["text"] for r in got["flag_recs"]]
     return got
 
@@ -1317,15 +1336,17 @@ def check(ledger: str, archive: str, old: str | None = None, resolve: Resolve | 
         files = {**gone, **files}
     with one_run():
         run = _RUN.get()
+        if run is None:
+            raise RuntimeError("one_run() opened no run")
         state = (ledger, archive, old, id(resolve), rank_text, today)
         kept = run.judged.get(state)
         if kept is None:  # the resolver is kept with its flags, so no other object takes its id during the run
             kept = run.judged[state] = (resolve, _judge(ledger, archive, old, resolve, rank_text, today)
                                         + _naming_records(ledger, files, old))
-        return [_named(r, files) for r in kept[1]]
+        return [_unplaced(r, files) for r in kept[1]]
 
 
-def _named(record: Mapping, files: Mapping[str, str]) -> dict:
+def _unplaced(record: Mapping, files: Mapping[str, str]) -> dict:
     """A flag with each stand-in id put back to its file."""
     out = dict(record)
     for stand_in, file in files.items():
@@ -1362,9 +1383,8 @@ def _naming_records(ledger: str, files: Mapping[str, str], old: str | None) -> l
 def _judge(ledger: str, archive: str, old: str | None, resolve: Resolve | None, rank_text: str | None,  # noqa: C901  [cadence-baseline: C901]
            today: date | str) -> list[dict]:
     """``check()``, worked out."""
-    recs = [dict(r, standing=False)
-            for r in pickable(ledger, archive, resolve, undeclared=True, rank_text=rank_text,
-                              today=today)["flag_recs"]]
+    recs: list[dict] = [dict(r, standing=False) for r in pickable(ledger, archive, resolve, undeclared=True,
+                                                                  rank_text=rank_text, today=today)["flag_recs"]]
     texts = _entry_texts(ledger)
     old_texts = _entry_texts(old) if old is not None else {}
     was = _old_ids(texts, old_texts)
@@ -1378,7 +1398,7 @@ def _judge(ledger: str, archive: str, old: str | None, resolve: Resolve | None, 
         for key, why in misplaced_names(text, declared_fields):  # v2.8: never an error
             recs.append({"level": "info", "id": tid, "field": key, "kind": "misplaced-name", "text": f"ℹ {tid}: {why}",
                          "standing": False})
-        for level, kind, why in event_problems(text, old_texts.get(was.get(tid), "") if old is not None else None, day):
+        for level, kind, why in event_problems(text, old_texts.get(was.get(tid, ""), "") if old is not None else None, day):
             recs.append({"level": level, "id": tid, "field": "event", "kind": kind,
                          "text": f"{'⚠' if level == 'error' else 'ℹ'} {tid}: {why}", "standing": False})
         e = entries(text)
@@ -1430,9 +1450,9 @@ def _judge(ledger: str, archive: str, old: str | None, resolve: Resolve | None, 
             counts = True
         if r["kind"] == "gate-no-sentence" and r["id"] in parents and _num(parents[r["id"]]) in {_num(t) for t in rewritten}:
             counts = True  # its parent's Covers may be what this edit changed
-        if r["kind"] == "wrong-prefix" and r["field"] == "status" and _num(r["id"]) in archived_now:
+        if r["kind"] == "wrong-prefix" and r["field"] == "status" and r["id"] and _num(r["id"]) in archived_now:
             counts = True  # v4.0: this edit archived it, so the Status is this edit's
-        if r["kind"] == "legacy-part" and _num(r["id"]) in made:
+        if r["kind"] == "legacy-part" and r["id"] and _num(r["id"]) in made:
             counts = True
         if not counts:
             r["standing"], r["level"] = True, "info"
@@ -1565,7 +1585,7 @@ def _left_with_open_parts(old: str, ledger: str) -> list[dict]:
     for e in live:
         par = parse_part_of(e["part_of_raw"])[0]
         if par and _num(par) in left and _prefix_of(par) in names:
-            parts.setdefault(_num(par), []).append(files.get(e["id"], e["id"]))
+            parts.setdefault(_num(par), []).append(files.get(e["id"]) or e["id"])
     return [{"level": "error", "id": left[n], "field": "part of", "kind": "archive-open-parts", "standing": False,
              "text": f"⚠ {left[n]}: left the ledger while {', '.join(ps)} {'is' if len(ps) == 1 else 'are'} still "
                      "Part of it — archive its parts first, or point their Part of at its new id or another parent"}
@@ -1647,7 +1667,7 @@ def midpoint(a: str | None, b: str | None) -> str:  # noqa: C901  [cadence-basel
         elif ord(KEY_DIGITS[0]) < high:  # below b's character only the lowest digit fits: take it, b is passed
             out.append(KEY_DIGITS[0])
             hi = None
-        elif cb == KEY_DIGITS[0] and i + 1 < len(hi) or cb == KEY_SEP or not out:  # follow b and go deeper
+        elif cb == KEY_DIGITS[0] and hi is not None and i + 1 < len(hi) or cb == KEY_SEP or not out:  # follow b and go deeper
             out.append(cb)
             if len(out) > len(lo) and KEY_RE.match("".join(out)) and "".join(out) != hi:
                 between = "".join(out)  # a proper prefix of b, longer than a: a fallback when b runs out
@@ -2204,7 +2224,10 @@ def _hide_match(text: str) -> re.Match | None:
     # it ends at the first reply or trailing field: an answer's, a Decided: text's or a reply's words are no field
     span = reply_span(text)
     ends = [f.start() for f in (r.search(text, start) for r in (ANSWERS_RE, DECIDED_RE, CLOSED_RE)) if f]
-    end = min([*ends, *([span[0]] if span else []), len(text)])
+    stops: list[int] = [*ends, len(text)]
+    if span:
+        stops.append(span[0])
+    end = min(stops)
     return HIDE_RE.search(text, start, end)
 
 
@@ -2413,7 +2436,12 @@ def _doer_span(text: str) -> tuple[int, int, str] | None:
     if span and span[0] <= start < span[1]:
         return None
     nxt = GATE_FIELD_RE.search(text, start)
-    end = min([len(text), *([nxt.start()] if nxt else []), *([span[0]] if span and span[0] >= start else [])])
+    stops: list[int] = [len(text)]
+    if nxt:
+        stops.append(nxt.start())
+    if span and span[0] >= start:
+        stops.append(span[0])
+    end = min(stops)
     return m.start(), end, text[start:end]
 
 
@@ -2632,8 +2660,9 @@ def _as_item(item: BoardItem | str) -> BoardItem:
     ``parse_item()``; refused (``Refused``) for any other string, a v2 line among them."""
     if isinstance(item, BoardItem):
         return item
-    if isinstance(item, str) and _item_layout(item) is not None:
-        return parse_item(item)
+    parsed = parse_item(item) if isinstance(item, str) else None
+    if parsed is not None:
+        return parsed
     raise Refused("not an item file: an item is a BoardItem or an item file's text (v3.0; a v2 line is read "
                   "through load_board())")
 
@@ -2897,16 +2926,16 @@ def needs_you(board: Board, today: date) -> list[tuple[BoardItem, str, int | Non
         return (today - it.due).days if it.due else None
 
     def dated(group: list[BoardItem]) -> list[BoardItem]:
-        on = sorted((it for it in group if it.due), key=lambda it: (-days(it), pos[id(it)]))
+        on = sorted((it for it in group if it.due), key=lambda it: (-(days(it) or 0), pos[id(it)]))
         return on + [it for it in group if not it.due and it.bad_due is not None] + \
             [it for it in group if not it.due and it.bad_due is None]
 
     items = list(_a_board(board, "needs_you()").items)
     pos = {id(it): n for n, it in enumerate(items)}
     live = [it for it in items if not it.hidden(today)]
-    decided = sorted((it for it in live if it.decided), key=lambda it: (it.decided[1], pos[id(it)]))
+    decided = sorted(((it.decided[1], pos[id(it)], it) for it in live if it.decided), key=lambda d: d[:2])
     rest = [it for it in live if not it.decided]
-    out = [(it, "decided", (today - it.decided[1]).days) for it in decided]
+    out: list[tuple[BoardItem, str, int | None]] = [(it, "decided", (today - on).days) for on, _, it in decided]
     for it in dated([it for it in rest if it.todo]):
         d = days(it)
         cls = "overdue" if d is not None and d > 0 else "due" if d is not None else \
@@ -2930,7 +2959,7 @@ def show_board(board: Board, today: date, hidden: bool = False) -> str:
         return "".join(f"{ln}\n" for ln in [it.raw, *it.detail_source])
     shown = [f"*{it.id or 'no id'} · {cls}*\n{body(it)}" for it, cls, _ in needs_you(board, today)]
     if hidden:
-        shown += [f"*{it.id or 'no id'} · hidden until {it.hide_until.isoformat()}*\n{body(it)}"
+        shown += [f"*{it.id or 'no id'} · hidden until {it.hide_until}*\n{body(it)}"
                   for it in board.items if it.hidden(today)]
     return "\n".join(shown)
 
@@ -2984,6 +3013,12 @@ def _said_head(said: str) -> tuple[str, str] | None:
     return (before.strip().lower(), after.strip()) if sep else None
 
 
+def _offered_head(label: str) -> str:
+    """A form's head as offered, whitespace collapsed; "" for a complete answer."""
+    m = FORM_RE.fullmatch(" ".join(label.split()))
+    return m.group("head").strip() if m else ""
+
+
 def _fill(head_as_offered: str, words: str) -> str:
     if not words or PLACEHOLDER_RE.fullmatch(words):
         raise Refused(f"{head_as_offered} needs its words")
@@ -3004,7 +3039,7 @@ def _form_filled(said: str, offered: Sequence[str], form: int | None = None) -> 
             raise Refused(f"{labels[form]!r} is a complete answer, not a form")
         got = _said_head(said)
         words = got[1] if got and got[0] == head else said
-        return form, _fill(FORM_RE.fullmatch(labels[form]).group("head").strip(), words)
+        return form, _fill(_offered_head(labels[form]), words)
     if said.lower() in {lbl.lower() for lbl in labels if not is_form(lbl)}:
         return None  # one of the complete answers is that answer
     got = _said_head(said)
@@ -3012,7 +3047,7 @@ def _form_filled(said: str, offered: Sequence[str], form: int | None = None) -> 
         return None
     for i, lbl in enumerate(labels):
         if form_head(lbl) == got[0]:
-            return i, _fill(FORM_RE.fullmatch(lbl).group("head").strip(), got[1])
+            return i, _fill(_offered_head(lbl), got[1])
     return None
 
 
@@ -3153,8 +3188,7 @@ def _two_forms_one_head(labels: Sequence[str]) -> str | None:
         h = form_head(lbl)
         if h is not None:
             if h in seen:
-                return next(FORM_RE.fullmatch(" ".join(x.split())).group("head").strip()
-                            for x in labels if form_head(x) == h)
+                return next(_offered_head(x) for x in labels if form_head(x) == h)
             seen.add(h)
     return None
 
@@ -3189,7 +3223,7 @@ def _parts_fault(ctx: str, parts: list) -> str | None:
     refs = list(dict.fromkeys(ref_key(x.group(0)) for x in _ref_re().finditer(ctx)))
     ref = next((x.group(0) for x in _ref_re().finditer(ctx)), None)
     gates = list(dict.fromkeys(" ".join(g.group(0).split()) for g in CONTEXT_ANY_GATE_RE.finditer(ctx)))
-    if (len(refs) != 1 or not _part_id(ref) or len(gates) != 1 or not CONTEXT_GATE_RE.fullmatch(gates[0])
+    if (len(refs) != 1 or ref is None or not _part_id(ref) or len(gates) != 1 or not CONTEXT_GATE_RE.fullmatch(gates[0])
             or _context_tail(ctx)):
         return PARTS_CONTEXT_FAULT
     seen: set[int] = set()
@@ -3724,9 +3758,8 @@ def ask_subject_parts(line: str) -> dict | None:
 def edit_action(line: str) -> str | None:
     """The action of a board edit's commit subject (`snooze`, `due`, `done`, `decide` or `reply`), None for any
     other subject (v2.3). A `snooze … to D` meant a moved Due: before v2.3 and a hide since."""
-    if subject_kind(line) != "edit":
-        return None
-    return EDIT_SUBJECT_RE.match(line).group("action")
+    m = EDIT_SUBJECT_RE.match(line) if subject_kind(line) == "edit" else None
+    return m.group("action") if m else None
 
 
 # v3.0: the id an edit's or an append's subject carries after its action.
@@ -3875,7 +3908,7 @@ def parse_decided_delegation(value: str) -> tuple[str, str] | None:
     """A delegated `Decided` value's ``(delegate, scope)`` (v3.4), or None for an undelegated value or one outside
     the form."""
     got = _decided_value(value)
-    return (got[3], got[4]) if got and got[3] is not None else None
+    return (got[3], got[4]) if got and got[3] is not None and got[4] is not None else None
 
 
 def _decided_render(day: date, by: str | None, delegate: str | None, scope: str | None, label: str) -> str:
@@ -3930,7 +3963,7 @@ def _item_reply(line: str) -> tuple[str, str, str] | None:
     """A Log line read as a reply, (by, YYYY-MM-DD, words), or None: another shape, or empty words."""
     m = ITEM_REPLY_RE.fullmatch(line)
     words = m.group("words").strip(" \t") if m else ""
-    return (m.group("by"), m.group("date"), words) if words else None
+    return (m.group("by"), m.group("date"), words) if m and words else None
 
 
 def parse_item(text: str, path: str = "") -> BoardItem | None:  # noqa: C901  [cadence-baseline: C901]
@@ -4233,6 +4266,7 @@ def edit_item(text: str, action: str, *, to: date | None = None, answer: str | N
     date written, and the caller's: a done, decide or reply is refused without it (v4.3)."""
     if today is None and action in ("done", "decide", "reply"):
         raise Refused(f"a {action} needs today, the date it writes")
+    day_written = today.isoformat() if today else ""
     lay = _item_layout(text)
     it = parse_item(text)
     if lay is None or it is None:
@@ -4281,7 +4315,7 @@ def edit_item(text: str, action: str, *, to: date | None = None, answer: str | N
         put("Hide until" if action == "snooze" else "Due", to.isoformat())
     elif action == "done":
         why = _item_value(why, "why", empty=True)
-        put("Closed", f"{today.isoformat()}{f' — {why}' if why else ''}")
+        put("Closed", f"{day_written}{f' — {why}' if why else ''}")
     elif action == "decide":
         answer = _item_value(answer, "the answer", empty=True)
         if not answer:
@@ -4305,7 +4339,7 @@ def edit_item(text: str, action: str, *, to: date | None = None, answer: str | N
                 raise Refused(DELEGATE_RULES[1])
             if it.kind != "decide":  # v4.0, TD-279: a grant covers questions only
                 raise Refused(DELEGATE_RULES[6])
-        put("Decided", _decided_render(today, by, delegate, scope, answer))
+        put("Decided", _decided_render(_present(today), by, delegate, scope, answer))
         reason = None
         if close:  # v2.4: the answer closes the item in the same write
             if _context_gate(it.context or "")[1] is None:
@@ -4314,7 +4348,7 @@ def edit_item(text: str, action: str, *, to: date | None = None, answer: str | N
                 else None
             if reason is None:
                 raise Refused(f"{answer!r} neither lifts nor only keeps waiting — a work order stays open")
-            put("Closed", f"{today.isoformat()} — {reason}")
+            put("Closed", f"{day_written} — {reason}")
     elif action == "reply":
         words = _item_value(reply, "the reply", empty=True)
         who = " ".join((by or "").split())
@@ -4324,7 +4358,7 @@ def edit_item(text: str, action: str, *, to: date | None = None, answer: str | N
             raise Refused(f"who replied is a name of at most 40 characters holding no `:`, not {who!r}")
         last = max(i for i in range(len(bare)) if bare[i].strip(" \t"))
         ended(last)
-        add = [f"- {today.isoformat()}: {who}: {words}{eol}"]
+        add = [f"- {day_written}: {who}: {words}{eol}"]
         if lay[5] is None:
             add = [eol, f"{ITEM_LOG_LEAD}{eol}", *add]
         lines[last + 1:last + 1] = add
@@ -4338,7 +4372,7 @@ def edit_item(text: str, action: str, *, to: date | None = None, answer: str | N
     if action == "decide":
         want = {"decided": (answer, today), "decided_by": by, "decided_delegate": delegate, "decided_scope": scope}
     if action == "reply":
-        want = {"replies": [*it.replies, (who, today.isoformat(), words)]}
+        want = {"replies": [*it.replies, (who, day_written, words)]}
     meant = _item_read(_dc_replace(it, **want))
     closed = {"done": (today, why or None), "decide": (today, reason) if close else None}.get(action)
     if got is None or _item_read(got) != meant or got.closed != closed:
@@ -4532,7 +4566,7 @@ def _item_values_problems(seen: Mapping[str, str]) -> list[str]:  # noqa: C901  
         if d is None or seen["Decided"] != _decided_render(d[1], d[2], d[3], d[4], d[0]) or not _item_text_ok(d[0]):
             out.append("decided: `Decided` is `<date>[ by <person>[ for <person> (<scope>)]] — <label>`")
         elif d[3] is not None:  # v3.4: a delegated answer, judged on the item's text alone
-            fault = _delegated_item_fault(d[3], d[2], d[4], seen.get("Scope"), ctx)
+            fault = _delegated_item_fault(d[3], _present(d[2]), _present(d[4]), seen.get("Scope"), ctx)
             if fault is not None:
                 out.append(f"decided: {fault}")
     if "Closed" in seen:
@@ -4696,7 +4730,7 @@ def _load_board(path: str, ls: Ls, read: Read, since: date | None, full: bool
     if major >= BOARD_MAJOR and not any(ANY_ITEM_RE.match(ln) for ln in text.splitlines()):
         d = str(path)[:-3] if str(path).endswith(".md") else None
         dn = ls(d) if d is not None else None
-        if dn is None:
+        if d is None or dn is None:
             got = [(_basename(path), f"stub: declares Ledgerboard: {major} and holds no item, but its directory, "
                                      f"{_basename(d or path)}/, is missing; nothing was read")]
             return Board(None, path, major, problems=got), got
@@ -4880,7 +4914,7 @@ def _read_board_dir(d: str, names: list[str], ls: Ls, read: Read, since: date | 
             found.append((rel, 9, 0, "closed: an archived file with no `Closed` in its form; read as closed, with no "
                                      "date"))
         found += [(rel, rule, line, msg) for rule, line, msg in _item_dir_problems(it)]
-    by_id: dict[str, list[BoardItem]] = {}
+    by_id: dict[str | None, list[BoardItem]] = {}
     for it in read_items:
         by_id.setdefault(it.id, []).append(it)
     kept: list[BoardItem] = []
@@ -4987,7 +5021,7 @@ def _split_text(text: str, where: str) -> tuple[list[str], list[list[tuple[int, 
         if ITEM_RE.match(lines[i]) or CLOSED_ITEM_RE.match(lines[i]):
             taken.add(i)
             taken.update(range(i + 1, i + 1 + len(_detail_source(lines, i + 1))))
-    groups: list[list[str]] = []
+    groups: list[list[tuple[int, str]]] = []
     head, open_group = None, False
     fenced = _fenced(lines)
     for i in range(first, len(lines)):
@@ -5095,7 +5129,7 @@ def _split_items(board: str, archive: str) -> dict:  # noqa: C901  [cadence-base
             raise Refused(f"{where}'s line {it.line} is closed with no readable `Closed:` date: no month to file it "
                           "under; date it first")
     for what, group in (("open", opens), ("closed", shut)):
-        by: dict[str, list[tuple[str, BoardItem]]] = {}
+        by: dict[str | None, list[tuple[str, BoardItem]]] = {}
         for where, it in group:
             by.setdefault(it.id, []).append((where, it))
         for iid, held in by.items():
@@ -5105,8 +5139,9 @@ def _split_items(board: str, archive: str) -> dict:  # noqa: C901  [cadence-base
                               "written; keep one first")
     closed_ids = {it.id for _, it in shut}
     twins = {it.id: it for _, it in opens if it.id in closed_ids}
-    items = [(it, item_path(it.id), None) for _, it in opens if it.id not in closed_ids]
-    items += [(it, item_path(it.id, it.closed[0].isoformat()), twins.get(it.id)) for _, it in shut]
+    items = [(it, item_path(_present(it.id)), None) for _, it in opens if it.id not in closed_ids]
+    items += [(it, item_path(_present(it.id), _present(_present(it.closed)[0]).isoformat()), twins.get(it.id))
+              for _, it in shut]
     for where, it in [*((w, it) for w, it in opens if it.id not in closed_ids), *shut]:
         _split_due(where, it)
     pre, carried = _split_text(board, "the board")
@@ -5166,8 +5201,8 @@ def _split_check(board: str, archive: str, files: dict[str, str]) -> None:  # no
             out[it.id] = r
         return out
 
-    def ties(b: Board) -> list[set[str]]:
-        out: list[tuple[tuple, set[str]]] = []
+    def ties(b: Board) -> list[set[str | None]]:
+        out: list[tuple[tuple, set[str | None]]] = []
         for it, cls, d in needs_you(b, day):
             if out and out[-1][0] == (cls, d):
                 out[-1][1].add(it.id)
@@ -5612,7 +5647,7 @@ def entry_path(path: str, tid: str, ls: Ls) -> str | None:
     want = _num(tid)
     for d, ns in ((path, names), (_sub(path, LEDGER_ARCHIVE), ls(_sub(path, LEDGER_ARCHIVE)) or [])):
         for n in _entry_names(ns):
-            if int(ENTRY_FILE_RE.match(n).group(1)) == want:
+            if _num(n.removesuffix(".md")) == want:
                 return _sub(d, n)
     return None
 
@@ -5782,7 +5817,7 @@ def v2_problems(path: str, ls: Ls, read: Read) -> list[str]:
     arch = _sub(path, LEDGER_ARCHIVE)
     for d, ns in ((path, names), (arch, ls(arch) or [])):
         for n in _entry_names(ns):
-            rel, want = _sub(d, n), int(ENTRY_FILE_RE.match(n).group(1))
+            rel, want = _sub(d, n), _num(n.removesuffix(".md"))
             if want in seen:
                 out.append(f"{rel}: {_prefix_of(n)}-{want} has a file already ({seen[want]}) — one file per entry")
             seen.setdefault(want, rel)
@@ -5882,7 +5917,7 @@ def _entry_parts(text: str) -> tuple[re.Match, list[tuple[str, str]], str]:
         j -= 1
     while i < j and not lines[i].strip():
         i += 1
-    return HEADING_RE.match(text), header, "\n".join(lines[i:j])
+    return _present(HEADING_RE.match(text)), header, "\n".join(lines[i:j])
 
 
 def _render(tid: str, title: str, header: list[tuple[str, str]], body: str) -> str:
@@ -5928,7 +5963,11 @@ def _lead(line: str) -> re.Match | None:
     return LEAD_RE.match(line) if STRICT_LEAD_RE.match(line) else None
 
 
-def _entry_sections(body: str) -> list[tuple[str | None, str]]:
+# An entry body's sections, in order: each its lead as written (None for the text before the first) and its text.
+_Sections = list[tuple[str | None, str]]
+
+
+def _entry_sections(body: str) -> _Sections:
     """The body's sections, in order: (the lead as written — the bold run's text, ``Why:`` — or None for
     the text before the first lead; the section's text). A section is a paragraph opening with a lead,
     ``**Name:**`` (``_lead()``; from v4.0 a bold run with no colon inside it opens none), and every paragraph
@@ -6240,6 +6279,7 @@ def migrate_body(text: str, declared_fields: Iterable[object] = ()) -> str:  # n
             key = keys[a] if x == a else glued[x]
             after = "\n".join([lines[x][first.end():] if first else lines[x], *lines[x + 1:y]])
             if x in formed:
+                first = _present(first)
                 bold = first.group("lead")
                 if any(s < rows[x]["at"] + first.end() and e > rows[x]["at"]
                        for s, e in (c.span() for c in COMMENT_RE.finditer(body))):
@@ -6340,7 +6380,7 @@ def _section_key(lead: str) -> str:
     return field_key(lead.strip().rstrip(":"))
 
 
-def _declared_keys(declared_fields) -> set[str]:  # noqa: ANN001  [cadence-baseline: ANN001]
+def _declared_keys(declared_fields: Iterable[object] | None) -> set[str]:
     """The ledger's ``Fields:`` names (``declared()``'s keys, or names as written) as section keys."""
     return {_section_key(str(x)) for x in (declared_fields or ()) if str(x).strip()}
 
@@ -6365,7 +6405,7 @@ def _misplaced_refusal(name: str, key: str) -> str:
     return f"{name} is a header field: use set"
 
 
-def misplaced_names(text: str, declared_fields=()) -> list[tuple[str, str]]:  # noqa: ANN001  [cadence-baseline: ANN001]
+def misplaced_names(text: str, declared_fields: Iterable[object] = ()) -> list[tuple[str, str]]:
     """``check()``'s ``misplaced-name`` (ℹ, v2.8) for one entry: [(field_key, sentence)], once for each
     misplaced section — a body section named ``Title`` or a header name — and each misplaced field, a header
     field named ``Title`` or ``Log``. An entry ``_entry_parts()`` refuses is not read (its own flag says why)."""
@@ -6378,8 +6418,7 @@ def misplaced_names(text: str, declared_fields=()) -> list[tuple[str, str]]:  # 
     out, seen = [], set()
     sections = _entry_sections(body)
     for lead, _ in sections:
-        key = _section_key(lead) if lead is not None else None
-        if key is None or key in seen or not _misplaced_section(key, declared):
+        if lead is None or (key := _section_key(lead)) in seen or not _misplaced_section(key, declared):
             continue
         seen.add(key)
         name = lead.strip().rstrip(":").strip()
@@ -6409,8 +6448,9 @@ def misplaced_names(text: str, declared_fields=()) -> list[tuple[str, str]]:  # 
     return out
 
 
-def entry_text(tid: str, title: str, fields, sections, *, filed: Mapping | None = None,  # noqa: ANN001, C901  [cadence-baseline: ANN001, C901]
-               declared_fields=()) -> str:  # noqa: ANN001  [cadence-baseline: ANN001]
+def entry_text(tid: str, title: str, fields: Mapping[str, object] | Iterable[tuple[str, object]] | None,  # noqa: C901  [cadence-baseline: C901]
+               sections: Mapping[str, str] | Iterable[tuple[str | None, str]] | None, *, filed: Mapping | None = None,
+               declared_fields: Iterable[object] = ()) -> str:
     """A new entry in canonical form: ``## <tid>: <title>``, its ``fields`` ({name: value} or (name,
     value) pairs, one line each; an empty value is left out), then ``sections`` — (name, text) pairs or a {name: text}
     mapping, each written ``**<name>:** <text>``, a whitespace-only line emptied (in a code block
@@ -6450,7 +6490,7 @@ def entry_text(tid: str, title: str, fields, sections, *, filed: Mapping | None 
             raise Refused(f"the field {name!r} is named twice")
         seen.add(field_key(name))
         header.append((name, _written_blocked(value) if field_key(name) == "blocked by" else value))
-    pairs = list(sections.items()) if isinstance(sections, Mapping) else list(sections or ())
+    pairs: list[tuple[object, object]] = list(sections.items()) if isinstance(sections, Mapping) else list(sections or ())
     declared = _declared_keys(declared_fields)
     for name, _ in pairs:  # v2.8: a section that belongs in the header, or the heading
         if name and _misplaced_section(_section_key(f"{str(name).strip()}:"), declared):
@@ -6602,7 +6642,7 @@ def _rename(value: str, old: str, new: str) -> str:
         names = {TD_PREFIX, _prefix_of(old), _prefix_of(new.rpartition("#")[2]), *_NAMES.get()}
         rx = re.compile(rf"(?<![\w#/.-])(?:{'|'.join(sorted(names))})-0*{int(m.group(1))}(?!\d)")
     else:
-        repo, tid = XREPO_ITEM_RE.match(old).groups()
+        repo, tid = _present(XREPO_ITEM_RE.match(old)).groups()
         rx = re.compile(rf"(?<![\w/.-])(?i:{re.escape(repo)})#{PREFIX_SHAPE}-0*{_num(tid)}(?!\d)")
     return rx.sub(new, value)
 
@@ -7015,8 +7055,8 @@ def gate_age(text: str, gate: str) -> date | None:
         first = first or rec["date"]
         if rec["kind"] in LOG_AGE_KINDS and _gate_key(rec.get("to") or rec["gate"]) == key:
             latest = rec["date"] if latest is None or rec["date"] >= latest else latest
-    if latest or first:
-        return date.fromisoformat(latest or first)
+    if when := latest or first:
+        return date.fromisoformat(when)
     added = ISO_DAY_RE.search(_value(_entry_parts(text)[1], "added") or "")
     return date.fromisoformat(added.group(0)) if added and _real_day(added.group(0)) else None
 
@@ -7276,7 +7316,7 @@ def edit_entry(text: str, action: str, *, today: date | str | None = None, field
                pr: int | None = None, pointer: str | None = None, as_is: bool = False,
                superseded_by: str | None = None, new: str | None = None, old: str | None = None,
                dropped: bool = False, title: str | None = None, remove: bool = False,
-               same_entry: bool = False, declared_fields=None) -> str:  # noqa: ANN001  [cadence-baseline: ANN001]
+               same_entry: bool = False, declared_fields: Iterable[object] | None = None) -> str:
     """One entry's text after ``action`` (``ENTRY_ACTIONS``), in canonical form; raises Refused. The
     edits (SPEC *Ledger entries and their edits*; from v2.4 note, archive and reopen write the Log):
 
@@ -7521,6 +7561,7 @@ def edit_entry(text: str, action: str, *, today: date | str | None = None, field
     elif action == "renumber":
         if not _is_id(new):
             raise Refused(f"renumber needs the new TD-n, not {new!r}")
+        new = _present(new)
         if _num(new) == _num(tid):
             raise Refused(f"{tid} is numbered {_num(tid)} already — a renumber gives it another number")
         tid = new
@@ -7528,6 +7569,7 @@ def edit_entry(text: str, action: str, *, today: date | str | None = None, field
         for x in (old, new):
             if not _is_id(x, other_repo=True):
                 raise Refused(f"rename_ref names entry ids (TD-n or <repo>#TD-n), not {x!r}")
+        old, new = _present(old), _present(new)
         for key, name in (("blocked by", "Blocked by"), ("part of", "Part of")):
             v = _value(header, key)
             if v is None:
@@ -7601,10 +7643,13 @@ def _tid(n: int) -> str:
 
 def ids_held(files: Mapping[str, str]) -> set[int]:
     """Every id the files of a ledger and its archive hold (v2.4, SPEC *The next id*), as numbers: each
-    file's headings and table rows outside HTML comments, and each entry file's name (``TD-NNN.md``, its
-    path's last part). ``files`` maps a path to its text, in either layout. Refused when a file declares a
-    newer major of the format than this module reads: its ids cannot be judged."""
+    file's headings outside HTML comments, each entry file's name (``TD-NNN.md``, its path's last part)
+    and, in a one-file ledger alone, its table rows. ``files`` maps a path to its text, in either layout; it
+    is a directory ledger when any of the texts declares ``Ledgerboard: 2`` or higher, whatever its path
+    (v4.3). Refused when a file declares a newer major of the format than this module reads: its ids cannot
+    be judged."""
     out: set[int] = set()
+    directory = any(format_major(t or "") >= 2 for t in files.values())  # a directory stores no summary table
     for path, text in files.items():
         text = text or ""
         if format_major(text) > FORMAT_MAJOR:
@@ -7617,7 +7662,9 @@ def ids_held(files: Mapping[str, str]) -> set[int]:
         if m:
             out.add(int(m.group(1)))
         bare = COMMENT_RE.sub("", text)
-        out |= heading_nums(bare) | {int(r.group(2)) for r in ROW_RE.finditer(bare)}
+        out |= heading_nums(bare)
+        if not directory:
+            out |= {int(r.group(2)) for r in ROW_RE.finditer(bare)}
     return out
 
 
@@ -8047,7 +8094,7 @@ def _ask_note(nonce: str) -> str:
 
 
 def ask_gate(text: str, person: str, ask: str, context: str, answers: list[str], lifts: list[str], nonce: str,  # noqa: C901  [cadence-baseline: C901]
-             today: date | str, declared_fields=()) -> str:  # noqa: ANN001  [cadence-baseline: ANN001]
+             today: date | str, declared_fields: Collection[str] = ()) -> str:
     """One open entry's text after a tool asks ``person`` about it (v3.6, SPEC *Ledger entries and their edits*):
     ``decision (<person>)`` added to its Blocked by with every earlier item kept, its Ask, Context, Lifts and Answers
     written in that order (replacing earlier ones, ``answers`` and ``lifts`` joined with `` | ``), and the Log note
@@ -9299,10 +9346,10 @@ def _near_clause(near: Sequence[dict], board: str, ref: str, gate: str) -> tuple
             [[b, i] for i, b in named])
 
 
-def _texts_scoped(fn):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
+def _texts_scoped(fn: Callable[Concatenate[list[str], _P], _R]) -> Callable[Concatenate[Iterable[str], _P], _R]:
     """``sweep()`` run with the prefixes its entry texts are spelled with."""
     @functools.wraps(fn)
-    def run(entries, *args, **kwargs):  # noqa: ANN001, ANN002, ANN003, ANN202  [cadence-baseline: ANN001, ANN002, ANN003, ANN202]
+    def run(entries: Iterable[str], *args: _P.args, **kwargs: _P.kwargs) -> _R:
         texts = [str(t or "") for t in entries]
         with prefixed(_spelled_names(texts)):
             return fn(texts, *args, **kwargs)
@@ -12031,10 +12078,10 @@ LIFT_THE_HOLD = "lift the hold"  # the press that lifts any decision
 STEP_DONE, LOOK_DONE = "done", "works"  # the answer that lifts a step with no answers, and a look
 
 
-def _moved_scoped(fn):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
+def _moved_scoped(fn: Callable[Concatenate[_A, _B, _P], _R]) -> Callable[Concatenate[_A, _B, _P], _R]:
     """``fn(text, ledger, …)`` run with the prefixes the entry and the ledger are spelled with."""
     @functools.wraps(fn)
-    def run(text, ledger, *args, **kwargs):  # noqa: ANN001, ANN002, ANN003, ANN202  [cadence-baseline: ANN001, ANN002, ANN003, ANN202]
+    def run(text: _A, ledger: _B, *args: _P.args, **kwargs: _P.kwargs) -> _R:
         names = _spelled_names([t for t in (text,) if isinstance(t, str)])
         if isinstance(ledger, str):
             names |= set(prefixes(ledger))
@@ -12281,7 +12328,7 @@ def covered_writes(before: str, ledger: str, after: str, parts: Sequence[str], *
     return changed, released
 
 
-def _rewritten(text: str, what: str, fields: Mapping[str, str | None], change,  # noqa: ANN001  [cadence-baseline: ANN001]
+def _rewritten(text: str, what: str, fields: Mapping[str, str | None], change: Callable[[_Sections], _Sections] | None,
                lines: list[str | tuple[str, str]], day: str) -> str:
     """The entry with ``fields`` set (None removes one; a ``Blocked by`` keeps its comments, after its items),
     its sections ``change()``d and ``lines`` appended to its Log in their order, each dated ``day``, or with its own
@@ -12406,7 +12453,7 @@ def _write_gate(text: str, ledger: str, kind: str, person: str, written: Mapping
     names = dict(GATE_SECTIONS)
     new = [(f"{names[k]}:", f"**{names[k]}:** {written[k]}") for k, _ in GATE_SECTIONS if written.get(k)]
 
-    def change(sections):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
+    def change(sections: _Sections) -> _Sections:
         gone = [i for i, (lead, _) in enumerate(sections) if lead is not None and _section_key(lead) in drop]
         kept = [s for i, s in enumerate(sections) if i not in gone]
         at = gone[0] if gone else _section_place(kept)
@@ -12982,13 +13029,13 @@ def _hidden_note(item: BoardItem, day: str) -> list[tuple[str, str]]:
     return [(day, f"the board hid this until {item.hide_until.isoformat()}")] if item.hide_until else []
 
 
-def _with_sections(new: Mapping[str, str]):  # noqa: ANN202  [cadence-baseline: ANN202]
+def _with_sections(new: Mapping[str, str]) -> Callable[[_Sections], _Sections]:
     """A change of ``_rewritten()`` that writes the gate sections ``new`` ({key: words}), each in the place of the
     one the entry has, else in the gate writers' order among those it has, else where ``edit`` adds a section."""
     names = dict(GATE_SECTIONS)
     order = [k for k, _ in GATE_SECTIONS]
 
-    def change(sections):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
+    def change(sections: _Sections) -> _Sections:
         sections = list(sections)
         for key in sorted(new, key=order.index):
             made = (f"{names[key]}:", f"**{names[key]}:** {new[key]}")
@@ -13311,12 +13358,14 @@ def _lifted_on(text: str, gate: str, since: date | None) -> str | None:
                  and _gate_key(r["gate"]) == _gate_key(gate) and r["date"] >= since.isoformat()), None)
 
 
-def _ledger_prefixed(fn):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
+def _ledger_prefixed(
+        fn: Callable[Concatenate[_A, _B, _C, _D, str, _P], _R]) -> Callable[Concatenate[_A, _B, _C, _D, str, _P], _R]:
     """``fn(…, ledger, …)``, the ledger's text its fifth argument, run with the ledger's prefixes."""
     @functools.wraps(fn)
-    def run(items, closed, entry_texts, archived, ledger, **kwargs):  # noqa: ANN001, ANN003, ANN202  [cadence-baseline: ANN001, ANN003, ANN202]
+    def run(items: _A, closed: _B, entry_texts: _C, archived: _D, ledger: str, *args: _P.args,
+            **kwargs: _P.kwargs) -> _R:
         with prefixed(prefixes(ledger)):
-            return fn(items, closed, entry_texts, archived, ledger, **kwargs)
+            return fn(items, closed, entry_texts, archived, ledger, *args, **kwargs)
     return run
 
 
@@ -13365,7 +13414,7 @@ def take_board(items: Sequence[BoardItem], closed: Sequence[BoardItem], entry_te
             close[item.id] = why
         rows.append({"item": item.id, "row": row, "id": tid})
 
-    def file_new(item: BoardItem, make) -> None:  # noqa: ANN001  [cadence-baseline: ANN001]
+    def file_new(item: BoardItem, make: Callable[[str, str | None], str]) -> None:
         got = move.new_id()
         if got is None:
             return
@@ -13466,7 +13515,8 @@ def take_board(items: Sequence[BoardItem], closed: Sequence[BoardItem], entry_te
                 done(item, "step", f"moved onto {tid} as its step", tid)
                 continue
 
-            def make(tid, nonce, item=item, whom=whom, question=question, look=look):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
+            def make(tid: str, nonce: str | None, item: BoardItem = item, whom: str = whom,
+                     question: bool = question, look: bool = look) -> str:
                 text = _own_entry(move, item, question, look, whom, tid, nonce)
                 gate = f"{'decision' if question else 'step'} ({whom})"
                 lines, fields = _said_lines(item, gate, whom, move.ledger, text, move.day)

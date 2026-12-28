@@ -781,8 +781,11 @@ are for, left out when there is none), `host` (optional), and `take`, a 32-hex n
 commit. An entry carries its take's nonce as `**Id take:**`. Probing, fetching, pushing and retrying a refused
 push are the consumer's; what the text means is the module's:
 - `ids_held(files)` is every id the files of a ledger and its archive hold, in either layout (`files` maps a path
-  to its text): headings and table rows outside HTML comments, and each entry file's name. It refuses a file
-  that declares a newer major than the module reads, since its ids cannot be judged.
+  to its text): headings outside HTML comments, each entry file's name and, in a one-file ledger alone, its
+  table rows. It is a directory ledger when any of the texts declares `Ledgerboard: 2` or higher (v4.3), so
+  the ledger's text and the archive's are judged together, under whatever paths they are given. A directory
+  stores no summary table, so there no table row is an id, whatever its prefix and wherever it stands. It
+  refuses a file that declares a newer major than the module reads, since its ids cannot be judged.
 - `next_id(last, ids, floor)` is `(n, warnings)`: one above the highest of `LAST` (absent or not a number is
   ignored, with a warning, as is one of more than 18 digits), the ids (the default branch's, and any the caller adds, such as open PRs' on a first
   take) and the floor (a front end's own last-given id).
@@ -3357,7 +3360,8 @@ question with no `Answers` is given plain ones, so a `Lifts` equal to theirs is 
 
 **What was said** goes where the question or step goes, in the order given, each dated the day it was given. A reply or
 a decision by one who may answer the gate it goes to (the gate's person, or any name of `People:` where the ledger's
-`Answered by:` is `any`) is an `answered` line; a delegated decision keeps the delegated form. The **person has said**
+`Answered by:` is `any`) is an `answered` line; a delegated decision keeps the delegated form. A decision with no `by`
+is the gate's person's; a reply with no name is nobody's, and a note. The **person has said**
 something on an item, in the rows above, where one of these has. A
 waiting-only decision is never `answered`: it logs `kept waiting` and writes `Asks again:` 30 days after it was given,
 or nothing where that day has come. An answer given on or after the entry's *Not yet* takes its `Asks again:` off, and
@@ -4757,6 +4761,10 @@ from, `take-board` filed an item about that gate as a new entry, asking its pers
 standing; and an item that named no gate did not count who is asked on the part. Each knows the part by its `Part of`
 now, whatever id the parted note names. `--put-back` also gives an entry renumbered since the move its old number back,
 and refuses where it would remove an entry the move did not make and no commit holds. No reading changes.
+
+**v4.3 counts no table row in a directory ledger** (TD-541; *The next id*): `ids_held()` took the first cell of a
+table row as an id in either layout, so a table of data in an entry's body, holding a number shaped like an id,
+raised the repo's next id for good. A counter that has already jumped stays where it is.
 
 ## Appendix: grammar
 

@@ -2,8 +2,10 @@
 
 The ledger and board formats, defined once.
 
-A **ledger** (`docs/ledger/`, one file per entry) holds a repo's deferred work as `TD-NNN` entries (or under a short name of the repo's own, `SL-NNN`); a **board**
-(`docs/user_attention/`, one file per item) holds what is waiting on a person. This repo is their single definition:
+A **ledger** (`docs/ledger/`, one file per entry) holds a repo's deferred work as `TD-NNN` entries (or under a short name
+of the repo's own, `SL-NNN`); a **board** (`docs/user_attention/`, one file per item) holds notes. What is waiting on a
+person is on the ledger's entries where the ledger declares `Ledgerboard: 4`, and on the board where it declares less.
+This repo is their single definition:
 
 - `SPEC.md` — the formats, in prose.
 - `ledgerboard/` — one stdlib-only Python package, vendored whole. `__init__.py` is the module that parses,
