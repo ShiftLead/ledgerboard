@@ -15,6 +15,7 @@ import time
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from typing import Any
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -43,8 +44,19 @@ def run(*argv: str) -> tuple[int, str, str]:
         try:
             code = W.main(list(argv))
         except SystemExit as e:
-            code = e.code
+            code = e.code if isinstance(e.code, int) else int(e.code is not None)  # as the interpreter exits
     return code, out.getvalue(), err.getvalue()
+
+
+def written(plan: W.Plan, path: str) -> str:
+    text = plan.changes[path]
+    assert text is not None, f"{path}: the plan removes it"
+    return text
+
+
+def docstring(module: object) -> str:
+    assert module.__doc__ is not None
+    return module.__doc__
 
 
 class Boundary(unittest.TestCase):
@@ -282,7 +294,7 @@ class Clock(unittest.TestCase):
 
             def noted() -> str:
                 plan = W.plan_edit(W.Ledger.open(d), "note", "TD-001", words="looked again")
-                return plan.changes[os.path.join(d, "TD-001.md")].split("**Log:**\n- ")[1].split(": looked again\n")[0]
+                return written(plan, os.path.join(d, "TD-001.md")).split("**Log:**\n- ")[1].split(": looked again\n")[0]
             self.assert_utc_day(noted)
 
 
@@ -306,8 +318,8 @@ class ArchivedNote(unittest.TestCase):
             d, path = self.archived(tmp, "Resolved 2025-12-20")
             plan = W.plan_edit(W.Ledger.open(d), "note", "TD-005", words="also fixed the importer", today="2026-01-15")
             self.assertEqual(list(plan.changes), [path])
-            self.assertTrue(plan.changes[path].endswith("**Log:**\n- 2026-01-15: also fixed the importer\n"))
-            self.assertIn("**Status:** Resolved 2025-12-20\n", plan.changes[path])
+            self.assertTrue(written(plan, path).endswith("**Log:**\n- 2026-01-15: also fixed the importer\n"))
+            self.assertIn("**Status:** Resolved 2025-12-20\n", written(plan, path))
 
     def test_a_status_outside_the_closed_set_is_refused_whatever_its_notes(self):
         for status in ("Resolved 2026-01-10: the header now names the right column", "done", "Resolved"):
@@ -322,7 +334,9 @@ class ArchivedNote(unittest.TestCase):
     def test_set_and_edit_still_refuse_an_archived_entry(self):
         with tempfile.TemporaryDirectory() as tmp:
             d, _ = self.archived(tmp, "Resolved 2025-12-20")
-            for action, kw in (("set", {"fields": {"Priority": "High"}}), ("edit", {"section": "Why", "words": "y"})):
+            cases: list[tuple[str, dict[str, Any]]] = [("set", {"fields": {"Priority": "High"}}),
+                                                       ("edit", {"section": "Why", "words": "y"})]
+            for action, kw in cases:
                 with self.subTest(action=action), self.assertRaises(W.Unusable):
                     W.plan_edit(W.Ledger.open(d), action, "TD-005", today="2026-01-15", **kw)
 
@@ -346,7 +360,7 @@ class InProcess(unittest.TestCase):
             plan = W.plan_edit(led, "set", "TD-001", fields={"Blocked by": "other-repo#TD-9"}, resolve=resolve,
                                today="2026-01-15")
             self.assertIn("other-repo#TD-9", asked)
-            self.assertIn("**Blocked by:** other-repo#TD-9\n", next(iter(plan.changes.values())))
+            self.assertIn("**Blocked by:** other-repo#TD-9\n", written(plan, next(iter(plan.changes))))
 
     def test_needs_comes_before_a_refusal(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -379,7 +393,7 @@ class Location(unittest.TestCase):  # v2.7 (TD-058 D4): the Location is a body s
             led = W.Ledger.open(ledger(tmp))
             plan = W.plan_new(led, "TD-2", "A title", [("Priority", "Low"), ("Location", "`src/x.py`")],
                               [("Why", "a reason."), ("Fix", "a fix.")], today="2026-01-15")
-            text = next(iter(plan.changes.values()))
+            text = written(plan, next(iter(plan.changes)))
             self.assertNotIn("**Location:** `src/x.py`\n\n**Why:**", text)
             self.assertIn("**Why:** a reason.\n\n**Location:** `src/x.py`\n\n**Fix:** a fix.\n", text)
 
@@ -431,8 +445,8 @@ class Retitle(unittest.TestCase):  # v2.8 (TD-068 B1): set --title and edit --re
             d = ledger(tmp, **{"TD-001.md": gated})
             plan = W.plan_edit(W.Ledger.open(d), "set", "TD-001", fields={"Blocked by": ""}, by="kim",
                                title="A narrower scope", today="2026-01-15")
-            log = plan.changes[os.path.join(d, "TD-001.md")].split("**Log:**\n", 1)[1].splitlines()
-            self.assertEqual([L.log_line(x)["kind"] for x in log], ["gate-lifted", "retitled"])
+            log = written(plan, os.path.join(d, "TD-001.md")).split("**Log:**\n", 1)[1].splitlines()
+            self.assertEqual([(L.log_line(x) or {}).get("kind") for x in log], ["gate-lifted", "retitled"])
 
 
 class Write(unittest.TestCase):
@@ -509,20 +523,22 @@ class PlanAndBase(unittest.TestCase):  # v3.6 (TD-192): every write takes --plan
                 self.assertEqual("--base" in flags, cmd not in self.UNGATED)
 
     def test_the_usage_text_lists_every_write_and_new_unnumbered(self):  # TD-439
-        lines = [ln.split() for ln in W.__doc__.splitlines() if ln.startswith("    python3 -m ledgerboard.ledger ")]
+        lines = [ln.split() for ln in docstring(W).splitlines() if ln.startswith("    python3 -m ledgerboard.ledger ")]
         self.assertEqual(set(W.WRITES) - {words[3] for words in lines}, set())
         self.assertIn(["new", "--unnumbered"], [words[3:5] for words in lines])
 
     def test_the_usage_text_names_every_option_of_left_answer(self):  # TD-483
-        form = re.search(r"^    python3 -m ledgerboard\.ledger left-answer .*\n(?:        .*\n)*", W.__doc__, re.M)[0]
+        found = re.search(r"^    python3 -m ledgerboard\.ledger left-answer .*\n(?:        .*\n)*", docstring(W), re.M)
+        assert found is not None, "the usage text has no left-answer form"
+        form = found[0]
         flags = {f for act in W._write_parser("left-answer")._actions for f in act.option_strings}
         common = {"-h", "--help", "--ledger", "--resolved", "--today", "--json", "--plan", "--base"}  # named once, below
         self.assertEqual(flags - common - set(re.findall(r"--[a-z][a-z-]*", form)), set())
 
     def test_the_usage_text_names_the_ungated_writes(self):
-        self.assertIn("every write: [--plan]", W.__doc__)
+        self.assertIn("every write: [--plan]", docstring(W))
         self.assertIn("a gated write (every write but fmt, migrate-body, split, relink and take-board --put-back): "
-                      "[--base PATH]", W.__doc__)
+                      "[--base PATH]", docstring(W))
 
     def test_both_exit_tables_name_the_writes_that_exit_1_having_written(self):  # TD-509
         for name, doc, said in (
@@ -538,7 +554,7 @@ class PlanAndBase(unittest.TestCase):  # v3.6 (TD-192): every write takes --plan
         spec = (Path(__file__).resolve().parent.parent / "SPEC.md").read_text(encoding="utf-8")
         for name, text, said in (
                 ("SPEC.md", spec, "Every write but fmt, migrate-body, split, relink and take-board --put-back is gated"),
-                ("docstring", W.__doc__, "fmt, migrate-body, split, relink and take-board --put-back run no gate()")):
+                ("docstring", docstring(W), "fmt, migrate-body, split, relink and take-board --put-back run no gate()")):
             flat = " ".join(text.replace("`", "").split())
             with self.subTest(name):
                 self.assertIn(said, flat)
@@ -735,7 +751,7 @@ class Moves(unittest.TestCase):
                                   resolve=resolve, today="2026-01-15")
             self.assertIn("tools#TD-4", asked)
             self.assertEqual(plan.info["rewired"], ["TD-002"])
-            self.assertIn("**Blocked by:** tools#TD-4", plan.changes[os.path.join(led.path, "TD-002.md")])
+            self.assertIn("**Blocked by:** tools#TD-4", written(plan, os.path.join(led.path, "TD-002.md")))
             self.assertIsNone(plan.changes[os.path.join(led.path, "TD-001.md")])
 
 
@@ -809,9 +825,9 @@ class MoveInputs(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             led = W.Ledger.open(ledger(tmp, **{"TD-001.md": e1}))
             arch = W.plan_archive(led, "TD-1", "fixed", today="2026-01-15")
-            self.assertIn("[the fix](TD-001.md#fix)", arch.changes[os.path.join(led.path, "archive", "TD-001.md")])
+            self.assertIn("[the fix](TD-001.md#fix)", written(arch, os.path.join(led.path, "archive", "TD-001.md")))
             ren = W.plan_renumber(led, "TD-1", "TD-9", today="2026-01-15")
-            self.assertIn("[the fix](TD-009.md#fix)", ren.changes[os.path.join(led.path, "TD-009.md")])
+            self.assertIn("[the fix](TD-009.md#fix)", written(ren, os.path.join(led.path, "TD-009.md")))
 
     def test_id_zero_and_an_empty_why_are_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -1032,7 +1048,8 @@ class DecisionMissing(unittest.TestCase):  # v3.1 (TD-112, TD-109 B1): an Ask wi
     def test_ask_is_set_s_alone(self):
         with tempfile.TemporaryDirectory() as tmp:
             led = W.Ledger.open(ledger(tmp, **{"TD-002.md": self.ASKED}))
-            for action, kw in (("note", {"words": "x"}), ("edit", {"section": "Fix", "words": "x"})):
+            cases: list[tuple[str, dict[str, Any]]] = [("note", {"words": "x"}), ("edit", {"section": "Fix", "words": "x"})]
+            for action, kw in cases:
                 with self.subTest(action=action), self.assertRaises(W.Unusable):
                     W.plan_edit(led, action, "TD-002", ask="pat says go.", today="2026-01-15", **kw)
 
@@ -1041,7 +1058,7 @@ class DecisionMissing(unittest.TestCase):  # v3.1 (TD-112, TD-109 B1): an Ask wi
             d = ledger(tmp)
             plan = W.plan_edit(W.Ledger.open(d), "set", "TD-001", fields={"Blocked by": "decision (pat)"},
                                ask="pat says which way.", today="2026-01-15")
-            out = plan.changes[os.path.join(d, "TD-001.md")]
+            out = written(plan, os.path.join(d, "TD-001.md"))
             self.assertIn("**Blocked by:** decision (pat)\n", out)
             self.assertIn("**Ask:** pat says which way.\n", out)
             self.assertEqual(plan.info["notes"], [])
