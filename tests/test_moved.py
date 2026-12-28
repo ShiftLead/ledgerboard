@@ -60,6 +60,12 @@ class GateReading(unittest.TestCase):
     def held(self, body: str = "", fields: str = "", gate: str = "step (pat)") -> str:
         return entry(1, f"**Blocked by:** {gate}\n{fields}", body)
 
+    def gate_of(self, text: str) -> dict:
+        """The person's gate of ``text``, which has one."""
+        got = L.person_gate(text)
+        assert got is not None, text
+        return got
+
     def flag_texts(self, text: str, kind: str) -> list[str]:
         return [r["text"] for r in L.check(text, "", today=TODAY) if r["kind"] == kind]
 
@@ -78,34 +84,34 @@ class GateReading(unittest.TestCase):
 
     def test_a_step_inside_a_comment_is_not_read(self):
         text = self.held("\n<!--\n\n**Step:** Hidden.\n\n-->\n" + self.STEP)  # its lead starts a section
-        self.assertEqual(L.person_gate(text)["sentence"], "Send it.")
+        self.assertEqual(self.gate_of(text)["sentence"], "Send it.")
         self.assertEqual(self.flag_texts(ledger(text), "gate-no-sentence"), [])
 
     def test_a_day_that_is_no_date_is_not_given(self):
         for value in ("soon", "2026-02-30"):
-            got = L.person_gate(self.held(self.STEP, f"**Due:** {value}\n**Asks again:** {value}\n"))
+            got = self.gate_of(self.held(self.STEP, f"**Due:** {value}\n**Asks again:** {value}\n"))
             with self.subTest(value=value):
                 self.assertEqual((got["due"], got["asks_again"]), (None, None))
-        got = L.person_gate(self.held(self.STEP, "**Due:** 2026-02-01\n**Asks again:** 2026-01-20\n"))
+        got = self.gate_of(self.held(self.STEP, "**Due:** 2026-02-01\n**Asks again:** 2026-01-20\n"))
         self.assertEqual((got["due"], got["asks_again"]), ("2026-02-01", "2026-01-20"))
 
     def test_a_step_with_no_words_has_no_sentence_and_is_flagged(self):
         for lead in ("Step", "Last step"):
             text = self.held(f"\n**{lead}:**\n")
             with self.subTest(lead=lead):
-                self.assertIsNone(L.person_gate(text)["sentence"])
+                self.assertIsNone(self.gate_of(text)["sentence"])
                 self.assertEqual(len(self.flag_texts(ledger(text), "gate-no-sentence")), 1)
 
     def test_covers_are_a_decisions_alone(self):
         body = self.STEP + "\n**Ask:** Build it?\n\n**Covers:** TD-002\n"
-        self.assertEqual(L.person_gate(self.held(body))["covers"], [])
-        self.assertEqual(L.person_gate(self.held(body, gate="decision (pat)"))["covers"], ["TD-002"])
+        self.assertEqual(self.gate_of(self.held(body))["covers"], [])
+        self.assertEqual(self.gate_of(self.held(body, gate="decision (pat)"))["covers"], ["TD-002"])
 
     def test_the_first_covers_is_the_one_read(self):  # TD-478: an empty one before it listed nothing to some
         body = "\n**Ask:** Build it?\n\n**Covers:**\n\n**Covers:** TD-002\n"
         top = self.held(body, gate="decision (pat)")
         part = entry(2, "**Part of:** TD-001\n**Blocked by:** decision (pat)\n")
-        self.assertEqual(L.person_gate(top)["covers"], [])
+        self.assertEqual(self.gate_of(top)["covers"], [])
         self.assertEqual(L.covered_parts(top, ledger(), [part]), [])
 
     def test_a_covers_list_ends_with_its_line(self):
@@ -132,7 +138,7 @@ class GateReading(unittest.TestCase):
         top = self.held(body, gate="decision (pat)")
         parts = [entry(n, "**Part of:** TD-001\n**Blocked by:** decision (pat)\n") for n in (2, 3)]
         with mock.patch.object(L, "_covers_items", semicolons):
-            self.assertEqual(L.person_gate(top)["covers"], ["TD-002", "TD-003"])
+            self.assertEqual(self.gate_of(top)["covers"], ["TD-002", "TD-003"])
             self.assertEqual(L.covered_parts(top, ledger(), parts), ["TD-002", "TD-003"])
             self.assertEqual(L.question_sections(body)["covers"], "TD-002; TD-003")
             self.assertIn("**Covers:** TD-002; TD-13\n",
@@ -293,7 +299,7 @@ class PersonsOwn(unittest.TestCase):
             ("set", lambda: W.plan_edit(led, "set", "TD-001", fields=left, by="robin", today=TODAY)))
         for name, write in writes:
             with self.subTest(write=name):
-                out = write().changes["ledger/TD-001.md"]
+                out = write().changes["ledger/TD-001.md"] or ""
                 self.assertIn("**Blocked by:** step (pat)\n", out)
                 for line in kept.splitlines(keepends=True):
                     self.assertIn(line, out)
@@ -305,7 +311,7 @@ class PersonsOwn(unittest.TestCase):
         plan = W.plan_found(led, "TD-001", "done", "s", gate_="step (pat)", today=TODAY)
         self.assertFalse(plan.info["archived"])
         self.assertEqual(list(plan.changes), ["ledger/TD-001.md"])
-        self.assertIn("**Blocked by:** decision (robin)\n", plan.changes["ledger/TD-001.md"])
+        self.assertIn("**Blocked by:** decision (robin)\n", plan.changes["ledger/TD-001.md"] or "")
 
 
 class Presses(unittest.TestCase):
@@ -332,7 +338,8 @@ class Presses(unittest.TestCase):
     def test_a_pr_that_is_not_the_forges_number_is_not_logged(self):
         for pr in (0, -1, True, "7", 7.0):
             with self.subTest(pr=pr), self.assertRaisesRegex(L.Refused, "a PR is the forge's number"):
-                L.design_entry(entry(1), ledger(), by="pat", pickable=True, waits=False, pr=pr, today=TODAY)
+                L.design_entry(entry(1), ledger(), by="pat", pickable=True, waits=False, today=TODAY,
+                               pr=pr)  # pyright: ignore[reportArgumentType] no forge number: must be refused
 
     def test_design_writes_nothing_over_an_archived_parent_with_an_unknown_status(self):
         files = {"ledger/README.md": ledger(),
@@ -639,7 +646,7 @@ class CoveredAnew(unittest.TestCase):
     def test_a_part_its_parent_does_not_list_takes_the_parents_gate(self):
         led = self.led(self.part(), covers="TD-003")
         out = W.plan_edit(led, "set", "TD-002", fields={"Blocked by": "decision (pat)"}, ask="Build it?",
-                          today=TODAY).changes["ledger/TD-002.md"]
+                          today=TODAY).changes["ledger/TD-002.md"] or ""
         self.assertIn(self.GATE, out)
 
     def test_a_listed_part_is_not_covered_by_a_set_or_an_ask_of_its_own(self):
@@ -657,7 +664,7 @@ class CoveredAnew(unittest.TestCase):
         question = "**Ask:** Build it?\n\n**Covers:** TD-002\n"
         out = W.plan_ask(W.Ledger("ledger", files, v2=True), "TD-001", question, person="pat", today=TODAY).changes
         self.assertEqual(list(out), ["ledger/TD-001.md"])  # the part has the gate: nothing to write on it
-        self.assertIn("**Covers:** TD-002", out["ledger/TD-001.md"])
+        self.assertIn("**Covers:** TD-002", out["ledger/TD-001.md"] or "")
 
     def test_a_part_whose_own_question_covers_parts_is_not_covered(self):
         files = {"ledger/README.md": ledger(), "ledger/TD-001.md": entry(1),

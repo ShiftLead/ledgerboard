@@ -2289,8 +2289,8 @@ class LedgerLiftVerdict(unittest.TestCase):  # v3.3 (TD-115, TD-123): what the l
     REPO = "acme/widgets"
     SUBJECT = "shiftlead: lift decision (pat) on TD-160 (session n/a)"
 
-    def verdict(self, base, head, *, subject=None, commits=1, created="2026-01-15", merged="2026-01-15",
-                repo=REPO):
+    def verdict(self, base, head, *, subject=None, commits=1, created: date | str = "2026-01-15",
+                merged: date | str | None = "2026-01-15", repo=REPO):
         files = sorted(p for p in {*base, *head} if base.get(p) != head.get(p))
         return L.ledger_lift_verdict(base, head, files, subject or self.SUBJECT, commits, created, merged, repo)
 
@@ -2316,7 +2316,7 @@ class LedgerLiftVerdict(unittest.TestCase):  # v3.3 (TD-115, TD-123): what the l
         base, head = self.trees("lift-none")
         for commits in (True, -1, "1", 1.0):
             with self.subTest(commits=commits), self.assertRaises(L.Refused):
-                self.verdict(base, head, commits=commits)
+                self.verdict(base, head, commits=commits)  # pyright: ignore[reportArgumentType] no count: must be refused
 
     def test_a_head_entry_with_two_log_sections_raises(self):
         base, head = self.trees("lift-none")
@@ -2368,7 +2368,7 @@ class LedgerLiftVerdict(unittest.TestCase):  # v3.3 (TD-115, TD-123): what the l
             self.assertEqual(L.subject_kind(line), "lift")
             self.assertIsNone(L.edit_action(line))
             self.assertIsNone(L.subject_id(line))
-        self.assertIsNone(L.lift_subject_parts(None))
+        self.assertIsNone(L.lift_subject_parts(None))  # pyright: ignore[reportArgumentType] no line reads as none
 
     def test_an_entry_kept_in_the_ledgers_readme_takes_review(self):  # TD-195: its own file, at the base
         base, head = self.trees("lift-none")
@@ -2414,8 +2414,8 @@ class AskVerdictConditions(unittest.TestCase):  # TD-195: each condition of ask_
     ITEM = "docs/user_attention/2026-01-15-f4a90453.md"
     README = "docs/ledger/README.md"
 
-    def verdict(self, base, head, files=None, created="2026-01-15", merged="2026-01-15", person="pat", commits=1,
-                repo="acme/widgets"):
+    def verdict(self, base, head, files=None, created="2026-01-15", merged: str | None = "2026-01-15", person="pat",
+                commits=1, repo="acme/widgets"):
         if files is None:
             files = sorted(p for p in {*base, *head} if base.get(p) != head.get(p))
         return L.ask_pr_verdict(base, head, files, self.SUBJECT.replace("pat", person), commits, created, merged, repo)
@@ -2475,8 +2475,10 @@ class AskVerdictConditions(unittest.TestCase):  # TD-195: each condition of ask_
 
     def test_dates_or_a_count_it_cannot_read_are_refused(self):
         base, head = self.plain()
-        for over in ({"created": "2026-01-16"}, {"commits": True}, {"commits": -1}, {"commits": "1"}, {"commits": 1.0},
-                     {"commits": None}, {"created": "soon"}, {"merged": "soon"}, {"repo": "not a repo"}):
+        overs: tuple[dict[str, Any], ...] = (
+            {"created": "2026-01-16"}, {"commits": True}, {"commits": -1}, {"commits": "1"}, {"commits": 1.0},
+            {"commits": None}, {"created": "soon"}, {"merged": "soon"}, {"repo": "not a repo"})
+        for over in overs:
             with self.subTest(over=over), self.assertRaises(L.Refused):
                 self.verdict(base, head, **over)
 
@@ -2991,11 +2993,14 @@ class ItemFileContextPeriod(unittest.TestCase):  # TD-186: an item file's Contex
 
     def test_a_final_period_typed_by_hand_is_kept_and_passes_the_file_check(self):
         self.assertIsNone(L.item_file_problem(self.FILE))
-        rec = L.item_record(L.parse_item(self.FILE, "2026-11-01-0123abcd.md"), date(2026, 11, 2))
+        item = L.parse_item(self.FILE, "2026-11-01-0123abcd.md")
+        assert item is not None
+        rec = L.item_record(item, date(2026, 11, 2))
         self.assertEqual((rec["context"], rec["refs"]), ("TD-001.", ["TD-001"]))
 
     def test_the_writer_drops_one_final_period_so_it_can_write_one(self):
         self.assertEqual(L.item_file("Do it", "2026-11-05", "2026-11-01", None, None, "TD-001..", kind="act"),
                          self.FILE)
-        self.assertEqual(L.parse_item(L.item_file("Do it", "2026-11-05", "2026-11-01", None, None, "TD-001.",
-                                                  kind="act")).context, "TD-001")
+        item = L.parse_item(L.item_file("Do it", "2026-11-05", "2026-11-01", None, None, "TD-001.", kind="act"))
+        assert item is not None
+        self.assertEqual(item.context, "TD-001")
