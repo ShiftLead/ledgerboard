@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-562",
+ "holder": null,
  "branch": "td-562",
  "pr": 982,
  "entered_at": "2026-12-28T16:08:18Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "0340d70a1ce11cad3dbaf0c1782613a647b7b0d9",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "0340d70a1ce11cad3dbaf0c1782613a647b7b0d9",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "6f5b358566030b0e4d9b19d346af0d567cffbfa00f7dc9f920bc83431d3464ae"
    },
    "at": "2026-12-28T16:08:18Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 0340d70a: the whole diff read, and about 330,000 recorded and mutated calls to the 40 functions run through old and new; the full fixtures (633) pass, lint passes, recorded faults 87 to 47. Four minor findings, the first three already raised at the earlier read and confirmed here. (1) minor: decide_lift(): _answered_writes() skips the Context entry by position where the old code compared it, so a hand-written item listing its own Context entry as a part, that entry being Part of itself and without the gate, now writes a 'gate lift skipped' Log line where the old code wrote nothing (reproduced). (2) minor: _grant_problems() never uses its scopes parameter. (3) minor: _renamed_ids() wraps each id in _present() twice. (4) minor: _check_same_read() turns ids to text before sorting, so a split that reads back differently with an item of no id is now Refused where the old code raised TypeError; better, but the pull request says no behaviour changes.",
+   "by": "ao-ledgerboard-protected-read-td-562",
+   "to": "merge",
+   "head": "0340d70a1ce11cad3dbaf0c1782613a647b7b0d9",
+   "findings": {
+    "all": 4,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-562",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-28T16:09:26Z",
+    "ended": "2026-12-28T16:21:11Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 1014375,
+      "cache_write": 204515,
+      "input": 18,
+      "output": 12952,
+      "turns": 9,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 2.0981
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "6f5b358566030b0e4d9b19d346af0d567cffbfa00f7dc9f920bc83431d3464ae"
+   },
+   "at": "2026-12-28T16:21:11Z"
   }
  ],
  "intent": null,
@@ -117,5 +163,10 @@
  },
  "flow_hash": "6f5b358566030b0e4d9b19d346af0d567cffbfa00f7dc9f920bc83431d3464ae",
  "last_step": null,
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "0340d70a1ce11cad3dbaf0c1782613a647b7b0d9",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
