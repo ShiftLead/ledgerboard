@@ -281,6 +281,12 @@ class Respace(Case):
     def test_a_fixed_key_is_a_key(self):
         self.refused("not a key: '|x'", L.respace, self.RANK, "", fixed=["|x"])
 
+    def test_fixed_keys_given_one_at_a_time_are_held(self):
+        key = "2|0|000000zzzzzzzzzz1"  # TD-001's
+        listed = L.respace(self.RANK, "", fixed=[key])
+        self.assertEqual(listed[1], ["TD-002"])  # TD-001's line is on a fixed key, so it stays
+        self.assertEqual(L.respace(self.RANK, "", fixed=(k for k in [key])), listed)
+
 
 README = "# Board\n\nLedgerboard: 3\nPeople: pat\n"
 ID = "2026-01-10-a1000001"
