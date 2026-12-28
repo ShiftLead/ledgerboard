@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-567",
+ "holder": null,
  "branch": "build-td-567",
  "pr": 985,
  "entered_at": "2026-12-28T18:10:38Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "c233ee73b5b7719e91f10087dc451523e03962a6",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "c233ee73b5b7719e91f10087dc451523e03962a6",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d"
    },
    "at": "2026-12-28T18:10:38Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at c233ee73b5b7719e91f10087dc451523e03962a6: every split function in the three files against its old text. No change of behaviour found beyond the reading order the pull request states. minor: ledgerboard/ledger.py:3281 _no_location() returns the --field flags that DO name Location, so its name says the opposite; rename it at the next touch. minor: ledgerboard/__init__.py:12551 sweep_lifts_verdict() keeps its own copy of the date and commit-count checks the new _verdict_dates() (line 11980) holds, and ledger.py:2516 _person_judged() works out the window _log_window() now gives; call the helpers at the next touch. Checked: every write command parser is identical old to new; the tests concerned pass under LC_ALL=C; three guards broken on purpose in the verdicts were each caught by a fixture or a test; 40 markers gone, 7 left, and TD-569 matches lint.py --next.",
+   "by": "ao-ledgerboard-protected-read-td-567",
+   "to": "merge",
+   "head": "c233ee73b5b7719e91f10087dc451523e03962a6",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-567",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-28T18:11:06Z",
+    "ended": "2026-12-28T18:17:07Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 1289313,
+      "cache_write": 251542,
+      "input": 20,
+      "output": 11100,
+      "turns": 10,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 2.4923
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d"
+   },
+   "at": "2026-12-28T18:17:07Z"
   }
  ],
  "intent": null,
@@ -117,5 +163,10 @@
  },
  "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d",
  "last_step": null,
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "c233ee73b5b7719e91f10087dc451523e03962a6",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
