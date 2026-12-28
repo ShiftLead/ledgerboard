@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-540",
+ "holder": null,
  "branch": "build-td-540",
  "pr": 963,
  "entered_at": "2026-12-28T06:46:30Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "cacae8f53d13e012eefad8e7068b62a2954a5609",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "cacae8f53d13e012eefad8e7068b62a2954a5609",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "6f5b358566030b0e4d9b19d346af0d567cffbfa00f7dc9f920bc83431d3464ae"
    },
    "at": "2026-12-28T06:46:30Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at cacae8f5. The 40 recorded faults are cured or excused with a true reason, exactly those 40 leave the record, and TD-546 matches what lint.py --next prints. lint.py passes, and the file's 266 tests pass, also under LC_ALL=C. One finding, minor: tests/test_ledgerboard.py:569, the continuation line is indented 37 columns where the opening bracket it continues now puts it at 35.",
+   "by": "ao-ledgerboard-protected-read-td-540",
+   "to": "merge",
+   "head": "cacae8f53d13e012eefad8e7068b62a2954a5609",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-540",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-28T06:47:00Z",
+    "ended": "2026-12-28T06:52:29Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 402897,
+      "cache_write": 55506,
+      "input": 16,
+      "output": 4429,
+      "turns": 7,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6133
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "6f5b358566030b0e4d9b19d346af0d567cffbfa00f7dc9f920bc83431d3464ae"
+   },
+   "at": "2026-12-28T06:52:29Z"
   }
  ],
  "intent": null,
@@ -117,5 +163,10 @@
  },
  "flow_hash": "6f5b358566030b0e4d9b19d346af0d567cffbfa00f7dc9f920bc83431d3464ae",
  "last_step": null,
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "cacae8f53d13e012eefad8e7068b62a2954a5609",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
