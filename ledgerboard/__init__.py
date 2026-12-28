@@ -2071,13 +2071,14 @@ def respace(text: str, ledger: str, *, fixed: Iterable[str] = (), repo: str = ""
     bad = [f for f in flags if f.startswith("⚠")]
     if bad:
         raise Refused("the rank file has lines the reader cannot use: " + "; ".join(bad))
-    for k in fixed:
+    held = list(fixed)  # read once: a generator is used up by its first read
+    for k in held:
         if not KEY_RE.match(k):
             raise Refused(f"not a key: {k!r}")
     lined_nums = {_num(t) for t in lines}
     recs = pickable(ledger, "", lambda _x: ("unresolved", "respace reads no other repo"), rank_text="",
                     repo=repo, today=date.min)["entries"]  # keys and order only: neither reads today
-    own = {r["key"] for r in recs if _num(r["id"]) not in lined_nums} | set(fixed)
+    own = {r["key"] for r in recs if _num(r["id"]) not in lined_nums} | set(held)
     # an entry filed later has an implicit key in its band past every id read, where it sorts: no rewritten key
     # crosses one, so a respace never moves a line across where a new entry will sort
     nxt = min(max([_num(r["id"]) for r in recs] + [_num(t) for t in lines] + [0]) + 1, 999999)
