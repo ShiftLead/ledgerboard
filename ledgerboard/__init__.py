@@ -11347,7 +11347,7 @@ def ask_pr_verdict(base_tree: Mapping[str, str], head_tree: Mapping[str, str], f
     day = rel[:10]
     if item is None or item.id != rel[:-3] or not _real_day(day) or item.added != date.fromisoformat(day):
         return review("ask-item", f"{item_at} does not read as an item whose id carries its Added day")
-    d = item.added
+    d = date.fromisoformat(day)  # the item's Added day, as checked above
     try:
         got = sweep([head], [_tree_board(base_tree, repo)], {}, t, d, reask_days=0, repo=repo)
         decides = [x for its in got["to_file"].values() for x in its if x["kind"] == "decide"]
@@ -12059,7 +12059,7 @@ def person_needs(entries: Iterable[str], today: date | str, resolve: Resolve | N
                 if _gate_key(gate) in seen:
                     continue  # a gate written twice is one gate
                 seen.add(_gate_key(gate))
-                if moved and kind == "decision" and above is not None \
+                if moved and kind == "decision" and parent and above is not None \
                         and _covered(e["id"], who, above, {above["id"]: open_texts[_num(parent)]}):
                     continue  # a covered part waits on its parent's question, which has the record
                 record = {"id": e["id"], "person": who, "kind": kind, "state": "now", "sentence": None,
@@ -12102,7 +12102,7 @@ def _moved_need(record: dict, text: str, e: Mapping, gate: str, day: date,
     record["answered"] = answer_standing(text, gate, not_answers)
     given = record["answered"]["date"] if record["answered"] else None
     # an answer dated on no day of the calendar has no age: it is the person's to see
-    if _real_day(given) and (day - date.fromisoformat(given)).days < ANSWERED_DAYS:
+    if given and _real_day(given) and (day - date.fromisoformat(given)).days < ANSWERED_DAYS:
         record["state"] = "answered"
     elif got["asks_again"] is not None and date.fromisoformat(got["asks_again"]) > day:
         record["state"], record["asks_again"] = "waiting", got["asks_again"]
@@ -12356,7 +12356,7 @@ def covered_writes(before: str, ledger: str, after: str, parts: Sequence[str], *
         released.append(pid)
 
     for n, spelled in sorted(listed.items()):
-        if n in covered:
+        if asked is None or n in covered:  # with no question, nothing is listed
             continue
         if n not in records:
             raise Refused(f"**Covers:** names {spelled}, which is no open part of {top}")
@@ -12376,7 +12376,7 @@ def covered_writes(before: str, ledger: str, after: str, parts: Sequence[str], *
 
 
 def _rewritten(text: str, what: str, fields: Mapping[str, str | None], change: Callable[[_Sections], _Sections] | None,
-               lines: list[str | tuple[str, str]], day: str) -> str:
+               lines: Sequence[str | tuple[str, str]], day: str) -> str:
     """The entry with ``fields`` set (None removes one; a ``Blocked by`` keeps its comments, after its items),
     its sections ``change()``d and ``lines`` appended to its Log in their order, each dated ``day``, or with its own
     date where it is (date, words); refused unless it reads back as exactly that."""
@@ -12630,7 +12630,7 @@ def answer_entry(text: str, ledger: str, words: str, by: str, *, today: date | s
         if not any(" ".join(x.split()).casefold() == fold and not is_form(x) for x in labels):
             raise Refused(f"a delegate answers with one of the entry's own answers, word for word, never a form"
                           f"{' (' + ' | '.join(labels) + ')' if labels else ': it has none'}, not {said!r}")
-        spelled = next(d for d, p, _ in ledger_delegates(ledger) if d.lower() == delegate.lower())
+        spelled = next(d for d, p, _ in ledger_delegates(ledger) or [] if d.lower() == delegate.lower())
         who = _delegated_by(by, spelled, written["scope"])
     fields: dict[str, str | None] = {"Asks again": None}
     if waiting_only(said):
@@ -12822,8 +12822,9 @@ def live_checks(ledger: str, tid: str) -> list[str]:
     ``dependents()`` gives; one with no number yet is named by its file."""
     ledger, files = _placeheld(ledger)
     waiting = set(dependents(ledger, tid))
-    return [files.get(e["id"], e["id"]) for e in entries(ledger)
-            if e["id"] in waiting and first_word(e["fields"].get("kind")) == "live-check"]
+    found: list[str] = [e["id"] for e in entries(ledger)
+                        if e["id"] in waiting and first_word(e["fields"].get("kind")) == "live-check"]
+    return [files.get(x, x) for x in found]
 
 
 @_moved_scoped
@@ -12882,7 +12883,7 @@ def _item_parts(item: BoardItem) -> dict[str, str]:
     for line in item.detail:
         m = DETAIL_BULLET_RE.fullmatch(line.rstrip())
         name = m["name"].strip().lower() if m else None
-        if name in DETAIL_PARTS:
+        if m and name in DETAIL_PARTS:
             key = name
             out.setdefault(key, []).append(m["words"])
         elif line.strip():
@@ -12965,7 +12966,7 @@ def _recommended(item: BoardItem, words: str | None) -> str | None:
 
 def _item_said(item: BoardItem) -> list[tuple[str, str | None, str, bool]]:
     """What the person said on an item, in the order given: (date, who, words, whether it is the decision)."""
-    said = [(day, who, words, False) for who, day, words in item.replies]
+    said: list[tuple[str, str | None, str, bool]] = [(day, who, words, False) for who, day, words in item.replies]
     if item.decided is not None:
         said.append((item.decided[1].isoformat(), item.decided_by, item.decided[0], True))
     return sorted(said, key=lambda x: x[0])
@@ -13273,14 +13274,15 @@ def _asks_its_question(move: _Move, item: BoardItem, num: int, person: str) -> b
         got = entry_answers(text)
     except Refused:
         return False
-    return [split_answer(a)[0] for a in got["answers"]] == item.answers
+    return got is not None and [split_answer(a)[0] for a in got["answers"]] == item.answers
 
 
 def _also_asked(move: _Move, item: BoardItem, num: int, person: str) -> tuple[str, str] | None:
     """(name, entry id) where someone else who wrote on the item is asked its question too, on entry ``num`` or on a
     part parted from it: which of the two gates the item is, nothing says."""
     listed = {p.lower(): p for p in move.people}
-    wrote = {listed.get((who or "").lower()) for _, who, _, _ in _item_said(item)} - {None, person}
+    said = (listed.get((who or "").lower()) for _, who, _, _ in _item_said(item))
+    wrote = {who for who in said if who is not None and who != person}
     for n in [num, *(n for n, t in move.live.items() if _parted_part_of(t) == num)]:
         for who in sorted(wrote):
             if _asks_its_question(move, item, n, who):
@@ -13311,10 +13313,10 @@ def _onto_question(move: _Move, item: BoardItem, num: int, gate: str, person: st
         elif item.answers:
             other.append(_offered_line(item, own_entry=False))
     elif item.answers and "answers" not in have:
-        offered = _answers_line(item, record["id"], alone=False)
-        if offered is None:
+        fresh = _answers_line(item, record["id"], alone=False)
+        if fresh is None:
             raise Refused("its answers cannot be offered on an entry")
-        new.update(offered)
+        new.update(fresh)
     elif "answers" in have:
         if item.lifts and "lifts" not in have:
             new["lifts"] = _written_labels(item.lifts)
@@ -13368,8 +13370,7 @@ def _onto_question(move: _Move, item: BoardItem, num: int, gate: str, person: st
     covers = dict(_listed_parts(text))
     for ref in item.parts:
         n = _num(ref) if "#" not in ref else None
-        if n in move.live and (parse_part_of(move.record(n)["part_of_raw"])[0] or "") \
-                and _num(parse_part_of(move.record(n)["part_of_raw"])[0]) == num \
+        if n in move.live and (parent := parse_part_of(move.record(n)["part_of_raw"])[0]) and _num(parent) == num \
                 and _carried(move.live[n], gate, True) is not None:
             covers[n] = move.record(n)["id"]
     if set(covers) != set(_listed_parts(text)):
@@ -13470,6 +13471,8 @@ def take_board(items: Sequence[BoardItem], closed: Sequence[BoardItem], entry_te
 
     def done(item: BoardItem, row: str, why: str | None, tid: str | None = None) -> None:
         if why is not None:
+            if item.id is None:  # the loop below lists such an item before any row takes it
+                raise Refused("its file's name is no id")
             close[item.id] = why
         rows.append({"item": item.id, "row": row, "id": tid})
 
@@ -13513,8 +13516,9 @@ def take_board(items: Sequence[BoardItem], closed: Sequence[BoardItem], entry_te
             if kind == "watch" and not look:
                 file_new(item, lambda tid, nonce, item=item: _check_entry(move, item, tid, nonce))
                 continue
-            ref, num = _named_entry(item), _goes_by(item, repo)
-            if ref and num is None:
+            ref, goes = _named_entry(item), _goes_by(item, repo)
+            num = -1 if goes is None else goes  # -1 is no entry's number: nothing is found by it
+            if ref and goes is None:
                 left(item, f"its entry is {ref}, another repo's: file it in that repo's ledger, or ask that repo "
                            "to, then close it naming the entry or the ask")
                 continue
@@ -13631,7 +13635,7 @@ def part_gates(text: str, ledger: str, ids: Sequence[tuple[str, str | None]], *,
         asked = _asked_on(text, gate) or first_word(e["fields"].get("added"))
         entry = ask_entry(entry, ledger, who, written, today=min(asked, day) if _real_day(asked) else day)
         given = _not_yet_given(text, gate, date.fromisoformat(day))
-        notes = [PARTED_NOTE.format(tid=e["id"]), *([STAND_IN_NOTE] if stand_in else [])]
+        notes: list[str | tuple[str, str]] = [PARTED_NOTE.format(tid=e["id"]), *([STAND_IN_NOTE] if stand_in else [])]
         fields = {"Asks again": (given + timedelta(days=NOT_YET_DAYS)).isoformat()} if given else {}
         if given:  # its line too, dated: what take-board reads, so an earlier reply leaves Asks again standing
             kept = next(r for r in reversed(_log(text))
