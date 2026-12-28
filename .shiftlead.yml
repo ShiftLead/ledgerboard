@@ -20,3 +20,14 @@ commands:
 # A new worktree is set up by the pinned agent-cadence's hydrate (its memory path), as
 # samscrape's is: the launcher from PATH, else where its install puts it.
 worktree_setup: 'dev=$(command -v agent-cadence || echo "$HOME/.local/bin/agent-cadence"); "$dev" run hydrate_worktree.sh "$1"'
+
+# The docs and tests audits do not count a merge that changes only tests or fixtures (TD-539): each list is the
+# built-in's with those two added, since a setting replaces the built-in's list whole. The code audit keeps the
+# built-in's, as it measures the size of the tests too.
+flows:
+  design-wise:
+    audits:
+      docs-audit:
+        touching: ["!docs/ledger/**", "!docs/user_attention/**", "!docs/user_attention.md", "!docs/claude-memory/**", "!docs/reviews/**", "!tests/**", "!fixtures/**"]
+      tests-audit:
+        touching: ["!docs/ledger/**", "!docs/user_attention/**", "!docs/user_attention.md", "!docs/claude-memory/**", "!docs/reviews/**", "!tests/**", "!fixtures/**"]
