@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-515",
+ "holder": null,
  "branch": "build-td-515",
  "pr": 959,
  "entered_at": "2026-12-28T05:15:24Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "5e01f3b5a59c3980a64bfbb4028f1b7aae2aa064",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "5e01f3b5a59c3980a64bfbb4028f1b7aae2aa064",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
    },
    "at": "2026-12-28T05:15:24Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 5e01f3b5. minor: _offered_line() (ledgerboard/__init__.py:12891) says its lead tells an entry of the item's own from one it goes onto, but _onto_step() (:13379) reaches it through _uncarried() (:12997) with own_entry=True for a step or look written on an existing entry; the output is unchanged from before, only the docstring and parameter name are inexact (the review stage found the same). Checked: the Parts, Doer, Lifts, Scope and offered lines are each worded in one place; the merged Lifts condition in _onto_question() is the same as the two it replaces, bar the None guard; the new test fails on all four roads with the old module; tests/test_move.py passes, also under LC_ALL=C; the branch merges cleanly with main; precheck is success on this commit.",
+   "by": "ao-ledgerboard-protected-read-td-515",
+   "to": "merge",
+   "head": "5e01f3b5a59c3980a64bfbb4028f1b7aae2aa064",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-515",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-28T05:15:47Z",
+    "ended": "2026-12-28T05:16:59Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 126171,
+      "cache_write": 48567,
+      "input": 6,
+      "output": 1916,
+      "turns": 3,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.4521
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
+   },
+   "at": "2026-12-28T05:16:59Z"
   }
  ],
  "intent": null,
@@ -117,5 +163,10 @@
  },
  "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5",
  "last_step": null,
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "5e01f3b5a59c3980a64bfbb4028f1b7aae2aa064",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
