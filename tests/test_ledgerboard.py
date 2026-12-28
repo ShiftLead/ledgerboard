@@ -479,6 +479,10 @@ class Package(unittest.TestCase):
         spec.loader.exec_module(fixture_run)
         mod = fixture_run.load(pkg)
         self.assertIs(importlib.import_module(mod.__name__ + ".probe").KEY, mod.item_key)
+        text = self.tmp / "module.txt"  # no loader takes it, so the load says so
+        text.write_text("", encoding="utf-8")
+        with self.assertRaisesRegex(ImportError, "not a package directory or a Python file"):
+            fixture_run.load(text)
 
     def test_check_header_reads_every_package_file(self):
         pkg = self.tmp / "ledgerboard"
@@ -1764,7 +1768,7 @@ class GateSweep(unittest.TestCase):  # v2.4: odd inputs the fixtures do not carr
     BOARDS = [("git@example.com:Acme/Own.git", "own", v2board("People: kim\n\n")),
               ("git@example.com:acme/other.git", "other", v2board("People: pat\n\n"))]
 
-    def run_sweep(self, results, today_local="2026-11-03"):
+    def run_sweep(self, results: dict, today_local: "date | str" = "2026-11-03") -> dict:
         return L.sweep([self.LEDGER], self.BOARDS, results, "2026-11-03", today_local, repo="acme/own")
 
     def test_an_empty_result_is_no_outcome(self):
@@ -1816,7 +1820,7 @@ class CoversClosedOnADirBoard(unittest.TestCase):  # TD-281: SPEC *Reading a boa
                       "lies under `archive/`, or lies outside it and carries a `Closed:` in its form"):
             with self.subTest(words=words):
                 self.assertIn(words, spec)
-        self.assertIn("`archive/` or carrying a ``Closed:`` outside it", L.covers.__doc__)
+        self.assertIn("`archive/` or carrying a ``Closed:`` outside it", _doc(L.covers))
 
 
 class VersionsNameTheMove(unittest.TestCase):  # TD-455: what a consumer acts on when a repo moves
@@ -1899,7 +1903,9 @@ class UnliftedAnswer(unittest.TestCase):  # v2.7 (TD-056): a lifting answer clos
         self.assertEqual(act["detail"]["question"], "Lift the gate by hand, or ask the question again?")
         text = L.item_file(act["text"], "2026-11-10", "2026-11-03", "sweep", None, act["context"], kind="act",
                            detail=act["detail"])
-        self.assertEqual(L._sweep_head(L.parse_item(text).words), "unlifted")
+        item = L.parse_item(text)
+        assert item is not None
+        self.assertEqual(L._sweep_head(item.words), "unlifted")
 
 
 class SweepNearItems(unittest.TestCase):  # v3.6 (TD-152 D1): what the sweep's near fixtures do not carry
@@ -2054,6 +2060,7 @@ class MergeGateVerdicts(unittest.TestCase):  # v2.4: what the fixtures do not ca
                 else:
                     head[rel] = t
         files = sorted({*base, *head} - {p for p in base if base[p] == head.get(p)})
+        assert plan.subject is not None
         return L.lift_pr_verdict(base, head, files, plan.subject, 1, "2026-01-15", "2026-01-15", "acme/widgets")
 
     def test_a_lift_keeps_its_carve_out_however_its_answer_spells_a_link(self):  # v4.0, TD-337: no round trip
@@ -2089,6 +2096,7 @@ class MergeGateVerdicts(unittest.TestCase):  # v2.4: what the fixtures do not ca
         self.assertIn(f'answer "{answer}"', head["docs/ledger/TD-100.md"])  # the Log keeps the answer as given
         self.assertIn("Go: as [plan](../../../plans/cache.md)\n", head[closed])  # the closed file's link still resolves
         files = sorted({*base, *head} - {p for p in base if base[p] == head.get(p)})
+        assert plan.subject is not None
         got = L.lift_pr_verdict(base, head, files, plan.subject, 1, "2026-01-15", "2026-01-15", "acme/widgets")
         self.assertEqual(got, {"carve_out": True, "flags": [], "review": []})
 
@@ -2293,7 +2301,7 @@ class LedgerLiftVerdict(unittest.TestCase):  # v3.3 (TD-115, TD-123): what the l
         base, head = self.trees("lift-none")
         for repo in ("acme widgets", "", None):
             with self.subTest(repo=repo), self.assertRaises(L.Refused):
-                self.verdict(base, head, repo=repo)
+                self.verdict(base, head, repo=repo)  # pyright: ignore[reportArgumentType] None must be refused
 
     def test_aware_datetimes_are_their_utc_dates(self):
         base, head = self.trees("lift-none")

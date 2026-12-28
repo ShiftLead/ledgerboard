@@ -491,8 +491,8 @@ def _walk(root: Path) -> tuple[dict[str, Path], dict[str, str]]:
             full = os.path.join(d, n)  # opened by the name the walk gave
             if not stat.S_ISREG(os.lstat(full).st_mode):
                 refused[rel] = "not a regular file"
-            elif _odd(rel):
-                refused[rel] = _odd(rel)
+            elif why := _odd(rel):
+                refused[rel] = why
             else:
                 files[rel] = Path(full)
     return files, refused
@@ -662,6 +662,8 @@ def load(path: Path) -> ModuleType:
             "ledgerboard_under_test", path / "__init__.py", submodule_search_locations=[str(path)])
     else:
         spec = importlib.util.spec_from_file_location("ledgerboard_under_test", path)
+    if spec is None or spec.loader is None:  # no loader takes the file: it is no Python source
+        raise ImportError(f"cannot load {path}: not a package directory or a Python file")
     mod = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = mod  # dataclasses resolve their module by name
     spec.loader.exec_module(mod)
@@ -1044,6 +1046,7 @@ def delegates_cases(L: ModuleType, spec: dict) -> dict:  # noqa: C901  [cadence-
             return L.delegate_problem(c["ledger"], c["entry"], c["delegate"], c["person"])
         if fn == "delegate_problem":
             b = board(c["board"])
+            assert b is not None, f"{c['name']}: a delegate_problem case names a board"
             return L.delegate_problem(b, next(i for i in b.items if i.path == c["item"]), c["delegate"], c["person"])
         raise ValueError(f"no such call: {fn}")
     return {c["name"]: _refused(lambda c=c: call(c)) for c in spec["cases"]}
@@ -1358,15 +1361,16 @@ def in_flight_cases(L: ModuleType, spec: dict, files: dict[str, str]) -> dict:  
         fs = {k: v for k, v in files.items() if k.startswith(f"{d}/board/")}
         ents = [files[f"{d}/ledger.md"], files.get(f"{d}/archive.md", "")]
         r = c.get("resolve")
+        resolve: Callable[[str], object] | None = None
         if r == "raise":
-            def resolve(item: str) -> None:
+            def raising(item: str) -> None:
                 raise LookupError(item)
+            resolve = raising
         elif r is not None:
-            def resolve(item: str, r: dict = r) -> object:
+            def answering(item: str, r: dict = r) -> object:
                 got = r[item]
                 return tuple(got) if isinstance(got, list) else got
-        else:
-            resolve = None
+            resolve = answering
 
         def run(fs: dict[str, str], c: dict = c, d: str = d, ents: list[str] = ents,
                 resolve: Callable[[str], object] | None = resolve) -> dict:
@@ -1493,7 +1497,7 @@ def rules_cases(L: ModuleType, spec: dict) -> dict:
         ents = []
         for held in ("entries", "archive"):
             ents.append("\n".join(
-                _parts_entry(k, v) + ("\n**Log:**\n" + "".join(f"- {ln}\n" for ln in v["log"]) if "log" in v else "")
+                _built_entry(k, v) + ("\n**Log:**\n" + "".join(f"- {ln}\n" for ln in v["log"]) if "log" in v else "")
                 for k, v in c.get(held, {}).items()))
         boards = []
         for name, items in {"widgets": {}, **c.get("boards", {})}.items():
@@ -1538,8 +1542,11 @@ def entry_answers_cases(L: ModuleType, cases: list[dict]) -> dict:
 def _parts_entry(tid: str, e: object) -> object:
     """A ``parts_problems`` case's entry: an object is built into an entry's text (its ``added``, ``status``,
     ``blocked`` and ``part_of``); anything else (a text holding no entry, a value that is no string) is given as it is."""
-    if not isinstance(e, dict):
-        return e
+    return _built_entry(tid, e) if isinstance(e, dict) else e
+
+
+def _built_entry(tid: str, e: dict) -> str:
+    """The entry's text that ``_parts_entry()`` builds from an object."""
     head = ["**Priority:** Medium", "**Type:** debt", f"**Added:** {e.get('added', '2026-11-01')}", f"**Status:** {e.get('status', 'Open')}"]
     head += [f"**Blocked by:** {e['blocked']}"] if e.get("blocked") else []
     head += [f"**Part of:** {e['part_of']}"] if e.get("part_of") else []
@@ -2023,7 +2030,7 @@ def person_verdict_cases(L: ModuleType, spec: dict) -> dict:
             got = judged(h, b)
             return "passed" if got["carve_out"] else got["review"][0][0]
         first = judged(head)
-        record = {"verdict": first}
+        record: dict[str, object] = {"verdict": first}
         if first["carve_out"]:
             written = [p for p in c["head"] if p in head]
             # A new entry's title and words are the head's, so there the byte is one of the writer's.
@@ -2077,7 +2084,7 @@ def expected_text(got: object) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:  # noqa: C901  [cadence-baseline: C901]
-    ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
+    ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n", 1)[0])
     ap.add_argument("--module", type=Path, default=None,
                     help="the package directory to test (or a single module file; default ../ledgerboard)")
     mode = ap.add_mutually_exclusive_group()
@@ -2105,10 +2112,10 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901  [cadence-baseline
     L = load(module)
     bad = 0
     n = 0
-    for path, got in cases(L, HERE):
+    for at, got in cases(L, HERE):
         n += 1
-        twin = isinstance(path, tuple)  # a v2 (v3) case: its v1 (v2) twin's expected JSON is its own
-        path, kind = path if twin else (path, None)
+        twin = isinstance(at, tuple)  # a v2 (v3) case: its v1 (v2) twin's expected JSON is its own
+        path, kind = at if isinstance(at, tuple) else (at, None)
         got = json.loads(json.dumps(got, default=str))
         if path.is_dir():  # a writer case: expected.json and the after/ directory
             after = got.pop("after")
@@ -2152,5 +2159,6 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901  [cadence-baseline
 
 if __name__ == "__main__":
     for _stream in (sys.stdout, sys.stderr):  # the messages are UTF-8 whatever the locale (TD-204)
+        assert isinstance(_stream, io.TextIOWrapper)  # as the interpreter opens them
         _stream.reconfigure(encoding="utf-8", errors="backslashreplace")
     sys.exit(main())
