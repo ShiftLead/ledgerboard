@@ -2,22 +2,29 @@
  "id": "TD-544",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-544",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-544",
  "pr": 954,
- "entered_at": "2026-12-28T02:17:45Z",
+ "entered_at": "2026-12-28T02:20:21Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "ed9206a6f21559c05aec2ecf4aaf41b7f32f9479",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
    },
    "at": "2026-12-28T02:17:45Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at ed9206a6. The People line is out of the board's README and still in the ledger's; the new test fails when either half is undone; the after-merge check is TD-545. One minor finding: docs/cadence.toml:74-76 and AGENTS.md:121 still describe tests/test_docs.py as the plans' link test alone and say the suite reads the ledger's README only; it now reads both READMEs. Nothing breaks, since both are outside the narrower check's globs.",
+   "by": "ao-ledgerboard-review-td-544",
+   "to": "protected-read",
+   "head": "ed9206a6f21559c05aec2ecf4aaf41b7f32f9479",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-544",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-28T02:18:50Z",
+    "ended": "2026-12-28T02:20:21Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 184372,
+      "cache_write": 52959,
+      "input": 8,
+      "output": 2775,
+      "turns": 4,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.5161
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
+   },
+   "at": "2026-12-28T02:20:21Z"
   }
  ],
  "intent": null,
