@@ -28,6 +28,27 @@ def v2board(text: str, archive: str = "") -> "L.Board":
     files = {"board.md": text, "board_archive.md": archive}
     return L.load_board("board.md", lambda p: None, files.get)
 
+
+def _doc(obj: object) -> str:
+    """``obj``'s docstring. One that is missing fails, so that no ``assertNotIn`` passes on nothing."""
+    assert obj.__doc__ is not None
+    return obj.__doc__
+
+
+def _docstring(tree: ast.Module) -> str:
+    """The docstring of a parsed module, which it must have."""
+    doc = ast.get_docstring(tree)
+    assert doc is not None
+    return doc
+
+
+def _item(text: str, path: str = "") -> "L.BoardItem":
+    """``text`` read as an item file, which it must be."""
+    item = L.parse_item(text, path)
+    assert item is not None
+    return item
+
+
 LEDGER = """# Ledger
 
 ## TD-001: One
@@ -47,7 +68,7 @@ class Purity(unittest.TestCase):
         self.assertTrue(first[0].startswith("# ledgerboard "))
         self.assertIn("SYNCED FILE — canonical copy: ShiftLead/ledgerboard ledgerboard/__init__.py", first[1])
         self.assertFalse(first[0].startswith("#!"))
-        self.assertNotIn("SYNCED FILE", L.__doc__)
+        self.assertNotIn("SYNCED FILE", _doc(L))
 
 
 class Resolver(unittest.TestCase):
@@ -80,7 +101,7 @@ class PickableDocNamesEveryHold(unittest.TestCase):  # TD-290: the docstring nam
                 self.assertEqual([e["id"] for e in r["blocked"]], ["TD-001"])
 
     def test_the_docstring_names_them(self):
-        doc = " ".join(L.pickable.__doc__.split())
+        doc = " ".join(_doc(L.pickable).split())
         self.assertIn("An item that cannot be read, a retired item (``hold``, a role in ``decision (…)``), an entry "
                       "in neither the ledger nor the archive, or another repo's entry the reader cannot resolve keeps "
                       "the block.", doc)
@@ -93,14 +114,14 @@ class PickableDocNamesEveryHold(unittest.TestCase):  # TD-290: the docstring nam
 
     def test_the_spec_and_the_docstring_name_the_step_gate(self):
         rule = "no ``until`` after ``today`` (v2.4) and, in a ledger at 4, no ``step`` (v4.0)"
-        self.assertIn(rule, " ".join(L.pickable.__doc__.split()))
+        self.assertIn(rule, " ".join(_doc(L.pickable).split()))
         spec = " ".join((ROOT / "SPEC.md").read_text(encoding="utf-8").split())
         self.assertIn("no `until` after today and, in a ledger at 4, no `step` (*A moved ledger*)", spec)
 
 
 class QueueSubjectDocNamesEveryAction(unittest.TestCase):  # TD-296: the docstring names each queue action
     def test_each_action_is_named(self):
-        doc = " ".join(L.queue_subject.__doc__.split())
+        doc = " ".join(_doc(L.queue_subject).split())
         self.assertIn("rank|join|prune|respace", doc)
         for action in L.QUEUE_ACTIONS:
             self.assertIn(f"a {action} ", doc)
@@ -111,7 +132,7 @@ class QueueSubjectDocNamesEveryAction(unittest.TestCase):  # TD-296: the docstri
 
 class BoardProblemsDocListsEveryKind(unittest.TestCase):  # TD-294: the docstring names each step, in order
     def test_each_step_in_the_order_the_gate_gives_them(self):
-        doc = " ".join(L.board_problems.__doc__.split())
+        doc = " ".join(_doc(L.board_problems).split())
         steps = ["people_problems()", "answered_by_problems()", "delegates_problems(board, old)",
                  "not_answers_problems()", "with ``old`` None alone", "delegation_covers()",
                  "item_file_problem()"]
@@ -135,7 +156,7 @@ class BoardItemCommentsDescribeBothForms(unittest.TestCase):  # TD-298: the fiel
             "- 2026-01-03: ann: why not green?\n")
 
     def test_an_item_file(self):
-        it = L.parse_item(self.FILE, "2026-01-02-0123abcd.md")
+        it = _item(self.FILE, "2026-01-02-0123abcd.md")
         self.assertEqual(it.detail, ["First line.", "", "  - nested"])  # the body, blank ends dropped
         self.assertEqual((it.line, it.id, it.path, it.detail_source),
                          (0, "2026-01-02-0123abcd", "2026-01-02-0123abcd.md", []))
@@ -172,7 +193,7 @@ class FormatMajorDocMakesNoCallerClaim(unittest.TestCase):  # TD-292: the module
         self.assertGreater(src.count("format_major("), src.count("def format_major("))
 
     def test_the_docstring_says_nothing_calls_it_no_more(self):
-        doc = " ".join(L.format_major.__doc__.split())
+        doc = " ".join(_doc(L.format_major).split())
         self.assertNotIn("Nothing here calls it", doc)
         self.assertIn("A reader calls ``version_problem`` before it trusts what it parsed.", doc)
 
@@ -183,12 +204,12 @@ class ClosesDocNamesWhatItTakes(unittest.TestCase):  # TD-293: closes() takes a 
 
     def test_it_takes_a_boarditem_or_an_item_file_and_refuses_a_v2_line(self):
         self.assertTrue(L.closes(self.ITEM, "Not yet", {}))
-        self.assertTrue(L.closes(L.parse_item(self.ITEM), "Not yet", {}))
+        self.assertTrue(L.closes(_item(self.ITEM), "Not yet", {}))
         with self.assertRaisesRegex(L.Refused, "not an item file"):
             L.closes("- [ ] Go? — **Context:** decision (pat)", "Not yet", {})
 
     def test_the_docstring_names_only_those(self):
-        doc = " ".join(L.closes.__doc__.split())
+        doc = " ".join(_doc(L.closes).split())
         self.assertNotIn("a line or a BoardItem", doc)
         self.assertIn("(a BoardItem or an item file's text)", doc)
 
@@ -438,6 +459,8 @@ class Package(unittest.TestCase):
         before = set(sys.modules)
         self.addCleanup(lambda: [sys.modules.pop(m) for m in set(sys.modules) - before])
         spec = importlib.util.spec_from_file_location("_fixture_run", ROOT / "fixtures" / "run.py")
+        assert spec is not None
+        assert spec.loader is not None
         fixture_run = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(fixture_run)
         mod = fixture_run.load(pkg)
@@ -470,13 +493,13 @@ class Package(unittest.TestCase):
 class Fixtures(unittest.TestCase):
     def setUp(self):
         self.tree = ast.parse((ROOT / "fixtures" / "run.py").read_text(encoding="utf-8"))
-        self.bullets = ast.get_docstring(self.tree).split("\n- ")[1:]
+        self.bullets = _docstring(self.tree).split("\n- ")[1:]
 
     def function(self, name):
         return next(n for n in self.tree.body if isinstance(n, ast.FunctionDef) and n.name == name)
 
     def test_the_list_of_fixtures_describes_every_group(self):  # TD-214
-        read = {n.right.value for n in ast.walk(self.function("cases"))
+        read = {ast.literal_eval(n.right) for n in ast.walk(self.function("cases"))
                 if isinstance(n, ast.BinOp) and isinstance(n.left, ast.Name) and n.left.id == "root"}
         self.assertIn("delegates", read)
         listed = {b.split("/", 1)[0].lstrip("`") for b in self.bullets}
@@ -542,14 +565,14 @@ class AnswerConsequences(unittest.TestCase):
             "time | Not now\n\n**Context:** c.\n")
 
     def test_decided_file_reads_back_as_written(self):
-        got = L.parse_item(L.decided_file("Pick", "TD-40", ["On disk — the next run reads it back", "Not now"], 0,
-                                          "On disk", "2026-01-15"))
+        got = _item(L.decided_file("Pick", "TD-40", ["On disk — the next run reads it back", "Not now"], 0,
+                                     "On disk", "2026-01-15"))
         self.assertEqual(got.answers, ["On disk", "Not now"])
         self.assertEqual(got.consequences, ["the next run reads it back", ""])
         self.assertEqual(got.default, "On disk")
 
     def test_a_decide_edit_records_the_label_and_keeps_the_consequences(self):
-        got = L.parse_item(L.edit_item(self.FILE, "decide", answer="In memory", today=date(2026, 1, 15)))
+        got = _item(L.edit_item(self.FILE, "decide", answer="In memory", today=date(2026, 1, 15)))
         self.assertEqual(got.decided, ("In memory", date(2026, 1, 15)))
         self.assertEqual(got.consequences, ["the next run reads it back", "cold — every time", ""])
 
@@ -560,7 +583,7 @@ class AnswerConsequences(unittest.TestCase):
         self.assertEqual(L.split_answer("B —"), ("B", "", False))
 
     def test_deciding_the_default_keeps_its_mark_and_consequence(self):
-        got = L.parse_item(L.edit_item(self.FILE, "decide", answer="On disk", today=date(2026, 1, 15)))
+        got = _item(L.edit_item(self.FILE, "decide", answer="On disk", today=date(2026, 1, 15)))
         self.assertEqual(got.decided, ("On disk", date(2026, 1, 15)))
         self.assertEqual(got.default, "On disk")
         self.assertEqual(got.consequences[0], "the next run reads it back")
@@ -586,9 +609,9 @@ class Gates(unittest.TestCase):
 
     def test_today_is_required(self):
         with self.assertRaises(TypeError):
-            L.pickable(self.UNTIL, "")
+            L.pickable(self.UNTIL, "")  # pyright: ignore[reportCallIssue] the call without today is what is tested
         with self.assertRaises(TypeError):
-            L.check(self.UNTIL, "")
+            L.check(self.UNTIL, "")  # pyright: ignore[reportCallIssue] the call without today is what is tested
 
     def test_an_until_holds_before_its_date_and_lifts_on_it(self):
         self.assertEqual(self.picked(date(2026, 1, 14)), [])
@@ -599,7 +622,7 @@ class Gates(unittest.TestCase):
         self.assertEqual(self.picked(late), ["TD-001"])
         for bad in (datetime(2026, 1, 15, 12, 0), "15 Jan", None):  # noqa: DTZ001 — a naive datetime is refused
             with self.subTest(today=bad), self.assertRaises(ValueError):
-                L.pickable(self.UNTIL, "", today=bad)
+                L.pickable(self.UNTIL, "", today=bad)  # pyright: ignore[reportArgumentType] a today of the wrong type is what is tested
 
     def test_parse_blocked_keeps_every_block_for_its_callers(self):
         self.assertEqual(L.parse_blocked("TD-1, decision (pat), until 2026-02-01, event (x), hold, soon"),
@@ -751,7 +774,7 @@ class Parts(unittest.TestCase):
                            answers=["Go", "Not yet"], detail=self.DETAIL, parts=list(parts))
 
     def test_the_file_reads_back_with_its_parts_in_number_order(self):
-        self.assertEqual(L.parse_item(self.line()).parts, ["TD-9", "TD-10"])
+        self.assertEqual(_item(self.line()).parts, ["TD-9", "TD-10"])
         self.assertEqual(L.parts_problems(self.line(), self.ENTRIES), [])
 
     def test_a_tuple_of_parts_is_a_list(self):
@@ -769,12 +792,12 @@ class Parts(unittest.TestCase):
 
     def test_an_item_files_parts_are_read_by_parse_item(self):  # TD-252: never by parse_parts(), a v2 line's reader
         item = self.line(parts=["TD-9"])
-        self.assertEqual((L.parse_parts(item), L.parse_item(item).parts), ([], ["TD-9"]))
+        self.assertEqual((L.parse_parts(item), _item(item).parts), ([], ["TD-9"]))
         self.assertEqual(L.parts_problems(item, {}), ["TD-4: missing", "TD-9: missing"])
         for value in ("TD-9 TD-10", "TD-9, foo", "foo"):  # not in its form: no id, though parse_parts() finds one in a line
             hand = item.replace("**Parts:** TD-9\n", f"**Parts:** {value}\n")
             self.assertNotEqual(hand, item)
-            self.assertEqual(L.parse_item(hand).parts, [])
+            self.assertEqual(_item(hand).parts, [])
             self.assertEqual(L.parts_problems(hand, {}), [])
         v2 = ("- [ ] decide 2026-01-15 (session `w-1`) — Go? Context: TD-4 decision (pat). Parts: TD-9. Due: 2026-01-20. "
               "Answers: Go | Not yet.")
@@ -785,11 +808,11 @@ class Parts(unittest.TestCase):
 
     def test_inputs_json_cannot_carry(self):
         line = self.line()
-        self.assertEqual(L.parts_problems(line.encode(), self.ENTRIES), [])
-        self.assertEqual(L.parts_problems(line, [("TD-9", "x")]), ["TD-4: missing", "TD-9: missing", "TD-10: missing"])
-        self.assertEqual(L.parts_problems(line, {**self.ENTRIES, 9: "x", b"TD-9": "x", None: 5}), [])
+        self.assertEqual(L.parts_problems(line.encode(), self.ENTRIES), [])  # pyright: ignore[reportArgumentType] wrong types on purpose: it never raises
+        self.assertEqual(L.parts_problems(line, [("TD-9", "x")]), ["TD-4: missing", "TD-9: missing", "TD-10: missing"])  # pyright: ignore[reportArgumentType] wrong types on purpose: it never raises
+        self.assertEqual(L.parts_problems(line, {**self.ENTRIES, 9: "x", b"TD-9": "x", None: 5}), [])  # pyright: ignore[reportArgumentType] wrong types on purpose: it never raises
         for archived in (None, 5, object(), [b"TD-9", 9, ("TD-9",)]):
-            self.assertEqual(L.parts_problems(line, self.ENTRIES, archived), [])
+            self.assertEqual(L.parts_problems(line, self.ENTRIES, archived), [])  # pyright: ignore[reportArgumentType] wrong types on purpose: it never raises
         self.assertEqual(L.parts_problems(line, self.ENTRIES, iter(["TD-009"])), ["TD-9: archived"])
 
         class Raising(dict):
@@ -816,7 +839,7 @@ class Parts(unittest.TestCase):
                     + " ".join(rnd.choice(words) for _ in range(rnd.randint(0, 7))) + "\n")
             ents = {rnd.choice(keys): rnd.choice(values) for _ in range(rnd.randint(0, 5))}
             archived = rnd.choice([(), ["TD-9"], "TD-9", None, 5, [None, "TD-4", 5]])
-            self.assertIsInstance(L.parts_problems(line, ents, archived), list)
+            self.assertIsInstance(L.parts_problems(line, ents, archived), list)  # pyright: ignore[reportArgumentType] wrong types on purpose: it never raises
             self.assertIsInstance(L.parts_problems(line.replace("**Kind:** decide\n", ""), rnd.choice(
                 [ents, None, 5, "x"]), archived), list)
 
