@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-550",
+ "holder": null,
  "branch": "build-td-550",
  "pr": 967,
  "entered_at": "2026-12-28T08:54:53Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "61cb20d23c9419a6de840979cbfa28e96ce66d8c",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "61cb20d23c9419a6de840979cbfa28e96ce66d8c",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "6f5b358566030b0e4d9b19d346af0d567cffbfa00f7dc9f920bc83431d3464ae"
    },
    "at": "2026-12-28T08:54:53Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 61cb20d23c9419a6de840979cbfa28e96ce66d8c. minor: docs/ledger/archive/TD-550.md's Resolved line lacks '(PR #967)', which the cadence's archive form and TD-546/TD-547 carry. Checked: each change in ledgerboard/__init__.py read against its callers keeps today's behaviour (take_board()'s -1 reaches only lookups that find nothing, or code guarded by the entry's text); lint.py passes at 324 recorded faults, 40 fewer, no excuse comment; TD-551's fault and cure lines match lint.py --next; ledger check 0 errors; precheck is success on this head; seven concerned test files and all 633 fixtures pass under LC_ALL=C. Breaking the Covers parent test fails test_move, and breaking the covered_writes() loop fails 3 fixtures. Changing take_board()'s -1 to 1 failed nothing in test_move, so that value rests on reading, not on a test.",
+   "by": "ao-ledgerboard-protected-read-td-550",
+   "to": "merge",
+   "head": "61cb20d23c9419a6de840979cbfa28e96ce66d8c",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-550",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-28T08:55:53Z",
+    "ended": "2026-12-28T09:01:36Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 295812,
+      "cache_write": 67588,
+      "input": 10,
+      "output": 3666,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6732
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "6f5b358566030b0e4d9b19d346af0d567cffbfa00f7dc9f920bc83431d3464ae"
+   },
+   "at": "2026-12-28T09:01:36Z"
   }
  ],
  "intent": null,
@@ -117,5 +163,10 @@
  },
  "flow_hash": "6f5b358566030b0e4d9b19d346af0d567cffbfa00f7dc9f920bc83431d3464ae",
  "last_step": null,
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "61cb20d23c9419a6de840979cbfa28e96ce66d8c",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
