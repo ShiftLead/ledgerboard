@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-514",
+ "holder": null,
  "branch": "build-td-514",
  "pr": 953,
  "entered_at": "2026-12-28T02:56:00Z",
@@ -14,7 +14,7 @@
  },
  "moves": 4,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -23,6 +23,11 @@
   "review": {
    "head": "aa1437bc9aa83e95070b0bf3d53de4b5037a369d",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "aa1437bc9aa83e95070b0bf3d53de4b5037a369d",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -206,6 +211,47 @@
     "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
    },
    "at": "2026-12-28T02:56:00Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at aa1437bc. Ready: the Done when is met. 1. minor: no test holds the link to the renumbered entry itself in a file the put-back rewrites. ledgerboard/__init__.py, put_back(), last line of the rewrite-back loop: with `{**moved, **paths}` cut to `moved`, all 66 tests in tests/test_put_back.py still pass. The code at this head is right (my own probe saw such links come back); one link to ../TD-001.md in the unnumbered-file test would hold it. Checked: precheck success on this head; put-back tests also pass under LC_ALL=C; undoing the rewrite of unnumbered files, or of reopened-item links, fails tests; Blocked by, Covers, a Log while and links come back in an unnumbered, an archived and an open file, with and without a Prefix line; merged with the current main, the put-back, move, moved, prefix, unnumbered, boundary, writer-files and docs tests and all 633 fixtures pass (the other test modules were not all run on that merge; main adds no package code).",
+   "by": "ao-ledgerboard-protected-read-td-514",
+   "to": "merge",
+   "head": "aa1437bc9aa83e95070b0bf3d53de4b5037a369d",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-514",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-28T02:56:14Z",
+    "ended": "2026-12-28T03:01:29Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 361281,
+      "cache_write": 63703,
+      "input": 12,
+      "output": 5640,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6947
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
+   },
+   "at": "2026-12-28T03:01:29Z"
   }
  ],
  "intent": null,
@@ -244,5 +290,10 @@
  },
  "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5",
  "last_step": null,
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "aa1437bc9aa83e95070b0bf3d53de4b5037a369d",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
