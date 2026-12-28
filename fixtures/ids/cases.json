@@ -128,6 +128,21 @@
    }
   },
   {
+   "name": "a_directory_counts_no_table_row",
+   "files": {
+    "docs/ledger/README.md": "# Ledger\n\nLedgerboard: 2\n\n| TD-5001 | in the readme | Low |\n",
+    "docs/ledger/TD-600.md": "## TD-600: x\n\n**Priority:** Low\n\n| ABC-41999 | a | b |\n| TD-41998 | a | b |\n\n```\n| ABC-41997 | a | b |\n```\n",
+    "docs/ledger/archive/TD-121.md": "## TD-121: y\n\n**Status:** Resolved 2026-01-02\n\n| ABC-41996 | a | b |\n"
+   }
+  },
+  {
+   "name": "a_directory_as_two_joined_texts",
+   "files": {
+    "ledger": "# Ledger\n\nLedgerboard: 4\n\n## TD-600: x\n\n**Priority:** Low\n\n| ABC-41999 | a | b |\n",
+    "archive": "## TD-121: y\n\n**Status:** Resolved 2026-01-02\n\n| ABC-41996 | a | b |\n"
+   }
+  },
+  {
    "name": "a_newer_major_refused",
    "files": {
     "docs/ledger/README.md": "# Ledger\n\nLedgerboard: 3\n"
