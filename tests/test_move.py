@@ -754,13 +754,22 @@ class OwnerAndExit(unittest.TestCase):
         self.assertEqual(code, 0, got)
         self.assertIn("**Owner:** grinder\n**Kind:** build\n", Path("ledger/TD-011.md").read_text("utf-8"))
 
-    def test_take_board_exits_1_having_written_while_an_item_is_listed(self):
-        Path("user_attention").mkdir()
+    def one_to_move_and_one_listed(self, *flags):
+        Path("user_attention").mkdir(exist_ok=True)
         Path("user_attention/2026-01-05-00000002.md").write_text(
             board_item("Should the export ship now?", "**Kind:** decide", "**Context:** TD-1",
                        "**Answers:** Go — I ship it"), "utf-8")
-        code, got = self.take(board_item("Deploy the worker.", "**Kind:** act"), open_entry("TD-001", answers=""),
-                              ids=["TD-11"])
+        return self.take(board_item("Deploy the worker.", "**Kind:** act"), open_entry("TD-001", answers=""),
+                         ids=["TD-11"], flags=flags)
+
+    def test_take_board_plan_exits_0_with_the_listed_item_in_the_plan(self):
+        code, got = self.one_to_move_and_one_listed("--plan")
+        self.assertEqual((code, [r["item"] for r in got["listed"]]), (0, ["2026-01-05-00000002"]), got)
+        self.assertIn("ledger/TD-011.md", [c["path"] for c in got["changes"]])
+        self.assertFalse(Path("ledger/TD-011.md").exists())
+
+    def test_take_board_exits_1_having_written_while_an_item_is_listed(self):
+        code, got = self.one_to_move_and_one_listed()
         self.assertEqual((code, [r["item"] for r in got["listed"]]), (1, ["2026-01-05-00000002"]), got)
         self.assertIn("ledger/TD-011.md", got["paths"])
         self.assertNotIn("refused", got)
