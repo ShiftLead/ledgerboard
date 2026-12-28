@@ -15,16 +15,29 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import ledgerboard
-from ledgerboard import ledger, move_preamble, moved_since
+from ledgerboard import board, ledger, move_preamble, moved_since
 
 OLD, NEW = "a" * 40, "b" * 40
 README = "# Ledger\n\nFields: Owner = grinder | person; Kind = build | live-check\n"
 BOARD = "# Board\n\nLedgerboard: 3\nPeople: Pat\n"
 
 
-# ``os`` with Windows' relpath and sep, to stand in the writer alone: the rest is this machine's
-WINDOWS = types.SimpleNamespace(**{**vars(os), "sep": "\\", "path": types.SimpleNamespace(
-    **{**vars(os.path), "relpath": ntpath.relpath})})
+def either(call):
+    """``call`` taking ``\\`` for a separator, as Windows' file system does."""
+    return lambda path, *a, **k: call(path.replace("\\", "/"), *a, **k)
+
+
+# ``os`` with Windows' sep and path functions, to stand in the writer: the files under them are this machine's
+WINDOWS = types.SimpleNamespace(**{**vars(os), "sep": "\\", "listdir": either(os.listdir), "path": types.SimpleNamespace(
+    **{**vars(os.path), **{n: getattr(ntpath, n) for n in ("join", "relpath", "normpath", "dirname", "basename")},
+       **{n: either(getattr(os.path, n)) for n in ("abspath", "isdir", "isfile", "exists")}})})
+
+
+@contextlib.contextmanager
+def windows_paths():
+    with mock.patch.object(ledger, "os", WINDOWS), mock.patch.object(board, "os", WINDOWS), \
+            mock.patch.object(ledger, "_read_raw", either(ledger._read_raw)):
+        yield
 
 
 def entry(tid, *, owner="grinder", more="", gate=""):
@@ -458,17 +471,38 @@ class PutBack(Repo):
         now = {**self.THEN, "ledger/archive/TD-001.md": self.THEN["ledger/TD-001.md"].replace(
             "Status:** Open", "Status:** Resolved")}
         del now["ledger/TD-001.md"]
-        with mock.patch.object(ledger, "os", WINDOWS):
+        with windows_paths():
             got = self.put_back(self.THEN, head, now)
         self.assertIn(("entry", "TD-001", "changed"), [(d["what"], d["id"], d["change"]) for d in got["differs"]])
         self.assertEqual(self.read("ledger/archive/TD-001.md"), now["ledger/archive/TD-001.md"])
         self.assertFalse((self.work / "ledger/TD-001.md").exists())
 
+    def test_no_file_is_planned_twice_where_paths_are_windows_ones(self):  # TD-565
+        then = {**self.THEN, "docs/notes.md": "See [the export](../ledger/TD-001.md).\n"}
+        self.move(then, "TD-011")
+        name = "user_attention/2026-01-06-00000002.md"
+        closed = "user_attention/archive/2026-01/2026-01-06-00000002.md"
+        (self.work / "ledger/TD-002.md").write_text(
+            entry("TD-002", gate="**Blocked by:** TD-001\n", more=f"See [the item](../{closed}).\n"))
+        (self.work / "user_attention/2026-01-09-00000009.md").write_text(item("See [it](archive/2026-01/2026-01-06-00000002.md)."))
+        self.run_("renumber", "TD-1", "--id", "TD-020", "--ledger", "ledger", "--also", "docs/notes.md")
+        head = files(self.work)
+        plans = []
+        with windows_paths(), mock.patch.object(ledger, "apply", lambda plan: plans.append(plan) or []):
+            # --also as Windows' shell completes it
+            self.put_back(then, head, {**then, name: then[name].replace("ran", "has run")},
+                          also=["docs\\notes.md"])
+        planned = [path.replace("\\", "/") for path in plans[0].changes]
+        self.assertEqual(sorted(planned), sorted(set(planned)))
+        self.assertEqual(sorted(plans[0].changes), sorted(planned))
+        for path in ("ledger/TD-002.md", "docs/notes.md", "user_attention/2026-01-09-00000009.md", closed):
+            self.assertIn(path, planned)
+
     def test_an_archived_item_is_keyed_with_slashes_where_paths_are_windows_ones(self):  # TD-561
         name = "user_attention/archive/2026-01/2026-01-04-00000003.md"
         lay(self.work, {**self.THEN, name: item("It was done.")})
         os.chdir(self.work)
-        with mock.patch.object(ledger, "os", WINDOWS):
+        with windows_paths():
             self.assertIn(f"docs/{name}", ledger._tree_at(".", "ledger", "user_attention"))
 
     def test_a_repo_with_no_board_runs_it_for_its_entries(self):
