@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 import ledgerboard as L  # noqa: E402
 from ledgerboard import Refused  # noqa: E402
+from ledgerboard import board as B  # noqa: E402 the path is set above
 from ledgerboard import ledger as W  # noqa: E402
 
 README = "# Ledger\n\nLedgerboard: 2\n"
@@ -522,6 +523,16 @@ class PlanAndBase(unittest.TestCase):  # v3.6 (TD-192): every write takes --plan
         self.assertIn("every write: [--plan]", W.__doc__)
         self.assertIn("a gated write (every write but fmt, migrate-body, split, relink and take-board --put-back): "
                       "[--base PATH]", W.__doc__)
+
+    def test_both_exit_tables_name_the_writes_that_exit_1_having_written(self):  # TD-509
+        for name, doc, said in (
+                ("ledger.py", W.__doc__, "1 refused, nothing written (--check: an error stands), but for three writes, "
+                                         "which may have written: take-board exits 1 while an item is listed, having "
+                                         "moved the others, and fmt and migrate-body while they refuse an entry"),
+                ("board.py", B.__doc__, "Three of ledger.py's writes may exit 1 having written: take-board, fmt and "
+                                        "migrate-body")):
+            with self.subTest(name):
+                self.assertIn(said, " ".join((doc or "").replace("`", "").split()))
 
     def test_both_texts_name_every_write_that_runs_no_gate(self):  # TD-452
         spec = (Path(__file__).resolve().parent.parent / "SPEC.md").read_text(encoding="utf-8")
@@ -1045,7 +1056,6 @@ class DecisionMissing(unittest.TestCase):  # v3.1 (TD-112, TD-109 B1): an Ask wi
     def test_a_decide_lift_leaves_its_entry_clean(self):  # the plan's board_writer case: D2's decide lift end state
         case = Path(__file__).resolve().parent.parent / "fixtures" / "board_writer" / "decide_lift_default_ledger"
         argv = json.loads((case / "cmd.json").read_text(encoding="utf-8"))["argv"]
-        from ledgerboard import board as B
         with tempfile.TemporaryDirectory() as tmp:
             shutil.copytree(case / "before", tmp, dirs_exist_ok=True)
             cwd = os.getcwd()

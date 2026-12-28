@@ -52,9 +52,11 @@ still carrying the gate writes nothing (v2.7): it reports ``left_open`` and prin
 beside it (``split_board()``), replaces the v2 file with ``board_stub()`` and removes its archive, as one write, and
 prints ``split_board_notes()``'s lines as warnings (``warnings`` in ``--json``).
 
-Exit, the package's one table (``ledger.py`` shares it): 0 written (or nothing to change); 1 refused; 2 usage
-(a bad ``--today`` among it), or (``decide`` and ``add --parts``) the ledger cannot be used as asked; 4 a write failed (every file restored). 3 is ``ledger.py``'s
-``needs`` and never the board writer's.
+Exit, the package's one table (``ledger.py`` shares it): 0 written (or nothing to change); 1 refused, nothing
+written; 2 usage (a bad ``--today`` among it), or (``decide`` and ``add --parts``) the ledger cannot be used as asked;
+4 a write failed (every file restored). 3 is ``ledger.py``'s ``needs`` and never the board writer's. Three of
+``ledger.py``'s writes may exit 1 having written: ``take-board``, ``fmt`` and ``migrate-body`` (SPEC *The ledger
+writer*).
 """
 
 from __future__ import annotations
