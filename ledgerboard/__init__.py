@@ -7643,10 +7643,13 @@ def _tid(n: int) -> str:
 
 def ids_held(files: Mapping[str, str]) -> set[int]:
     """Every id the files of a ledger and its archive hold (v2.4, SPEC *The next id*), as numbers: each
-    file's headings and table rows outside HTML comments, and each entry file's name (``TD-NNN.md``, its
-    path's last part). ``files`` maps a path to its text, in either layout. Refused when a file declares a
-    newer major of the format than this module reads: its ids cannot be judged."""
+    file's headings outside HTML comments, each entry file's name (``TD-NNN.md``, its path's last part)
+    and, in a one-file ledger alone, its table rows. ``files`` maps a path to its text, in either layout; it
+    is a directory ledger when any of the texts declares ``Ledgerboard: 2`` or higher, whatever its path
+    (v4.3). Refused when a file declares a newer major of the format than this module reads: its ids cannot
+    be judged."""
     out: set[int] = set()
+    directory = any(format_major(t or "") >= 2 for t in files.values())  # a directory stores no summary table
     for path, text in files.items():
         text = text or ""
         if format_major(text) > FORMAT_MAJOR:
@@ -7659,7 +7662,9 @@ def ids_held(files: Mapping[str, str]) -> set[int]:
         if m:
             out.add(int(m.group(1)))
         bare = COMMENT_RE.sub("", text)
-        out |= heading_nums(bare) | {int(r.group(2)) for r in ROW_RE.finditer(bare)}
+        out |= heading_nums(bare)
+        if not directory:
+            out |= {int(r.group(2)) for r in ROW_RE.finditer(bare)}
     return out
 
 

@@ -341,7 +341,7 @@ Fixtures, each an invented input and its expected JSON:
   ``Board``, and the waiting-only label refused by ``item_file(lifts=)`` and ``item_file_problem()`` (v3.0; each
   item an item file where v2.x took a line).
 - ``ids/cases.json`` → ``ids/expected.json`` (v2.4): the next id — ``parse_take()`` of takes, a range and commits
-  that are not takes, ``next_id()`` over ``LAST``, ids and a floor, ``ids_held()`` of each layout, and
+  that are not takes, ``next_id()`` over ``LAST``, ids and a floor, ``ids_held()`` of each layout (no table row of a directory's counts), and
   ``judge_takes()`` of each id's ``Id take`` against a counter's takes (v3.0: a ``Taken by`` is no take); from
   v4.0 takes of a repo's own prefix, and an entry spelled unlike its take.
 - ``ledger/escaped.md`` (v2.2): ``Escaped from`` is the format's own field — a ledger with a
