@@ -473,6 +473,23 @@ class Written(unittest.TestCase):
                       "Moved from board item 2026-01-05-00000001\n", text)
         self.assertIn("**Answers:** Go | Not yet\n", text)
 
+    def test_a_question_of_its_own_keeps_a_lifts_beside_answers_it_cannot_offer(self):
+        # the plain answers' Lifts, but the item has answers of its own: its Lifts is not theirs to stand for
+        text = self.written("TD-011", board_item(
+            "Which colour should the export be?", "**Kind:** decide", "**Answers:** Go — blue | Go — green",
+            "**Lifts:** Go"), ids=["TD-11"])
+        self.assertIn("**Context:** The board offered: Go — blue | Go — green\n"
+                      "The board item's Lifts: Go\n"
+                      "Moved from board item 2026-01-05-00000001\n", text)
+        self.assertIn("**Lifts:** Go\n\n**Answers:** Go | Not yet\n", text)
+
+    def test_a_question_of_its_own_writes_the_lifts_of_offered_answers_once(self):
+        text = self.written("TD-011", board_item(
+            "Which colour should the export be?", "**Kind:** decide",
+            "**Answers:** Blue — it is painted blue | Green — it is painted green", "**Lifts:** Blue"), ids=["TD-11"])
+        self.assertIn("**Lifts:** Blue\n", text)
+        self.assertIn("**Context:** Moved from board item 2026-01-05-00000001\n", text)
+
     def test_a_step_of_its_own_keeps_the_answers_and_question(self):
         text = self.written("TD-011", board_item(
             "Deploy the worker.", "**Kind:** act", "**Answers:** Done — it is up | Failed — it is not",
