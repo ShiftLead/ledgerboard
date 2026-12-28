@@ -192,6 +192,31 @@ class PutBack(Repo):
         self.put_back(then, head, {**then, name: then[name].replace("ran", "has run")}, also=["notes.md"])
         self.assertEqual(self.read("notes.md"), then["notes.md"])
 
+    def test_a_file_with_no_number_gets_a_renumbered_entrys_old_number_back(self):  # TD-514
+        self.move(self.THEN, "TD-011")
+        waiting = "ledger/unnumbered/2026-01-10-0000abcd.md"
+        text = entry("TD-009", gate="**Blocked by:** TD-001\n").replace("## TD-009: Entry 009", "## Waits on the export")
+        (self.work / waiting).parent.mkdir()
+        (self.work / waiting).write_text(text)
+        self.run_("renumber", "TD-1", "--id", "TD-020", "--ledger", "ledger")
+        head = files(self.work)
+        self.assertIn("**Blocked by:** TD-020", head[waiting])
+        name = "user_attention/2026-01-06-00000002.md"
+        self.put_back(self.THEN, head, {**self.THEN, name: self.THEN[name].replace("ran", "has run")})
+        self.assertEqual(self.read(waiting), head[waiting].replace("TD-020", "TD-001"))
+
+    def test_an_id_spelled_by_hand_gets_the_old_number_back_as_the_renumber_matches_it(self):  # TD-514
+        then = {**self.THEN, "ledger/TD-002.md": entry("TD-002", gate="**Blocked by:** TD-001\n")}
+        self.move(then, "TD-011")
+        self.run_("renumber", "TD-1", "--id", "TD-020", "--ledger", "ledger")
+        head = files(self.work)
+        by_hand = head["ledger/TD-002.md"].replace("**Blocked by:** TD-020", "**Blocked by:** TD-20")
+        self.assertNotEqual(by_hand, head["ledger/TD-002.md"])
+        head["ledger/TD-002.md"] = by_hand
+        name = "user_attention/2026-01-06-00000002.md"
+        self.put_back(then, head, {**then, name: then[name].replace("ran", "has run")})
+        self.assertIn("**Blocked by:** TD-001", self.read("ledger/TD-002.md"))
+
     def test_an_owner_that_changed_since_takes_the_group_back(self):
         head = self.move(self.THEN, "TD-011")
         now = {**self.THEN, "ledger/TD-001.md": entry("TD-001", owner="grinder")}

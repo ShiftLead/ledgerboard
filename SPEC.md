@@ -3429,7 +3429,9 @@ it. Every item and entry of a group is written as `--now` has it, an item's clos
 the entries the move made go, and links to an item reopened are followed back. From v4.3 an entry **renumbered** since
 the move goes back under its old number: it is one under a number neither `--then` nor `--now` holds, with the title,
 every gate and answer Log line, and the Why of an entry `--then` holds (the Why as `--then` or `--now` has it). It is in
-one group with that number, and what named its new id in the other entries and the rank file names the old one again.
+one group with that number, and what named its new id in the other entries and the rank file names the old one again:
+every file `renumber` rewrites is rewritten back, a file with no number yet among them, and an id counts by its number,
+however it is spelled, as `renumber` counts it.
 An entry that would go, and is neither one the move made nor one `--then` holds under that number or renumbered,
 refuses the whole put-back. So are the group of an entry that has
 lost what the move wrote for an item closed onto it, and of each the move parted that now stands as `--now` has it: a
@@ -4772,6 +4774,10 @@ No reading changes.
 **v4.3 counts no table row in a directory ledger** (TD-541; *The next id*): `ids_held()` took the first cell of a
 table row as an id in either layout, so a table of data in an entry's body, holding a number shaped like an id,
 raised the repo's next id for good. A counter that has already jumped stays where it is.
+
+**v4.3 gives a renumbered entry's old number back wherever the renumber wrote the new one** (TD-514; *Moving a
+repo*): `--put-back` rewrote back the numbered entry files alone, and only an id spelled exactly, so a file with no
+number yet, or a hand-written `TD-20`, was left waiting on an id the put-back had removed. No reading changes.
 
 ## Appendix: grammar
 
