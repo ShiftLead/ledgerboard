@@ -205,6 +205,24 @@ class PutBack(Repo):
         self.put_back(self.THEN, head, {**self.THEN, name: self.THEN[name].replace("ran", "has run")})
         self.assertEqual(self.read(waiting), head[waiting].replace("TD-020", "TD-001"))
 
+    def test_a_file_rewritten_for_a_renumbered_entry_follows_a_reopened_items_link_too(self):  # TD-514
+        self.move(self.THEN, "TD-011")
+        waiting = "ledger/unnumbered/2026-01-10-0000abcd.md"
+        name = "user_attention/2026-01-06-00000002.md"
+        closed = "user_attention/archive/2026-01/2026-01-06-00000002.md"
+        self.assertTrue((self.work / closed).is_file())
+        text = entry("TD-009", gate="**Blocked by:** TD-001\n", more=f"See [the item](../../{closed}).\n")
+        (self.work / waiting).parent.mkdir()
+        (self.work / waiting).write_text(text.replace("## TD-009: Entry 009", "## Waits on the export"))
+        numbered = self.work / "ledger/TD-002.md"
+        numbered.write_text(entry("TD-002", gate="**Blocked by:** TD-001\n", more=f"See [the item](../{closed}).\n"))
+        self.run_("renumber", "TD-1", "--id", "TD-020", "--ledger", "ledger")
+        head = files(self.work)
+        self.put_back(self.THEN, head, {**self.THEN, name: self.THEN[name].replace("ran", "has run")})
+        for path in (waiting, "ledger/TD-002.md"):
+            back = head[path].replace("TD-020", "TD-001").replace(closed, name)
+            self.assertEqual(self.read(path), back, path)
+
     def test_an_id_spelled_by_hand_gets_the_old_number_back_as_the_renumber_matches_it(self):  # TD-514
         then = {**self.THEN, "ledger/TD-002.md": entry("TD-002", gate="**Blocked by:** TD-001\n")}
         self.move(then, "TD-011")

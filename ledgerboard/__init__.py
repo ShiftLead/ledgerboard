@@ -14122,7 +14122,8 @@ def put_back(head_tree: Mapping[str, str], then_tree: Mapping[str, str], now_tre
         out = text
         for old, new in ids.items():
             out = _renamed_ref(path, out, old, new, names)
-        write(path, relink(out, _dir_of(path), _dir_of(path), paths))
+        # the items reopened too: the caller follows no link in a file written here
+        write(path, relink(out, _dir_of(path), _dir_of(path), {**moved, **paths}))
     moved.update(paths)
 
     if every:  # who may be asked, and who may answer: both READMEs as the default branch has them
