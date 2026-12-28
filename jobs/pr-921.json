@@ -5,18 +5,25 @@
  "object": "921",
  "team": "lb-grind",
  "flow": null,
- "stage": "review",
- "holder": "ao-ledgerboard-review-job-pr-921",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "audit-lb-grind-docs-audit",
  "pr": 921,
- "entered_at": "2026-12-28T03:09:16Z",
+ "entered_at": "2026-12-28T03:10:58Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "32fcf159a196891b2788b83b9c72fb8f0397fa26",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -26,6 +33,15 @@
    "to": "review",
    "head": "32fcf159a196891b2788b83b9c72fb8f0397fa26",
    "at": "2026-12-28T03:09:16Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 32fcf159. Both entries hold: running the bar-label case on v4.2 writes Lifts: Go / Answers: Go | Not yet, and at the head keeps both offered answers; SPEC.md has no v4.3 note for #898, and no tag holds it. .shiftlead.yml's comment names only the oldest-Python run where precheck also runs lint.py with the type checker (#903, #916). 1. minor: TD-526 and TD-527 have no Done when; the other ten open entries at this head each have one. The Fix of each is specific enough to build from. 2. minor: TD-526's Findings cite SPEC.md:4748-4759, right at the audited commit e8158d03; at this head the v4.3 notes are at 4754-4774. The Location (Versions) still finds them.",
+   "by": "ao-ledgerboard-review-job-pr-921",
+   "to": "protected-read",
+   "head": "32fcf159a196891b2788b83b9c72fb8f0397fa26",
+   "at": "2026-12-28T03:10:58Z"
   }
  ],
  "closed_at": null
