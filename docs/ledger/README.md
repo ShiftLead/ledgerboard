@@ -1,6 +1,9 @@
 # Technical Debt
 
-Ledgerboard: 2
+Ledgerboard: 4
+Moved from: a48622f2f1d6c0ec1eebf15dca70340af8be1978
+People: paul
+Not answers: Not clear: rewrite this line — the person could not follow it. | Not clear: rewrite it — the person could not follow it.
 
 Known issues, compromises, and deferred work. Add an entry any time a problem is identified but not immediately fixed — no exceptions, however small (see `cadence.md` §2, `agent-cadence path cadence.md`).
 
@@ -18,16 +21,19 @@ agent-cadence pin):
 
 1. `agent-cadence run ledger.py new --title "…" --priority Medium --why FILE` (and any of `--type`, `--blocked-by`,
    `--part-of`, `--location`, `--fix FILE`, `--done-when FILE`). It takes the id from the counter itself and writes
-   `Added`, `Status` and `Id take`; `--id TD-NNN` is only for an id already taken from the counter. `new` writes no
-   Ask or Event section, so it refuses a `decision (…)` or `event (…)` gate: leave those gates out here.
-2. `agent-cadence run ledger.py edit TD-NNN --section Ask --from FILE`, and likewise `--section Context` and
-   `--section "Event (<name>)"`, for each section the gates need.
-3. `agent-cadence run ledger.py set TD-NNN --blocked-by "…"` with every gate, the decision and event ones now
-   among them; `set` writes a Log line `gate added:` for each decision or event gate it adds.
+   `Added`, `Status` and `Id take`; `--id TD-NNN` is only for an id already taken from the counter. `new` refuses an
+   `event (…)` gate, so leave it out here. An entry that asks the person something from the start takes its question
+   with `--question FILE`, and one that gives them a step takes `--step` or `--last-step`.
+2. For an event gate, `agent-cadence run ledger.py edit TD-NNN --section "Event (<name>)" --from FILE`, then
+   `agent-cadence run ledger.py set TD-NNN --blocked-by "…"` with every gate the entry has; `set` writes a Log line
+   `gate added:` for each it adds.
+3. What waits on the person, on an entry already filed: `agent-cadence run ledger.py ask TD-NNN --file FILE` for a
+   question (`decision (…)`), `agent-cadence run ledger.py step TD-NNN --step "…"` or `--last-step "…"` for something
+   only they can do (`step (…)`). Each writes the gate and all that goes with it (cadence.md §3.3).
 
-Later edits use `set`, `edit` and `note`. Never type `Added`, `Status`, `Id take` or the Log's lines. An
+Later edits use `set`, `edit`, `note`, `ask`, `step`, `applied` and `found`. Never type `Added`, `Status`, `Id take` or the Log's lines. An
 illustration of an entry's shape, with every optional part shown (an entry filed by the steps above, its Log
-written by step 3):
+written by `ask` and `set`):
 
 ## TD-001: Short title of the problem
 
@@ -71,9 +77,9 @@ Notes:
     entry's Status is `Open`, and `archive` writes a closed one's.
 - `Type` is debt (the default; omit it) or feature; within a Priority, debt is picked first (cadence.md §2).
 - `Blocked by` holds only its items, comma-separated: ids (`TD-NNN` or `<repo>#TD-NNN`), then the gates
-  `decision (<person>)`, `until YYYY-MM-DD` and `event (<name>)`; omit it when nothing blocks the entry, and pickable
+  `decision (<person>)` or `step (<person>)`, `until YYYY-MM-DD` and `event (<name>)`; omit it when nothing blocks the entry, and pickable
   is derived. Nothing else goes on its line: a pointer or a reason is an unreadable item.
-- A `decision (<person>)` needs the `**Ask:**` (and an Ask needs the decision); `**Context:**` is optional and
-  follows it. An `event (<name>)` needs its `**Event (<name>):**` section with one typed `check:` line.
+- A `decision (<person>)` needs the `**Ask:**` (and an Ask needs the decision), and a `step (<person>)` its
+  `**Step:**` or `**Last step:**`; `**Context:**` is optional and follows it. An `event (<name>)` needs its `**Event (<name>):**` section with one typed `check:` line.
 - Leave out every section and field the entry does not use.
 -->

@@ -28,6 +28,10 @@
 # interpreter it fetches once into ~/.cache/ledgerboard-precheck (TD-226).
 precheck = "agent-cadence run lint.py && ruff check . && python3 -m unittest discover -s tests && python3 fixtures/run.py && tests/oldest_python.sh"
 
+# The [precheck-paths] command at the foot of this file runs tests, so it takes a suite slot as `precheck` does
+# (cadence.md §9.18.4).
+precheck-paths-suite = "on"
+
 # A public repo's ledger-id takes never name the machine (agent-cadence#TD-124, cadence.md §2.10).
 ledger-ids-host = "off"
 
@@ -54,7 +58,7 @@ paths = ["SPEC.md", "ledgerboard/**", "fixtures/**"]
 # full commit, moved by `agent-cadence bump` in a reviewed PR. Written by `sync.sh --pin`.
 [agent-cadence]
 source = "https://github.com/ShiftLead/agent-cadence"
-ref = "9ca49ad4a1be1cc5244c378616df07402fc2f864"
+ref = "0e619ff09c7242457f274166e56c15c12c32ad1b"
 
 # The recommended lint rules (cadence.md §4.12.13), taken on 2026-12-26. `agent-cadence run lint.py`
 # runs them, first in `precheck`, and the faults there were are recorded on their lines, so only a new one fails.
@@ -65,3 +69,10 @@ ref = "9ca49ad4a1be1cc5244c378616df07402fc2f864"
 set = "2027-02"
 tiers = "bug, dead, types, complexity"
 type-checker = "on"
+
+# The narrower check of a PR whose files all match these globs, run in place of `precheck` (cadence.md §4.12.8).
+# A file they cover may be read by no test outside the command: tests/test_docs.py reads the ledger's entries
+# through the plans' links. Both README.md files stay out, since the suite reads the ledger's, and so does any
+# other file. The table stays below every top-level key.
+[precheck-paths]
+"docs/ledger/TD-*.md docs/ledger/archive/* docs/ledger/rank.yml docs/user_attention/20*.md docs/user_attention/archive/*" = "python3 -m unittest tests.test_docs && agent-cadence run ledger.py --check"

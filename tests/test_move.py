@@ -2,6 +2,7 @@
 what ``person_needs()`` reads of the moved entries, and that what was filed is finished by the person's answer."""
 
 import contextlib
+import dataclasses
 import io
 import json
 import os
@@ -442,8 +443,8 @@ class Written(unittest.TestCase):
 
     setUp, run_writer = Moved.setUp, Moved.run_writer
 
-    def take(self, item, *entries, ids=(), flags=()):
-        files = {"ledger/README.md": "# Ledger\n\nLedgerboard: 4\nMoved from: 0123abc\nPeople: Pat\n"
+    def take(self, item, *entries, ids=(), flags=(), people="Pat"):
+        files = {"ledger/README.md": f"# Ledger\n\nLedgerboard: 4\nMoved from: 0123abc\nPeople: {people}\n"
                                      "Fields: Owner = grinder | person; Kind = build | live-check\n",
                  "user_attention/README.md": "# Board\n\nLedgerboard: 3\n",
                  "user_attention/2026-01-05-00000001.md": item}
@@ -472,6 +473,23 @@ class Written(unittest.TestCase):
                       "Moved from board item 2026-01-05-00000001\n", text)
         self.assertIn("**Answers:** Go | Not yet\n", text)
 
+    def test_a_question_of_its_own_keeps_a_lifts_beside_answers_it_cannot_offer(self):
+        # the plain answers' Lifts, but the item has answers of its own: its Lifts is not theirs to stand for
+        text = self.written("TD-011", board_item(
+            "Which colour should the export be?", "**Kind:** decide", "**Answers:** Go — blue | Go — green",
+            "**Lifts:** Go"), ids=["TD-11"])
+        self.assertIn("**Context:** The board offered: Go — blue | Go — green\n"
+                      "The board item's Lifts: Go\n"
+                      "Moved from board item 2026-01-05-00000001\n", text)
+        self.assertIn("**Lifts:** Go\n\n**Answers:** Go | Not yet\n", text)
+
+    def test_a_question_of_its_own_writes_the_lifts_of_offered_answers_once(self):
+        text = self.written("TD-011", board_item(
+            "Which colour should the export be?", "**Kind:** decide",
+            "**Answers:** Blue — it is painted blue | Green — it is painted green", "**Lifts:** Blue"), ids=["TD-11"])
+        self.assertIn("**Lifts:** Blue\n", text)
+        self.assertIn("**Context:** Moved from board item 2026-01-05-00000001\n", text)
+
     def test_a_step_of_its_own_keeps_the_answers_and_question(self):
         text = self.written("TD-011", board_item(
             "Deploy the worker.", "**Kind:** act", "**Answers:** Done — it is up | Failed — it is not",
@@ -480,6 +498,23 @@ class Written(unittest.TestCase):
         self.assertIn("**Context:** The board offered: Done — it is up | Failed — it is not\n"
                       "The board item asked: Did it come up?\n"
                       "Moved from board item 2026-01-05-00000001\n", text)
+
+    def test_only_a_looks_plain_fixed_answers_go_unwritten(self):
+        for name, kind, answers in (
+                ("a step with the look's labels", "act", "Works | Not right: <what>"),
+                ("a look with other answers", "look", "Fine | Broken"),
+                ("a look with a consequence", "look", "Works — I close it | Not right: <what>")):
+            with self.subTest(name), tempfile.TemporaryDirectory() as d:
+                os.chdir(d)
+                text = self.written("TD-011", board_item("Deploy the worker.", f"**Kind:** {kind}",
+                                                         f"**Answers:** {answers}"), ids=["TD-11"])
+                self.assertIn(f"**Context:** The board offered: {answers}\n", text)
+                os.chdir("/")
+
+    def test_a_step_keeps_a_lifts_of_works(self):
+        text = self.written("TD-011", board_item("Deploy the worker.", "**Kind:** act", "**Lifts:** Works"),
+                            ids=["TD-11"])
+        self.assertIn("**Context:** The board item's Lifts: Works\n", text)
 
     def test_a_step_on_an_entry_keeps_the_answers_and_question(self):
         text = self.written("TD-001", board_item(
@@ -494,6 +529,28 @@ class Written(unittest.TestCase):
     def question(self, *fields, detail=""):
         return board_item("Should the export ship now?", "**Kind:** decide", "**Context:** TD-1", *fields,
                           detail=detail)
+
+    ASKED = "**Answers:** Go — I ship it | Hold: <why> — I wait\n\n"
+
+    def test_a_decision_with_no_name_is_the_gate_persons(self):
+        text = self.written("TD-001", self.question("**Answers:** Go — I ship it | Hold: <why> — I wait",
+                                                    "**Decided:** 2026-01-06 — Go"),
+                            open_entry("TD-001", answers=self.ASKED))
+        self.assertIn('- 2026-01-06: answered: decision (Pat) — by Pat; answer "Go"\n', text)
+
+    def test_a_reply_with_no_name_is_nobodys(self):
+        # no reader gives a reply an empty name: this one is built by hand, as a caller of take_board() could
+        read = L.parse_item(self.question("**Answers:** Go — I ship it | Hold: <why> — I wait"),
+                            "2026-01-05-00000001.md")
+        assert read is not None
+        item = dataclasses.replace(read, replies=[("", "2026-01-06", "Go")])
+        ledger_text = ("# Ledger\n\nLedgerboard: 4\nMoved from: 0123abc\nPeople: Pat\n"
+                       "Fields: Owner = grinder | person; Kind = build | live-check\n")
+        got = L.take_board([item], [], {"TD-001": open_entry("TD-001", answers=self.ASKED)}, [], ledger_text,
+                           today="2026-01-15")
+        text = got["entries"]["TD-001"]
+        self.assertIn("- 2026-01-15: reply on the board by no name, 2026-01-06: Go\n", text)
+        self.assertNotIn("answered:", text)
 
     def test_the_items_default_mark_is_written_on_unmarked_answers(self):
         text = self.written("TD-001", self.question("**Answers:** Go (default) — I ship it | Hold: <why> — I wait"),
@@ -601,6 +658,34 @@ class Written(unittest.TestCase):
                             open_entry("TD-001", answers=OFFERED))
         self.assertNotIn("The board item offered", text)
 
+    # a label holding a bar, as `Answers` and `Lifts` write it, through each writer of a `Lifts` value a move uses
+    BARRED = "**Answers:** Red \\| blue — I paint it | Hold — I wait"
+
+    def assert_the_bar_is_read_back(self, text, labels, lifts):
+        got = L.entry_answers(text) or {"answers": [], "lifts": None}
+        self.assertEqual(([L.split_answer(a)[0] for a in got["answers"]], got["lifts"]), (labels, lifts), text)
+
+    def test_a_bar_in_a_label_stays_in_it_on_the_answers_an_entry_takes_from_an_item(self):
+        text = self.written("TD-001", self.question(self.BARRED), open_entry("TD-001", answers=""))
+        self.assert_the_bar_is_read_back(text, ["Red | blue", "Hold"], ["Red | blue", "Hold"])
+
+    def test_a_bar_in_a_label_stays_in_it_on_the_lifts_added_to_an_entrys_answers(self):
+        answers = "**Answers:** Go — I ship it | Red \\| blue — I paint it"
+        text = self.written("TD-001", self.question(answers, "**Lifts:** Red \\| blue"),
+                            open_entry("TD-001", answers=answers + "\n\n"))
+        self.assert_the_bar_is_read_back(text, ["Go", "Red | blue"], ["Red | blue"])
+
+    def test_a_bar_in_a_label_stays_in_it_on_the_lifts_of_a_parted_entry(self):
+        Path("ledger").mkdir()
+        Path("ledger/README.md").write_text("# Ledger\n\nLedgerboard: 4\nPeople: Pat, Robin\n", "utf-8")
+        Path("ledger/TD-001.md").write_text(
+            open_entry("TD-001", answers=self.BARRED + "\n\n", gate="decision (Pat), decision (Robin)"), "utf-8")
+        code, got = self.run_writer("migrate-body", "--ledger", "ledger", "--today", "2026-01-15", "--id", "TD-11",
+                                    "--json")
+        self.assertEqual(code, 0, got)
+        self.assert_the_bar_is_read_back(Path("ledger/TD-011.md").read_text("utf-8"), ["Red | blue", "Hold"],
+                                         ["Red | blue", "Hold"])
+
     def test_a_part_named_in_another_repo_is_not_covered(self):
         text = self.written(
             "TD-001", self.question("**Answers:** Go (default) — I ship it | Hold: <why> — I wait",
@@ -622,6 +707,30 @@ class Written(unittest.TestCase):
         self.assertIn("**Covers:** TD-002\n", text)
         self.assertIn("**Context:** The board item's Parts: TD-3, TD-4, TD-5, TD-9, acme/other#TD-2\n", text)
 
+    def parted(self, tid, parent, person):
+        """An open entry ``migrate-body`` parted from ``parent``, asking ``person`` the export's question."""
+        return (open_entry(tid, answers=OFFERED, gate=f"decision ({person})", part_of=parent)
+                + f"- 2026-01-02: {L.PARTED_NOTE.format(tid=parent)}\n")
+
+    def take_robins(self, *entries):
+        item = board_item("Should the export ship now?", "**Kind:** decide", "**Context:** TD-1 decision (Robin)",
+                          "**Answers:** Go (default) — I ship it | Hold: <why> — I wait")
+        code, got = self.take(item, *entries, ids=["TD-11"], people="Pat, Robin")
+        self.assertEqual((code, got["listed"]), (0, []), got)
+        return [(r["row"], r["id"]) for r in got["rows"]]
+
+    def test_another_entrys_part_does_not_take_the_item(self):
+        other = self.parted("TD-003", "TD-002", "Robin")
+        rows = self.take_robins(open_entry("TD-001", answers=OFFERED), open_entry("TD-002", answers=OFFERED), other)
+        self.assertEqual(rows, [("filed", "TD-011")])
+        self.assertEqual(Path("ledger/TD-003.md").read_text("utf-8"), other)
+
+    def test_the_part_that_carries_the_named_gate_takes_the_item(self):
+        first = self.parted("TD-002", "TD-001", "Sam")
+        rows = self.take_robins(open_entry("TD-001", answers=OFFERED), first,
+                                self.parted("TD-003", "TD-001", "Robin"))
+        self.assertEqual(rows, [("question", "TD-003")])
+        self.assertEqual(Path("ledger/TD-002.md").read_text("utf-8"), first)
 
 class OwnerAndExit(unittest.TestCase):
     """The ``Owner`` of the entries the move writes, and the exit of a run that wrote (SPEC *Moving a repo*)."""

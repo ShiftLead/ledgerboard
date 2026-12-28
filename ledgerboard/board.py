@@ -67,9 +67,10 @@ import re
 import secrets
 import sys
 import tempfile
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date
+from typing import Concatenate, ParamSpec, TypeVar
 
 from . import (
     BOARD_ARCHIVE,
@@ -82,6 +83,8 @@ from . import (
     QUEUE_ACTIONS,
     Board,
     BoardItem,
+    Ls,
+    Read,
     Refused,
     _carried,
     _declared_major,
@@ -136,6 +139,8 @@ from . import (
 ACTIONS = ("list", "show", "add", "snooze", "due", "done", "decide", "reply", "fmt", "split", "rank")
 EDITS = ("snooze", "due", "done", "decide", "reply")
 TOOL = "ledgerboard"
+_P = ParamSpec("_P")
+_R = TypeVar("_R")
 
 
 @dataclass
@@ -274,12 +279,13 @@ def board_dir(board: str) -> str:
     return path if os.path.isdir(path) or not path.endswith(".md") else path[:-3]
 
 
-def _prefixed(fn):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
+def _prefixed(fn: Callable[Concatenate[str, _P], _R]) -> Callable[Concatenate[str, _P], _R]:
     """``fn(board, …)`` run with the prefixes of the ledger it is given (``ledger=``), else of ``ledger/`` beside the
     board, so its items' ``Context`` reads the repo's own ids (v4.0, SPEC *An entry's id*)."""
     @functools.wraps(fn)
-    def run(board, *args, **kwargs):  # noqa: ANN001, ANN002, ANN003, ANN202  [cadence-baseline: ANN001, ANN002, ANN003, ANN202]
-        path = kwargs.get("ledger") or _ledger_beside(board)
+    def run(board: str, *args: _P.args, **kwargs: _P.kwargs) -> _R:
+        given = kwargs.get("ledger")
+        path = str(given) if given else _ledger_beside(board)
         if path and os.path.isdir(path):
             path = os.path.join(path, LEDGER_README)
         with prefixed(prefixes((fs_read(path) if path else None) or "")):
@@ -327,7 +333,7 @@ def _as_spelled(tid: str, spelled: Mapping[int, str], names: Sequence[str]) -> s
     return f"{name.upper()}-{num}"
 
 
-def _load(board: str, ls=fs_ls, rd=fs_read) -> Board:  # noqa: ANN001  [cadence-baseline: ANN001]
+def _load(board: str, ls: Ls = fs_ls, rd: Read = fs_read) -> Board:
     """The board at ``board`` read whole (``load_board()``), Refused when it declares a newer major."""
     path = _norm(board)
     got = load_board(path, ls, rd)
@@ -346,7 +352,7 @@ def read_board(board: str) -> Board:
     return got
 
 
-def v3_problem(board: Board, ls=fs_ls) -> str | None:  # noqa: ANN001  [cadence-baseline: ANN001]
+def v3_problem(board: Board, ls: Ls = fs_ls) -> str | None:
     """Why a write may not go to ``board`` (v3.0, SPEC *The board writer*), or None: a write needs a v3 board, a
     directory whose `README.md` exists and itself declares `Ledgerboard: 3`."""
     if board.form is None:
@@ -365,7 +371,7 @@ def v3_problem(board: Board, ls=fs_ls) -> str | None:  # noqa: ANN001  [cadence-
     return None
 
 
-def load_v3(board: str, ls=fs_ls, rd=fs_read) -> Board:  # noqa: ANN001  [cadence-baseline: ANN001]
+def load_v3(board: str, ls: Ls = fs_ls, rd: Read = fs_read) -> Board:
     """The board for a write: read (``_load()``), then Refused unless it is a v3 board (``v3_problem()``)."""
     got = _load(board, ls, rd)
     why = v3_problem(got, ls)
@@ -374,7 +380,7 @@ def load_v3(board: str, ls=fs_ls, rd=fs_read) -> Board:  # noqa: ANN001  [cadenc
     return got
 
 
-def held(board: Board, ls=fs_ls) -> set[str]:  # noqa: ANN001  [cadence-baseline: ANN001]
+def held(board: Board, ls: Ls = fs_ls) -> set[str]:
     """Every id whose name is taken on ``board`` (v3.0, D3): an open or closed item's id, and the stem of every
     `<id>.md` in the directory or under any `archive/<YYYY-MM>/`, read or not."""
     out = {it.id for it in [*board.items, *board.closed] if it.id is not None}
@@ -386,7 +392,7 @@ def held(board: Board, ls=fs_ls) -> set[str]:  # noqa: ANN001  [cadence-baseline
     return out | {n[:-3] for n in names if n.endswith(".md") and is_item_id(n[:-3])}
 
 
-def _overlay(changes: Mapping[str, str | None], ls=fs_ls, rd=fs_read):  # noqa: ANN001, ANN202  [cadence-baseline: ANN001, ANN202]
+def _overlay(changes: Mapping[str, str | None], ls: Ls = fs_ls, rd: Read = fs_read) -> tuple[Ls, Read]:
     """An ``ls`` and a ``read`` of the disk with ``changes`` (path to text, None removed) put in, nothing written."""
     want = {os.path.abspath(p): t for p, t in changes.items()}
 
@@ -950,7 +956,8 @@ def _title(text: str, path: str) -> str:
 
 
 @_prefixed
-def plan_split(board_path: str, archive_path_: str | None = None, read=fs_read, exists=os.path.exists) -> Plan:  # noqa: ANN001  [cadence-baseline: ANN001]
+def plan_split(board_path: str, archive_path_: str | None = None, read: Read = fs_read,
+               exists: Callable[[str], bool] = os.path.exists) -> Plan:
     """A v2 board split into its directory (v3.0, SPEC *The board writer*, ``split``): every file
     ``split_board()`` gives written into the directory beside the board, named the board's name less `.md`, the
     v2 file replaced by ``board_stub()`` and the archive (``archive_path_``, default ``<stem>_archive.md`` beside
