@@ -3542,7 +3542,9 @@ the gate among `gate applied`, `gate found done` and `gate lifted`:
 
 An entry that left its number (a number given, a renumber) is read at the new one, with its title and every Log
 line of its gates. A gate line it gained with its new number is no bar, to a gate that goes away or to one the pull
-request adds: a gate the entry held under its old number is not added. A flag or a refusal names an entry with no number yet by its file.
+request adds: a gate the entry held under its old number is not added. One that lacks a gate line the old entry had
+is not that entry: the old one's gate is gone, and the new one's is judged as added. Where more than one old entry
+could be it, a pull request's added gates are read against one that held them. A flag or a refusal names an entry with no number yet by its file.
 
 **The person's own road** is a press (**Done…** among them), `ledger.py answer`, or a delegate's answer under the
 base's grant. The write is **made again from the base entry by the writer of that act** (`answer_entry()`, or
@@ -4761,6 +4763,11 @@ from, `take-board` filed an item about that gate as a new entry, asking its pers
 standing; and an item that named no gate did not count who is asked on the part. Each knows the part by its `Part of`
 now, whatever id the parted note names. `--put-back` also gives an entry renumbered since the move its old number back,
 and refuses where it would remove an entry the move did not make and no commit holds. No reading changes.
+
+**v4.3 judges a renumbered entry that lost a gate line as new** (TD-507; *The merge check of a moved ledger*):
+`uncovered_decisions()` took an entry under a new number, lacking a Log line of its gate that the base's entry had,
+as holding that gate, where `tripwire()` took the gate as gone. It now judges the gate as one the pull request adds.
+No reading changes.
 
 **v4.3 counts no table row in a directory ledger** (TD-541; *The next id*): `ids_held()` took the first cell of a
 table row as an id in either layout, so a table of data in an entry's body, holding a number shaped like an id,

@@ -34,6 +34,39 @@
   "refused": [],
   "tripwire": []
  },
+ "a copy of a gated entry which is archived": {
+  "flags": [],
+  "refused": [
+   [
+    "gate-no-sentence",
+    "TD-007 gains decision (pat) with no sentence — write its **Ask:**"
+   ],
+   [
+    "gate-no-lift",
+    "TD-007 gains decision (pat) with no answer that lifts it — give it **Answers:** of which one is in its **Lifts:**, or is Go where it has none"
+   ]
+  ],
+  "tripwire": [
+   [
+    "tripwire-unanswered",
+    "TD-001 is archived with decision (pat) with no answer logged — a person's gate goes by their own answer, by gate applied once they have answered, or a plain step by gate found done"
+   ]
+  ]
+ },
+ "a copy of a gated entry which stays open": {
+  "flags": [],
+  "refused": [
+   [
+    "gate-no-sentence",
+    "TD-007 gains decision (pat) with no sentence — write its **Ask:**"
+   ],
+   [
+    "gate-no-lift",
+    "TD-007 gains decision (pat) with no answer that lifts it — give it **Answers:** of which one is in its **Lifts:**, or is Go where it has none"
+   ]
+  ],
+  "tripwire": []
+ },
  "a covered part applied on Not clear": {
   "flags": [],
   "refused": [],
@@ -974,6 +1007,25 @@
   "refused": [],
   "tripwire": []
  },
+ "an entry renumbered without a line of its gate, which had no sentence": {
+  "flags": [],
+  "refused": [
+   [
+    "gate-no-sentence",
+    "TD-007 gains decision (pat) with no sentence — write its **Ask:**"
+   ],
+   [
+    "gate-no-lift",
+    "TD-007 gains decision (pat) with no answer that lifts it — give it **Answers:** of which one is in its **Lifts:**, or is Go where it has none"
+   ]
+  ],
+  "tripwire": [
+   [
+    "tripwire-unanswered",
+    "TD-001 drops decision (pat) with no answer logged — a person's gate goes by their own answer, by gate applied once they have answered, or a plain step by gate found done"
+   ]
+  ]
+ },
  "an entry with a question, its file deleted": {
   "flags": [],
   "refused": [],
@@ -1054,6 +1106,16 @@
   "tripwire": []
  },
  "the move, two people's gates parted, under a migrate subject": {
+  "flags": [],
+  "refused": [],
+  "tripwire": []
+ },
+ "two entries of one title and one gate line each, both renumbered": {
+  "flags": [],
+  "refused": [],
+  "tripwire": []
+ },
+ "two entries of one title, one with no gate, both renumbered": {
   "flags": [],
   "refused": [],
   "tripwire": []
