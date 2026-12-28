@@ -7664,15 +7664,33 @@ def _tid(n: int) -> str:
     return f"TD-{n:03d}"
 
 
+def _directory_heading_nums(text: str, names: frozenset[str]) -> set[int]:
+    """The numbers a directory ledger's text holds in its headings (v4.3): those under one of ``names``, outside
+    fenced code. A heading in a fence counts where the next line that is not blank is a header line, as an entry's
+    is: the texts may be joined, so a fence an entry never closes takes in the entries after it."""
+    lines = [ln.rstrip("\r") for ln in text.split("\n")]
+    fenced = _fenced(lines)
+    out: set[int] = set()
+    for i, line in enumerate(lines):
+        m = HEADING_RE.match(line)
+        if not m or _prefix_of(m.group(1)) not in names:
+            continue
+        if i not in fenced or FIELD_RE.match(next((ln for ln in lines[i + 1:] if ln.strip()), "")):
+            out.add(int(m.group(2)))
+    return out
+
+
 def ids_held(files: Mapping[str, str]) -> set[int]:
     """Every id the files of a ledger and its archive hold (v2.4, SPEC *The next id*), as numbers: each
     file's headings outside HTML comments, each entry file's name (``TD-NNN.md``, its path's last part)
     and, in a one-file ledger alone, its table rows. ``files`` maps a path to its text, in either layout; it
     is a directory ledger when any of the texts declares ``Ledgerboard: 2`` or higher, whatever its path
-    (v4.3). Refused when a file declares a newer major of the format than this module reads: its ids cannot
+    (v4.3). A directory's headings count under its own prefixes alone, which any of the texts or a
+    ``prefixed()`` scope gives, and not in fenced code (``_directory_heading_nums()``). Refused when a file declares a newer major of the format than this module reads: its ids cannot
     be judged."""
     out: set[int] = set()
     directory = any(format_major(t or "") >= 2 for t in files.values())  # a directory stores no summary table
+    names = _NAMES.get().union(*(prefixes(t or "") for t in files.values()))
     for path, text in files.items():
         text = text or ""
         if format_major(text) > FORMAT_MAJOR:
@@ -7685,9 +7703,10 @@ def ids_held(files: Mapping[str, str]) -> set[int]:
         if m:
             out.add(int(m.group(1)))
         bare = COMMENT_RE.sub("", text)
-        out |= heading_nums(bare)
-        if not directory:
-            out |= {int(r.group(2)) for r in ROW_RE.finditer(bare)}
+        if directory:
+            out |= _directory_heading_nums(bare, names)
+        else:
+            out |= heading_nums(bare) | {int(r.group(2)) for r in ROW_RE.finditer(bare)}
     return out
 
 
