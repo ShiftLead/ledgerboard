@@ -197,6 +197,42 @@ class PutBack(Repo):
         self.put_back(then, head, {**then, name: then[name].replace("ran", "has run")}, also=["notes.md"])
         self.assertEqual(self.read("notes.md"), then["notes.md"])
 
+    def test_a_repos_own_prefix_gets_the_old_number_back(self):  # TD-558
+        then = {
+            **self.THEN,
+            "ledger/README.md": README + "\nPrefix: SL\n",
+            "ledger/SL-001.md": entry("SL-001", owner="person"),
+            "ledger/SL-002.md": entry("SL-002"),
+            "user_attention/2026-01-05-00000001.md": item("Turn the export on.", context="SL-001"),
+            "user_attention/2026-01-06-00000002.md": item("Check the export ran.", context="SL-001",
+                                                          added="2026-01-06"),
+        }
+        del then["ledger/TD-001.md"], then["ledger/TD-002.md"]
+        self.move(then, "SL-011")
+        waiting = "ledger/unnumbered/2026-01-10-0000abcd.md"
+        text = entry("SL-009", gate="**Blocked by:** SL-001\n").replace("## SL-009: Entry 009", "## Waits on the export")
+        (self.work / waiting).parent.mkdir()
+        (self.work / waiting).write_text(text)
+        (self.work / "ledger/SL-002.md").write_text(entry("SL-002", gate="**Blocked by:** SL-001\n"))
+        self.run_("renumber", "SL-1", "--id", "SL-020", "--ledger", "ledger")
+        head = files(self.work)
+        name = "user_attention/2026-01-06-00000002.md"
+        self.put_back(then, head, {**then, name: then[name].replace("ran", "has run")})
+        for path in (waiting, "ledger/SL-002.md"):
+            self.assertIn("**Blocked by:** SL-020", head[path], path)
+            self.assertEqual(self.read(path), head[path].replace("SL-020", "SL-001"), path)
+
+    def test_a_file_named_as_one_with_no_number_outside_unnumbered_is_not_rewritten(self):  # TD-558
+        self.move(self.THEN, "TD-011")
+        self.run_("renumber", "TD-1", "--id", "TD-020", "--ledger", "ledger")
+        stray = "ledger/archive/2026-01-10-0000abcd.md"
+        text = "## Notes on the export\n\n**Blocked by:** TD-020\n"
+        (self.work / stray).parent.mkdir(exist_ok=True)
+        (self.work / stray).write_text(text)
+        name = "user_attention/2026-01-06-00000002.md"
+        self.put_back(self.THEN, files(self.work), {**self.THEN, name: self.THEN[name].replace("ran", "has run")})
+        self.assertEqual(self.read(stray), text)
+
     def test_a_file_with_no_number_gets_a_renumbered_entrys_old_number_back(self):  # TD-514
         self.move(self.THEN, "TD-011")
         waiting = "ledger/unnumbered/2026-01-10-0000abcd.md"
