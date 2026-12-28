@@ -5,18 +5,25 @@
  "object": "947",
  "team": "lb-grind",
  "flow": null,
- "stage": "review",
- "holder": "ao-ledgerboard-review-job-pr-947",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "audit/tests-2026-12-27",
  "pr": 947,
- "entered_at": "2026-12-28T22:16:33Z",
+ "entered_at": "2026-12-28T22:32:15Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "c8854a64bdd8e6fc872639922054f3ee8eeb02f2",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -26,6 +33,15 @@
    "to": "review",
    "head": "c8854a64bdd8e6fc872639922054f3ee8eeb02f2",
    "at": "2026-12-28T22:16:33Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at c8854a64. Both entries' claims hold: with the named held: paths, lint.py, ruff check, the lint set and the type checker all taken out, every test module and the fixtures still pass at the head, and lint.py's and the cadence check's guards do what TD-543 says. One finding, minor: TD-542's Findings line cites tests/test_boundary.py:370-381, which was right at b582b96a; at this head the test is at 372-383 (TD-543's line numbers were brought up to main, this one was not). The test is also named by its class, Held, so a builder still finds it.",
+   "by": "ao-ledgerboard-review-job-pr-947",
+   "to": "protected-read",
+   "head": "c8854a64bdd8e6fc872639922054f3ee8eeb02f2",
+   "at": "2026-12-28T22:32:15Z"
   }
  ],
  "closed_at": null
