@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-507",
+ "holder": null,
  "branch": "build-td-507",
  "pr": 949,
  "entered_at": "2026-12-28T00:51:50Z",
@@ -14,7 +14,7 @@
  },
  "moves": 4,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -23,6 +23,11 @@
   "review": {
    "head": "083018743853ec1802dca234a16a5422963cb1ab",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "083018743853ec1802dca234a16a5422963cb1ab",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -206,6 +211,47 @@
     "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
    },
    "at": "2026-12-28T00:51:50Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 083018743853ec1802dca234a16a5422963cb1ab (precheck success; main has not moved past its merge base). Done when is met: the gates case for a renumbered entry that lacks a gate Log line fails on main's code and passes here, and SPEC.md states the verdict. Checked by running: the 633 fixtures under LC_ALL=C; test_move, test_prefix and test_docs; the gates cases with each head condition and the preference taken out in turn, each failing its own case; twelve further base and head pairs against main's code, where only the entries that lost a gate line change verdict, on the move too. 1. minor: the PR body still says 'Two gates cases' and the entry's archive line 'two gates cases hold it', where the change adds five, and the body does not say that of several matching old entries the one that held the gates is taken. Refresh the body before the squash; this was the last round's finding and is still open. 2. minor, and the same on main: one old entry can vouch for two new ones. With TD-001 (a decision gate, no sentence) deleted and copied to both TD-007 and TD-008, neither copy is refused and tripwire() flags nothing, though a copy beside an original that stays open is refused. Not this entry's case; worth an entry of its own only if such a copy is thought likely.",
+   "by": "ao-ledgerboard-protected-read-td-507",
+   "to": "merge",
+   "head": "083018743853ec1802dca234a16a5422963cb1ab",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-507",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-28T00:52:43Z",
+    "ended": "2026-12-28T00:55:05Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 123683,
+      "cache_write": 53251,
+      "input": 6,
+      "output": 2943,
+      "turns": 3,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.5096
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5"
+   },
+   "at": "2026-12-28T00:55:05Z"
   }
  ],
  "intent": null,
@@ -244,5 +290,10 @@
  },
  "flow_hash": "27d77be562ce0927a05abb97ca9b614cc7c8ac54c6086be23f15f02f9fc7aad5",
  "last_step": null,
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "083018743853ec1802dca234a16a5422963cb1ab",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
