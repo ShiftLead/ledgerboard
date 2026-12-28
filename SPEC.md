@@ -3554,7 +3554,8 @@ An entry that left its number (a number given, a renumber) is read at the new on
 line of its gates. A gate line it gained with its new number is no bar, to a gate that goes away or to one the pull
 request adds: a gate the entry held under its old number is not added. One that lacks a gate line the old entry had
 is not that entry: the old one's gate is gone, and the new one's is judged as added. Where more than one old entry
-could be it, a pull request's added gates are read against one that held them. A flag or a refusal names an entry with no number yet by its file.
+could be it, a pull request's added gates are read against the one that held the most of this entry's gates, the
+lowest-numbered of equals. A flag or a refusal names an entry with no number yet by its file.
 
 **The person's own road** is a press (**Done…** among them), `ledger.py answer`, or a delegate's answer under the
 base's grant. The write is **made again from the base entry by the writer of that act** (`answer_entry()`, or
