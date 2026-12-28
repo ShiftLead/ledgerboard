@@ -3771,7 +3771,7 @@ def sweep_subject_parts(line: str) -> dict | None:
     return {"day": m.group("day"), "n": int(m.group("n") or 1)}
 
 
-def ask_subject_parts(line: str) -> dict | None:
+def ask_subject_parts(line: str | None) -> dict | None:
     """A tool's question's commit subject read back (v3.6, SPEC *Edits*): ``{tool, person, id, session}``, each part
     as written (``n/a`` too), or None for any other line."""
     m = ASK_SUBJECT_RE.fullmatch(line) if isinstance(line, str) else None
