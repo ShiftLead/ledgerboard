@@ -2,22 +2,29 @@
  "id": "TD-548",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-548",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-548",
  "pr": 993,
- "entered_at": "2026-12-29T19:15:58Z",
+ "entered_at": "2026-12-29T19:23:55Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:changes-wanted": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "00b9a66c0acb92b1c86c01b36af810b63ff5a318",
+   "stage": "review",
+   "outcome": "changes-wanted"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d"
    },
    "at": "2026-12-29T19:15:58Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Read at 00b9a66c. The code does what TD-548 asks; one thing must change before it can merge. 1. build-changing: SPEC.md. #992 (TD-570), merged after this branch was cut, made SPEC.md an index and moved its text to docs/spec/. The pull request conflicts with main there, and both of its spec passages edit text that SPEC.md no longer holds. Rebase on origin/main, keep main's SPEC.md as it is, and put the passages where their text now lives: \"The summary table\" in docs/spec/ledger.md (line 488), and the \"v4.3 reads no table row as a summary row\" note in docs/spec/versions-v4.md, between the TD-541 and TD-555 notes (lines 548 and 552). The wording itself is right and needs no change. 2. minor: fixtures/run.py. The list at its top describes the sibling ledger/table_priority.md but not the new ledger/directory_table.md. Add a line for it. Checked: pickable() and rows() on one text, undeclared and declaring 1, 2 and 4: a row gives a priority only in the first two; ids_held() keeps its reading in both layouts. No other reader of ROW_RE is left. The new tests pass under LC_ALL=C, and all 635 fixtures pass. With the directory rule removed, the new directory test and the directory_table fixture fail; with the one-file reading removed, the new one-file test and table_priority fail, among others.",
+   "by": "ao-ledgerboard-review-td-548",
+   "to": "build",
+   "head": "00b9a66c0acb92b1c86c01b36af810b63ff5a318",
+   "findings": {
+    "all": 2,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-548",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-29T19:17:05Z",
+    "ended": "2026-12-29T19:23:55Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 677618,
+      "cache_write": 69061,
+      "input": 22,
+      "output": 7167,
+      "turns": 10,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.8314
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d"
+   },
+   "at": "2026-12-29T19:23:55Z"
   }
  ],
  "intent": null,
