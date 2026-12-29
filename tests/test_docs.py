@@ -1,7 +1,7 @@
 """This repo's own documents. The design plans' links to the ledger open a tracked file: archiving an entry
 moves its file, and `ledger.py archive` names each link to it from outside the ledger and leaves it to the
 author (TD-206). And `People:` is written once, in the ledger's README (TD-544). The front page
-sends a reader to the boundary's exceptions (TD-508)."""
+sends a reader to the boundary's exceptions (TD-508). *The next id* names no function the package lacks (TD-564)."""
 
 import os.path
 import re
@@ -59,6 +59,14 @@ class PeopleLine(unittest.TestCase):
         board = (ROOT / "docs" / "user_attention" / "README.md").read_text(encoding="utf-8")
         self.assertTrue(ledgerboard.ledger_people(ledger))
         self.assertIsNone(ledgerboard.ledger_people(board))  # reads a README's preamble, the board's too
+
+
+class NextIdPage(unittest.TestCase):
+    def test_each_function_it_names_is_the_packages(self):
+        page = (ROOT / "docs" / "spec" / "next-id.md").read_text(encoding="utf-8")
+        named = set(re.findall(r"`([a-z_]\w*)\([^`]*\)`", page))
+        self.assertIn("ids_held", named)
+        self.assertEqual({n for n in named if not hasattr(ledgerboard, n)}, set())
 
 
 class FrontPage(unittest.TestCase):
