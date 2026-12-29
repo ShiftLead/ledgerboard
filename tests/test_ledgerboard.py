@@ -298,6 +298,28 @@ def _order(ledger, rank_text=None, **kw):
     return [e["id"] for e in L.pickable(ledger, "", rank_text=rank_text, **kw, today=TODAY)["entries"]]
 
 
+class SummaryTable(unittest.TestCase):  # TD-548: a table of data in a directory ledger is no summary table
+    BODIES = ("## TD-001: one\n\n**Status:** Open\n\n"
+              "## TD-002: two\n\n**Priority:** Medium\n**Status:** Open\n\n")
+    ROW = "| TD-001 | row | High |\n"
+
+    def test_a_directory_ledger_takes_nothing_from_a_row(self):
+        for major in (2, 4):
+            with self.subTest(major=major):
+                head = f"# Ledger\n\nLedgerboard: {major}\n\n"
+                bare = L.pickable(head + self.BODIES, "", today=TODAY)
+                tabled = L.pickable(head + self.BODIES + self.ROW, "", today=TODAY)
+                self.assertEqual(tabled, bare)  # priority, pick order and flags
+                self.assertEqual([e["id"] for e in tabled["pickable"]], ["TD-002", "TD-001"])
+                self.assertEqual(L.rows(head + self.BODIES + self.ROW), [])
+
+    def test_a_one_file_ledger_takes_the_rows_priority(self):
+        led = self.BODIES + self.ROW
+        self.assertEqual(_order(led), ["TD-001", "TD-002"])
+        self.assertEqual(L.pickable(led, "", today=TODAY)["pickable"][0]["priority"], "High")
+        self.assertEqual(L.rows(led), [{"id": "TD-001", "title": "row", "priority": "High"}])
+
+
 class Rank(unittest.TestCase):
     def test_no_rank_file_is_priority_type_then_id(self):
         # TD-002 (Low) is TD-003's prerequisite: their card sits at TD-003's Medium key, ahead of TD-004
