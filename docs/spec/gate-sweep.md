@@ -1,10 +1,10 @@
 **The gate sweep** (v2.4) is what a host's periodic sweep of one repo's ledger does, decided here and nowhere else;
 the host gathers the inputs (the boards it reads, its event checks' outcomes) and writes the outputs. It keeps no
 state: the boards, their archives and the ledger's Log are its state, so running it again over its own writes files
-and closes nothing. A board is `(origin_url, basename, board)`, `board` a `Board` read whole (*Reading a board*; v3.0, where v2.x took
-the board's and its archive's texts), named by its origin's `origin_key`,
-else by its basename; **this repo's own board** is the one whose `origin_path` is `repo` (else whose basename is).
-On it a bare `TD-n` names this repo's entry; on any board, `<repo>#TD-n` with `repo` (compared case-insensitively).
+and closes nothing. A board is `(origin_url, basename, board)`, `board` a `Board` read whole (*Reading a board*; v3.0),
+named by its origin's `origin_key`, else by its basename; **this repo's own board** is the one whose `origin_path` is
+`repo` (else whose basename is). On it a bare `TD-n` names this repo's entry; on any board, `<repo>#TD-n` with `repo`
+(compared case-insensitively).
 
 `covers(entry_text, gate, boards, repo)` returns `[(board, item, state)]`: each `decide` item whose Context names
 the entry and the gate, or the entry's parent (its `Part of`) with the gate and the entry among its `Parts:`, with
@@ -18,7 +18,7 @@ answer here: the item's state is `open`, or `closed`, as with no `Decided:`, and
 it so. Open, it covers its gate still, and closes once the gate is gone as an unanswered question does, being no work
 order; closed, it opens no `reask_days` window and owes no lift; and it does not satisfy the `; board <repo>` audit.
 Only an item `covers()` finds counts toward a lift by answer on this repo's board (a `gate lifted … answer`
-line with no suffix, or with `; shared board item left open`; v3.6 says so, and no release did otherwise): an
+line with no suffix, or with `; shared board item left open`; v3.6): an
 `act`'s `done` records no answer, and an answer on a `decide` naming several entries, or the entry with no gate,
 is not counted for any of them. A lift resting on such an item is an override (`lift_gate(…, override=)`),
 which review reads.
@@ -45,7 +45,7 @@ decision the sweep would otherwise ask is in flight (below); one that raises pro
   basename). Its Context is `TD-n decision (<p>)`, written `<repo>#TD-n …` on another repo's board. From v3.3 its
   detail block's context is the entry's `**Context:**` section (*The entry*, *Data fields*; read with HTML comments
   dropped, so the first outside every comment, *The body's shape*), its whitespace collapsed
-  to one line, where the entry has one; else it is the sentence earlier releases wrote, `TD-n (<title>) waits on
+  to one line, where the entry has one; else it is `TD-n (<title>) waits on
   decision (<p>), and no board item asked for it`, with no ` (<title>)` where the title is empty (v4.0). When no board
   lists `<p>`: an `act`, `decision (<p>) on TD-n has no board: …`, on this repo's own board.
   An **answer owing a lift** (v2.7) is an item `covers()` would find for an entry's `decision (<p>)`, closed, whose
@@ -138,9 +138,8 @@ its `Decided:`, not its `Closed:`), and the entry's Log has no `kept waiting` li
 `; board <repo>` audit's `act` is the one exception to that last condition: it is filed whatever `kept waiting` lines
 the Log holds, since such a line says the gate still waits, never that an answer stands behind a lift. An item
 closed with the why `lifted`, whatever its answer, or closed with no answer, opens no window, here and for the
-decision's own item: its question is settled, so a gate added again is asked at once (v4.0; until then an answer
-that does not lift opened one even so). A lifting answer whose lift never happened owes it, and is the `decision
-(<p>)` bullet's (above).
+decision's own item: its question is settled, so a gate added again is asked at once (v4.0). A lifting answer whose lift
+never happened owes it, and is the `decision (<p>)` bullet's (above).
 An item the sweep filed is never rewritten: an entry that gains answers keeps the item already open.
 
 **The close rule.** Of the open items about this repo's entries on any board read, the sweep closes (by id):
@@ -215,15 +214,14 @@ what they mean are the consumer's.
 read at the PR's base or head: the ledger at `docs/ledger/` (v2; a tree with no file under it holds a v1 ledger at
 `docs/technical_debt.md`), and this repo's board at `docs/user_attention/` (v3.0, `BOARD_DIR`), or, in a tree with
 no file under that directory, the v2 board at `docs/user_attention.md` and its archive at
-`docs/user_attention_archive.md` (`BOARD_V2_PATH`, `BOARD_V2_ARCHIVE_PATH`, until v3.0 `BOARD_PATH` and
-`BOARD_ARCHIVE_PATH`); the board is what `load_board()` over the tree reads at `BOARD_DIR` when the tree holds a
-file under it, else at `BOARD_V2_PATH`, and a stub alone there is no board; the ledger's paths are
-`LEDGER_DIR` and `LEDGER_V1_PATH`. A tree holds the same
-board paths at the base and the head: every file directly in `BOARD_DIR`, and every file under its `archive/` at a
-path the PR's file list names (a moved file's old and new paths both). A verdict judges a PR's board changes from
-the two trees, as the paths added, removed and changed in text, never from how the forge reports a move. Each
-verdict names what it finds as `(kind, text)` pairs; `repo` is as for the sweep. The consumer fetches the trees,
-the file list, the commits and the dates from the forge, and acts on the verdict.
+`docs/user_attention_archive.md` (`BOARD_V2_PATH`, `BOARD_V2_ARCHIVE_PATH`); the board is what `load_board()` over the
+tree reads at `BOARD_DIR` when the tree holds a file under it, else at `BOARD_V2_PATH`, and a stub alone there is no
+board; the ledger's paths are `LEDGER_DIR` and `LEDGER_V1_PATH`. A tree holds the same board paths at the base and the
+head: every file directly in `BOARD_DIR`, and every file under its `archive/` at a path the PR's file list names (a
+moved file's old and new paths both). A verdict judges a PR's board changes from the two trees, as the paths added,
+removed and changed in text, never from how the forge reports a move. Each verdict names what it finds as `(kind, text)`
+pairs; `repo` is as for the sweep. The consumer fetches the trees, the file list, the commits and the dates from the
+forge, and acts on the verdict.
 
 **A repointed file** (v4.0). A close points each link to the item at its archived path (*The board as a
 directory*, *A link to a closed item*), so the two lift verdicts, `lift_pr_verdict()` and

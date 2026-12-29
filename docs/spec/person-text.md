@@ -140,19 +140,18 @@ item (`None`, a board with no such line, reads as no names), and the caller's fo
   is the writer's refusal before the check, as `item_file()`'s. Each of these writer's refusals (the bold-run line,
   and an `act`'s lead line below) comes before the check and stands alone: the writer gives that line and runs
   neither call, so the session rewrites the text's shape first. The lead is the board's headline,
-  so it must stand as the question by itself; reading the lead and tail as one sentence was weighed and
-  rejected, since a person scanning headlines would meet *Merge the PR* with no question in it. First,
+  so it must stand as the question by itself. First,
   `person_text_problems(<lead, else the whole text>, <its answers>, <context>, question=True, people=, actors=,
   default=)`, the context being the tail, then the detail block's parts `context`, `caveats` and `recommended`
   and its `otherwise` text, as the writer is given them (the `recommended` before the writer adds the default's
   label and ` — `), joined by blank lines in that order; never the item's `Context:` field, which names a gate.
-  A text with no lead and no non-blank first bold run (a blank first run reads as none, *The bold head*) is read whole, so a second sentence there is refused and belongs in the detail block; a
-  lead is the whole question, so *\*\*Merge the PR\*\* now?* is refused (its lead has no `?`). Second, the
-  detail block's `question`, `person_text_problems(<question>, question=True, people=, actors=)` with the same
-  `people` and `actors`. The writer lists the first call's problems, then the second's, each line after the
-  name of the text it came from (`item: `, or `item (the bold part): ` when a lead was split off; `detail question: `; a rule-4 line after
-  `context: `), so a session
-  sees which to rewrite.
+  A text with no lead and no non-blank first bold run (a blank first run reads as none, *The bold head*) is read
+  whole, so a second sentence there is refused and belongs in the detail block; a lead is the whole question, so
+  *\*\*Merge the PR\*\* now?* is refused (its lead has no `?`). Second, the detail block's `question`,
+  `person_text_problems(<question>, question=True, people=, actors=)` with the same `people` and `actors`. The
+  writer lists the first call's problems, then the second's, each line after the name of the text it came from
+  (`item: `, or `item (the bold part): ` when a lead was split off; `detail question: `; a rule-4 line after
+  `context: `), so a session sees which to rewrite.
 - **an `act` item**: as a `decide`'s first call with no answers and `question=False`, its lead the sentence and its tail context. An
   `act` whose text opens with no lead is refused by the writer, with the line *an act item leads with its task in
   bold* (a writer's refusal, not a `PersonTextProblem`; for an `act` this line is the one given, not the
@@ -160,8 +159,7 @@ item (`None`, a board with no such line, reads as no names), and the caller's fo
   no lead and is refused; *Should I merge \*\*#42\*\*?*, a `decide`, has no lead and is refused for its bold
   run, and *Should I merge #42?* is read whole. An `act`'s detail `question`, where it has one, is read by the
   `decide`'s second call (`question=True`, the same `people` and `actors`), its lines after `detail question: `.
-- **a `look`, `watch` or `fyi` item, or one with no kind**: not checked (the source checks a `decide` and an
-  `act` alone).
+- **a `look`, `watch` or `fyi` item, or one with no kind**: not checked.
 
   A detail block part whose value is a list is read as its first string and its nested bullets' strings, one per
   line.

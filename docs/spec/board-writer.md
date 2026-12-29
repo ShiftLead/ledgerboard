@@ -77,27 +77,21 @@ they are. Its actions:
   or neither: the entries `decide_lift()` changes, from their texts as they stand, each listed id the ledger's
   `archive/` holds passed in `archived` (as its heading spells it), never as a text (v2.6) (its `People:` and
   `Answered by:` checks, and the ledger writer's refusal, *The ledger writer*), and the item file `edit_item(…, "decide", label,
-  by, today, close=closes(item, label, entries after))`, moved when it closes — so a lifting answer closes the item when nothing listed
-  still carries the gate, a waiting-only one closes it and logs `kept waiting`, and a work order leaves it open.
-  The board's date is the local clock's and the ledger's the UTC clock's, unless `--today` gives both. Without a
-  ledger it is refused. **`--board-only`** writes the board half alone, `closes()` reading the ledger as it
-  stands: the `set by=` route, whose `set` has lifted the gate already, so nothing is lifted twice. A lifting
-  answer writes the item only when it closes it; while a listed entry still carries the gate (a part of a
-  shared item, or a Context entry nothing has lifted) it writes nothing, exit 0, and reports `left_open`, those ids
-  as the item spells them, in its order (v2.7). The item stays open and unanswered, still asking the person for the
-  entries left, and the person's answer is the Log's `; shared board item left open` line. In every mode, `--json`
-  and `--plan` among them, it prints `left open: <ids> still carry <gate>` on stderr, and `--plan`'s JSON carries
-  `left_open` beside its empty `changes`. Any other answer writes as without it.
-  An item whose Context names another repo's entry (`<repo>#TD-n`) is answered on the board alone, after the same
-  `People:` and `Answered by:` checks, and closed per `closes()`. Where the Context names that entry and one gate, a
-  lifting answer or a work order leaves it decided but open, the lift being a tool PR in that repo, and a
-  waiting-only one closes it (`kept waiting`); with no one gate, it stays decided but open on any answer.
-  `--ledger` and `--board-only` are refused there, since it has no ledger half here (TD-188): after `who_answered()`,
-  which every `decide` runs before its ledger half, so a `--by` it refuses is refused as that, and before the checks
-  of the gate's person against `People:` and of who answers under `Answered by:`.
-  Any other item whose Context names a gate, but not exactly one entry and one gate, is answered on the board alone,
-  closed per `closes()`: with exactly one gate, a waiting-only answer closes it and any other leaves it decided but
-  open; with two or more, it stays decided but open on any answer. `--ledger` and `--board-only` on any item but a lift's
+  by, today, close=closes(item, label, entries after))`, moved when it closes (*Closing on the answer*). The board's
+  date is the local clock's and the ledger's the UTC clock's, unless `--today` gives both. Without a ledger it is
+  refused. **`--board-only`** writes the board half alone, `closes()` reading the ledger as it stands: the `set by=`
+  route, whose `set` has lifted the gate already, so nothing is lifted twice. A lifting answer writes the item only when
+  it closes it; while a listed entry still carries the gate (a part of a shared item, or a Context entry nothing has
+  lifted) it writes nothing, exit 0, and reports `left_open`, those ids as the item spells them, in its order (v2.7).
+  The item stays open and unanswered, still asking the person for the entries left, and the person's answer is the Log's
+  `; shared board item left open` line. In every mode, `--json` and `--plan` among them, it prints `left open: <ids>
+  still carry <gate>` on stderr, and `--plan`'s JSON carries `left_open` beside its empty `changes`. Any other answer
+  writes as without it. An item whose Context names another repo's entry (`<repo>#TD-n`) is answered on the board alone,
+  after the same `People:` and `Answered by:` checks, and closed per `closes()`. `--ledger` and `--board-only` are
+  refused there, since it has no ledger half here (TD-188): after `who_answered()`, which every `decide` runs before its
+  ledger half, so a `--by` it refuses is refused as that, and before the checks of the gate's person against `People:`
+  and of who answers under `Answered by:`. Any other item whose Context names a gate, but not exactly one entry and one
+  gate, is answered on the board alone, closed per `closes()`. `--ledger` and `--board-only` on any item but a lift's
   are a refusal;
 - **`fmt`** — `canonical_item_file()` of every open item file (each `*.md` file directly in the board's directory
   but `README.md`; archived files, other names and subdirectories untouched, and an `*.md` file whose name is no
@@ -121,16 +115,16 @@ they are. Its actions:
   <name>]`, `respace()` of the rank file against that ledger (a file or a v2 directory), which sets and drops
   nothing itself.
 
-A write to a v2 board is refused (*split first*); `list` and `show` read one (v3.0). A write needs a v3 board: a
-missing board, a directory with no `README.md`, one whose `README.md` declares another major or none, and a v2
-board are refused before anything is written, `<board>: not a v3 board: <why>`, the README's own `Ledgerboard:`
-line read, never the stub's; a v2 board's reads `not a v3 board: a v2 board (split first: board.py split)`; `list` and `show` refuse only a missing board; `board.py` creates no board, and a
-close whose archived file exists is refused (v3.0). `--id` is required by the five edits; `--hidden` is `show`'s;
-`show` prints text only, so `--json` and `--plan` with it are usage errors (v3.0). Every action resolves a stub
-as `load_board()` does: given the stub's path as `--board`, `add` and the five edits write into the directory
-beside it (v3.0). `--board` is read as a normalised path, so a trailing `/` names the same board, and `ledger/`
-beside it is the same directory (v3.0); the board's parent is read through `..`, so `--board .` from inside the
-board's directory finds the same `ledger/` its full path does (v4.0).
+A write needs a v3 board (v3.0): a missing board, a directory with no `README.md`, one whose `README.md` declares
+another major or none, and a v2 board are refused before anything is written, `<board>: not a v3 board: <why>`, the
+README's own `Ledgerboard:` line read, never the stub's; a v2 board's reads `not a v3 board: a v2 board (split first:
+board.py split)`; `list` and `show` refuse only a missing board; `board.py` creates no board, and a close whose archived
+file exists is refused (v3.0). `--id` is required by the five edits; `--hidden` is `show`'s; `show` prints text only, so
+`--json` and `--plan` with it are usage errors (v3.0). Every action resolves a stub as `load_board()` does: given the
+stub's path as `--board`, `add` and the five edits write into the directory beside it (v3.0). `--board` is read as a
+normalised path, so a trailing `/` names the same board, and `ledger/` beside it is the same directory (v3.0); the
+board's parent is read through `..`, so `--board .` from inside the board's directory finds the same `ledger/` its full
+path does (v4.0).
 
 Each write prints the commit subject the module gives (`subject()` with `append` for an add, the edit's,
 `queue_subject()`; a board write's names the item's `id`) and the paths it changed, or one JSON object with

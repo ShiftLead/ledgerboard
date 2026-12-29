@@ -30,3 +30,4 @@ each stays under 60,000 bytes, so that a session can read it whole.
 - [`docs/spec/versions.md`](docs/spec/versions.md): **Versions**, v1 to v3.6: what each release adds and what a consumer does when it takes it.
 - [`docs/spec/versions-v4.md`](docs/spec/versions-v4.md): *Versions*, continued: v4.0 and later.
 - [`docs/spec/grammar.md`](docs/spec/grammar.md): **Appendix: grammar**, informative (the fixtures are the authority).
+- [`docs/spec/history.md`](docs/spec/history.md): **How rules came to be**: what earlier releases did and why a rule was chosen; no rule is stated there.

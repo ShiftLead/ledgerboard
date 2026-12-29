@@ -1,8 +1,7 @@
 ## The board as a directory (v3.0)
 
-A v2 board is one file that every new item is written into at one place, so two changes that each add an item
-conflict, and an item's identity is its text (*The item key*). **A v3 board is a directory** (by convention
-`docs/user_attention/`) with one file per item, named by the item's id:
+A v2 board is one file, and an item's identity is its text (*The item key*). **A v3 board is a directory** (by
+convention `docs/user_attention/`) with one file per item, named by the item's id:
 
 ```
 docs/user_attention/
@@ -17,8 +16,8 @@ docs/user_attention/
   line. Every line of it is preamble.
 - **An open item** is a file `<id>.md` directly in the directory; **a closed one** is `archive/<YYYY-MM>/<id>.md`,
   `<YYYY-MM>` its `Closed:` date's month (`item_path(id, closed=None)`, `closed` that date). Any other file is not
-  an item. That is where a writer files each; a reader also reads a file left outside `archive/` with a `Closed:`
-  in its form as closed (*Reading a board* states when an item is closed; rule 15 names it). Closing an item moves its file in the same write; nothing else moves one, and none is deleted.
+  an item. That is where a writer files each (*Reading a board* states when a reader reads an item as closed).
+  Closing an item moves its file in the same write; nothing else moves one, and none is deleted.
 - **A closed item's links** (v4.0) name the same paths from `archive/<YYYY-MM>/` as they did from the board's
   directory: the move rewrites the item's relative links as the ledger writer's move rewrites an entry's
   (`relink()`, *The ledger writer*: inline links and images, `](path)` or `](<path>)` with any title, and reference
@@ -141,21 +140,21 @@ the directory; on an empty `Board`, the path that was missing).
   the last v2.x release has it (`parse_board()`), whatever fields it reads filling the `BoardItem` fields of the
   same name (its `context` read with its reply tails taken out, `reply_span()`, as the gate reads it), but for
   twins: an open line sharing its id with a closed line on the board or in its archive is closed, and the closed
-  line is the item (v3.0; v2.x matched twins within one file, by `item_key()`). Two open lines of one id, or two
-  closed ones, are both read, each an item with that id, and named in `problems` (rule 10); `to_close` names the id
-  once, and a closer of the board closes every open line of it. An item read from a line has as its id the line's
-  date, a hyphen, and `key_id()` of its key: `item_key()` of `- [ ] ` and the line's text after its tick (its
-  indent, tick and the whitespace after the tick dropped), trimmed. So it reads with the id its split file gets, a
-  closed line with its open twin's, and a consumer that persisted a hash of that key finds it in the id
-  (`key_id()`, *The item id*). A line with no readable date has id None, which equals no id, None included: such a
-  line is matched, for the twin rule and rule 10, by `item_key()` of its line (its indent kept, as v2.x matched
-  twins) with the other undated lines, never with a dated line's id, and no by-id read or write names it
+  line is the item (v3.0). Two open lines of one id, or two closed ones, are both read, each an item with that id, and
+  named in `problems` (rule 10); `to_close` names the id once, and a closer of the board closes every open line of it.
+  An item read from a line has as its id the line's date, a hyphen, and `key_id()` of its key: `item_key()` of `- [ ] `
+  and the line's text after its tick (its indent, tick and the whitespace after the tick dropped), trimmed. So it reads
+  with the id its split file gets, a closed line with its open twin's, and a consumer that persisted a hash of that key
+  finds it in the id (`key_id()`, *The item id*). A line with no readable date has id None, which equals no id, None
+  included: such a line is matched, for the twin rule and rule 10, by `item_key()` of its line (its indent kept, as v2.x
+  matched twins) with the other undated lines, never with a dated line's id, and no by-id read or write names it
   (`to_close`, *The gate sweep*). Its `BoardItem` carries every field a v3 item does that the line holds, its words
   (`item_words()`: every piece of the line after its prefix outside the spans its fields and replies are read
   from, a field's span with the `.` ending it, joined by one space) as `words` and the line as `raw`; a closed
   line's `raw`, `closed`, `fields`, `words` and `context` are read from the `- [x]` line as written, its `Closed:`
-  among them (*A closed item*), and a closed line with no readable `Closed:` date (one whose date is no day, one
-  with no `Closed:`, or one whose `Closed:` holds no date, as `Closed: soon.`, which stays in its words) has
+  among them (*A closed item*), and a closed line with no readable `Closed:` date (one whose date is no day, its
+  `Closed` kept as written in its fields, one with no `Closed:`, or one whose `Closed:` holds no date, as
+  `Closed: soon.`, which stays in its words) has
   `closed` `(None, None)`. The line's date, which gives its `added` and its id's date, is the date the line's text
   after its tick, trimmed, opens with, after at most one word of ASCII letters and whitespace
   (`^(?:[A-Za-z]+\s+)?(\d{4}-\d{2}-\d{2})\b`), when it is a day of the calendar; its kind is that word only when
@@ -239,8 +238,7 @@ the directory; on an empty `Board`, the path that was missing).
       `Kind`, `Hide until`, `Parts`, `Doer` or `Scope` not in its form: read as the field absent, a `Kind` outside the five
       as a to-do, shown; a `Doer` that reads but is spelled with more than one space, or a tab, after `team`:
       read; a `Kind` in the wrong case: read as that kind; a `Due` on an `fyi`: read as `fyi_due`; a field its
-      kind does not take (`Parts` or `Lifts` on any kind but `decide`, `Doer` on any kind but `act`, `Scope` on any
-      kind but `decide`, `Answers` on a kind that takes none): read as written, as on a v2 line.
+      kind does not take (*The item file*): read as written, as on a v2 line.
   15. `board_dir_problems() only`: a `Closed:` in its form on a file outside `archive/`: read as closed.
   16. `board_dir_problems() only`: an archived file in a month that is not its `Closed:` date's: read as closed.
 - **The readers take the `Board`**: `needs_you()`, `covers()`, `sweep()`, `board_problems()` and the merge gate's
@@ -261,10 +259,9 @@ the directory; on an empty `Board`, the path that was missing).
   context it is given and `item_file_problem()` faults none), or `null` for an item with none; `refs`, as before, the refs of `context` (*The board*,
   `Context:`), so a v2 item's never one read from a reply; `closed`, `{"date": "YYYY-MM-DD", "why": <string> |
   null}` (both `null` for an archived file with no `Closed:` in its form, and for a v2 closed line with no readable
-  `Closed:` date: one whose date is no day, its `Closed` kept as written in its fields, or one with no `Closed:` at
-  all, or one whose `Closed:` holds no date, that `Closed:` staying in its words), or `null` when the item is open;
-  `decided`, as before, `{"text": <label>, "date": "YYYY-MM-DD"}` or `null`, `decided_by` beside it; and `doer`,
-  `{"kind": "repo" | "team", "name": <string>, "text": <string>}` (`text` the value as written) or `null`.
+  `Closed:` date, above), or `null` when the item is open; `decided`, as before, `{"text": <label>, "date":
+  "YYYY-MM-DD"}` or `null`, `decided_by` beside it; and `doer`, `{"kind": "repo" | "team", "name": <string>, "text":
+  <string>}` (`text` the value as written) or `null`.
 - **Two reads of one board compared** (a v2 board and its split): records keyed by `id`, `path` and `line` left
   out; `covers()`, `to_close` and `lifts` as lists sorted by id; `needs_you()`'s rows by tie group (each run of
   one class and one `days`), each group as a set and the groups in order. So compared, a v2 board and its split
@@ -281,8 +278,8 @@ shape a v2 board holds and v2 reads is carried as v2 reads it and read alike by 
 form or on a kind that does not take it, a `Doer` spelled as the writer would not, a `Kind` in the wrong case and
 a `Due` on an `fyi` are named by `board_dir_problems()` and listed by `split_board_notes()`, for the caller to fix
 on the directory; any other shape (a `decide` with no `Answers`, a `look` whose answers are not the fixed pair, an
-unreadable `Due`, reported as `due_error`) is carried silently, as a v2 board holds it, since the gate judges an
-item only when it is added.
+unreadable `Due` on any kind but `fyi`, reported as `due_error` and named by no rule) is carried silently, as a
+v2 board holds it, since the gate judges an item only when it is added.
 - Every line of one id across the board and the archive, with its detail block, is one item, closed when one of
   its lines is; it becomes `<id>.md`, or `archive/<YYYY-MM>/<id>.md` when closed, its id the v2 item's. Of twins,
   the closed line and its detail block give every field and the body. Its fields are what the v2 reader reads,
@@ -332,9 +329,7 @@ item only when it is added.
   does not read back as the same items (open and closed, at one date, compared as *Reading a board* compares two
   reads) with the same `People:`, `Answered by:`, `Delegates:` and (v4.0) `Not answers:` (a relative link in one of those lines, moved one
   directory up, reads differently), or that `board_dir_problems()` flags under any rule but the one that names a field not in its form or
-  on the wrong kind. A field on a kind that does not take it, a `Doer` spelled as the writer would not and a
-  `Due` on an `fyi` are carried and named; an unreadable `Due` on any other kind is carried and reported as
-  `due_error`, as on a v2 line, and named by no rule.
+  on the wrong kind.
 - `board_stub(title, name)` is what `board.py split` leaves at the v2 path: `# <title>`, a blank line,
   `Ledgerboard: 3`, a blank line, and `This board is the directory [<name>/](<name>/), one file per item
   (ledgerboard v3.0).` A v2.x reader that checks the version refuses it, a v2.x writer refuses it unread, and

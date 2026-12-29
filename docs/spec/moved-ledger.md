@@ -59,9 +59,8 @@ moved=True)`), a note below it.
 **What stands on a gate.** An answer **stands** on a gate where, of its `gate added`, `asked again` and `answered`
 lines, the newest in the Log's order is `answered`. A `kept waiting` line after it leaves it standing, but for one
 after **Not clear** — that answer, or a `Not answers:` text — which it settles, since it asked for other words and
-answered nothing. `answer_standing(entry_text, gate, not_answers)` gives it, read on a gate the entry carries. A
-standing answer reads `answered` while its date is under `ANSWERED_DAYS` (3) days old, in UTC days, and `returned`
-from the third day; both outrank a blocker in flight. The states themselves are *What waits on a person*'s.
+answered nothing. `answer_standing(entry_text, gate, not_answers)` gives it, read on a gate the entry carries. The
+states a gate reads are *What waits on a person*'s.
 
 **The flags** of a moved ledger, each on an open entry, ℹ on a standing one and, but the last, an error on one the
 edit changed:

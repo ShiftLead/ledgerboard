@@ -121,8 +121,7 @@ or nothing where that day has come. An answer given on or after the entry's *Not
 a *Not yet* of the item's writes the field only where it is not older than the entry's last. A reply or a decision by
 anyone else, on `People:` or not, is a note. So is each line of an item's Log that is no reply (no name before its
 words, or a second line of one), comments aside: *on the board's Log: <line>*. A `Hide until:` is not carried over: a note says *the board hid this until
-<date>*. A gate the move writes is logged `gate added` on the day its item was added. Each entry an item went onto
-logs `moved from board item <id>`.
+<date>*. A gate the move writes is logged `gate added` on the day its item was added.
 
 **Every entry an item is closed onto logs `moved from board item <id>`**, one filed for it among them, even where
 the entry already had all the item had and nothing else on it changes. An item closed as answered (`lifted`) or as a
@@ -362,7 +361,7 @@ and is not, unless the entry it was parted from still carries it at the head: th
 A gate is taken by one part only: of the parts of one entry that hold it, the one with the lowest number. Each further
 one holds a copy, judged as added.
 
-**What it may not leave** is refused by `uncovered_decisions()`, its subject and `boards` read by nothing:
+**What it may not leave** is refused by `uncovered_decisions()`:
 
 | Kind | Where |
 |---|---|

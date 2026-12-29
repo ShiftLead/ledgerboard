@@ -81,7 +81,7 @@ written file.
 
 **The header block** is the entry's fields: the lines after the heading's blank lines, up to the
 next blank line. Each `**Name:** value` line there is one field, on one line. **A repeated field**
-(v4.0: before, its first line won, blank or not): a line with an empty value is passed over for one that says
+(v4.0): a line with an empty value is passed over for one that says
 something; `Blocked by` is then every line's items together, a value written twice read once, so each line's blocker
 holds the entry, and where one of those header lines is blank, the `Blocked by` lines below the header that say
 something hold it too, flagged `below-header`: a blank line says the header may not be the whole of it. Any other
@@ -93,16 +93,14 @@ one, so the Kelvin sign is a `k`, and a dotless `ı`, a dotted `İ` or a long `�
 comment. The format's own fields: `Priority` (High, Medium, Low), `Type` (debt — the default — or
 feature), `Added`, `Status`, `Blocked by`, `Location` (a body section from v2.7: *Retired words*), `Part of` (v2.1), `Escaped from` and `Id take` (v2.2), `Tracker` (v4.0). A
 `Priority`, `Type`, `Blocked by` or `Part of` written below the header block, its name in any spelling the header
-takes (v4.0: before, only the exact one), is still read where the header lacks that field, and flagged
+takes (v4.0), is still read where the header lacks that field, and flagged
 (ℹ `below-header`). Such a line is one field on one line, read as a header line is: its whole value, a `Priority`
 by its first word as `first_word()` takes it. A `Status` is read there only under a heading with no title (below).
 **A blank one of these four there, or a blank `Status` under such a heading**, one with an empty value, takes
 nothing from the text after it and is never the field: where the header lacks the field and no other line below says
 something, the entry has no such field, and the line is a misplaced section (ℹ `misplaced-name`), which no edit
-refuses (v4.0: before, a blank `Type`, `Blocked by` or `Part of` there was the field, empty, flagged
-`below-header`, and every edit refused the entry; a `Priority` there was only a leading run of word characters, which a blank line
-took from the next paragraph). A header line with an empty value (`**Blocked by:**` left blank, or holding only a comment) lacks
-its field wherever a line below says something (v4.0: before, the blank line won and hid it); where none does, the
+refuses (v4.0). A header line with an empty value (`**Blocked by:**` left blank, or holding only a comment) lacks
+its field wherever a line below says something (v4.0); where none does, the
 blank line is the field and one below is a misplaced section. **For `Priority`, `Type`, `Part of` and `Status`** (v4.0), where one
 line of the name is read, a value of whitespace alone, a no-break space among it, is empty: below the header such a
 line is passed over for a later one that says something, a header line holding one lacks its field wherever a line
@@ -168,13 +166,13 @@ entry; `<repo>` as below), then **gates** (v2.4), each one of
   grammar*), compared case-insensitively. The entry carries an `**Ask:**` section saying what the
   person owes: without one, `check()` flags it (`ask-missing`; an error on an entry the edit changed —
   its whole text, as for the Log — ℹ on a standing ledger). From v4.0 it reads the body's sections (*The entry*),
-  HTML comments dropped first, so an `**Ask:**` line in a code fence or glued to the line above it is no Ask; before,
-  it took any line beginning exactly `**Ask:**`. A header `Ask` field counts as one, and an entry whose header
-  block cannot be read has its sections read from the heading down. The converse is flagged too (v3.1): an open entry with
-  an Ask — a body section led `**Ask:**`, or a header `Ask` field — whose `Blocked by` names no decision, and
-  which is not answered, waits on a person that no reader shows (`decision-missing`; an error on an entry the edit
-  changed — its whole text — ℹ on a standing ledger). Here a retired item (`hold`, a role in `decision (…)`) and
-  an item in the old decision form count as a decision, since each has its own flag whose cure writes one; an
+  HTML comments dropped first, so an `**Ask:**` line in a code fence or glued to the line above it is no Ask. A header
+  `Ask` field counts as one, and an entry whose header block cannot be read has its sections read from the heading down.
+  The converse is flagged too (v3.1): an open entry with an Ask — a body section led `**Ask:**`, or a header `Ask` field
+  — whose `Blocked by` names no decision, and which is not answered, waits on a person that no reader shows
+  (`decision-missing`; an error on an entry the edit changed — its whole text — ℹ on a standing ledger). Here a retired
+  item (`hold`, a role in `decision (…)`) and an item in the old decision form count as a decision, since each has its
+  own flag whose cure writes one; an
   `until` or an `event` does not. An entry is **answered** when the last of its Log's `gate added: decision (…)`,
   `gate reassigned:`, `kept waiting: decision (…)` and `gate lifted: decision (…)` lines is a `gate lifted:
   decision (…)`: the Ask stays as the record of the question, as *Lifting is text* keeps an event's section.
@@ -234,9 +232,9 @@ archive, or another repo's entry the reader cannot resolve keeps the block. Each
 `blocked_by` lists what holds it: its open ids, then its gates that hold, then each item that keeps the
 block unread. A written `**Pickable:**` line is only a field.
 
-**The old form** `decision (<who>) <text>` — a decision followed by anything but a comma or the end of the
-line — was read by v2 as a decision by `<who>`. v3.0 does not read it: it is an unreadable item, which keeps the
-block, names no holder, and is an error. Its replacement is `decision (<person>)` with the text in `**Ask:**`.
+**The old form** `decision (<who>) <text>` — a decision followed by anything but a comma or the end of the line — v3.0
+does not read it: it is an unreadable item, which keeps the block, names no holder, and is an error. Its replacement is
+`decision (<person>)` with the text in `**Ask:**`.
 
 **Retired words** (v2.4). A retired word is never reused for a new meaning; the list grows only. v3.0 reads no
 retired field, and no `Blocked by` item in the old decision form, for its old meaning; a retired item in `Blocked
@@ -263,8 +261,8 @@ what replaces each:
   decision is still a decision by its holder;
 - the Status words `Designed`, `Built`, `Partly`, `Live` and `In` (`Open`, the stage in `Kind`), and `Done`,
   `Moved` and `OBE` (`Resolved`, `Superseded` or `Dropped`; on an open entry, archive it or `Open`). From v2.7 a
-  Status outside the closed set is an error (*The closed Status set*), whose text still names a retired word with
-  what replaces it; v2.x's `migrate` mapped each.
+  Status outside the closed set is an error (*The closed Status set*), whose text still names a retired word with what
+  replaces it.
 
 **Events** (v2.4). An `event (<name>)` gate pairs with an **Event section** in the entry's body, which
 says what is waited for and how a host tells it happened:
@@ -409,8 +407,7 @@ tests. This section defines the count over the records a reader yields, and the 
 `Escaped from`, a Context or `Parts:` ref, a Log line): a name, or `/`-separated components
 (`owner/name`, or deeper for a nested group). Each component is ASCII `[A-Za-z0-9_.-]+`, is not `.`
 or `..`, and does not start with `-`; a leading `.` is allowed (`owner/.github`). So an id holds no
-URL, no host and no path traversal. Before v2.4 a repo was one or two components of `[\w.-]+`,
-non-ASCII and `..` among them. In prose (a Context or `Parts:`), a `<repo>#TD-n` is read only at the
+URL, no host and no path traversal. In prose (a Context or `Parts:`), a `<repo>#TD-n` is read only at the
 start, or after whitespace, an ASCII punctuation mark other than `/ . - @ : # _ \ %`, or a dash or
 quote (`— – “ ” ‘ ’ « » …`), and not when its repo's first component is a `TD-n`. After anything else
 (a letter, a digit, a combining mark, a zero-width character) it would be the tail of a longer word,
@@ -479,11 +476,7 @@ part's carries `part_of` (the id as written; ids match by number, `TD-7` is `TD-
     covers a parent archived, or renumbered, ahead of its parts. The parts' own `part-of-archived`
     stays ℹ. The error is never standing, since only the edit made it.
 
-**Pick order** is the rank (below): by card, then within a card by dependency (an entry after what
-it is blocked by and after its parts), then by key. With
-no rank file it is Priority (High, Medium, Low, then anything else), then Type (debt before feature),
-then id order — except that a card moves as one, at its best member's key, so a prerequisite is
-picked before the entries that wait on it.
+**Pick order** is the rank (*The rank*).
 
 **The summary table:** one `| TD-NNN | title | priority | status |` row per entry with a body in
 the ledger, in pick order by intent. An entry with no `Priority` of its own takes its row's. It is a
@@ -504,9 +497,8 @@ Log* lifts notes from, so a bold-led `**Live check held**` is a known word here 
 alone. `Superseded … by <id>` and `Dropped` apply the rules below, and so does a word this reader does not
 know. Every other Status reads as closed and done, which releases the dependents, as before. That covers the
 reader's other Status words, dated or not: `Resolved`, and on an archived entry also `Open` and *Retired
-words*' list (`Designed`, `Built`, `Partly`, `Live`, `In`, `Done`, `Moved`, `OBE`), which v2.7's `migrate`
-maps or stops on. It also covers a Status with no word. A duplicate is `Superseded D by` the original; there
-is no separate word.
+words*' list (`Designed`, `Built`, `Partly`, `Live`, `In`, `Done`, `Moved`, `OBE`). It also covers a Status with no
+word. A duplicate is `Superseded D by` the original; there is no separate word.
 - **A blocker that was superseded** has moved its requirement to its successor. The reader follows the chain
   (A superseded by B, B by C) to its end. The dependent stays blocked while the end is open, or while the
   chain ends in Dropped, in no entry, in a loop, in a `Superseded` with no successor, at another repo's entry
