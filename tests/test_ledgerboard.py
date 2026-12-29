@@ -20,7 +20,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 import ledgerboard as L  # noqa: E402
-from tests.spec_text import spec_text  # noqa: E402
+from tests.spec_text import spec_text  # noqa: E402 the path is set above
 
 TODAY = date(2026, 1, 15)  # the UTC date pickable() and check() take (v2.4)
 

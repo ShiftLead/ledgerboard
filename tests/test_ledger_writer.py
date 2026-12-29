@@ -24,7 +24,7 @@ import ledgerboard as L  # noqa: E402
 from ledgerboard import Refused  # noqa: E402
 from ledgerboard import board as B  # noqa: E402 the path is set above
 from ledgerboard import ledger as W  # noqa: E402
-from tests.spec_text import spec_text  # noqa: E402
+from tests.spec_text import spec_text  # noqa: E402 the path is set above
 
 README = "# Ledger\n\nLedgerboard: 2\n"
 E1 = ("## TD-001: The parser drops a trailing comment\n\n**Priority:** Medium\n**Added:** 2026-01-02\n"

@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 import ledgerboard as L  # noqa: E402
 from ledgerboard import board as B  # noqa: E402
-from tests.spec_text import spec_text  # noqa: E402
+from tests.spec_text import spec_text  # noqa: E402 the path is set above
 
 README = "# Board\n\nLedgerboard: 3\nPeople: pat\n"
 ID = "2026-01-10-a1000001"
