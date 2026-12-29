@@ -5,18 +5,25 @@
  "object": "965",
  "team": "lb-grind",
  "flow": null,
- "stage": "review",
- "holder": "ao-ledgerboard-review-job-pr-965",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "audit/code-2026-12-28",
  "pr": 965,
- "entered_at": "2026-12-29T17:58:41Z",
+ "entered_at": "2026-12-29T18:00:07Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "9391559934a12f98230a1f8a446344495e2185b3",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -26,6 +33,15 @@
    "to": "review",
    "head": "9391559934a12f98230a1f8a446344495e2185b3",
    "at": "2026-12-29T17:58:41Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "minor: TD-548's Fix and Location name only ledgerboard/__init__.py, but the same change for ids_held() (TD-541) also changed SPEC.md (The next id, and the v4.3 note in Versions); the builder should say in SPEC.md that a directory ledger's table rows give no priority and no rows(). Checked at 93915599: TD-548 reproduced with pickable() and rows() on ledgers declaring 2 and 4 (TD-001 goes from ? to High, moves first, its no-Priority note goes), while ids_held() counts no row there; TD-549's three FORM_RE matches read at lines 3241, 3247 and 3265, and no other place matches an answer's label against it; the cited line numbers are right; ledger check 0 errors, tests.test_docs passes, cadence/precheck success.",
+   "by": "ao-ledgerboard-review-job-pr-965",
+   "to": "protected-read",
+   "head": "9391559934a12f98230a1f8a446344495e2185b3",
+   "at": "2026-12-29T18:00:07Z"
   }
  ],
  "closed_at": null
