@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-564",
+ "holder": null,
  "branch": "build-td-564",
  "pr": 996,
  "entered_at": "2026-12-29T20:42:16Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "90bd2e4b85db1cb92881e15fb4e25372ba01f58d",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "90bd2e4b85db1cb92881e15fb4e25372ba01f58d",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d"
    },
    "at": "2026-12-29T20:42:16Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 90bd2e4b. The new sentence matches ids_held(): run on an entry under an unlisted prefix, its id is held by its file's name and not when the same text is given under another name. The new test's pattern finds id_flags on the old page and nothing missing on the new one; tests.test_docs passes, also under LC_ALL=C. No live text names id_flags any more.",
+   "by": "ao-ledgerboard-protected-read-td-564",
+   "to": "merge",
+   "head": "90bd2e4b85db1cb92881e15fb4e25372ba01f58d",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-564",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-29T20:42:38Z",
+    "ended": "2026-12-29T20:43:48Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 19019,
+      "cache_write": 27398,
+      "input": 2,
+      "output": 257,
+      "turns": 1,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.2281
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d"
+   },
+   "at": "2026-12-29T20:43:48Z"
   }
  ],
  "intent": null,
@@ -117,5 +163,10 @@
  },
  "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d",
  "last_step": null,
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "90bd2e4b85db1cb92881e15fb4e25372ba01f58d",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
