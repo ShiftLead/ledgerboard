@@ -32,6 +32,7 @@ class NarrowCheck(unittest.TestCase):
         # The suite reads the ledger's README.md, so the narrow command must not be its only check.
         for path in ("docs/ledger/README.md", "docs/user_attention/README.md", "docs/user_attention.md",
                      "docs/cadence.toml", "docs/plans/target-design.md", "docs/reviews/x.md", "SPEC.md",
+                     "docs/spec/board.md",
                      "AGENTS.md", "tests/test_docs.py", "ledgerboard/ledger.py"):
             with self.subTest(path):
                 self.assertFalse(covered(path))

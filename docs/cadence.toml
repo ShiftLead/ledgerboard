@@ -52,7 +52,7 @@ ledger-ids-host = "off"
 # (cadence.md §4.8.7, §9.18.5). These are the published format, which other repos vendor. Globs are
 # fnmatch on the repo-relative path (`*` crosses `/`).
 [far-reaching]
-paths = ["SPEC.md", "ledgerboard/**", "fixtures/**"]
+paths = ["SPEC.md", "docs/spec/**", "ledgerboard/**", "fixtures/**"]
 
 # The agent-cadence this repo runs (agent-cadence#TD-129): `source` is never moved by a bump, and `ref` is a
 # full commit, moved by `agent-cadence bump` in a reviewed PR. Written by `sync.sh --pin`.

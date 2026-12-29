@@ -7,7 +7,7 @@ of the repo's own, `SL-NNN`); a **board** (`docs/user_attention/`, one file per 
 person is on the ledger's entries where the ledger declares `Ledgerboard: 4`, and on the board where it declares less.
 This repo is their single definition:
 
-- `SPEC.md` — the formats, in prose.
+- `SPEC.md` — the index of the formats in prose, one file for each section under `docs/spec/`.
 - `ledgerboard/` — one stdlib-only Python package, vendored whole. `__init__.py` is the module that parses,
   checks and edits them: pure functions over text, no git, no network.
   Beside it, the file-level writers: `board.py` (v2.3, the board and rank writer) and `ledger.py` (v2.4, the ledger writer); they read and write the

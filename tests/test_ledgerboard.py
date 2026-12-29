@@ -20,6 +20,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 import ledgerboard as L  # noqa: E402
+from tests.spec_text import spec_text  # noqa: E402
 
 TODAY = date(2026, 1, 15)  # the UTC date pickable() and check() take (v2.4)
 
@@ -129,7 +130,7 @@ class PickableDocNamesEveryHold(unittest.TestCase):  # TD-290: the docstring nam
     def test_the_spec_and_the_docstring_name_the_step_gate(self):
         rule = "no ``until`` after ``today`` (v2.4) and, in a ledger at 4, no ``step`` (v4.0)"
         self.assertIn(rule, " ".join(_doc(L.pickable).split()))
-        spec = " ".join((ROOT / "SPEC.md").read_text(encoding="utf-8").split())
+        spec = " ".join(spec_text().split())
         self.assertIn("no `until` after today and, in a ledger at 4, no `step` (*A moved ledger*)", spec)
 
 
@@ -1253,26 +1254,26 @@ class EntryWriters(unittest.TestCase):  # v2.2: one entry's canonical form (ledg
         self.assertEqual(L.canonical(out), out)
 
     def test_the_spec_names_the_parameters_entry_text_takes(self):
-        spec = (ROOT / "SPEC.md").read_text(encoding="utf-8")
+        spec = spec_text()
         sig = _found(re.search(r"`entry_text\(([^`]*)\)`\) is that form", spec)).group(1)
         names = [p.split("=")[0].strip() for p in sig.split(",") if p.strip() != "*"]
         self.assertEqual(names, list(inspect.signature(L.entry_text).parameters))
 
     def test_the_spec_names_the_parameters_edit_item_takes(self):  # TD-359
-        spec = (ROOT / "SPEC.md").read_text(encoding="utf-8")
+        spec = spec_text()
         sig = _found(re.search(r"\(`edit_item\(([^`]*)\)`, v3\.0", spec)).group(1)
         names = [p.strip() for p in sig.split(",") if p.strip() != "*"]
         self.assertEqual(names, list(inspect.signature(L.edit_item).parameters))
 
     def test_the_spec_names_every_person_kind(self):  # TD-454
-        spec = (ROOT / "SPEC.md").read_text(encoding="utf-8")
+        spec = spec_text()
         source = (ROOT / "ledgerboard" / "ledger.py").read_text(encoding="utf-8")
         returned = set(re.findall(r'"(person-[a-z-]+)"', source))
         self.assertIn("person-scope", returned)
         self.assertEqual(sorted(k for k in returned if f"`{k}`" not in spec), [])
 
     def test_the_spec_names_every_kind_subject_kind_returns(self):  # TD-183
-        spec = (ROOT / "SPEC.md").read_text(encoding="utf-8")
+        spec = spec_text()
         sentence = _found(re.search(r"`subject_kind\(\)` names a subject (.*?)\.\n", spec, re.S)).group(1)
         named = set(re.findall(r"`(\w+)`", sentence))
         returned = set(re.findall(r'return "(\w+)"', inspect.getsource(L.subject_kind)))
@@ -1813,7 +1814,7 @@ class CoversClosedOnADirBoard(unittest.TestCase):  # TD-281: SPEC *Reading a boa
         self.assertEqual(self.states(lambda i, c: L.item_path(i)), {False: ["open"], True: ["closed"]})
 
     def test_every_statement_of_the_rule_names_both(self):
-        spec = (ROOT / "SPEC.md").read_text(encoding="utf-8")
+        spec = spec_text()
         for words in ("On a v3 board a closed item\nis a file under `archive/`, or a file outside it that carries a "
                       "`Closed:`",
                       "on a v3 board, its file under `archive/` or carrying a `Closed:`\noutside it",
@@ -1825,7 +1826,7 @@ class CoversClosedOnADirBoard(unittest.TestCase):  # TD-281: SPEC *Reading a boa
 
 class VersionsNameTheMove(unittest.TestCase):  # TD-455: what a consumer acts on when a repo moves
     def test_versions_names_the_move_putting_it_back_and_its_merge_check(self):
-        spec = (ROOT / "SPEC.md").read_text(encoding="utf-8")
+        spec = spec_text()
         versions = spec[spec.index("\n## Versions\n"):spec.index("\n## Appendix: grammar\n")]
         kinds = ["tripwire-applied", "tripwire-found", "tripwire-road", "tripwire-covered", "tripwire-move",
                  "tripwire-unanswered", "gate-no-sentence", "gate-no-lift", "gate-person-unknown", "gate-second",
@@ -1839,7 +1840,7 @@ class VersionsNameOnlyTakeableReleases(unittest.TestCase):  # TD-285: v3.1 was n
     NEVER_TAGGED = {"3.1"}
 
     def versions(self):
-        spec = (ROOT / "SPEC.md").read_text(encoding="utf-8")
+        spec = spec_text()
         return spec[spec.index("\n## Versions\n"):spec.index("\n## Appendix: grammar\n")]
 
     def test_a_release_never_tagged_leads_no_paragraph_but_the_one_saying_so(self):

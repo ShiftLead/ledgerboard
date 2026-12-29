@@ -376,6 +376,7 @@ class Held(unittest.TestCase):
                 "AGENTS.md",
                 "README.md",
                 "SPEC.md",
+                "docs/spec/**",
                 "fixtures/**",
                 "ledgerboard/**",
                 "release.sh",

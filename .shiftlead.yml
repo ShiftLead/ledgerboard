@@ -2,12 +2,12 @@
 # flow, are the home's own settings since ShiftLead's switch-over (2026-11-28), not this file.
 #
 # `held:` names the paths a PR is reviewed on before it merges, and that a session outside the flow merges only on
-# the person's word: the boundary (the package, the spec, the fixtures with fixtures/run.py, the release script),
+# the person's word: the boundary (the package, the spec with its index, the fixtures with fixtures/run.py, the release script),
 # the tests AGENTS.md *Boundaries* names as holding it, tests/oldest_python.sh (it runs checks), AGENTS.md and the
 # README. The other tests are not held, so outside the flow they no longer wait for the person's word (TD-536).
 # A release (stamp and tag) is the person's, or a session's the person has told to cut that release
 # (docs/releasing.md *Who cuts one*): the consumers vendor tags only.
-held: ["ledgerboard/**", "SPEC.md", "fixtures/**", "release.sh", "tests/test_boundary.py", "tests/test_writer_files.py", "tests/test_person_text.py", "tests/test_ledgerboard.py", "tests/oldest_python.sh", "AGENTS.md", "README.md"]
+held: ["ledgerboard/**", "SPEC.md", "docs/spec/**", "fixtures/**", "release.sh", "tests/test_boundary.py", "tests/test_writer_files.py", "tests/test_person_text.py", "tests/test_ledgerboard.py", "tests/oldest_python.sh", "AGENTS.md", "README.md"]
 
 # The quick checks, on the machine's own python3; stdlib only, so a fresh worktree needs nothing. They are not
 # the whole check: the merge gate (docs/cadence.toml's `precheck`; AGENTS.md *Commands*) also runs

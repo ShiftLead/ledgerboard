@@ -24,6 +24,7 @@ import ledgerboard as L  # noqa: E402
 from ledgerboard import Refused  # noqa: E402
 from ledgerboard import board as B  # noqa: E402 the path is set above
 from ledgerboard import ledger as W  # noqa: E402
+from tests.spec_text import spec_text  # noqa: E402
 
 README = "# Ledger\n\nLedgerboard: 2\n"
 E1 = ("## TD-001: The parser drops a trailing comment\n\n**Priority:** Medium\n**Added:** 2026-01-02\n"
@@ -508,7 +509,7 @@ class MoveWhy(unittest.TestCase):  # TD-288: SPEC asks --why of the moves that t
                     self.assertTrue(acts["--why"].required)
 
     def test_the_spec_says_so(self):
-        spec = " ".join((Path(__file__).resolve().parent.parent / "SPEC.md").read_text(encoding="utf-8").split())
+        spec = " ".join(spec_text().split())
         self.assertIn("`archive`'s and `reopen`'s `--why` is required and not empty; `renumber` takes none.", spec)
 
 
@@ -551,7 +552,7 @@ class PlanAndBase(unittest.TestCase):  # v3.6 (TD-192): every write takes --plan
                 self.assertIn(said, " ".join((doc or "").replace("`", "").split()))
 
     def test_both_texts_name_every_write_that_runs_no_gate(self):  # TD-452
-        spec = (Path(__file__).resolve().parent.parent / "SPEC.md").read_text(encoding="utf-8")
+        spec = spec_text()
         for name, text, said in (
                 ("SPEC.md", spec, "Every write but fmt, migrate-body, split, relink and take-board --put-back is gated"),
                 ("docstring", docstring(W), "fmt, migrate-body, split, relink and take-board --put-back run no gate()")):

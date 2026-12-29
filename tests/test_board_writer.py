@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 import ledgerboard as L  # noqa: E402
 from ledgerboard import board as B  # noqa: E402
+from tests.spec_text import spec_text  # noqa: E402
 
 README = "# Board\n\nLedgerboard: 3\nPeople: pat\n"
 ID = "2026-01-10-a1000001"
@@ -1055,7 +1056,7 @@ class Module(unittest.TestCase):
 
 class SpecNamesTheLibrary(unittest.TestCase):  # TD-289: SPEC *The board writer*'s list of the library
     def test_the_spec_names_every_plan_function(self):
-        spec = (ROOT / "SPEC.md").read_text(encoding="utf-8")
+        spec = spec_text()
         listed = re.search(r"an\nimportable library \((.*?)\) and a command line", spec, re.S)
         assert listed is not None, "SPEC names no importable library"
         named = set(re.findall(r"`(plan_\w+)`", listed[1]))
