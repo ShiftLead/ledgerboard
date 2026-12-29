@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-548",
+ "holder": null,
  "branch": "build-td-548",
  "pr": 993,
  "entered_at": "2026-12-29T20:09:16Z",
@@ -14,7 +14,7 @@
  },
  "moves": 4,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -23,6 +23,11 @@
   "review": {
    "head": "ef41cc4e81da88c0b1e915705e3d46c05ccec55f",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "ef41cc4e81da88c0b1e915705e3d46c05ccec55f",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -206,6 +211,47 @@
     "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d"
    },
    "at": "2026-12-29T20:09:16Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at ef41cc4e; meets Done when. In a directory ledger a table row changes no priority, order or flag and rows() gives none; the one-file fallback stays. All three readers of ROW_RE go through the one helper. Without the directory rule the new directory test and one or more fixtures fail; without the one-file reading the new one-file test fails. Merged with main 78a21365, the suite (all but one-file splits of the same modules, run in parts) and all 635 fixtures pass. Minor, does not block: ids_held() passes directory to _summary_rows() inside its own not-directory branch, where it is always False.",
+   "by": "ao-ledgerboard-protected-read-td-548",
+   "to": "merge",
+   "head": "ef41cc4e81da88c0b1e915705e3d46c05ccec55f",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-548",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-29T20:09:26Z",
+    "ended": "2026-12-29T20:14:22Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 442918,
+      "cache_write": 66708,
+      "input": 16,
+      "output": 4203,
+      "turns": 7,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.7064
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d"
+   },
+   "at": "2026-12-29T20:14:22Z"
   }
  ],
  "intent": null,
@@ -244,5 +290,10 @@
  },
  "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d",
  "last_step": null,
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "ef41cc4e81da88c0b1e915705e3d46c05ccec55f",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
