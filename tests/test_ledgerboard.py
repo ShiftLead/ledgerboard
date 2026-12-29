@@ -888,6 +888,9 @@ class AnswerForms(unittest.TestCase):
         self.assertFalse(L._lifting("Hold: later", lifts, offered))
         self.assertFalse(L._lifting("Hold:", lifts, offered))  # a reader returns False, never refuses
 
+    def test_a_label_is_read_as_a_form_in_one_place(self):  # TD-549
+        self.assertEqual(len(re.findall(r"(?<!\w)FORM_RE\.", inspect.getsource(L))), 1)
+
     def test_lifting_takes_the_offered_answers_with_no_default(self):
         with self.assertRaises(TypeError):
             L._lifting("Go", None)  # type: ignore[call-arg]
