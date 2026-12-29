@@ -2,17 +2,18 @@
  "id": "TD-548",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-548",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-548",
  "pr": 993,
- "entered_at": "2026-12-29T20:01:50Z",
+ "entered_at": "2026-12-29T20:09:16Z",
  "counts": {
   "build:work-pushed": 2,
-  "review:changes-wanted": 1
+  "review:changes-wanted": 1,
+  "review:ship": 1
  },
- "moves": 3,
- "offers": 1,
+ "moves": 4,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -20,9 +21,9 @@
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "00b9a66c0acb92b1c86c01b36af810b63ff5a318",
+   "head": "ef41cc4e81da88c0b1e915705e3d46c05ccec55f",
    "stage": "review",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   }
  },
  "history": [
@@ -152,6 +153,59 @@
     "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d"
    },
    "at": "2026-12-29T20:01:50Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at ef41cc4e; meets Done when. New test and directory_table fixture fail with the old module; full suite and fixtures pass merged with main 78a21365. Minor (does not block): ids_held() passes directory to _summary_rows() inside its own 'not directory' branch, where it is always False, so the argument does nothing there.",
+   "by": "ao-ledgerboard-review-td-548",
+   "to": "protected-read",
+   "head": "ef41cc4e81da88c0b1e915705e3d46c05ccec55f",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-548",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-29T20:02:11Z",
+    "ended": "2026-12-29T20:09:16Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 528485,
+      "cache_write": 64256,
+      "input": 18,
+      "output": 5745,
+      "turns": 8,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.7347
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-6": {
+      "input": 26,
+      "output": 8401,
+      "cache_read": 857451,
+      "cache_write": 73727,
+      "turns": 12,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.9294
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d"
+   },
+   "at": "2026-12-29T20:09:16Z"
   }
  ],
  "intent": null,
