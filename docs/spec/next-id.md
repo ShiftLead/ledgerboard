@@ -20,8 +20,8 @@ push are the consumer's; what the text means is the module's:
   with the others'. And a heading inside a code fence counts only where the next line after it that is not blank
   is a header line (`**Name:** value`), as an entry's is: the texts may come joined, so a fence an entry never
   closes must not hide the entries after it. An entry file's name counts whatever its prefix, so an entry under
-  a prefix the ledger does not list (`prefix-unlisted`) is counted by its file's name alone, and a text given
-  under no such name, as to `id_flags()`, does not hold its id. It
+  a prefix the ledger does not list (`prefix-unlisted`) is counted by its file's name alone: where a caller gives
+  that file's text under another name, as when it joins several texts into one, the id is not held. It
   refuses a file that declares a newer major than the module reads, since its ids cannot be judged.
 - `next_id(last, ids, floor)` is `(n, warnings)`: one above the highest of `LAST` (absent or not a number is
   ignored, with a warning, as is one of more than 18 digits), the ids (the default branch's, and any the caller adds, such as open PRs' on a first
