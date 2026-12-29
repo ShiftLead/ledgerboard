@@ -61,10 +61,10 @@ source = "https://github.com/ShiftLead/agent-cadence"
 ref = "0e619ff09c7242457f274166e56c15c12c32ad1b"
 
 # The recommended lint rules (cadence.md §4.12.13), taken on 2026-12-26. `agent-cadence run lint.py`
-# runs them, first in `precheck`, and the faults there were are recorded on their lines, so only a new one fails.
+# runs them, first in `precheck`. No fault is on record, of ruff's rules or the type checker's, so any fault fails.
 # The style and format tiers are later steps of the clean-up (§4.12.14). The type checker is basedpyright, 1.40.2 or
-# later on PATH where the precheck runs; pyrightconfig.json is its config, and the errors there were are in
-# docs/lint-types.json. The table stays below every top-level key.
+# later on PATH where the precheck runs; pyrightconfig.json is its config. The lint tool keeps a record of type errors,
+# in docs/lint-types.json, only where there is one. The table stays below every top-level key.
 [lint]
 set = "2027-02"
 tiers = "bug, dead, types, complexity"
