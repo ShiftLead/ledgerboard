@@ -1115,6 +1115,20 @@
   "refused": [],
   "tripwire": []
  },
+ "two entries of one title, each with a different one of two gates, renumbered into one": {
+  "flags": [],
+  "refused": [
+   [
+    "gate-second",
+    "TD-007 would carry decision (pat) and step (robin) — one person's gate at a time: give what comes second an entry of its own"
+   ],
+   [
+    "gate-no-sentence",
+    "TD-007 gains step (robin) with no sentence — write its **Step:** or **Last step:**, one of them"
+   ]
+  ],
+  "tripwire": []
+ },
  "two entries of one title, one with no gate, both renumbered": {
   "flags": [],
   "refused": [],

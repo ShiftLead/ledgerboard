@@ -512,10 +512,13 @@ maps or stops on. It also covers a Status with no word. A duplicate is `Supersed
 is no separate word.
 - **A blocker that was superseded** has moved its requirement to its successor. The reader follows the chain
   (A superseded by B, B by C) to its end. The dependent stays blocked while the end is open, or while the
-  chain ends in Dropped, in no entry, in a loop, in a `Superseded` with no successor, or in a Status word this
+  chain ends in Dropped, in no entry, in a loop, in a `Superseded` with no successor, at another repo's entry
+  the resolver cannot answer for, or in a Status word this
   reader does not know. It is released only when the end is Resolved. Either way `check()` flags it
   (`blocker-superseded`; an error on an entry the edit changed, ℹ on a standing ledger), naming the end it
-  should name instead.
+  should name instead. Where the resolver says why it cannot answer for the end, the flag gives that cause and
+  asks for the dependent to be decided only if it cannot be cured: a newer format is cured by a newer reader,
+  while a repo with no such entry needs the dependent edited, and the reader does not sort causes by their words.
 - **A blocker that was dropped** keeps the block, and `check()` flags it (`blocker-dropped`, likewise):
   someone decides the dependent, dropping the blocker or blocking it on what replaces it.
 - **A blocker whose Status word this reader does not know** keeps the block. Its first word is not one of the
@@ -3554,7 +3557,8 @@ An entry that left its number (a number given, a renumber) is read at the new on
 line of its gates. A gate line it gained with its new number is no bar, to a gate that goes away or to one the pull
 request adds: a gate the entry held under its old number is not added. One that lacks a gate line the old entry had
 is not that entry: the old one's gate is gone, and the new one's is judged as added. Where more than one old entry
-could be it, a pull request's added gates are read against one that held them. A flag or a refusal names an entry with no number yet by its file.
+could be it, a pull request's added gates are read against the one that held the most of this entry's gates, the
+lowest-numbered of equals. A flag or a refusal names an entry with no number yet by its file.
 
 **The person's own road** is a press (**Done…** among them), `ledger.py answer`, or a delegate's answer under the
 base's grant. The write is **made again from the base entry by the writer of that act** (`answer_entry()`, or
