@@ -6,21 +6,26 @@
  "team": "lb-grind",
  "flow": null,
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-job-pr-965",
+ "holder": null,
  "branch": "audit/code-2026-12-28",
  "pr": 965,
- "entered_at": "2026-12-29T18:00:07Z",
+ "entered_at": "2026-12-29T18:02:23Z",
  "counts": {
   "build:work-pushed": 1,
   "review:ship": 1
  },
  "moves": 2,
- "offers": 1,
- "waits": null,
+ "offers": 0,
+ "waits": "merging",
  "verdicts": {
   "review": {
    "head": "9391559934a12f98230a1f8a446344495e2185b3",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "9391559934a12f98230a1f8a446344495e2185b3",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -42,7 +47,21 @@
    "to": "protected-read",
    "head": "9391559934a12f98230a1f8a446344495e2185b3",
    "at": "2026-12-29T18:00:07Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "minor (the earlier review's finding, confirmed and still open): TD-548's Fix and Location name only ledgerboard/__init__.py. SPEC.md states the table-row rule for ids_held() alone, so the builder should also say there that a directory ledger's table rows give no priority and no rows(). It blocks nothing: the Done when is right without it. Checked at 93915599: ran pickable(), rows() and ids_held() on ledgers with no version, 2 and 4: at 2 and 4 the row moves TD-001 from ? to High, puts it first and drops its no-Priority note, and rows() returns it. ROW_RE has exactly the three readers the Fix names. FORM_RE is matched in exactly the three functions TD-549 names, and they agreed on seven labels tried. The cited lines are right, neither id is in main's ledger, main has nothing the branch lacks, cadence/precheck is success. I did not rerun ledger.py --check.",
+   "by": "ao-ledgerboard-protected-read-job-pr-965",
+   "to": "merge",
+   "head": "9391559934a12f98230a1f8a446344495e2185b3",
+   "at": "2026-12-29T18:02:23Z"
   }
  ],
- "closed_at": null
+ "closed_at": null,
+ "merging": {
+  "head": "9391559934a12f98230a1f8a446344495e2185b3",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
