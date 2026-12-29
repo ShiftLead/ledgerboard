@@ -194,6 +194,8 @@ Fixtures, each an invented input and its expected JSON:
   ``far#junk``) and keeps the block.
 - ``ledger/table_priority.md`` (TD-307): a v1 entry with no Priority takes its row's in the summary table, and one
   with its own keeps it.
+- ``ledger/directory_table.md`` (TD-548): where the ledger declares ``Ledgerboard: 2`` or higher, a table
+  row in an entry's body gives no entry a priority, and ``rows()`` gives none.
 - ``ledger/parts.md`` (v2.1): ``Part of`` — a parent with open and with archived parts, the order,
   and each check; ``components()`` of it joins through the field.
 - ``ledger/cards_after_gate.md`` (TD-177): ``components()`` joins a ``Blocked by`` id written after a gate

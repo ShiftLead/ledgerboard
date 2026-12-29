@@ -578,10 +578,22 @@ def _parse_entries(text: str) -> list[dict]:
 _entries = entries  # for a function whose parameter is named entries (decide_lift's, as SPEC names it)
 
 
+def _is_directory(*texts: str) -> bool:
+    """These texts are a directory ledger's: one of them declares ``Ledgerboard: 2`` or higher."""
+    return any(format_major(t) >= 2 for t in texts)
+
+
+def _summary_rows(bare: str, directory: bool) -> Iterable[re.Match[str]]:
+    """The summary table's rows in ``bare``, a text with its comments dropped. A directory ledger stores no summary
+    table, so there no table row is one, wherever it stands (SPEC *The ledger as a directory*)."""
+    return () if directory else ROW_RE.finditer(bare)
+
+
 def rows(text: str) -> list[dict]:
-    """The summary table's rows, in order: {id, title, priority} (comments dropped)."""
+    """The summary table's rows, in order: {id, title, priority} (comments dropped). None for a text that declares
+    ``Ledgerboard: 2`` or higher, which has no summary table."""
     return [{"id": m.group(1), "title": m.group(3), "priority": m.group(4)}
-            for m in ROW_RE.finditer(COMMENT_RE.sub("", text))]
+            for m in _summary_rows(COMMENT_RE.sub("", text), _is_directory(text))]
 
 
 def parse_blocked(raw: str) -> tuple[list[str], list[str], list[str]]:
@@ -1103,7 +1115,8 @@ def _judging(ledger: str, archive: str, rank_text: str | None, day: str, resolve
     parts_open: dict[str, list[str]] = {}
     for c, par in parent_of.items():
         parts_open.setdefault(par, []).append(c)
-    table = {int(m.group(2)): m.group(4) for m in ROW_RE.finditer(COMMENT_RE.sub("", ledger))}
+    table = {int(m.group(2)): m.group(4)
+             for m in _summary_rows(COMMENT_RE.sub("", ledger), _is_directory(ledger))}
     vocab, decl_flags = declared(ledger)
     flags = _Flags()
     for text in decl_flags:
@@ -8440,7 +8453,7 @@ def ids_held(files: Mapping[str, str]) -> set[int]:
     ``prefixed()`` scope gives, and not in fenced code (``_directory_heading_nums()``). Refused when a file declares a newer major of the format than this module reads: its ids cannot
     be judged."""
     out: set[int] = set()
-    directory = any(format_major(t or "") >= 2 for t in files.values())  # a directory stores no summary table
+    directory = _is_directory(*(t or "" for t in files.values()))
     names = _NAMES.get().union(*(prefixes(t or "") for t in files.values()))
     for path, text in files.items():
         text = text or ""
@@ -8457,7 +8470,7 @@ def ids_held(files: Mapping[str, str]) -> set[int]:
         if directory:
             out |= _directory_heading_nums(bare, names)
         else:
-            out |= heading_nums(bare) | {int(r.group(2)) for r in ROW_RE.finditer(bare)}
+            out |= heading_nums(bare) | {int(r.group(2)) for r in _summary_rows(bare, directory)}
     return out
 
 

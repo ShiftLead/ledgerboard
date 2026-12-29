@@ -549,6 +549,10 @@ No reading changes.
 table row as an id in either layout, so a table of data in an entry's body, holding a number shaped like an id,
 raised the repo's next id for good. A counter that has already jumped stays where it is.
 
+**v4.3 reads no table row as a summary row in a directory ledger** (TD-548; *The summary table*): `pickable()` gave an
+entry with no `Priority` the one a table of data in another entry's body named beside its id, which moved it in the
+pick order and dropped its `priority` flag, and `rows()` gave that table's rows. One-file ledgers read as before.
+
 **v4.3 counts no heading of another's in a directory ledger** (TD-555; *The next id*): `ids_held()` took every
 `## ABC-n: …` line outside an HTML comment as an id, so a body naming another system's record, or quoting a
 heading in a code fence, raised the repo's next id for good. A counter that has already jumped stays where it is.

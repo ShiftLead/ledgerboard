@@ -486,7 +486,12 @@ then id order — except that a card moves as one, at its best member's key, so 
 picked before the entries that wait on it.
 
 **The summary table:** one `| TD-NNN | title | priority | status |` row per entry with a body in
-the ledger, in pick order by intent.
+the ledger, in pick order by intent. An entry with no `Priority` of its own takes its row's. It is a
+one-file ledger's alone: a directory ledger stores none (*The ledger as a directory*), so where the
+ledger's text declares `Ledgerboard: 2` or higher (v4.3) no table row is a summary row, wherever it
+stands. `pickable()` takes no priority from one, `rows()` gives none and `ids_held()` counts no id in
+one (*The next id*). `pickable()` and `rows()` judge the text they are given, and an archive's text
+carries no such line.
 
 **The archive** holds resolved entries, bodies whole, in the same shape.
 
