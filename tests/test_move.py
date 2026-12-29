@@ -420,7 +420,7 @@ class Moved(unittest.TestCase):
                     self.assertEqual(self.run_writer("--check", "--ledger", "ledger", "--json")[0], 0)
                 os.chdir("/")
 
-def open_entry(tid, more="", *, answers=None, owner="grinder", gate="decision (Pat)", part_of=None):
+def open_entry(tid, more="", *, answers=None, owner="grinder", gate: str | None = "decision (Pat)", part_of=None):
     """An open entry of a moved ledger; with ``answers`` (their lines, "" for none) it asks the export's question."""
     head = [f"## {tid}: Ship the export", "", "**Priority:** High", "**Type:** feature", "**Added:** 2026-01-02",
             f"**Owner:** {owner}", "**Kind:** build", "**Status:** Open",

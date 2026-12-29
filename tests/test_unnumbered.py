@@ -143,5 +143,18 @@ class NamesUnnumbered(unittest.TestCase):
         self.assertEqual([r for r in got if r["kind"] == "names-unnumbered"], [])
 
 
+class Paths(unittest.TestCase):  # TD-558
+    FILE = "2026-01-02-0a0a0a0a.md"
+
+    def test_a_backslash_path_is_read_as_a_slash_one(self):
+        self.assertEqual(L._file_name(f"ledger\\unnumbered\\{self.FILE}"), self.FILE)
+        for path in (f"ledger\\unnumbered\\{self.FILE}", "ledger\\archive\\TD-001.md"):
+            self.assertTrue(L._can_name_entry(path), path)
+
+    def test_a_file_with_no_number_outside_unnumbered_names_no_entry(self):
+        for path in (self.FILE, f"ledger/{self.FILE}", f"ledger/archive/{self.FILE}"):
+            self.assertFalse(L._can_name_entry(path), path)
+
+
 if __name__ == "__main__":
     unittest.main()

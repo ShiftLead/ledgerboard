@@ -6,6 +6,20 @@
     600
    ]
   },
+  "a_directory_as_two_joined_texts_under_its_own_prefix": {
+   "ok": [
+    121,
+    600,
+    700
+   ]
+  },
+  "a_directory_counts_no_heading_of_anothers": {
+   "ok": [
+    121,
+    600,
+    601
+   ]
+  },
   "a_directory_counts_no_table_row": {
    "ok": [
     121,
@@ -28,6 +42,14 @@
     121,
     160,
     161
+   ]
+  },
+  "an_unclosed_fence_hides_no_entry_of_a_joined_text": {
+   "ok": [
+    600,
+    601,
+    602,
+    603
    ]
   }
  },

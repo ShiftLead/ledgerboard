@@ -37,10 +37,10 @@ def run(entries: dict, *argv: str, readme: str = README, question: str = QUESTIO
             (d / name).write_text(text, encoding="utf-8")
         q = Path(tmp, "q.md")
         q.write_text(question, encoding="utf-8")
-        argv = [str(q) if a == "Q" else a for a in argv]
+        args = [str(q) if a == "Q" else a for a in argv]
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            code = W.main([*argv, "--ledger", str(d), "--today", TODAY])
+            code = W.main([*args, "--ledger", str(d), "--today", TODAY])
         after = {p.name: p.read_text(encoding="utf-8") for p in d.glob("*.md")}
         return code, out.getvalue(), err.getvalue(), after
 

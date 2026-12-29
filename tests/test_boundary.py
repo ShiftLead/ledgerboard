@@ -95,7 +95,9 @@ def words_of(source: str) -> list[tuple[int, str, bool]]:
     for node in ast.walk(ast.parse(source)):  # a parent is walked before its children
         if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
             if ast.get_docstring(node) is not None:
-                docstrings.add(node.body[0].value)
+                first = node.body[0]
+                assert isinstance(first, ast.Expr)
+                docstrings.add(first.value)
         if isinstance(node, ast.Constant):
             if isinstance(node.value, (str, bytes)) and node not in docstrings:
                 words.append((node.lineno, str(node.value), False))
@@ -148,7 +150,7 @@ def outside(file: str, source: str, allowed: dict | None = None) -> list[str]:
     parent = {child: node for node in ast.walk(tree) for child in ast.iter_child_nodes(node)}
     bound: dict[str, str] = {}  # each name an import gives a module anywhere in the file, to that module
 
-    def use(node: ast.AST, module: str, name: str) -> str | None:
+    def use(node: ast.stmt | ast.expr, module: str, name: str) -> str | None:
         """Record ``module.name`` if the file may not use it; the module it is, when it is one the file may use."""
         full = f"{module}.{name}"
         if full in allowed:
@@ -367,11 +369,16 @@ class Held(unittest.TestCase):
         self.assertIn("tests/test_boundary.py", named_tests)
         self.assertEqual(named_tests - set(self.held), set())
 
-    def test_the_held_test_paths_are_these_and_the_fixtures(self):
+    def test_the_held_paths_are_these_and_no_others(self):
         self.assertEqual(
-            sorted(path for path in self.held if path.startswith(("tests/", "fixtures/"))),
+            sorted(self.held),
             [
+                "AGENTS.md",
+                "README.md",
+                "SPEC.md",
                 "fixtures/**",
+                "ledgerboard/**",
+                "release.sh",
                 "tests/oldest_python.sh",
                 "tests/test_boundary.py",
                 "tests/test_ledgerboard.py",
@@ -379,7 +386,6 @@ class Held(unittest.TestCase):
                 "tests/test_writer_files.py",
             ],
         )
-
 
 if __name__ == "__main__":
     unittest.main()

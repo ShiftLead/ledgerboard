@@ -7,13 +7,14 @@ import sys
 import unittest
 from datetime import date
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 import ledgerboard as L  # noqa: E402
 
-FILE_EDITS = (("snooze", {"to": date(2026, 12, 1)}), ("due", {"to": date(2026, 12, 2)}),
+FILE_EDITS: tuple[tuple[str, dict[str, Any]], ...] = (("snooze", {"to": date(2026, 12, 1)}), ("due", {"to": date(2026, 12, 2)}),
               ("decide", {"answer": "Context: x, Decided: y"}), ("decide", {"answer": "Go (by Friday)", "by": "pat.lee"}),
               ("decide", {"answer": "Hold: after the freeze"}), ("decide", {"answer": "Go", "close": True}),
               ("decide", {"answer": "Not yet", "close": True}), ("reply", {"reply": "see Due: 2026-05-01", "by": "w-2"}),
