@@ -3235,17 +3235,23 @@ def bold_head(text: str, heading: bool = False) -> str | None:
     return head or None
 
 
+def _offered_head(label: str) -> str:
+    """A form's head as offered, whitespace collapsed; "" for a complete answer, and for what is no string. The
+    one reading of a label as a form (v2.8): whitespace collapsed, a head (no `:`, `<` or `>`, not starting with
+    whitespace), any spaces, `:`, and nothing or one `<…>` placeholder."""
+    m = FORM_RE.fullmatch(" ".join(label.split())) if isinstance(label, str) else None
+    return m.group("head").strip() if m else ""
+
+
 def is_form(label: str) -> bool:
-    """Whether an offered answer's label is a form (v2.8): whitespace collapsed, a head (no `:`, `<` or `>`, not
-    starting with whitespace), any spaces, `:`, and nothing or one `<…>` placeholder."""
-    return isinstance(label, str) and FORM_RE.fullmatch(" ".join(label.split())) is not None
+    """Whether an offered answer's label is a form (v2.8), as ``_offered_head()`` reads it."""
+    return _offered_head(label) != ""
 
 
 def form_head(label: str) -> str | None:
     """A form's head (v2.8), trimmed, whitespace collapsed and lower-cased, as heads compare; None for a complete
     answer."""
-    m = FORM_RE.fullmatch(" ".join(label.split())) if isinstance(label, str) else None
-    return m.group("head").strip().lower() if m else None
+    return _offered_head(label).lower() or None
 
 
 def _labels(offered: Sequence[str]) -> list[str]:
@@ -3258,12 +3264,6 @@ def _said_head(said: str) -> tuple[str, str] | None:
     no `:`."""
     before, sep, after = said.partition(":")
     return (before.strip().lower(), after.strip()) if sep else None
-
-
-def _offered_head(label: str) -> str:
-    """A form's head as offered, whitespace collapsed; "" for a complete answer."""
-    m = FORM_RE.fullmatch(" ".join(label.split()))
-    return m.group("head").strip() if m else ""
 
 
 def _fill(head_as_offered: str, words: str) -> str:
