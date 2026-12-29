@@ -64,7 +64,8 @@ do is act on an answer the person has already given, which stands on the entry, 
 
 ## What this repo is
 
-The ledger and board formats, defined once (README): `SPEC.md` (the formats in prose), the `ledgerboard/` package,
+The ledger and board formats, defined once (README): `SPEC.md` (the index of the formats in prose,
+which are under `docs/spec/`), the `ledgerboard/` package,
 vendored whole, and `fixtures/` (per group, its input — Markdown files, a JSON file of cases, or both — and its
 expected JSON; the list at the top of `fixtures/run.py` describes each group). The package is `__init__.py`, the
 module (one stdlib-only file of pure functions over text: parse, check, edit, the commit subject of an edit), and
@@ -138,7 +139,7 @@ purpose to see one of those tests fail.
 
 | Need | Where |
 |---|---|
-| The formats | `SPEC.md` |
+| The formats | `SPEC.md`, the index; the text is under `docs/spec/` |
 | Why three repos, and what is whose | the ADR above |
 | How work is done here | `cadence.md` in the pinned agent-cadence (`agent-cadence path cadence.md`; the pin is `docs/cadence.toml`'s `[agent-cadence]`, agent-cadence#TD-129) |
 | Open work | `docs/ledger/` (one `TD-NNN.md` per entry; `agent-cadence run ledger.py --summary`) |

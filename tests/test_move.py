@@ -13,6 +13,7 @@ from pathlib import Path
 
 import ledgerboard as L
 from ledgerboard import ledger
+from tests.spec_text import spec_text
 
 ROOT = Path(__file__).resolve().parents[1]
 CASES = {c["name"]: c for c in json.loads((ROOT / "fixtures" / "move" / "cases.json").read_text("utf-8"))["cases"]}
@@ -801,7 +802,7 @@ class OwnerAndExit(unittest.TestCase):
         self.assertTrue(Path("ledger/TD-011.md").is_file())
 
     def test_the_spec_says_so(self):
-        spec = " ".join((Path(__file__).resolve().parent.parent / "SPEC.md").read_text("utf-8").split())
+        spec = " ".join(spec_text().split())
         for said in ("`take-board` exits 1 while an item is listed, having moved the others",
                      "`Kind: build` with the `Owner` most build entries have, the question's Fix",
                      "A **check on a day** is `Kind: build`, with the `Owner` most build entries have,"):

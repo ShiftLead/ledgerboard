@@ -14,6 +14,8 @@ import re
 import unittest
 from pathlib import Path
 
+from tests.spec_text import spec_text
+
 ROOT = Path(__file__).resolve().parent.parent
 
 TOKEN_RE = re.compile(r'\s*(?:(?P<lit>"[^"]*"|\'[^\']*\')|(?P<cls>\[(?:[^\]\\]|\\.)*\])|(?P<hex>#x[0-9A-Fa-f]+)'
@@ -115,7 +117,7 @@ V2_READ_ONLY = {"item-line"}
 class Grammar(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.prods = ebnf((ROOT / "SPEC.md").read_text(encoding="utf-8"))
+        cls.prods = ebnf(spec_text())
         cls.cases = json.loads((ROOT / "fixtures/grammar/cases.json").read_text(encoding="utf-8"))
         cls.expected = json.loads((ROOT / "fixtures/grammar/expected.json").read_text(encoding="utf-8"))
 
@@ -149,7 +151,7 @@ class Grammar(unittest.TestCase):
         of each start the test exempts that it has no fixtures and that the productions only it uses are unchecked,
         and each other production it names is one a fixtured start reaches. The note over an exempt start's block
         says the same, and names exactly the block's productions that a fixtured start reaches."""
-        spec = (ROOT / "SPEC.md").read_text(encoding="utf-8")
+        spec = spec_text()
         covered = set().union(*(names_used(self.prods, s) for s in self.cases))
 
         def named(prose: str) -> set[str]:

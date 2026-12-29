@@ -13,7 +13,7 @@ and no session, a watch session among them, cuts one on a standing go.
 ## The steps
 
 1. **What goes out.** List what changed since the last tag:
-   `git fetch origin && git log <prev>..origin/main -- ledgerboard SPEC.md fixtures`
+   `git fetch origin && git log <prev>..origin/main -- ledgerboard SPEC.md docs/spec fixtures`
    (`git tag --sort=-creatordate | head -1` gives `<prev>`, the tag with its `v`, such as `v3.5`).
 2. **Stamp it.** From a clean tree:
    `git checkout --detach origin/main && ./release.sh <x.y>`.

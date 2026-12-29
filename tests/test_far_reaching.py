@@ -20,7 +20,7 @@ class FarReaching(unittest.TestCase):
         globs = far_reaching_globs()
         files = ["SPEC.md"] + [
             path.relative_to(ROOT).as_posix()
-            for top in ("ledgerboard", "fixtures")
+            for top in ("docs/spec", "ledgerboard", "fixtures")
             for path in (ROOT / top).rglob("*")
             if path.is_file() and "__pycache__" not in path.parts
         ]
