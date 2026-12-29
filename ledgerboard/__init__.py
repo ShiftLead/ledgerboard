@@ -585,7 +585,7 @@ def _is_directory(*texts: str) -> bool:
 
 def _summary_rows(bare: str, directory: bool) -> Iterable[re.Match[str]]:
     """The summary table's rows in ``bare``, a text with its comments dropped. A directory ledger stores no summary
-    table, so there no table row is one, wherever it stands (SPEC *The summary table*)."""
+    table, so there no table row is one, wherever it stands (SPEC *The ledger as a directory*)."""
     return () if directory else ROW_RE.finditer(bare)
 
 
