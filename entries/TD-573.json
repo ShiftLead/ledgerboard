@@ -2,52 +2,22 @@
  "id": "TD-573",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "build",
+ "stage": "review",
  "holder": null,
  "branch": "build-td-573",
  "pr": 1002,
- "entered_at": "2026-12-30T20:08:47Z",
+ "entered_at": "2026-12-30T20:48:46Z",
  "counts": {
   "review:ship": 1,
   "protected-read:refused": 1
  },
  "moves": 2,
- "offers": 1,
- "waits": "person",
+ "offers": 0,
+ "waits": null,
  "blocked": null,
- "answers": {
-  "Review and merge it": "review",
-  "Something else: <what>": null
- },
- "asked": {
-  "nonce": "2cb106cfe1d4-ae369d7174a23f14",
-  "ask": "TD-573: should the mended pull request #1002 go back to review and merge, with the entry staying open?",
-  "context": "Took main into #1002 and fixed the review's README finding; precheck green on 845ec1c5 and GitHub says mergeable. work-pushed is refused because TD-573 rightly stays open, as your answer 'Review and merge the first half' says. #1002 needs to go back to review and merge.",
-  "answers": {
-   "Review and merge it \u2014 A session reviews #1002 and it merges. TD-573 stays open, and a later session files and builds the first LB entry, then closes both.": "review",
-   "Not yet \u2014 Nobody works on it, #1002 stays open, and you are asked again in 30 days.": {
-    "wait": true
-   },
-   "Something else: <what> \u2014 a session takes your words back to the stage that asked": null
-  },
-  "parts": {
-   "about": "New entries in this project are to be numbered LB in place of TD. #1002 sets that up. The first LB entry can only be filed once it has merged.",
-   "rounds": [
-    "Protected read, 30 December: The pull request clashed with newer ledger notes; that is now resolved, its checks pass, and the wording the reviews raised is fixed."
-   ],
-   "open": "Nothing to decide about the change itself. The process cannot pass a finished first half to review by itself while the entry stays open.",
-   "links": [
-    "[Pull request #1002](https://github.com/ShiftLead/ledgerboard/pull/1002)"
-   ],
-   "full": "Took main into #1002 and fixed the review's README finding; precheck green on 845ec1c5 and GitHub says mergeable. work-pushed is refused because TD-573 rightly stays open, as your answer 'Review and merge the first half' says. #1002 needs to go back to review and merge.",
-   "recommend": "Review and merge it",
-   "because": "You already chose to merge this first half, and the only changes since are the conflict fix and one line of wording a review asked for.",
-   "by": "ao-ledgerboard-build-td-573"
-  },
-  "at": "2026-12-30T20:28:55Z",
-  "after_merge": false
- },
- "answer": null,
+ "answers": null,
+ "asked": null,
+ "answer": "Review and merge it \u2014 A session reviews #1002 and it merges. TD-573 stays open, and a later session files and builds the first LB entry, then closes both.",
  "verdicts": {
   "review": {
    "head": "93738a3893c111a2506eeb0ae8da13554afab93c",
@@ -246,6 +216,15 @@
     "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d"
    },
    "at": "2026-12-30T20:28:55Z"
+  },
+  {
+   "from": "build",
+   "outcome": "answer",
+   "reason": "Review and merge it \u2014 A session reviews #1002 and it merges. TD-573 stays open, and a later session files and builds the first LB entry, then closes both.",
+   "by": "paul",
+   "to": "review",
+   "head": null,
+   "at": "2026-12-30T20:48:46Z"
   }
  ],
  "intent": null,
