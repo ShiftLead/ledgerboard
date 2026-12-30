@@ -1,6 +1,8 @@
 # Technical Debt
 
 Ledgerboard: 4
+
+Prefix: LB
 Moved from: a48622f2f1d6c0ec1eebf15dca70340af8be1978
 People: paul
 Not answers: Not clear: rewrite this line — the person could not follow it. | Not clear: rewrite it — the person could not follow it.
@@ -11,7 +13,7 @@ Known issues, compromises, and deferred work. Add an entry any time a problem is
 
 This directory was split from `docs/technical_debt.md` and `docs/technical_debt_archive.md` on 2026-10-28 (`ledger.py --split`, dev-cadence TD-160); each entry's history before then is in those two files' logs.
 
-IDs are `TD-` plus a zero-padded three-digit number, assigned in order and never reused. Priority is a field, never part of the ID.
+IDs are a prefix, `-` and a zero-padded three-digit number, assigned in order and never reused. New entries take `LB-`, this repo's own prefix (the `Prefix:` line above); older ones keep `TD-`, and no number is used under both. Priority is a field, never part of the ID.
 
 An entry's fields are the `**Name:** value` lines right under its heading, up to the first blank line (cadence.md §2). To add this repo's own fields, declare their values on one line here, e.g. `Fields: Owner = grinder | designer; Kind = build | design-first` — `agent-cadence run ledger.py --list --owner grinder` and `--fields` then read them.
 
