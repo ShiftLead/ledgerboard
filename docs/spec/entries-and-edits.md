@@ -57,8 +57,8 @@ to lose or duplicate a line of, leaving that for a person to fix:
 Its rule: the result reads back the same id, title, fields and body, or nothing is written.
 
 **A new entry** (`entry_text(tid, title, fields, sections, *, filed=None, declared_fields=())`) is that form. Its fields are one line
-each, and an empty value is left out. Each section is written `**<name>:** <text>`; a first section
-with no name is the unnamed one, written as given. It is refused for an id that is not `TD-n`, a
+each, and an empty value is left out. Each section is written `**<name>:** <text>`, or with its text under its lead
+(below); a first section with no name is the unnamed one, written as given. It is refused for an id that is not `TD-n`, a
 title that is empty or more than one line, a field that would not read back as one line or is named
 twice, and sections that would not read back as given (a section's paragraph that opens with a lead,
 `**Name:**`, would start a section of its own; from v4.0 one that opens with any other bold run is written as prose,
@@ -69,6 +69,15 @@ optionally `while`), it writes the entry's Log: the `filed by` line, then one `g
 for each gate its `Blocked by` is filed with, in their order, so a gate ages from the day it was filed. A filed entry's `Added` is the date
 alone and its Status, if given, is `Open`, since their words go in the Log; either otherwise is
 refused, as is a section named Log.
+
+**A section that opens with a list, a table or a code block** is written with its lead alone on its line and the
+text from the next, since Markdown opens none of the three in the middle of a line. A list item is a bullet (`-`,
+`*`, `+`) or a number with `.` or `)`; a table is a first line with its delimiter row, which holds a `|`, under it; a
+code block opens with its fence. A list item that cannot interrupt a paragraph, one numbered other than 1 or an
+empty one, has a blank line after the lead. Every writer of a section's text does so: a new entry, `edit`, and
+*Asking, stepping and answering*'s. A section a tool reads from its lead's line (`Ask`, `Step`, `Last step`,
+`Covers`, `Lifts`, `Answers`) and an `Event` section keep their text on that line, as does text that opens any
+other way. A section already written keeps its shape until it is written again: `canonical()` does not move it.
 
 **The Log (v2.4)** is an entry's dated history, a body section led `**Log:**` whose lines follow
 the lead, one per line, each `- YYYY-MM-DD: words`, oldest first. It is always the body's **last**
@@ -235,7 +244,7 @@ vocabulary, a `Blocked by` item, a cycle) is `check()`'s, which the caller runs 
   Log, making it at the end of the body if there is none. It is refused if the words begin with a
   writer's prefix or are more than one line.
 - **edit** (`section`, `words`; v2.8 `remove`, `declared_fields`): replaces the named section's paragraphs, keeping its lead as
-  written. A section the body lacks is added after the first Why, else before the first Done when,
+  written, the new text on the lead's line or under it as *A new entry* says. A section the body lacks is added after the first Why, else before the first Done when,
   Related or Log, else at the end; from v3.3 a missing `Context` is added right after the first Ask instead,
   where the body has one (the Ask's context follows it). It is refused when two sections have the name, and for the Log,
   which only its writers write. From v2.8 it refuses to add a section named `Title` (the heading's: `set` retitles),

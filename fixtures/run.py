@@ -200,6 +200,10 @@ Fixtures, each an invented input and its expected JSON:
   and each check; ``components()`` of it joins through the field.
 - ``ledger/cards_after_gate.md`` (TD-177): ``components()`` joins a ``Blocked by`` id written after a gate
   (``decision (…)``, ``until``, ``event``) as it joins one written before.
+- ``ledger_edit/``'s ``sections_open_*``, ``edit_writes_*`` and ``edit_adds_a_section_that_is_a_list`` (v4.3, TD-572):
+  a list, a table and a code block are written from the line under the section's lead, a numbered list from other than
+  1 after a blank line, and a ``note`` follows a code block; ``sections_written_beside_the_lead`` and the two
+  ``edit_writes_*_beside_the_lead`` keep plain words, an Ask, a step and an Event section on the lead's line.
 - ``ledger_edit/cases.json`` (+ the entry files it names) → ``ledger_edit/expected.json`` (v2.2): one
   entry's writers — ``canonical()`` of each input (and whether a second pass changes it) and
   ``entry_text()`` of each new entry, and ``edit_entry()`` of each case's steps run in order, or why

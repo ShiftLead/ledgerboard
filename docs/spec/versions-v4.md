@@ -564,3 +564,8 @@ number yet, or a hand-written `TD-20`, was left waiting on an id the put-back ha
 **v4.3 escapes a bar in a moved item's kept `Lifts`** (TD-515; *Moving a repo*): the labels were joined as read, so
 the one label `keep \| drop` was written in a Context as two answers. No reading changes.
 
+
+**v4.3 writes a list, a table or a code block from the line under its section's lead** (TD-572; *A new entry*):
+`new`, `edit` and the writers of a question's and a step's sections wrote the text's first line beside the label,
+where Markdown opens none of the three, and a code block there was refused or left an entry that took no `note`.
+No reading changes, and an entry already written keeps its shape until that section is written again.
