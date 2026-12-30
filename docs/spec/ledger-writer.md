@@ -69,13 +69,13 @@ bytes of the file it names.
   one right after the Ask, where the entry has one. An Ask is the body section or (v4.0, TD-286) a header `Ask`,
   as in a ledger whose `Fields:` declares it, the one the entry holds or one `--field 'Ask=…'` sets in the same
   write; a Context beside a header Ask goes where `edit` adds a section (*Edits*). The refusal names the Ask the
-  ledger takes: `--field Ask=…` where `Fields:` declares `Ask`, else `--ask` (before v4.0 a header Ask was no Ask
-  to it, and its advice of `--ask` was refused in turn). `note TD-n "<words>"` appends a dated Log line, and `edit TD-n --section NAME
-  --from FILE|-` replaces one section (or, v2.8, with `--remove` in place of `--from`, removes a misplaced
-  one, or (v3.1) the `Ask`, or (v3.6) the `Answers`, `Lifts` or `Context`, of an entry with no decision; the ledger's `Fields:` names are passed as `declared_fields`). `note` (v2.8) also takes an archived entry whose
-  Status is in the closed set, writing its file where it is in `archive/`, and refuses one whose Status is not (*The
-  closed Status set*'s cure); `set` and `edit` take an archived entry only once reopened. From v2.5 `set` and `edit`
-  pass the day (`--today`, default the UTC date) to `edit_entry()`, which dates a gate `set` adds and an Event
+  ledger takes: `--field Ask=…` where `Fields:` declares `Ask`, else `--ask`. `note TD-n "<words>"` appends a dated Log
+  line, and `edit TD-n --section NAME --from FILE|-` replaces one section (or, v2.8, with `--remove` in place of
+  `--from`, removes a misplaced one, or (v3.1) the `Ask`, or (v3.6) the `Answers`, `Lifts` or `Context`, of an entry
+  with no decision; the ledger's `Fields:` names are passed as `declared_fields`). `note` (v2.8) also takes an archived
+  entry whose Status is in the closed set, writing its file where it is in `archive/`, and refuses one whose Status is
+  not (*The closed Status set*'s cure); `set` and `edit` take an archived entry only once reopened. From v2.5 `set` and
+  `edit` pass the day (`--today`, default the UTC date) to `edit_entry()`, which dates a gate `set` adds and an Event
   section `edit` makes a new `host-log` wait;
 - **the `set` route's gates** — a `set` whose `--blocked-by` drops a `decision (<p>)` the entry carries lifts it
   (`lift_gate()`) and needs `--by <person>`: the gate's person, with `--answer` (default `Go`) and at most one of
@@ -138,35 +138,31 @@ bytes of the file it names.
   fence line opens and closes a block at any indent, and may open one on the item's own line (`` - ``` ``);
 - **`fmt [TD-n …]`** — each entry named, else every entry open and archived, in canonical form (`canonical()`);
   an entry it refuses is reported with why and left alone. `--check` lists what would change and writes nothing;
-  `--plan` (v3.6) prints the plan as every write does, `refused` listing `{path, why}`. No `gate()` runs.
+  `--plan` (v3.6) prints the plan as every write does, `refused` listing `{path, why}`.
 - **`migrate-body`** (v3.3) — every entry of the ledger and its archive rewritten so `check()` flags no
   `lead-form`, `glued-lead` or `field-lines`, keeping each section's text and order as v3 read them (from v4.0 this writer alone still reads
   a `lead-form` paragraph as the section its writer meant, so a ledger that meets v4.0 unmigrated is still cured): a lead
-  with no colon gains one inside the bold (`**Done when** x` → `**Done when:** x`; a label's trailing `.` or `:` inside the
-  bold, and one `:` after it, give way to the colon), but not every bold opening is a label (below); a glued lead gains a blank line above it, and an `Ask` of more than
-  one line keeps its first paragraph joined to one line and moves the rest, as written, under a
-  `**Context:**` lead after it (an entry that already has a `Context` section is refused; v4.0: one whose lead lies
-  inside a comment is not counted, *The body's shape*). A glued lead's and
-  an Ask's rewrite each add one section boundary, on purpose; every other section reads back the same, or the
-  entry is refused and kept, as is one with `fence-open` and an Ask whose first paragraph holds a list or a
-  fence, an Ask whose lead's line is empty, or one `_entry_parts()` or `canonical()` refuses; the rest are
-  written as one write. The guard compares (section key, text after the lead) with that reading under the
-  declared rewrites alone, on the raw body as the writers read it, a lead inside an HTML comment left as it is (an
-  old-form one there is prose, v4.0);
-  a respelling that changes a lead's key to another section's key, a name this format reads or a header name is
-  refused (an Ask's first paragraph ending only at a blank line outside comment spans; every refusal only on an
-  entry with a fault or a declared transform, a clean entry being already migrated, except an entry
-  `_entry_parts()` refuses, which is always refused), as is a comment inside a
-  label's bold run, an Ask that must be joined and holds a comment, a code span
-  or a line that is not plain text, and an entry with two Asks (v3.6: one whose lead lies inside a comment is not counted, nor rewritten);
-  the Context lead is written alone on its line, a blank line, then the rest byte for byte; only an entry with a
-  declared rewrite is written or counted, in `canonical()` form. A label's respelling
-  trims leading and trailing whitespace and one trailing `.` or `:` from the bold text, adds `:` inside it, and
-  drops one `:` after it; a label with no name is refused. A second run changes nothing. Optional ids limit it to
-  those entries. Leads are respelled first, then glued leads split, then the Ask; an indented or quoted Ask is refused, as is
-  a respelling to a name this format reads that the label was not; the result is `canonical()`'s, and no
-  `gate()` runs. `--plan` prints the plan as every write does; `refused` lists `{path, why}`; exit 1 when it
-  refuses any, or with `--check` when it would change any, as `fmt`.
+  with no colon gains one inside the bold (`**Done when** x` → `**Done when:** x`), but not every bold opening is a
+  label (below); a glued lead gains a blank line above it, and an `Ask` of more than one line keeps its first paragraph
+  joined to one line and moves the rest, as written, under a `**Context:**` lead after it (an entry that already has a
+  `Context` section is refused; v4.0: one whose lead lies inside a comment is not counted, *The body's shape*). A glued
+  lead's and an Ask's rewrite each add one section boundary, on purpose; every other section reads back the same, or the
+  entry is refused and kept, as is one with `fence-open` and an Ask whose first paragraph holds a list or a fence, an
+  Ask whose lead's line is empty, or one `_entry_parts()` or `canonical()` refuses; the rest are written as one write.
+  The guard compares (section key, text after the lead) with that reading under the declared rewrites alone, on the raw
+  body as the writers read it, a lead inside an HTML comment left as it is (an old-form one there is prose, v4.0); a
+  respelling that changes a lead's key to another section's key, a name this format reads or a header name is refused
+  (an Ask's first paragraph ending only at a blank line outside comment spans; every refusal only on an entry with a
+  fault or a declared transform, a clean entry being already migrated, except an entry `_entry_parts()` refuses, which
+  is always refused), as is a comment inside a label's bold run, an Ask that must be joined and holds a comment, a code
+  span or a line that is not plain text, and an entry with two Asks (v3.6: one whose lead lies inside a comment is not
+  counted, nor rewritten); the Context lead is written alone on its line, a blank line, then the rest byte for byte;
+  only an entry with a declared rewrite is written or counted, in `canonical()` form. A label's respelling trims leading
+  and trailing whitespace and one trailing `.` or `:` from the bold text, adds `:` inside it, and drops one `:` after
+  it; a label with no name is refused. A second run changes nothing. Optional ids limit it to those entries. Leads are
+  respelled first, then glued leads split, then the Ask; an indented or quoted Ask is refused. `--plan` prints the plan
+  as every write does; `refused` lists `{path, why}`; exit 1 when it refuses any, or with `--check` when it would change
+  any, as `fmt`.
 
   **Which bold openings are respelled** (v4.0). Nothing in the text says for certain which bold run is a label, so
   `migrate-body` respells a `lead-form` opening only where it looks like one, and refuses the entry otherwise, the
@@ -239,7 +235,7 @@ it, stands through an `ask` that does not, and goes with a `step` (*A covered pa
   that `entry_answers()` refuses are refused. In a ledger whose `Fields:` declares `Ask`, or on an entry holding a
   header `Ask`, the Ask is written to that field.
 - **A step** takes `--context FILE|-`, `--due` and `--doer`, and `--look`, which writes `**Answers:** Works | Not
-  right: <what>` and `**Lifts:** Works`. A step has no other answers.
+  right: <what>` and `**Lifts:** Works`.
 - **Over a gate already there.** The same gate again is rewritten and logged `asked again: <gate>`. A gate of the
   other kind or of another person is refused, naming it, unless an answer other than **Not clear** (nor a
   `Not answers:` text) stands on it, whatever its state, or its person is no longer in `People:`: then the new gate

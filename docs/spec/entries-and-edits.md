@@ -163,28 +163,25 @@ lead after up to three spaces or after a `>` prefix (up to three spaces before e
 it, nested or not; a tab-indented Ask is not flagged); `fence-open`, a fence the body never closes (fence lines inside a
 comment count, as the writers read them); and `field-lines`, an `Ask` with text past its line (comment-only and
 in-comment lines aside) or with no value once comments are dropped. A lead on a line inside a comment is never
-flagged, by any of the four (v3.6: an `Ask` in a commented-out template, which `field-lines` flagged before).
-An `Ask` whose lead's line starts inside a comment is not the entry's Ask to the gate sweep or to `migrate-body`
-(v3.6): the sweep reads the first `Ask` whose lead is outside every comment, or the title where there is none (where that is
-empty too, *The gate sweep* gives the words), and
-`migrate-body` counts and rewrites only such Asks. It stays a section to the writers. So with a `Context` (v4.0,
+flagged, by any of the four (v3.6: an `Ask` in a commented-out template). An `Ask` whose lead's line starts inside a
+comment is not the entry's Ask to the gate sweep or to `migrate-body` (v3.6): the sweep reads the first `Ask` whose lead
+is outside every comment, or the title where there is none (where that is empty too, *The gate sweep* gives the words),
+and `migrate-body` counts and rewrites only such Asks. It stays a section to the writers. So with a `Context` (v4.0,
 TD-262): the sweep reads an entry's `Context` with HTML comments dropped, so one whose lead lies inside a comment is
 none and the first outside every comment is the entry's, and `migrate-body` counts only a `Context` whose lead's line
-starts outside every comment when it refuses one beside an Ask with more to move.
-A bold run anywhere else is prose. Faults are counted per key (entry, kind, and the lead's `field_key`;
-entry and kind for `fence-open`), each flag's text carrying its ordinal (*the 1st*) and no line: with no `old`
-all are ℹ; with `old`, the count `old` has of a key is ℹ and the rest errors, an entry absent from `old` counting
-from 0, one `old` cannot read all ℹ, and where `old` has `fence-open`, its other three kinds ℹ. The
-archive is not read. The ledger writer refuses an edit that makes one new; `migrate-body` cures or refuses each.
+starts outside every comment when it refuses one beside an Ask with more to move. A bold run anywhere else is prose.
+Faults are counted per key (entry, kind, and the lead's `field_key`; entry and kind for `fence-open`), each flag's text
+carrying its ordinal (*the 1st*) and no line: with no `old` all are ℹ; with `old`, the count `old` has of a key is ℹ and
+the rest errors, an entry absent from `old` counting from 0, one `old` cannot read all ℹ, and where `old` has
+`fence-open`, its other three kinds ℹ. The archive is not read. The ledger writer refuses an edit that makes one new;
+`migrate-body` cures or refuses each.
 
 **The archived entry.** An entry archived as done has the Status `Resolved YYYY-MM-DD` (its why in
-the Log's `archived:` line, v2.4; `Resolved YYYY-MM-DD: why` before), and
-its Fix replaced by one line, `**Resolved:** YYYY-MM-DD (PR #n) — <pointer>`, which is its body's
-only `**Resolved:**` section. The pointer names the doc, test or code that now carries what lasts,
-and is optional, as is the PR (with no PR, the parenthesis is left out). An entry archived with
-nothing lasting to move keeps its Fix and has the line after it. An entry overtaken by another has
-the Status `Superseded YYYY-MM-DD by TD-n` (`… by TD-n: why` before v2.4), and its Why and Fix stay as written; it
-has no `**Resolved:**` section, nor has a Dropped entry (v4.0). A `Resolved`
+the Log's `archived:` line, v2.4), and its Fix replaced by one line, `**Resolved:** YYYY-MM-DD (PR #n) — <pointer>`,
+which is its body's only `**Resolved:**` section. The pointer names the doc, test or code that now carries what lasts,
+and is optional, as is the PR (with no PR, the parenthesis is left out). An entry archived with nothing lasting to move
+keeps its Fix and has the line after it. An entry overtaken by another has the Status `Superseded YYYY-MM-DD by TD-n`,
+and its Why and Fix stay as written; it has no `**Resolved:**` section, nor has a Dropped entry (v4.0). A `Resolved`
 header field, the older form of the line, is a retired error (v3.0).
 
 **The closed Status set** (v2.7). An entry's Status is `Open` in the ledger, and in the archive `Resolved
@@ -194,12 +191,9 @@ an error on every entry, open or archived, of a ledger that declares major 2 (`s
 standing, with or without `old`; on a v1 ledger it is ℹ. Its text names the form the entry's place takes and
 the value's first word when it has one, with what replaces a retired or misplaced word, never the whole value, and
 ends *v3.0 reads no other form: on an open entry write `Open` with `set`, on an archived one by hand, then
-`ledger.py fmt TD-n`*. It replaces v2.4's ℹ `retired` on an
-open entry's Status word. What a reader reads of an archived blocker's Status (*Superseded and dropped*) is
-unchanged, so another repo that has not migrated still reads as before. `status_problem(text, *, archived)` gives the problem of
-one entry's Status against the four forms (*The closed Status set*), or None: `Open` in the ledger; `Resolved YYYY-MM-DD`, `Superseded
-YYYY-MM-DD by <id>` (`TD-n` or `<repo>#TD-n`) or `Dropped YYYY-MM-DD` in the archive, exactly as the writers write
-them — nothing before or after, one space between parts, a real date.
+`ledger.py fmt TD-n`*. What a reader reads of an archived blocker's Status (*Superseded and dropped*) is unchanged, so
+another repo that has not migrated still reads as before. `status_problem(text, *, archived)` gives the problem of one
+entry's Status against the four forms (*The closed Status set*), or None.
 
 **Edits** (`edit_entry(text, action, *, today, …)`, one of `ENTRY_ACTIONS`) take one entry's text
 and return it in canonical form. Each is refused for an entry `canonical()` refuses (a v1 ledger:
@@ -239,7 +233,7 @@ vocabulary, a `Blocked by` item, a cycle) is `check()`'s, which the caller runs 
   gate hides none, and a gate inside a comment is none.
 - **note** (`words`): lifts the Status's notes (above), then appends `- YYYY-MM-DD: words` to the
   Log, making it at the end of the body if there is none. It is refused if the words begin with a
-  writer's prefix or are more than one line. (Before v2.4 it appended ` YYYY-MM-DD: words` to Status.)
+  writer's prefix or are more than one line.
 - **edit** (`section`, `words`; v2.8 `remove`, `declared_fields`): replaces the named section's paragraphs, keeping its lead as
   written. A section the body lacks is added after the first Why, else before the first Done when,
   Related or Log, else at the end; from v3.3 a missing `Context` is added right after the first Ask instead,
@@ -279,8 +273,6 @@ vocabulary, a `Blocked by` item, a cycle) is `check()`'s, which the caller runs 
 - **reopen** (`why`): lifts the Status's notes, then sets Status to `Open` and logs `reopened —
   <why>`. The `**Resolved:**` section stays as history while the entry is open, and the caller writes a new Fix
   with `edit`; the next archive removes it, whatever the path.
-  (Before v2.4 the Status became `Open YYYY-MM-DD:
-  why — was: <old Status>`.)
 - **renumber** (`new`) rewrites the heading's id to another number; Log lines are history, and keep
   theirs. **rename_ref** (`old`, `new`) rewrites that id in `Blocked by`, `Part of` and a `filed by`
   line's `while`, never other Log prose. With `same_entry` (v4.0: the two ids are one entry's, as a renumber's

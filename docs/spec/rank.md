@@ -40,11 +40,9 @@ comment lines first, then one line per entry, `TD-NNN: <key>`, sorted by key; no
 YAML-shaped but read only through `rank()`, which takes every key as a string (`09` is a key, not a
 number). Its ids match by number, as everywhere in the rank, so a line for `TD-7` and one for `TD-007` are one
 entry's (v4.0). The reader flags a line it cannot read and a repeated id (⚠, the first line holds), and a
-blank line, a comment below the first entry, a line out of key order, or (v2.3) a key longer than 64
-characters (`KEY_NOTE_AT`), which a respace shortens unless the key equals one of its fixed points or its gap
-between two fixed points has no room for shorter keys of the form a respace writes (ℹ; *A respace* below). The writer
-(`set_rank()`) sets or removes the given ids' lines, however a line pads its id, writes a line it sets with the id
-as given (v4.0), places a new line at its key's place, and keeps
+blank line, a comment below the first entry, a line out of key order, or (v2.3) a key longer than 64 characters
+(`KEY_NOTE_AT`) (ℹ; *A respace* below). The writer (`set_rank()`) sets or removes the given ids' lines, however a line
+pads its id, writes a line it sets with the id as given (v4.0), places a new line at its key's place, and keeps
 every other line byte for byte (a new line takes the file's own line ending); it refuses one entry set under two
 spellings of its id (v4.0), and a result that does not read back with those ids so set or removed. A line for an archived entry is ignored — only open members carry a
 card's key — and harmless, whether or not its card is wholly archived: an entry reopened while its line stands

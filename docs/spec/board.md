@@ -8,10 +8,8 @@ line (*right after the Context*, *ahead of the `Due:`*, *starting a sentence*), 
 file each field is a header line, in the order *The item file* gives.
 
 **From v3.0, everything this section says about a line** (its text, where a field stands on it, its key, its
-replies' tails, its tick) **is v2's, read only**: v3.x reads a v2 line so, and writes none. The
-functions that wrote or judged a line, `item_line()`, `decided_line()`, `edit_line()`, `item_problem()` and
-`canonical_item()`, were removed in v3.0 (*Versions*); only the readers remain, `parse_closed_items()` among them.
-A paragraph that says it once for both majors names the item file's form beside the line's.
+replies' tails, its tick) **is v2's, read only**: v3.x reads a v2 line so, and writes none. A paragraph that says it
+once for both majors names the item file's form beside the line's.
 
 **An item** on a v2 board is one line: `- [ ] [kind] YYYY-MM-DD (session <name> on <host>, or n/a) — text.
 Context: … Due: YYYY-MM-DD.` A closed item is ticked: `- [x] … Closed: YYYY-MM-DD — why.` Items are never
@@ -64,21 +62,19 @@ when it escalates, is the consumer's.
 `PR #N` (`PRs #12/#13` and `PR #12, #13` give both), and best-effort `branch <name>`. A Context ends where the
 next field begins: ` Parts:`, ` Doer:`, ` Due:`, ` Hide until:`, ` Answers:`, ` Lifts:`, ` Decided:` or ` Closed:`.
 From v3.0 a v2 line's Context is read with its reply tails taken out, as the gate reads it (`_item_gate()`), so it
-ends at a reply too, and a ref named only in a reply's words is no ref of the item: a line whose Context ran into
-its replies (no ` Due:` before them, as on an `fyi`) reads fewer refs in `item_record()`'s `refs` than in v2.x. In
-an item file the Context is its header value, which holds no reply. A `decide`
-that lifts a gate names exactly one entry there: every `decide` whose Context names a gate, `decision (<person>)`
-or `event (<name>)` (a person's name, an event's name a letter or digit then letters, digits, `_`, `.` and `-`),
-since no `Lifts:` means `Go` lifts, and every `decide` that carries `Parts:` or `Lifts:`. The writer refuses,
-and the gate faults, any other.
+ends at a reply too, and a ref named only in a reply's words is no ref of the item. In an item file the Context is its
+header value, which holds no reply. A `decide` that lifts a gate names exactly one entry there: every `decide` whose
+Context names a gate, `decision (<person>)` or `event (<name>)` (a person's name, an event's name a letter or digit then
+letters, digits, `_`, `.` and `-`), since no `Lifts:` means `Go` lifts, and every `decide` that carries `Parts:` or
+`Lifts:`. The writer refuses, and the gate faults, any other.
 
 **`Parts:`** (v2.3) — `Parts: TD-15, TD-16.`, right after the Context, ahead of the `Due:`, and only on a
 `decide`: the parts of the parent its Context names that its question asks about, a snapshot taken when it was
 written (`parse_parts()`, `BoardItem.parts`, `item_record()`'s `parts`): every `TD-NNN` or `<repo>#TD-NNN` in it,
 each once, and never one inside a reply's words. The writers write the ids in number order, separated by `, `. Its ids are not Context refs, and it is
 part of the item key, since a changed snapshot is a different question (v2). What an answer does to the parts it
-lists is *The decide lift*'s (v2.4). `item_file(parts=)` (v3.0; `item_line(parts=)` before it) and `board.py add --parts` write it, and `parts_problems()` checks it against the
-ledger (v2.6, *Edits*).
+lists is *The decide lift*'s (v2.4). `item_file(parts=)` (v3.0) and `board.py add --parts` write it, and
+`parts_problems()` checks it against the ledger (v2.6, *Edits*).
 
 **`Doer:`** (v2.8) — `Doer: <repo>.` or `Doer: team <team>.`, right after the Context (after a `Parts:`, where
 one stands there), ahead of the `Due:`, and only on an `act`: who should do the item's step, a repo (*The ledger*'s
@@ -88,12 +84,11 @@ module compares no doers; a consumer that resolves one compares case-insensitive
 `doer`: `{"kind": "repo" | "team", "name", "text"}`, `text` the value as it stands on the line without its ends'
 whitespace and its final period, or None for none or a value that does not read). It is read only in that place,
 on any kind, and never inside a reply's words. On any kind but `act`, no kind included, `item_file_problem()`
-faults it in an item file (v3.0), as v2.x's `item_problem()` did on a line. The reader reads it as it reads
-`Parts:`, any spacing and an absent period included, which `item_problem()` faulted (v2.x). On a v2 line it is
-part of the item key, and no edit changes it: a step for another doer is another item.
-What resolving it means, and what a press on it does, are the consumer's. `item_file(doer=)` (v3.0;
-`item_line(doer=)` before it) and `board.py add --doer` write it. In an item file (v3.0) it is the header field `Doer` (*The item file*), a bare
-value read by `doer_value()`; `parse_doer()` reads a v2 line's.
+faults it in an item file (v3.0). The reader reads it as it reads `Parts:`, any spacing and an absent period included.
+On a v2 line it is part of the item key, and no edit changes it: a step for another doer is another item. What resolving
+it means, and what a press on it does, are the consumer's. `item_file(doer=)` (v3.0) and `board.py add --doer` write it.
+In an item file (v3.0) it is the header field `Doer` (*The item file*), a bare value read by `doer_value()`;
+`parse_doer()` reads a v2 line's.
 
 **Trailing fields**, after the `Due:` when there is one, each starting a sentence and anchored to the
 line's end, in this order:
@@ -124,9 +119,8 @@ line's end, in this order:
   case-insensitively (v2.4), or when it fills a form listed there (v2.8; *The `Answers:` bullet*), so a `Decided:`
   holding a fill of a listed form lifts and closes as its form would. The two **waiting-only** answers, `Keep waiting` and `Not yet` (any case; a final
   period dropped; `waiting_only(label)`), never lift: `item_file(lifts=)` refuses one and `item_file_problem()` faults
-  one (v3.0; `item_line()` and `item_problem()` before it). `item_file_problem()` (v3.0; `item_problem()` before
-  it) also faults, on an open `decide` with no `Decided:`, two forms with one head and a form
-  marked ` (default)` (v2.8; *The `Answers:` bullet*).
+  one (v3.0). `item_file_problem()` (v3.0) also faults, on an open `decide` with no `Decided:`, two forms with one head
+  and a form marked ` (default)` (v2.8; *The `Answers:` bullet*).
 - `Decided: <label> (by <person>) (YYYY-MM-DD).` — the person's answer, and (v2.3) who gave it. A decided item
   stays open and due; it now waits on whoever acts on it, not on the person. Only a final `(by <person>)` before
   the date, `<person>` a person's name (below), is split off (`parse_decided_by()`, `BoardItem.decided_by`,
@@ -162,8 +156,7 @@ person's or a team's, and so who may answer it. It lists one or more people's na
 **a person's name**: runs of letters, digits, `_` and `-`, joined by single dots (`pat`, `sam.lee`), compared
 case-insensitively. It is read only above the first item of a board read from a file, and anywhere in the
 `README.md` of a board read from a directory, and only the first such line
-(`board_people(content)`: the names as written, in order, or None for a board with none). A v2.2 reader reads
-no preamble line, so it ignores it.
+(`board_people(content)`: the names as written, in order, or None for a board with none).
 
 **`Answered by: owner | any`** (v2.4) — a preamble line saying who may give a lifting answer on the board:
 `owner` (the default, when the line is absent), only the gate's named person; `any`, anyone on its `People:`.
@@ -222,13 +215,12 @@ rule). Its `raw`, `closed`, `fields`, `words` and
 **The decide lift** (v2.4) is what a lifting answer on a `decide` item whose Context names one entry and one gate
 does to the ledger: `decide_lift(item, entries, label, by, today, board_people, answered_by, archived=(),
 delegate=None, scope=None)` (`delegate` and `scope` v3.4),
-`item` an item file's text or a `BoardItem` (v3.0; a v2 line before it),
-returns `{id: new text}` for each entry it changes, from the base item, the base texts of the Context entry
-and each `Parts:` id that the ledger's directory holds, whatever its Status (`entries`), the ids of those only its
-`archive/` holds (*The ledger as a directory*; `archived`, v2.6: each `TD-n` read as `entries`' keys are, by
-number, any other member ignored; an id among `entries` is read from its text even when `archived` holds its
-number, open before archived as `entry_path()`), and the base board's `People:` (None: none, and the board checks
-below are skipped) and `Answered by:`. It covers a `decision (<p>)` and an `event (<name>)` alike:
+`item` an item file's text or a `BoardItem` (v3.0), returns `{id: new text}` for each entry it changes, from the base
+item, the base texts of the Context entry and each `Parts:` id that the ledger's directory holds, whatever its Status
+(`entries`), the ids of those only its `archive/` holds (*The ledger as a directory*; `archived`, v2.6: each `TD-n` read
+as `entries`' keys are, by number, any other member ignored; an id among `entries` is read from its text even when
+`archived` holds its number, open before archived as `entry_path()`), and the base board's `People:` (None: none, and
+the board checks below are skipped) and `Answered by:`. It covers a `decision (<p>)` and an `event (<name>)` alike:
 - a lifting answer lifts the gate through `lift_gate()` on the Context entry, if it carries it, and on each
   listed part that does; each listed part that no longer carries it, an archived one among them (whatever its
   Status reads; its `Part of` is not read), is logged on the Context entry as `gate lift skipped: <id> no longer

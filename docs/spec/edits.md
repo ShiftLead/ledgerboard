@@ -18,27 +18,26 @@ sets that is there is rewritten in place. A line it adds or rewrites ends as the
   one gate, it also sets `Closed: <today> — kept waiting` for a waiting-only answer or `Closed: <today> — lifted` for a
   lifting one; it refuses any other answer, and an item whose Context names no gate or two or more (`closes()` says
   when to pass it). An answer that fills one of the
-  item's forms is written as its fill, the head as offered (v2.8); one that is a form as offered, unfilled, is
-  refused (*<head> needs its words*). `edit_item()` takes any other answer, offered or not (the merge gate's verdicts
-  replay a decide through it, and must read an answer given in the person's own words); that an unoffered one is
-  refused is the board writer's rule alone (v4.0, *The board writer*). With `delegate` (v3.4), it writes the delegated form, the delegate as the
-  grant spells it, the person as `People:` does, the scope as the item's `Scope` does, and refuses an answer
-  `delegation_covers()` does not allow, on an item with no `Scope`, by a person who may not answer the item, on a
-  gate on another repo's entry, on an item whose Context names a gate but not exactly one entry and one gate, or on
-  an item that is not a `decide` (v4.0); a Context that names no gate is not refused for the entries it names.
-  The refusal is `delegate_problem()`'s message, one fixed text per rule: `rule 1: the item has no Scope`; `rule 2: no faultless Delegates: grant covers
-  <delegate> for <person> (<scope>)`; `rule 3: <person> may not answer this item`; `rule 4: the Context names a gate
-  on another repo's entry`; `rule 5: the gated Context is not one entry and one gate`; `rule 6: the item is not a
-  decide` (v4.0), each `<…>` as the answer writes it, `<scope>` the item's `Scope`; the rules are judged in that
-  order. `edit_item()` itself needs only the item's text, the scope read from its `Scope`, and refuses a delegate
-  with no `Scope` (rule 1's message), on an item that is not a `decide` (rule 6's), with no `by`, outside the person
-  grammar or equal to `by`; the grant and rules 2 to 5 are the caller's (`delegate_problem()`). Without `delegate`
-  the decide edit is today's, on an item with a `Scope` as on any other;
+  item's forms is written as its fill, the head as offered (v2.8); one that is a form as offered, unfilled, or a form's
+  head and `:` alone, is refused (*<head> needs its words*). `edit_item()` takes any other answer, offered or not (the
+  merge gate's verdicts replay a decide through it, and must read an answer given in the person's own words); that an
+  unoffered one is refused is the board writer's rule alone (v4.0, *The board writer*). With `delegate` (v3.4), it
+  writes the delegated form, the delegate as the grant spells it, the person as `People:` does, the scope as the item's
+  `Scope` does, and refuses an answer `delegation_covers()` does not allow, on an item with no `Scope`, by a person who
+  may not answer the item, on a gate on another repo's entry, on an item whose Context names a gate but not exactly one
+  entry and one gate, or on an item that is not a `decide` (v4.0); a Context that names no gate is not refused for the
+  entries it names. The refusal is `delegate_problem()`'s message, one fixed text per rule: `rule 1: the item has no
+  Scope`; `rule 2: no faultless Delegates: grant covers <delegate> for <person> (<scope>)`; `rule 3: <person> may not
+  answer this item`; `rule 4: the Context names a gate on another repo's entry`; `rule 5: the gated Context is not one
+  entry and one gate`; `rule 6: the item is not a decide` (v4.0), each `<…>` as the answer writes it, `<scope>` the
+  item's `Scope`; the rules are judged in that order. `edit_item()` itself needs only the item's text, the scope read
+  from its `Scope`, and refuses a delegate with no `Scope` (rule 1's message), on an item that is not a `decide` (rule
+  6's), with no `by`, outside the person grammar or equal to `by`; the grant and rules 2 to 5 are the caller's
+  (`delegate_problem()`). Without `delegate` the decide edit is today's, on an item with a `Scope` as on any other;
 - **reply** appends `- <today>: <by>: <words>` to the Log, opening a `**Log:**` section after the body when there is
   none. It refuses a `by` holding `:` or of more than 40 characters, and empty or blank words.
 
-An edit that closes the item gives a file whose place is `item_path(id, closed)`; the writer moves it in the same
-write.
+An edit that closes the item gives a file whose place is `item_path(id, closed)` (*The board as a directory*).
 
 **A new item** (`item_file(text, due, today, session, host, context, *, kind, answers, default, detail,
 hide_until, lifts, parts, doer, scope)`, v3.0) is one file: `## <text>`, a blank line, the header block (`Kind` when
@@ -79,17 +78,14 @@ item meant, its body included. From v3.0 it refuses no field's name in any of th
 
 An answer given elsewhere (on a ledger entry) is written as an already decided `decide` item with no `Session`
 (`decided_file(title, ref, answers, default, words, today, by=None)`): `## <title>`, its `Context` the ref, `Due`
-today, its `Answers`, and `Decided: <today>[ by <by>] — <words>`, with **decide**'s refusals: words that fill one
-of its forms are written as the fill, the head as offered, and words that are a form as offered, unfilled, or a
-form's head and `:` alone, are refused (*<head> needs its words*), as *Edits* says of a decide.
+today, its `Answers`, and `Decided: <today>[ by <by>] — <words>`, with **decide**'s fills and refusals.
 
 **A snapshot against the ledger** (`parts_problems(item, entries, archived=())`, v2.6) lists, and never raises, why
-a `decide` item's `Parts:` does not match the ledger. `item` is an item file's text or a `BoardItem` (from v3.0; a
-v2 line before it), and its form is left to `item_file_problem()`. A text `parse_item()` reads as no open item, an
-item that is no `decide` or is decided, or one whose `Parts:` holds no id its reader reads (`parse_item()`
-for an item file; `parse_parts()` only for a v2 line, in its `BoardItem`) gives `[]`. One
-whose Context or parts the check `item_file()` shares faults gives `item: <that fault>` alone (v3.0; `line: <that
-fault>` before it), the fault one of `context: not one entry and one decision` (a Context naming two entries, or
+a `decide` item's `Parts:` does not match the ledger. `item` is an item file's text or a `BoardItem` (v3.0), and its
+form is left to `item_file_problem()`. A text `parse_item()` reads as no open item, an item that is no `decide` or is
+decided, or one whose `Parts:` holds no id its reader reads (`parse_item()` for an item file; `parse_parts()` only for a
+v2 line, in its `BoardItem`) gives `[]`. One whose Context or parts the check `item_file()` shares faults gives `item:
+<that fault>` alone (v3.0), the fault one of `context: not one entry and one decision` (a Context naming two entries, or
 going on past its gate, among them), `<id>: another repo's entry`, `<id>: not an id`, `<id>: the Context's entry`
 and `<id>: twice`; the kind, an empty list and the lifting answer are `item_file()`'s alone. Otherwise it reads
 `entries` (id to text, open and archived alike, by number, the first of a number winning; a key that is not a bare

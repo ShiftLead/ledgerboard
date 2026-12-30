@@ -1,7 +1,6 @@
 ## The ledger as a directory (v2)
 
-A v1 ledger is one file that every filing edits in the same places — a summary row and a body, on
-neighbouring lines for neighbouring ids — so concurrent filings conflict. **A v2 ledger is a
+**A v2 ledger is a
 directory** (by convention `docs/ledger/`) with one file per entry, and no stored summary table:
 
 ```
