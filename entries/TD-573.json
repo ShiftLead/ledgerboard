@@ -2,47 +2,19 @@
  "id": "TD-573",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "build",
+ "stage": "review",
  "holder": null,
  "branch": "build-td-573",
  "pr": 1002,
- "entered_at": "2026-12-30T19:25:32Z",
+ "entered_at": "2026-12-30T20:02:28Z",
  "counts": {},
  "moves": 0,
- "offers": 1,
- "waits": "person",
+ "offers": 0,
+ "waits": null,
  "blocked": null,
- "answers": {
-  "Review and merge the first half": "review",
-  "Something else: <what>": null
- },
- "asked": {
-  "nonce": "467d57fc7bff-dcce955c6749044f",
-  "ask": "TD-573: should the first half of the new entry numbering, pull request #1002, go on to review while the entry stays open?",
-  "context": "Pull request #1002 does step 1 of TD-573 (the Prefix: LB line and the two doc lines); precheck green on 93738a38. It cannot archive TD-573: the id tool reads the prefix from main, so the first LB- entry can be filed only after #1002 merges, and steps 2 to 4 follow from that. #1002 needs review and merge; TD-573 then needs another build.",
-  "answers": {
-   "Review and merge the first half \u2014 A session reviews #1002 and it merges. TD-573 stays open, and a later session files and builds the first LB entry, then closes both.": "review",
-   "Not yet \u2014 Nobody works on it, #1002 stays open, and you are asked again in 30 days.": {
-    "wait": true
-   },
-   "Something else: <what> \u2014 a session takes your words back to the stage that asked": null
-  },
-  "parts": {
-   "about": "New entries in this project are to be numbered LB in place of TD, as you chose. TD-573 also asks for one LB entry to be filed, built and closed.",
-   "rounds": [],
-   "open": "#1002 sets the new letters and passes its checks. The id tool reads them from the main branch, so the rest waits for the merge and then needs another build session.",
-   "links": [
-    "[Pull request #1002](https://github.com/ShiftLead/ledgerboard/pull/1002)"
-   ],
-   "full": "Pull request #1002 does step 1 of TD-573 (the Prefix: LB line and the two doc lines); precheck green on 93738a38. It cannot archive TD-573: the id tool reads the prefix from main, so the first LB- entry can be filed only after #1002 merges, and steps 2 to 4 follow from that. #1002 needs review and merge; TD-573 then needs another build.",
-   "recommend": "Review and merge the first half",
-   "because": "The first LB entry cannot be filed until this change is on the main branch, so merging it is the only way forward.",
-   "by": "ao-ledgerboard-build-td-573"
-  },
-  "at": "2026-12-30T19:48:38Z",
-  "after_merge": false
- },
- "answer": null,
+ "answers": null,
+ "asked": null,
+ "answer": "Review and merge the first half \u2014 A session reviews #1002 and it merges. TD-573 stays open, and a later session files and builds the first LB entry, then closes both.",
  "verdicts": {},
  "history": [
   {
@@ -81,6 +53,15 @@
     "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d"
    },
    "at": "2026-12-30T19:48:38Z"
+  },
+  {
+   "from": "build",
+   "outcome": "answer",
+   "reason": "Review and merge the first half \u2014 A session reviews #1002 and it merges. TD-573 stays open, and a later session files and builds the first LB entry, then closes both.",
+   "by": "paul",
+   "to": "review",
+   "head": null,
+   "at": "2026-12-30T20:02:28Z"
   }
  ],
  "intent": null,
@@ -92,5 +73,7 @@
   "ao-ledgerboard-build-td-573": {}
  },
  "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d",
- "check_waits": null
+ "check_waits": null,
+ "merging": null,
+ "gate_after_merge": false
 }
