@@ -3036,7 +3036,8 @@ def _args_edit(ap: argparse.ArgumentParser, cmd: str) -> None:
                     "and an entry new on the branch has none there), make again any later change to the entry "
                     "that this undid, then run note again. The writers do not commit, so an entry never "
                     "committed before the note has no copy to go back to")
-    ap.add_argument("--from", dest="src", metavar="FILE", help="its new text from a file, or - for stdin")
+    ap.add_argument("--from", dest="src", metavar="FILE", help="its new text from a file, or - for stdin; "
+                    "a list, a table or a code block it opens with is written from the line under the lead")
     ap.add_argument("--remove", action="store_true", help="remove the section, in place of --from: only one "
                     "named Title or as a header field (v2.8), or the Ask (v3.1), Answers, Lifts or Context "
                     "(v3.6) of an entry with no decision")

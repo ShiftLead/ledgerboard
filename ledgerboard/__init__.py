@@ -7028,6 +7028,28 @@ def _section_key(lead: str) -> str:
     return field_key(lead.strip().rstrip(":"))
 
 
+# A list item a section's text opens with, and a table's delimiter row, which holds a `|` (v4.3, TD-572).
+LIST_START_RE = re.compile(r"^ {0,3}(?:[-*+]|(?P<number>\d{1,9})[.)])(?P<words>[ \t]+\S.*|[ \t]*)$")
+TABLE_RULE_RE = re.compile(r"^ {0,3}(?=.*\|)\|?[ \t]*:?-+:?[ \t]*(?:\|[ \t]*:?-+:?[ \t]*)*\|?[ \t]*$")
+
+
+def _led_section(lead: str, words: str) -> str:
+    """A section as the writers join it: ``lead`` (``Fix:``) in bold, then ``words``, on its line but for what
+    Markdown does not open in the middle of one (v4.3, SPEC *A new entry*): a list item, a table and a code fence
+    start on the next line, and a list item that cannot interrupt a paragraph (one numbered other than 1, or an empty
+    one) after a blank line. A section read from its lead's line (``ONE_LINE_SECTIONS``, an Event) is never moved."""
+    first, _, rest = words.partition("\n")
+    gap = " "
+    if _section_key(lead) not in ONE_LINE_SECTIONS and not EVENT_NEAR_RE.match(lead):
+        item = None if BREAK_RE.match(first.lstrip(" ")) else LIST_START_RE.match(first)
+        if item:
+            waits = int(item["number"] or 1) != 1 or not item["words"].strip()
+            gap = "\n\n" if waits else "\n"
+        elif FENCE_RE.match(first) or TABLE_RULE_RE.match(rest.partition("\n")[0]):
+            gap = "\n"
+    return f"**{lead}**{gap}{words}"
+
+
 def _declared_keys(declared_fields: Iterable[object] | None) -> set[str]:
     """The ledger's ``Fields:`` names (``declared()``'s keys, or names as written) as section keys."""
     return {_section_key(str(x)) for x in (declared_fields or ()) if str(x).strip()}
@@ -7148,7 +7170,7 @@ def _new_sections(pairs: Sequence[tuple[object, object]], filed: bool) -> tuple[
             want.append((_section_key(LOG_LEAD) if k else None, words))
             continue
         lead = f"{str(name).strip()}:"
-        parts.append(f"**{lead}** {words}")
+        parts.append(_led_section(lead, words))
         want.append((_section_key(lead), parts[-1]))
     return parts, want
 
@@ -7158,8 +7180,8 @@ def entry_text(tid: str, title: str, fields: Mapping[str, object] | Iterable[tup
                declared_fields: Iterable[object] = ()) -> str:
     """A new entry in canonical form: ``## <tid>: <title>``, its ``fields`` ({name: value} or (name,
     value) pairs, one line each; an empty value is left out), then ``sections`` — (name, text) pairs or a {name: text}
-    mapping, each written ``**<name>:** <text>``, a whitespace-only line emptied (in a code block
-    too); a first pair with no name is the unnamed lead, written as given. Raises Refused for an id that is not ``TD-n``, an empty or multi-line title, a
+    mapping, each written ``**<name>:** <text>`` (the text from the next line where it opens with a list, a table or
+    a code block: ``_led_section()``), a whitespace-only line emptied (in a code block too); a first pair with no name is the unnamed lead, written as given. Raises Refused for an id that is not ``TD-n``, an empty or multi-line title, a
     field that is not one ``**Name:** value`` line, a field named twice, and sections that would not
     read back as given (a paragraph of a section's text that opens with a lead, ``**Name:**``, would start another).
 
@@ -8127,11 +8149,11 @@ def _write_section(d: _Draft, name: str, at: Sequence[int], declared: set[str], 
     before = parse_event_section(sections[at[0]][1]) if at else None
     if at:
         pos = at[0]
-        sections[pos] = (sections[pos][0], f"**{sections[pos][0]}** {said}")
+        sections[pos] = (sections[pos][0], _led_section(str(sections[pos][0]), said))
     else:
         asks = _keyed(sections, "ask") if key == "context" else []  # v3.3: the Ask's context follows it
         pos = asks[0] + 1 if asks else _section_place(sections)
-        sections.insert(pos, (f"{name}:", f"**{name}:** {said}"))
+        sections.insert(pos, (f"{name}:", _led_section(f"{name}:", said)))
     _log_new_wait(d, before, parse_event_section(sections[pos][1]))
 
 
@@ -8331,7 +8353,7 @@ def edit_entry(text: str, action: str, *, today: date | str | None = None, field
     - ``note`` (``words``): the Status's notes lifted into the Log (``status_notes_to_log``), then
       ``- <today>: <words>`` appended to it; refused for words that begin with a Log writer's prefix;
     - ``edit`` (``section``, ``words``): that named section's paragraphs replaced by ``words``, its lead
-      kept; a section the body lacks is added after the first Why, else before the first Done when,
+      kept, ``words`` beside it or under it as ``_led_section()`` says; a section the body lacks is added after the first Why, else before the first Done when,
       Related or Log, else at the end (from v3.3 a missing ``Context`` right after the first Ask, where the body
       has one); the Log itself is refused; from v2.8 adding a section named ``Title`` or
       a header name (``HEADER_NAMES``, or ``declared_fields``: the ledger's ``Fields:`` names) is refused, and
@@ -14067,7 +14089,7 @@ def _write_gate(text: str, ledger: str, kind: str, person: str, written: Mapping
     # v4.0 (TD-412): **Covers:** stands through a question that does not give it, and goes with a step
     drop = [k for k, _ in GATE_SECTIONS if k != "covers" or kind == "step" or "covers" in written]
     names = dict(GATE_SECTIONS)
-    new = [(f"{names[k]}:", f"**{names[k]}:** {written[k]}") for k, _ in GATE_SECTIONS if written.get(k)]
+    new = [(f"{names[k]}:", _led_section(f"{names[k]}:", written[k])) for k, _ in GATE_SECTIONS if written.get(k)]
 
     def change(sections: _Sections) -> _Sections:
         gone = [i for i, (lead, _) in enumerate(sections) if lead is not None and _section_key(lead) in drop]
@@ -14684,7 +14706,7 @@ def _with_sections(new: Mapping[str, str]) -> Callable[[_Sections], _Sections]:
     def change(sections: _Sections) -> _Sections:
         sections = list(sections)
         for key in sorted(new, key=order.index):
-            made = (f"{names[key]}:", f"**{names[key]}:** {new[key]}")
+            made = (f"{names[key]}:", _led_section(f"{names[key]}:", new[key]))
             keys = [_section_key(lead) if lead is not None else None for lead, _ in sections]
             if key in keys:
                 sections[keys.index(key)] = made
