@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "build",
- "holder": "ao-ledgerboard-build-td-573",
+ "holder": null,
  "branch": "build-td-573",
  "pr": 1002,
  "entered_at": "2026-12-30T20:08:47Z",
@@ -167,9 +167,86 @@
    "to": "build",
    "head": "93738a3893c111a2506eeb0ae8da13554afab93c",
    "at": "2026-12-30T20:08:47Z"
+  },
+  {
+   "from": "build",
+   "outcome": "other",
+   "reason": "Took main into #1002 and fixed the review's README finding; precheck green on 845ec1c5 and GitHub says mergeable. work-pushed is refused because TD-573 rightly stays open, as your answer 'Review and merge the first half' says. #1002 needs to go back to review and merge.",
+   "by": "ao-ledgerboard-build-td-573",
+   "to": "person",
+   "head": null,
+   "run": {
+    "session": "ao-ledgerboard-build-td-573",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-30T20:09:43Z",
+    "ended": "2026-12-30T20:28:55Z",
+    "models": {
+     "claude-sonnet-5-6": {
+      "cache_read": 328526,
+      "cache_write": 51175,
+      "input": 12,
+      "output": 2383,
+      "turns": 6,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.2614
+      }
+     }
+    },
+    "spent_before": {
+     "claude-sonnet-5-6": {
+      "input": 30,
+      "output": 9794,
+      "cache_read": 1032285,
+      "cache_write": 72686,
+      "turns": 14,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.492
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d"
+   },
+   "at": "2026-12-30T20:28:55Z"
   }
  ],
- "intent": null,
+ "intent": {
+  "person": "paul",
+  "ask": "TD-573: should the mended pull request #1002 go back to review and merge, with the entry staying open?",
+  "context": "Took main into #1002 and fixed the review's README finding; precheck green on 845ec1c5 and GitHub says mergeable. work-pushed is refused because TD-573 rightly stays open, as your answer 'Review and merge the first half' says. #1002 needs to go back to review and merge.",
+  "answers": {
+   "Review and merge it \u2014 A session reviews #1002 and it merges. TD-573 stays open, and a later session files and builds the first LB entry, then closes both.": "review",
+   "Not yet \u2014 Nobody works on it, #1002 stays open, and you are asked again in 30 days.": {
+    "wait": true
+   },
+   "Something else: <what> \u2014 a session takes your words back to the stage that asked": null
+  },
+  "parts": {
+   "about": "New entries in this project are to be numbered LB in place of TD. #1002 sets that up. The first LB entry can only be filed once it has merged.",
+   "rounds": [
+    "Protected read, 30 December: The pull request clashed with newer ledger notes; that is now resolved, its checks pass, and the wording the reviews raised is fixed."
+   ],
+   "open": "Nothing to decide about the change itself. The process cannot pass a finished first half to review by itself while the entry stays open.",
+   "links": [
+    "[Pull request #1002](https://github.com/ShiftLead/ledgerboard/pull/1002)"
+   ],
+   "full": "Took main into #1002 and fixed the review's README finding; precheck green on 845ec1c5 and GitHub says mergeable. work-pushed is refused because TD-573 rightly stays open, as your answer 'Review and merge the first half' says. #1002 needs to go back to review and merge.",
+   "recommend": "Review and merge it",
+   "because": "You already chose to merge this first half, and the only changes since are the conflict fix and one line of wording a review asked for.",
+   "by": "ao-ledgerboard-build-td-573"
+  },
+  "at": "2026-12-30T20:28:55Z",
+  "nonce": "2cb106cfe1d4-ae369d7174a23f14",
+  "after_merge": false
+ },
  "closed_at": null,
  "sent_back": 0,
  "live_check": false,
