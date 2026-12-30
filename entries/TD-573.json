@@ -14,10 +14,36 @@
  },
  "moves": 4,
  "offers": 1,
- "waits": null,
+ "waits": "person",
  "blocked": null,
- "answers": null,
- "asked": null,
+ "answers": {
+  "Finish it in Build": "build",
+  "Something else: <what>": null
+ },
+ "asked": {
+  "nonce": "d5962bf8531e-cbeaf879567804b9",
+  "ask": "May a build session finish TD-573, closing it once the first LB entry, LB-575, is built and closed?",
+  "context": "Nothing is left to read: #1002, TD-573's step 1, was read at e9c0cee5, merged as 55464e71 and holds on main (prefixes give LB then TD; ledger.py --check gives 0 errors with LB-575 beside the TD- entries). Steps 2 and 3 are done by #1011: LB-575 is filed and TD-573 waits for it. LB-575 is being built in #1013, open now. Left is step 4: once LB-575 is archived on main, a build session archives TD-573, naming LB-575 in the reason. If #1013 is still open when that session starts, it waits with ao pr wait 1013 in the background and does not end the stage. One minor point still stands from the last read: the entry template at the foot of docs/ledger/README.md shows ids only as TD-NNN; it can go in the same pull request.",
+  "answers": {
+   "Finish it in Build \u2014 a session waits for LB-575 to close, then closes TD-573 and names LB-575 in the reason. You do nothing more.": "build",
+   "Not yet \u2014 nobody works on TD-573, and you are asked again in 30 days. ShiftLead's own change to SL keeps waiting.": {
+    "wait": true
+   },
+   "Something else: <what> \u2014 a session takes your words back to the stage that asked": null
+  },
+  "parts": {
+   "about": "New entries in this repo are now numbered LB in place of TD. The numbering change is merged. TD-573 stays open until one LB entry has gone all the way through, because ShiftLead takes its own short name, SL, only after that.",
+   "rounds": [],
+   "open": "Your last answer, to carry on, came back to a review stage, which had nothing left to review and cannot build. LB-575 is filed and TD-573 waits for it. A session is building LB-575 now, in",
+   "links": [],
+   "full": "Nothing is left to read: #1002, TD-573's step 1, was read at e9c0cee5, merged as 55464e71 and holds on main (prefixes give LB then TD; ledger.py --check gives 0 errors with LB-575 beside the TD- entries). Steps 2 and 3 are done by #1011: LB-575 is filed and TD-573 waits for it. LB-575 is being built in #1013, open now. Left is step 4: once LB-575 is archived on main, a build session archives TD-573, naming LB-575 in the reason. If #1013 is still open when that session starts, it waits with ao pr wait 1013 in the background and does not end the stage. One minor point still stands from the last read: the entry template at the foot of docs/ledger/README.md shows ids only as TD-NNN; it can go in the same pull request.",
+   "recommend": "Finish it in Build",
+   "because": "It is what you already asked for, and only a build session can do the closing step.",
+   "by": "ao-ledgerboard-protected-read-td-573"
+  },
+  "at": "2026-12-30T22:08:16Z",
+  "after_merge": false
+ },
  "answer": null,
  "verdicts": {
   "review": {
@@ -511,31 +537,7 @@
    "at": "2026-12-30T22:08:16Z"
   }
  ],
- "intent": {
-  "person": "paul",
-  "ask": "May a build session finish TD-573, closing it once the first LB entry, LB-575, is built and closed?",
-  "context": "Nothing is left to read: #1002, TD-573's step 1, was read at e9c0cee5, merged as 55464e71 and holds on main (prefixes give LB then TD; ledger.py --check gives 0 errors with LB-575 beside the TD- entries). Steps 2 and 3 are done by #1011: LB-575 is filed and TD-573 waits for it. LB-575 is being built in #1013, open now. Left is step 4: once LB-575 is archived on main, a build session archives TD-573, naming LB-575 in the reason. If #1013 is still open when that session starts, it waits with ao pr wait 1013 in the background and does not end the stage. One minor point still stands from the last read: the entry template at the foot of docs/ledger/README.md shows ids only as TD-NNN; it can go in the same pull request.",
-  "answers": {
-   "Finish it in Build \u2014 a session waits for LB-575 to close, then closes TD-573 and names LB-575 in the reason. You do nothing more.": "build",
-   "Not yet \u2014 nobody works on TD-573, and you are asked again in 30 days. ShiftLead's own change to SL keeps waiting.": {
-    "wait": true
-   },
-   "Something else: <what> \u2014 a session takes your words back to the stage that asked": null
-  },
-  "parts": {
-   "about": "New entries in this repo are now numbered LB in place of TD. The numbering change is merged. TD-573 stays open until one LB entry has gone all the way through, because ShiftLead takes its own short name, SL, only after that.",
-   "rounds": [],
-   "open": "Your last answer, to carry on, came back to a review stage, which had nothing left to review and cannot build. LB-575 is filed and TD-573 waits for it. A session is building LB-575 now, in",
-   "links": [],
-   "full": "Nothing is left to read: #1002, TD-573's step 1, was read at e9c0cee5, merged as 55464e71 and holds on main (prefixes give LB then TD; ledger.py --check gives 0 errors with LB-575 beside the TD- entries). Steps 2 and 3 are done by #1011: LB-575 is filed and TD-573 waits for it. LB-575 is being built in #1013, open now. Left is step 4: once LB-575 is archived on main, a build session archives TD-573, naming LB-575 in the reason. If #1013 is still open when that session starts, it waits with ao pr wait 1013 in the background and does not end the stage. One minor point still stands from the last read: the entry template at the foot of docs/ledger/README.md shows ids only as TD-NNN; it can go in the same pull request.",
-   "recommend": "Finish it in Build",
-   "because": "It is what you already asked for, and only a build session can do the closing step.",
-   "by": "ao-ledgerboard-protected-read-td-573"
-  },
-  "at": "2026-12-30T22:08:16Z",
-  "nonce": "d5962bf8531e-cbeaf879567804b9",
-  "after_merge": false
- },
+ "intent": null,
  "closed_at": null,
  "sent_back": 0,
  "live_check": false,
