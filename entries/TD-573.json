@@ -2,28 +2,28 @@
  "id": "TD-573",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-573",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-573",
  "pr": 1002,
- "entered_at": "2026-12-30T21:34:26Z",
+ "entered_at": "2026-12-30T21:37:04Z",
  "counts": {
-  "review:ship": 1,
+  "review:ship": 2,
   "protected-read:refused": 1,
   "review:changes-wanted": 1
  },
- "moves": 3,
- "offers": 1,
+ "moves": 4,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
- "answer": "Review and merge it \u2014 A session reviews #1002 and it merges. The entry stays open, and a later session files and builds the first LB entry, then closes both.",
+ "answer": null,
  "verdicts": {
   "review": {
-   "head": "845ec1c5871fc2b766ec217eac21b9f06ff2a8ba",
+   "head": "e9c0cee5831b1ab0a74e5b03eb5ef19bdbb59957",
    "stage": "review",
-   "outcome": "changes-wanted"
+   "outcome": "ship"
   },
   "protected-read": {
    "head": "93738a3893c111a2506eeb0ae8da13554afab93c",
@@ -337,6 +337,59 @@
    "to": "review",
    "head": null,
    "at": "2026-12-30T21:34:26Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read #1002 at e9c0cee5. It does step 1 of TD-573 and changes only AGENTS.md and docs/ledger/README.md; TD-573's own file is as main has it, so the conflict that blocked the last read cannot come back from new Log lines. TD-573's Done when is not met yet, and it rightly stays open for steps 2 to 4 of its Fix. Checked: GitHub says mergeable, and git merge-tree with main at 860e5314 is clean; cadence/precheck is success on this head; on the merged tree ledger.py --check gives 0 errors with a trial LB-575 beside the TD- entries, and --list shows both spellings; prefixes() gives LB, then TD; the Moved from, People and Not answers lines are still read after the new Prefix line; tests.test_docs passes. The narrow precheck's glob naming TD-*.md alone is known: it is step 2 of the Fix and is stated in the body of #1002. No findings.",
+   "by": "ao-ledgerboard-review-td-573",
+   "to": "protected-read",
+   "head": "e9c0cee5831b1ab0a74e5b03eb5ef19bdbb59957",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-573",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-30T21:35:32Z",
+    "ended": "2026-12-30T21:37:04Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 125975,
+      "cache_write": 48425,
+      "input": 6,
+      "output": 1925,
+      "turns": 3,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.4511
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-6": {
+      "input": 34,
+      "output": 10805,
+      "cache_read": 1100229,
+      "cache_write": 135212,
+      "turns": 17,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.518
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d"
+   },
+   "at": "2026-12-30T21:37:04Z"
   }
  ],
  "intent": null,
