@@ -2979,7 +2979,7 @@ class LedgerReadmeTemplate(unittest.TestCase):  # TD-171: the template docs/ledg
         start = text.index("<!-- Entry template")
         entry = text[text.index("## LB-001:", start):text.index("\nNotes:", start)].strip() + "\n"
         stubs = "".join(f"## TD-00{n}: stub\n\n**Priority:** Low\n**Status:** Open\n\n**Why:** w.\n\n" for n in (2, 3))
-        old = "# Ledger\n\nLedgerboard: 2\n\n" + stubs
+        old = "# Ledger\n\nLedgerboard: 2\n\nPrefix: LB\n\n" + stubs
         recs = L.check(old + entry, "", old=old, today="2026-01-15")
         self.assertEqual([r["text"] for r in recs if r["id"] == "LB-001"], [])
         self.assertEqual(L.canonical(entry), entry)
