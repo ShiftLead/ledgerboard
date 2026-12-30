@@ -3,13 +3,13 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "review",
- "holder": null,
+ "holder": "ao-ledgerboard-review-td-573",
  "branch": "build-td-573",
  "pr": 1002,
  "entered_at": "2026-12-30T20:02:28Z",
  "counts": {},
  "moves": 0,
- "offers": 0,
+ "offers": 1,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -70,7 +70,8 @@
  "live_check": false,
  "design_first": false,
  "spent_before": {
-  "ao-ledgerboard-build-td-573": {}
+  "ao-ledgerboard-build-td-573": {},
+  "ao-ledgerboard-review-td-573": {}
  },
  "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d",
  "check_waits": null,
