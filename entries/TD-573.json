@@ -2,23 +2,24 @@
  "id": "TD-573",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "build",
- "holder": "ao-ledgerboard-build-td-573",
+ "stage": "review",
+ "holder": null,
  "branch": "td-573-archive",
  "pr": 1019,
- "entered_at": "2026-12-30T22:19:46Z",
+ "entered_at": "2026-12-30T23:02:38Z",
  "counts": {
   "review:ship": 2,
   "protected-read:refused": 1,
-  "review:changes-wanted": 1
+  "review:changes-wanted": 1,
+  "build:work-pushed": 1
  },
- "moves": 4,
- "offers": 1,
+ "moves": 5,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
- "answer": "Finish it in Build \u2014 a session waits for LB-575 to close, then closes TD-573 and names LB-575 in the reason. You do nothing more.",
+ "answer": null,
  "verdicts": {
   "review": {
    "head": "e9c0cee5831b1ab0a74e5b03eb5ef19bdbb59957",
@@ -518,6 +519,55 @@
    "to": "build",
    "head": null,
    "at": "2026-12-30T22:19:46Z"
+  },
+  {
+   "from": "build",
+   "outcome": "work-pushed",
+   "reason": "",
+   "by": "ao-ledgerboard-build-td-573",
+   "to": "review",
+   "head": "f32bb61fecd54b078a056558fded7eaee380123b",
+   "run": {
+    "session": "ao-ledgerboard-build-td-573",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-30T22:27:10Z",
+    "ended": "2026-12-30T23:02:38Z",
+    "models": {
+     "claude-sonnet-5-6": {
+      "cache_read": 1490279,
+      "cache_write": 65066,
+      "input": 48,
+      "output": 7442,
+      "turns": 22,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.4838
+      }
+     }
+    },
+    "spent_before": {
+     "claude-sonnet-5-6": {
+      "input": 84,
+      "output": 18597,
+      "cache_read": 2605194,
+      "cache_write": 185492,
+      "turns": 39,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.1886
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d"
+   },
+   "at": "2026-12-30T23:02:38Z"
   }
  ],
  "intent": null,
@@ -569,5 +619,6 @@
  "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d",
  "check_waits": null,
  "merging": null,
- "gate_after_merge": false
+ "gate_after_merge": false,
+ "last_step": null
 }
