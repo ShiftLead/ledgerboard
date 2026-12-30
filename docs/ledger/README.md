@@ -1,17 +1,19 @@
 # Technical Debt
 
 Ledgerboard: 4
+
+Prefix: LB
 Moved from: a48622f2f1d6c0ec1eebf15dca70340af8be1978
 People: paul
 Not answers: Not clear: rewrite this line — the person could not follow it. | Not clear: rewrite it — the person could not follow it.
 
 Known issues, compromises, and deferred work. Add an entry any time a problem is identified but not immediately fixed — no exceptions, however small (see `cadence.md` §2, `agent-cadence path cadence.md`).
 
-**One file per entry (ledgerboard v2):** an open entry is `TD-NNN.md` here; a closed one is in [`archive/`](archive/). Archive an entry with `agent-cadence run ledger.py archive TD-NNN --why "…"`, never by hand: it writes the archived form, moves the file, and rewrites the entry's relative links and the links to it from the ledger's other files. It names any link to the entry from outside the ledger, which you then fix yourself. SPEC.md has the archived forms (*The archived entry*, and the *archive* edit under *Ledger entries and their edits*): done, done with its Fix kept, superseded or dropped. An entry that is only *partly* resolved stays here, its **Status** still `Open`, and records what shipped and what remains as a dated line in its **Log** with `agent-cadence run ledger.py note TD-NNN "…"` (SPEC.md *The Log*, cadence.md §2.7). There is no stored summary table: `agent-cadence run ledger.py --summary` prints it.
+**One file per entry (ledgerboard v2):** an open entry is `LB-NNN.md` here (`TD-NNN.md` for an older one); a closed one is in [`archive/`](archive/). Archive an entry with `agent-cadence run ledger.py archive TD-NNN --why "…"`, never by hand: it writes the archived form, moves the file, and rewrites the entry's relative links and the links to it from the ledger's other files. It names any link to the entry from outside the ledger, which you then fix yourself. SPEC.md has the archived forms (*The archived entry*, and the *archive* edit under *Ledger entries and their edits*): done, done with its Fix kept, superseded or dropped. An entry that is only *partly* resolved stays here, its **Status** still `Open`, and records what shipped and what remains as a dated line in its **Log** with `agent-cadence run ledger.py note TD-NNN "…"` (SPEC.md *The Log*, cadence.md §2.7). There is no stored summary table: `agent-cadence run ledger.py --summary` prints it.
 
 This directory was split from `docs/technical_debt.md` and `docs/technical_debt_archive.md` on 2026-10-28 (`ledger.py --split`, dev-cadence TD-160); each entry's history before then is in those two files' logs.
 
-IDs are `TD-` plus a zero-padded three-digit number, assigned in order and never reused. Priority is a field, never part of the ID.
+IDs are a prefix, `-` and a zero-padded three-digit number, assigned in order and never reused. New entries take `LB-`, this repo's own prefix (the `Prefix:` line above); older ones keep `TD-`, and no number is used under both. Priority is a field, never part of the ID.
 
 An entry's fields are the `**Name:** value` lines right under its heading, up to the first blank line (cadence.md §2). To add this repo's own fields, declare their values on one line here, e.g. `Fields: Owner = grinder | designer; Kind = build | design-first` — `agent-cadence run ledger.py --list --owner grinder` and `--fields` then read them.
 

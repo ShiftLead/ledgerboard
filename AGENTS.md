@@ -142,6 +142,6 @@ purpose to see one of those tests fail.
 | The formats | `SPEC.md`, the index; the text is under `docs/spec/` |
 | Why three repos, and what is whose | the ADR above |
 | How work is done here | `cadence.md` in the pinned agent-cadence (`agent-cadence path cadence.md`; the pin is `docs/cadence.toml`'s `[agent-cadence]`, agent-cadence#TD-129) |
-| Open work | `docs/ledger/` (one `TD-NNN.md` per entry; `agent-cadence run ledger.py --summary`) |
+| Open work | `docs/ledger/` (one file per entry, `LB-NNN.md` for new ones and `TD-NNN.md` for older ones; `agent-cadence run ledger.py --summary`) |
 | What waits on a person | the entry it is about, in `docs/ledger/` (`/attention`); `docs/user_attention/` holds notes alone |
 | How to cut a release | `docs/releasing.md` |
