@@ -2,27 +2,28 @@
  "id": "TD-573",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-573",
+ "stage": "build",
+ "holder": null,
  "branch": "build-td-573",
  "pr": 1002,
- "entered_at": "2026-12-30T20:48:46Z",
+ "entered_at": "2026-12-30T20:51:58Z",
  "counts": {
   "review:ship": 1,
-  "protected-read:refused": 1
+  "protected-read:refused": 1,
+  "review:changes-wanted": 1
  },
- "moves": 2,
- "offers": 1,
+ "moves": 3,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
- "answer": "Review and merge it \u2014 A session reviews #1002 and it merges. TD-573 stays open, and a later session files and builds the first LB entry, then closes both.",
+ "answer": null,
  "verdicts": {
   "review": {
-   "head": "93738a3893c111a2506eeb0ae8da13554afab93c",
+   "head": "845ec1c5871fc2b766ec217eac21b9f06ff2a8ba",
    "stage": "review",
-   "outcome": "ship"
+   "outcome": "changes-wanted"
   },
   "protected-read": {
    "head": "93738a3893c111a2506eeb0ae8da13554afab93c",
@@ -225,6 +226,59 @@
    "to": "review",
    "head": null,
    "at": "2026-12-30T20:48:46Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Read #1002 at 845ec1c5. The content is right for step 1 of TD-573; what stops it is that it cannot merge, and mending it as last time would only repeat that. Finding 1 (build-changing, blocking): #1002 conflicts with main again, in docs/ledger/TD-573.md alone, in the Log. GitHub says CONFLICTING, and git merge-tree of 845ec1c5 with main at f54648c6 agrees. The branch adds one line at the end of that Log, and every question to the person and every answer adds lines at the same place on main (#1003 and #1004 last time, #1005 and #1007 this time). So keeping both sides' lines lasts only until the next question. A ship now would go to the merge and be refused for the conflict, as at 20:08 today. The fix: take main in, and make docs/ledger/TD-573.md on the branch exactly main's copy (git checkout origin/main -- docs/ledger/TD-573.md), so that #1002 changes only AGENTS.md and docs/ledger/README.md. Then later Log lines on main cannot conflict with it. I tried this without pushing it: with the branch's line dropped, it merges cleanly with today's main, which holds #1005 and #1007. Nothing is lost if the line's words go in #1002's body, which already says what is left; add that TD-574 was taken and names no entry. The session that files the first LB- entry can write the Log line on main. Then run the precheck on the new head. For the build session: work-pushed will be refused again, since it asks for TD-573 to be archived in #1002 and the entry rightly stays open. End with other, and say in the question that the branch no longer touches the entry's file, so the answer itself cannot bring the conflict back. Checked at 845ec1c5: cadence/precheck is success; ledger.py --check gives 0 errors, also with a trial LB-575 beside the TD- entries; ledger.py note finds td-573, LB-573 and lb-575; prefixes() gives LB, then TD; the README's Moved from, People and Not answers lines are still read after the new Prefix line; tests.test_docs passes. The earlier review's README finding is fixed. No other findings.",
+   "by": "ao-ledgerboard-review-td-573",
+   "to": "build",
+   "head": "845ec1c5871fc2b766ec217eac21b9f06ff2a8ba",
+   "findings": {
+    "all": 1,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-573",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-30T20:49:52Z",
+    "ended": "2026-12-30T20:51:58Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 499378,
+      "cache_write": 69090,
+      "input": 16,
+      "output": 4618,
+      "turns": 8,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.7451
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-6": {
+      "input": 14,
+      "output": 4773,
+      "cache_read": 423266,
+      "cache_write": 63509,
+      "turns": 7,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6882
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d"
+   },
+   "at": "2026-12-30T20:51:58Z"
   }
  ],
  "intent": null,
