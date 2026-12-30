@@ -2,20 +2,28 @@
  "id": "TD-573",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-td-573",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-td-573",
  "pr": 1002,
- "entered_at": "2026-12-30T20:02:28Z",
- "counts": {},
- "moves": 0,
- "offers": 1,
+ "entered_at": "2026-12-30T20:05:21Z",
+ "counts": {
+  "review:ship": 1
+ },
+ "moves": 1,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
- "answer": "Review and merge the first half \u2014 A session reviews #1002 and it merges. TD-573 stays open, and a later session files and builds the first LB entry, then closes both.",
- "verdicts": {},
+ "answer": null,
+ "verdicts": {
+  "review": {
+   "head": "93738a3893c111a2506eeb0ae8da13554afab93c",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -62,6 +70,47 @@
    "to": "review",
    "head": null,
    "at": "2026-12-30T20:02:28Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read #1002 at 93738a38. It does step 1 of TD-573 as written, and the entry rightly stays open for steps 2 to 4. Checked: the ledger check passes, and also with a trial LB-575 entry beside the TD- ones; an older entry is found as td-573 and as LB-573; the prefixes read back as LB, then TD; cadence/precheck is success on this head. Finding 1 (minor): docs/ledger/README.md line 12 still says an open entry is TD-NNN.md here, which the new paragraph on ids at line 16 and the AGENTS.md row now contradict; say LB-NNN.md, or TD-NNN.md for an older one. Finding 2 (minor, not a fault of the change): #1002 conflicts with main in docs/ledger/TD-573.md, in the Log alone, since #1003 and #1004 added Log lines after the branch was cut; take main in and keep both sides' lines. Finding 1 can be mended in that same commit.",
+   "by": "ao-ledgerboard-review-td-573",
+   "to": "protected-read",
+   "head": "93738a3893c111a2506eeb0ae8da13554afab93c",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-td-573",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-30T20:03:31Z",
+    "ended": "2026-12-30T20:05:21Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 122814,
+      "cache_write": 47104,
+      "input": 6,
+      "output": 2133,
+      "turns": 3,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.4441
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d"
+   },
+   "at": "2026-12-30T20:05:21Z"
   }
  ],
  "intent": null,
