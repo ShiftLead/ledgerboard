@@ -5,6 +5,7 @@ extra column or a pipe inside a cell hides the finding's class from them. They r
 findings table only, so a finding under no header, or in a later table, is not seen at all (TD-376)."""
 
 import re
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -15,13 +16,25 @@ COLUMNS = ["id", "round", "by", "topic", "finding", "class", "status"]
 CLASSES = {"build-changing", "minor", "unlabelled"}
 
 
+
+def record_files(folder):
+    """The review records, named for their entry in either spelling."""
+    return sorted(path for prefix in ("LB", "TD") for path in folder.glob(f"{prefix}-*.md"))
+
+
 def cells(line):
     return [c.strip() for c in line.strip()[1:-1].split("|")]
 
 
 class FindingsTables(unittest.TestCase):
+    def test_a_record_of_either_spelling_is_read(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for name in ("TD-001.md", "LB-002.md", "README.md"):
+                Path(folder, name).write_text("", encoding="utf-8")
+            self.assertEqual([path.name for path in record_files(Path(folder))], ["LB-002.md", "TD-001.md"])
+
     def test_one_findings_table_per_record(self):
-        records = sorted(RECORDS.glob("TD-*.md"))
+        records = record_files(RECORDS)
         self.assertTrue(records)
         wrong = []
         for path in records:
@@ -33,7 +46,7 @@ class FindingsTables(unittest.TestCase):
 
     def test_no_comment_hides_a_row(self):
         wrong = []
-        for path in sorted(RECORDS.glob("TD-*.md")):
+        for path in record_files(RECORDS):
             text = path.read_text(encoding="utf-8")
             read = set(COMMENT_RE.sub("", text).split("\n"))
             wrong += [f"{path.name}:{n}: the statistics lose or cut this row (a cell spells a comment opener ＜!--)"
@@ -44,7 +57,7 @@ class FindingsTables(unittest.TestCase):
 
     def test_each_finding_names_a_review_of_its_record(self):
         wrong = []
-        for path in sorted(RECORDS.glob("TD-*.md")):
+        for path in record_files(RECORDS):
             rows = [cells(line) for line in path.read_text(encoding="utf-8").split("\n") if line.startswith("|")]
             reviews = {row[0] for row in rows if re.fullmatch(r"R\d+", row[0])}
             wrong += [f"{path.name}: {row[0]} names review {row[2]!r}, which the Reviews table has not"
@@ -52,7 +65,7 @@ class FindingsTables(unittest.TestCase):
         self.assertEqual(wrong, [])
 
     def test_columns_and_classes(self):
-        records = sorted(RECORDS.glob("TD-*.md"))
+        records = record_files(RECORDS)
         self.assertTrue(records)
         wrong = []
         for path in records:

@@ -75,4 +75,4 @@ type-checker = "on"
 # through the plans' links. Both README.md files stay out, since the suite reads the ledger's, and so does any
 # other file. The table stays below every top-level key.
 [precheck-paths]
-"docs/ledger/TD-*.md docs/ledger/archive/* docs/ledger/rank.yml docs/user_attention/20*.md docs/user_attention/archive/*" = "python3 -m unittest tests.test_docs && agent-cadence run ledger.py --check"
+"docs/ledger/LB-*.md docs/ledger/TD-*.md docs/ledger/archive/* docs/ledger/rank.yml docs/user_attention/20*.md docs/user_attention/archive/*" = "python3 -m unittest tests.test_docs && agent-cadence run ledger.py --check"

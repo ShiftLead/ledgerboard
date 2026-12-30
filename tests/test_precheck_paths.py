@@ -22,7 +22,8 @@ def covered(path: str) -> bool:
 
 class NarrowCheck(unittest.TestCase):
     def test_ledger_and_board_files_are_covered(self):
-        for path in ("docs/ledger/TD-001.md", "docs/ledger/archive/TD-002.md", "docs/ledger/rank.yml",
+        for path in ("docs/ledger/LB-001.md", "docs/ledger/archive/LB-002.md",
+                     "docs/ledger/TD-001.md", "docs/ledger/archive/TD-002.md", "docs/ledger/rank.yml",
                      "docs/user_attention/2026-01-15-f4a90453.md",
                      "docs/user_attention/archive/2026-01/2026-01-15-f4a90453.md"):
             with self.subTest(path):
