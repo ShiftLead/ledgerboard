@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "build",
- "holder": "ao-ledgerboard-build-td-573",
+ "holder": null,
  "branch": "build-td-573",
  "pr": 1002,
  "entered_at": "2026-12-30T19:25:32Z",
@@ -16,8 +16,72 @@
  "asked": null,
  "answer": null,
  "verdicts": {},
- "history": [],
- "intent": null,
+ "history": [
+  {
+   "from": "build",
+   "outcome": "other",
+   "reason": "Pull request #1002 does step 1 of TD-573 (the Prefix: LB line and the two doc lines); precheck green on 93738a38. It cannot archive TD-573: the id tool reads the prefix from main, so the first LB- entry can be filed only after #1002 merges, and steps 2 to 4 follow from that. #1002 needs review and merge; TD-573 then needs another build.",
+   "by": "ao-ledgerboard-build-td-573",
+   "to": "person",
+   "head": null,
+   "run": {
+    "session": "ao-ledgerboard-build-td-573",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-sonnet-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-30T19:25:32Z",
+    "ended": "2026-12-30T19:48:38Z",
+    "models": {
+     "claude-sonnet-5-6": {
+      "cache_read": 673499,
+      "cache_write": 69542,
+      "input": 20,
+      "output": 7711,
+      "turns": 10,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.4227
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d"
+   },
+   "at": "2026-12-30T19:48:38Z"
+  }
+ ],
+ "intent": {
+  "person": "paul",
+  "ask": "TD-573: should the first half of the new entry numbering, pull request #1002, go on to review while the entry stays open?",
+  "context": "Pull request #1002 does step 1 of TD-573 (the Prefix: LB line and the two doc lines); precheck green on 93738a38. It cannot archive TD-573: the id tool reads the prefix from main, so the first LB- entry can be filed only after #1002 merges, and steps 2 to 4 follow from that. #1002 needs review and merge; TD-573 then needs another build.",
+  "answers": {
+   "Review and merge the first half \u2014 A session reviews #1002 and it merges. TD-573 stays open, and a later session files and builds the first LB entry, then closes both.": "review",
+   "Not yet \u2014 Nobody works on it, #1002 stays open, and you are asked again in 30 days.": {
+    "wait": true
+   },
+   "Something else: <what> \u2014 a session takes your words back to the stage that asked": null
+  },
+  "parts": {
+   "about": "New entries in this project are to be numbered LB in place of TD, as you chose. TD-573 also asks for one LB entry to be filed, built and closed.",
+   "rounds": [],
+   "open": "#1002 sets the new letters and passes its checks. The id tool reads them from the main branch, so the rest waits for the merge and then needs another build session.",
+   "links": [
+    "[Pull request #1002](https://github.com/ShiftLead/ledgerboard/pull/1002)"
+   ],
+   "full": "Pull request #1002 does step 1 of TD-573 (the Prefix: LB line and the two doc lines); precheck green on 93738a38. It cannot archive TD-573: the id tool reads the prefix from main, so the first LB- entry can be filed only after #1002 merges, and steps 2 to 4 follow from that. #1002 needs review and merge; TD-573 then needs another build.",
+   "recommend": "Review and merge the first half",
+   "because": "The first LB entry cannot be filed until this change is on the main branch, so merging it is the only way forward.",
+   "by": "ao-ledgerboard-build-td-573"
+  },
+  "at": "2026-12-30T19:48:38Z",
+  "nonce": "467d57fc7bff-dcce955c6749044f",
+  "after_merge": false
+ },
  "closed_at": null,
  "sent_back": 0,
  "live_check": false,
@@ -25,5 +89,6 @@
  "spent_before": {
   "ao-ledgerboard-build-td-573": {}
  },
- "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d"
+ "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d",
+ "check_waits": null
 }
