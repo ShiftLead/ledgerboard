@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-td-571",
+ "holder": null,
  "branch": "build-td-571",
  "pr": 997,
  "entered_at": "2026-12-29T21:21:46Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "6091ddb35ba0f1a8a94abfbf17214347d7795ae4",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "6091ddb35ba0f1a8a94abfbf17214347d7795ae4",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d"
    },
    "at": "2026-12-29T21:21:46Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 6091ddb3. I traced each clause cut from docs/spec to history.md or to where its rule is stated (closes(), the gated-write list, What waits on a person, A respace, The rank, A moved ledger): none is lost and no rule changed. cadence/precheck is success on the head; the spec-index, docs and grammar tests pass merged with main 9698faad, also under LC_ALL=C, and unlisting history.md fails test_spec_index. All three findings are minor. 1. minor: docs/spec/ledger.md, The old form: the cut left the sentence with no verb ('... or the end of the line \u2014 v3.0 does not read it: it is ...'); the rule still reads. 2. minor: docs/spec/edits.md, decide: the delegated answer's refusals are listed in prose and again as rule 1 to rule 6, where the entry asks for each rule once. 3. minor: docs/spec/grammar.md lines 18-19 and 76-81 still tell what v2.x's item_line() and item_problem() refused and that v3.0 removed the latter; that is history left beside the rule, and the pull request's kept-on-purpose list does not clearly name it.",
+   "by": "ao-ledgerboard-protected-read-td-571",
+   "to": "merge",
+   "head": "6091ddb35ba0f1a8a94abfbf17214347d7795ae4",
+   "findings": {
+    "all": 3,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-td-571",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-29T21:22:38Z",
+    "ended": "2026-12-30T00:00:38Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 435722,
+      "cache_write": 164489,
+      "input": 16,
+      "output": 5426,
+      "turns": 7,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 1.5116
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d"
+   },
+   "at": "2026-12-30T00:00:38Z"
   }
  ],
  "intent": null,
@@ -117,5 +163,10 @@
  },
  "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d",
  "last_step": null,
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "6091ddb35ba0f1a8a94abfbf17214347d7795ae4",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
