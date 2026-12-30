@@ -2977,11 +2977,11 @@ class LedgerReadmeTemplate(unittest.TestCase):  # TD-171: the template docs/ledg
     def test_an_entry_written_from_the_template_has_no_flag(self):
         text = (ROOT / "docs" / "ledger" / "README.md").read_text(encoding="utf-8")
         start = text.index("<!-- Entry template")
-        entry = text[text.index("## TD-001:", start):text.index("\nNotes:", start)].strip() + "\n"
+        entry = text[text.index("## LB-001:", start):text.index("\nNotes:", start)].strip() + "\n"
         stubs = "".join(f"## TD-00{n}: stub\n\n**Priority:** Low\n**Status:** Open\n\n**Why:** w.\n\n" for n in (2, 3))
-        old = "# Ledger\n\nLedgerboard: 2\n\n" + stubs
+        old = "# Ledger\n\nLedgerboard: 2\n\nPrefix: LB\n\n" + stubs
         recs = L.check(old + entry, "", old=old, today="2026-01-15")
-        self.assertEqual([r["text"] for r in recs if r["id"] == "TD-001"], [])
+        self.assertEqual([r["text"] for r in recs if r["id"] == "LB-001"], [])
         self.assertEqual(L.canonical(entry), entry)
 
     def test_the_notes_name_every_retired_word_and_grade_it_as_check_does(self):  # TD-300
