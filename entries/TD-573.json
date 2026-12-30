@@ -2,53 +2,23 @@
  "id": "TD-573",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "build",
+ "stage": "review",
  "holder": null,
  "branch": "build-td-573",
  "pr": 1002,
- "entered_at": "2026-12-30T20:51:58Z",
+ "entered_at": "2026-12-30T21:34:26Z",
  "counts": {
   "review:ship": 1,
   "protected-read:refused": 1,
   "review:changes-wanted": 1
  },
  "moves": 3,
- "offers": 1,
- "waits": "person",
+ "offers": 0,
+ "waits": null,
  "blocked": null,
- "answers": {
-  "Review and merge it": "review",
-  "Something else: <what>": null
- },
- "asked": {
-  "nonce": "872e1f8852fb-9200b93158a6c687",
-  "ask": "Should the mended pull request #1002 go back to review and merge, with the entry staying open?",
-  "context": "Took main into #1002 and left TD-573's file as main has it, so it changes only AGENTS.md and the ledger README; precheck green on e9c0cee5 and GitHub says mergeable. work-pushed would be refused because TD-573 rightly stays open.",
-  "answers": {
-   "Review and merge it \u2014 A session reviews #1002 and it merges. The entry stays open, and a later session files and builds the first LB entry, then closes both.": "review",
-   "Not yet \u2014 Nobody works on it, #1002 stays open, and you are asked again in 30 days.": {
-    "wait": true
-   },
-   "Something else: <what> \u2014 a session takes your words back to the stage that asked": null
-  },
-  "parts": {
-   "about": "New entries in this project are to be numbered LB in place of TD. #1002 sets that up. The first LB entry can only be filed once it has merged.",
-   "rounds": [
-    "Review, 30 December: The change clashed with the entry's newest notes. It now leaves that file alone, so your answer cannot bring the clash back. Its checks pass."
-   ],
-   "open": "Nothing about the change itself. The process cannot pass a finished first half to review by itself while the entry stays open.",
-   "links": [
-    "[Pull request #1002](https://github.com/ShiftLead/ledgerboard/pull/1002)"
-   ],
-   "full": "Took main into #1002 and left TD-573's file as main has it, so it changes only AGENTS.md and the ledger README; precheck green on e9c0cee5 and GitHub says mergeable. work-pushed would be refused because TD-573 rightly stays open.",
-   "recommend": "Review and merge it",
-   "because": "You already chose to merge this first half, and this time the change no longer touches the file that your answers are written in.",
-   "by": "ao-ledgerboard-build-td-573"
-  },
-  "at": "2026-12-30T21:16:56Z",
-  "after_merge": false
- },
- "answer": null,
+ "answers": null,
+ "asked": null,
+ "answer": "Review and merge it \u2014 A session reviews #1002 and it merges. The entry stays open, and a later session files and builds the first LB entry, then closes both.",
  "verdicts": {
   "review": {
    "head": "845ec1c5871fc2b766ec217eac21b9f06ff2a8ba",
@@ -358,6 +328,15 @@
     "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d"
    },
    "at": "2026-12-30T21:16:56Z"
+  },
+  {
+   "from": "build",
+   "outcome": "answer",
+   "reason": "Review and merge it \u2014 A session reviews #1002 and it merges. The entry stays open, and a later session files and builds the first LB entry, then closes both.",
+   "by": "paul",
+   "to": "review",
+   "head": null,
+   "at": "2026-12-30T21:34:26Z"
   }
  ],
  "intent": null,
