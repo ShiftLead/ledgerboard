@@ -9,7 +9,7 @@ Not answers: Not clear: rewrite this line — the person could not follow it. | 
 
 Known issues, compromises, and deferred work. Add an entry any time a problem is identified but not immediately fixed — no exceptions, however small (see `cadence.md` §2, `agent-cadence path cadence.md`).
 
-**One file per entry (ledgerboard v2):** an open entry is `LB-NNN.md` here (`TD-NNN.md` for an older one); a closed one is in [`archive/`](archive/). Archive an entry with `agent-cadence run ledger.py archive TD-NNN --why "…"`, never by hand: it writes the archived form, moves the file, and rewrites the entry's relative links and the links to it from the ledger's other files. It names any link to the entry from outside the ledger, which you then fix yourself. SPEC.md has the archived forms (*The archived entry*, and the *archive* edit under *Ledger entries and their edits*): done, done with its Fix kept, superseded or dropped. An entry that is only *partly* resolved stays here, its **Status** still `Open`, and records what shipped and what remains as a dated line in its **Log** with `agent-cadence run ledger.py note TD-NNN "…"` (SPEC.md *The Log*, cadence.md §2.7). There is no stored summary table: `agent-cadence run ledger.py --summary` prints it.
+**One file per entry (ledgerboard v2):** an open entry is `LB-NNN.md` here (`TD-NNN.md` for an older one); a closed one is in [`archive/`](archive/). Archive an entry with `agent-cadence run ledger.py archive LB-NNN --why "…"`, never by hand: it writes the archived form, moves the file, and rewrites the entry's relative links and the links to it from the ledger's other files. It names any link to the entry from outside the ledger, which you then fix yourself. SPEC.md has the archived forms (*The archived entry*, and the *archive* edit under *Ledger entries and their edits*): done, done with its Fix kept, superseded or dropped. An entry that is only *partly* resolved stays here, its **Status** still `Open`, and records what shipped and what remains as a dated line in its **Log** with `agent-cadence run ledger.py note LB-NNN "…"` (SPEC.md *The Log*, cadence.md §2.7). There is no stored summary table: `agent-cadence run ledger.py --summary` prints it.
 
 This directory was split from `docs/technical_debt.md` and `docs/technical_debt_archive.md` on 2026-10-28 (`ledger.py --split`, dev-cadence TD-160); each entry's history before then is in those two files' logs.
 
@@ -23,21 +23,21 @@ agent-cadence pin):
 
 1. `agent-cadence run ledger.py new --title "…" --priority Medium --why FILE` (and any of `--type`, `--blocked-by`,
    `--part-of`, `--location`, `--fix FILE`, `--done-when FILE`). It takes the id from the counter itself and writes
-   `Added`, `Status` and `Id take`; `--id TD-NNN` is only for an id already taken from the counter. `new` refuses an
+   `Added`, `Status` and `Id take`; `--id LB-NNN` is only for an id already taken from the counter. `new` refuses an
    `event (…)` gate, so leave it out here. An entry that asks the person something from the start takes its question
    with `--question FILE`, and one that gives them a step takes `--step` or `--last-step`.
-2. For an event gate, `agent-cadence run ledger.py edit TD-NNN --section "Event (<name>)" --from FILE`, then
-   `agent-cadence run ledger.py set TD-NNN --blocked-by "…"` with every gate the entry has; `set` writes a Log line
+2. For an event gate, `agent-cadence run ledger.py edit LB-NNN --section "Event (<name>)" --from FILE`, then
+   `agent-cadence run ledger.py set LB-NNN --blocked-by "…"` with every gate the entry has; `set` writes a Log line
    `gate added:` for each it adds.
-3. What waits on the person, on an entry already filed: `agent-cadence run ledger.py ask TD-NNN --file FILE` for a
-   question (`decision (…)`), `agent-cadence run ledger.py step TD-NNN --step "…"` or `--last-step "…"` for something
+3. What waits on the person, on an entry already filed: `agent-cadence run ledger.py ask LB-NNN --file FILE` for a
+   question (`decision (…)`), `agent-cadence run ledger.py step LB-NNN --step "…"` or `--last-step "…"` for something
    only they can do (`step (…)`). Each writes the gate and all that goes with it (cadence.md §3.3).
 
 Later edits use `set`, `edit`, `note`, `ask`, `step`, `applied` and `found`. Never type `Added`, `Status`, `Id take` or the Log's lines. An
 illustration of an entry's shape, with every optional part shown (an entry filed by the steps above, its Log
 written by `ask` and `set`):
 
-## TD-001: Short title of the problem
+## LB-001: Short title of the problem
 
 **Priority:** Medium
 **Type:** feature
@@ -78,7 +78,7 @@ Notes:
   - In `Status`, `Designed`, `Built`, `Partly`, `Live`, `In`, `Done`, `Moved` and `OBE`, each an error: an open
     entry's Status is `Open`, and `archive` writes a closed one's.
 - `Type` is debt (the default; omit it) or feature; within a Priority, debt is picked first (cadence.md §2).
-- `Blocked by` holds only its items, comma-separated: ids (`TD-NNN` or `<repo>#TD-NNN`), then the gates
+- `Blocked by` holds only its items, comma-separated: ids (`LB-NNN`, `TD-NNN` for an older entry, or `<repo>#` before either), then the gates
   `decision (<person>)` or `step (<person>)`, `until YYYY-MM-DD` and `event (<name>)`; omit it when nothing blocks the entry, and pickable
   is derived. Nothing else goes on its line: a pointer or a reason is an unreadable item.
 - A `decision (<person>)` needs the `**Ask:**` (and an Ask needs the decision), and a `step (<person>)` its
