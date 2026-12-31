@@ -6,14 +6,6 @@
   "chain_ending_in_dropped_refused": {
    "refused": "the successor's chain (TD-423 → TD-422) ends in an entry archived Dropped — a successor is open or Resolved"
   },
-  "successor_blocked_by_an_unlisted_id": {
-   "ok": {
-    "rewire": [
-     "TD-601"
-    ],
-    "successor": "TD-602"
-   }
-  },
   "chain_looping_back_refused": {
    "refused": "superseding TD-400 by TD-424 loops back (TD-424 → TD-400 → TD-424) — name another successor"
   },
@@ -40,6 +32,14 @@
   },
   "successor_a_dependent_refused": {
    "refused": "TD-401 is Blocked by TD-400 and is its successor: it would block on itself — name another successor, or take the blocker off it first"
+  },
+  "successor_blocked_by_an_unlisted_id": {
+   "ok": {
+    "rewire": [
+     "TD-601"
+    ],
+    "successor": "TD-602"
+   }
   },
   "successor_unknown_refused": {
    "refused": "the successor TD-499 names no entry in the ledger or the archive — a successor exists, open or Resolved"
