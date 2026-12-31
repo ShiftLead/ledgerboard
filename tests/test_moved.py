@@ -102,6 +102,34 @@ class GateReading(unittest.TestCase):
                 self.assertIsNone(self.gate_of(text)["sentence"])
                 self.assertEqual(len(self.flag_texts(ledger(text), "gate-no-sentence")), 1)
 
+    def test_a_step_that_runs_past_its_line_is_flagged(self):  # LB-589
+        for lead in ("Step", "Last step"):
+            for body in (f"**{lead}:** Send it,\nthen say so.", f"**{lead}:** Send it.\n\nThen say so.",
+                         f"**{lead}:**\nSend it."):
+                text = ledger(self.held(f"\n{body}\n"))
+                with self.subTest(body=body):
+                    flags = self.flag_texts(text, "field-lines")
+                    self.assertEqual(len(flags), 1, flags)
+                    self.assertIn(f"`**{lead.lower()}:**`", flags[0])
+                    self.assertIn(f"`**{lead.capitalize()}:** <the step>`", flags[0])
+                    self.assertNotIn("migrate-body", flags[0])
+                    self.assertNotIn("Ask", flags[0])
+
+    def test_a_step_below_ledgerboard_4_or_with_no_words_is_not_field_lines(self):  # LB-589
+        over = ledger(self.held("\n**Step:** Send it,\nthen say so.\n"))
+        self.assertEqual(self.flag_texts(over.replace("Ledgerboard: 4", "Ledgerboard: 3"), "field-lines"), [])
+        for body in ("**Step:**", "**Step:** <!-- c -->", "<!--\n\n**Step:** a\nb\n\n-->"):
+            with self.subTest(body=body):
+                self.assertEqual(self.flag_texts(ledger(self.held(f"\n{body}\n")), "field-lines"), [])
+
+    def test_an_edit_that_runs_a_step_past_its_line_is_an_error_and_an_old_one_stands(self):  # LB-589
+        good = ledger(self.held("\n**Step:** Send it.\n"))
+        over = ledger(self.held("\n**Step:** Send it,\nthen say so.\n"))
+        self.assertIn(("TD-001", "field-lines", "error"), found(over, good))
+        self.assertIn(("TD-001", "field-lines", "info"), found(over, over))
+        moving = over.replace("Ledgerboard: 4", "Ledgerboard: 2")  # a move's own old entries are judged alike
+        self.assertIn(("TD-001", "field-lines", "info"), found(over, moving))
+
     def test_covers_are_a_decisions_alone(self):
         body = self.STEP + "\n**Ask:** Build it?\n\n**Covers:** TD-002\n"
         self.assertEqual(self.gate_of(self.held(body))["covers"], [])

@@ -140,7 +140,7 @@ bytes of the file it names.
   an entry it refuses is reported with why and left alone. `--check` lists what would change and writes nothing;
   `--plan` (v3.6) prints the plan as every write does, `refused` listing `{path, why}`.
 - **`migrate-body`** (v3.3) — every entry of the ledger and its archive rewritten so `check()` flags no
-  `lead-form`, `glued-lead` or `field-lines`, keeping each section's text and order as v3 read them (from v4.0 this writer alone still reads
+  `lead-form`, `glued-lead` or an `Ask`'s `field-lines` (a `Step`'s is mended by hand), keeping each section's text and order as v3 read them (from v4.0 this writer alone still reads
   a `lead-form` paragraph as the section its writer meant, so a ledger that meets v4.0 unmigrated is still cured): a lead
   with no colon gains one inside the bold (`**Done when** x` → `**Done when:** x`), but not every bold opening is a
   label (below); a glued lead gains a blank line above it, and an `Ask` of more than one line keeps its first paragraph

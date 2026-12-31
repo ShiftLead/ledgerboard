@@ -12,7 +12,7 @@ below that belongs to "the gate" is that one's. When the gate goes, its header f
 stay, as the record of what was asked, read by nothing until the next gate's writer replaces them.
 
 **What a step says.** Exactly one of `**Step:**` and `**Last step:**`, each a data field: the lead's line alone, the
-step in one sentence. After a **Step** the entry goes on; after a **Last step** nothing is left of it. A step is done,
+step in one sentence (v4.4: text past that line is `field-lines`, *The body's shape*). After a **Step** the entry goes on; after a **Last step** nothing is left of it. A step is done,
 or it is a **look**: the entry's `**Answers:**` are `Works | Not right: <what>` (consequences aside) and its
 `**Lifts:**` is `Works`. A step has no other answers: `check()` names one that does, `answers-unusable`.
 

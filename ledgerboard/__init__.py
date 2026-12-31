@@ -6659,26 +6659,29 @@ def _section_spans(lines: Sequence[str], loose: Collection[int] = ()) -> list[tu
     return out
 
 
-def _ask_spans(rows: Sequence[dict]) -> list[tuple[int, int, bool]]:
-    """The sections named exactly ``Ask`` of a raw body's ``_body_lines()``, in order: (first line, one past the last,
-    ``hidden``: the lead's line starts inside an HTML comment, so it is not the entry's Ask to ``_body_faults()``, the
-    gate sweep or ``migrate_body()`` (v3.6, SPEC *The body's shape*))."""
+def _named_spans(rows: Sequence[dict], key: str) -> list[tuple[int, int, bool]]:
+    """The sections named exactly ``key`` of a raw body's ``_body_lines()``, in order: (first line, one past the last,
+    ``hidden``: the lead's line starts inside an HTML comment)."""
     return [(a, b, rows[a]["hidden"]) for lead, a, b in _section_spans([r["line"] for r in rows])
-            if lead is not None and _section_key(lead) == "ask"]
+            if lead is not None and _section_key(lead) == key]
+
+
+def _ask_spans(rows: Sequence[dict]) -> list[tuple[int, int, bool]]:
+    """The ``Ask`` sections of a raw body (``_named_spans()``): one that is ``hidden`` is not the entry's Ask to
+    ``_body_faults()``, the gate sweep or ``migrate_body()`` (v3.6, SPEC *The body's shape*)."""
+    return _named_spans(rows, "ask")
 
 
 def _context_spans(rows: Sequence[dict]) -> list[tuple[int, int, bool]]:
-    """The sections named exactly ``Context`` of a raw body's ``_body_lines()``, as ``_ask_spans()`` gives the Asks:
-    one whose lead's line starts inside an HTML comment (``hidden``) is not counted by ``migrate_body()``'s refusal of
-    a Context beside an Ask with more to move (v4.0, SPEC *The body's shape*)."""
-    return [(a, b, rows[a]["hidden"]) for lead, a, b in _section_spans([r["line"] for r in rows])
-            if lead is not None and _section_key(lead) == "context"]
+    """The ``Context`` sections of a raw body (``_named_spans()``): one that is ``hidden`` is not counted by
+    ``migrate_body()``'s refusal of a Context beside an Ask with more to move (v4.0, SPEC *The body's shape*)."""
+    return _named_spans(rows, "context")
 
 
 def _ask_reading(rows: Sequence[dict], a: int, b: int) -> dict:
-    """The one reading of an Ask section, lines ``a`` to ``b`` of a raw body's ``_body_lines()`` (v3.3): ``value``,
-    the lead's line after its bold run, comments dropped, whitespace trimmed, which is all an Ask says (v4.0: a data
-    field is its line); ``past``, the text lines after the lead's line (comment-only and in-comment lines, and blank
+    """The one reading of an Ask section (from v4.4 a Step's or a Last step's too, for ``_body_faults()``), lines
+    ``a`` to ``b`` of a raw body's ``_body_lines()`` (v3.3): ``value``, the lead's line after its bold run, comments
+    dropped, whitespace trimmed, which is all an Ask says (v4.0: a data field is its line); ``past``, the text lines after the lead's line (comment-only and in-comment lines, and blank
     ones, aside), a fault; and, for ``migrate_body()``, ``para_end``, the line after its first paragraph (the first
     blank line outside a comment, else ``b``), and ``para``, the text lines of its first paragraph, the lead's among
     them."""
@@ -6692,10 +6695,24 @@ def _ask_reading(rows: Sequence[dict], a: int, b: int) -> dict:
     return {"value": value, "past": past, "para_end": end, "para": para}
 
 
-def _body_faults(body: str) -> list[tuple[str, str, str, int]]:
+def _field_line_faults(rows: Sequence[dict], moved: bool) -> list[tuple[str, str, str, int]]:
+    """``_body_faults()``'s ``field-lines``, over a raw body's ``_body_lines()``."""
+    out = []
+    for key in ("ask", "step", "last step") if moved else ("ask",):
+        for a, b, hidden in _named_spans(rows, key):
+            if not hidden:
+                got = _ask_reading(rows, a, b)
+                if got["past"] or (key == "ask" and not got["value"]):
+                    out.append(("field-lines", key, "empty" if not got["value"] else "lines", a))
+    return out
+
+
+def _body_faults(body: str, moved: bool = False) -> list[tuple[str, str, str, int]]:
     """The body's shape faults (v3.3, SPEC *The body's shape*), in line order: (kind, key, how, line) — ``lead-form``
     (how ``form``), ``glued-lead`` (``glued``, or ``hidden`` for an indented or quoted Ask), ``fence-open``
-    (``open``, key ``""``) and ``field-lines`` (``lines``, or ``empty``), read on the raw body as the writers read it."""
+    (``open``, key ``""``) and ``field-lines`` (``lines``, or ``empty``), read on the raw body as the writers read it.
+    ``moved`` (v4.4, a moved ledger's entry): a ``Step`` or a ``Last step`` with text past its line is ``field-lines``
+    too; one with no words at all is not, ``gate-no-sentence`` saying so on a gated entry."""
     rows = _body_lines(body)
     out: list[tuple[str, str, str, int]] = []
     fence, prev_blank = "", True
@@ -6715,27 +6732,31 @@ def _body_faults(body: str) -> list[tuple[str, str, str, int]]:
         prev_blank = r["blank"]
     if fence:
         out.append(("fence-open", "", "open", len(rows)))
-    for a, b, hidden in _ask_spans(rows):
-        if not hidden:
-            got = _ask_reading(rows, a, b)
-            if not got["value"] or got["past"]:
-                out.append(("field-lines", "ask", "empty" if not got["value"] else "lines", a))
+    out += _field_line_faults(rows, moved)
     return sorted(out, key=lambda f: (f[3], BODY_KINDS.index(f[0])))
 
 
-def body_problems(text: str) -> list[tuple[str, str, str]] | None:
+def body_problems(text: str, moved: bool = False) -> list[tuple[str, str, str]] | None:
     """One entry's body-shape faults (v3.3, SPEC *The body's shape*), the raw text as the writers read it:
     [(kind, key, sentence)], each sentence naming the entry, the kind, the lead's key and its ordinal among the
-    faults of that kind and key, never a line; None for an entry ``_entry_parts()`` refuses, which is not read."""
+    faults of that kind and key, never a line; None for an entry ``_entry_parts()`` refuses, which is not read.
+    ``moved``: the entry is a moved ledger's, whose Step and Last step are judged too (``_body_faults()``)."""
     try:
         m, _, body = _entry_parts(text)
     except Refused:
         return None
     tid, seen, out = m.group(1), Counter(), []
-    for kind, key, how, _ in _body_faults(body):
+    for kind, key, how, _ in _body_faults(body, moved):
         seen[(kind, key)] += 1
         nth = _ordinal(seen[(kind, key)])
         lead = f"`**{key}:**`" if key else "nameless"
+        if kind == "field-lines" and key != "ask":
+            name = key.capitalize()
+            said = "runs past its lead's line" if how == "lines" else "has no step on its lead's line"
+            out.append((kind, key, f"{tid}: the {nth} {lead} section {said} (field-lines): a {name} is one line, "
+                                   f"`**{name}:** <the step>` — write the step there as one sentence, and move the "
+                                   "rest under a `**Context:**` section after it"))
+            continue
         why = {
             "form": f"the {nth} {f'`**{key}**`' if key else 'nameless'} lead is not a strict `**Name:**` (lead-form), "
                     f"so it opens no section: write it `**{key or 'Name'}:**` to make it one (ledger.py migrate-body "
@@ -6779,16 +6800,17 @@ def _body_records(ledger: str, old: str | None) -> list[dict]:
     ``old`` cannot read all ℹ, and where ``old``'s entry has ``fence-open``, its other three kinds ℹ."""
     olds = _raw_entry_texts(old) if old is not None else {}
     news = _raw_entry_texts(ledger)
+    moved = format_major(ledger) >= MOVED_MAJOR  # old's entries are judged alike, so a move's own faults stand
     spelled = _old_ids(news, olds)
     out = []
     for tid, text in news.items():
-        found = body_problems(text)
+        found = body_problems(text, moved)
         if not found:
             continue
         had: Counter | None = Counter()
         fenced = False
         if tid in spelled:
-            was = body_problems(olds[spelled[tid]])
+            was = body_problems(olds[spelled[tid]], moved)
             if was is None:
                 had = None
             else:
@@ -6981,7 +7003,8 @@ def _sections_read(lines: list[str]) -> list[list]:
 
 
 def migrate_body(text: str, declared_fields: Iterable[object] = ()) -> str:
-    """One entry rewritten so ``check()`` flags none of the body's four kinds (v3.3, SPEC *The ledger writer*,
+    """One entry rewritten so ``check()`` flags none of the body's four kinds, but for a Step's or a Last
+    step's ``field-lines``, which it leaves (v3.3, SPEC *The ledger writer*,
     ``migrate-body``), in ``canonical()`` form; ``text`` itself when it needs no declared rewrite (already
     migrated). The rewrites, in order on the raw body: each non-strict lead respelled ``**Name:**``, a blank line
     above each glued lead, then a multi-line Ask's first paragraph joined to one line and the rest moved, byte for
