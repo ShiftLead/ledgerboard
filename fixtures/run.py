@@ -225,6 +225,8 @@ Fixtures, each an invented input and its expected JSON:
   ``Blocked by`` added below the header that closes a loop among them (``check/cycle_below_*.md``). From v4.0
   (TD-343), a ``Part of`` given to a part its parent already names in ``Blocked by`` (``check/legacy_part_*.md``):
   the parent's ``legacy-part`` is an error.
+- ``ledger_edit/``'s ``successor_blocked_by_an_unlisted_id`` (v4.4, LB-586): an id with a prefix the ledger does not
+  list is no edge of the walk for a loop behind a successor.
 - ``ledger/supersede.md`` (v2.4): an archived blocker's Status read — Resolved, Superseded (by an open entry, a
   Resolved one, another repo's, a chain ending in Dropped, a loop, no successor) and Dropped, here and through the
   resolver's ``status`` and ``successor``.

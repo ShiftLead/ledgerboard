@@ -569,3 +569,7 @@ the one label `keep \| drop` was written in a Context as two answers. No reading
 `new`, `edit` and the writers of a question's and a step's sections wrote the text's first line beside the label,
 where Markdown opens none of the three, and a code block there was refused or left an entry that took no `note`.
 No reading changes, and an entry already written keeps its shape until that section is written again.
+
+**v4.4 walks no unlisted id for a supersede's loop** (LB-586; *Archiving rewires*): `archive_plan()` read every id of
+a `Blocked by` by its number, one with a prefix the ledger does not list among them, so it could refuse a successor
+for a loop that does not exist. It now walks the listed prefixes alone, as `dependents()` reads them.

@@ -3935,6 +3935,13 @@
    "superseded_by": "TD-425"
   },
   {
+   "name": "successor_blocked_by_an_unlisted_id",
+   "ledger": "unlisted_loop.md",
+   "archive": "plan/archive.md",
+   "tid": "TD-600",
+   "superseded_by": "TD-602"
+  },
+  {
    "name": "chain_looping_back_refused",
    "ledger": "plan/ledger.md",
    "archive": "plan/archive.md",

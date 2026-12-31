@@ -6,6 +6,14 @@
   "chain_ending_in_dropped_refused": {
    "refused": "the successor's chain (TD-423 → TD-422) ends in an entry archived Dropped — a successor is open or Resolved"
   },
+  "successor_blocked_by_an_unlisted_id": {
+   "ok": {
+    "rewire": [
+     "TD-601"
+    ],
+    "successor": "TD-602"
+   }
+  },
   "chain_looping_back_refused": {
    "refused": "superseding TD-400 by TD-424 loops back (TD-424 → TD-400 → TD-424) — name another successor"
   },
