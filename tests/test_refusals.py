@@ -481,6 +481,13 @@ class PersonVerdict(Case):
         self.refused("merged_at 2026-01-14 is before created_at 2026-01-15", W.person_pr_verdict, base, head,
                      subject, "2026-01-15", "2026-01-14")
 
+    def test_new_log_lines_of_two_dates_or_of_no_day(self):
+        line = '- 2026-01-15: gate lifted: decision (pat) — by pat; answer "Go"\n'
+        self.sent("an answer that lifts", self.OPEN, line, line + "- 2026-01-14: seen\n", "person-date",
+                  "the new Log lines carry more than one date: 2026-01-14, 2026-01-15")
+        self.sent("an answer that lifts", self.OPEN, line, line.replace("2026-01-15", "2026-01-32"), "person-date",
+                  "the Log date 2026-01-32 is outside 2026-01-14 .. 2026-01-16")
+
     def test_an_answer_whose_log_gains_no_answer(self):
         line = 'gate lifted: decision (pat) — by pat; answer "Go"'
         self.sent("an answer that lifts", self.OPEN, line, "gate added: decision (pat)", "person-log",

@@ -1088,6 +1088,26 @@ class DecisionMissing(unittest.TestCase):  # v3.1 (TD-112, TD-109 B1): an Ask wi
                             fields={"Blocked by": "decision (pat)", "Ask": "in the header"}, ask="in the body",
                             today="2026-01-15")
 
+    def test_an_empty_ask_field_is_no_second_ask(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = ledger(tmp)
+            plan = W.plan_edit(W.Ledger.open(d), "set", "TD-001", fields={"Blocked by": "decision (pat)", "Ask": ""},
+                               ask="pat says which way.", today="2026-01-15")
+            self.assertIn("**Ask:** pat says which way.\n", written(plan, os.path.join(d, "TD-001.md")))
+
+    def test_a_note_takes_no_removal(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            led = W.Ledger.open(ledger(tmp))
+            with self.assertRaisesRegex(W.Unusable, "note takes no title or remove"):
+                W.plan_edit(led, "note", "TD-001", words="seen", remove=True, today="2026-01-15")
+
+    def test_an_entry_is_filed_with_a_step_or_a_question_not_both(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            led = W.Ledger.open(ledger(tmp))
+            with self.assertRaisesRegex(W.Unusable, "a step or a question, one of them"):
+                W.plan_new(led, "TD-002", "Two", [], [("Why", "w")], step={"sentence": "pat restarts it."},
+                           question={"sections": {}}, today="2026-01-15")
+
     def test_a_decide_lift_leaves_its_entry_clean(self):  # the plan's board_writer case: D2's decide lift end state
         case = Path(__file__).resolve().parent.parent / "fixtures" / "board_writer" / "decide_lift_default_ledger"
         argv = json.loads((case / "cmd.json").read_text(encoding="utf-8"))["argv"]
