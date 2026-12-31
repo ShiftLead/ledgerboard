@@ -14928,7 +14928,9 @@ def _shown_answers(text: str, have: Mapping, new: Mapping[str, str], day: str) -
     if "answers" not in have and "answers" not in new:
         return None, {}
     got = entry_answers(_rewritten(text, "move", {}, _with_sections(new), [], day) if new else text)
-    assert got is not None  # ``have`` or ``new`` holds **Answers:**, and both readers cut sections alike
+    # not None: entry_answers() can miss answers _sections_of() reads, in an entry _entry_parts() refuses, but
+    # _rewritten() refuses such an entry, and with no ``new`` _asks_its_question() has already had entry_answers()'s
+    assert got is not None
     offered = {label: cons for label, cons, _ in map(split_answer, got["answers"])}
     marked = split_answer(got["answers"][got["default"]])[0] if got["default"] is not None else None
     return marked, offered

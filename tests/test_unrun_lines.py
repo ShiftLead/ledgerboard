@@ -98,6 +98,17 @@ class Moving(unittest.TestCase):
         assert item is not None
         return L.take_board([item], [], {e: e for e in entries}, [], self.LEDGER, today="2026-01-15")
 
+    def test_answers_that_cannot_be_read_are_not_asked_the_items_question(self):
+        # the entry is refused (Priority twice) and its answers stand in its header block: _sections_of() reads
+        # them, entry_answers() gives None, and only _asks_its_question() keeps it from _shown_answers()
+        entry = ("## TD-1: invented\n**Answers:** Go \u2014 I ship it\n**Priority:** Low\n**Priority:** Low\n"
+                 "**Blocked by:** decision (Pat)\n\n**Ask:** Go on?\n")
+        item = L.parse_item("## Go on?\n\n**Kind:** decide\n**Added:** 2026-01-05\n**Context:** TD-1\n"
+                            "**Answers:** Go \u2014 I ship it\n", "2026-01-05-00000001.md")
+        assert item is not None
+        got = L.take_board([item], [], {"TD-001": entry}, [], self.LEDGER + "People: Pat\n", today="2026-01-15")
+        self.assertEqual((len(got["listed"]), got["rows"]), (1, []), got)
+
     def test_an_item_whose_file_name_is_no_id_is_left(self):
         got = self.take(L.parse_item("## Go on?\n\n**Kind:** act\n**Added:** 2026-01-05\n", "go-on.md"))
         self.assertEqual(got["listed"], [{"item": None, "why": "its file's name is no id"}])
