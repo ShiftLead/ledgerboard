@@ -5326,8 +5326,7 @@ def _item_dir_problems(it: BoardItem) -> list[tuple[int, int, str]]:
     """``(rule, line, problem)`` of rules 12-16 for one item file read from a directory (v3.0)."""
     out: list[tuple[int, int, str]] = []
     lay = _item_layout(it.raw)
-    if lay is None:
-        return out
+    assert lay is not None  # ``it`` is parse_item()'s, which reads no text without a layout
     _, bare, _, a, b, _ = lay
     for i in range(a, b):
         if not FIELD_RE.match(bare[i]):
@@ -14929,8 +14928,7 @@ def _shown_answers(text: str, have: Mapping, new: Mapping[str, str], day: str) -
     if "answers" not in have and "answers" not in new:
         return None, {}
     got = entry_answers(_rewritten(text, "move", {}, _with_sections(new), [], day) if new else text)
-    if not got:
-        return None, {}
+    assert got is not None  # ``have`` or ``new`` holds **Answers:**, and both readers cut sections alike
     offered = {label: cons for label, cons, _ in map(split_answer, got["answers"])}
     marked = split_answer(got["answers"][got["default"]])[0] if got["default"] is not None else None
     return marked, offered
@@ -15085,8 +15083,7 @@ class _Taking:
 
     def done(self, item: BoardItem, row: str, why: str | None, tid: str | None = None) -> None:
         if why is not None:
-            if item.id is None:  # ``take()`` lists such an item before any row takes it
-                raise Refused("its file's name is no id")
+            assert item.id is not None  # ``take()`` lists such an item before any row takes it
             self.close[item.id] = why
         self.rows.append({"item": item.id, "row": row, "id": tid})
 
