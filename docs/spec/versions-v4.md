@@ -570,6 +570,23 @@ the one label `keep \| drop` was written in a Context as two answers. No reading
 where Markdown opens none of the three, and a code block there was refused or left an entry that took no `note`.
 No reading changes, and an entry already written keeps its shape until that section is written again.
 
+**v4.3 says why a superseded blocker's chain could not be read** (TD-566; *Superseded and dropped*): where the chain
+ends at another repo's entry and the resolver says why it cannot answer for it, the flag gives that cause and asks for
+the dependent to be decided only if it cannot be cured, where v4.2 asked for a decision and gave no cause, and
+`archive_plan()`'s refusal of such a successor gives the cause too. The flag's kind, level and block are unchanged.
+
+**v4.3 holds `respace()`'s fixed keys given one at a time** (TD-568; *The rank*): `fixed` passed as a generator was
+used up by the check of its keys, so v4.2 could rewrite a line's key across one it was told to hold. No reading
+changes. A rank file already respaced is not changed.
+
+**v4.3 reads an archived file in a put-back on Windows** (TD-561; *Moving a repo*): `take-board --put-back` keyed the
+files of the two commits it is given with `\`, so it read an entry archived since the move as gone, and missed
+archived board items. No reading changes.
+
+**v4.3 plans one write of each file in a put-back on Windows** (TD-565; *Moving a repo*): `take-board --put-back`
+named a file it wrote with `\` and the same file it read with `/`, so where it rewrote links it could plan a second
+write of a restored file, from the text the file had before. No reading changes.
+
 **v4.4 walks no unlisted id for a supersede's loop** (LB-586; *Archiving rewires*): `archive_plan()` read every id of
 a `Blocked by` by its number, one with a prefix the ledger does not list among them, so it could refuse a successor
 for a loop that does not exist. It now walks the listed prefixes alone, as `dependents()` reads them.
