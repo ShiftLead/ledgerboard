@@ -1712,14 +1712,28 @@ TEXT_KINDS = LOG_KINDS + EVENT_KINDS + ("ask-missing", "decision-missing", "gate
 
 
 def _drop_comments(text: str) -> str:
-    """``text`` with its HTML comments dropped, but that one opened on a data field's lead line and closed on a
-    later line leaves a line break, so no word after it joins the value (``SENTENCE_SECTIONS``)."""
+    """``text`` with its HTML comments dropped, but that no words after one opened on a data field's lead line in an
+    entry's body (``SENTENCE_SECTIONS``) and closed on a later line join the value: they are left on a line of their
+    own, indented, so it opens no section and no entry. A header block is left as it was, and no blank line is made."""
     def dropped(m: re.Match) -> str:
-        head = m.string[m.string.rfind("\n", 0, m.start()) + 1:m.start()]
-        lead = _lead(head)
-        return "\n" if "\n" in m[0] and lead and _section_key(lead.group("lead")) in SENTENCE_SECTIONS else ""
+        if "\n" not in m[0] or not COMMENT_RE.sub("", m.string[m.end():]).split("\n", 1)[0].strip():
+            return ""
+        before = COMMENT_RE.sub("", m.string[:m.start()])
+        lead = _lead(before[before.rfind("\n") + 1:])
+        if not lead or _section_key(lead.group("lead")) not in SENTENCE_SECTIONS or _in_header(before):
+            return ""
+        return "\n "
 
     return COMMENT_RE.sub(dropped, text)
+
+
+def _in_header(before: str) -> bool:
+    """Whether the last line of ``before``, a text with its comments dropped, is in an entry's header block: no blank
+    line stands between it and the block's first line."""
+    lines = before[before.rfind("\n## ") + 1:].split("\n")[1:-1]
+    while lines and not lines[0].strip():
+        del lines[0]
+    return all(line.strip() for line in lines)
 
 
 def _entry_texts(text: str) -> dict[str, str]:

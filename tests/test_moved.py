@@ -146,6 +146,39 @@ class GateReading(unittest.TestCase):
         text = self.held("\n**Step:** Send it. <!-- c\n-->\n")
         self.assertEqual(self.gate_of(text)["sentence"], "Send it.")
 
+    def test_a_header_ask_with_a_later_closing_comment_keeps_the_fields_after_it(self):  # LB-592
+        for close in ("b -->", "b --> more"):
+            text = self.held(f"\n{self.STEP}\n").replace(
+                "**Blocked by:**", f"**Ask:** Go? <!-- a\n{close}\n**Due:** 2026-12-05\n**Blocked by:**")
+            with self.subTest(close=close):
+                read = L._entry_texts(ledger(text))["TD-001"]
+                self.assertEqual(L.entries(read)[0]["fields"], L.entries(text)[0]["fields"])
+                need, = L.person_needs([ledger(text)], today=TODAY)
+                self.assertEqual(need["due"], "2026-12-05")
+
+    def test_a_comment_closing_its_own_line_opens_no_section(self):  # LB-592
+        for glued in ("**Last step:** Other.", "**Context:** Other."):
+            text = self.held(f"\n**Step:** Send it. <!-- c\n-->\n{glued}\n")
+            with self.subTest(glued=glued):
+                need, = L.person_needs([ledger(text)], today=TODAY)
+                self.assertEqual((need["sentence"], need["context"]), ("Send it.", None))
+                self.assertEqual(self.flag_texts(ledger(text), "gate-no-sentence"), [])
+
+    def test_words_glued_to_a_closing_comment_open_no_section_or_entry(self):  # LB-592
+        for glued in ("**Context:** Other.", "## TD-009: Other"):
+            text = self.held(f"\n**Step:** Send it. <!-- c\n-->{glued}\n")
+            with self.subTest(glued=glued):
+                self.assertEqual(list(L._entry_texts(ledger(text))), ["TD-001"])
+                need, = L.person_needs([ledger(text)], today=TODAY)
+                self.assertEqual((need["sentence"], need["context"]), ("Send it.", None))
+
+    def test_a_comment_before_the_lead_still_leaves_the_line_empty(self):  # LB-592
+        for before in ("<!-- z -->", "<!-- y\nz -->"):
+            text = self.held(f"\n{before}**Step:** <!-- a\n--> Send it.\n")
+            with self.subTest(before=before):
+                self.assertIsNone(self.gate_of(text)["sentence"])
+                self.assertEqual(len(self.flag_texts(ledger(text), "gate-no-sentence")), 1)
+
     def test_covers_are_a_decisions_alone(self):
         body = self.STEP + "\n**Ask:** Build it?\n\n**Covers:** TD-002\n"
         self.assertEqual(self.gate_of(self.held(body))["covers"], [])
