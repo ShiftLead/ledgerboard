@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-lb-581",
+ "holder": null,
  "branch": "build-lb-581",
  "pr": 1027,
  "entered_at": "2026-12-31T10:18:52Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "83cdf90c4d386480e741eae38c31fc39d4e58770",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "83cdf90c4d386480e741eae38c31fc39d4e58770",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d"
    },
    "at": "2026-12-31T10:18:52Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 83cdf90c. All nine findings hold: switching each named condition off fails its named test, and the removed loop is unreachable (its one caller passes _pt_STOP_RE matches, and the lookahead allows only closers then whitespace; no closer is a dot). Merged with main at 16eec7f3 there is no conflict, and tests/test_ledgerboard.py, tests/test_person_text.py and test_move.Written pass. Two minor findings, both already raised at review, neither blocking: (1) minor: ledgerboard/__init__.py _twin_line_lost, the bad_due half is held by no test: comparing only twin.due passes the split tests and all fixtures, though an open twin with 'Due: 2026-13-45' and a closed twin with none is noted today. (2) minor: same function, the 'twin.hide_until is not None' guard is held by no test: dropping it passes the same; a case where only the closed twin has the hide-until date would hold it.",
+   "by": "ao-ledgerboard-protected-read-lb-581",
+   "to": "merge",
+   "head": "83cdf90c4d386480e741eae38c31fc39d4e58770",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-lb-581",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-31T10:19:41Z",
+    "ended": "2026-12-31T10:25:18Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 396332,
+      "cache_write": 57727,
+      "input": 14,
+      "output": 5841,
+      "turns": 7,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.658
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d"
+   },
+   "at": "2026-12-31T10:25:18Z"
   }
  ],
  "intent": null,
@@ -117,5 +163,10 @@
  },
  "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d",
  "last_step": null,
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "83cdf90c4d386480e741eae38c31fc39d4e58770",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
