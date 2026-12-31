@@ -7,10 +7,12 @@
   "reason": "Filed LB-577, LB-578, LB-580, LB-581, LB-582, LB-583, LB-584, LB-585"
  },
  "filing": 1022,
- "filing_head": "d9ac676c0954c69457dbe0553328f09d7eaa3701",
- "filing_merge": {
-  "since": "2026-12-31T08:08:26Z"
+ "filing_gate": {
+  "at": "2026-12-31T08:08:58Z",
+  "outcome": "merged",
+  "reason": "merged at d9ac676c0954"
  },
+ "filing_head": "d9ac676c0954c69457dbe0553328f09d7eaa3701",
  "handed": [
   {
    "pr": 1022,
