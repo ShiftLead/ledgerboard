@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-lb-592",
+ "holder": null,
  "branch": "build-lb-592",
  "pr": 1037,
  "entered_at": "2026-12-31T15:37:46Z",
@@ -14,7 +14,7 @@
  },
  "moves": 4,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -23,6 +23,11 @@
   "review": {
    "head": "428740dd654ef15574dfced9576fc434f760d8ca",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "428740dd654ef15574dfced9576fc434f760d8ca",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -206,6 +211,47 @@
     "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d"
    },
    "at": "2026-12-31T15:37:46Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at 428740dd; no blocking finding. Run against base bba43cb0: words below an empty Step, Last step or Ask line (next line, later paragraph, after a comment closing further down, CRLF) are no longer the sentence, gate-no-sentence and field-lines both name the entry, a header Ask still stands in, and newly gating such an entry is an error. The new tests fail on the base's code, and pass here, under LC_ALL=C too. One minor finding, confirming the earlier read: with part_gates()'s filter of empty values removed, tests/test_move.py and tests/test_moved.py still pass, so no test holds it; a case in tests/test_move.py parting two people's gates on an entry with an empty Ask line would.",
+   "by": "ao-ledgerboard-protected-read-lb-592",
+   "to": "merge",
+   "head": "428740dd654ef15574dfced9576fc434f760d8ca",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-lb-592",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-31T15:38:11Z",
+    "ended": "2026-12-31T15:40:35Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 193049,
+      "cache_write": 63072,
+      "input": 8,
+      "output": 3629,
+      "turns": 4,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6158
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d"
+   },
+   "at": "2026-12-31T15:40:35Z"
   }
  ],
  "intent": null,
@@ -244,5 +290,10 @@
  },
  "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d",
  "last_step": null,
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "428740dd654ef15574dfced9576fc434f760d8ca",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
