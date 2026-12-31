@@ -839,7 +839,7 @@ def _gates_lifted(text: str, gone: Sequence[str], day: str, *, by: str, answer: 
     """Each decision of ``gone`` lifted, by its person's answer or by override."""
     for g in gone:
         if override is not None:
-            if answer is not None or suffix is not None or delegate is not None:
+            if answer is not None or suffix is not None:  # a delegate with no answer: _delegate_given() refuses it
                 raise Unusable("an override lift takes --by and its why, no --answer, board flag or --delegate")
             text = lift_gate(text, g, by, override=override, today=day)
         else:
