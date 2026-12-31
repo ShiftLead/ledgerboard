@@ -1,4 +1,5 @@
-"""The writers' and the verdicts' refusals of bad input that no fixture or other test holds (TD-198, TD-227): each
+"""The writers' and the verdicts' refusals of bad input that no fixture or other test holds (TD-198, TD-227), and
+beside an entry edit's refusals what it lets through (LB-578): each refusal's
 case calls one function, or a command line, with the input one refusal names and checks that refusal's words, so
 deleting the refusal fails a test. decided_file()'s
 two read-back guards are reached by making the reader disagree: no input is known to reach either (a fuzz of the
@@ -9,6 +10,7 @@ import contextlib
 import io
 import json
 import os
+import signal
 import sys
 import tempfile
 import unittest
@@ -196,6 +198,8 @@ class EntryText(Case):
                      [("Why", "w"), ("Log", "- x")], filed=self.FILED)
         self.refused("filed: while names an entry", new, "TD-1", "T", {"Priority": "Low"}, {"Why": "w"},
                      filed={**self.FILED, "while": "PR #4"})
+        self.refused("the Kind field is one line", new, "TD-1", "T", {"Kind": "a\rb"}, {"Why": "w"})
+        self.refused("'a:** b': 'v' would not read back as one field", new, "TD-1", "T", {"a:** b": "v"}, {"Why": "w"})
 
 
 class EditEntry(Case):
@@ -209,6 +213,18 @@ class EditEntry(Case):
         self.refused("'Kind: x': 'y' would not read back as one field", self.edit, "set", fields={"Kind: x": "y"})
         self.refused("edit needs the section's name", self.edit, "edit", section=":", words="x")
         self.refused("the section 'Fix' needs its words", self.edit, "edit", section="Fix", words=" \n ")
+        self.refused("'a:** b': 'v' would not read back as one field", self.edit, "set", fields={"a:** b": "v"})
+        self.refused("a title is one line", self.edit, "set", title="a\rb", today=TODAY)
+
+    def test_set_removes_a_field_given_none_or_spaces(self):
+        for value in (None, "  "):
+            with self.subTest(value=value):
+                self.assertNotIn("**Priority:**", self.edit("set", fields={"Priority": value}))
+
+    def test_set_of_the_ask_already_there_needs_no_decision(self):
+        text = self.TEXT.replace("**Why:**", "**Ask:** Go?\n\n**Why:**")
+        header = text.replace("**Status:** Open\n", "**Status:** Open\n**Ask:** Go?\n")
+        self.assertIn("**Ask:** Go?", self.edit("set", header, fields={"Ask": "Go?"}))
 
     def test_archive(self):
         on = {"why": "done", "today": TODAY}
@@ -218,6 +234,22 @@ class EditEntry(Case):
                              "archive", superseded_by=successor, **on)
         self.refused("the body has 2 sections named Fix", self.edit, "archive",
                      self.TEXT + "\n**Fix:** one way.\n\n**Fix:** another.\n", **on)
+        for pr in (True, 0, -1, "4"):
+            with self.subTest(pr=pr):
+                self.refused(f"a PR is the forge's number, not {pr!r}", self.edit, "archive", pr=pr, **on)
+        others = {"pointer": "the parser", "as_is": True}
+        for name, value in {**others, "superseded_by": "TD-7"}.items():
+            with self.subTest(dropped_with=name):
+                self.refused("a dropped entry keeps its Why and Fix", self.edit, "archive", dropped=True,
+                             **{name: value}, **on)
+        for name, value in others.items():
+            with self.subTest(superseded_with=name):
+                self.refused("a superseded entry keeps its Why and Fix", self.edit, "archive", superseded_by="TD-7",
+                             **{name: value}, **on)
+
+    def test_a_pointer_beside_a_pr_may_hold_a_number(self):
+        out = self.edit("archive", why="done", today=TODAY, pr=4, pointer="after #3")
+        self.assertIn(f"**Resolved:** {TODAY} (PR #4) — after #3", out)
 
     def test_archive_plan(self):
         self.refused("superseded by another entry's TD-n or <repo>#TD-n, not 'the other one'", L.archive_plan,
@@ -228,6 +260,46 @@ class EditEntry(Case):
             with self.subTest(bad=bad):
                 self.refused(f"rename_ref names entry ids (TD-n or <repo>#TD-n), not {bad!r}", self.edit,
                              "rename_ref", old=old, new=new)
+
+    def rename(self, text, **kw):
+        return self.edit("rename_ref", text, old="TD-9", new="TD-10", **kw)
+
+    def test_a_rename_leaves_a_log_line_it_has_nothing_to_rewrite_in(self):
+        lines = ('- 2026-01-02: filed by pat, session w-1: "after TD-9"', "TD-9 is no Log line",
+                 "- 2026-01-02: check filed: until 2026-01-05 — by host-a; TD-8")
+        out = self.rename(self.TEXT + "\n**Log:**\n" + "\n".join(lines) + "\n")
+        self.assertIn("**Blocked by:** TD-10", out)
+        self.assertTrue(out.endswith("\n".join(lines) + "\n"), out)
+
+    def test_a_rename_of_the_same_entry_rewrites_no_section_but_covers(self):
+        body = "Intro on TD-9.\n\n**Why:** TD-9\n\n\n**Covers:** TD-7\n"
+        out = self.rename(self.TEXT.replace("**Why:** a reason.\n", body), same_entry=True)
+        self.assertTrue(out.endswith(body), out)  # byte for byte: nothing in the body changed
+
+
+class SuccessorLoop(Case):
+    @staticmethod
+    def ledger(**blockers):
+        return "# L\n\n" + "\n".join(
+            f"## {tid.replace('_', '-')}: T\n\n**Priority:** Low\n**Status:** Open\n**Blocked by:** {by}\n\n"
+            "**Why:** w\n" for tid, by in blockers.items())
+
+    def successor(self, ledger):
+        return L.archive_plan(ledger, "", "TD-1", superseded_by="TD-3")["successor"]
+
+    def test_a_loop_behind_the_successor_ends_the_walk(self):
+        def hung(*_):
+            raise AssertionError("the walk of the successor's blockers did not end")
+
+        before = signal.signal(signal.SIGALRM, hung)
+        self.addCleanup(signal.signal, signal.SIGALRM, before)
+        self.addCleanup(signal.alarm, 0)
+        signal.alarm(10)
+        self.assertEqual(self.successor(self.ledger(TD_1="—", TD_2="TD-1", TD_3="TD-4", TD_4="TD-3")), "TD-3")
+
+    def test_the_walk_does_not_go_on_through_the_archived_entry(self):
+        # XY is no prefix of this ledger, so XY-1 makes TD-3 no dependent of TD-1; the walk still reads its number
+        self.assertEqual(self.successor(self.ledger(TD_1="TD-2", TD_2="TD-1", TD_3="XY-1")), "TD-3")
 
 
 class Subjects(Case):
