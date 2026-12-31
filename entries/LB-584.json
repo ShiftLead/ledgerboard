@@ -2,22 +2,29 @@
  "id": "LB-584",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-lb-584",
+ "stage": "build",
+ "holder": null,
  "branch": "build-lb-584",
  "pr": 1030,
- "entered_at": "2026-12-31T11:33:19Z",
+ "entered_at": "2026-12-31T11:36:59Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:changes-wanted": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "97f6c0a20c8050452a01c45c6153fab39700517e",
+   "stage": "review",
+   "outcome": "changes-wanted"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d"
    },
    "at": "2026-12-31T11:33:19Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Read at 97f6c0a2. One finding, a wrong reason for a removal; the code's behaviour is right. 1. build-changing (a false statement): the reason given for removing the guard in `_shown_answers` does not hold. The assert's comment (ledgerboard/__init__.py:14931, \"both readers cut sections alike\"), the entry's Findings line for 14936 and the PR body all say entry_answers() is None only where there is no Answers section. The readers differ where `_entry_parts()` refuses the entry. `_sections_of()` then reads from the heading down, so it takes in the header block; `_answer_body()` skips the header block and returns None. Example: an entry whose header block opens with `**Answers:** Go \u2014 I ship it` and names Priority twice, with a `decision (Pat)` gate. `_sections_of()` gives \"answers\", entry_answers() gives None, and the gate is still read, so \"has a header block\" does not exclude it either. The removal is still safe, for other reasons: (a) where the entry already has answers, `_onto_question`'s one caller (15192) first asks `_asks_its_question()`, which returns False when entry_answers() is None (its last line; `_stands_in()` likewise needs a result); (b) where `new` is written, `_rewritten()` runs canonical(), which refuses such an entry. take_board() on that example lists the item and never reaches the assert, and about 12,600 random entries (5,044 reaching the function) never tripped it. Change: say (a) and (b) in the comment, the Findings line and the PR body. As written, someone loosening `_asks_its_question()` would trust the comment and turn a listed item into an AssertionError. No code need change. Checked and right: the twelve tested lines (14 deliberate breaks, at least one per line, each failed its own test); the other two removals (`_item_dir_problems`: all three callers pass a parse_item() result that is not None; `_Taking.done`: every call is under take(), after its id check). The precheck passed on this commit. Merged with main at 9b941166, nine test modules pass under LC_ALL=C: unrun_lines, command_guards, move, put_back, boundary, ledger_writer, docs, item_checks, board_writer.",
+   "by": "ao-ledgerboard-review-lb-584",
+   "to": "build",
+   "head": "97f6c0a20c8050452a01c45c6153fab39700517e",
+   "findings": {
+    "all": 1,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-lb-584",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-31T11:34:15Z",
+    "ended": "2026-12-31T11:36:59Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 461209,
+      "cache_write": 85391,
+      "input": 14,
+      "output": 7568,
+      "turns": 7,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.9268
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d"
+   },
+   "at": "2026-12-31T11:36:59Z"
   }
  ],
  "intent": null,
