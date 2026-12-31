@@ -3030,3 +3030,37 @@ class ItemFileContextPeriod(unittest.TestCase):  # TD-186: an item file's Contex
         item = L.parse_item(L.item_file("Do it", "2026-11-05", "2026-11-01", None, None, "TD-001.", kind="act"))
         assert item is not None
         self.assertEqual(item.context, "TD-001")
+
+
+class OpenTwinNotes(unittest.TestCase):
+    """What ``split_board_notes()`` says an open twin holds that its closed twin does not (SPEC *Migration*)."""
+
+    LINE = "act 2026-01-05 (n/a) — Ship the widget. Context: TD-1."
+
+    def notes(self, open_tail="", closed_tail="", open_detail="", closed_detail=""):
+        board = (f"# Board\n\n- [ ] {self.LINE}{open_tail}\n{open_detail}"
+                 f"- [x] {self.LINE}{closed_tail} Closed: 2026-01-12 — shipped.\n{closed_detail}")
+        files = L.split_board(board)
+        return [why for *_, why in L.split_board_notes(files, board) if why.startswith("open twin's")]
+
+    def test_a_due_date_the_closed_twin_lacks_or_differs_in_is_noted(self):
+        for closed in ("", " Due: 2026-01-21."):
+            with self.subTest(closed):
+                self.assertEqual(self.notes(" Due: 2026-01-20.", closed), ["open twin's line not carried"])
+        self.assertEqual(self.notes(" Due: 2026-01-20.", " Due: 2026-01-20."), [])
+        self.assertEqual(self.notes("", " Due: 2026-01-20."), [])
+
+    def test_a_hide_until_date_the_closed_twin_lacks_or_differs_in_is_noted(self):
+        due = " Due: 2026-01-20."
+        hide = due + " Hide until: 2026-01-15."
+        for closed in (due, due + " Hide until: 2026-01-16."):
+            with self.subTest(closed):
+                self.assertEqual(self.notes(hide, closed), ["open twin's line not carried"])
+        self.assertEqual(self.notes(hide, hide), [])
+
+    def test_a_detail_is_noted_only_where_the_open_one_holds_another(self):
+        one, other = "  - **Context:** one note.\n", "  - **Context:** another note.\n"
+        self.assertEqual(self.notes(open_detail=other, closed_detail=one), ["open twin's detail not carried"])
+        self.assertEqual(self.notes(open_detail=one, closed_detail=one), [])
+        self.assertEqual(self.notes(closed_detail=one), [])
+

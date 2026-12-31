@@ -13098,10 +13098,7 @@ def _pt_stop_ends(text: str, m: re.Match[str]) -> bool:
     run_start = m.start()
     while run_start and text[run_start - 1] == ".":
         run_start -= 1
-    run_end = m.end()
-    while run_end < len(text) and text[run_end] == ".":
-        run_end += 1
-    if run_end - run_start >= 3:
+    if m.end() - run_start >= 3:  # ``_pt_STOP_RE`` matches before no dot, so a run of dots ends at its stop
         return False
     before = text[:m.start()].rsplit(None, 1)
     return not (before and before[-1].lstrip(_pt_LEAD_STRIP).lower() in _pt_ABBREVIATIONS

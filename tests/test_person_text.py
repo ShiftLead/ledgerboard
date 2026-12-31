@@ -52,6 +52,21 @@ class TheExports(unittest.TestCase):
         self.assertEqual((actors, people), (["session"], ["Dana"]))
 
 
+class SentenceEnds(unittest.TestCase):
+    def inside(self, text):
+        return any("sentence end inside" in p[2] for p in L.sentence_problems(text, question=False, max_words=40))
+
+    def test_a_question_or_exclamation_mark_after_an_abbreviation_ends_a_sentence(self):
+        for mark in "?!":
+            with self.subTest(mark):
+                self.assertTrue(self.inside(f"I read A vs{mark} You read B."))
+        self.assertFalse(self.inside("I read A vs. B."))
+
+    def test_a_text_that_opens_with_a_dot_counts_only_its_own_dots(self):
+        # the dots the text ends in are not the run its first stop belongs to
+        self.assertTrue(self.inside(". You read B.."))
+
+
 def names_of_the_check(module: str) -> set[str]:
     """The check's own names, read from the module that defines it: its four functions, and each private `_pt_` function
     or class. A `_pt_` constant is not one: it is data the check reads, and runs nothing."""
