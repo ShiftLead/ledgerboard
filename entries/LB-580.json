@@ -2,22 +2,29 @@
  "id": "LB-580",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-lb-580",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-lb-580",
  "pr": 1023,
- "entered_at": "2026-12-31T08:36:34Z",
+ "entered_at": "2026-12-31T08:52:15Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "a4bdb8f549b643b6cca8eb3cf71d85b10e241b49",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d"
    },
    "at": "2026-12-31T08:36:34Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read #1023 at a4bdb8f5. All 15 lines hold: each condition, broken as its finding says, fails tests/test_gate_rules.py (tried in a scratch clone), and dropping `suffix is not None` changes no behaviour. cadence/precheck is success on this commit. Two minor findings, neither a break the entry names; both survive the new file, the fixtures and the other test files that concern these functions. 1. minor: ledgerboard/__init__.py:8943 (_lift_delegate): with `.removeprefix(\"; \")` dropped, nothing fails, yet a delegate giving suffix \"; board acme/w\" then lifts a gate on another repo entry, which rule 4 refuses. The new test tries only suffixes that are allowed; one refused case with the leading \"; \" would hold it. 2. minor: ledgerboard/__init__.py:8910 (_lift_checked): with `len(secs) == 1` loosened to any section, nothing fails, yet an entry with two **Event (feed):** sections is then lifted on the first one. The new test holds only the `problem` half of that line.",
+   "by": "ao-ledgerboard-review-lb-580",
+   "to": "protected-read",
+   "head": "a4bdb8f549b643b6cca8eb3cf71d85b10e241b49",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-lb-580",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-31T08:36:56Z",
+    "ended": "2026-12-31T08:52:15Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 605895,
+      "cache_write": 73030,
+      "input": 18,
+      "output": 8645,
+      "turns": 9,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.8784
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d"
+   },
+   "at": "2026-12-31T08:52:15Z"
   }
  ],
  "intent": null,
