@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-lb-578",
+ "holder": null,
  "branch": "build-lb-578",
  "pr": 1025,
  "entered_at": "2026-12-31T09:38:31Z",
@@ -13,7 +13,7 @@
  },
  "moves": 2,
  "offers": 1,
- "waits": null,
+ "waits": "merging",
  "blocked": null,
  "answers": null,
  "asked": null,
@@ -22,6 +22,11 @@
   "review": {
    "head": "ed112f30f2a704f94be838d2c9ea2b9808a88c82",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "ed112f30f2a704f94be838d2c9ea2b9808a88c82",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -103,6 +108,47 @@
     "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d"
    },
    "at": "2026-12-31T09:38:31Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at ed112f30. 26 breakages of the conditions the 14 findings name, each run against tests/test_refusals.py: 24 failed a test, and the 2 that passed change no behaviour. The three removed comparisons are safe: a name that matches the field pattern leaves nothing for the value to differ in, and a check filed line is matched whole up to the entry's id; 7200 random old-against-new comparisons (new header, set, rename) gave no difference. LB-586's false loop reproduces as written. Merged with main 7f769c89, test_refusals and test_docs pass; test_refusals passes under LC_ALL=C. 1 finding, minor, the same as the first review's: ledgerboard/__init__.py:8281, the filed line's last comparison (_rename(while) != while) is redundant and no test in test_refusals fails without it; it could be dropped as its neighbour was.",
+   "by": "ao-ledgerboard-protected-read-lb-578",
+   "to": "merge",
+   "head": "ed112f30f2a704f94be838d2c9ea2b9808a88c82",
+   "findings": {
+    "all": 1,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-protected-read-lb-578",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-31T09:38:42Z",
+    "ended": "2026-12-31T09:42:02Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 197202,
+      "cache_write": 67821,
+      "input": 8,
+      "output": 5245,
+      "turns": 4,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.6869
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d"
+   },
+   "at": "2026-12-31T09:42:02Z"
   }
  ],
  "intent": null,
@@ -117,5 +163,10 @@
  },
  "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d",
  "last_step": null,
- "check_waits": null
+ "check_waits": null,
+ "merging": {
+  "head": "ed112f30f2a704f94be838d2c9ea2b9808a88c82",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
