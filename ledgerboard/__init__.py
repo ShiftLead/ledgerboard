@@ -7384,8 +7384,11 @@ def _check_successor_end(path: Sequence[str], state: str, detail: str) -> None:
 
 
 def _check_no_loop(ledger: str, tid: str, end: str, deps: Sequence[str], files: Mapping[str, str]) -> None:
-    """Raises Refused where the successor ``end`` waits, through its own blockers, on a dependent of ``tid``."""
-    edges = {_num(e["id"]): [_num(x) for x in parse_gates(e["blocked_raw"])["ids"] if "#" not in x]
+    """Raises Refused where the successor ``end`` waits, through its own blockers, on a dependent of ``tid``.
+    An item with a prefix the ledger does not list names nothing, as in ``dependents()``."""
+    names = prefixes(ledger)
+    edges = {_num(e["id"]): [_num(x) for x in parse_gates(e["blocked_raw"])["ids"]
+                             if "#" not in x and _prefix_of(x) in names]
              for e in entries(ledger)}
     dep_nums, seen, todo = {_num(d): d for d in deps}, set(), [_num(end)]
     while todo:
@@ -7394,7 +7397,7 @@ def _check_no_loop(ledger: str, tid: str, end: str, deps: Sequence[str], files: 
             if m in dep_nums:
                 raise Refused(f"the successor {end} waits on {files.get(dep_nums[m], dep_nums[m])}, which is Blocked by {tid}: rewired, "
                               "they would block on each other — name another successor, or untangle them first")
-            if m not in seen and m != _num(tid):
+            if m not in seen:
                 seen.add(m)
                 todo.append(m)
 
