@@ -1,9 +1,25 @@
 {
  "base": "b5ba89271fca9be2f61dc1ef94a8c8d349ae7ad5",
- "ended": null,
- "holder": "ao-ledgerboard-audit-lb-grind-code-audit",
+ "ended": {
+  "at": "2026-12-31T13:13:51Z",
+  "by": "ao-ledgerboard-audit-lb-grind-code-audit",
+  "outcome": "findings-filed",
+  "reason": "Filed LB-590 (put-back through a symlink writes to the wrong place) and LB-591 (rules written twice, unread parameters). Read the range's changes to ledgerboard/ and fixtures/run.py, with old-against-new runs. Not checked: unused code with vulture (not installed); no lock file to scan."
+ },
+ "filing": 1033,
+ "filing_head": "c55b421c9ba543977b8864e66937ef7f9bc8820a",
+ "filing_merge": {
+  "since": "2026-12-31T13:13:51Z"
+ },
+ "handed": [
+  {
+   "pr": 1033,
+   "read_from": "83501b9b5b299a44e87dffea831b96875a52dabd"
+  }
+ ],
+ "holder": null,
  "offers": 1,
- "read_from": "83501b9b5b299a44e87dffea831b96875a52dabd",
+ "read_from": "b5ba89271fca9be2f61dc1ef94a8c8d349ae7ad5",
  "size": {
   "base": "b5ba89271fca9be2f61dc1ef94a8c8d349ae7ad5",
   "day": "2026-12-31",
