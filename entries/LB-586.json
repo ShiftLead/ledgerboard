@@ -2,22 +2,29 @@
  "id": "LB-586",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-lb-586",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-lb-586",
  "pr": 1032,
- "entered_at": "2026-12-31T13:06:10Z",
+ "entered_at": "2026-12-31T13:09:09Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "aa57790b70b616bd7ee401ef6934e712a910264c",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d"
    },
    "at": "2026-12-31T13:06:10Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "",
+   "by": "ao-ledgerboard-review-lb-586",
+   "to": "protected-read",
+   "head": "aa57790b70b616bd7ee401ef6934e712a910264c",
+   "findings": {
+    "all": 0,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-lb-586",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-31T13:06:46Z",
+    "ended": "2026-12-31T13:09:09Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 123324,
+      "cache_write": 49478,
+      "input": 6,
+      "output": 2678,
+      "turns": 3,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.4741
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d"
+   },
+   "at": "2026-12-31T13:09:09Z"
   }
  ],
  "intent": null,
