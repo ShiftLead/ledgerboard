@@ -4997,7 +4997,7 @@ def _lifts_value_problems(value: str, offered: Sequence[tuple[str, str, bool]], 
     labels = {lb.lower() for lb, _, _ in offered}
     if kind != "decide":
         out.append(f"lifts: {_a_kind(kind)} carries no `Lifts`: only a decide's answer lifts")
-    if not named or not all(x.strip() for x in ANSWER_SPLIT_RE.split(value)):
+    if not all(x.strip() for x in ANSWER_SPLIT_RE.split(value)):
         out.append("lifts: `Lifts` names one or more of the answers")
     elif [x.lower() for x in named] == ["go"]:
         out.append("lifts: `Lifts: Go` is what no `Lifts` means: leave it out")

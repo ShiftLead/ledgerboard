@@ -21,6 +21,14 @@ def written(kind: str = "decide", context: str = "TD-4", **kw: Any) -> str:
     return L.item_file("Go on?", "2026-01-20", "2026-01-15", "w-1", None, context, kind=kind, **kw)
 
 
+def item(*header: str, heading: str = "## Go on?", log: tuple[str, ...] = ()) -> str:
+    """A hand-written decide, with ``header``'s lines after its own."""
+    lines = [heading, "", "**Kind:** decide", "**Added:** 2026-01-15", "**Context:** TD-4", "**Due:** 2026-01-20",
+             *header]
+    lines += ["", "**Log:**", *log] if log else []
+    return "\n".join(lines) + "\n"
+
+
 class Writers(unittest.TestCase):
     def refused(self, words: str, **kw: Any) -> None:
         with self.assertRaises(L.Refused) as r:
@@ -59,6 +67,46 @@ class Writers(unittest.TestCase):
             with self.subTest(who=who), self.assertRaises(L.Refused) as r:
                 L.edit_item(written(), "reply", reply="ok", by=who, today=date(2026, 1, 16))
             self.assertIn("who replied is a name", str(r.exception))
+
+
+class Problems(unittest.TestCase):
+    def fault(self, text: str, words: str) -> None:
+        self.assertIn(words, L.item_file_problem(text) or "")
+
+    def test_the_hand_written_file_is_sound(self):
+        self.assertIsNone(L.item_file_problem(item("**Answers:** Go | No", log=("- 2026-01-16: kim: ok",))))
+
+    def test_a_reply_line_out_of_its_form(self):
+        for line in ("- 2026-02-30: kim: ok", "- 2026-01-16: kim:  ok", "- 2026-01-16: kim: ok\u00a0",
+                     "- 2026-01-16: kim: \u00a0ok", "- kim: ok"):
+            with self.subTest(line=line):
+                self.fault(item("**Answers:** Go | No", log=(line,)), "is no reply")
+
+    def test_a_file_ending_in_a_blank_line(self):
+        self.fault(item("**Answers:** Go | No") + "\n", "ends in one newline")
+
+    def test_a_file_with_no_heading(self):
+        for heading in ("Go on?", "# Go on?", "##  Go on?"):
+            with self.subTest(heading=heading):
+                self.fault(item("**Answers:** Go | No", heading=heading), "heading: the file opens")
+
+    def test_a_heading_alone_or_two_blank_lines_before_the_header(self):
+        for text in ("## Go on?\n", item("**Answers:** Go | No").replace("\n\n", "\n\n\n", 1)):
+            with self.subTest(text=text):
+                self.fault(text, "one blank line, then the header block")
+
+    def test_two_answers_with_one_label(self):
+        self.fault(item("**Answers:** Go | Go"), "each answer has its own label")
+
+    def test_an_empty_place_among_the_lifting_answers(self):
+        for lifts in ("No |", "|"):
+            with self.subTest(lifts=lifts):
+                self.fault(item("**Answers:** Go | No", f"**Lifts:** {lifts}"), "names one or more of the answers")
+
+    def test_a_decided_value_with_extra_spacing(self):
+        for value in ("2026-01-16 —  Go", "2026-01-16 — \u00a0Go"):
+            with self.subTest(value=value):
+                self.fault(item("**Answers:** Go | No", f"**Decided:** {value}"), "decided: `Decided` is")
 
 
 if __name__ == "__main__":
