@@ -7130,7 +7130,7 @@ def _new_header(fields: Mapping[str, object] | Iterable[tuple[str, object]] | No
         if field_key(name) in MISPLACED_FIELDS:  # v2.8
             raise Refused(_misplaced_field_refusal(name))
         m = FIELD_RE.match(f"**{name}:** {value}")
-        if not m or m.group(1) != name or m.group(2) != value:
+        if not m or m.group(1) != name:
             raise Refused(f"{name!r}: {value!r} would not read back as one field")
         if field_key(name) in seen:
             raise Refused(f"the field {name!r} is named twice")
@@ -8075,7 +8075,7 @@ def _set_field(d: _Draft, name: str, value: str) -> None:
         value = _written_blocked(value)
         _log_added_gates(d, value)
     fm = FIELD_RE.match(f"**{name}:** {value}")
-    if not fm or fm.group(1) != name or fm.group(2) != value:
+    if not fm or fm.group(1) != name:
         raise Refused(f"{name!r}: {value!r} would not read back as one field")
     d.header = _with(d.header, name, value)
 
@@ -8280,7 +8280,7 @@ def _rename_log_line(ln: str, old: str, new: str) -> str:
     rec = log_line(ln)
     if rec and rec["kind"] == "filed" and rec.get("while") and _rename(rec["while"], old, new) != rec["while"]:
         return ln.replace(f", while {rec['while']}: ", f", while {_rename(rec['while'], old, new)}: ", 1)
-    if rec and rec["kind"] == "check-filed" and _rename(rec["entry"], old, new) != rec["entry"]:
+    if rec and rec["kind"] == "check-filed":  # the line ends with the entry's id: its shape is matched whole
         return ln.removesuffix(rec["entry"]) + _rename(rec["entry"], old, new)
     return ln
 
