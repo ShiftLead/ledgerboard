@@ -7,10 +7,12 @@
   "reason": "Filed LB-587, LB-588 and LB-589 from the docs audit of the merges up to 7f769c89."
  },
  "filing": 1026,
- "filing_head": "cd4789cd498b59ac6d179956e5203568083fcd47",
- "filing_merge": {
-  "since": "2026-12-31T09:54:57Z"
+ "filing_gate": {
+  "at": "2026-12-31T09:55:05Z",
+  "outcome": "merged",
+  "reason": "merged at cd4789cd498b"
  },
+ "filing_head": "cd4789cd498b59ac6d179956e5203568083fcd47",
  "handed": [
   {
    "pr": 1026,
