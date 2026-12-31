@@ -767,7 +767,7 @@ def _edit_words(action: str, why: str | None, answer: str | None, item: BoardIte
     """A done's `why` and a decide's `answer`, each as it is written."""
     if action == "done" and why is not None:
         why = re.sub(r"[\s.?!]+\Z", "", " ".join(why.split()))  # collapsed, then stripped, as v2.x's edit_line() did (D7)
-    if action == "decide" and isinstance(answer, str) and answer.strip():
+    if action == "decide" and isinstance(answer, str):
         answer = fill_form(answer, item.answers) or answer  # v2.8: filled once, so board, ledger and subject agree
     return why, answer
 
