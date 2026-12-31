@@ -4547,7 +4547,7 @@ def item_file(text: str, due: str | None, today: str, session: str | None, host:
 
     offered = _new_item_offer(kind, answers, default, detail)
     lifted = _new_item_lifts(kind, lifts, offered)
-    if kind == "decide" and (lifted or lifts is not None or CONTEXT_ANY_GATE_RE.search(ctx)) \
+    if kind == "decide" and (lifts is not None or CONTEXT_ANY_GATE_RE.search(ctx)) \
             and len({ref_key(x.group(0)) for x in _ref_re().finditer(ctx)}) != 1:
         raise Refused("a decide that lifts a gate names exactly one entry in its context")
     waits = [x for x in lifted if waiting_only(x)]
@@ -4997,7 +4997,7 @@ def _lifts_value_problems(value: str, offered: Sequence[tuple[str, str, bool]], 
     labels = {lb.lower() for lb, _, _ in offered}
     if kind != "decide":
         out.append(f"lifts: {_a_kind(kind)} carries no `Lifts`: only a decide's answer lifts")
-    if not named or not all(x.strip() for x in ANSWER_SPLIT_RE.split(value)):
+    if not all(x.strip() for x in ANSWER_SPLIT_RE.split(value)):
         out.append("lifts: `Lifts` names one or more of the answers")
     elif [x.lower() for x in named] == ["go"]:
         out.append("lifts: `Lifts: Go` is what no `Lifts` means: leave it out")
