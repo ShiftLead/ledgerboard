@@ -758,6 +758,50 @@ class Written(unittest.TestCase):
         self.assertEqual(rows, [("question", "TD-003")])
         self.assertEqual(Path("ledger/TD-002.md").read_text("utf-8"), first)
 
+    def rows(self, item, *entries, people="Pat, Robin", flags=()):
+        code, got = self.take(item, *entries, ids=["TD-11"], people=people, flags=flags)
+        self.assertEqual((code, got["listed"]), (0, []), got)
+        return [(r["row"], r["id"]) for r in got["rows"]]
+
+    def test_a_decide_item_with_the_looks_answers_is_a_look_and_no_question(self):
+        text = self.written("TD-011", board_item("Deploy the worker.", "**Kind:** decide",
+                                                 "**Answers:** Works | Not right: <what>"), ids=["TD-11"])
+        self.assertIn("**Last step:** Deploy the worker.\n", text)
+        self.assertNotIn("**Ask:**", text)
+        self.assertNotIn("**Blocked by:** decision", text)
+
+    def test_an_item_that_is_no_question_is_not_closed_by_its_gates_lift(self):
+        entry = (open_entry("TD-001", gate=None) + "\n**Log:**\n- 2026-01-10: gate lifted: decision (Pat) — by Pat; "
+                 'answer "Go"\n')
+        item = board_item("Deploy the worker.", "**Kind:** act", "**Context:** TD-1 decision (Pat)")
+        self.assertEqual(self.rows(item, entry), [("filed", "TD-011")])
+
+    def two_asked(self):
+        """TD-1 asking Pat and the part parted from it asking Robin, each the export's question."""
+        return open_entry("TD-001", answers=OFFERED), self.parted("TD-002", "TD-001", "Robin")
+
+    ROBIN_WROTE = "\n**Log:**\n- 2026-01-06: Robin: which export?\n"
+
+    def test_an_item_that_names_its_gate_is_not_held_for_someone_else_asked_the_same(self):
+        item = board_item("Should the export ship now?", "**Kind:** decide", "**Context:** TD-1 decision (Pat)",
+                          "**Answers:** Go (default) — I ship it | Hold: <why> — I wait", detail=self.ROBIN_WROTE)
+        self.assertEqual(self.rows(item, *self.two_asked()), [("question", "TD-001")])
+
+    def test_an_item_that_is_no_question_is_not_held_for_someone_else_asked_the_same(self):
+        item = board_item("Should the export ship now?", "**Kind:** act", "**Context:** TD-1", detail=self.ROBIN_WROTE)
+        self.assertEqual(self.rows(item, *self.two_asked(), flags=["--person", "Pat"]), [("filed", "TD-011")])
+
+    def test_a_question_with_no_open_entry_that_someone_else_wrote_on_is_filed(self):
+        item = board_item("Should the export ship now?", "**Kind:** decide", "**Context:** TD-9",
+                          detail=self.ROBIN_WROTE)
+        self.assertEqual(self.rows(item, flags=["--person", "Pat"]), [("filed", "TD-011")])
+
+    def test_an_entry_that_still_carries_the_gate_takes_the_item_over_its_part(self):
+        rows = self.take_robins(open_entry("TD-001", answers=OFFERED, gate="decision (Robin)"),
+                                self.parted("TD-002", "TD-001", "Robin"))
+        self.assertEqual(rows, [("question", "TD-001")])
+
+
 class OwnerAndExit(unittest.TestCase):
     """The ``Owner`` of the entries the move writes, and the exit of a run that wrote (SPEC *Moving a repo*)."""
 
