@@ -596,3 +596,11 @@ with text past its lead's line is `field-lines`, as an `Ask` is, where `check()`
 its first line alone. Counted as the other body flags are, so one the ledger has stands and the writer refuses a new
 one. `migrate-body` does not rewrite it. No reading changes. `body_problems()` takes `moved` for such an entry. A
 ledger below `Ledgerboard: 4` reads as before, its Step being prose.
+
+**v4.4 reads no sentence from below an empty line** (LB-592; *A moved ledger*): a data field's value is what stands
+on its lead's line, and `person_gate()`, `person_needs()` and `gate-no-sentence` took the first words below a line
+that held nothing, so the person was shown part of a line as their whole step, and no flag said the gate had no
+sentence. An `Ask`, a `Step` and a `Last step` with an empty line now have no value, one whose line
+opens a comment that closes further down among them, and `gate-no-sentence` names a gated entry with no sentence
+beside its `field-lines`. A writer that gives a gate to such an entry is refused. An entry already written so is
+now flagged: write the words on the lead's line.

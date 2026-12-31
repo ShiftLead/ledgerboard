@@ -71,7 +71,10 @@ edit changed:
   so a repo's name in the brackets is caught;
 - `gate-no-sentence`: a person's gate with no sentence — a `decision` with no Ask (in this ledger in the place of
   `ask-missing`) that no `**Covers:**` names, or a `step` with no `**Step:**` and no `**Last step:**`, or more than
-  one. An edit to the parent's text counts as an edit to the part's flag, since a `Covers` may be what it dropped;
+  one. An edit to the parent's text counts as an edit to the part's flag, since a `Covers` may be what it dropped.
+  The sentence is what stands on the lead's line (v4.4): one that holds nothing is none, whatever stands below
+  it. Where words do stand below, `field-lines` names the entry too (*The body's shape*), and both are kept: one
+  says the person has nothing to be shown, the other what to move;
 - `owner-no-step` (ℹ alone): an entry whose `Owner` is `person` or a name of `People:` and which carries no gate,
   since an owner holds nothing: say what the step is.
 

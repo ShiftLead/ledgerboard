@@ -130,6 +130,22 @@ class GateReading(unittest.TestCase):
         moving = over.replace("Ledgerboard: 4", "Ledgerboard: 2")  # a move's own old entries are judged alike
         self.assertIn(("TD-001", "field-lines", "info"), found(over, moving))
 
+    def test_words_below_an_empty_lead_are_not_the_sentence(self):  # LB-592
+        for gate, lead in (("step (pat)", "Step"), ("step (pat)", "Last step"), ("decision (pat)", "Ask")):
+            for body in (f"**{lead}:**\nSend it,\nthen say so.", f"**{lead}:**\n\nSend it.",
+                         f"**{lead}:** <!-- c -->\nSend it.", f"**{lead}:** <!-- c\n--> Send it."):
+                text = self.held(f"\n{body}\n", gate=gate)
+                with self.subTest(body=body):
+                    self.assertIsNone(self.gate_of(text)["sentence"])
+                    self.assertEqual(len(self.flag_texts(ledger(text), "gate-no-sentence")), 1)
+                    self.assertEqual(len(self.flag_texts(ledger(text), "field-lines")), 1)  # both, on purpose
+                    need, = L.person_needs([ledger(text)], today=TODAY)
+                    self.assertEqual(need["sentence"], "x")  # the title, never a line from below
+
+    def test_a_comment_after_the_words_leaves_them_the_sentence(self):  # LB-592
+        text = self.held("\n**Step:** Send it. <!-- c\n-->\n")
+        self.assertEqual(self.gate_of(text)["sentence"], "Send it.")
+
     def test_covers_are_a_decisions_alone(self):
         body = self.STEP + "\n**Ask:** Build it?\n\n**Covers:** TD-002\n"
         self.assertEqual(self.gate_of(self.held(body))["covers"], [])

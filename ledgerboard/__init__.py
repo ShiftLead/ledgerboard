@@ -1711,9 +1711,21 @@ TEXT_KINDS = LOG_KINDS + EVENT_KINDS + ("ask-missing", "decision-missing", "gate
                                        "misplaced-name", "answers-unusable", "gate-no-sentence")  # flags that read the body: scoped by the entry's whole text
 
 
+def _drop_comments(text: str) -> str:
+    """``text`` with its HTML comments dropped, but that one opened on a data field's lead line and closed on a
+    later line leaves a line break, so no word after it joins the value (``SENTENCE_SECTIONS``)."""
+    def dropped(m: re.Match) -> str:
+        head = m.string[m.string.rfind("\n", 0, m.start()) + 1:m.start()]
+        lead = _lead(head)
+        return "\n" if "\n" in m[0] and lead and _section_key(lead.group("lead")) in SENTENCE_SECTIONS else ""
+
+    return COMMENT_RE.sub(dropped, text)
+
+
 def _entry_texts(text: str) -> dict[str, str]:
-    """Each entry's text (its heading to the next ``## `` heading), HTML comments dropped, by id."""
-    text = COMMENT_RE.sub("", text)
+    """Each entry's text (its heading to the next ``## `` heading), HTML comments dropped
+    (``_drop_comments()``), by id."""
+    text = _drop_comments(text)
     out = {}
     for m in HEADING_RE.finditer(text):
         nxt = SECTION_RE.search(text, m.end())
@@ -13344,8 +13356,10 @@ def _ledger_lines(ledger: str) -> list[str]:
 
 def _sections_of(text: str) -> dict[str, list[str]]:
     """One entry's named sections, {key: [the words after each lead]}, comments dropped; {} for an entry
-    ``_entry_parts()`` refuses, read from its heading down as ``_has_ask()`` reads one."""
-    text = COMMENT_RE.sub("", text).replace("\r\n", "\n")
+    ``_entry_parts()`` refuses, read from its heading down as ``_has_ask()`` reads one. A data field's words
+    (``SENTENCE_SECTIONS``) keep the line they stand on: where the lead's line holds none, its value is empty however many
+    stand below, as the body's shape reads it, a comment opened on that line and closed on a later one included."""
+    text = _drop_comments(text).replace("\r\n", "\n")
     try:
         body = _entry_parts(text)[2]
     except Refused:
@@ -13353,7 +13367,8 @@ def _sections_of(text: str) -> dict[str, list[str]]:
     out: dict[str, list[str]] = {}
     for lead, section in _entry_sections(body):
         if lead is not None:
-            out.setdefault(_section_key(lead), []).append(section[len(lead) + 4:].strip())
+            key, words = _section_key(lead), section[len(lead) + 4:]
+            out.setdefault(key, []).append(words.rstrip() if key in SENTENCE_SECTIONS else words.strip())
     return out
 
 
@@ -13688,6 +13703,7 @@ GATE_SECTIONS = (("ask", "Ask"), ("step", "Step"), ("last step", "Last step"), (
                  ("answers", "Answers"))
 QUESTION_SECTIONS = ("ask", "context", "recommended", "caveats", "covers", "lifts", "answers")  # a question file's
 ONE_LINE_SECTIONS = ("ask", "step", "last step", "covers", "lifts", "answers")  # read from the lead's line alone
+SENTENCE_SECTIONS = ("ask", "step", "last step")  # a gate's sentence: never taken from below an empty line
 NOT_YET_DAYS = 30  # how long a *Not yet* with no day puts a gate off
 LIFT_THE_HOLD = "lift the hold"  # the press that lifts any decision
 STEP_DONE, LOOK_DONE = "done", "works"  # the answer that lifts a step with no answers, and a look
@@ -15324,8 +15340,9 @@ def part_gates(text: str, ledger: str, ids: Sequence[tuple[str, str | None]], *,
     said: list[dict] = []
     lines = []
     for (who, gate), (tid, nonce) in zip(others, ids, strict=False):
-        written = {k: (_line_of(v[0]) if k in ONE_LINE_SECTIONS else _paragraph(v))
-                   for k, v in have.items() if k in QUESTION_SECTIONS and k != "covers" and v and v[0]}
+        read = {k: (_line_of(v[0]) if k in ONE_LINE_SECTIONS else _paragraph(v))
+                for k, v in have.items() if k in QUESTION_SECTIONS and k != "covers" and v}
+        written = {k: v for k, v in read.items() if v}
         written.setdefault("ask", e["fields"].get("ask") or e["title"])
         stand_in = "answers" not in written
         if stand_in:
