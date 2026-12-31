@@ -2,22 +2,29 @@
  "id": "LB-585",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-lb-585",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-lb-585",
  "pr": 1031,
- "entered_at": "2026-12-31T11:55:15Z",
+ "entered_at": "2026-12-31T11:58:35Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "f9da560cf2520c753f1cca4829f9418af950b553",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d"
    },
    "at": "2026-12-31T11:55:15Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at f9da560c. Precheck is success on it; the two test files concerned pass, also under LC_ALL=C. I broke each of the 16 named lines and a new test failed for every one. Two minor findings, neither blocking. 1. minor: ledgerboard/ledger.py:1916, the half `os.path.basename(os.path.dirname(p)) == UNNUMBERED_DIR` can be deleted and the new tests (and test_move, test_moved, test_unnumbered, test_put_back, test_ledger_writer) still pass. _entry_paths (ledger.py:2141) yields only files of the ledger directory and archive/, so no unnumbered/ path reaches it: the unnumbered file in test_an_empty_or_numberless_file_is_no_entry_of_a_move is filtered out before the line, and only the empty file tests it. The condition is redundant and could be removed. 2. minor: tests/test_printed_and_faults.py test_a_made_directory_something_has_filled_stays_and_the_others_go does not hold \"the others go\": with `break` for `pass` at ledgerboard/board.py:272 it still passes, as do test_board_writer, test_writer_files and test_move, because the only removable directory is removed before the filled one is met. A removable sibling listed before the filled directory in `made` would hold it; a write that makes two sibling directories can meet this.",
+   "by": "ao-ledgerboard-review-lb-585",
+   "to": "protected-read",
+   "head": "f9da560cf2520c753f1cca4829f9418af950b553",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-lb-585",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-31T11:56:02Z",
+    "ended": "2026-12-31T11:58:35Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 252718,
+      "cache_write": 56558,
+      "input": 10,
+      "output": 3895,
+      "turns": 5,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.5809
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d"
+   },
+   "at": "2026-12-31T11:58:35Z"
   }
  ],
  "intent": null,
