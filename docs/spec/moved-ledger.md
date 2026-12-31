@@ -45,7 +45,9 @@ reads none and flags none; a move carries them over by name (*Moving a repo*), w
 - `asked again: <gate>`;
 - `gate applied: <gate> — by <session>; [covered by TD-n; ]<why>`;
 - `gate found done: step (<person>) — by <session>; <why>`;
-- `sent back to design — by <who>[; <words>]`, `<who>` any words but a `;`;
+- `sent back to design — by <who>[; <words>][; open pull request #<n>]`, `<who>` any words but a `;`; the last part
+  is the entry's open pull request (*Closing by hand and sending back to design*), and `log_line()` gives it as part
+  of the words;
 - `check filed: <gate> — by <who>; TD-m`, the gate an `until` or an `event`: the entry the gate sweep filed about
   it (*A moved ledger's sweep*). A renumber of TD-m rewrites it;
 - `gate added`, `gate lifted`'s answer shape and `kept waiting` take a `step` as they take a `decision`, and a

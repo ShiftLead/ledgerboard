@@ -366,7 +366,7 @@ The part's `Due`, `Asks again`, `Doer` and `Scope` go with its gate as any gate'
 Each takes `--person`, and `--due`, `--context`, `--doer` or `--scope` as its writer does. A question or a step
 alone needs the entry's `Why` as every `new` does.
 
-**An answer whose asker is gone** (`plan_left_answer`, in-process; the home's) takes the entry the question was
+**An answer whose asker is gone** (`left-answer`; in-process `plan_left_answer`, the home's) takes the entry the question was
 about (or none), the person, the question and the answer's words, and writes the question already answered:
 - **on that entry**, where it is open and carries no person's gate, or carries that person's `decision` with that
   Ask: the question is asked (where it is not yet), and `answered:` logged, or for a waiting-only answer `kept
@@ -400,7 +400,8 @@ its sessions and its pull request's reader, are the caller's.
 the ledger spells them; or `--session <name>`, a person's own session, written `the person's session <name>`. Whether a
 session is a person's own is the caller's to check.
 
-**The words** (`--words`) are one line and optional. With none, each line below ends before them.
+**The words** (`--words`) are one line and optional. With none, each line below is written without them and the
+separator before them; `design`'s pull request part, where `--pr` gives one, is written all the same.
 
 **Either is refused on a covered part** (*A moved ledger*), naming the entry that covers it. Each names its entry by its id, so neither
 is made on an entry with no number yet.

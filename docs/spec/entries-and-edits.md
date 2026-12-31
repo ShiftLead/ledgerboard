@@ -125,9 +125,10 @@ them. An entry `canonical()` refuses is not read for it. `check()` reads the Log
   - `retitled: was "<title>"` (v2.8), the title the heading held before `set` changed it.
   - Any other words are a note, kept byte for byte, an unknown tool's line among them.
 - **The writer prefixes are reserved:** `filed by `, `gate added:`, `gate lifted:`, `gate
-  reassigned:`, `kept waiting:`, `gate lift skipped:`, `was:`, `archived:`, `reopened —`, `retitled:` (v2.8). `note`
-  refuses words that begin with one ("reopened the thread" is still a note), and a lifted Status note
-  that would is written `note: <text>`.
+  reassigned:`, `kept waiting:`, `gate lift skipped:`, `was:`, `archived:`, `reopened —`, `retitled:` (v2.8), and
+  (v4.0), in any ledger, the moved ledger's `answered:`, `asked again:`, `gate applied:`, `gate found done:`,
+  `sent back to design` and `check filed:` (*A moved ledger*). `note` refuses words that begin with one ("reopened
+  the thread" is still a note), and a lifted Status note that would is written `note: <text>`.
 - **A gate's age** (`gate_age(text, gate)`) is the date of the latest `gate added`, `kept waiting` or
   `gate reassigned` (to it) line for that gate, a person's name compared in any case. With none, it
   is the first Log line's date, then the `Added` date. A date that is no day of the calendar is skipped in each
