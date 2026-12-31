@@ -9,6 +9,14 @@
  "check": [
   {
    "field": "blocked by",
+   "id": "TD-003",
+   "kind": "gate-no-sentence",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-003: step (pat) and the entry has no **Step:** and no **Last step:** — write one, the step in one sentence"
+  },
+  {
+   "field": "blocked by",
    "id": "TD-004",
    "kind": "gate-no-sentence",
    "level": "info",
@@ -41,6 +49,14 @@
   }
  ],
  "check_since_empty": [
+  {
+   "field": "blocked by",
+   "id": "TD-003",
+   "kind": "gate-no-sentence",
+   "level": "error",
+   "standing": false,
+   "text": "⚠ TD-003: step (pat) and the entry has no **Step:** and no **Last step:** — write one, the step in one sentence"
+  },
   {
    "field": "blocked by",
    "id": "TD-004",
@@ -188,6 +204,13 @@
   }
  ],
  "flags": [
+  {
+   "field": "blocked by",
+   "id": "TD-003",
+   "kind": "gate-no-sentence",
+   "level": "info",
+   "text": "ℹ TD-003: step (pat) and the entry has no **Step:** and no **Last step:** — write one, the step in one sentence"
+  },
   {
    "field": "blocked by",
    "id": "TD-004",
