@@ -488,6 +488,12 @@ class PersonVerdict(Case):
         self.sent("an answer that lifts", self.OPEN, line, line.replace("2026-01-15", "2026-01-32"), "person-date",
                   "the Log date 2026-01-32 is outside 2026-01-14 .. 2026-01-16")
 
+    def test_a_head_file_that_holds_no_entry_where_one_is_named(self):
+        base, head, subject = self.trees("a number given")
+        got = self.verdict(base, {**head, "docs/ledger/TD-002.md": "no entry\n"}, subject)
+        self.assertEqual((got["carve_out"], got["review"]), (False, [
+            ("person-unread", "a file the write names cannot be read: IndexError('list index out of range')")]))
+
     def test_an_answer_whose_log_gains_no_answer(self):
         line = 'gate lifted: decision (pat) — by pat; answer "Go"'
         self.sent("an answer that lifts", self.OPEN, line, "gate added: decision (pat)", "person-log",
