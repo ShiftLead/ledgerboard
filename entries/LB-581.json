@@ -2,22 +2,29 @@
  "id": "LB-581",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-lb-581",
+ "stage": "protected-read",
+ "holder": null,
  "branch": "build-lb-581",
  "pr": 1027,
- "entered_at": "2026-12-31T10:10:20Z",
+ "entered_at": "2026-12-31T10:18:52Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:ship": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "83cdf90c4d386480e741eae38c31fc39d4e58770",
+   "stage": "review",
+   "outcome": "ship"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d"
    },
    "at": "2026-12-31T10:10:20Z"
+  },
+  {
+   "from": "review",
+   "outcome": "ship",
+   "reason": "Read at 83cdf90c. Each of the nine findings, broken the way it says, now fails its named test; the removed loop is unreachable (the only caller passes _pt_STOP_RE matches, whose lookahead allows closers then whitespace, and no closer is a dot). The merge with current main has no conflict. Two minor findings, neither blocking: (1) minor: ledgerboard/__init__.py _twin_line_lost, the unreadable-due half (bad_due) is still held by no test: comparing only twin.due passes OpenTwinNotes, SplitBoard and the fixtures, though an open twin with 'Due: 2026-13-45' and a closed twin with none is noted today. (2) minor: same function, the 'twin.hide_until is not None' guard is still held by no test: dropping it passes the same tests and fixtures; the due test has the matching case (only the closed twin has the date), the hide-until test does not.",
+   "by": "ao-ledgerboard-review-lb-581",
+   "to": "protected-read",
+   "head": "83cdf90c4d386480e741eae38c31fc39d4e58770",
+   "findings": {
+    "all": 2,
+    "blocking": 0
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-lb-581",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2026-12-31T10:10:28Z",
+    "ended": "2026-12-31T10:18:52Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 797909,
+      "cache_write": 76972,
+      "input": 22,
+      "output": 8929,
+      "turns": 11,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.954
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d"
+   },
+   "at": "2026-12-31T10:18:52Z"
   }
  ],
  "intent": null,
