@@ -573,3 +573,9 @@ No reading changes, and an entry already written keeps its shape until that sect
 **v4.4 walks no unlisted id for a supersede's loop** (LB-586; *Archiving rewires*): `archive_plan()` read every id of
 a `Blocked by` by its number, one with a prefix the ledger does not list among them, so it could refuse a successor
 for a loop that does not exist. It now walks the listed prefixes alone, as `dependents()` reads them.
+
+**v4.4 flags a step that runs past its line** (LB-589; *The body's shape*): in a moved ledger a `Step` or a `Last step`
+with text past its lead's line is `field-lines`, as an `Ask` is, where `check()` passed it and the person was shown
+its first line alone. Counted as the other body flags are, so one the ledger has stands and the writer refuses a new
+one. `migrate-body` does not rewrite it. No reading changes. `body_problems()` takes `moved` for such an entry. A
+ledger below `Ledgerboard: 4` reads as before, its Step being prose.

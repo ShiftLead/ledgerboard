@@ -25,9 +25,10 @@ tell an entry it would have written from one it would not. A reader reads either
   - Text before the first lead is an unnamed section, kept as written.
 - **Data fields** (v3.3; from v4.0 read so). A section the tools read a value from is a **data field**: its lead's line alone,
   `**Name:** value`, the value the line after the lead's bold run, whitespace trimmed. The format's are
-  `Ask`; where *An entry's own answers* is in this SPEC, `Answers` and `Lifts` too, as that section reads them
+  `Ask` (in a moved ledger `Step` and `Last step` too, *A moved ledger*); where *An entry's own answers* is in this SPEC, `Answers` and `Lifts` too, as that section reads them
   (on a gated entry, flagged there, never `field-lines`). Anything after the lead's line in a data field's section (a line glued below it,
-  or a later paragraph before the next lead), or an empty value, is a fault, `field-lines`, and never read. `Context` is a
+  or a later paragraph before the next lead), or an empty value, is a fault, `field-lines`, and never read
+  (a `Step` or a `Last step` differs where its line is empty: *The body's shape*). `Context` is a
   reserved prose name, read as the Ask's context (*Text a person reads*). An Event section (*Events*) keeps its own two-line grammar. Every other section is prose, read only
   as text.
 
@@ -172,7 +173,9 @@ block, that opens with `**Name:**` but starts no paragraph (a comment-only line 
 lead after up to three spaces or after a `>` prefix (up to three spaces before each `>`, any spaces or tabs after
 it, nested or not; a tab-indented Ask is not flagged); `fence-open`, a fence the body never closes (fence lines inside a
 comment count, as the writers read them); and `field-lines`, an `Ask` with text past its line (comment-only and
-in-comment lines aside) or with no value once comments are dropped. A lead on a line inside a comment is never
+in-comment lines aside) or with no value once comments are dropped; and in a moved ledger (v4.4) a `Step` or a `Last
+step` with text past its line, whether or not its line holds a value (one with no words anywhere is not `field-lines`:
+`gate-no-sentence` names it on a gated entry). A lead on a line inside a comment is never
 flagged, by any of the four (v3.6: an `Ask` in a commented-out template). An `Ask` whose lead's line starts inside a
 comment is not the entry's Ask to the gate sweep or to `migrate-body` (v3.6): the sweep reads the first `Ask` whose lead
 is outside every comment, or the title where there is none (where that is empty too, *The gate sweep* gives the words),
@@ -184,7 +187,8 @@ Faults are counted per key (entry, kind, and the lead's `field_key`; entry and k
 carrying its ordinal (*the 1st*) and no line: with no `old` all are ℹ; with `old`, the count `old` has of a key is ℹ and
 the rest errors, an entry absent from `old` counting from 0, one `old` cannot read all ℹ, and where `old` has
 `fence-open`, its other three kinds ℹ. The archive is not read. The ledger writer refuses an edit that makes one new;
-`migrate-body` cures or refuses each.
+`migrate-body` cures or refuses each, but for a `Step`'s
+and a `Last step`'s `field-lines`, which it leaves: mend those by hand.
 
 **The archived entry.** An entry archived as done has the Status `Resolved YYYY-MM-DD` (its why in
 the Log's `archived:` line, v2.4), and its Fix replaced by one line, `**Resolved:** YYYY-MM-DD (PR #n) — <pointer>`,
