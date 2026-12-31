@@ -8940,7 +8940,7 @@ def _lift_delegate(by: str, gate: str, delegate: str | None, scope: str | None, 
     """Who the Log line names, ``by`` or the delegated form; raises Refused."""
     if delegate is not None and (override is not None or evidence is not None or gate.startswith("until")):
         raise Refused("only an answer is delegated: an override, a check's lift and a date's take no delegate")
-    if delegate is not None and suffix is not None and " ".join(str(suffix).split()).removeprefix("; ").startswith("board "):
+    if delegate is not None and " ".join(str(suffix).split()).removeprefix("; ").startswith("board "):
         raise Refused("a delegate answers no gate on another repo's entry (rule 4): no board <repo> suffix")
     return _delegated_by(by, delegate, scope)
 
