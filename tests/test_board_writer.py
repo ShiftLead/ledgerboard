@@ -508,6 +508,13 @@ class BoardOnlyLeftOpen(unittest.TestCase):  # v2.7: a --board-only lift that do
                            ledger=self.led, board_only=True)
         self.assertEqual((plan.changes, plan.info["left_open"]), ({}, ["TD-1"]))
 
+    def test_an_answer_that_does_not_lift_is_written_and_leaves_nothing_open(self):
+        plan = B.plan_edit(self.board, "decide", SHARED_ID, answer="Ask me on Monday", own_words=True, by="robin",
+                           today="2026-01-15", ledger=self.led, board_only=True)
+        self.assertNotIn("left_open", plan.info)
+        item = os.path.join(self.board, f"{SHARED_ID}.md")
+        self.assertIn("Ask me on Monday", plan.changes[item] or "")
+
     def test_a_waiting_only_answer_still_writes_and_moves(self):
         plan = B.plan_edit(self.board, "decide", SHARED_ID, answer="Not yet", by="robin", today="2026-01-15",
                            ledger=self.led, board_only=True)
@@ -560,6 +567,18 @@ class Review(unittest.TestCase):
             finally:
                 os.umask(old)
             self.assertEqual(os.stat(rank).st_mode & 0o777, 0o644)
+
+    def test_a_replaced_file_keeps_its_mode(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            rank = os.path.join(tmp, "rank.yml")
+            Path(rank).write_text("TD-1: 4\n", encoding="utf-8")
+            os.chmod(rank, 0o640)
+            old = os.umask(0o022)  # a new file would take 0644
+            try:
+                B.apply(B.plan_rank(rank, "rank", {"TD-1": "5"}))
+            finally:
+                os.umask(old)
+            self.assertEqual(os.stat(rank).st_mode & 0o777, 0o640)
 
     def test_rank_actions_match_their_lines(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -938,6 +957,12 @@ class AddParts(unittest.TestCase):  # v2.6: add --parts, a decide's Parts: snaps
             self.assertIn(want, err)
             self.assertEqual(snapshot(self.board), before)
 
+    def test_a_ledger_that_is_no_directory_spells_no_part(self):
+        # with no directory there is no list of prefixes to hold a part to: the fault is the ledger's, not the id's
+        code, _, err = self.add("--parts", "LB-9", "--ledger", os.path.join(self.tmp.name, "none"))
+        self.assertEqual(code, 2, err)
+        self.assertIn("no such ledger", err)
+
     def test_the_parts_are_spelled_from_the_ledger_given(self):
         Path(self.led, "TD-010.md").write_text(self.PART.format("TD-010", "TD-004"), encoding="utf-8")
         away = os.path.join(self.tmp.name, "elsewhere")  # none beside the board
@@ -1098,6 +1123,43 @@ class WhatEachWriteReadsAndPrints(unittest.TestCase):  # TD-295: the module docs
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RefusedPieces(unittest.TestCase):  # LB-582: each option an add or an edit refuses for lack of another
+    def refusal(self, *argv: str) -> tuple[int, str]:
+        with tempfile.TemporaryDirectory() as tmp:
+            board = make_board(tmp)
+            before = snapshot(board)
+            code, _, err = run(argv[0], "--board", board, *argv[1:], "--today", "2026-01-15")
+            self.assertEqual(snapshot(board), before)
+        return code, err
+
+    def test_an_answer_with_no_answerer_is_refused_before_the_board_is_read(self):
+        with tempfile.TemporaryDirectory() as tmp, self.assertRaisesRegex(B.Refused, "needs both --said"):
+            B.plan_add(os.path.join(tmp, "none"), "Go?", said="Go", today="2026-01-15")
+
+    def test_a_blank_answerer_is_refused(self):
+        code, err = self.refusal("add", "--text", "Tag it", "--due", "2026-01-20", "--said", "Go", "--by", "  ")
+        self.assertEqual(code, 1, err)
+        self.assertIn("needs both --said", err)
+
+    def test_a_reply_with_a_blank_answerer(self):
+        code, err = self.refusal("reply", "--id", ID, "--text", "Soon", "--by", "  ")
+        self.assertEqual(code, 1, err)
+        self.assertIn("a reply needs --by, who says it", err)
+
+    def test_board_only_is_a_decides(self):
+        code, err = self.refusal("reply", "--id", ID, "--text", "Soon", "--by", "pat", "--board-only")
+        self.assertEqual(code, 2, err)
+        with tempfile.TemporaryDirectory() as tmp, self.assertRaisesRegex(B.Refused, "are a decide's"):
+            B.plan_edit(make_board(tmp), "done", ID, board_only=True, today="2026-01-15")
+
+    def test_a_decide_with_no_answer_or_a_blank_one(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            board = make_board(tmp, {f"{DECIDE_ID}.md": DECIDE_ITEM}, DECIDE_README)
+            for answer in (None, "  "):
+                with self.subTest(answer=answer), self.assertRaisesRegex(B.Refused, "the answer is empty"):
+                    B.plan_edit(board, "decide", DECIDE_ID, answer=answer, by="robin", today="2026-01-15")
 
 
 class Delegate(unittest.TestCase):
