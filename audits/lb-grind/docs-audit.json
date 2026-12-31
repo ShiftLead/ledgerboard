@@ -1,8 +1,24 @@
 {
  "base": "7f769c89718f3692a192d100b3fe3899760c2ef0",
- "ended": null,
- "holder": "ao-ledgerboard-audit-lb-grind-docs-audit",
+ "ended": {
+  "at": "2026-12-31T09:54:57Z",
+  "by": "ao-ledgerboard-audit-lb-grind-docs-audit",
+  "outcome": "findings-filed",
+  "reason": "Filed LB-587, LB-588 and LB-589 from the docs audit of the merges up to 7f769c89."
+ },
+ "filing": 1026,
+ "filing_head": "cd4789cd498b59ac6d179956e5203568083fcd47",
+ "filing_merge": {
+  "since": "2026-12-31T09:54:57Z"
+ },
+ "handed": [
+  {
+   "pr": 1026,
+   "read_from": "fceb98a941daf1001367d8b46905c8cf45b1f292"
+  }
+ ],
+ "holder": null,
  "offers": 1,
- "read_from": "fceb98a941daf1001367d8b46905c8cf45b1f292",
+ "read_from": "7f769c89718f3692a192d100b3fe3899760c2ef0",
  "started_at": "2026-12-31T09:32:21Z"
 }
