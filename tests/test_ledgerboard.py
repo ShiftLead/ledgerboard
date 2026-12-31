@@ -3048,6 +3048,7 @@ class OpenTwinNotes(unittest.TestCase):
             with self.subTest(closed):
                 self.assertEqual(self.notes(" Due: 2026-01-20.", closed), ["open twin's line not carried"])
         self.assertEqual(self.notes(" Due: 2026-01-20.", " Due: 2026-01-20."), [])
+        self.assertEqual(self.notes("", " Due: 2026-01-20."), [])
 
     def test_a_hide_until_date_the_closed_twin_lacks_or_differs_in_is_noted(self):
         due = " Due: 2026-01-20."

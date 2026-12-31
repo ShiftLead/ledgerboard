@@ -788,7 +788,8 @@ class Written(unittest.TestCase):
         self.assertEqual(self.rows(item, *self.two_asked()), [("question", "TD-001")])
 
     def test_an_item_that_is_no_question_is_not_held_for_someone_else_asked_the_same(self):
-        item = board_item("Should the export ship now?", "**Kind:** act", "**Context:** TD-1", detail=self.ROBIN_WROTE)
+        item = board_item("Should the export ship now?", "**Kind:** act", "**Context:** TD-1",
+                          "**Answers:** Go (default) — I ship it | Hold: <why> — I wait", detail=self.ROBIN_WROTE)
         self.assertEqual(self.rows(item, *self.two_asked(), flags=["--person", "Pat"]), [("filed", "TD-011")])
 
     def test_a_question_with_no_open_entry_that_someone_else_wrote_on_is_filed(self):
