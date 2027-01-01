@@ -5200,7 +5200,7 @@ def load_board(path: str, ls: Ls, read: Read, *, since: date | None = None) -> B
     (``<stem>_archive.md``) by the v2 line reader (``form`` ``"file"``). Else the path is missing: an empty Board,
     ``form`` and ``major`` None. ``since``, a date, leaves a directory's archive months before its month unread; a
     file ignores it. Never raises: what the read skipped or could not settle is in ``problems``."""
-    return _load_board(path, ls, read, since, False)[0]
+    return _load_board(path, ls, read, since)[0]
 
 
 def unread_board_files(path: str, ls: Ls, read: Read) -> list[tuple[str, str]]:
@@ -5215,15 +5215,14 @@ def board_dir_problems(path: str, ls: Ls, read: Read) -> list[tuple[str, str]]:
     """Damage a hand edit or a merge can do to the board at ``path`` (v3.0), ``(path, problem)``, sorted by path,
     then rule, then line; never raises. On a board read from a directory every rule of *Reading a board*'s
     ``problems``, the board read whole (no ``since``); on one read from a file, ``Board.problems`` alone."""
-    board, every = _load_board(path, ls, read, None, True)
+    board, every = _load_board(path, ls, read, None)
     return every if board.form == "dir" else board.problems
 
 
-def _load_board(path: str, ls: Ls, read: Read, since: date | None, full: bool
-                ) -> tuple[Board, list[tuple[str, str]]]:
+def _load_board(path: str, ls: Ls, read: Read, since: date | None) -> tuple[Board, list[tuple[str, str]]]:
     names = ls(path)
     if names is not None:
-        return _read_board_dir(path, names, ls, read, since, full, None, path)
+        return _read_board_dir(path, names, ls, read, since, None, path)
     text = read(path)
     if text is None:
         return Board(None, path, None), []
@@ -5235,7 +5234,7 @@ def _load_board(path: str, ls: Ls, read: Read, since: date | None, full: bool
             got = [(_basename(path), f"stub: declares Ledgerboard: {major} and holds no item, but its directory, "
                                      f"{_basename(d or path)}/, is missing; nothing was read")]
             return Board(None, path, major, problems=got), got
-        return _read_board_dir(d, dn, ls, read, since, full, major, path)
+        return _read_board_dir(d, dn, ls, read, since, major, path)
     board = _read_board_file(path, text, read(archive_path(path)) or "", major)
     return board, board.problems
 
@@ -5471,7 +5470,7 @@ def _one_per_id(items: Iterable[BoardItem], found: list[tuple[str, int, int, str
     return kept
 
 
-def _read_board_dir(d: str, names: list[str], ls: Ls, read: Read, since: date | None, full: bool,
+def _read_board_dir(d: str, names: list[str], ls: Ls, read: Read, since: date | None,
                     stub_major: int | None, given: str) -> tuple[Board, list[tuple[str, str]]]:
     """A v3 board's directory read (v3.0): `README.md`, its item files and its archive's months."""
     found: list[tuple[str, int, int, str]] = []
