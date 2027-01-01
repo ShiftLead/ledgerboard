@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "review",
- "holder": null,
+ "holder": "ao-ledgerboard-review-lb-590",
  "branch": "build-lb-590",
  "pr": 1038,
  "entered_at": "2027-01-01T15:43:44Z",
@@ -12,7 +12,7 @@
   "review:changes-wanted": 3
  },
  "moves": 7,
- "offers": 0,
+ "offers": 1,
  "waits": null,
  "blocked": null,
  "answers": null,
@@ -379,14 +379,14 @@
   },
   "ao-ledgerboard-review-lb-590": {
    "claude-opus-5-6": {
-    "input": 30,
-    "output": 19380,
-    "cache_read": 1055425,
-    "cache_write": 151912,
-    "turns": 15,
+    "input": 48,
+    "output": 28936,
+    "cache_read": 1686210,
+    "cache_write": 228421,
+    "turns": 24,
     "unweighed": 0,
     "figure": {
-     "\u2248$": 1.8141
+     "\u2248$": 2.7435
     }
    }
   }
