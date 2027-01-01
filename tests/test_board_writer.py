@@ -123,6 +123,12 @@ class BothOrNeither(unittest.TestCase):
             self.assertEqual(Path(old).read_text(encoding="utf-8"), "old\n")
             self.assertEqual(os.listdir(tmp), ["old.md"])
 
+    def test_a_missing_directory_followed_by_a_dot_is_made_once(self):  # LB-590
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "new", ".", "ledger", "one.md")
+            B.write({path: "one\n"})
+            self.assertEqual(Path(tmp, "new", "ledger", "one.md").read_text(encoding="utf-8"), "one\n")
+
     def test_the_command_says_so_and_exits_4(self):
         with tempfile.TemporaryDirectory() as tmp:
             board = make_board(tmp)
@@ -282,6 +288,32 @@ class AlsoAndBoardFiles(unittest.TestCase):
             self.assertEqual(code, 0, err)
             for p in others:
                 self.assertEqual(p.read_text(encoding="utf-8"), f"[the item](board/{Path(ARCHIVED).as_posix()})\n")
+
+    def test_an_also_file_and_a_symlink_to_it_are_written_once_through_either(self):  # LB-590
+        for order in (("CLAUDE.md", "AGENTS.md"), ("AGENTS.md", "CLAUDE.md"), ("CLAUDE.md",)):
+            with self.subTest(also=order), tempfile.TemporaryDirectory() as tmp:
+                board = make_board(tmp)
+                real, link = Path(tmp, "AGENTS.md"), Path(tmp, "CLAUDE.md")
+                real.write_text(f"[the item](board/{ID}.md)\n", encoding="utf-8")
+                link.symlink_to("AGENTS.md")
+                also = [x for n in order for x in ("--also", os.path.join(tmp, n))]
+                code, _, err = run("done", "--board", board, "--id", ID, *also, "--today", "2026-01-15")
+                self.assertEqual(code, 0, err)
+                self.assertEqual(real.read_text(encoding="utf-8"), f"[the item](board/{Path(ARCHIVED).as_posix()})\n")
+                self.assertTrue(link.is_symlink())
+
+    def test_a_board_named_through_a_symlink_and_dot_dot_is_the_one_closed(self):  # LB-590
+        with tempfile.TemporaryDirectory() as tmp:
+            beside, there = Path(tmp, "repo"), Path(tmp, "elsewhere")
+            (there / "inner").mkdir(parents=True)
+            decoy, board = make_board(str(beside)), make_board(str(there))
+            (beside / "sub").symlink_to(there / "inner")  # repo/sub/.. is elsewhere/, not repo/
+            given = os.path.join(str(beside), "sub", "..", os.path.basename(board))
+            before = snapshot(decoy)
+            code, _, err = run("done", "--board", given, "--id", ID, "--today", "2026-01-15")
+            self.assertEqual(code, 0, err)
+            self.assertTrue(Path(board, ARCHIVED).is_file())
+            self.assertEqual(snapshot(decoy), before)
 
     def test_a_close_rewrites_the_boards_markdown_files_alone(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -234,7 +234,7 @@ from . import (
     write_moved_from,
 )
 from . import relink as _relink
-from .board import Plan, _board_files, fs_ls, fs_read, load_v3, write
+from .board import Plan, _beside, _board_files, _followed, _norm, fs_ls, fs_read, load_v3, write
 
 LEDGER_DIR, LEDGER_FILE = "docs/ledger", "docs/technical_debt.md"  # the defaults, relative to the working directory
 ALIASES = ("type", "owner", "kind")  # --type X is --where type=X, and so on
@@ -457,7 +457,7 @@ def relink(text: str, src: str, dst: str, moved: Mapping[str, str] | None = None
     """The module's ``relink()`` over absolute paths, so the ledger's paths and ``--also``'s may mix the relative
     and the absolute forms (v4.0: the module holds it, for the board writer's close too)."""
     def a(p: str) -> str:
-        return os.path.abspath(p or ".").replace(os.sep, "/")
+        return os.path.abspath(_followed(p or ".")).replace(os.sep, "/")
     return _relink(text, a(src), a(dst), {a(k): a(v) for k, v in (moved or {}).items()},
                    gone={a(k): a(v) for k, v in (gone or {}).items()},
                    targets={n: a(v) for n, v in (targets or {}).items()}, here=a(here) if here else None, warns=warns)
@@ -1776,8 +1776,7 @@ def plan_relink(led: Ledger, also: Mapping[str, str], was: str | None = None) ->
     if not also:
         raise Unusable("relink takes the files to rewrite")
     also = _also(also, led)
-    # the directory's parent read through `..`, so a ledger named `.` or `..` has one (TD-284)
-    was = was or os.path.normpath(os.path.join(led.path, "..", os.path.basename(LEDGER_FILE))).replace(os.sep, "/")
+    was = was or _norm(_beside(led.path, os.path.basename(LEDGER_FILE))).replace(os.sep, "/")
     gone = {was: led.path, archive_path(was): _join(led.path, LEDGER_ARCHIVE)}
     rels = [os.path.relpath(p, led.path) for p in led.files]
     targets = _split_targets(led.path, rels)
@@ -2042,8 +2041,14 @@ def _tree_at(root: str, ledger: str, board: str | None) -> dict[str, str]:
 
 
 def _keyed_path(path: str) -> str:
-    """One file, one key: else on Windows `os.path.join`'s `\\` and `Ledger.open()`'s `/` plan two writes of it."""
-    return os.path.normpath(path).replace(os.sep, "/")
+    """One spelling for the paths a put-back builds: else on Windows `os.path.join`'s `\\` and `Ledger.open()`'s `/`
+    plan two writes of one file. A `..` stays: cancelled as text after a symlink, it would name another file than the
+    one read. Two spellings may still lead to one file, which ``_relinked_back()`` takes as one."""
+    path = path.replace(os.sep, "/")
+    head, *rest = path.split("/")
+    parts = [head, *(x for x in rest if x not in ("", "."))]
+    keyed = "/".join(parts[1:] if parts[0] == "." and parts[1:] else parts)
+    return f"/{keyed}" if path.startswith("//") else keyed  # a Windows network path opens with two
 
 
 def _path_here(path: str, places: Mapping[str, str | None]) -> str:
@@ -2064,7 +2069,7 @@ def _board_needed(led: Ledger, board: str | None, then: str, now: str) -> None:
     if board is None and any(logged.search(led.files[p]) for p, _ in _entry_paths(led)):
         raise Unusable("the move took items from a board: give --board DIR")
     # a board that held no open item left no such line, and its README's lines are still compared
-    beside = os.path.join(os.path.dirname(os.path.normpath(led.path)), os.path.basename(BOARD_DIR))
+    beside = _beside(led.path, os.path.basename(BOARD_DIR))  # not normalised: read under each of then and now
     if board is None and any(os.path.isdir(os.path.join(root, beside)) for root in (then, now)):
         raise Unusable(f"{beside}: the repo has a board: give --board DIR")
 
@@ -2092,7 +2097,13 @@ def _relinked_back(led: Ledger, board: str | None, also: Mapping[str, str], chan
     if board is not None:
         others.update({_keyed_path(p): _read_raw(p) for p in _board_files(board)})
     others.update({_keyed_path(p): t for p, t in also.items()})
-    for p, t in {**others, **changes}.items():
+    real = os.path.realpath  # an --also path may lead to a file of the ledger or board by another spelling
+    files: dict[str, tuple[str, str | None]] = {}  # by where each leads: the write's spelling first, else as read
+    for p, t in [*changes.items(), *others.items()]:
+        # through a symlink the file it leads to is written: writing the link's path would replace the link
+        where = real(p)
+        files.setdefault(where, (where if p not in changes and os.path.islink(p) else p, t))
+    for p, t in files.values():
         cur = changes.get(p, t)
         if cur is None or p in restored:
             continue
@@ -2123,6 +2134,8 @@ def plan_put_back(led: Ledger, board: str | None, *, then: str, now: str, commit
         restored = {_path_here(p, places) for p in got["changes"]
                     if os.path.basename(p) not in (LEDGER_README, BOARD_README)}
         _relinked_back(led, board, also, changes, moved, restored)
+    # a symlink stays, and the file it leads to is written: writing the link's path would replace the link
+    changes = {os.path.realpath(p) if t is not None and os.path.islink(p) else p: t for p, t in changes.items()}
     info = {k: got[k] for k in ("differs", "entries", "items")}
     return Plan("take-board", None, changes, info)
 

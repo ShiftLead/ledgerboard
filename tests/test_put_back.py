@@ -111,11 +111,16 @@ class Repo(unittest.TestCase):
         self.take(*ids)
         return files(self.work)
 
-    def put_back(self, then, head, now, *, board=True, settled=(), also=()):
+    def put_back(self, then, head, now, *, board=True, settled=(), also=(), links=()):
         """``settled`` names the files whose conflict was settled by hand, which stay as ``head`` has them, one it
-        does not hold staying gone."""
+        does not hold staying gone. ``links`` are (symlink, target) made in the repo."""
         held = {**rebased(then, head, now), **{name: head.get(name) for name in settled}}
         lay(self.work, {name: text for name, text in held.items() if text is not None})
+        for name, target in links:
+            link = self.work / name
+            if link.is_file():  # what is laid at the link's path is what it leads to
+                link.rename(link.parent / target)
+            link.symlink_to(target)
         lay(self.tmp / "then", then)
         lay(self.tmp / "now", now)
         argv = ["take-board", "--put-back", "--ledger", "ledger", "--then", str(self.tmp / "then"),
@@ -476,6 +481,128 @@ class PutBack(Repo):
         self.assertIn(("entry", "TD-001", "changed"), [(d["what"], d["id"], d["change"]) for d in got["differs"]])
         self.assertEqual(self.read("ledger/archive/TD-001.md"), now["ledger/archive/TD-001.md"])
         self.assertFalse((self.work / "ledger/TD-001.md").exists())
+
+    def test_a_put_back_through_a_symlink_writes_the_files_it_read(self):  # LB-590
+        head = self.move(self.THEN, "TD-011")
+        name = "user_attention/2026-01-06-00000002.md"
+        now = {**self.THEN, name: self.THEN[name] + "\n**Log:**\n- 2026-01-10: Pat: It ran.\n"}
+        repo = self.tmp / "repo"
+        lay(repo, rebased(self.THEN, head, now))
+        # repo/sub/.. is elsewhere/, where the repo's ledger and board are moved to
+        inner = self.tmp / "elsewhere/inner"
+        inner.mkdir(parents=True)
+        (repo / "sub").symlink_to(inner)
+        for d in ("ledger", "user_attention"):
+            shutil.move(repo / d, inner.parent / d)
+        for side, tree in (("then", self.THEN), ("now", now)):
+            lay(self.tmp / side, tree)
+            (self.tmp / side / "sub").mkdir()
+        os.chdir(repo)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            code = ledger.main(["take-board", "--put-back", "--ledger", "sub/../ledger", "--board",
+                                "sub/../user_attention", "--then", str(self.tmp / "then"), "--now",
+                                str(self.tmp / "now"), "--moved-from", NEW, "--today", "2026-01-15"])
+        self.assertEqual(code, 0, out.getvalue())
+        after = files(inner.parent)
+        self.assertNotIn("ledger/TD-011.md", after)
+        self.assertEqual(after["ledger/TD-001.md"], self.THEN["ledger/TD-001.md"])
+        self.assertIn(f"Moved from: {NEW}", after["ledger/README.md"])
+        self.assertEqual(after[name], now[name])
+        self.assertEqual([p for p in after if p.startswith("user_attention/archive/")], [])
+        self.assertEqual(sorted(p.name for p in repo.iterdir()), ["sub"])  # nothing written beside the link
+
+    def test_a_put_back_without_the_board_finds_it_through_a_symlink_and_dot_dot(self):  # LB-590
+        tree = {"docs/ledger/README.md": README + f"\nMoved from: {OLD}\n", "docs/user_attention/README.md": BOARD}
+        tree["docs/ledger/README.md"] = tree["docs/ledger/README.md"].replace("# Ledger\n", "# Ledger\n\nLedgerboard: 4\n")
+        for root in (self.work, self.tmp / "then", self.tmp / "now"):
+            lay(root, tree)
+            (root / "docs/inner").mkdir()
+            (root / "sub").symlink_to("docs/inner")  # sub/.. is docs/
+        got = self.run_("take-board", "--put-back", "--ledger", "sub/../ledger", "--then", str(self.tmp / "then"),
+                        "--now", str(self.tmp / "now"), "--moved-from", NEW, code=2)
+        self.assertIn("the repo has a board: give --board DIR", got["unusable"])
+
+    def test_a_put_back_reads_a_symlink_that_then_and_now_keep(self):  # LB-590: `git archive` keeps a tracked link
+        head = self.move(self.THEN, "TD-011")
+        name = "user_attention/2026-01-06-00000002.md"
+        now = {**self.THEN, name: self.THEN[name].replace("ran", "has run")}
+        trees = {self.tmp / "repo": rebased(self.THEN, head, now), self.tmp / "then": self.THEN, self.tmp / "now": now}
+        for root, tree in trees.items():
+            lay(root, {f"docs/{k}": v for k, v in tree.items()})
+            (root / "docs/inner").mkdir()
+            (root / "sub").symlink_to("docs/inner")  # sub/.. is docs/
+        os.chdir(self.tmp / "repo")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            code = ledger.main(["take-board", "--put-back", "--ledger", "sub/../ledger", "--board",
+                                "sub/../user_attention", "--then", str(self.tmp / "then"), "--now",
+                                str(self.tmp / "now"), "--moved-from", NEW, "--today", "2026-01-15"])
+        self.assertEqual(code, 0, out.getvalue())
+        after = files(self.tmp / "repo/docs")
+        self.assertEqual(after[name], now[name])
+        self.assertNotIn("ledger/TD-011.md", after)
+        self.assertEqual([p for p in after if p.startswith("user_attention/archive/")], [])
+
+    def test_a_rewritten_file_that_is_a_symlink_is_written_where_it_leads(self):  # LB-590
+        head = self.move(self.THEN, "TD-011")
+        name = "user_attention/2026-01-06-00000002.md"
+        now = {**self.THEN, name: self.THEN[name].replace("ran", "has run")}
+        self.put_back(self.THEN, head, now, links=[("ledger/README.md", "../R.md")])
+        self.assertTrue((self.work / "ledger/README.md").is_symlink())
+        self.assertIn(f"Moved from: {NEW}", self.read("R.md"))
+
+    def test_an_also_file_that_is_the_boards_by_another_path_is_written_once(self):  # LB-590
+        readme = "user_attention/README.md"
+        linked = "\nSee [the item](2026-01-06-00000002.md).\n"
+        then = {**self.THEN, readme: self.THEN[readme] + linked, "x/notes.md": "x is a folder, no link\n"}
+        head = self.move(then, "TD-011")
+        now = {**then, readme: then[readme].replace("People: Pat", "People: Pat, Sam")}
+        self.assertNotEqual(now[readme], then[readme])
+        # the conflict in the README settled as the branch has it, so the put-back writes the board's People: line there
+        self.put_back(then, head, now, settled=[readme], also=[f"x/../{readme}"])
+        self.assertIn("People: Pat, Sam", self.read(readme))
+        self.assertIn("(2026-01-06-00000002.md)", self.read(readme))
+
+    def test_an_also_file_and_a_symlink_to_it_are_written_once_through_either(self):  # LB-590
+        linked = "See [it](user_attention/2026-01-05-00000001.md).\n"
+        then = {**self.THEN, "AGENTS.md": linked}
+        head = self.move(then, "TD-011")
+        archived = "user_attention/archive/2026-01/2026-01-05-00000001.md"
+        head["AGENTS.md"] = linked.replace("user_attention/2026-01-05-00000001.md", archived)
+        name = "user_attention/2026-01-05-00000001.md"
+        now = {**then, name: then[name].replace("on", "off")}
+        for also in (["CLAUDE.md", "AGENTS.md"], ["AGENTS.md", "CLAUDE.md"], ["CLAUDE.md"]):
+            with self.subTest(also=also):
+                self.put_back(then, head, now, also=also, links=[("CLAUDE.md", "AGENTS.md")])
+                self.assertEqual(self.read("AGENTS.md"), linked)
+                self.assertTrue((self.work / "CLAUDE.md").is_symlink())
+
+    def test_a_link_in_an_also_file_is_followed_through_a_symlink_and_dot_dot(self):  # LB-590
+        note = "See [it](user_attention/2026-01-05-00000001.md).\n"
+        head = self.move(self.THEN, "TD-011")
+        name = "user_attention/2026-01-05-00000001.md"
+        now = {**self.THEN, name: self.THEN[name].replace("on", "off")}
+        repo = self.tmp / "repo"
+        archived = "user_attention/archive/2026-01/2026-01-05-00000001.md"
+        lay(repo / "docs", {**rebased(self.THEN, head, now), "n.md": note.replace(name, archived)})
+        (repo / "docs/inner").mkdir()
+        (repo / "sub").symlink_to(repo / "docs/inner")  # repo/sub/.. is docs/
+        for side, tree in (("then", self.THEN), ("now", now)):
+            lay(self.tmp / side, tree)
+            (self.tmp / side / "sub").mkdir()
+        os.chdir(repo)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            code = ledger.main(["take-board", "--put-back", "--ledger", "sub/../ledger", "--board",
+                                "sub/../user_attention", "--also", "docs/n.md", "--then", str(self.tmp / "then"),
+                                "--now", str(self.tmp / "now"), "--moved-from", NEW, "--today", "2026-01-15"])
+        self.assertEqual(code, 0, out.getvalue())
+        self.assertEqual((repo / "docs/n.md").read_text(), note)
+
+    def test_a_network_path_keeps_the_two_slashes_that_open_it(self):  # LB-590
+        with windows_paths():
+            self.assertEqual(ledger._keyed_path("\\\\srv\\share\\.\\docs\\n.md"), "//srv/share/docs/n.md")
 
     def test_no_file_is_planned_twice_where_paths_are_windows_ones(self):  # TD-565
         then = {**self.THEN, "docs/notes.md": "See [the export](../ledger/TD-001.md).\n"}

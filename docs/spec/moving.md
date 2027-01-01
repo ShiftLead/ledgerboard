@@ -157,7 +157,9 @@ hand is closed with a why that opens `moved to TD-n`, and the entry's Log names 
 `take-board`. `--then` is a directory holding the files of the commit that `Moved from:` names, `--now` those of the
 commit the rebased branch now leaves the default branch at, whose id `--moved-from` gives; each holds the ledger and
 the board at the relative paths `--ledger` and `--board` give (`git archive <commit> docs | tar -x -C <dir>`). The
-writer reads no git.
+writer reads no git. From v4.4 a `..` in a path it is given is read as the file system reads it, after any symlink
+before it, and each file is written once, however many spellings lead to it: one named through a symlink is written
+where the symlink leads, and the symlink stays.
 
 **What has come since** is `moved_since(then_tree, now_tree, repo=None)`, `[{what, id, change}]`, `change` `added`,
 `changed` or `gone`:

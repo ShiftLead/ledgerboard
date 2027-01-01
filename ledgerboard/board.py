@@ -183,12 +183,13 @@ def read(path: str, missing_ok: bool = False) -> str:
 def _make_dirs(d: str, made: list[str]) -> None:
     """Make `d` and each directory above it that is missing, each added to `made` as it is made."""
     missing = []
-    while not os.path.isdir(d):
+    while d and not os.path.isdir(d):  # a relative path's parents end at ""
         missing.append(d)
         d = os.path.dirname(d)
     for m in reversed(missing):
-        os.mkdir(m)
-        made.append(m)
+        if not os.path.isdir(m):  # `new/.` is there once `new` is
+            os.mkdir(m)
+            made.append(m)
 
 
 def _take_mode(tmp: str, path: str) -> None:
@@ -207,8 +208,11 @@ def _stage(changes: Mapping[str, str | None], temps: list[tuple[str, str]], made
     for path, text in changes.items():
         if text is None:
             continue
-        _make_dirs(os.path.dirname(os.path.abspath(path)), made)
-        fd, tmp = tempfile.mkstemp(prefix=".ledgerboard-", dir=os.path.dirname(os.path.abspath(path)))
+        # not abspath(), which cancels `x/..` as text, and so does mkstemp() to its dir (3.12): through a symlink
+        # that names another directory than path's
+        beside = os.path.dirname(path) or "."
+        _make_dirs(beside, made)
+        fd, tmp = tempfile.mkstemp(prefix=".ledgerboard-", dir=os.path.realpath(beside))
         temps.append((path, tmp))
         with os.fdopen(fd, "w", encoding="utf-8", errors="surrogateescape", newline="") as f:
             f.write(text)
@@ -310,9 +314,30 @@ def fs_read(path: str) -> str | None:
         return None
 
 
+def _followed(path: str) -> str:
+    """``path`` as given, unless cancelling an `x/..` of it as text would name another folder (`x` a symlink): then
+    all up to its last `..` is read as the file system reads it."""
+    parts = path.replace(os.sep, "/").split("/")
+    if ".." not in parts:
+        return path
+    cut = len(parts) - parts[::-1].index("..")
+    head = "/".join(parts[:cut])
+    real = os.path.realpath(head)
+    return path if real == os.path.realpath(os.path.normpath(head)) else os.path.join(real, *parts[cut:])
+
+
 def _norm(board: str) -> str:
     """``--board`` as one path: ``docs/user_attention/`` and ``docs/user_attention`` name one board (v3.0)."""
-    return os.path.normpath(board)
+    return os.path.normpath(_followed(board))
+
+
+def _beside(path: str, name: str) -> str:
+    """``name`` in the folder that holds ``path``, no `..` cancelled as text: ``_followed()`` or the file system
+    reads it. A ``path`` that ends in no name (`.`, `..`) has its parent read through `..` (TD-284)."""
+    path = path.rstrip(f"/{os.sep}") or path
+    if os.path.basename(path) in ("", ".", ".."):
+        return os.path.join(path, "..", name)
+    return os.path.join(os.path.dirname(path), name)
 
 
 def board_dir(board: str) -> str:
@@ -663,9 +688,8 @@ def plan_add(board: str, text: str, *, due: str | None = None, context: str | No
 
 
 def _ledger_beside(board_path: str) -> str | None:
-    """``ledger/`` beside the board (its normalised path), when it is a directory: the board's parent read through
-    ``..``, so a board named ``.`` or ``..`` has one (TD-284)."""
-    beside = os.path.normpath(os.path.join(_norm(board_path), "..", "ledger"))
+    """``ledger/`` beside the board (its normalised path), when it is a directory."""
+    beside = _norm(_beside(_norm(board_path), "ledger"))
     return beside if os.path.isdir(beside) else None
 
 
@@ -904,7 +928,8 @@ def _relinked(d: str, changes: Mapping[str, str | None], also: Mapping[str, str]
         files.setdefault(real(p), (p, text))
     out: dict[str, str] = {}
     for name, (p, text) in files.items():
-        key = keys.get(name, p)
+        # through a symlink the file it leads to is written: writing the link's path would replace the link
+        key = keys.get(name) or (name if os.path.islink(p) else p)
         cur = changes.get(key, text)
         if cur is None:  # unreadable: nothing to rewrite
             continue
