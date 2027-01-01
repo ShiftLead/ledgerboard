@@ -1,4 +1,4 @@
-"""LB-591: a rule two judges share is written once, and a helper takes only what it reads."""
+"""LB-591, LB-593: a rule two judges share is written once, and a helper takes only what it reads."""
 import ast
 import inspect
 import unittest
@@ -6,6 +6,7 @@ from datetime import date
 from unittest import mock
 
 import ledgerboard as L
+from ledgerboard import board as B
 from ledgerboard import ledger as W
 
 
@@ -37,7 +38,8 @@ class WrittenOnce(unittest.TestCase):
             self.assertRaises(Seen, L._gates_of, entry)
 
     def test_a_helper_reads_every_parameter(self):
-        for helper in (L._grant_problems, L._answer_names, L._check_item_edit, L._covered_missing):
+        for helper in (L._grant_problems, L._answer_names, L._check_item_edit, L._covered_missing, L._load_board,
+                       L._read_board_dir, B._decide_ledger, W._one_write):
             with self.subTest(helper=helper.__name__):
                 tree = ast.parse(inspect.getsource(helper))
                 read = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load)}

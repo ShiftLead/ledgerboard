@@ -1135,7 +1135,7 @@ def _person(led: Ledger, given: str | None) -> str:
     return people[0]
 
 
-def _one_write(led: Ledger, action: str, tid: str, path: str, text: str, out: str, *, base: Ledger | None,
+def _one_write(led: Ledger, action: str, path: str, out: str, *, base: Ledger | None,
                resolve: Resolve | None, day: str, **info: object) -> Plan:
     notes = gate(led, {path: out}, base=base, resolve=resolve, today=day)
     return Plan(action, None, {path: out}, {"id": entries(out)[0]["id"], "notes": notes, **info})
@@ -1305,7 +1305,7 @@ def plan_found(led: Ledger, tid: str, why: str, session: str, *, gate_: str | No
     tid = entries(out)[0]["id"]
     info = {"gate": got["gate"], "archived": got["last"] and not _part_open(led, tid) and not _gate_left(out)}
     if not info["archived"]:
-        return _one_write(led, "found", tid, path, text, out, base=base, resolve=resolve, day=day, **info)
+        return _one_write(led, "found", path, out, base=base, resolve=resolve, day=day, **info)
     return _archived_by_step(led, "found", tid, path, out, f"last step found done — by {session.strip()}", also=also,
                              base=base, resolve=resolve, day=day, **info)
 
@@ -1473,7 +1473,7 @@ def plan_left_answer(led: Ledger, person: str, question: str, words: str, *, abo
             same, holds, why_new = False, holds or [("decision", person.lower())], f"{about} is a covered part"
         if not archived and (same or not holds):
             out = answered(text, not holds, _offerable(sections, about))
-            return _one_write(led, "left-answer", about, path, text, out, base=base, resolve=resolve, day=day,
+            return _one_write(led, "left-answer", path, out, base=base, resolve=resolve, day=day,
                               filed=False)
     if tid is None or not title:
         raise Unusable(f"{why_new}: the question takes an entry of its own — give --id, taken from the counter, "
