@@ -5,16 +5,28 @@
  "object": "1033",
  "team": "lb-grind",
  "flow": null,
- "stage": null,
- "holder": "ao-ledgerboard-job-pr-1033",
- "branch": null,
- "pr": null,
- "entered_at": "2026-12-31T13:08:05Z",
- "counts": {},
- "moves": 0,
- "offers": 1,
+ "stage": "review",
+ "holder": null,
+ "branch": "audit-lb-grind-code-audit",
+ "pr": 1033,
+ "entered_at": "2027-01-01T13:10:14Z",
+ "counts": {
+  "build:work-pushed": 1
+ },
+ "moves": 1,
+ "offers": 0,
  "waits": null,
  "verdicts": {},
- "history": [],
+ "history": [
+  {
+   "from": "build",
+   "outcome": "work-pushed",
+   "reason": "",
+   "by": "ao-ledgerboard-job-pr-1033",
+   "to": "review",
+   "head": "b06a384dc43e2113b760b6b4deb37e6d9812a3ba",
+   "at": "2027-01-01T13:10:14Z"
+  }
+ ],
  "closed_at": null
 }
