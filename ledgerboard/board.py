@@ -187,8 +187,9 @@ def _make_dirs(d: str, made: list[str]) -> None:
         missing.append(d)
         d = os.path.dirname(d)
     for m in reversed(missing):
-        os.mkdir(m)
-        made.append(m)
+        if not os.path.isdir(m):  # `new/.` is there once `new` is
+            os.mkdir(m)
+            made.append(m)
 
 
 def _take_mode(tmp: str, path: str) -> None:

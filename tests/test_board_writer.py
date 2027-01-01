@@ -123,6 +123,12 @@ class BothOrNeither(unittest.TestCase):
             self.assertEqual(Path(old).read_text(encoding="utf-8"), "old\n")
             self.assertEqual(os.listdir(tmp), ["old.md"])
 
+    def test_a_missing_directory_followed_by_a_dot_is_made_once(self):  # LB-590
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "new", ".", "ledger", "one.md")
+            B.write({path: "one\n"})
+            self.assertEqual(Path(tmp, "new", "ledger", "one.md").read_text(encoding="utf-8"), "one\n")
+
     def test_the_command_says_so_and_exits_4(self):
         with tempfile.TemporaryDirectory() as tmp:
             board = make_board(tmp)
