@@ -2,22 +2,29 @@
  "id": "LB-591",
  "team": "lb-grind",
  "flow": "design-wise",
- "stage": "review",
- "holder": "ao-ledgerboard-review-lb-591",
+ "stage": "build",
+ "holder": null,
  "branch": "build-lb-591",
  "pr": 1039,
- "entered_at": "2027-01-01T14:06:04Z",
+ "entered_at": "2027-01-01T14:08:11Z",
  "counts": {
-  "build:work-pushed": 1
+  "build:work-pushed": 1,
+  "review:changes-wanted": 1
  },
- "moves": 1,
- "offers": 1,
+ "moves": 2,
+ "offers": 0,
  "waits": null,
  "blocked": null,
  "answers": null,
  "asked": null,
  "answer": null,
- "verdicts": {},
+ "verdicts": {
+  "review": {
+   "head": "2c31fd857ee24e39f9d0efcc5e96ad9fce802c42",
+   "stage": "review",
+   "outcome": "changes-wanted"
+  }
+ },
  "history": [
   {
    "from": "build",
@@ -55,6 +62,47 @@
     "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d"
    },
    "at": "2027-01-01T14:06:04Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Read at 2c31fd85. 1. build-changing: the rule \"each person's gate of an entry, once\" is still written twice, so the Done when (\"Each rule in Findings is written once\") does not hold, and the archived entry's `\u2192 fixed` on that line and its Log line (\"each shared check is written once\") are false. `_gates_of()` (ledgerboard/__init__.py:11260-11269) walks the same decisions-then-steps list, builds the same `kind (who)` text and drops repeats by the same `_gate_key()`, returning the same (kind, person, gate) list as `_need_gates()` (:13586). I ran both on six Blocked by values, among them repeats in another case, steps before decisions, and no gate: the answers were equal each time. A new gate kind or a changed walk would still have to be made in both, and the merge check, which uses `_gates_of()`, would be left on the old rule. The audit's finding did not name this copy. Cure: end `_gates_of()` with `return _need_gates(parse_gates(_record(text)[\"blocked_raw\"], moved=True))`, and add it to tests/test_written_once.py beside the `_person_gates()` case. The rest holds. The date, commit-count and Log-window replacements keep the same checks, order and wording; no old call of the four trimmed helpers is left; every test in tests/test_written_once.py fails on the old package and passes here, also under LC_ALL=C; test_refusals and test_sweep_lifts pass; cadence/precheck is success, lint and ledger --check pass. LB-593's three helpers and their unread parameters are as it says. The other loops over decisions and steps (:7545, :13497, :15606, ledger.py:1466) do not drop repeats the same way, so they are not copies of this rule.",
+   "by": "ao-ledgerboard-review-lb-591",
+   "to": "build",
+   "head": "2c31fd857ee24e39f9d0efcc5e96ad9fce802c42",
+   "findings": {
+    "all": 1,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-lb-591",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2027-01-01T14:06:47Z",
+    "ended": "2027-01-01T14:08:11Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 126385,
+      "cache_write": 51547,
+      "input": 6,
+      "output": 1998,
+      "turns": 3,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.4776
+      }
+     }
+    },
+    "spent_before": {},
+    "asks": 0,
+    "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d"
+   },
+   "at": "2027-01-01T14:08:11Z"
   }
  ],
  "intent": null,
