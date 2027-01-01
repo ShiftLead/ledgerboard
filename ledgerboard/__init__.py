@@ -11261,12 +11261,7 @@ def _gates_of(text: str | None) -> list[tuple[str, str, str]]:
     """``(kind, person, gate)`` for each person's gate of one entry, a gate written twice once."""
     if not text or not _entries(text):
         return []
-    g = parse_gates(_record(text)["blocked_raw"], moved=True)
-    out: dict[str, tuple[str, str, str]] = {}
-    for kind, who in [("decision", w) for w in g["decisions"]] + [("step", w) for w in g["steps"]]:
-        gate = f"{kind} ({who})"
-        out.setdefault(_gate_key(gate), (kind, who, gate))
-    return list(out.values())
+    return _need_gates(parse_gates(_record(text)["blocked_raw"], moved=True))
 
 
 def _holds(text: str | None, gate: str) -> bool:

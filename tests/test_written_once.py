@@ -31,6 +31,11 @@ class WrittenOnce(unittest.TestCase):
         with mock.patch.object(L, "_need_gates", side_effect=Seen):
             self.assertRaises(Seen, L._person_gates, {"id": "TD-1", "blocked_raw": "decision (pat)"})
 
+    def test_the_merge_checks_gates_are_the_needs_gates(self):
+        entry = "## TD-1: A thing\n\n**Blocked by:** decision (pat)\n"
+        with mock.patch.object(L, "_need_gates", side_effect=Seen):
+            self.assertRaises(Seen, L._gates_of, entry)
+
     def test_a_helper_reads_every_parameter(self):
         for helper in (L._grant_problems, L._answer_names, L._check_item_edit, L._covered_missing):
             with self.subTest(helper=helper.__name__):
