@@ -845,7 +845,7 @@ def plan_edit(board: str, action: str, id: str, *, to: str | None = None,
     flagged: list[dict] = []  # v4.0: a `Parts:` id with another of the ledger's prefixes
     close = False
     if action == "decide":
-        close, changes, extra = _decide_ledger(board, old, it, answer, answerer, day, ledger, board_only, today,
+        close, changes, extra = _decide_ledger(board, old, it, answer, answerer, ledger, board_only, today,
                                                delegate=delegate, scope=scope)
         flagged = [{"id": id, "note": n} for n in extra.pop("wrong_prefix", [])]
         info = {"id": id, **extra}
@@ -983,7 +983,7 @@ def _another_repos_answer(board: Board, item: BoardItem, label: str | None, by: 
     return closes(item.raw, label or "", {}), {}, {"entries": [], "board_only": True}
 
 
-def _decide_ledger(board_path: str, board: Board, item: BoardItem, label: str | None, by: str, day: date,
+def _decide_ledger(board_path: str, board: Board, item: BoardItem, label: str | None, by: str,
                    ledger: str | None, board_only: bool, today: str | date | None, *, delegate: str | None = None,
                    scope: str | None = None) -> tuple[bool, dict[str, str | None], dict]:
     """A decide's ledger half (v2.4, SPEC *The board writer*): (whether the answer closes the item, the ledger
