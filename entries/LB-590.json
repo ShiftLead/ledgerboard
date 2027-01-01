@@ -3,7 +3,7 @@
  "team": "lb-grind",
  "flow": "design-wise",
  "stage": "review",
- "holder": "ao-ledgerboard-review-lb-590",
+ "holder": null,
  "branch": "build-lb-590",
  "pr": 1038,
  "entered_at": "2027-01-01T15:43:44Z",
@@ -14,13 +14,16 @@
  "moves": 7,
  "offers": 1,
  "waits": null,
- "blocked": null,
+ "blocked": {
+  "to": "build",
+  "count": "review:changes-wanted"
+ },
  "answers": null,
  "asked": null,
  "answer": null,
  "verdicts": {
   "review": {
-   "head": "7ecb088824c0a0afca7307d6cc44b961ac2e4377",
+   "head": "8d6a2eb41c4583303ce51cb6a9382f56df46dac9",
    "stage": "review",
    "outcome": "changes-wanted"
   }
@@ -356,9 +359,102 @@
     "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d"
    },
    "at": "2027-01-01T15:43:44Z"
+  },
+  {
+   "from": "review",
+   "outcome": "changes-wanted",
+   "reason": "Read at 8d6a2eb4. 1. build-changing: an --also file that is a symlink silently keeps its stale link when the path to it also passes through a symlinked directory; main (b7bfc4bd) rewrites it, so this is a regression that exits 0. Places: ledgerboard/board.py `_relinked()` (`key = keys.get(name) or (name if os.path.islink(p) else p)`) and ledgerboard/ledger.py `_relinked_back()` (`where if p not in changes and os.path.islink(p) else p`). Both take realpath() as the file's path and give its dirname to relink(), which compares paths as text with the moved paths; those are still spelled through the symlinked directory, so nothing matches and the file is left out of the write. Reproduced with alias -> real, real/CLAUDE.md -> AGENTS.md, AGENTS.md linking to the item: (a) `done --board alias/board --id <id> --also alias/CLAUDE.md`, relative and absolute: exit 0, link not rewritten in either file; on main CLAUDE.md is rewritten, though the symlink is replaced. (b) `take-board --put-back --ledger alias/ledger --board alias/user_attention --also alias/CLAUDE.md`, then/ and now/ holding alias/: exit 0, link not put back; on main it is. With no symlinked directory, or with --also naming a plain file, both are right. It also makes the new sentences in board-writer.md and moving.md (\"one named through a symlink is written where the symlink leads\") false for this case. Fix: compare in one form, e.g. write to the real path but work out the links from the path as given, or resolve the moved paths too; add a test of each writer with a symlinked parent directory. Checked and right: the entry's Done when is met; the new symlink tests fail on main's code; the put-back, board-writer, ledger-writer and boundary tests pass at the head, the first two also under LC_ALL=C; cadence/precheck is success; LB-594 is older than this change and fairly filed apart.",
+   "by": "ao-ledgerboard-review-lb-590",
+   "to": "person",
+   "head": "8d6a2eb41c4583303ce51cb6a9382f56df46dac9",
+   "blocked": {
+    "to": "build",
+    "count": "review:changes-wanted"
+   },
+   "findings": {
+    "all": 1,
+    "blocking": 1
+   },
+   "run": {
+    "session": "ao-ledgerboard-review-lb-590",
+    "team": "lb-grind",
+    "flow": "design-wise",
+    "model": "claude-opus-5-6",
+    "tool": "claude-code",
+    "tool_version": "2.1.358 (Claude Code)",
+    "login": "claude-code:default",
+    "login_moves": [],
+    "started": "2027-01-01T15:44:21Z",
+    "ended": "2027-01-01T15:47:35Z",
+    "models": {
+     "claude-opus-5-6": {
+      "cache_read": 463818,
+      "cache_write": 70534,
+      "input": 14,
+      "output": 7313,
+      "turns": 7,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 0.8034
+      }
+     }
+    },
+    "spent_before": {
+     "claude-opus-5-6": {
+      "input": 48,
+      "output": 28936,
+      "cache_read": 1686210,
+      "cache_write": 228421,
+      "turns": 24,
+      "unweighed": 0,
+      "figure": {
+       "\u2248$": 2.7435
+      }
+     }
+    },
+    "asks": 0,
+    "flow_hash": "bd7ce96ca7edd374ab688e8601b23004e9af019b6a9c3d589ded3e3c4d3cb28d"
+   },
+   "at": "2027-01-01T15:47:35Z"
   }
  ],
- "intent": null,
+ "intent": {
+  "person": "paul",
+  "ask": "Should a session fix one more fault in this nearly finished repair, after reviews have sent it back more times than the limit allows?",
+  "context": "Read at 8d6a2eb4. 1. build-changing: an --also file that is a symlink silently keeps its stale link when the path to it also passes through a symlinked directory; main (b7bfc4bd) rewrites it, so this is a regression that exits 0. Places: ledgerboard/board.py `_relinked()` (`key = keys.get(name) or (name if os.path.islink(p) else p)`) and ledgerboard/ledger.py `_relinked_back()` (`where if p not in changes and os.path.islink(p) else p`). Both take realpath() as the file's path and give its dirname to relink(), which compares paths as text with the moved paths; those are still spelled through the symlinked directory, so nothing matches and the file is left out of the write. Reproduced with alias -> real, real/CLAUDE.md -> AGENTS.md, AGENTS.md linking to the item: (a) `done --board alias/board --id <id> --also alias/CLAUDE.md`, relative and absolute: exit 0, link not rewritten in either file; on main CLAUDE.md is rewritten, though the symlink is replaced. (b) `take-board --put-back --ledger alias/ledger --board alias/user_attention --also alias/CLAUDE.md`, then/ and now/ holding alias/: exit 0, link not put back; on main it is. With no symlinked directory, or with --also naming a plain file, both are right. It also makes the new sentences in board-writer.md and moving.md (\"one named through a symlink is written where the symlink leads\") false for this case. Fix: compare in one form, e.g. write to the real path but work out the links from the path as given, or resolve the moved paths too; add a test of each writer with a symlinked parent directory. Checked and right: the entry's Done when is met; the new symlink tests fail on main's code; the put-back, board-writer, ledger-writer and boundary tests pass at the head, the first two also under LC_ALL=C; cadence/precheck is success; LB-594 is older than this change and fairly filed apart.",
+  "answers": {
+   "Fix it and review again \u2014 a session corrects the one remaining fault and adds tests for it, then another session reviews the change before it merges.": {
+    "blocked": true
+   },
+   "Drop the repair \u2014 a session archives the entry and nothing merges; the original fault stays, and it needs a rare folder layout to appear; its open pull request is closed too": {
+    "archive": true
+   },
+   "Not yet \u2014 nobody works on it, and you are asked again in 30 days.": {
+    "wait": true
+   },
+   "Something else: <what> \u2014 a session takes your words back to the stage that asked": null
+  },
+  "parts": {
+   "about": "When work is moved off a repo's old notes board, a command can undo part of that move. If a folder in the path was a shortcut to another folder, the command could write to the wrong place and still report success. This work makes it write to the right place.",
+   "rounds": [
+    "Review, 1 January: A file named in two ways was written twice, which lost a change; a missing folder could also make another command fail.",
+    "Review, 1 January: When a file and a shortcut to it were both named, the real file could be left with outdated links.",
+    "Review, 1 January: The documentation promised correct handling of shortcuts in three cases where the commands still used the wrong place or replaced the shortcut.",
+    "Review, 1 January: A file named through a shortcut, inside a folder that is itself a shortcut, keeps an outdated link while the command reports success; today's released code updates it."
+   ],
+   "open": "Only the last fault blocks the merge. It affects undoing a move and closing a board item. The likely remedy is to compare the real locations of all the files involved. Each earlier round's faults were fixed, but two of the fixes brought a new fault, so another round could find one more.",
+   "links": [
+    "[Pull request #1038](https://github.com/ShiftLead/ledgerboard/pull/1038)"
+   ],
+   "full": "Read at 8d6a2eb4. 1. build-changing: an --also file that is a symlink silently keeps its stale link when the path to it also passes through a symlinked directory; main (b7bfc4bd) rewrites it, so this is a regression that exits 0. Places: ledgerboard/board.py `_relinked()` (`key = keys.get(name) or (name if os.path.islink(p) else p)`) and ledgerboard/ledger.py `_relinked_back()` (`where if p not in changes and os.path.islink(p) else p`). Both take realpath() as the file's path and give its dirname to relink(), which compares paths as text with the moved paths; those are still spelled through the symlinked directory, so nothing matches and the file is left out of the write. Reproduced with alias -> real, real/CLAUDE.md -> AGENTS.md, AGENTS.md linking to the item: (a) `done --board alias/board --id <id> --also alias/CLAUDE.md`, relative and absolute: exit 0, link not rewritten in either file; on main CLAUDE.md is rewritten, though the symlink is replaced. (b) `take-board --put-back --ledger alias/ledger --board alias/user_attention --also alias/CLAUDE.md`, then/ and now/ holding alias/: exit 0, link not put back; on main it is. With no symlinked directory, or with --also naming a plain file, both are right. It also makes the new sentences in board-writer.md and moving.md (\"one named through a symlink is written where the symlink leads\") false for this case. Fix: compare in one form, e.g. write to the real path but work out the links from the path as given, or resolve the moved paths too; add a test of each writer with a symlinked parent directory. Checked and right: the entry's Done when is met; the new symlink tests fail on main's code; the put-back, board-writer, ledger-writer and boundary tests pass at the head, the first two also under LC_ALL=C; cadence/precheck is success; LB-594 is older than this change and fairly filed apart.",
+   "recommend": "Fix it and review again",
+   "because": "The reported fault is already fixed and tested, and what remains is one cause in two places with a clear remedy.",
+   "by": "ao-ledgerboard-review-lb-590"
+  },
+  "at": "2027-01-01T15:47:35Z",
+  "nonce": "b06c8c625b82-d0663e2536ebd342",
+  "after_merge": false
+ },
  "closed_at": null,
  "sent_back": 0,
  "live_check": false,
