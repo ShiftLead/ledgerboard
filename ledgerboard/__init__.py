@@ -3756,7 +3756,7 @@ def delegates_problems(board: Board, old: Board | None = None) -> list[tuple[str
     return [(_preamble_path(board), p) for _, p in found]
 
 
-def _grant_problems(d: str, p: str, scopes: Sequence[str], on: set[str]) -> list[str]:
+def _grant_problems(d: str, p: str, on: set[str]) -> list[str]:
     """What is wrong with one readable grant of a `Delegates:` line, ``on`` the board's `People:`, lowered."""
     out: list[str] = []
     if d.lower() == p.lower():
@@ -3784,7 +3784,7 @@ def _delegates_problems(board: str, every: bool, people: list[str] | None) -> li
         if p is None or scopes is None:
             out.append((n, f"delegates: {d!r} is not `<delegate> for <person> (<scope>, …)`"))
             continue
-        out += [(n, why) for why in _grant_problems(d, p, scopes, on)]
+        out += [(n, why) for why in _grant_problems(d, p, on)]
         if (d.lower(), p.lower()) in seen:
             out.append((n, f"delegates: {d} for {p} is granted twice"))
         seen.add((d.lower(), p.lower()))
@@ -4681,7 +4681,7 @@ class _ItemEdit:
         self.lines[last + 1:last + 1] = add
 
 
-def _answer_names(it: BoardItem, answer: str, by: str | None,
+def _answer_names(it: BoardItem, by: str | None,
                   delegate: str | None) -> tuple[str | None, str | None, str | None]:
     """``(by, delegate, scope)`` of an answer to ``it`` as written; raises Refused."""
     by = " ".join((by or "").split()) or None
@@ -4722,7 +4722,7 @@ def _decide_edit(draft: _ItemEdit, it: BoardItem, answer: str | None, by: str | 
     if not answer:
         raise Refused("the answer is empty")
     answer = fill_form(answer, it.answers) or answer  # v2.8: a form's fill, the head as offered
-    by, delegate, scope = _answer_names(it, answer, by, delegate)
+    by, delegate, scope = _answer_names(it, by, delegate)
     draft.put("Decided", _decided_render(_present(today), by, delegate, scope, answer))
     closed = None
     if close:  # v2.4: the answer closes the item in the same write
@@ -4745,7 +4745,7 @@ def _reply_edit(draft: _ItemEdit, it: BoardItem, reply: str | None, by: str | No
     return {"replies": [*it.replies, (who, day_written, words)]}
 
 
-def _check_item_edit(it: BoardItem, action: str, today: date | None, close: bool, delegate: str | None) -> None:
+def _check_item_edit(it: BoardItem, action: str, close: bool, delegate: str | None) -> None:
     """Raises Refused for an edit that ``it`` or ``action`` does not take."""
     if it.closed is not None:
         raise Refused("the item is closed: an edit changes an open item")
@@ -4777,7 +4777,7 @@ def edit_item(text: str, action: str, *, to: date | None = None, answer: str | N
     it = parse_item(text)
     if lay is None or it is None:
         raise Refused("the text is not an item file")
-    _check_item_edit(it, action, today, close, delegate)
+    _check_item_edit(it, action, close, delegate)
     raw, bare, _, a, b, log = lay
     draft = _ItemEdit(raw, bare, a, b)
     want: dict = {}
@@ -11261,12 +11261,7 @@ def _gates_of(text: str | None) -> list[tuple[str, str, str]]:
     """``(kind, person, gate)`` for each person's gate of one entry, a gate written twice once."""
     if not text or not _entries(text):
         return []
-    g = parse_gates(_record(text)["blocked_raw"], moved=True)
-    out: dict[str, tuple[str, str, str]] = {}
-    for kind, who in [("decision", w) for w in g["decisions"]] + [("step", w) for w in g["steps"]]:
-        gate = f"{kind} ({who})"
-        out.setdefault(_gate_key(gate), (kind, who, gate))
-    return list(out.values())
+    return _need_gates(parse_gates(_record(text)["blocked_raw"], moved=True))
 
 
 def _holds(text: str | None, gate: str) -> bool:
@@ -11380,7 +11375,7 @@ def _done_made(base: _Tree, text: str, closing: str, parent: str | None, day: st
     return made, {"why": why, "pointer": why}
 
 
-def _covered_missing(base: _Tree, head: _Tree, parts: Sequence[str], written: Mapping[str, str],
+def _covered_missing(head: _Tree, parts: Sequence[str], written: Mapping[str, str],
                      only: int | None) -> str | None:
     """The covered part that lacks what the write writes on it, of every part or of ``only`` that one."""
     for part in parts:
@@ -11433,7 +11428,7 @@ def _person_road(base: _Tree, head: _Tree, num: int, gate: str, rec: Mapping,
         return "the write archives the entry, and the head leaves it open"
     if missing := _act_missing(text, made, head_text, archived):
         return f"the head lacks {missing}"
-    return _covered_missing(base, head, parts, written, only)
+    return _covered_missing(head, parts, written, only)
 
 
 def _replaced_unlisted(base: _Tree, head: _Tree, num: int, person: str) -> bool:
@@ -12064,13 +12059,20 @@ class _Review(Exception):
         self.kind = kind
 
 
-def _verdict_dates(commits: int, created_at: date | datetime | str,
-                   merged_at: date | datetime | str | None) -> tuple[date, date | None]:
-    """A verdict's PR dates as days, refused where they, or ``commits``, are not a PR's."""
+def _verdict_days(created_at: date | datetime | str,
+                  merged_at: date | datetime | str | None) -> tuple[date, date | None]:
+    """A PR's opening and merge dates as days, refused where they are not a PR's."""
     created = _verdict_day(created_at, "created_at")
     merged = None if merged_at is None else _verdict_day(merged_at, "merged_at")
     if merged is not None and merged < created:
         raise Refused(f"merged_at {merged} is before created_at {created}")
+    return created, merged
+
+
+def _verdict_dates(commits: int, created_at: date | datetime | str,
+                   merged_at: date | datetime | str | None) -> tuple[date, date | None]:
+    """_verdict_days(), refused also where ``commits`` is not a PR's commit count."""
+    created, merged = _verdict_days(created_at, merged_at)
     if isinstance(commits, bool) or not isinstance(commits, int) or commits < 0:
         raise Refused(f"commits is the PR's commit count, not {commits!r}")
     return created, merged
@@ -12635,12 +12637,7 @@ def sweep_lifts_verdict(base_tree: Mapping[str, str], head_tree: Mapping[str, st
     again while the PR is open. No board is read but by tripwire(). A ``Refused`` from tripwire(), which runs
     first, or from the dates and ``commits``, escapes; past them an unreadable text is a reason."""
     flags = tripwire(base_tree, head_tree, subject, repo)
-    created = _verdict_day(created_at, "created_at")
-    merged = None if merged_at is None else _verdict_day(merged_at, "merged_at")
-    if merged is not None and merged < created:
-        raise Refused(f"merged_at {merged} is before created_at {created}")
-    if isinstance(commits, bool) or not isinstance(commits, int) or commits < 0:
-        raise Refused(f"commits is the PR's commit count, not {commits!r}")
+    created, merged = _verdict_dates(commits, created_at, merged_at)
     return _sweep_lifts(base_tree, head_tree, files, subject, commits, created, merged, flags)
 
 
@@ -13762,13 +13759,7 @@ def _person_gates(e: Mapping) -> list[tuple[str, str, str]]:
     g = parse_gates(e["blocked_raw"], moved=True)
     if odd := _unread_gates(g):
         raise Refused(f"{e['id']}'s Blocked by holds {odd[0]!r}, which is read as no gate — fix it by hand first")
-    out, seen = [], set()
-    for kind, who in [("decision", w) for w in g["decisions"]] + [("step", w) for w in g["steps"]]:
-        gate = f"{kind} ({who})"
-        if _gate_key(gate) not in seen:
-            seen.add(_gate_key(gate))
-            out.append((kind, who, gate))
-    return out
+    return _need_gates(g)
 
 
 def _listed_person(ledger: str, name: object) -> str:

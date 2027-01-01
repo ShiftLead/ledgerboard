@@ -101,7 +101,7 @@ import sys
 from collections import Counter
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import replace
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timezone
 
 from . import (
     ARCHIVED_WORDS,
@@ -145,6 +145,7 @@ from . import (
     _left_with_open_parts,
     _line_of,
     _listed_parts,
+    _log_window,
     _new_log,
     _num,
     _placeheld,
@@ -158,7 +159,7 @@ from . import (
     _sections_of,
     _stand_in,
     _sweep_lifts,
-    _verdict_day,
+    _verdict_days,
     _written_labels,
     answer_entry,
     answer_standing,
@@ -2516,8 +2517,7 @@ def _person_answer(carve_out: bool, review: list, events: Sequence = ()) -> dict
 def _person_judged(base_tree: Mapping[str, str], head_tree: Mapping[str, str], subject: str, created: date,
                    merged: date | None, resolve: Resolve | None) -> dict:
     """``person_pr_verdict()`` with its days read: the answer, or ``_Review`` naming the condition that fails."""
-    one = timedelta(days=1)
-    first, last = created - one, min(created + one, merged or created + one)
+    first, last = _log_window(created, merged)
     changed = {p for p in {*base_tree, *head_tree} if base_tree.get(p) != head_tree.get(p)}
     readme = base_tree.get(f"{LEDGER_DIR}/{LEDGER_README}", "")
     if format_major(readme) < MOVED_MAJOR:
@@ -2555,10 +2555,7 @@ def person_pr_verdict(base_tree: Mapping[str, str], head_tree: Mapping[str, str]
     writers, so a live check missing from both is never seen to be left ungated.
     ``created_at`` is the PR's opening day (the UTC clock's when None) and ``merged_at`` its merge's, None while
     open: the write's date is within a day of them. ``resolve`` is ``pickable()``'s."""
-    created = _verdict_day(_today(None) if created_at is None else created_at, "created_at")
-    merged = None if merged_at is None else _verdict_day(merged_at, "merged_at")
-    if merged is not None and merged < created:
-        raise Refused(f"merged_at {merged} is before created_at {created}")
+    created, merged = _verdict_days(_today(None) if created_at is None else created_at, merged_at)
     try:
         return _person_judged(base_tree, head_tree, subject, created, merged, resolve)
     except _Review as e:
