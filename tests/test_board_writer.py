@@ -302,6 +302,19 @@ class AlsoAndBoardFiles(unittest.TestCase):
                 self.assertEqual(real.read_text(encoding="utf-8"), f"[the item](board/{Path(ARCHIVED).as_posix()})\n")
                 self.assertTrue(link.is_symlink())
 
+    def test_a_board_named_through_a_symlink_and_dot_dot_is_the_one_closed(self):  # LB-590
+        with tempfile.TemporaryDirectory() as tmp:
+            beside, there = Path(tmp, "repo"), Path(tmp, "elsewhere")
+            (there / "inner").mkdir(parents=True)
+            decoy, board = make_board(str(beside)), make_board(str(there))
+            (beside / "sub").symlink_to(there / "inner")  # repo/sub/.. is elsewhere/, not repo/
+            given = os.path.join(str(beside), "sub", "..", os.path.basename(board))
+            before = snapshot(decoy)
+            code, _, err = run("done", "--board", given, "--id", ID, "--today", "2026-01-15")
+            self.assertEqual(code, 0, err)
+            self.assertTrue(Path(board, ARCHIVED).is_file())
+            self.assertEqual(snapshot(decoy), before)
+
     def test_a_close_rewrites_the_boards_markdown_files_alone(self):
         with tempfile.TemporaryDirectory() as tmp:
             old = os.path.join("archive", "2026-01", "old.txt")

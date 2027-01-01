@@ -314,9 +314,30 @@ def fs_read(path: str) -> str | None:
         return None
 
 
+def _followed(path: str) -> str:
+    """``path`` as given, unless cancelling an `x/..` of it as text would name another folder (`x` a symlink): then
+    all up to its last `..` is read as the file system reads it."""
+    parts = path.replace(os.sep, "/").split("/")
+    if ".." not in parts:
+        return path
+    cut = len(parts) - parts[::-1].index("..")
+    head = "/".join(parts[:cut])
+    real = os.path.realpath(head)
+    return path if real == os.path.realpath(os.path.normpath(head)) else os.path.join(real, *parts[cut:])
+
+
 def _norm(board: str) -> str:
     """``--board`` as one path: ``docs/user_attention/`` and ``docs/user_attention`` name one board (v3.0)."""
-    return os.path.normpath(board)
+    return os.path.normpath(_followed(board))
+
+
+def _beside(path: str, name: str) -> str:
+    """``name`` in the folder that holds ``path``, no `..` cancelled as text: ``_followed()`` or the file system
+    reads it. A ``path`` that ends in no name (`.`, `..`) has its parent read through `..` (TD-284)."""
+    path = path.rstrip(f"/{os.sep}") or path
+    if os.path.basename(path) in ("", ".", ".."):
+        return os.path.join(path, "..", name)
+    return os.path.join(os.path.dirname(path), name)
 
 
 def board_dir(board: str) -> str:
@@ -667,9 +688,8 @@ def plan_add(board: str, text: str, *, due: str | None = None, context: str | No
 
 
 def _ledger_beside(board_path: str) -> str | None:
-    """``ledger/`` beside the board (its normalised path), when it is a directory: the board's parent read through
-    ``..``, so a board named ``.`` or ``..`` has one (TD-284)."""
-    beside = os.path.normpath(os.path.join(_norm(board_path), "..", "ledger"))
+    """``ledger/`` beside the board (its normalised path), when it is a directory."""
+    beside = _norm(_beside(_norm(board_path), "ledger"))
     return beside if os.path.isdir(beside) else None
 
 

@@ -234,7 +234,7 @@ from . import (
     write_moved_from,
 )
 from . import relink as _relink
-from .board import Plan, _board_files, fs_ls, fs_read, load_v3, write
+from .board import Plan, _beside, _board_files, _followed, _norm, fs_ls, fs_read, load_v3, write
 
 LEDGER_DIR, LEDGER_FILE = "docs/ledger", "docs/technical_debt.md"  # the defaults, relative to the working directory
 ALIASES = ("type", "owner", "kind")  # --type X is --where type=X, and so on
@@ -450,16 +450,6 @@ def _respell_fields(led: Ledger, fields: Sequence[tuple[str, str]]) -> list[tupl
 
 
 # -- links ---------------------------------------------------------------------------------------------
-
-def _followed(path: str) -> str:
-    """``path`` with all up to its last `..` read as the file system reads it: ``abspath()`` cancels `x/..` as text,
-    which through a symlinked `x` names another folder. A path with no `..` is left, its symlinks unread."""
-    parts = path.replace(os.sep, "/").split("/")
-    if ".." not in parts:
-        return path
-    cut = len(parts) - parts[::-1].index("..")
-    return os.path.join(os.path.realpath("/".join(parts[:cut])), *parts[cut:])
-
 
 def relink(text: str, src: str, dst: str, moved: Mapping[str, str] | None = None, *,
            gone: Mapping[str, str] | None = None, targets: Mapping[int, str] | None = None,
@@ -1786,8 +1776,7 @@ def plan_relink(led: Ledger, also: Mapping[str, str], was: str | None = None) ->
     if not also:
         raise Unusable("relink takes the files to rewrite")
     also = _also(also, led)
-    # the directory's parent read through `..`, so a ledger named `.` or `..` has one (TD-284)
-    was = was or os.path.normpath(os.path.join(led.path, "..", os.path.basename(LEDGER_FILE))).replace(os.sep, "/")
+    was = was or _norm(_beside(led.path, os.path.basename(LEDGER_FILE))).replace(os.sep, "/")
     gone = {was: led.path, archive_path(was): _join(led.path, LEDGER_ARCHIVE)}
     rels = [os.path.relpath(p, led.path) for p in led.files]
     targets = _split_targets(led.path, rels)
@@ -2080,7 +2069,7 @@ def _board_needed(led: Ledger, board: str | None, then: str, now: str) -> None:
     if board is None and any(logged.search(led.files[p]) for p, _ in _entry_paths(led)):
         raise Unusable("the move took items from a board: give --board DIR")
     # a board that held no open item left no such line, and its README's lines are still compared
-    beside = os.path.join(os.path.dirname(os.path.normpath(led.path)), os.path.basename(BOARD_DIR))
+    beside = _beside(led.path, os.path.basename(BOARD_DIR))  # not normalised: read under each of then and now
     if board is None and any(os.path.isdir(os.path.join(root, beside)) for root in (then, now)):
         raise Unusable(f"{beside}: the repo has a board: give --board DIR")
 
@@ -2145,6 +2134,8 @@ def plan_put_back(led: Ledger, board: str | None, *, then: str, now: str, commit
         restored = {_path_here(p, places) for p in got["changes"]
                     if os.path.basename(p) not in (LEDGER_README, BOARD_README)}
         _relinked_back(led, board, also, changes, moved, restored)
+    # a symlink stays, and the file it leads to is written: writing the link's path would replace the link
+    changes = {os.path.realpath(p) if t is not None and os.path.islink(p) else p: t for p, t in changes.items()}
     info = {k: got[k] for k in ("differs", "entries", "items")}
     return Plan("take-board", None, changes, info)
 

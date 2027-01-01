@@ -737,6 +737,19 @@ class RelinkFromInside(unittest.TestCase):  # TD-284: --ledger . finds technical
         self.assertEqual(full[1], os.path.join("docs", "technical_debt.md"))
 
 
+class RelinkThroughALink(unittest.TestCase):  # LB-590: no --was, the ledger named through a symlink and `..`
+    def test_the_v1_file_beside_the_ledger_is_found(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            shutil.copytree(RelinkFromInside.BEFORE, tmp, dirs_exist_ok=True)
+            notes = Path(tmp, "notes.md")
+            before = notes.read_text(encoding="utf-8")
+            Path(tmp, "docs", "inner").mkdir()
+            Path(tmp, "sub").symlink_to(os.path.join("docs", "inner"))  # sub/.. is docs/
+            code, _, err = run("relink", str(notes), "--ledger", os.path.join(tmp, "sub", "..", "ledger"))
+            self.assertEqual(code, 0, err)
+            self.assertNotEqual(notes.read_text(encoding="utf-8"), before)
+
+
 class Moves(unittest.TestCase):
     def test_a_successor_in_another_repo_is_resolved_in_process(self):
         e2 = E1.replace("TD-001: The parser", "TD-002: After the parser").replace(
