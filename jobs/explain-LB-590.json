@@ -5,7 +5,7 @@
  "team": "lb-grind",
  "flow": null,
  "stage": null,
- "holder": "ao-ledgerboard-job-explain-lb-590",
+ "holder": null,
  "branch": null,
  "pr": null,
  "entered_at": "2027-01-01T15:48:17Z",
@@ -18,8 +18,18 @@
  "closed_at": null,
  "due": "2027-01-01T15:48:17Z",
  "question": "d0663e2536ebd342",
- "words": null,
- "explained": null,
+ "words": {
+  "about": "The notes board tools can undo a move or close an item. Where a folder in the path is a shortcut, they could change the wrong files and report success. An audit found this, not a user, and it is marked low priority.",
+  "matters": "The repair works for the reported case, but in one rare layout it leaves an outdated link that today's release would update. Another round should cure that. Dropping it keeps the release as it is, where an undo or a close can land in the wrong folder.",
+  "weigh": [
+   "Two earlier fixes each brought a new fault, so another round may not be the last.",
+   "A related fault is recorded only in this pull request, so dropping the repair loses that record unless someone files it again."
+  ],
+  "recommend": "Fix it and review again",
+  "because": "The repair already stops changes landing in the wrong folder, which is worse than the outdated link that remains. Dropping it would throw that away over one narrow fault whose cause is known.",
+  "wait": "Little is lost by waiting: the release keeps its rare fault and the repair stays unmerged. Going ahead also lets the related fault be recorded and worked on."
+ },
+ "explained": "2027-01-01T15:49:11Z",
  "items": [],
  "given_up": null,
  "asked": {
