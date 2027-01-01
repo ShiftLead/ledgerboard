@@ -908,7 +908,8 @@ def _relinked(d: str, changes: Mapping[str, str | None], also: Mapping[str, str]
         files.setdefault(real(p), (p, text))
     out: dict[str, str] = {}
     for name, (p, text) in files.items():
-        key = keys.get(name, p)
+        # through a symlink the file it leads to is written: writing the link's path would replace the link
+        key = keys.get(name) or (name if os.path.islink(p) else p)
         cur = changes.get(key, text)
         if cur is None:  # unreadable: nothing to rewrite
             continue

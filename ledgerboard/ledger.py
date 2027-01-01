@@ -450,13 +450,23 @@ def _respell_fields(led: Ledger, fields: Sequence[tuple[str, str]]) -> list[tupl
 
 # -- links ---------------------------------------------------------------------------------------------
 
+def _followed(path: str) -> str:
+    """``path`` with all up to its last `..` read as the file system reads it: ``abspath()`` cancels `x/..` as text,
+    which through a symlinked `x` names another folder. A path with no `..` is left, its symlinks unread."""
+    parts = path.replace(os.sep, "/").split("/")
+    if ".." not in parts:
+        return path
+    cut = len(parts) - parts[::-1].index("..")
+    return os.path.join(os.path.realpath("/".join(parts[:cut])), *parts[cut:])
+
+
 def relink(text: str, src: str, dst: str, moved: Mapping[str, str] | None = None, *,
            gone: Mapping[str, str] | None = None, targets: Mapping[int, str] | None = None,
            here: str | None = None, warns: list[str] | None = None) -> str:
     """The module's ``relink()`` over absolute paths, so the ledger's paths and ``--also``'s may mix the relative
     and the absolute forms (v4.0: the module holds it, for the board writer's close too)."""
     def a(p: str) -> str:
-        return os.path.abspath(p or ".").replace(os.sep, "/")
+        return os.path.abspath(_followed(p or ".")).replace(os.sep, "/")
     return _relink(text, a(src), a(dst), {a(k): a(v) for k, v in (moved or {}).items()},
                    gone={a(k): a(v) for k, v in (gone or {}).items()},
                    targets={n: a(v) for n, v in (targets or {}).items()}, here=a(here) if here else None, warns=warns)
@@ -2044,9 +2054,11 @@ def _keyed_path(path: str) -> str:
     """One spelling for the paths a put-back builds: else on Windows `os.path.join`'s `\\` and `Ledger.open()`'s `/`
     plan two writes of one file. A `..` stays: cancelled as text after a symlink, it would name another file than the
     one read. Two spellings may still lead to one file, which ``_relinked_back()`` takes as one."""
-    head, *rest = path.replace(os.sep, "/").split("/")
+    path = path.replace(os.sep, "/")
+    head, *rest = path.split("/")
     parts = [head, *(x for x in rest if x not in ("", "."))]
-    return "/".join(parts[1:] if parts[0] == "." and parts[1:] else parts)
+    keyed = "/".join(parts[1:] if parts[0] == "." and parts[1:] else parts)
+    return f"/{keyed}" if path.startswith("//") else keyed  # a Windows network path opens with two
 
 
 def _path_here(path: str, places: Mapping[str, str | None]) -> str:
@@ -2098,7 +2110,9 @@ def _relinked_back(led: Ledger, board: str | None, also: Mapping[str, str], chan
     real = os.path.realpath  # an --also path may lead to a file of the ledger or board by another spelling
     files: dict[str, tuple[str, str | None]] = {}  # by where each leads: the write's spelling first, else as read
     for p, t in [*changes.items(), *others.items()]:
-        files.setdefault(real(p), (p, t))
+        # through a symlink the file it leads to is written: writing the link's path would replace the link
+        where = real(p)
+        files.setdefault(where, (where if p not in changes and os.path.islink(p) else p, t))
     for p, t in files.values():
         cur = changes.get(p, t)
         if cur is None or p in restored:

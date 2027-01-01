@@ -128,7 +128,8 @@ bytes of the file it names.
   included, and every link to the file, in the ledger's other files and in `--also <file>…` (the caller's other
   files, which it found), is pointed at its new path. A title may hold its own closing character escaped by a
   backslash, and a footnote (`[^1]: words`) is no reference definition, its first word left. A URL, an absolute
-  path, a plain anchor and a link in a code span or a fenced block are left, and paths are compared as text: a
+  path, a plain anchor and a link in a code span or a fenced block are left, and paths are compared as text (a
+  `..` in a path the writer is given is first read as the file system reads it, after any symlink, v4.4): a
   link that named no file before names none after. `archive`'s and `reopen`'s `--why` is required and not empty;
   `renumber` takes none.
 

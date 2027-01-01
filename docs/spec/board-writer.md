@@ -50,7 +50,8 @@ they are. Its actions:
   as one write, and point each link to the item in the board's other files and in `--also <file>…`'s at the
   archived file (v4.0, *The board as a directory*). `--also` is a `done`'s or a `decide`'s; a file of the board
   given to it, or one that cannot be read, is a usage fault (exit 2), and a file the decide lift writes takes both
-  changes, however `--also` spells its path; `reply` takes its `--by` from the caller;
+  changes, however `--also` spells its path. Two `--also` paths that lead to one file are written once (v4.4): one
+  named through a symlink is written where the symlink leads, and the symlink stays; `reply` takes its `--by` from the caller;
 - **an offered answer** (v4.0) — `decide`, on an item that has `Answers:`, refuses an answer that is neither one of
   its offered labels, compared as `Lifts:` are (whitespace collapsed, in any case), nor a fill of an offered form
   (*Edits*): `'<answer>' is none of the item's answers (<label> | …): give one of them, or pass --own-words when
