@@ -2,16 +2,16 @@
  "id": "explain-LB-590",
  "seat": "explainer",
  "object": "LB-590",
- "team": null,
+ "team": "lb-grind",
  "flow": null,
  "stage": null,
- "holder": null,
+ "holder": "ao-ledgerboard-job-explain-lb-590",
  "branch": null,
  "pr": null,
  "entered_at": "2027-01-01T15:48:17Z",
  "counts": {},
  "moves": 0,
- "offers": 0,
+ "offers": 1,
  "waits": null,
  "verdicts": {},
  "history": [],
@@ -21,5 +21,24 @@
  "words": null,
  "explained": null,
  "items": [],
- "given_up": null
+ "given_up": null,
+ "asked": {
+  "ask": "Should a session fix one more fault in this nearly finished repair, after reviews have sent it back more times than the limit allows?",
+  "answers": [
+   "Fix it and review again \u2014 a session corrects the one remaining fault and adds tests for it, then another session reviews the change before it merges.",
+   "Drop the repair \u2014 a session archives the entry and nothing merges; the original fault stays, and it needs a rare folder layout to appear; its open pull request is closed too",
+   "Not yet \u2014 nobody works on it, and you are asked again in 30 days.",
+   "Something else: <what> \u2014 a session takes your words back to the stage that asked"
+  ],
+  "recommend": "Fix it and review again",
+  "because": "The reported fault is already fixed and tested, and what remains is one cause in two places with a clear remedy.",
+  "context": "Read at 8d6a2eb4. 1. build-changing: an --also file that is a symlink silently keeps its stale link when the path to it also passes through a symlinked directory; main (b7bfc4bd) rewrites it, so this is a regression that exits 0. Places: ledgerboard/board.py `_relinked()` (`key = keys.get(name) or (name if os.path.islink(p) else p)`) and ledgerboard/ledger.py `_relinked_back()` (`where if p not in changes and os.path.islink(p) else p`). Both take realpath() as the file's path and give its dirname to relink(), which compares paths as text with the moved paths; those are still spelled through the symlinked directory, so nothing matches and the file is left out of the write. Reproduced with alias -> real, real/CLAUDE.md -> AGENTS.md, AGENTS.md linking to the item: (a) `done --board alias/board --id <id> --also alias/CLAUDE.md`, relative and absolute: exit 0, link not rewritten in either file; on main CLAUDE.md is rewritten, though the symlink is replaced. (b) `take-board --put-back --ledger alias/ledger --board alias/user_attention --also alias/CLAUDE.md`, then/ and now/ holding alias/: exit 0, link not put back; on main it is. With no symlinked directory, or with --also naming a plain file, both are right. It also makes the new sentences in board-writer.md and moving.md (\"one named through a symlink is written where the symlink leads\") false for this case. Fix: compare in one form, e.g. write to the real path but work out the links from the path as given, or resolve the moved paths too; add a test of each writer with a symlinked parent directory. Checked and right: the entry's Done when is met; the new symlink tests fail on main's code; the put-back, board-writer, ledger-writer and boundary tests pass at the head, the first two also under LC_ALL=C; cadence/precheck is success; LB-594 is older than this change and fairly filed apart.",
+  "pr": 1038,
+  "title": "Putting a moved board back can write to the wrong folder and report success",
+  "parent": null,
+  "parent_title": null,
+  "design_pr": null,
+  "waiting": [],
+  "given": []
+ }
 }
