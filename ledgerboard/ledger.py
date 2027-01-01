@@ -2041,8 +2041,11 @@ def _tree_at(root: str, ledger: str, board: str | None) -> dict[str, str]:
 
 
 def _keyed_path(path: str) -> str:
-    """One file, one key: else on Windows `os.path.join`'s `\\` and `Ledger.open()`'s `/` plan two writes of it."""
-    return os.path.normpath(path).replace(os.sep, "/")
+    """One file, one key: else on Windows `os.path.join`'s `\\` and `Ledger.open()`'s `/` plan two writes of it.
+    A `..` stays: cancelled as text after a symlink, it would name another file than the one read."""
+    head, *rest = path.replace(os.sep, "/").split("/")
+    parts = [head, *(x for x in rest if x not in ("", "."))]
+    return "/".join(parts[1:] if parts[0] == "." and parts[1:] else parts)
 
 
 def _path_here(path: str, places: Mapping[str, str | None]) -> str:

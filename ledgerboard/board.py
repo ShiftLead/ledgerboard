@@ -183,7 +183,7 @@ def read(path: str, missing_ok: bool = False) -> str:
 def _make_dirs(d: str, made: list[str]) -> None:
     """Make `d` and each directory above it that is missing, each added to `made` as it is made."""
     missing = []
-    while not os.path.isdir(d):
+    while d and not os.path.isdir(d):  # a relative path's parents end at ""
         missing.append(d)
         d = os.path.dirname(d)
     for m in reversed(missing):
@@ -207,8 +207,11 @@ def _stage(changes: Mapping[str, str | None], temps: list[tuple[str, str]], made
     for path, text in changes.items():
         if text is None:
             continue
-        _make_dirs(os.path.dirname(os.path.abspath(path)), made)
-        fd, tmp = tempfile.mkstemp(prefix=".ledgerboard-", dir=os.path.dirname(os.path.abspath(path)))
+        # not abspath(), which cancels `x/..` as text, and so does mkstemp() to its dir (3.12): through a symlink
+        # that names another directory than path's
+        beside = os.path.dirname(path) or "."
+        _make_dirs(beside, made)
+        fd, tmp = tempfile.mkstemp(prefix=".ledgerboard-", dir=os.path.realpath(beside))
         temps.append((path, tmp))
         with os.fdopen(fd, "w", encoding="utf-8", errors="surrogateescape", newline="") as f:
             f.write(text)

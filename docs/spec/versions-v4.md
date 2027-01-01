@@ -604,3 +604,8 @@ sentence. An `Ask`, a `Step` and a `Last step` with an empty line now have no va
 opens a comment that closes further down among them, and `gate-no-sentence` names a gated entry with no sentence
 beside its `field-lines`. A writer that gives a gate to such an entry is refused. An entry already written so is
 now flagged: write the words on the lead's line.
+
+**v4.4 writes the files a path names through a symlink** (LB-590; *Moving a repo*): `take-board --put-back` shortened
+each path it wrote as text, so `x/..` was cancelled where `x` is a symlink: it read one folder, wrote another and
+exited 0. It now keeps each `..`. Every writer also stages its temporary file, and makes a missing directory, where the
+path leads rather than where its text does. No reading changes.

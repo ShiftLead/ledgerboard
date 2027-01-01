@@ -477,6 +477,36 @@ class PutBack(Repo):
         self.assertEqual(self.read("ledger/archive/TD-001.md"), now["ledger/archive/TD-001.md"])
         self.assertFalse((self.work / "ledger/TD-001.md").exists())
 
+    def test_a_put_back_through_a_symlink_writes_the_files_it_read(self):  # LB-590
+        head = self.move(self.THEN, "TD-011")
+        name = "user_attention/2026-01-06-00000002.md"
+        now = {**self.THEN, name: self.THEN[name] + "\n**Log:**\n- 2026-01-10: Pat: It ran.\n"}
+        repo = self.tmp / "repo"
+        lay(repo, rebased(self.THEN, head, now))
+        # repo/sub/.. is elsewhere/, whose ledger and board are the repo's by two more links
+        inner = self.tmp / "elsewhere/inner"
+        inner.mkdir(parents=True)
+        (repo / "sub").symlink_to(inner)
+        for d in ("ledger", "user_attention"):
+            shutil.move(repo / d, inner.parent / d)
+        for side, tree in (("then", self.THEN), ("now", now)):
+            lay(self.tmp / side, tree)
+            (self.tmp / side / "sub").mkdir()
+        os.chdir(repo)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            code = ledger.main(["take-board", "--put-back", "--ledger", "sub/../ledger", "--board",
+                                "sub/../user_attention", "--then", str(self.tmp / "then"), "--now",
+                                str(self.tmp / "now"), "--moved-from", NEW, "--today", "2026-01-15"])
+        self.assertEqual(code, 0, out.getvalue())
+        after = files(inner.parent)
+        self.assertNotIn("ledger/TD-011.md", after)
+        self.assertEqual(after["ledger/TD-001.md"], self.THEN["ledger/TD-001.md"])
+        self.assertIn(f"Moved from: {NEW}", after["ledger/README.md"])
+        self.assertEqual(after[name], now[name])
+        self.assertEqual([p for p in after if p.startswith("user_attention/archive/")], [])
+        self.assertEqual(sorted(p.name for p in repo.iterdir()), ["sub"])  # nothing written beside the link
+
     def test_no_file_is_planned_twice_where_paths_are_windows_ones(self):  # TD-565
         then = {**self.THEN, "docs/notes.md": "See [the export](../ledger/TD-001.md).\n"}
         self.move(then, "TD-011")
