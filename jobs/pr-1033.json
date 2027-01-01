@@ -6,21 +6,26 @@
  "team": "lb-grind",
  "flow": null,
  "stage": "protected-read",
- "holder": "ao-ledgerboard-protected-read-job-pr-1033",
+ "holder": null,
  "branch": "audit-lb-grind-code-audit",
  "pr": 1033,
- "entered_at": "2027-01-01T13:12:50Z",
+ "entered_at": "2027-01-01T13:15:33Z",
  "counts": {
   "build:work-pushed": 1,
   "review:ship": 1
  },
  "moves": 2,
- "offers": 1,
- "waits": null,
+ "offers": 0,
+ "waits": "merging",
  "verdicts": {
   "review": {
    "head": "b06a384dc43e2113b760b6b4deb37e6d9812a3ba",
    "stage": "review",
+   "outcome": "ship"
+  },
+  "protected-read": {
+   "head": "b06a384dc43e2113b760b6b4deb37e6d9812a3ba",
+   "stage": "protected-read",
    "outcome": "ship"
   }
  },
@@ -42,7 +47,21 @@
    "to": "protected-read",
    "head": "b06a384dc43e2113b760b6b4deb37e6d9812a3ba",
    "at": "2027-01-01T13:12:50Z"
+  },
+  {
+   "from": "protected-read",
+   "outcome": "ship",
+   "reason": "Read at b06a384dc43e2113b760b6b4deb37e6d9812a3ba. minor: LB-591's Fix says each copy calls the one helper, but _verdict_dates() (ledgerboard/__init__.py:12067) requires a commit count, which person_pr_verdict() (ledgerboard/ledger.py:2558-2561) does not have; the builder has to split out the date half first. Checked: LB-590 reproduced at the head (exit 0, three files written under repo/, the real ones unchanged) and not at the commit before #983; its proposed fix, tried in a scratch copy, writes the right files and passes tests.test_put_back and all 636 fixtures. LB-591's line ranges, duplicates, four unread parameters and their causes (#982, #985) hold.",
+   "by": "ao-ledgerboard-protected-read-job-pr-1033",
+   "to": "merge",
+   "head": "b06a384dc43e2113b760b6b4deb37e6d9812a3ba",
+   "at": "2027-01-01T13:15:33Z"
   }
  ],
- "closed_at": null
+ "closed_at": null,
+ "merging": {
+  "head": "b06a384dc43e2113b760b6b4deb37e6d9812a3ba",
+  "stage": "protected-read",
+  "outcome": "ship"
+ }
 }
