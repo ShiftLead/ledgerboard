@@ -507,6 +507,18 @@ class PutBack(Repo):
         self.assertEqual([p for p in after if p.startswith("user_attention/archive/")], [])
         self.assertEqual(sorted(p.name for p in repo.iterdir()), ["sub"])  # nothing written beside the link
 
+    def test_an_also_file_that_is_the_boards_by_another_path_is_written_once(self):  # LB-590
+        readme = "user_attention/README.md"
+        linked = "\nSee [the item](2026-01-06-00000002.md).\n"
+        then = {**self.THEN, readme: self.THEN[readme] + linked, "x/notes.md": "x is a folder, no link\n"}
+        head = self.move(then, "TD-011")
+        now = {**then, readme: then[readme].replace("People: Pat", "People: Pat, Sam")}
+        self.assertNotEqual(now[readme], then[readme])
+        # the conflict in the README settled as the branch has it, so the put-back writes the board's People: line there
+        self.put_back(then, head, now, settled=[readme], also=[f"x/../{readme}"])
+        self.assertIn("People: Pat, Sam", self.read(readme))
+        self.assertIn("(2026-01-06-00000002.md)", self.read(readme))
+
     def test_no_file_is_planned_twice_where_paths_are_windows_ones(self):  # TD-565
         then = {**self.THEN, "docs/notes.md": "See [the export](../ledger/TD-001.md).\n"}
         self.move(then, "TD-011")

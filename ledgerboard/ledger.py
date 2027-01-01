@@ -2041,8 +2041,9 @@ def _tree_at(root: str, ledger: str, board: str | None) -> dict[str, str]:
 
 
 def _keyed_path(path: str) -> str:
-    """One file, one key: else on Windows `os.path.join`'s `\\` and `Ledger.open()`'s `/` plan two writes of it.
-    A `..` stays: cancelled as text after a symlink, it would name another file than the one read."""
+    """One spelling for the paths a put-back builds: else on Windows `os.path.join`'s `\\` and `Ledger.open()`'s `/`
+    plan two writes of one file. A `..` stays: cancelled as text after a symlink, it would name another file than the
+    one read. Two spellings may still lead to one file, which ``_relinked_back()`` takes as one."""
     head, *rest = path.replace(os.sep, "/").split("/")
     parts = [head, *(x for x in rest if x not in ("", "."))]
     return "/".join(parts[1:] if parts[0] == "." and parts[1:] else parts)
@@ -2094,7 +2095,11 @@ def _relinked_back(led: Ledger, board: str | None, also: Mapping[str, str], chan
     if board is not None:
         others.update({_keyed_path(p): _read_raw(p) for p in _board_files(board)})
     others.update({_keyed_path(p): t for p, t in also.items()})
-    for p, t in {**others, **changes}.items():
+    real = os.path.realpath  # an --also path may lead to a file of the ledger or board by another spelling
+    files: dict[str, tuple[str, str | None]] = {}  # by where each leads: the write's spelling first, else as read
+    for p, t in [*changes.items(), *others.items()]:
+        files.setdefault(real(p), (p, t))
+    for p, t in files.values():
         cur = changes.get(p, t)
         if cur is None or p in restored:
             continue

@@ -608,4 +608,5 @@ now flagged: write the words on the lead's line.
 **v4.4 writes the files a path names through a symlink** (LB-590; *Moving a repo*): `take-board --put-back` shortened
 each path it wrote as text, so `x/..` was cancelled where `x` is a symlink: it read one folder, wrote another and
 exited 0. It now keeps each `..`. Every writer also stages its temporary file, and makes a missing directory, where the
-path leads rather than where its text does. No reading changes.
+path leads rather than where its text does. An `--also` path that leads to a file of the ledger or board, however
+it is spelled, is not written a second time by a put-back. No reading changes.
