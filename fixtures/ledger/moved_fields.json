@@ -1,0 +1,224 @@
+{
+ "blocked": [
+  "TD-001",
+  "TD-002",
+  "TD-003",
+  "TD-004",
+  "TD-005"
+ ],
+ "check": [
+  {
+   "field": "blocked by",
+   "id": "TD-003",
+   "kind": "gate-no-sentence",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-003: step (pat) and the entry has no **Step:** and no **Last step:** — write one, the step in one sentence"
+  },
+  {
+   "field": "blocked by",
+   "id": "TD-004",
+   "kind": "gate-no-sentence",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-004: step (pat) and the entry has no **Step:** and no **Last step:** — write one, the step in one sentence"
+  },
+  {
+   "field": "step",
+   "id": "TD-001",
+   "kind": "field-lines",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-001: the 1st `**step:**` section runs past its lead's line (field-lines): a Step is one line, `**Step:** <the step>` — write the step there as one sentence, and move the rest under a `**Context:**` section after it"
+  },
+  {
+   "field": "last step",
+   "id": "TD-002",
+   "kind": "field-lines",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-002: the 1st `**last step:**` section runs past its lead's line (field-lines): a Last step is one line, `**Last step:** <the step>` — write the step there as one sentence, and move the rest under a `**Context:**` section after it"
+  },
+  {
+   "field": "step",
+   "id": "TD-003",
+   "kind": "field-lines",
+   "level": "info",
+   "standing": false,
+   "text": "ℹ TD-003: the 1st `**step:**` section has no step on its lead's line (field-lines): a Step is one line, `**Step:** <the step>` — write the step there as one sentence, and move the rest under a `**Context:**` section after it"
+  }
+ ],
+ "check_since_empty": [
+  {
+   "field": "blocked by",
+   "id": "TD-003",
+   "kind": "gate-no-sentence",
+   "level": "error",
+   "standing": false,
+   "text": "⚠ TD-003: step (pat) and the entry has no **Step:** and no **Last step:** — write one, the step in one sentence"
+  },
+  {
+   "field": "blocked by",
+   "id": "TD-004",
+   "kind": "gate-no-sentence",
+   "level": "error",
+   "standing": false,
+   "text": "⚠ TD-004: step (pat) and the entry has no **Step:** and no **Last step:** — write one, the step in one sentence"
+  },
+  {
+   "field": "step",
+   "id": "TD-001",
+   "kind": "field-lines",
+   "level": "error",
+   "standing": false,
+   "text": "⚠ TD-001: the 1st `**step:**` section runs past its lead's line (field-lines): a Step is one line, `**Step:** <the step>` — write the step there as one sentence, and move the rest under a `**Context:**` section after it"
+  },
+  {
+   "field": "last step",
+   "id": "TD-002",
+   "kind": "field-lines",
+   "level": "error",
+   "standing": false,
+   "text": "⚠ TD-002: the 1st `**last step:**` section runs past its lead's line (field-lines): a Last step is one line, `**Last step:** <the step>` — write the step there as one sentence, and move the rest under a `**Context:**` section after it"
+  },
+  {
+   "field": "step",
+   "id": "TD-003",
+   "kind": "field-lines",
+   "level": "error",
+   "standing": false,
+   "text": "⚠ TD-003: the 1st `**step:**` section has no step on its lead's line (field-lines): a Step is one line, `**Step:** <the step>` — write the step there as one sentence, and move the rest under a `**Context:**` section after it"
+  }
+ ],
+ "declared": {},
+ "entries": [
+  {
+   "blocked_by": [
+    "step (pat)"
+   ],
+   "card_key": "3|0|000001",
+   "cross_repo": [],
+   "fields": {
+    "added": "2026-01-02",
+    "blocked by": "step (pat)",
+    "priority": "Low",
+    "status": "Open"
+   },
+   "id": "TD-001",
+   "key": "3|0|000001",
+   "part_of": null,
+   "parts_gates": {},
+   "parts_open": [],
+   "pickable": false,
+   "priority": "Low",
+   "title": "A step that runs onto a second line",
+   "type": "debt"
+  },
+  {
+   "blocked_by": [
+    "step (pat)"
+   ],
+   "card_key": "3|0|000002",
+   "cross_repo": [],
+   "fields": {
+    "added": "2026-01-02",
+    "blocked by": "step (pat)",
+    "priority": "Low",
+    "status": "Open"
+   },
+   "id": "TD-002",
+   "key": "3|0|000002",
+   "part_of": null,
+   "parts_gates": {},
+   "parts_open": [],
+   "pickable": false,
+   "priority": "Low",
+   "title": "A last step with a later paragraph",
+   "type": "debt"
+  },
+  {
+   "blocked_by": [
+    "step (pat)"
+   ],
+   "card_key": "3|0|000003",
+   "cross_repo": [],
+   "fields": {
+    "added": "2026-01-02",
+    "blocked by": "step (pat)",
+    "priority": "Low",
+    "status": "Open"
+   },
+   "id": "TD-003",
+   "key": "3|0|000003",
+   "part_of": null,
+   "parts_gates": {},
+   "parts_open": [],
+   "pickable": false,
+   "priority": "Low",
+   "title": "A step whose words start on the second line",
+   "type": "debt"
+  },
+  {
+   "blocked_by": [
+    "step (pat)"
+   ],
+   "card_key": "3|0|000004",
+   "cross_repo": [],
+   "fields": {
+    "added": "2026-01-02",
+    "blocked by": "step (pat)",
+    "priority": "Low",
+    "status": "Open"
+   },
+   "id": "TD-004",
+   "key": "3|0|000004",
+   "part_of": null,
+   "parts_gates": {},
+   "parts_open": [],
+   "pickable": false,
+   "priority": "Low",
+   "title": "A step with no words",
+   "type": "debt"
+  },
+  {
+   "blocked_by": [
+    "step (pat)"
+   ],
+   "card_key": "3|0|000005",
+   "cross_repo": [],
+   "fields": {
+    "added": "2026-01-02",
+    "blocked by": "step (pat)",
+    "priority": "Low",
+    "status": "Open"
+   },
+   "id": "TD-005",
+   "key": "3|0|000005",
+   "part_of": null,
+   "parts_gates": {},
+   "parts_open": [],
+   "pickable": false,
+   "priority": "Low",
+   "title": "A step on its line, the rest under Context",
+   "type": "debt"
+  }
+ ],
+ "flags": [
+  {
+   "field": "blocked by",
+   "id": "TD-003",
+   "kind": "gate-no-sentence",
+   "level": "info",
+   "text": "ℹ TD-003: step (pat) and the entry has no **Step:** and no **Last step:** — write one, the step in one sentence"
+  },
+  {
+   "field": "blocked by",
+   "id": "TD-004",
+   "kind": "gate-no-sentence",
+   "level": "info",
+   "text": "ℹ TD-004: step (pat) and the entry has no **Step:** and no **Last step:** — write one, the step in one sentence"
+  }
+ ],
+ "pickable": [],
+ "rows": []
+}

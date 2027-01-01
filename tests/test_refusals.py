@@ -297,9 +297,11 @@ class SuccessorLoop(Case):
         signal.alarm(10)
         self.assertEqual(self.successor(self.ledger(TD_1="—", TD_2="TD-1", TD_3="TD-4", TD_4="TD-3")), "TD-3")
 
-    def test_the_walk_does_not_go_on_through_the_archived_entry(self):
-        # XY is no prefix of this ledger, so XY-1 makes TD-3 no dependent of TD-1; the walk still reads its number
-        self.assertEqual(self.successor(self.ledger(TD_1="TD-2", TD_2="TD-1", TD_3="XY-1")), "TD-3")
+    def test_an_unlisted_id_names_nothing_to_the_walk(self):
+        # XY is no prefix of this ledger, so XY-2 is not TD-2, which waits on TD-1: at the successor and past it
+        for blockers in ({"TD_3": "XY-2"}, {"TD_3": "TD-4", "TD_4": "XY-2"}):
+            with self.subTest(blockers=blockers):
+                self.assertEqual(self.successor(self.ledger(TD_1="—", TD_2="TD-1", **blockers)), "TD-3")
 
 
 class Subjects(Case):

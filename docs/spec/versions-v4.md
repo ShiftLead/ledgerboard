@@ -569,3 +569,38 @@ the one label `keep \| drop` was written in a Context as two answers. No reading
 `new`, `edit` and the writers of a question's and a step's sections wrote the text's first line beside the label,
 where Markdown opens none of the three, and a code block there was refused or left an entry that took no `note`.
 No reading changes, and an entry already written keeps its shape until that section is written again.
+
+**v4.3 says why a superseded blocker's chain could not be read** (TD-566; *Superseded and dropped*): where the chain
+ends at another repo's entry and the resolver says why it cannot answer for it, the flag gives that cause and asks for
+the dependent to be decided only if it cannot be cured, where v4.2 asked for a decision and gave no cause, and
+`archive_plan()`'s refusal of such a successor gives the cause too. The flag's kind, level and block are unchanged.
+
+**v4.3 holds `respace()`'s fixed keys given one at a time** (TD-568; *The rank*): `fixed` passed as a generator was
+used up by the check of its keys, so v4.2 could rewrite a line's key across one it was told to hold. No reading
+changes. A rank file already respaced is not changed.
+
+**v4.3 reads an archived file in a put-back on Windows** (TD-561; *Moving a repo*): `take-board --put-back` keyed the
+files of the two commits it is given with `\`, so it read an entry archived since the move as gone, and missed
+archived board items. No reading changes.
+
+**v4.3 plans one write of each file in a put-back on Windows** (TD-565; *Moving a repo*): `take-board --put-back`
+named a file it wrote with `\` and the same file it read with `/`, so where it rewrote links it could plan a second
+write of a restored file, from the text the file had before. No reading changes.
+
+**v4.4 walks no unlisted id for a supersede's loop** (LB-586; *Archiving rewires*): `archive_plan()` read every id of
+a `Blocked by` by its number, one with a prefix the ledger does not list among them, so it could refuse a successor
+for a loop that does not exist. It now walks the listed prefixes alone, as `dependents()` reads them.
+
+**v4.4 flags a step that runs past its line** (LB-589; *The body's shape*): in a moved ledger a `Step` or a `Last step`
+with text past its lead's line is `field-lines`, as an `Ask` is, where `check()` passed it and the person was shown
+its first line alone. Counted as the other body flags are, so one the ledger has stands and the writer refuses a new
+one. `migrate-body` does not rewrite it. No reading changes. `body_problems()` takes `moved` for such an entry. A
+ledger below `Ledgerboard: 4` reads as before, its Step being prose.
+
+**v4.4 reads no sentence from below an empty line** (LB-592; *A moved ledger*): a data field's value is what stands
+on its lead's line, and `person_gate()`, `person_needs()` and `gate-no-sentence` took the first words below a line
+that held nothing, so the person was shown part of a line as their whole step, and no flag said the gate had no
+sentence. An `Ask`, a `Step` and a `Last step` with an empty line now have no value, one whose line
+opens a comment that closes further down among them, and `gate-no-sentence` names a gated entry with no sentence
+beside its `field-lines`. A writer that gives a gate to such an entry is refused. An entry already written so is
+now flagged: write the words on the lead's line.

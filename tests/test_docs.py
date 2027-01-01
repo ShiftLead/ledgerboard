@@ -69,6 +69,14 @@ class NextIdPage(unittest.TestCase):
         self.assertEqual({n for n in named if not hasattr(ledgerboard, n)}, set())
 
 
+class LogPrefixes(unittest.TestCase):
+    def test_the_reserved_bullet_names_each_prefix_note_refuses(self):
+        page = (ROOT / "docs" / "spec" / "entries-and-edits.md").read_text(encoding="utf-8")
+        bullet = " ".join(page.split("**The writer prefixes are reserved:**")[1].split("\n- ")[0].split())
+        prefixes = ledgerboard.LOG_PREFIXES + ledgerboard.LOG_MOVED_PREFIXES
+        self.assertEqual([x for x in prefixes if f"`{x}`" not in bullet], [])
+
+
 class FrontPage(unittest.TestCase):
     def test_the_boundary_is_stated_with_its_exceptions(self):
         readme = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split())

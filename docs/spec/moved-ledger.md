@@ -12,7 +12,7 @@ below that belongs to "the gate" is that one's. When the gate goes, its header f
 stay, as the record of what was asked, read by nothing until the next gate's writer replaces them.
 
 **What a step says.** Exactly one of `**Step:**` and `**Last step:**`, each a data field: the lead's line alone, the
-step in one sentence. After a **Step** the entry goes on; after a **Last step** nothing is left of it. A step is done,
+step in one sentence (v4.4: text past that line is `field-lines`, *The body's shape*). After a **Step** the entry goes on; after a **Last step** nothing is left of it. A step is done,
 or it is a **look**: the entry's `**Answers:**` are `Works | Not right: <what>` (consequences aside) and its
 `**Lifts:**` is `Works`. A step has no other answers: `check()` names one that does, `answers-unusable`.
 
@@ -45,7 +45,9 @@ reads none and flags none; a move carries them over by name (*Moving a repo*), w
 - `asked again: <gate>`;
 - `gate applied: <gate> — by <session>; [covered by TD-n; ]<why>`;
 - `gate found done: step (<person>) — by <session>; <why>`;
-- `sent back to design — by <who>[; <words>]`, `<who>` any words but a `;`;
+- `sent back to design — by <who>[; <words>][; open pull request #<n>]`, `<who>` any words but a `;`; the last part
+  is the entry's open pull request (*Closing by hand and sending back to design*), and `log_line()` gives it as part
+  of the words;
 - `check filed: <gate> — by <who>; TD-m`, the gate an `until` or an `event`: the entry the gate sweep filed about
   it (*A moved ledger's sweep*). A renumber of TD-m rewrites it;
 - `gate added`, `gate lifted`'s answer shape and `kept waiting` take a `step` as they take a `decision`, and a
@@ -69,7 +71,10 @@ edit changed:
   so a repo's name in the brackets is caught;
 - `gate-no-sentence`: a person's gate with no sentence — a `decision` with no Ask (in this ledger in the place of
   `ask-missing`) that no `**Covers:**` names, or a `step` with no `**Step:**` and no `**Last step:**`, or more than
-  one. An edit to the parent's text counts as an edit to the part's flag, since a `Covers` may be what it dropped;
+  one. An edit to the parent's text counts as an edit to the part's flag, since a `Covers` may be what it dropped.
+  The sentence is what stands on the lead's line (v4.4): one that holds nothing is none, whatever stands below
+  it. Where words do stand below, `field-lines` names the entry too (*The body's shape*), and both are kept: one
+  says the person has nothing to be shown, the other what to move;
 - `owner-no-step` (ℹ alone): an entry whose `Owner` is `person` or a name of `People:` and which carries no gate,
   since an owner holds nothing: say what the step is.
 

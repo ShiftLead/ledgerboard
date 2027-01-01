@@ -1847,7 +1847,7 @@ def plan_migrate_body(led: Ledger, ids: Sequence[str] = (), *, takes: Sequence[t
                       today: str | None = None, moved_from_commit: str | None = None,
                       board: str | None = None) -> Plan:
     """Each entry named (else every one, open and archived) rewritten so ``check()`` flags none of the body's four
-    kinds (``migrate_body()``, v3.3, SPEC *The ledger writer*), in canonical form; an entry it refuses is reported
+    kinds, but for a Step's ``field-lines`` (``migrate_body()``, v3.3, SPEC *The ledger writer*), in canonical form; an entry it refuses is reported
     with why and left alone, and one with no declared rewrite is already migrated, left as it is. In a ledger that
     declares 4 (v4.0, SPEC *Moving a repo*) an open entry also has two people's gates parted (``part_gates()``, its
     new entries under ``takes``, in order) and a *Not yet* already given written as ``Asks again``. No ``gate()``
@@ -2784,8 +2784,8 @@ def _common(ap: argparse.ArgumentParser, write_cmd: bool) -> None:
 
 _WRITE_HELP = {
     "fmt": "write each entry of a v2 ledger in canonical form",
-    "migrate-body": "rewrite each entry of a v2 ledger so check() flags no lead-form, glued-lead or field-lines "
-                    "(v3.3)",
+    "migrate-body": "rewrite each entry of a v2 ledger so check() flags no lead-form, glued-lead or Ask "
+                    "field-lines (v3.3)",
     "take-board": "move a board's open items onto the ledger's entries, once, as the repo moves (a moved ledger)",
     "new": "file a new entry in a v2 ledger, in canonical form, under an id the caller took",
     "set": "set an open entry's header fields (an empty value removes one; a lift or a reassign keeps the "
