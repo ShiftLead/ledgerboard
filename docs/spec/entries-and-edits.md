@@ -107,6 +107,11 @@ them. An entry `canonical()` refuses is not read for it. `check()` reads the Log
   tokens of `[A-Za-z0-9_.@/-]+`. A gate is `decision (<person>)`, `until YYYY-MM-DD` or `event
   (<name>)`, with `<name>` of `[a-z0-9-]+`. An id is `TD-n` or `<repo>#TD-n`. A quoted label or words
   run from the opening `"` to the line's **last** `"`, so they may hold quotes.
+  - (v4.4) **A note** is the person's own words beside an answer: `; note "<words>"` right after the answer's closing
+    quote, on a `gate lifted` answer line, a `kept waiting` line (before `; asks again <date>`) or an `answered` line.
+    An answer with a note ends at the line's first `"; note "`, and the note runs on to the last quote, so it may hold
+    anything one line holds. `log_line()` gives it as `note`, apart from `label`, and gives no `note` for a line with
+    none. No writer of a quoted answer in a moved ledger takes words that hold `"; note "`.
   - `filed by <who>, session <s>[, while <id>]: "<words>"`. `while` names the entry being worked on
     when this one was found; it never affects pickability.
   - `gate added: <gate>`.

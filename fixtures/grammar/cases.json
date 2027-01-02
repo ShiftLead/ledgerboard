@@ -445,7 +445,7 @@
         "**Event (ships):** the vendor ships.\ncheck: file-contains a b.md \"\"",
         "**Event (ships):** the vendor ships.\ncheck: file-contains a b.md \"x\" \"y\" z",
         "**Event (ships):** the vendor ships.\ncheck: file-contains a b.md \"x\u0001y\"",
-        "**Event (ships):** the vendor ships.\ncheck: file-contains a b.md \"x\u0085y\""
+        "**Event (ships):** the vendor ships.\ncheck: file-contains a b.md \"xy\""
       ]
     },
     "commit": {
@@ -1016,6 +1016,32 @@
       ],
       "refuse": [
         "- 2026-01-05: sent back to design — by "
+      ]
+    },
+    "answer-words": {
+      "accept": [
+        "- 2026-01-05: answered: decision (pat) — by pat; answer \"use the \"old\" one\""
+      ],
+      "refuse": [
+        "- 2026-01-05: answered: decision (pat) — by pat; answer Go"
+      ]
+    },
+    "note-mark": {
+      "accept": [
+        "- 2026-01-05: answered: decision (pat) — by pat; answer \"Wait\"; note \"on \"Fridays\"\""
+      ],
+      "refuse": [
+        "- 2026-01-05: answered: decision (pat) — by pat; answer \"Wait\"; note Fridays"
+      ]
+    },
+    "answer-note": {
+      "accept": [
+        "- 2026-01-05: gate lifted: decision (pat) — by pat; answer \"Go\"; note \"after the demo\"",
+        "- 2026-01-05: kept waiting: decision (pat) — by pat; answer \"Not yet\"; note \"next week\"; asks again 2026-02-01"
+      ],
+      "refuse": [
+        "- 2026-01-05: answered: decision (pat) — by pat; answer \"Wait\"; note \"open",
+        "- 2026-01-05: answered: decision (pat) — by pat; answer \"Wait\"; note \"done\"; and more"
       ]
     }
   },

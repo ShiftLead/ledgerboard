@@ -80,6 +80,16 @@ class Moved(unittest.TestCase):
                 self.assertNotIn("Asks again", got)
                 Path("user_attention/archive/2026-01/2026-01-05-00000001.md").unlink()
 
+    def test_an_answer_that_would_read_as_a_note_is_refused_and_nothing_is_written(self):
+        """A moved ledger quotes an item's answer, and its Log would end it at `"; note "`."""
+        argv = self.lay("decision_waiting_only",
+                        (self.ITEM, self.DECIDED, '**Decided:** 2026-01-06 by Pat — a"; note "b\n'))
+        before = self.files()
+        code, out = self.run_writer(*argv)
+        self.assertNotEqual(code, 0, out)
+        self.assertIn("start of a note", json.dumps(out))
+        self.assertEqual(self.files(), before)
+
     def test_a_not_yet_thirty_days_old_asks_again_no_longer(self):
         for today, again in (("2026-02-04", True), ("2026-02-05", False)):
             with self.subTest(today):

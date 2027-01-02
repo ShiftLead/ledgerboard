@@ -293,7 +293,10 @@ log-words         ::= log-filed | log-gate-added | log-lift-answer | log-lift-ov
 log-filed         ::= "filed by " log-token ", session " log-token ( ", while " entry-id )? ': "' char* '"'
 log-gate-added    ::= "gate added: " gate-moved
 log-lift-answer   ::= "gate lifted: " ( person-gate | "event (" event-name ")" ) " — by " log-token ( " for " log-token " (" log-token ")" )? '; answer "'
-                      char* '"' lift-suffix?
+                      answer-words '"' answer-note? lift-suffix?
+answer-words      ::= char* - ( char* note-mark char* )
+note-mark         ::= '"; note "'
+answer-note       ::= '; note "' char* '"'
 lift-gate         ::= "decision (" person ")" | "event (" event-name ")"
 lift-suffix       ::= "; board " repo | "; no board item" | "; shared board item left open"
 lift-subject      ::= log-token ": lift decision (" person ") on " [A-Z] [A-Z] [A-Z]? [A-Z]? [A-Z]? [A-Z]? "-" digit+ " (session " log-token ")"
@@ -303,7 +306,7 @@ log-lift-check    ::= "gate lifted: event (" event-name ") — by " log-token ";
 log-lift-date     ::= "gate lifted: until " date " — by " log-token "; date reached"
 log-lift-skipped  ::= "gate lift skipped: " entry-id " no longer carries " lift-gate
 log-kept-waiting  ::= "kept waiting: " gate-moved " — by " log-token ( " for " log-token " (" log-token ")" )? '; answer "'
-                      char* '"' ( "; asks again " date )?
+                      answer-words '"' answer-note? ( "; asks again " date )?
 log-reassigned    ::= "gate reassigned: decision (" person ") → decision (" person ") — by " log-token "; "
                       nonspace char*
 log-archived      ::= "archived: " [A-Za-z]+ " — " nonspace char*
@@ -311,7 +314,7 @@ log-reopened      ::= "reopened — " nonspace char*
 log-was           ::= "was: " nonspace char*
 log-retitled      ::= 'retitled: was "' char* '"'
 log-answered      ::= "answered: " person-gate " — by " log-token ( " for " log-token " (" log-token ")" )? '; answer "'
-                      char* '"'
+                      answer-words '"' answer-note?
 log-asked-again   ::= "asked again: " person-gate
 log-applied       ::= "gate applied: " person-gate " — by " log-token "; " ( "covered by " entry-id "; " )? nonspace char*
 log-found-done    ::= "gate found done: step (" person ") — by " log-token "; " nonspace char*

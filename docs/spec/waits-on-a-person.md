@@ -28,7 +28,7 @@ A record holds what a surface draws or a rule reads. Every key is there in every
 | `answers` | each `{label, consequence, lifts, recommended}`, in the order written, `recommended` on the one marked `(default)`; `lifts` as a board `decide`'s answers lift (`Go` with no `**Lifts:**`; a waiting-only answer never). `[]` with no `**Answers:**`, with answers `entry_answers()` refuses, and on a step that is no look |
 | `recommended`, `caveats`, `context` | those sections' words, or null |
 | `asks_again` | the day a `waiting` gate comes back; null in every other state, and in a `waiting` one below 4 |
-| `answered` | `{date, words, by, delegate, scope}` where an answer stands on the gate (`answer_standing()`), in every state; `by` is the person and `delegate` who gave it for them, or null |
+| `answered` | `{date, words, by, delegate, scope}` where an answer stands on the gate (`answer_standing()`), in every state; `by` is the person and `delegate` who gave it for them, or null; `note` (v4.4), the person's words beside it, only where they wrote one |
 | `due`, `overdue` | the `Due:` day or null, and whether it is before `today` |
 | `doer` | a step's `[kind, name]`, as `doer_value()` reads it, or null |
 | `scope` | a decision's `Scope:`, or null |

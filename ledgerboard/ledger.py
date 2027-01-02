@@ -40,10 +40,10 @@
     python3 -m ledgerboard.ledger ask  TD-n --file FILE|- [--person P] [--scope S] [--due D] [--session S] [--release TD-m ...] [--mark NONCE]
     python3 -m ledgerboard.ledger step TD-n (--step S | --last-step S) [--look] [--context FILE|-] [--due D]
                                        [--doer D] [--person P] [--session S]
-    python3 -m ledgerboard.ledger answer TD-n "words" [--by P] [--gate G] [--until D] [--delegate D] [--also FILE...]
+    python3 -m ledgerboard.ledger answer TD-n "words" [--by P] [--gate G] [--until D] [--delegate D] [--note N] [--also FILE...]
     python3 -m ledgerboard.ledger applied TD-n --why W --session S [--gate G]
     python3 -m ledgerboard.ledger found TD-n --why W --session S [--gate G] [--also FILE...]
-    python3 -m ledgerboard.ledger left-answer --person P --file FILE|- --answer "words" [--about TD-n]
+    python3 -m ledgerboard.ledger left-answer --person P --file FILE|- --answer "words" [--note N] [--about TD-n]
                                        [--id TD-m --title T [--take NONCE] [--owner O]] [--session S]
     python3 -m ledgerboard.ledger done   TD-n (--by P | --session S) [--words W] [--also FILE...]
     python3 -m ledgerboard.ledger design TD-n (--by P | --session S) [--words W] [--pr N]
@@ -131,6 +131,7 @@ from . import (
     BoardItem,
     Refused,
     Resolve,
+    _answer_words,
     _answers_nothing,
     _as_entry,
     _as_file,
@@ -946,7 +947,7 @@ def _set_entry(led: Ledger, text: str, day: str, fields: Mapping[str, str] | Non
                title: str | None, ask: str | None, context: str | None) -> str:
     """The entry after ``plan_edit()``'s ``set``; ``route`` is the gate route's arguments, ``_gate_route()``'s."""
     fields = dict(_respell_fields(led, list((fields or {}).items())))
-    _moved_set(led, text, fields, route["suffix"])
+    _moved_set(led, text, fields, route["suffix"], route["answer"])
     lifted = _gate_route(text, fields, day, **route, moved=format_major(led.texts()[0]) >= MOVED_MAJOR)
     if ask is not None:  # v3.1: the Ask written in the same write as its gate
         _ask_allowed(led, text, fields, ask)
@@ -1031,7 +1032,7 @@ def plan_lift(led: Ledger, tid: str, gate_: str, by: str, *, answer: str | None 
     host's ``evidence``, or ``until`` with none of them. Its inputs match one shape exactly; the override and the
     reassign are ``set``'s."""
     path, text = _open_entry(led, tid)
-    _moved_set(led, text, {}, suffix)
+    _moved_set(led, text, {}, suffix, answer)
     if named := re.fullmatch(r"\s*decision\s*\((.*)\)\s*", gate_, re.IGNORECASE):
         _part_gate_kept(led, text, [named[1].strip()])
     day = _today(today)
@@ -1097,10 +1098,13 @@ def _none_covered_anew(led: Ledger, text: str, out: str, *, asked: bool = False)
                       f"by `ask` on {top} — name it in **Covers:** there, or first drop it from that list with `edit`")
 
 
-def _moved_set(led: Ledger, text: str, fields: Mapping[str, str], suffix: str | None) -> None:
-    """What ``set`` and ``lift`` no longer do in a moved ledger (v4.0): write a board's ending, or drop a step."""
+def _moved_set(led: Ledger, text: str, fields: Mapping[str, str], suffix: str | None, answer: str | None) -> None:
+    """What ``set`` and ``lift`` no longer do in a moved ledger (v4.0): write a board's ending, or drop a step; or
+    (v4.4) quote an ``answer`` the Log would not read back whole."""
     if format_major(led.texts()[0]) < MOVED_MAJOR:
         return
+    if answer is not None:
+        _answer_words("answer", " ".join(answer.split()))
     part_of = next((v for k, v in fields.items() if field_key(k) == "part of"), None)
     if part_of is not None:
         was, now = (parse_part_of(x)[0] for x in (entries(text)[0]["part_of_raw"], part_of))
@@ -1268,8 +1272,9 @@ def _archived_by_step(led: Ledger, action: str, tid: str, path: str, out: str, w
 
 def plan_answer(led: Ledger, tid: str, words: str, by: str | None = None, *, gate_: str | None = None,
                 until: str | None = None, delegate: str | None = None, also: Mapping[str, str] | None = None,
-                base: Ledger | None = None, resolve: Resolve | None = None, today: str | None = None) -> Plan:
-    """The person's answer on open entry ``tid`` (``answer_entry()``), one write to that entry; a last step's lifting
+                base: Ledger | None = None, resolve: Resolve | None = None, today: str | None = None,
+                note: str | None = None) -> Plan:
+    """The person's answer on open entry ``tid`` (``answer_entry()``, ``note`` its own), one write to that entry; a last step's lifting
     answer archives it in the same write (``plan_archive()``, its Fix kept), unless an open entry is Part of it or
     another person's gate is left on it.
     ``Plan.info`` holds ``outcome`` (``lifted``, ``waiting``, ``answered``), ``gate`` and ``archived``."""
@@ -1277,7 +1282,7 @@ def plan_answer(led: Ledger, tid: str, words: str, by: str | None = None, *, gat
     day = _today(today)
     by = _person(led, by)
     out, got = answer_entry(text, led.texts()[0], words, by, today=day, gate=gate_, until=until, delegate=delegate,
-                            parent=_open_parent(led, text))
+                            parent=_open_parent(led, text), note=note)
     tid = entries(out)[0]["id"]
     info = {"outcome": got["outcome"], "gate": got["gate"],
             "archived": got["last"] and not _part_open(led, tid) and not _gate_left(out)}
@@ -1434,11 +1439,11 @@ def _offerable(sections: Mapping[str, str], tid: str) -> dict[str, str]:
 def plan_left_answer(led: Ledger, person: str, question: str, words: str, *, about: str | None = None,
                      tid: str | None = None, title: str | None = None, take: str | None = None,
                      owner: str | None = None, session: str | None = None, base: Ledger | None = None,
-                     resolve: Resolve | None = None, today: str | None = None) -> Plan:
+                     resolve: Resolve | None = None, today: str | None = None, note: str | None = None) -> Plan:
     """The person's answer to a question whose asker is gone (v4.0, SPEC *Asking, stepping and answering*): the
     question written already answered on entry ``about``, else, where there is none (none given, or one the ledger
     does not hold), it is archived, or it asks something else already, on a new entry ``tid`` (the caller's id,
-    ``title`` its title)."""
+    ``title`` its title). ``note`` is the person's words beside the answer (``answer_entry()``)."""
     _writable(led)
     day = _today(today)
     ledger_text = led.texts()[0]
@@ -1449,7 +1454,7 @@ def plan_left_answer(led: Ledger, person: str, question: str, words: str, *, abo
         if ask:
             entry = ask_entry(entry, ledger_text, person, asked, today=day, by=session)
         return answer_entry(entry, ledger_text, words, person, today=day, gate=f"decision ({person})",
-                            lift=False)[0]
+                            lift=False, note=note)[0]
     why_new, found = "it is about no entry", None
     about = " ".join(str(about or "").split()) or None
     if about is not None:
@@ -2253,7 +2258,7 @@ def _remake_answer(led: Ledger, head: Ledger, tid: str, day: str, also: dict, re
     if rec.get("label") is None:
         raise _Review("person-log", f"{tid}'s Log line is no answer: {rec['text']}")
     return plan_answer(led, tid, rec["label"], rec["by"], gate_=rec["gate"], until=rec.get("asks_again"),
-                       delegate=rec.get("delegate"), also=also, resolve=resolve, today=day)
+                       delegate=rec.get("delegate"), also=also, resolve=resolve, today=day, note=rec.get("note"))
 
 
 def _asked(led: Ledger, head: Ledger, tid: str, kind: str) -> tuple[str, str, str | None]:
@@ -2369,7 +2374,7 @@ def _remake_left_answer(led: Ledger, head: Ledger, tid: str, day: str, also: dic
         about = _left_about(_words(sections.get("why")) or "")
     return plan_left_answer(led, person, _question_file(fields, sections), rec["label"], about=about or
                             (None if old is None else tid), tid=tid, title=title, take=fields.get("id take"),
-                            owner=fields.get("owner"), resolve=resolve, today=day)
+                            owner=fields.get("owner"), resolve=resolve, today=day, note=rec.get("note"))
 
 
 def _remake_done(led: Ledger, head: Ledger, tid: str, day: str, also: dict, resolve: Resolve | None) -> Plan:
@@ -2865,6 +2870,7 @@ def _args_left_answer(ap: argparse.ArgumentParser, cmd: str) -> None:
     ap.add_argument("--person", help="who was asked and answered")
     ap.add_argument("--file", required=True, metavar="FILE", help="the question file, or - for stdin")
     ap.add_argument("--answer", required=True, help="the person's words")
+    ap.add_argument("--note", help="the person's own words beside the answer, one line")
     ap.add_argument("--about", metavar="TD-n", help="the entry the question was about")
     ap.add_argument("--id", metavar="TD-n", help="the id of the entry to file, where it takes one of its own")
     ap.add_argument("--title", help="that entry's title")
@@ -2990,6 +2996,7 @@ def _args_answer(ap: argparse.ArgumentParser, cmd: str) -> None:
     ap.add_argument("--gate", help='the gate, where the entry carries two: "decision (<person>)"')
     ap.add_argument("--until", help="a Not yet's day")
     ap.add_argument("--delegate", help="the delegate who answered for --by")
+    ap.add_argument("--note", help="the person's own words beside the answer, one line, not with --delegate")
     ap.add_argument("--also", nargs="+", action="extend", default=[], metavar="FILE",
                     help="other files whose links are rewritten where the answer archives the entry")
 
@@ -3182,7 +3189,7 @@ def _build_step(led: Ledger, a: argparse.Namespace, base: Ledger | None, resolve
 
 def _build_answer(led: Ledger, a: argparse.Namespace, base: Ledger | None, resolve: Resolved) -> Plan:
     return plan_answer(led, a.id, a.words, a.by, gate_=a.gate, until=a.until, delegate=a.delegate,
-                       also=_read_all(a.also), base=base, resolve=resolve, today=a.today)
+                       also=_read_all(a.also), base=base, resolve=resolve, today=a.today, note=a.note)
 
 
 def _build_applied(led: Ledger, a: argparse.Namespace, base: Ledger | None, resolve: Resolved) -> Plan:
@@ -3207,7 +3214,7 @@ def _build_design(led: Ledger, a: argparse.Namespace, base: Ledger | None, resol
 def _build_left_answer(led: Ledger, a: argparse.Namespace, base: Ledger | None, resolve: Resolved) -> Plan:
     return plan_left_answer(led, a.person, _read_src("--file", a.file), a.answer, about=a.about, tid=a.id,
                             title=a.title, take=a.take, owner=a.owner, session=a.session, base=base,
-                            resolve=resolve, today=a.today)
+                            resolve=resolve, today=a.today, note=a.note)
 
 
 def _build_check_build(led: Ledger, a: argparse.Namespace, base: Ledger | None, resolve: Resolved) -> Plan:

@@ -41,7 +41,8 @@ and the package otherwise does not read it. The sweeps' `Swept:` and `Swept-deep
 reads none and flags none; a move carries them over by name (*Moving a repo*), with `Moved from:`.
 
 **The Log's lines**, beside those of *The Log*, the gate a `decision` or a `step` of a person:
-- `answered: <gate> — by <who>; answer "<words>"`, with the delegated form of `by` as a lift's;
+- `answered: <gate> — by <who>; answer "<words>"`, with the delegated form of `by` as a lift's, and with the
+  person's `; note "<words>"` where they wrote one (*The Log*);
 - `asked again: <gate>`;
 - `gate applied: <gate> — by <session>; [covered by TD-n; ]<why>`;
 - `gate found done: step (<person>) — by <session>; <why>`;
@@ -61,7 +62,7 @@ moved=True)`), a note below it.
 **What stands on a gate.** An answer **stands** on a gate where, of its `gate added`, `asked again` and `answered`
 lines, the newest in the Log's order is `answered`. A `kept waiting` line after it leaves it standing, but for one
 after **Not clear** — that answer, or a `Not answers:` text — which it settles, since it asked for other words and
-answered nothing. `answer_standing(entry_text, gate, not_answers)` gives it, read on a gate the entry carries. The
+answered nothing. `answer_standing(entry_text, gate, not_answers)` gives it, its `note` apart from its `words` where it has one, read on a gate the entry carries. The
 states a gate reads are *What waits on a person*'s.
 
 **The flags** of a moved ledger, each on an open entry, ℹ on a standing one and, but the last, an error on one the

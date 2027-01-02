@@ -604,3 +604,13 @@ sentence. An `Ask`, a `Step` and a `Last step` with an empty line now have no va
 opens a comment that closes further down among them, and `gate-no-sentence` names a gated entry with no sentence
 beside its `field-lines`. A writer that gives a gate to such an entry is refused. An entry already written so is
 now flagged: write the words on the lead's line.
+
+**v4.4 keeps the person's note beside an answer** (LB-595; *The Log*, *Asking, stepping and answering*): `answer` and
+`left-answer` take `--note`, `plan_answer()`, `plan_left_answer()` and `answer_entry()` take `note`, and it is written
+`; note "<words>"` after the answer's closing quote. `log_line()` and `answer_standing()` give it apart from the
+answer, and `person_needs()`' `answered` carries it. Nothing that decides reads it, and the merge check's
+`person_pr_verdict()` and `tripwire()` make the write again with it. A line with no note is written and read as
+before, with one exception: **an old answer line whose words hold `"; note "` now reads as an answer that ends there,
+with a note.** For the same reason a moved ledger's writers of a quoted answer refuse such words. A consumer on an
+earlier release reads a line with a note as one whose answer runs to the last quote, so vendor this release before
+writing one.
