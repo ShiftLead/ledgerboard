@@ -7303,6 +7303,27 @@ def _log_words(what: str, words: str) -> str:
     return words
 
 
+def _answer_words(what: str, said: str) -> str:
+    """``said``, a moved ledger's quoted answer, or Refused where the Log would not read it back whole (v4.4)."""
+    said = _log_words(what, said)
+    if NOTE_MARK in said:
+        raise Refused(f"the {what}'s words hold `{NOTE_MARK}`, which the Log reads as the end of the answer and the "
+                      "start of a note — say it in other words")
+    return said
+
+
+def _note_tail(note: str | None, delegate: str | None) -> str:
+    """What follows an answer's closing quote on its Log line: the person's note (v4.4), or nothing for None."""
+    if note is None:
+        return ""
+    if delegate is not None:
+        raise Refused("a note is the person's own words: a delegate's answer takes none")
+    said = _log_words("note", _one_line("the note", note))
+    if len(said) > NOTE_MAX:
+        raise Refused(f"the note is at most {NOTE_MAX} characters, not {len(said)}")
+    return f'; note "{said}"'
+
+
 def _value(header: list[tuple[str, str]], key: str) -> str | None:
     return next((v for n, v in header if field_key(n) == key), None)
 
@@ -7570,13 +7591,19 @@ LOG_GATE = LOG_PERSON_GATE + r"|until \d{4}-\d{2}-\d{2}|event \([a-z0-9-]+\)"
 LOG_LIFT_SUFFIX = rf"; board {REPO}|; no board item|; shared board item left open"
 # v3.4: a delegated answer's `by <delegate> for <person> (<scope>)`, in the answer and kept-waiting shapes alone
 LOG_BY_DELEGATED = rf"(?P<by>{LOG_TOKEN})(?: for (?P<person>{LOG_TOKEN}) \((?P<scope>{LOG_TOKEN})\))?"
-# Each writer-made shape, tried in this order; a quoted label or words run to the line's last `"`.
+# v4.4: the person's note beside an answer. The answer ends at the line's first NOTE_MARK, so no writer of a quoted
+# answer in a moved ledger takes words that hold it; the note runs on to its own closing quote.
+NOTE_MARK = '"; note "'
+NOTE_MAX = 500  # characters of a note
+LOG_ANSWER = rf'answer "(?P<label>(?:(?!{NOTE_MARK}).)*)"(?:; note "(?P<note>.*)")?'
+# Each writer-made shape, tried in this order; a quoted label, words or note run to the line's last `"`, but for an
+# answer that a note follows (NOTE_MARK).
 LOG_SHAPES = (
     ("filed", re.compile(rf"filed by (?P<who>{LOG_TOKEN}), session (?P<session>{LOG_TOKEN})"
                          rf"(?:, while (?P<while>{LOG_ID}))?: \"(?P<words>.*)\"")),
     ("gate-added", re.compile(rf"gate added: (?P<gate>{LOG_GATE})")),
     ("gate-lifted", re.compile(rf"gate lifted: (?P<gate>{LOG_PERSON_GATE}|event \([a-z0-9-]+\)) — by "
-                               rf"{LOG_BY_DELEGATED}; answer \"(?P<label>.*)\"(?P<suffix>{LOG_LIFT_SUFFIX})?")),
+                               rf"{LOG_BY_DELEGATED}; {LOG_ANSWER}(?P<suffix>{LOG_LIFT_SUFFIX})?")),
     ("gate-lifted", re.compile(rf"gate lifted: (?P<gate>decision \({PERSON}\)) — by (?P<by>{LOG_TOKEN}); "
                                r"override: (?P<why>\S.*)")),
     ("gate-lifted", re.compile(rf"gate lifted: (?P<gate>event \([a-z0-9-]+\)) — by (?P<by>{LOG_TOKEN}); "
@@ -7586,7 +7613,7 @@ LOG_SHAPES = (
     ("gate-lift-skipped", re.compile(rf"gate lift skipped: (?P<id>{LOG_ID}) no longer carries "
                                      rf"(?P<gate>decision \({PERSON}\)|event \([a-z0-9-]+\))")),
     ("kept-waiting", re.compile(rf"kept waiting: (?P<gate>{LOG_GATE}) — by {LOG_BY_DELEGATED}; "
-                                r"answer \"(?P<label>.*)\"(?:; asks again (?P<asks_again>\d{4}-\d{2}-\d{2}))?")),
+                                rf"{LOG_ANSWER}(?:; asks again (?P<asks_again>\d{{4}}-\d{{2}}-\d{{2}}))?")),
     ("gate-reassigned", re.compile(rf"gate reassigned: (?P<gate>decision \({PERSON}\)) → "
                                    rf"(?P<to>decision \({PERSON}\)) — by (?P<by>{LOG_TOKEN}); (?P<why>\S.*)")),
     ("archived", re.compile(r"archived: (?P<word>[A-Za-z]+) — (?P<why>\S.*)")),
@@ -7595,7 +7622,7 @@ LOG_SHAPES = (
     ("retitled", re.compile(r"retitled: was \"(?P<title>.*)\"")),  # v2.8: the heading's title before set changed it
     # v4.0, a moved ledger's (SPEC *A moved ledger*); after the shapes above, whose places log_line() counts
     ("answered", re.compile(rf"answered: (?P<gate>{LOG_PERSON_GATE}) — by {LOG_BY_DELEGATED}; "
-                            r"answer \"(?P<label>.*)\"")),
+                            rf"{LOG_ANSWER}")),
     ("asked-again", re.compile(rf"asked again: (?P<gate>{LOG_PERSON_GATE})")),
     ("gate-applied", re.compile(rf"gate applied: (?P<gate>{LOG_PERSON_GATE}) — by (?P<by>{LOG_TOKEN}); "
                                 rf"(?:covered by (?P<covered>{ID_SHAPE}); )?(?P<why>\S.*)")),
@@ -7637,6 +7664,9 @@ def log_line(line: str, moved: bool = False) -> dict | None:
     not take its shape. A ``gate-lifted`` line also says ``via``: answer, override, check or date. A
     ``gate-lifted`` answer line and a ``kept-waiting`` line (v3.4) also carry ``delegate`` and ``scope``, null
     unless the line is delegated, `by <delegate> for <person> (<scope>)`, whose ``by`` is then the person.
+
+    v4.4: a ``gate-lifted`` answer line, a ``kept-waiting`` one and an ``answered`` one that carry a note
+    (``; note "<words>"``) give it as ``note``, apart from ``label``.
 
     v4.0 adds ``answered`` (delegated as above), ``asked-again``, ``gate-applied`` (``covered``, the covering
     entry, where the line says so), ``gate-found-done``, ``sent-back`` and ``check-filed`` (``entry``, the one the
@@ -11410,7 +11440,7 @@ def _person_road(base: _Tree, head: _Tree, num: int, gate: str, rec: Mapping,
                 return "Done… is refused on an entry with an open part"
         else:
             made, got = answer_entry(text, base.readme, label, by, today=day, gate=gate,
-                                     delegate=rec.get("delegate"), parent=parent)
+                                     delegate=rec.get("delegate"), parent=parent, note=rec.get("note"))
             if got["outcome"] != "lifted":
                 return f"{label!r} is no answer that lifts {gate}"
             done = got["last"] and not _open_part_of(base, num) and not _gates_of(made)
@@ -13458,7 +13488,8 @@ def answer_standing(text: str, gate: str, not_answers: Sequence[str] | None = No
     or None: of its ``gate added``, ``asked again`` and ``answered`` Log lines the newest, in file order, is
     ``answered``. A ``kept waiting`` line after it leaves it standing, but for one after an answer that answers
     nothing — **Not clear**, or a text of ``not_answers`` (``ledger_not_answers()``) — which it settles.
-    ``{date, words, by, delegate, scope}``, the last two None unless a delegate gave it."""
+    ``{date, words, by, delegate, scope}``, the last two None unless a delegate gave it, and ``note`` (v4.4) where the
+    person wrote one beside the answer."""
     key, found = _gate_key(gate), None
     try:
         recs = log_lines(text)
@@ -13476,8 +13507,11 @@ def answer_standing(text: str, gate: str, not_answers: Sequence[str] | None = No
             found = None
     if found is None:
         return None
-    return {"date": found["date"], "words": found["label"], "by": found["by"], "delegate": found["delegate"],
-            "scope": found["scope"]}
+    got = {"date": found["date"], "words": found["label"], "by": found["by"], "delegate": found["delegate"],
+           "scope": found["scope"]}
+    if "note" in found:
+        got["note"] = found["note"]
+    return got
 
 
 def _answers_nothing(label: str, not_answers: Sequence[str] | None) -> bool:
@@ -14270,17 +14304,19 @@ def _not_yet_until(until: str | None, day: str) -> str:
 @_moved_scoped
 def answer_entry(text: str, ledger: str, words: str, by: str, *, today: date | str, gate: str | None = None,
                  until: str | None = None, delegate: str | None = None, lift: bool = True,
-                 parent: str | None = None) -> tuple[str, dict]:
+                 parent: str | None = None, note: str | None = None) -> tuple[str, dict]:
     """The person ``by`` answers ``words`` on one open entry (v4.0, SPEC *Asking, stepping and answering*):
     ``(new_text, {"outcome", "gate", "last"})``, ``outcome`` one of ``lifted``, ``waiting`` and ``answered``, ``last``
     whether a lifting answer finished a last step, so the caller archives the entry. ``until`` is a *Not yet*'s day,
     ``delegate`` who answered for ``by``. With ``lift`` False a lifting answer is written ``answered`` too (an answer
-    whose asker is gone). ``parent`` as ``ask_entry()``'s."""
+    whose asker is gone). ``parent`` as ``ask_entry()``'s. ``note`` (v4.4) is the person's own words beside the answer,
+    written after it and read by nothing that decides; refused with ``delegate``."""
     e = _moved_entry(text, ledger)
     _not_covered(e, parent)
     day = utc_day(today, "answer_entry()'s today")
     kind, holder, gate = _chosen_gate(e, gate)
-    said = _log_words("answer", _one_line("the answer", words))
+    said = _answer_words("answer", _one_line("the answer", words))
+    tail = _note_tail(note, delegate)
     by = _listed_person(ledger, by)
     _may_answer(ledger, holder, gate, by)
     written = _gate_written(text, e, kind)
@@ -14291,15 +14327,15 @@ def answer_entry(text: str, ledger: str, words: str, by: str, *, today: date | s
     if waiting_only(said):
         back = _not_yet_until(until, day)
         fields["Asks again"] = back
-        outcome, line = "waiting", f"kept waiting: {gate} — by {who}; answer \"{said}\"; asks again {back}"
+        outcome, line = "waiting", f"kept waiting: {gate} — by {who}; answer \"{said}\"{tail}; asks again {back}"
     else:
         if until is not None:
             raise Refused("only a Not yet takes a day")
         if _lifts_gate(kind, written, said) and lift:
             fields = _taken_off(e, [gate])
-            outcome, line = "lifted", f"gate lifted: {gate} — by {who}; answer \"{said}\""
+            outcome, line = "lifted", f"gate lifted: {gate} — by {who}; answer \"{said}\"{tail}"
         else:
-            outcome, line = "answered", f"answered: {gate} — by {who}; answer \"{said}\""
+            outcome, line = "answered", f"answered: {gate} — by {who}; answer \"{said}\"{tail}"
     out = _rewritten(text, "answer", fields, None, [line], day)
     return out, {"outcome": outcome, "gate": gate, "last": outcome == "lifted" and written["last"]}
 
@@ -14430,7 +14466,7 @@ def done_entry(text: str, ledger: str, *, today: date | str, by: str | None = No
     closed = f"closed by {who}" + (f" — {said}" if said else "")
     if not gates:
         return text, closed
-    answer = "done" + (f" — {said}" if said else "")
+    answer = _answer_words("press", "done" + (f" — {said}" if said else ""))
     fields: dict[str, str | None] = {
         "Blocked by": _written_blocked(", ".join(_blocked_without(e, [g for _, _, g in gates]))) or None,
         "Due": None, "Asks again": None, "Doer": None, "Scope": None}
@@ -14716,6 +14752,8 @@ def _said_lines(item: BoardItem, gate: str, person: str, ledger: str, text: str,
     for when, who, words, decision in _item_said(item):
         by = _answering(who, decision, person, ledger)
         words = _log_words("words", _one_line("what was said", words))
+        if by is not None:  # a quoted answer
+            words = _answer_words("answer", words)
         if by is None:
             lines.append((day, f"reply on the board by {who or 'no name'}, {when}: {words}"))
             continue

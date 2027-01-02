@@ -267,6 +267,13 @@ and always a name `People:` lists. The words decide what is written, the first t
 | a lifting answer: on a decision, one `Lifts:` lists (`Go` with no `Lifts:`) or `Lift the hold`; on a look, `Works`; on a step with no look, `Done` | the gate comes off, with `Due`, `Asks again`, `Doer` and `Scope`; `gate lifted: <gate> — by <who>; answer "<words>"` | pickable, or archived by a last step |
 | any other | `Asks again` comes off; `answered: <gate> — by <who>; answer "<words>"` | a session's move |
 
+**A note** (v4.4; `--note "<words>"`, in-process `note`) is the person's own words beside the answer, on any of the
+three rows: `; note "<words>"` right after the answer's closing quote, before `; asks again <date>`. It decides
+nothing: the row is picked, and the entry written, by the answer's words alone. Refused: a note that is empty, longer
+than 500 characters, of more than one line or holding an HTML comment, and a note with `--delegate`. Refused too are
+answer's words that hold `"; note "`, here and in every other write of a quoted answer in a moved ledger (`done`,
+`lift`, `set`'s lift and `take-board`). A covered part's `gate lifted` line copies the covering entry's, note and all.
+
 `--until` with any other answer is refused. **A last step's lifting answer archives the entry** in the same write,
 `Resolved` with its `Fix` kept and `archived: Resolved — last step done — by <who>`, unless an open entry is still
 `Part of` it, or the entry still carries another person's gate: then the gate comes off alone.
@@ -367,7 +374,7 @@ Each takes `--person`, and `--due`, `--context`, `--doer` or `--scope` as its wr
 alone needs the entry's `Why` as every `new` does.
 
 **An answer whose asker is gone** (`left-answer`; in-process `plan_left_answer`, the home's) takes the entry the question was
-about (or none), the person, the question and the answer's words, and writes the question already answered:
+about (or none), the person, the question, the answer's words and, as `answer` does, a note (`--note`), and writes the question already answered:
 - **on that entry**, where it is open and carries no person's gate, or carries that person's `decision` with that
   Ask: the question is asked (where it is not yet), and `answered:` logged, or for a waiting-only answer `kept
   waiting` with `Asks again`. A lifting answer is logged `answered` and lifts nothing: a session takes it up.

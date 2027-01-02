@@ -243,7 +243,7 @@ takes a mark.
 **What a `new` or a `left-answer` reads from the head** is what the writer was given. Of a `new` entry: its title; its
 `Why`, `Fix`, `Done when` and `Location`; its header fields but those the writers write; what its `Blocked by` waits on
 besides the person; its step or question and that gate's person; its `filed by` line; its number and take. Of a
-`left-answer`: the question, the person's words and who gave them, and of an entry of its own its title, number, take,
+`left-answer`: the question, the person's words, their note and who gave them, and of an entry of its own its title, number, take,
 `Owner` and the entry its `Why` says the question was about. So a byte changed in any of these words is still the
 write, and a byte of what a writer writes is not. Any other section or line is in no write made again: it takes review.
 
